@@ -3,7 +3,7 @@ title: "Scoped development backlog"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-12-22
+updated: 2026-12-24
 tags: [chronos]
 ---
 
@@ -526,6 +526,8 @@ plans record.
           - [ ] The harness does not know an empty log, which CodeProof creates before its first entry. Fixing it needs a new harness commit and campaign file.
           - [x] The workflow in codeproof#63 runs the known scenarios 3 times again (`b3c292d`).
         - [ ] After CodeProof 1.0.0: a second ADR for evidence freshness and the gate.
+        - [ ] Phase 3, second campaign: [ADR-0070](../05-decisions/0070-sandbox-authority-campaign.md) for Sandbox is drafted. The owner's answers are open, also on how its trials are reported.
+        - [ ] After AegisQ passes gate P0a and has gateway or vault code: an ADR for it.
   - [x] #17's description points to ADR-0059, EXP-0061 and the rc.9 record, and states the Windows
     concern as open.
   - [ ] A differential campaign against ComputeMesh 1.3.0-rc.4, per the owner's

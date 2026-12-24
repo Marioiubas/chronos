@@ -28,7 +28,9 @@ tags: [chronos]
   `rust/scenarios/codeproof-minimal/`. The predictions in `data/exp-0078/predictions/` are fixed too. An agent's own triage is never acceptance.
 - **The [report to the maintainer](../06-experiments/codeproof-log-report.md) is [posted on codeproof#63](https://github.com/Marioiubas/codeproof/pull/63#issuecomment-8028481669).** The CodeProof session has given
   advice, and the owner decided: causes 1 to 4 are fixed in rc.8 (ADR-0069, L5). Do not open a draft with failing tests: they come with the fix.
-- **Next, only on the owner's word:** a campaign on CodeProof's fix once rc.8 has it, or the next campaign's ADR.
+- **Proposed:** [ADR-0070](../05-decisions/0070-sandbox-authority-campaign.md), the campaign on Sandbox. **Build nothing before the owner accepts it, and publish nothing about its
+  trials T1 to T5:** Sandbox is public.
+- **Later, only on the owner's word:** a campaign on CodeProof's fix once rc.8 has it.
 
 ## Earlier (2026-12-23, ADR-0066 accepted, P1 to P6 done)
 

@@ -3,7 +3,7 @@ title: "Architecture decision register"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-12-22
+updated: 2026-12-24
 tags: [chronos]
 ---
 
@@ -83,5 +83,6 @@ replacement; do not erase the old rationale.
 | [0067](0067-i7-across-restarts.md) | `computemesh-1.3.0+m2`: `i7` also covers a job restored as cancelled; the earlier names keep the old check | Accepted 2026-12-23; built, no past verdict changes |
 | [0068](0068-s5-counts-the-first-report.md) | `computemesh-1.3.0+m3`: `s5` counts the report of a replica that ends in the tick it starts; the earlier names keep the old check | Accepted 2026-12-23; built, no past verdict changes |
 | [0069](0069-codeproof-log-campaign.md) | Phase 3, first campaign: CodeProof's transparency log, its lock, crashes and clock, at a pinned commit; freshness and the gate wait for 1.0.0 | Accepted 2026-12-23; L1, the model, L2, the harness, L3, the predictions and the campaign file, L4, 330 runs without a discrepancy, and L5, the triage, are done; the maintainer's answers and an independent review are outstanding |
+| [0070](0070-sandbox-authority-campaign.md) | Phase 3, second campaign: Sandbox's revocations, fences, leases and audit rows when a write fails or the daemon dies, at a pinned commit; AegisQ and rerouting obligations wait | Proposed 2026-12-24; nothing built |
 
 [ADR template](../90-templates/adr-template.md) · [Architecture](../02-architecture/overview.md)

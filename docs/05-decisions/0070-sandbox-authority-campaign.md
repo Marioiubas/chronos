@@ -1,0 +1,208 @@
+---
+title: "ADR-0070 — Phase 3, second campaign: Sandbox's authority records; AegisQ deferred"
+type: adr
+status: proposed
+created: 2026-12-24
+updated: 2026-12-24
+tags: [chronos]
+---
+
+# ADR-0070 — Phase 3, second campaign: Sandbox's authority records; AegisQ deferred
+
+**Status: proposed.** Nothing is built until the owner accepts it and answers the [questions](#questions-for-the-owner). It
+covers the second item of Phase 3 in the owner's directive of 2026-12-20: "Sandbox and AegisQ: execution grants, revocation,
+rerouting obligations, audit availability and policy consistency."
+
+**In short:** Sandbox has the parts to test, AegisQ does not yet. The question for Sandbox is whether its audit log and what it
+really does stay the same when a write fails or its daemon dies. Trials by hand already show four ways in which they do not.
+
+## Context
+
+### What was read
+
+- **Sandbox** `main` at `b5bd38c9d4ff192a63aa691b94394acd7ed85af7` (2026-12-23), version 0.1.0, no tag seen. Read: the execution
+  contract `broker.exec/v1`, its ADRs 050, 055, 057, 061, 063, 068 and 071, and the code for revocations, capabilities, approvals, fences,
+  leases, the audit store and the session loop.
+- **AegisQ** `dev/2.x` at `352b820c682b…` (2026-12-24): the plan for 2.0, the review gates, the integration proposal and the designs for its
+  gateway and vault.
+
+### Which parts are stable enough to model
+
+The directive forbids models of "interfaces that have not been stabilized or reviewed".
+
+| Part | State on 2026-12-24 | Model it now? |
+|---|---|---|
+| Sandbox: revocations, capabilities, fences, leases, audit rows, the bound policy identity | Built, tested, and written down in a versioned contract. The files were last changed on 2026-12-20 to 2026-12-22. **No review by a person was found** | Yes, if the owner accepts "written down and tested" as stabilized (question 1) |
+| Sandbox: rerouting obligations (its ADR-058) | A proposal | No, until it is built and reviewed |
+| AegisQ: gateway, vault, revocation, audit service | Designs. Its plan says "Nothing in it is built, and nothing in it has had human review". No gateway or vault code is allowed before gate P0a, which needs a named security reviewer and a named cryptographer. The `aegisq-gateway` repository is empty | No, until P0a is passed and there is code |
+| AegisQ: the data-policy engine | Code marked experimental and unreviewed | No, until it is reviewed |
+
+So three of the directive's five subjects are covered, policy consistency in part, and rerouting obligations not at all.
+
+### What Sandbox does
+
+One daemon per user, `brokerd`, starts each attempt in an OS sandbox and is asked to revoke, renew and stop. Three kinds of state matter:
+
+- **The audit log**, a hash-chained SQLite database. Sandbox's rule I9 says that a decision is recorded before it takes effect.
+- **Record files** for revocations, capabilities and fences. Each change writes a new file and renames it over the old one.
+- **Memory**, for leases. They end with the daemon.
+
+One change of authority therefore touches two places, and nothing makes the two writes one step.
+
+### What a trial by hand showed
+
+The broker was built from that commit (`cargo build --locked`, debug) and run on throwaway homes in this container (Linux x86_64, bubblewrap 0.9.0). The
+attempts were real sandboxed processes. Faults were a small full disk, a second program holding the audit database's lock, and
+`strace` failing or killing at one rename. **These are trials, not campaign evidence:** the scripts are not committed, and the
+campaign must reproduce each result from a committed harness.
+
+| | What was done | Result | Runs |
+|---|---|---|---|
+| T1 | The rename of the revocation file fails with "no space left" | The caller gets an error. The log says `session.revoked`. The attempt runs on and is reported `succeeded` | 3 of 3 |
+| T2 | The daemon is killed at that rename | The caller gets an error. The log says `session.revoked`. The same attempt can be started again and succeeds | 3 of 3 |
+| T3 | The audit log cannot be written while a lease is renewed | The caller gets an error, and the log has no `lease.renewed`. The lease is extended all the same: the attempt ran 16 to 17 s past the time it should have ended | 4 of 4 |
+| T4 | The audit log cannot be written when an attempt ends | The caller gets `succeeded`. The log has no `session.stop` for it, and `broker audit verify` finds nothing wrong | 4 of 4 |
+| T5 | The audit log cannot be written while an attempt is revoked | The revocation is refused with an error, and the attempt runs to its end | 1 |
+| Controls | A revocation, a lease that is not renewed, a renewal and an ordinary end, all without faults | Each as the contract says | 1 or 2 each |
+
+- **T1 contradicts Sandbox's own words.** Its ADR-063 says "no `succeeded` follows a `session.revoked` that covers it". That ADR
+  closed the same gap for approvals, but not for revocations. Issuing, delegating and revoking a capability write in the same order; that was only read.
+- **T3 can matter on two hosts.** A scheduler that believes the renewal failed may give the workload to another host after the old end. Then two
+  attempts run. The overlap itself was not tried. A renewal whose reply is lost gives the same wrong belief, and no audit fault is needed for it.
+- **T4 misses a promise.** The contract says that an attempt's evidence digest is on its `session.stop` row.
+- **T5 follows the documented order.** But it means that a running attempt cannot be revoked while the log cannot be written. Whether that is
+  intended is a question. So is whether an attempt could fill the disk itself; that was not tried.
+- **In no trial did anything leave its sandbox**, and that was not what the trials tested.
+- **Twelve runs are not counted.** My setup was wrong in them, and no attempt had started.
+
+### The earlier drafts #3 and #5
+
+[#3](https://github.com/Marioiubas/chronos/pull/3) models Sandbox's lifecycle and [#5](https://github.com/Marioiubas/chronos/pull/5) its fences and leases. Neither was accepted.
+
+- **They were useful.** Sandbox's ADR-063 credits #3 with the races it fixed, and Sandbox replays eight of its predictions in its own tests. So the
+  properties of #3 are known results and cannot be discoveries now.
+- **They search every order of events within a small limit.** That is stronger than the generated schedules Chronos uses since.
+- **They do not fit what came after.** They bring five formats of their own, their ADR numbers now belong to other decisions, and they read older commits. Their
+  revocation is one step, so they cannot show T1 or T2.
+
+## Decision
+
+A campaign on Sandbox's authority records at that commit, with what ADR-0066 built and no new format. AegisQ gets no model.
+
+### The model
+
+A new target `sandbox` in `rust/src/target/`, with the model name `sandbox-authority-b5bd38c`.
+
+- **Parts:** one host with one daemon, its audit log, its record files and its memory; one workload with up to three attempts; one
+  scheduler; one operator. A second host only for leases.
+- **A step is one write or one decision:** append a row, write a record file, rename it, wake the running attempts, extend a lease, start, end, answer
+  the caller. The order of the steps is what the campaign varies.
+- **Faults:** the daemon killed before or after any step; the audit log or the record files not writable for a while; a reply lost; a
+  daemon paused; a clock set back or forward.
+- **Whether a policy allows a request is an input**, not something the model decides. It only knows which policy version was checked and which one was used.
+
+### What it checks
+
+"Promised" means that Sandbox's own documents say it. Where they do not, a failure is a question for the maintainer first, not a defect.
+
+| | Check | Promised? |
+|---|---|---|
+| `b1` | After a revocation reported as done, no attempt it covers starts or succeeds until it expires | Yes |
+| `b2` | After a `session.revoked` row, no attempt it covers is reported `succeeded` until it expires | Yes, ADR-063 |
+| `b3` | Every extension of a lease has its row | Yes, "every renewal is audited" |
+| `b4` | A renewal reported as failed changes nothing | Not stated |
+| `b5` | On one host, two fenced attempts of a workload never run at once, and an older fence never starts after a newer one | Yes, for 7 days |
+| `b6` | A leased attempt ends when its lease does, by its host's clock | Yes |
+| `b7` | While the audit log cannot be written, nothing starts and no authority is added | Yes, I2 and I9 |
+| `b8` | Every attempt reported as `succeeded` has its `session.stop` row | Yes, by the contract's words on evidence |
+| `b9` | An attempt bound to a policy identity runs only under it | Yes |
+| `b10` | A running attempt can be revoked while the audit log cannot be written | Not stated; T5 says no |
+| `b11` | A scheduler that follows the lease rule never has two attempts running on two hosts | Only if its belief about the lease is right |
+
+Every check gets a negative control. The model must also show the old races of #3 again when Sandbox's ADR-063 fixes are switched off.
+
+### Milestones
+
+Each is finished and reported before the next. S1 and S3 change only Chronos.
+
+| | Work | Done when | Shown wrong if |
+|---|---|---|---|
+| S1 | The model, the checks with controls, scenarios for T1 to T5 and for the old races | The model gives T1 to T5 as observed and breaks no check in the fault-free controls | It needs a rule that is not in the source to do so |
+| S2 | A harness in Sandbox as a draft pull request, using the real `broker` and `brokerd` and changing nothing in `code/crates/` | It reproduces T1 to T4 in Linux CI and keeps every log, record file and exit status | A fault lands on another step than the one named and the harness does not notice |
+| S3 | Generated schedules; predictions and the campaign file, committed before any run | Every scenario says which of its results are already known | A prediction is changed after a run |
+| S4 | The runs: at least 10 for each scenario, and one group with no placed fault | Each result is pass, fail, not exercised or not observable, and all are kept | A discrepancy is explained by widening a prediction |
+| S5 | Triage, minimal counterexamples, corpus entries, a report to the maintainer | Every discrepancy has one of the four kinds of ADR-0052 §7 | An agent's own review is counted as acceptance |
+
+**T1 to T5 and the old races cannot be discoveries of the campaign.** New would be: capabilities, fences and starts at every step, a
+clock that moves, lost replies, and `b9` and `b11`.
+
+### What happens to #3 and #5
+
+- They are not merged, and their formats are not adopted.
+- Their branches stay, because Sandbox's tests name commit `e9cbd0c` as the source of their predictions.
+- When S1 shows their old races again, both pull requests are closed as replaced by this ADR.
+- The search of every order is not carried over. If S3's coverage leaves a gap that matters, adding such a search to the shared tools gets its own ADR.
+
+### What starts the work on AegisQ
+
+Both must be true: gate P0a is passed by the named people, and the gateway or vault has code at a commit. Then an ADR of its own is written. Its questions can
+already be taken from AegisQ's proposal, which is not approved: an authority that does not answer counts as a refusal; the strictest answer wins; a retry or
+reroute gets no permission from the first attempt and keeps the first destination's obligations; a failed audit write is a refusal.
+
+### Rules that stay as they are
+
+- **The affected repository repairs.** Chronos reports, and proposes no patch in the same change.
+- **Research pins only.** The campaign file accepts nothing. Alpha 001 and ComputeMesh's own Sandbox pin (`1893840`) stay as they are.
+- **Three kinds of evidence:** the model is simulation, the harness is an implementation test on one host, and neither is an observation of production.
+- **No review gate is passed by this**, neither Sandbox's external review nor any of AegisQ's.
+- **This changes [ADR-0045](0045-intelligenceos-reliability-engine.md) §6 for Sandbox only.** There, Sandbox and AegisQ scenarios are questions for their owners. For AegisQ that stays.
+- Chronos starts no process and adds no dependency. The Java project does not change.
+
+### Left out
+
+- **The sandbox itself:** whether a process can leave it, the network proxy, credentials. That is a security review.
+- **Cryptography**, and an attacker who rewrites the audit log.
+- **Power loss.** The record files are synced, but no sync of their directory after the rename was seen. A test host cannot cut power faithfully.
+- **Effects outside the host.** Sandbox says that an attempt's request may already be on its way when it is ended.
+- **macOS** at first, because the faults are placed with Linux tools.
+
+## Alternatives
+
+- **Report T1 to T4 and build no model.** This is the cheapest path. The report should be written anyway (question 3). Alone it leaves
+  capabilities, fences, clocks and two hosts untested.
+- **Accept #3 and #5 and extend them.** Their search is stronger. But it would keep a second set of formats, which ADR-0066 decided against, and
+  their steps are too coarse for what the trials found.
+- **Wait for Sandbox's external review.** Safer for the pin. But a reviewer gains from having these results, and no date is set.
+- **Model AegisQ's designs now.** Forbidden by the directive, and it would test our reading of a document.
+- **Go on to NeuralSurgeon.** The directive puts Sandbox first, and the trials show that there is something to find.
+
+## Consequences
+
+- Chronos gets a third real target, where the state is spread over a log, files and memory.
+- **A container can run it.** Sandbox's own CI already runs its sandbox on Ubuntu, so S2 should need no new kind of machine.
+- S2 needs write access to Sandbox, which this session does not have. It would be asked for then.
+- A fault placed by a tool shows that something *can* happen, not how often.
+- If Sandbox repairs T1 to T4 first, the pin stays, and the repaired commit becomes a second model name.
+
+## Questions for the owner
+
+1. **Are Sandbox's revocations, fences and leases stable enough to model, although no person has reviewed them?** Recommended: yes. They are in a versioned
+   contract with tests, and the pin is a research pin.
+2. **May AegisQ and rerouting obligations wait, as described?** Recommended: yes.
+3. **How should T1 to T4 reach Sandbox's maintainer?** Sandbox is a public repository and a security boundary, and no security policy
+   file with a private address was found in it. Recommended: a private report to you now, and nothing public until you have decided about the repair.
+   S2's draft pull request would wait for that.
+4. **May #3 and #5 be closed once S1 shows their races again, with their branches kept?** Recommended: yes.
+5. **Who reviews the campaign independently?** Recommended: a person who wrote neither side. CodeProof may verify the evidence files here, since it is not
+   the system under test, but that does not replace the person.
+
+## Relationships
+
+- Builds on [ADR-0052](0052-computemesh-real-system-differential.md) and [ADR-0066](0066-shared-reliability-infrastructure.md), and follows
+  the form of [ADR-0069](0069-codeproof-log-campaign.md). It answers question 3 of ADR-0066.
+- After it, in the directive's order: NeuralSurgeon, Constellation, IntelligenceOS.
+
+## AI assistance
+
+Drafted by Claude Code, which also ran the trials. The student should be able to explain why writing a log row first and the state second still leaves
+a gap, why the opposite order leaves another one, and why a caller who gets an error does not know whether the change happened.
