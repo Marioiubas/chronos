@@ -191,10 +191,24 @@ fn the_old_races_come_back_without_their_repairs_and_only_then() {
     }
 }
 
+/// chronos#5's: the lease rule fails when its margin is left out, or when a clock is further off than the margin.
+#[test]
+fn the_lease_rule_needs_its_margin_and_its_bound_on_the_clocks() {
+    let early = read(committed!("old-x1-early-hand-over"));
+    let behind = read(committed!("old-x1-clock-behind"));
+    assert_eq!(failed(&run(&early).unwrap()), [B11]);
+    assert_eq!(failed(&run(&behind).unwrap()), [B11]);
+    let with_margin = AuthorityScenario {
+        margin: behind.margin,
+        ..early
+    };
+    assert_eq!(failed(&run(&with_margin).unwrap()), [""; 0]);
+}
+
 /// Predictions only: nobody has tried these on Sandbox.
 #[test]
 fn what_has_not_been_tried_is_predicted() {
-    let predicted: [(&str, &[&str]); 9] = [
+    let predicted: [(&str, &[&str]); 8] = [
         (committed!("untried-revoked-between-row-and-file"), &[B2]),
         (committed!("untried-revocation-dropped-by-clock"), &[B1, B2]),
         (committed!("untried-capability-not-stored"), &[B2]),
@@ -204,7 +218,6 @@ fn what_has_not_been_tried_is_predicted() {
         (committed!("untried-renewal-answer-lost"), &[B11]),
         // The same loss, and a scheduler that counts what it asked for.
         (committed!("untried-renewal-counted"), &[]),
-        (committed!("control-hand-over"), &[]),
     ];
     for (text, fails) in predicted {
         let scenario = read(text);
