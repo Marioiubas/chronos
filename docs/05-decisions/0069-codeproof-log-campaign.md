@@ -203,7 +203,24 @@ Done 2026-12-24, on the owner's word ([EXP-0078](../06-experiments/EXP-0078-code
 - **Seven minimal scenarios.** Five were confirmed on the real program, 10 of 10 runs each. The harness could not judge the other two, an error of the
   harness (kind 2). Their 40 runs are inconclusive and count for nothing.
 - **The [report to the maintainer](../06-experiments/codeproof-log-report.md) is [posted on codeproof#63](https://github.com/Marioiubas/codeproof/pull/63#issuecomment-8028481669)** on the owner's word, 2026-12-24.
-  No answer yet. This triage is an agent's proposal, not an acceptance.
+  This triage is an agent's proposal, not an acceptance.
+
+**Advice from the CodeProof session, 2026-12-24.** The owner asked for it. Another Claude session answered, so it is neither the maintainer's decision nor an
+independent review. It checked the findings against rc.7 (`b8917d5`), where `translog.rs` is still that of the pin.
+
+| Cause | Its view | What it did |
+|---|---|---|
+| 1, double takeover | Defect, medium | 0 of 300 trials there; agrees from the code |
+| 2, missing newline | Defect, medium | Reproduced |
+| 3, clock set back | Defect, medium; the remedy is open, because a refusal alone blocks a log whose last entry is far in the future | Reproduced |
+| 4, older layer | Gap against the documented rule, low to medium | Read in the code |
+| 5, half entry | Refusing is right; document the repair | Reproduced |
+
+- **Two repairs by hand work**, repeated here with the build of the pin: put the missing newline back between two joined entries, or remove only the incomplete last line.
+  Both logs were `VALID` afterwards and accepted appends.
+- **It advises** to correct CodeProof's documents in rc.7 and to fix 1 to 4 in the next candidate, before 1.0, with the regression tests in the same change. So Chronos opens no
+  draft with failing tests. The scenarios of the harness then check the fix from outside.
+- **The owner has not decided.** Until then the corpus stays as it is.
 
 ## Alternatives
 

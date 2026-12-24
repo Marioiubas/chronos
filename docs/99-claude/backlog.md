@@ -518,7 +518,9 @@ plans record.
           - [x] L4: the 330 runs in CI, no discrepancy ([EXP-0077](../06-experiments/EXP-0077-codeproof-log-campaign.md)).
           - [x] L5: triage, minimal counterexamples, corpus entries `CPL-1` and `CPL-2`, and a [report](../06-experiments/codeproof-log-report.md) [posted on codeproof#63](https://github.com/Marioiubas/codeproof/pull/63#issuecomment-8028481669)
             ([EXP-0078](../06-experiments/EXP-0078-codeproof-log-triage.md)).
-          - [ ] For the owner, as CodeProof's maintainer: answer the report's five questions. The three open causes join the corpus only if they are defects.
+          - [ ] For the owner, as CodeProof's maintainer: which causes are defects, and rc.7 or the next candidate for the fixes. The CodeProof session's advice is in
+            [ADR-0069](../05-decisions/0069-codeproof-log-campaign.md#l5-the-triage). Causes 3 and 4 join the corpus only if they are defects.
+          - [ ] Once CodeProof has a fix: a new model name, predictions, and a campaign on the fixed commit, so that `CPL-1` and `CPL-2` get a fixed side.
           - [x] codeproof#63's description said the double takeover "needs long pauses". Corrected.
           - [ ] The harness does not know an empty log, which CodeProof creates before its first entry. Fixing it needs a new harness commit and campaign file.
           - [x] The workflow in codeproof#63 runs the known scenarios 3 times again (`b3c292d`).
