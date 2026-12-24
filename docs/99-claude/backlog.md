@@ -535,7 +535,8 @@ plans record.
           - [x] The owner decided: T7 and T8 first; T5 as option B (end the attempt, do not call it revoked); then a pull request with an AI review.
           - [ ] The owner pastes the [follow-up](../06-experiments/sandbox-authority-followup.md) into the Sandbox session and brings back its commit.
           - [ ] Test that commit on Linux, with a model of its own that includes T5 as option B and no longer leaves T7 out of the search.
-          - [ ] Then the draft pull request in Sandbox, and an AI review by an agent that wrote neither side. It is labelled as an AI review. No merge without the owner.
+          - [ ] Then the draft pull request in Sandbox, and an AI review by an agent that wrote neither side. It is labelled as an AI review, and the
+            owner needs no human one. No merge without the owner.
           - [ ] S2, after that: the harness as a draft pull request in Sandbox. It needs write access there. T6 belongs in it too.
           - [ ] S3: predictions, generated schedules and the campaign file. The untried predictions of EXP-0079 go in.
         - [ ] After AegisQ passes gate P0a and has gateway or vault code: an ADR for it.

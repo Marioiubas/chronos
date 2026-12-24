@@ -23,3 +23,6 @@ AI assistance: Claude ran the trials, wrote the model, the search and this page.
 
 **Later that day.** The owner decided: T7 and T8 are repaired before anything is published, T5 ends the attempt without calling it revoked, and then the repair goes to GitHub with an
 AI review. The [follow-up](../06-experiments/sandbox-authority-followup.md) says so to the Sandbox session.
+
+The owner then dropped the human review for this campaign: an AI review counts as much
+([ADR-0070](../05-decisions/0070-sandbox-authority-campaign.md)). Records still name the reviewer as an AI.

@@ -166,7 +166,8 @@ Tested 2026-12-24: [EXP-0080](../06-experiments/EXP-0080-sandbox-repair-linux.md
 - **The owner decided on 2026-12-24:** T7 and T8 are repaired first. T5 becomes option B of Sandbox's ADR-076: the attempt is ended, but not called revoked, and the caller gets an
   error. Then the repair goes to Sandbox's GitHub repository as a pull request, and an AI that wrote neither side reviews it. This replaces "nothing public" of answer 3 from
   that moment on, not before.
-- **An AI review is not the review of answer 5.** It is recorded as what it is. The campaign's independent review by a person stays open, and so does Sandbox's own external review.
+- **The owner changed answer 5 the same day:** no human review is needed for this repair and this campaign, and an AI review counts as much. The reviewer is an AI agent that wrote
+  neither side. Records say that an AI did it and never suggest a person. The gates that Sandbox (its external review) and AegisQ (P0a) set for themselves are not changed by this.
 - **Three rules of the checker were made more precise,** before any campaign run. They judged by a guess where the trace does not say. Each has a control.
 
 ### What happens to #3 and #5
@@ -230,6 +231,7 @@ reroute gets no permission from the first attempt and keeps the first destinatio
 4. **May #3 and #5 be closed once S1 shows their races again, with their branches kept?** Recommended: yes.
 5. **Who reviews the campaign independently?** Recommended: a person who wrote neither side. CodeProof may verify the evidence files here, since it is not
    the system under test, but that does not replace the person.
+   **Changed 2026-12-24 by the owner:** an AI agent that wrote neither side, instead of a person ([above](#the-repair-5b294e4)).
 
 ## Relationships
 

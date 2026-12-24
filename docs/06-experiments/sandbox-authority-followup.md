@@ -66,6 +66,6 @@ HOW
 3. Run the full suite, clippy, fmt and your deliberate breaks. Say what you did not run.
 4. Report the commit to the owner, who brings it to me. I test it on Linux again.
 5. Only after that test, and when the owner tells you: push the branch and open a DRAFT pull request. Its text says what was
-   wrong and what is repaired, and that it was reviewed by an AI and by no person. Do not merge it.
+   wrong and what is repaired, and that an AI reviews it. The owner needs no human review for this. Do not merge it yourself.
    Before the push, check that no commit, note or log in it holds a token, a private path or personal data.
 ```
