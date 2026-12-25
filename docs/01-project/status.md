@@ -158,7 +158,8 @@ tags: [chronos]
     ([EXP-0079](../06-experiments/EXP-0079-sandbox-authority-model.md)). Trials are not campaign evidence, and nothing of this is published.
     Sandbox's session has repaired five of the six in a local commit, and the repair holds on Linux
     ([EXP-0080](../06-experiments/EXP-0080-sandbox-repair-linux.md)). A second repair, of T5 and T7 to T11, holds on Linux too, but one
-    attempt that cannot die at once still delays the end of others ([EXP-0081](../06-experiments/EXP-0081-sandbox-second-repair-linux.md)). S2, the harness, waits until this
+    attempt that cannot die at once still delays the end of others ([EXP-0081](../06-experiments/EXP-0081-sandbox-second-repair-linux.md)). A third repair ends that,
+    but it can report finished work as timed out ([EXP-0082](../06-experiments/EXP-0082-sandbox-third-repair-linux.md)). S2, the harness, waits until this
     is repaired and published. AegisQ has nothing to model yet.
   - I4 ([ADR-0048](../05-decisions/0048-codeproof-acceptance-reports.md),
     [EXP-0045](../06-experiments/EXP-0045-codeproof-acceptance.md)): `accept`

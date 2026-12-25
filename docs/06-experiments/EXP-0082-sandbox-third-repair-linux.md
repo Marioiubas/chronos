@@ -17,7 +17,7 @@ Sandbox's session repaired T12 to T15 on a Mac and asked for a test on Linux ([r
 break something?
 
 **Answer:** T12 to T15 hold, and so do T1 to T11. But the repair brings **one new fault (T16)**: an attempt that finishes in time, within the last second before its `wall_secs`, can be reported `timed_out`,
-and its outputs are lost.
+and its outputs are lost. The [AI review](ai-review-sandbox-third-repair.md) found the same fault, and two older ones (T17, T18).
 
 ## Kinds of result
 
@@ -86,4 +86,4 @@ T1 to T6, T8 and T11 once each. No session was left without its end on record.
 
 ## Related
 
-- [AI review of the second repair](ai-review-sandbox-second-repair.md), [ADR-0070](../05-decisions/0070-sandbox-authority-campaign.md), [ADR-0071](../05-decisions/0071-ai-review-counts.md)
+- [AI review of this repair](ai-review-sandbox-third-repair.md), [fourth request](sandbox-authority-fourth-request.md), [AI review of the second repair](ai-review-sandbox-second-repair.md), [ADR-0070](../05-decisions/0070-sandbox-authority-campaign.md), [ADR-0071](../05-decisions/0071-ai-review-counts.md)

@@ -34,3 +34,7 @@ the thread that must be on time waits for a dying process. A frozen disk confirm
 
 **The second review, 2026-12-25.** Another AI agent read the second repair without seeing my results ([answers](../06-experiments/ai-review-sandbox-second-repair.md)). It found the same thread that waits, and three more things. It also proved me wrong:
 I had written that the repair brought T12, but the version before it is later still. I had not run a control for that sentence. To explain: "new" is a claim about two versions, so it needs a run of both.
+
+**The third repair, 2026-12-25.** All fifteen old faults are gone on Linux ([EXP-0082](../06-experiments/EXP-0082-sandbox-third-repair-linux.md)), and there is one new one: work that is finished in time can be called
+late. The author and the [reviewer](../06-experiments/ai-review-sandbox-third-repair.md) found it separately. To explain: a time rounded down to a second makes every limit up to a second shorter. One rule must be measured
+with one clock everywhere.

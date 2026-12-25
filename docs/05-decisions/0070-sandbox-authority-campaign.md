@@ -176,6 +176,9 @@ Tested 2026-12-24: [EXP-0080](../06-experiments/EXP-0080-sandbox-repair-linux.md
   thread that ends attempts can wait up to 2 seconds for one of them, and the others end late. The [AI review](../06-experiments/ai-review-sandbox-second-repair.md) calls the commit ready with corrections. It found T12 too, and
   T13 to T15. The [third request](../06-experiments/sandbox-authority-third-request.md) asks for these four, and the
   owner decided on 2026-12-25 that they are repaired before anything is published.
+- **The third repair, `66b7442`,** was tested on 2026-12-25 ([EXP-0082](../06-experiments/EXP-0082-sandbox-third-repair-linux.md)). T1 to T15 hold. T16 is new: work that ends in the last second before
+  its limit can be reported `timed_out`. The [AI review](../06-experiments/ai-review-sandbox-third-repair.md) found T16 too, and two older faults, T17 and T18. The
+  [fourth request](../06-experiments/sandbox-authority-fourth-request.md) asks for these three. The owner decides by passing it on.
 - **Three rules of the checker were made more precise,** before any campaign run. They judged by a guess where the trace does not say. Each has a control.
 
 ### What happens to #3 and #5

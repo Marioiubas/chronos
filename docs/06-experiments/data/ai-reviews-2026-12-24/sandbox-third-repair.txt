@@ -1,0 +1,145 @@
+Reviewed by an AI agent that wrote neither side.
+
+I read `request.txt`, `repair.diff`, ADR-071, 076 to 082, the contract README, and the changed code and tests in both trees.
+I ran the programs you built in `sandbox-old` (0c6b0cf) and `sandbox-new` on Linux 6.18, as root, in a private mount namespace.
+Nothing in the two trees was changed.
+
+# Verdict
+
+**Ready with corrections.** T12, T13, T14 and T15 each meet their "good enough when" on Linux, with the old version failing the same
+runs. One new fault should be corrected first: a successful attempt can be reported `timed_out` up to one second before its
+`wall_secs` is over, and its outputs are then lost (finding 1). The other findings are older or small.
+
+# Findings
+
+**1. High. New. A command that ends in time with exit 0 is reported `timed_out`, without outputs.** Confirmed.
+- `Ending::look()` (`brokerd/src/exec/ending.rs:53-57`) and `Session::spent()` (`brokerd/src/enforcer.rs:195-203`) compare whole Unix
+  seconds with `deadline()` (`brokerd/src/exec.rs:450`), which is the start, rounded down to a second, plus `wall_secs`. The limit is
+  therefore up to 1 s too short. The enforcing thread itself uses the exact time.
+- `out/run.sh /srv/out/r/wall.py old|new`:
+
+  | attempt | old | new |
+  |---|---|---|
+  | `wall_secs` 1, `sleep 0.5` | 12 of 12 succeeded | 6 of 12 `timed_out` (whole run 0.62 s) |
+  | `wall_secs` 2, `sleep 1.3` | 10 of 10 | 3 of 10 `timed_out` (1.42 s) |
+  | `wall_secs` 5, `sleep 4.2` | 6 of 6 | 1 of 6 `timed_out` (4.28 s) |
+
+- The contract says `wall_secs` is for the whole session. ADR-082 decision 3 says that only an attempt read past its deadline is
+  affected; that is not true. The new test `nothing_succeeds_past_its_deadline` uses whole seconds with wide margins and cannot see it.
+- `not_after` has no such fault: it is itself a whole second.
+
+**2. Medium. Older. A slow teardown holds up revocations and starts with a fence.** Confirmed.
+- `conclude()` takes the `deciding()` read lock (`ending.rs:99`). The lock is still held when the session's cgroup is dropped, and that
+  waits up to 2.5 s for a killed process that cannot die. `broker revoke` for another attempt waits for the write side.
+- `out/r/cgrun.sh /srv/out/r/gate.py old|new`: a revocation of a healthy attempt took 2.51 s in both versions, and that attempt ran on
+  for 2.5 s. (Needs the special build described under T12.)
+- T12 asks only about locks that the enforcing thread needs, so the criterion is met. But the limits of ADR-078 and ADR-081 do not name
+  this, and it is the same kind of fault. Leases are not affected.
+
+**3. Medium. Older. `broker mcp connect` with pipes does not work on this kernel.** Confirmed.
+- An agent that starts it with pipes, sends a request and waits for the answer gets the answer to `initialize` and to nothing after
+  that: 0 of 20 calls in both versions. With my own stub, which uses plain read and write, 20 of 20 in both.
+  The stub also stays after the agent has ended, so the attempt runs on until its deadline.
+- `out/run.sh /srv/out/r/lockstep.py old|new [own]`. `strace` shows both threads of the stub inside `splice`, which `std::io::copy` uses
+  on Linux (`broker-cli/src/cmd/mcp.rs:71,75`, not changed here).
+- `python3 out/r/splice.py` shows the same with no broker at all, so the kernel (6.18.44) has a part in it. I tried no other kernel.
+- The tests give the stub a file, or a pipe that nobody waits on, and do not see this.
+
+**4. Low. New words. ADR-079 tells people to find the old daemon with `brokerd.pid`; that file is already gone.** Confirmed.
+- `server.rs:100` removes it before the sessions end, and `brokerd.lock` holds no pid. `t13.py V term`: no pid file while the daemon ends,
+  in both versions. The advice (ADR-079, line 47) cannot be followed as written.
+
+**5. Low. New. The record says `cancelled` or `succeeded` for the same event.** Confirmed.
+- The caller is killed in the same moment in which the command exits 0. `out/run.sh /srv/out/r/gone0.py old|new`, daemon paused meanwhile:
+  old: 16 of 16 rows `succeeded`. New: without outputs 8 of 8 `succeeded`; with a declared output 4 of 8 `cancelled` (8 of 8 in a second run), all with exit code 0.
+- Only the row differs; nobody is left to receive the result. ADR-082 does not mention it.
+
+**6. Low. Partly older. More than 2 MiB unread stops the relay in both directions, for good.** Confirmed.
+- One flag (`room`, `mcp/mod.rs:173`) stops reading from the agent *and* from the server. A server that first has to write its answer
+  then never reads on. `out/run.sh /srv/out/r/stall.py old|new`: 6 calls of 700 KB sent at once, with answers as large: 0 of 6 in both.
+- This is better than before: up to 4 such calls, and 10 of 100 KB, now work (old: none, even 2 of 100 KB).
+- ADR-081 names the limit, but only for the agent's close, not that a server which does read can hang too.
+
+**7. Low. Wrong numbers in ADR-081.** Confirmed.
+- "After the teardown's 2 s the attempt is concluded": with a stuck process the stop row came after 4.0 s and the answer after 6.5 s
+  (2 + 2 + 2.5; old: 8.0 and 10.6 s). `t12.py`.
+- Empty `s-*` cgroups of such sessions stay behind after the process has died, in both versions (older).
+
+**8. Low. Older. One test fails now and then on a busy machine.** Confirmed.
+- `unrecorded::a_revocation_refused_for_an_unreadable_file_ends_no_session` (unchanged) failed once in two loaded runs of
+  `agreement_tests`. With 24 copies at once (`out/r/flaky.sh`): new 16 of 2725, old 8 of 2836. I read that as the enforcing thread looking
+  while the file is unreadable for a moment. The rates are too small to say that the new code is worse.
+
+**9. Low. From reading.** `exec --plan` stops reading at `not_after` only, not when the daemon stops. The hash of an MCP server's program
+(`hash_cache`, at most 1 GB) cannot be interrupted. Neither is in the limits of ADR-082.
+
+# What I checked and found sound
+
+**T12** (`out/r/cgbuild.sh V`, then `out/r/cgrun.sh /srv/out/r/t12.py V`). **This used a special build, not yours.** This container has no
+memory, pids or cpu controllers, so I built copies in `out/` with three changes in `launcher/src/cgroup/linux.rs`: controllers are reported
+as present, missing control files are skipped, and only the `0::` line of `/proc/self/cgroup` is read. The kill code is unchanged. The
+slow kill is a process held by the cgroup freezer, not a slow disk. Three slow attempts, then a fourth that is due:
+
+  | fourth attempt | last beat after it was due, old | new |
+  |---|---|---|
+  | lease | +5.21 s | +0.20 s |
+  | lease, with a cgroup too | +5.00 s | +0.19 s |
+  | revoked | -0.03 s | -0.03 s |
+  | beside attempts that end by themselves | +1.59 s | +0.13 s |
+
+- The next attempt with a higher fence succeeded each time.
+- With your build and every `fsync` of the daemon taking 1.5 s (`fsync.py`), six leases ended 0.14 to 0.16 s late (old: 0.20 to 0.22 s).
+
+**T13** (`out/run.sh /srv/out/r/t13.py V`), 8 TB output, new version: ended 0.04 s after a revocation, 0.04 s after the lease,
+0.02 s after `not_after`. A newer fence succeeded after 0.11 s. After SIGTERM the next attempt succeeded after 0.52 s and the first one got
+`error/broker_unavailable`. A renewed lease was honoured during reading. Inputs and the program of 8 TB end the same way. Old: no end within
+12 to 14 s, and the next start failed after 15.4 s. `daemon stop` still refuses while sessions run; a revocation then ends them.
+The limits that ADR-082 names (no size limit, cancelling is not noticed while reading) are true.
+
+**T14** (`t14.py V 3`, own PID namespace, the number forced): old killed the stranger in 3 of 3 normal ends and 3 of 3 SIGTERM; new in
+0 of 12 cases. The number becomes free 3 to 4 ms before the result arrives.
+
+**T15** (`t15.py V CASE`, own server and stub), last beat after the attempt's normal end:
+
+  | second call | old | new |
+  |---|---|---|
+  | none | +20.0 s | +19.9 s |
+  | 300 KB | +66.0 s, the call's own end | +20.0 s |
+  | 4 of 900 KB | +66.0 s | +20.0 s, row says "the session it worked for has ended" |
+
+**The relay loses nothing** (`mcp.py V`): 160 mixed calls up to 880 KB, all correct and in order (old 2.34 s, new 2.57 s); 30 answers of
+900 KB; 600 KB then half close; round trip 2.6 ms in both. Better than before: the last answer of a server that exits with a large
+request unread now arrives (3 of 3; old 0 of 3).
+
+**Ordinary and edge attempts** (`compat.py`): 37 kinds plus the row counts, stop rows and refusals. State, reason, message, exit code,
+outputs and hashes are the same in old and new; the only difference is a clock value in one message. `audit verify` is good. A short attempt
+takes 115 ms in both.
+
+**Load** (`stress.py new 40`, ten at a time; old as control with `stress.py old 25 small`): 408 attempts of nine kinds, none with an unexpected end; afterwards no child, no zombie, and
+as many stop rows as start rows. Eight SIGTERMs at different moments: the daemon was gone after 1.1 to 1.7 s, no `succeeded` without
+cause, nothing left running, 481 starts and 481 stops. I found no deadlock and no panic.
+Behaviour change, as ADR-082 says: SIGTERM during 1 s of hashing gave `succeeded` before and gives `error/broker_unavailable` now.
+
+**Tests on Linux** (your built binaries): brokerd 164 passed, launcher 58 passed and 1 ignored, `m16_agreement` 4, `m17_over` 8,
+`m15_leases` 3, `m3_mcp` 2, no failure without load.
+
+**Tests, line by line:** I found none weakened. The wait in `m17_over` went from 300 to 120 s, which is stricter. Its hashing test now uses a
+1 TB sparse file with a deadline and expects `expired` in place of `input_mismatch`; its check that hashing was under way holds in every
+build. No invariant was removed. The gap is finding 1.
+
+# What I did not check
+
+- Real controllers and a kill during a real slow `fsync`: this container has none. The freezer stands in for it.
+- gVisor, KVM and the microVM prototype: not available; read only. The very small window for processes found by a search: read only.
+- macOS: not here. The whole suite, clippy, fmt, cvc5 and CI: not run; I ran the six test binaries above.
+- Finding 3 on another kernel. Network file systems.
+
+# Outside R
+
+- `m17_over` has a directory outside R compiled in (`.../sandbox-repair2/code/target/tmp`). My first run made eight empty
+  `mcp-work-*` directories there. I removed exactly those eight; later runs had a folder of R mounted there.
+- I made `/tmp/rv` for a moment and removed it, with what my own test run had left in it.
+- Daemons that I had to kill left about 12 small working directories `/tmp/broker-*` (176 KB each, from 07:54 to 08:25 UTC today). I cannot
+  prove for each that it is mine, so I left them. The two cgroups `rev17206` and `rev17655` were there before me.
+- The special builds and all scratch data are deleted. `fsync.py` first needs
+  `mkdir -p out/h && gcc -shared -fPIC -o out/h/slowsync.so out/r/slowsync.c -ldl`.
