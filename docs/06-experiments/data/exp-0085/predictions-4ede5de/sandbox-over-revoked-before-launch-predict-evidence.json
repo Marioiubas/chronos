@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-over-revoked-before-launch",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "over-revoked-before-launch.json",
+      "bytes": 640,
+      "sha256": "8bc460eaebe248fee442a60adc3918cbf07388f905fb9fd586fa6b4cb8636be1",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-over-revoked-before-launch\",\n  \"model\": \"sandbox-authority-4ede5de\",\n  \"scenario\": \"over-revoked-before-launch\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 20}},\n    {\"at\": 10, \"node\": \"n1\", \"revoke\": {\"attempt\": \"a1\", \"ticks\": 10}}\n  ],\n  \"faults\": [\n    {\"at\": 1, \"kind\": \"slow\", \"node\": \"n1\", \"before\": \"read-program\", \"ticks\": 60}\n  ],\n  \"description\": \"ADR-082, 4: a revocation comes and runs out while the program is read. Nothing starts.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed"
+  },
+  "identity_sha256": "2392d861d9a5ff11db0cdd7933832e2fff204d0a8cf2778d1467180450edf68f",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-over-revoked-before-launch-prediction.json",
+        "kind": "prediction",
+        "sha256": "2b22d70dda6fd07971134d8bf5b81d51e3084931d784cdcf547829543f27dafe",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "3b9e9f72fcafa13c74393d9f03c97e269b8c5b348c0e5a46680f90860e4c95d2",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "ebac6281b1667d15294e2fde4df2a4af03f395ef",
+    "tree": "clean",
+    "sources": "3e1786763e1ab7c26a4ea2a18fc52d285e02bf50cd9c7e3414f845ba3b7af98e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-over-revoked-before-launch-prediction.json",
+      "bytes": 5753,
+      "sha256": "2b22d70dda6fd07971134d8bf5b81d51e3084931d784cdcf547829543f27dafe"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "f6527dac874a8fc06c080472a5b19138bfb9b541934faaf57779bdbe17a8d5bc",
+    "execution_sha256": "f993d229c0586d1783b1b32762ac58e0caf4eb59878a9e858832cee6d57fa8bc",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

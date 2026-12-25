@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-untried-revoked-between-row-and-file",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "untried-revoked-between-row-and-file.json",
+      "bytes": 638,
+      "sha256": "6fa3cb641e8384c8589dd20b1b02dec663c6593025aba1d383cd5f0213f89a2c",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-untried-revoked-between-row-and-file\",\n  \"model\": \"sandbox-authority-b5bd38c\",\n  \"scenario\": \"untried-revoked-between-row-and-file\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 30}},\n    {\"at\": 33, \"node\": \"n1\", \"revoke\": {\"attempt\": \"a1\"}}\n  ],\n  \"faults\": [\n    {\"at\": 33, \"kind\": \"slow\", \"node\": \"n1\", \"before\": \"store-book\", \"ticks\": 20}\n  ],\n  \"description\": \"Untried, no fault: the attempt ends between the revocation's row and its file.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed",
+    "model": "sandbox-authority-4ede5de"
+  },
+  "identity_sha256": "d476ac17e5908db92f151934212e1a8fed4cf454a68a4b4c3ef733824062b1c0",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-untried-revoked-between-row-and-file-prediction.json",
+        "kind": "prediction",
+        "sha256": "b4270449121e229e1a49a0414f5fdebcf3134e0a2dd91cb92c0e9887f33f1cc4",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "6af182afd54c62d081d29695b931d80eab1609ae66f9ec515be6ca46a6db092e",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "ebac6281b1667d15294e2fde4df2a4af03f395ef",
+    "tree": "clean",
+    "sources": "3e1786763e1ab7c26a4ea2a18fc52d285e02bf50cd9c7e3414f845ba3b7af98e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-untried-revoked-between-row-and-file-prediction.json",
+      "bytes": 5741,
+      "sha256": "b4270449121e229e1a49a0414f5fdebcf3134e0a2dd91cb92c0e9887f33f1cc4"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "f6527dac874a8fc06c080472a5b19138bfb9b541934faaf57779bdbe17a8d5bc",
+    "execution_sha256": "13a86d8ab2c55365c8ac70ab77de14803f51ce915bdb8511e85ac830259c31cd",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

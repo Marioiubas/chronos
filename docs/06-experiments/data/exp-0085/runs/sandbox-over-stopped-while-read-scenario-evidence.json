@@ -1,0 +1,138 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "sandbox-over-stopped-while-read",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "over-stopped-while-read.json",
+      "bytes": 625,
+      "sha256": "3e543debbc40440630935657a700067e785ee2a855a295a23835f936483d97cc",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-over-stopped-while-read\",\n  \"model\": \"sandbox-authority-4ede5de\",\n  \"scenario\": \"over-stopped-while-read\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 20, \"outputs\": 200}},\n    {\"at\": 60, \"node\": \"n1\", \"revoke\": {\"attempt\": \"a1\"}}\n  ],\n  \"faults\": [\n    {\"at\": 55, \"kind\": \"log-down\", \"node\": \"n1\", \"ticks\": 20}\n  ],\n  \"description\": \"ADR-077: the attempt had already ended by itself and its outputs were read when it was stopped.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "sandbox-over-stopped-while-read",
+      "model": "sandbox-authority-4ede5de",
+      "scenario": "over-stopped-while-read",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "hosts": 1,
+        "margin": 20,
+        "sandbox": "dies-with-daemon",
+        "scheduler": "heard",
+        "without": []
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "start": {
+            "attempt": "a1",
+            "work": 20,
+            "outputs": 200,
+            "policy": 1
+          }
+        },
+        {
+          "at": 60,
+          "node": "n1",
+          "revoke": {
+            "attempt": "a1",
+            "ticks": 100000
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 55,
+          "kind": "log-down",
+          "node": "n1",
+          "ticks": 20
+        }
+      ],
+      "description": "ADR-077: the attempt had already ended by itself and its outputs were read when it was stopped."
+    },
+    "model_source": "sandbox@4ede5de73e5de67222cb72b639e5b8c7723c0d80 (main, not tagged)",
+    "randomness": "SplitMix64 keyed streams, one per host, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a command and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0070)"
+  },
+  "identity_sha256": "8cfbcab68faa9589c7c9487c3189ea0a9fd28ec1d17864dede86c154e3c1aa72",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "sandbox-over-stopped-while-read-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 23,
+        "passed": 7,
+        "failed": 0,
+        "not_exercised": 16,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-over-stopped-while-read-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "5750d8df3f36985b42218459217cc8b2ba709274f98d4733126c2e7a056d57e2",
+        "events": 79
+      },
+      {
+        "path": "sandbox-over-stopped-while-read-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "0fb817b5b8b03e5c4f335c77f713c575578f92e58634857e8e35805c3dc12119",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "4b0202a437a13a94deabc2f0d87283a7aab0cc352e797b1377447a4e141fe352",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "ebac6281b1667d15294e2fde4df2a4af03f395ef",
+    "tree": "clean",
+    "sources": "3e1786763e1ab7c26a4ea2a18fc52d285e02bf50cd9c7e3414f845ba3b7af98e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-over-stopped-while-read-trace.jsonl",
+      "bytes": 9321,
+      "sha256": "5750d8df3f36985b42218459217cc8b2ba709274f98d4733126c2e7a056d57e2"
+    },
+    {
+      "path": "sandbox-over-stopped-while-read-invariants.json",
+      "bytes": 11065,
+      "sha256": "0fb817b5b8b03e5c4f335c77f713c575578f92e58634857e8e35805c3dc12119"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "f6527dac874a8fc06c080472a5b19138bfb9b541934faaf57779bdbe17a8d5bc",
+    "execution_sha256": "225449e6b47190baf2b0888e3b779f68b7597aa500be3377a8e26e930b63c77b",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

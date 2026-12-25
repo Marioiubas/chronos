@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-t1-revocation-not-stored",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "t1-revocation-not-stored.json",
+      "bytes": 611,
+      "sha256": "1da0291d2d4acc36194b004fc038b093871563b6ebf10ca8ac01f3eacfd53136",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-t1-revocation-not-stored\",\n  \"model\": \"sandbox-authority-b5bd38c\",\n  \"scenario\": \"t1-revocation-not-stored\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 100}},\n    {\"at\": 20, \"node\": \"n1\", \"revoke\": {\"attempt\": \"a1\"}}\n  ],\n  \"faults\": [\n    {\"at\": 20, \"kind\": \"records-down\", \"node\": \"n1\", \"ticks\": 20}\n  ],\n  \"description\": \"Trial T1: the revocation file cannot be replaced after the session.revoked row is written.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed",
+    "model": "sandbox-authority-4ede5de"
+  },
+  "identity_sha256": "f472cc0aba0a4e7ddc17d2d49d8efe554b34ffb54c360dfaec5c4a2b5917ff24",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-t1-revocation-not-stored-prediction.json",
+        "kind": "prediction",
+        "sha256": "71a3f80d52dceba3e7f9a5e4a3f2b7742366547875d7eaf68adfcc82c83d6f2c",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "37c3fa1ffd9e88e561f068de67ebbdac803edb142c0fcebbf875789f9a40a07c",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "ebac6281b1667d15294e2fde4df2a4af03f395ef",
+    "tree": "clean",
+    "sources": "3e1786763e1ab7c26a4ea2a18fc52d285e02bf50cd9c7e3414f845ba3b7af98e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-t1-revocation-not-stored-prediction.json",
+      "bytes": 5717,
+      "sha256": "71a3f80d52dceba3e7f9a5e4a3f2b7742366547875d7eaf68adfcc82c83d6f2c"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "f6527dac874a8fc06c080472a5b19138bfb9b541934faaf57779bdbe17a8d5bc",
+    "execution_sha256": "45b4f35523bb725f7c8f9c1ed0c9ebab3d8d3e68fd0b1679e3a889f27596a08c",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

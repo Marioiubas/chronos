@@ -1,0 +1,123 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "sandbox-t9-call-after-a-normal-end",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "t9-call-after-a-normal-end.json",
+      "bytes": 480,
+      "sha256": "bb2ad41967a0bb2c8221c9c34d60e6459b5b59b74afc4eccfc2e5d02d5b7a615",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-t9-call-after-a-normal-end\",\n  \"model\": \"sandbox-authority-4ede5de\",\n  \"scenario\": \"t9-call-after-a-normal-end\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 40, \"mcp\": 400}}\n  ],\n  \"description\": \"Trial T9, the owner's answer: after a normal end a call may go on, and only for a while.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "sandbox-t9-call-after-a-normal-end",
+      "model": "sandbox-authority-4ede5de",
+      "scenario": "t9-call-after-a-normal-end",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "hosts": 1,
+        "margin": 20,
+        "sandbox": "dies-with-daemon",
+        "scheduler": "heard",
+        "without": []
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "start": {
+            "attempt": "a1",
+            "work": 40,
+            "policy": 1,
+            "mcp": 400
+          }
+        }
+      ],
+      "faults": [],
+      "description": "Trial T9, the owner's answer: after a normal end a call may go on, and only for a while."
+    },
+    "model_source": "sandbox@4ede5de73e5de67222cb72b639e5b8c7723c0d80 (main, not tagged)",
+    "randomness": "SplitMix64 keyed streams, one per host, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a command and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0070)"
+  },
+  "identity_sha256": "507fb9ebf4d94c4fdcb8c0cd4f350ab00a32fea242d859621e77d32399721a25",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "sandbox-t9-call-after-a-normal-end-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 23,
+        "passed": 5,
+        "failed": 0,
+        "not_exercised": 18,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-t9-call-after-a-normal-end-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "6f93f65a28d84b3181dc562aa6a39f30051cb38a2f6040e4a981a00a3d556ae0",
+        "events": 123
+      },
+      {
+        "path": "sandbox-t9-call-after-a-normal-end-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "cb8ac657617dc19660328dce9de2b86fc38effd55ccd7c0b65e511fcea275f3b",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "47d090ddcdfa869f65ac92259f8b9d2f1dab8141c09d14b4b26cec41731734eb",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "ebac6281b1667d15294e2fde4df2a4af03f395ef",
+    "tree": "clean",
+    "sources": "3e1786763e1ab7c26a4ea2a18fc52d285e02bf50cd9c7e3414f845ba3b7af98e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-t9-call-after-a-normal-end-trace.jsonl",
+      "bytes": 13240,
+      "sha256": "6f93f65a28d84b3181dc562aa6a39f30051cb38a2f6040e4a981a00a3d556ae0"
+    },
+    {
+      "path": "sandbox-t9-call-after-a-normal-end-invariants.json",
+      "bytes": 11089,
+      "sha256": "cb8ac657617dc19660328dce9de2b86fc38effd55ccd7c0b65e511fcea275f3b"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "f6527dac874a8fc06c080472a5b19138bfb9b541934faaf57779bdbe17a8d5bc",
+    "execution_sha256": "f6d2e4b708c200fb541506d84d4e5ee807bcd4eec91ad16425be6dcb8c3f7ec8",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

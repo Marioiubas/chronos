@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-t21-granted-while-it-starts",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "t21-granted-while-it-starts.json",
+      "bytes": 728,
+      "sha256": "76449fcf65b8045a974dd21d74d8e4f1418a0170303a730e7eb33249dabba322",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-t21-granted-while-it-starts\",\n  \"model\": \"sandbox-authority-4ede5de\",\n  \"scenario\": \"t21-granted-while-it-starts\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 300}},\n    {\"at\": 40, \"node\": \"n1\", \"ask\": {\"attempt\": \"a1\"}},\n    {\"at\": 50, \"node\": \"n1\", \"grant\": {\"attempt\": \"a1\"}}\n  ],\n  \"faults\": [\n    {\"at\": 1, \"kind\": \"slow\", \"node\": \"n1\", \"before\": \"register\", \"ticks\": 100}\n  ],\n  \"description\": \"Trial T21: the attempt runs and asks for an approval before its session is registered. The grant is put on record and has no effect.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed"
+  },
+  "identity_sha256": "0024efcb5f7b188107d80aa5832865ac44f779fc1c721132f642c8f34eb61a8c",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 20
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-t21-granted-while-it-starts-prediction.json",
+        "kind": "prediction",
+        "sha256": "d2113ccadabf58147e098f27f50bf2fe8c1fa1238baeb313fbbff88d20548963",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "18cbe7f82273241fb9405c1920eb484b59bd9bed876de6d1dcdd514dfc01bb62",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "ebac6281b1667d15294e2fde4df2a4af03f395ef",
+    "tree": "clean",
+    "sources": "3e1786763e1ab7c26a4ea2a18fc52d285e02bf50cd9c7e3414f845ba3b7af98e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-t21-granted-while-it-starts-prediction.json",
+      "bytes": 5750,
+      "sha256": "d2113ccadabf58147e098f27f50bf2fe8c1fa1238baeb313fbbff88d20548963"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "f6527dac874a8fc06c080472a5b19138bfb9b541934faaf57779bdbe17a8d5bc",
+    "execution_sha256": "2d6cf0473d87d949771f5e61792f3007711d40a12a6082177ebbe1ba43336232",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

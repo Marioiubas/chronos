@@ -1,0 +1,124 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "sandbox-over-server-starts-late",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "over-server-starts-late.json",
+      "bytes": 516,
+      "sha256": "9c9492cc76bb423d2452e1e9400780adf5750125a4f240664b92b34f0d5937f0",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-over-server-starts-late\",\n  \"model\": \"sandbox-authority-4ede5de\",\n  \"scenario\": \"over-server-starts-late\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 30, \"mcp\": 400, \"mcp_start\": 70}}\n  ],\n  \"description\": \"Starting an MCP server takes longer than the attempt runs. It works for the rest of the while after a normal end.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "sandbox-over-server-starts-late",
+      "model": "sandbox-authority-4ede5de",
+      "scenario": "over-server-starts-late",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "hosts": 1,
+        "margin": 20,
+        "sandbox": "dies-with-daemon",
+        "scheduler": "heard",
+        "without": []
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "start": {
+            "attempt": "a1",
+            "work": 30,
+            "policy": 1,
+            "mcp": 400,
+            "mcp_start": 70
+          }
+        }
+      ],
+      "faults": [],
+      "description": "Starting an MCP server takes longer than the attempt runs. It works for the rest of the while after a normal end."
+    },
+    "model_source": "sandbox@4ede5de73e5de67222cb72b639e5b8c7723c0d80 (main, not tagged)",
+    "randomness": "SplitMix64 keyed streams, one per host, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a command and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0070)"
+  },
+  "identity_sha256": "297a722c23daa0c210b22f56221e02e340d83a2791380226413bf09682ade741",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "sandbox-over-server-starts-late-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 23,
+        "passed": 5,
+        "failed": 0,
+        "not_exercised": 18,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-over-server-starts-late-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "d31841d882dadb1605f65840b6fac581de0eba61184d3e16958de00fd0ba55f4",
+        "events": 116
+      },
+      {
+        "path": "sandbox-over-server-starts-late-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "a8af1c595e1436c32f68277869ca1d6a6b66a6d4443199f12ec79fd0cd990b21",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "4c4e81de4188c071635f6c5dc7a95f4f9602ea8ab9c0f3b92d936a8e7fa28b6e",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "ebac6281b1667d15294e2fde4df2a4af03f395ef",
+    "tree": "clean",
+    "sources": "3e1786763e1ab7c26a4ea2a18fc52d285e02bf50cd9c7e3414f845ba3b7af98e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-over-server-starts-late-trace.jsonl",
+      "bytes": 12578,
+      "sha256": "d31841d882dadb1605f65840b6fac581de0eba61184d3e16958de00fd0ba55f4"
+    },
+    {
+      "path": "sandbox-over-server-starts-late-invariants.json",
+      "bytes": 11083,
+      "sha256": "a8af1c595e1436c32f68277869ca1d6a6b66a6d4443199f12ec79fd0cd990b21"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "f6527dac874a8fc06c080472a5b19138bfb9b541934faaf57779bdbe17a8d5bc",
+    "execution_sha256": "ee2c655b3fa94bff3ed2ed432a7bf831c3c2b52e88d599a3a65afb0a067105e3",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

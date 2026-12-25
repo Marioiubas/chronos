@@ -22,9 +22,10 @@ tags: [chronos]
   small corrections. The owner has the [fifth request](../06-experiments/sandbox-authority-fifth-request.md): they decided that the draft pull request is opened after
   the corrections. When they bring its number and last commit, test that commit and have an AI read what changed since `f70807d`.
 - **Sandbox pull request 27 is merged** (`main` at `4ede5de`, same tree as `a207ee2`, tested on Linux, [EXP-0084](../06-experiments/EXP-0084-sandbox-draft-pull-request-linux.md), [AI review](../06-experiments/ai-review-sandbox-draft-pull-request.md)). The
-  [AI review](../06-experiments/ai-review-sandbox-last-commit.md) of `a207ee2` says good with corrections; the owner has the [seventh request](../06-experiments/sandbox-authority-seventh-request.md), not urgent. **Next: the third model,** for `4ede5de`. The two
-  earlier models stay as they are. It must not promise an end row for a session that is given up after 10 s.
-- **The third model waits** for the commit that will be published.
+  [AI review](../06-experiments/ai-review-sandbox-last-commit.md) of `a207ee2` says good with corrections; the owner has the [seventh request](../06-experiments/sandbox-authority-seventh-request.md), not urgent. The two earlier models stay as they are.
+- **The third model is built** ([EXP-0085](../06-experiments/EXP-0085-sandbox-merged-model.md), [AI review](../06-experiments/ai-review-sandbox-merged-model.md)). It shows **three new faults in the public `main`, T19 to T21, all private**: publish
+  nothing about them until the owner decides. The owner has the [eighth request](../06-experiments/sandbox-authority-eighth-request.md), which replaces the seventh. When a commit comes back: test it on Linux, AI review, new model name
+  (the three proposed repairs are already in `Repair`). S2 waits for that decision, and needs write access to Sandbox.
 
 ## Before (2026-12-24, Sandbox's repair tested on Linux)
 

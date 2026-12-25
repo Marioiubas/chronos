@@ -1,0 +1,134 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "sandbox-t9-call-and-the-next-attempt",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "t9-call-and-the-next-attempt.json",
+      "bytes": 594,
+      "sha256": "d945370d2bce7af8b6d67f5207e1c7a71bc8ae09e43dcb195c63b830373f67ba",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-t9-call-and-the-next-attempt\",\n  \"model\": \"sandbox-authority-4ede5de\",\n  \"scenario\": \"t9-call-and-the-next-attempt\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"fence\": 1, \"work\": 40, \"mcp\": 400}},\n    {\"at\": 100, \"node\": \"n1\", \"start\": {\"attempt\": \"a2\", \"fence\": 2, \"work\": 30}}\n  ],\n  \"description\": \"Trial T9: the attempt ended by itself, its MCP server still works, and a newer attempt takes the fence.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "sandbox-t9-call-and-the-next-attempt",
+      "model": "sandbox-authority-4ede5de",
+      "scenario": "t9-call-and-the-next-attempt",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "hosts": 1,
+        "margin": 20,
+        "sandbox": "dies-with-daemon",
+        "scheduler": "heard",
+        "without": []
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "start": {
+            "attempt": "a1",
+            "fence": 1,
+            "work": 40,
+            "policy": 1,
+            "mcp": 400
+          }
+        },
+        {
+          "at": 100,
+          "node": "n1",
+          "start": {
+            "attempt": "a2",
+            "fence": 2,
+            "work": 30,
+            "policy": 1
+          }
+        }
+      ],
+      "faults": [],
+      "description": "Trial T9: the attempt ended by itself, its MCP server still works, and a newer attempt takes the fence."
+    },
+    "model_source": "sandbox@4ede5de73e5de67222cb72b639e5b8c7723c0d80 (main, not tagged)",
+    "randomness": "SplitMix64 keyed streams, one per host, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a command and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0070)"
+  },
+  "identity_sha256": "381ab54a97278d954085eff3cee1e8e1a58e47c2da20e175dae3783ddf2a4125",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "sandbox-t9-call-and-the-next-attempt-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 23,
+        "passed": 6,
+        "failed": 0,
+        "not_exercised": 17,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-t9-call-and-the-next-attempt-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "a802da9166bbeafbf4e00da635f8a91ad79c3286f5a9fe6166d9632d595edabe",
+        "events": 127
+      },
+      {
+        "path": "sandbox-t9-call-and-the-next-attempt-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "548dc0ee563bc305cb6fa3fd0b7f32a7bdfc3fd698d44a19f2d77179b153a22f",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "b5f0478d44268c2995c82a545fed893e64e00cf1a20d46fadf46e2f4f212f97a",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "ebac6281b1667d15294e2fde4df2a4af03f395ef",
+    "tree": "clean",
+    "sources": "3e1786763e1ab7c26a4ea2a18fc52d285e02bf50cd9c7e3414f845ba3b7af98e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-t9-call-and-the-next-attempt-trace.jsonl",
+      "bytes": 14460,
+      "sha256": "a802da9166bbeafbf4e00da635f8a91ad79c3286f5a9fe6166d9632d595edabe"
+    },
+    {
+      "path": "sandbox-t9-call-and-the-next-attempt-invariants.json",
+      "bytes": 11084,
+      "sha256": "548dc0ee563bc305cb6fa3fd0b7f32a7bdfc3fd698d44a19f2d77179b153a22f"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "f6527dac874a8fc06c080472a5b19138bfb9b541934faaf57779bdbe17a8d5bc",
+    "execution_sha256": "12b0c87067dc614e937aa9a8461203fef54ea3d464461bfef3342cf0b1b90cd9",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

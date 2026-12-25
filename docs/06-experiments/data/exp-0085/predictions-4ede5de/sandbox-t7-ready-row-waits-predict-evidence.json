@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-t7-ready-row-waits",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "t7-ready-row-waits.json",
+      "bytes": 631,
+      "sha256": "48434ce821306849b62e6868a75c3edff20ebef2176cd22361f0d9698fe48df4",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-t7-ready-row-waits\",\n  \"model\": \"sandbox-authority-5b294e4\",\n  \"scenario\": \"t7-ready-row-waits\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"fence\": 1, \"lease\": 40, \"work\": 300}}\n  ],\n  \"faults\": [\n    {\"at\": 1, \"kind\": \"slow\", \"node\": \"n1\", \"before\": \"ready-row\", \"ticks\": 80}\n  ],\n  \"description\": \"Trial T7, predicted by the model before it was tried: the log holds up the session.ready row, and the daemon looks at the lease only after it.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed",
+    "model": "sandbox-authority-4ede5de"
+  },
+  "identity_sha256": "b6484de66ee2fdb06dfcf0cead0c6913a6d1e53ff42951331fc04a56f01b2a6d",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-t7-ready-row-waits-prediction.json",
+        "kind": "prediction",
+        "sha256": "87370cd6fcf3b3a6a73cb3f5149ffbb6fcb513cfde96649848d953d7819c6ba4",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "851961ee34d5eeadc439698fd1b8411cef2908853e31a649d0f5a1c944397a4c",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "ebac6281b1667d15294e2fde4df2a4af03f395ef",
+    "tree": "clean",
+    "sources": "3e1786763e1ab7c26a4ea2a18fc52d285e02bf50cd9c7e3414f845ba3b7af98e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-t7-ready-row-waits-prediction.json",
+      "bytes": 5710,
+      "sha256": "87370cd6fcf3b3a6a73cb3f5149ffbb6fcb513cfde96649848d953d7819c6ba4"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "f6527dac874a8fc06c080472a5b19138bfb9b541934faaf57779bdbe17a8d5bc",
+    "execution_sha256": "bcf0763c88494dac1ec74347e7f2cb65fddd2d82b4e8781c427f127809543006",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

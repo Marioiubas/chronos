@@ -1,0 +1,138 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "sandbox-over-revoked-after-its-program-was-read",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "over-revoked-after-its-program-was-read.json",
+      "bytes": 750,
+      "sha256": "bcf9bafa5cb25005e27c5ce09150f034b600eb0e86d081b3e40299765463bfd1",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-over-revoked-after-its-program-was-read\",\n  \"model\": \"sandbox-authority-4ede5de\",\n  \"scenario\": \"over-revoked-after-its-program-was-read\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 300}},\n    {\"at\": 10, \"node\": \"n1\", \"revoke\": {\"attempt\": \"a1\", \"ticks\": 10}}\n  ],\n  \"faults\": [\n    {\"at\": 1, \"kind\": \"slow\", \"node\": \"n1\", \"before\": \"start-row\", \"ticks\": 60}\n  ],\n  \"description\": \"The revocation comes and runs out after the program was read and before the start is on record. Nothing asks about it any more, so the attempt starts, and is ended at once.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "sandbox-over-revoked-after-its-program-was-read",
+      "model": "sandbox-authority-4ede5de",
+      "scenario": "over-revoked-after-its-program-was-read",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "hosts": 1,
+        "margin": 20,
+        "sandbox": "dies-with-daemon",
+        "scheduler": "heard",
+        "without": []
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "start": {
+            "attempt": "a1",
+            "work": 300,
+            "policy": 1
+          }
+        },
+        {
+          "at": 10,
+          "node": "n1",
+          "revoke": {
+            "attempt": "a1",
+            "ticks": 10
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 1,
+          "kind": "slow",
+          "node": "n1",
+          "before": "start-row",
+          "ticks": 60
+        }
+      ],
+      "description": "The revocation comes and runs out after the program was read and before the start is on record. Nothing asks about it any more, so the attempt starts, and is ended at once."
+    },
+    "model_source": "sandbox@4ede5de73e5de67222cb72b639e5b8c7723c0d80 (main, not tagged)",
+    "randomness": "SplitMix64 keyed streams, one per host, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a command and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0070)"
+  },
+  "identity_sha256": "49d54d52f8fb9c2e8bab547de7a488445edb76c600fd3a34efc4c224d70bd545",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "sandbox-over-revoked-after-its-program-was-read-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 23,
+        "passed": 4,
+        "failed": 0,
+        "not_exercised": 19,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-over-revoked-after-its-program-was-read-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "8bb5dc3caa10d642c10178e0504104b2ef441da309f2ec40160da155a813a220",
+        "events": 57
+      },
+      {
+        "path": "sandbox-over-revoked-after-its-program-was-read-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "16f7fd85cea0c1e9b573d8b540bbdc195b1163021c7a102597db468715ecc43c",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "e70f3cbd317f2f30f103743594aa224d6aba8b883f1bf0a2c20a9220f5307fe2",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "ebac6281b1667d15294e2fde4df2a4af03f395ef",
+    "tree": "clean",
+    "sources": "3e1786763e1ab7c26a4ea2a18fc52d285e02bf50cd9c7e3414f845ba3b7af98e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-over-revoked-after-its-program-was-read-trace.jsonl",
+      "bytes": 7035,
+      "sha256": "8bb5dc3caa10d642c10178e0504104b2ef441da309f2ec40160da155a813a220"
+    },
+    {
+      "path": "sandbox-over-revoked-after-its-program-was-read-invariants.json",
+      "bytes": 11124,
+      "sha256": "16f7fd85cea0c1e9b573d8b540bbdc195b1163021c7a102597db468715ecc43c"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "f6527dac874a8fc06c080472a5b19138bfb9b541934faaf57779bdbe17a8d5bc",
+    "execution_sha256": "c170ed8add4feff31f08098e443542adeeb35818ff7e6e1437ac8acc0e410fbf",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

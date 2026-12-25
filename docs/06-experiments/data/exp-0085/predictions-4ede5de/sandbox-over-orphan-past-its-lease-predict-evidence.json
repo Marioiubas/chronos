@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-over-orphan-past-its-lease",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "over-orphan-past-its-lease.json",
+      "bytes": 647,
+      "sha256": "b59d1f2f3e02cde11dbc930c362d7a66cf7e88cf83320574d9cd6cc21022c9e9",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-over-orphan-past-its-lease\",\n  \"model\": \"sandbox-authority-4ede5de\",\n  \"scenario\": \"over-orphan-past-its-lease\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1, \"sandbox\": \"outlives-daemon\"},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"fence\": 1, \"lease\": 40, \"work\": 300}}\n  ],\n  \"faults\": [\n    {\"at\": 1, \"kind\": \"kill\", \"node\": \"n1\", \"after\": \"launch\"}\n  ],\n  \"description\": \"On macOS a sandbox outlives a killed daemon. Before the caller knows the session, nobody is left to end it, and its lease passes.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed"
+  },
+  "identity_sha256": "fecd237b030dcdc6dfae784a25ef53202f073333f1b5e3aff59ee285ed2df26d",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 20
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-over-orphan-past-its-lease-prediction.json",
+        "kind": "prediction",
+        "sha256": "f6789072b1e0330172ab95377e5bee8b718d2ba921b6f8a8513163e2dd667647",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "e58191036f9571fc3aa222963265b297b743119a5fdb05b4c43a2adc81c4f755",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "ebac6281b1667d15294e2fde4df2a4af03f395ef",
+    "tree": "clean",
+    "sources": "3e1786763e1ab7c26a4ea2a18fc52d285e02bf50cd9c7e3414f845ba3b7af98e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-over-orphan-past-its-lease-prediction.json",
+      "bytes": 5714,
+      "sha256": "f6789072b1e0330172ab95377e5bee8b718d2ba921b6f8a8513163e2dd667647"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "f6527dac874a8fc06c080472a5b19138bfb9b541934faaf57779bdbe17a8d5bc",
+    "execution_sha256": "71cff3f139590634f33d73c1eebbdd47004cf5619adf47cec9790f62e7f8e3cd",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

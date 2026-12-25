@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-over-server-starts-too-late",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "over-server-starts-too-late.json",
+      "bytes": 603,
+      "sha256": "8135a30d8f3d9a9cb805e1ab165c2566cb3a117879571ac3b6acd5bffd5a581d",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-over-server-starts-too-late\",\n  \"model\": \"sandbox-authority-4ede5de\",\n  \"scenario\": \"over-server-starts-too-late\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 300, \"mcp\": 300, \"mcp_start\": 70}},\n    {\"at\": 40, \"node\": \"n1\", \"revoke\": {\"attempt\": \"a1\"}}\n  ],\n  \"description\": \"The attempt is revoked while its MCP server is being started. Nothing asks again before it runs, and it is ended as soon as it does.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed"
+  },
+  "identity_sha256": "24ccd6e3c5206e78708974d292a078eebc1b47cd52dc575f7bf7a65749321311",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-over-server-starts-too-late-prediction.json",
+        "kind": "prediction",
+        "sha256": "caab51f278401b0855d8a7186efb9458260dd97bea07d4ea9d7ddc64d0dadc71",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "8cc73c37a87e8500b32370c18c726c6d5a29c4d75ff2272497fa4567f00f22fa",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "ebac6281b1667d15294e2fde4df2a4af03f395ef",
+    "tree": "clean",
+    "sources": "3e1786763e1ab7c26a4ea2a18fc52d285e02bf50cd9c7e3414f845ba3b7af98e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-over-server-starts-too-late-prediction.json",
+      "bytes": 5715,
+      "sha256": "caab51f278401b0855d8a7186efb9458260dd97bea07d4ea9d7ddc64d0dadc71"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "f6527dac874a8fc06c080472a5b19138bfb9b541934faaf57779bdbe17a8d5bc",
+    "execution_sha256": "f8038ac6440c69aea5f507f1d1463db0d69c7214fd8beeabc0f9913f8134704d",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

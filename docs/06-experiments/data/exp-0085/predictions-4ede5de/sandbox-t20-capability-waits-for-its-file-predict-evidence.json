@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-t20-capability-waits-for-its-file",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "t20-capability-waits-for-its-file.json",
+      "bytes": 689,
+      "sha256": "921575421950aa6e5a0a2f80cd3627c7363ab28847a56c919b4de09256aebb6d",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-t20-capability-waits-for-its-file\",\n  \"model\": \"sandbox-authority-4ede5de\",\n  \"scenario\": \"t20-capability-waits-for-its-file\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 300, \"mcp\": 300, \"capability\": \"c1\"}},\n    {\"at\": 60, \"node\": \"n1\", \"revoke\": {\"capability\": \"c1\"}}\n  ],\n  \"faults\": [\n    {\"at\": 60, \"kind\": \"slow\", \"node\": \"n1\", \"before\": \"store-book\", \"ticks\": 40}\n  ],\n  \"description\": \"T20 for a capability, whose revocation is written in the same order. Not tried on the real program.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed"
+  },
+  "identity_sha256": "1b3de2af0a960e1b817df21d45d4bd70abc428bc49effab055a3555680770d71",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 20
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-t20-capability-waits-for-its-file-prediction.json",
+        "kind": "prediction",
+        "sha256": "bda0992b04f6657b2d3422e9f481a4d872fcd99935afef6692e1bdf3f4339e34",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "083b1aa637987bc11ba326351cf5b79bb759eb71590c551467d5ab17b080ff1d",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "ebac6281b1667d15294e2fde4df2a4af03f395ef",
+    "tree": "clean",
+    "sources": "3e1786763e1ab7c26a4ea2a18fc52d285e02bf50cd9c7e3414f845ba3b7af98e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-t20-capability-waits-for-its-file-prediction.json",
+      "bytes": 5730,
+      "sha256": "bda0992b04f6657b2d3422e9f481a4d872fcd99935afef6692e1bdf3f4339e34"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "f6527dac874a8fc06c080472a5b19138bfb9b541934faaf57779bdbe17a8d5bc",
+    "execution_sha256": "19237d7ab9470ccf55c041a63a69f7a00cdbcdff3a773634a8c63eff344b23f6",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

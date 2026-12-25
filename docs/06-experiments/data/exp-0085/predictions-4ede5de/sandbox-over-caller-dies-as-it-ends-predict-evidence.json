@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-over-caller-dies-as-it-ends",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "over-caller-dies-as-it-ends.json",
+      "bytes": 595,
+      "sha256": "d8f764c00678c39017669e05d8157219778a014ce36e1f1e9e683ddb16219ef5",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-over-caller-dies-as-it-ends\",\n  \"model\": \"sandbox-authority-4ede5de\",\n  \"scenario\": \"over-caller-dies-as-it-ends\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 30}}\n  ],\n  \"faults\": [\n    {\"at\": 1, \"kind\": \"caller-dies\", \"node\": \"n1\", \"before\": \"settle\"}\n  ],\n  \"description\": \"The caller dies just after the command ended with 0 and nothing is to be read: the row says succeeded, and nobody hears it.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed"
+  },
+  "identity_sha256": "2a806e1f3cc09e804bd76ac999b1ebce8dc9bbf1f87226a6dc6080c314a00c3c",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-over-caller-dies-as-it-ends-prediction.json",
+        "kind": "prediction",
+        "sha256": "9a73a6c804854c622ddb79830655d4577c013e060be862de44b337c2a160081f",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "256fd53f58034cb8a818c9c9086dc490851d197f76cfd6f263f7f293a8419d0c",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "ebac6281b1667d15294e2fde4df2a4af03f395ef",
+    "tree": "clean",
+    "sources": "3e1786763e1ab7c26a4ea2a18fc52d285e02bf50cd9c7e3414f845ba3b7af98e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-over-caller-dies-as-it-ends-prediction.json",
+      "bytes": 5727,
+      "sha256": "9a73a6c804854c622ddb79830655d4577c013e060be862de44b337c2a160081f"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "f6527dac874a8fc06c080472a5b19138bfb9b541934faaf57779bdbe17a8d5bc",
+    "execution_sha256": "b0e453b87255e999684a2ea6ef2c1927d1dc83d26755cfe52d0e965de71f7656",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

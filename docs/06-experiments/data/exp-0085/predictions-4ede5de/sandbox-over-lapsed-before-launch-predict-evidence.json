@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-over-lapsed-before-launch",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "over-lapsed-before-launch.json",
+      "bytes": 586,
+      "sha256": "1bef14d071a8ee372942aafbfafc0ff9c8784cb47e220ddbe33c5b4d9f18a2b6",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-over-lapsed-before-launch\",\n  \"model\": \"sandbox-authority-4ede5de\",\n  \"scenario\": \"over-lapsed-before-launch\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"fence\": 1, \"lease\": 30, \"work\": 20}}\n  ],\n  \"faults\": [\n    {\"at\": 1, \"kind\": \"slow\", \"node\": \"n1\", \"before\": \"read-program\", \"ticks\": 60}\n  ],\n  \"description\": \"ADR-078 and ADR-082, 4: the lease ends while the program is read. Nothing starts.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed"
+  },
+  "identity_sha256": "47dff70c91c32f24e923489b663f77a5017a419a6e871b67d6e864b8b95e8531",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-over-lapsed-before-launch-prediction.json",
+        "kind": "prediction",
+        "sha256": "906a65ee3a3733c6eddd09ff4f5af0be4e36814ee8449475220c1cb948d8374f",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "9e0f06812879bf6953a899d843b5845e2c29166df19ab228348f59f9ff010fa3",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "ebac6281b1667d15294e2fde4df2a4af03f395ef",
+    "tree": "clean",
+    "sources": "3e1786763e1ab7c26a4ea2a18fc52d285e02bf50cd9c7e3414f845ba3b7af98e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-over-lapsed-before-launch-prediction.json",
+      "bytes": 5734,
+      "sha256": "906a65ee3a3733c6eddd09ff4f5af0be4e36814ee8449475220c1cb948d8374f"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "f6527dac874a8fc06c080472a5b19138bfb9b541934faaf57779bdbe17a8d5bc",
+    "execution_sha256": "ee32e1bba20db1db7bdc8f2a789aaf4629a5298de457f3a2c2d5665b63cd6909",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

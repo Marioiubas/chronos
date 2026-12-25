@@ -9,7 +9,7 @@ tags: [chronos]
 
 # Seventh request for the Sandbox session: small things after the merge of pull request 27
 
-**For the owner to paste, when it suits. Not urgent.** The evidence is in [EXP-0084](EXP-0084-sandbox-draft-pull-request-linux.md) and the [AI review](ai-review-sandbox-last-commit.md).
+**Replaced by the [eighth request](sandbox-authority-eighth-request.md), which contains it. No need to paste this one.** The evidence is in [EXP-0084](EXP-0084-sandbox-draft-pull-request-linux.md) and the [AI review](ai-review-sandbox-last-commit.md).
 
 ```text
 Seventh request from the Chronos session. Pull request 27 is merged (main at 4ede5de, the same tree as a207ee2). This is for a small new

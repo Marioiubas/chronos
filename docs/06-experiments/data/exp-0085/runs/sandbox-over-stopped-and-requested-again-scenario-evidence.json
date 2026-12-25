@@ -1,0 +1,146 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "sandbox-over-stopped-and-requested-again",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "over-stopped-and-requested-again.json",
+      "bytes": 724,
+      "sha256": "4f295271d2df58dc3adccdb39b9b4aa61b922c55cfd53af48b6d6606d7d2b2c5",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-over-stopped-and-requested-again\",\n  \"model\": \"sandbox-authority-4ede5de\",\n  \"scenario\": \"over-stopped-and-requested-again\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 300}},\n    {\"at\": 50, \"node\": \"n1\", \"revoke\": {\"attempt\": \"a1\"}},\n    {\"at\": 150, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 30}}\n  ],\n  \"faults\": [\n    {\"at\": 45, \"kind\": \"log-down\", \"node\": \"n1\", \"ticks\": 50}\n  ],\n  \"description\": \"ADR-077: a revocation that cannot be recorded stops the attempt. It is not revoked, so the same attempt can start again.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "sandbox-over-stopped-and-requested-again",
+      "model": "sandbox-authority-4ede5de",
+      "scenario": "over-stopped-and-requested-again",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "hosts": 1,
+        "margin": 20,
+        "sandbox": "dies-with-daemon",
+        "scheduler": "heard",
+        "without": []
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "start": {
+            "attempt": "a1",
+            "work": 300,
+            "policy": 1
+          }
+        },
+        {
+          "at": 50,
+          "node": "n1",
+          "revoke": {
+            "attempt": "a1",
+            "ticks": 100000
+          }
+        },
+        {
+          "at": 150,
+          "node": "n1",
+          "start": {
+            "attempt": "a1",
+            "work": 30,
+            "policy": 1
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 45,
+          "kind": "log-down",
+          "node": "n1",
+          "ticks": 50
+        }
+      ],
+      "description": "ADR-077: a revocation that cannot be recorded stops the attempt. It is not revoked, so the same attempt can start again."
+    },
+    "model_source": "sandbox@4ede5de73e5de67222cb72b639e5b8c7723c0d80 (main, not tagged)",
+    "randomness": "SplitMix64 keyed streams, one per host, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a command and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0070)"
+  },
+  "identity_sha256": "6d2d4fd1b45a0f1bfd54efbd0b986960c8072c9e767ddae415ceb7a09ff00e45",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "sandbox-over-stopped-and-requested-again-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 23,
+        "passed": 8,
+        "failed": 1,
+        "not_exercised": 14,
+        "violations": 0,
+        "hypothesis_violations": 1
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-over-stopped-and-requested-again-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "93aceaded8ea1a3ad9ee59d7727a07434468374e60ffcb321a7f02f08b8208d9",
+        "events": 113
+      },
+      {
+        "path": "sandbox-over-stopped-and-requested-again-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "429a521ce8b51ad46b8a388a8cf363497dc2122bbb7117407a26fe92788a89e8",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "f3bfffce038f74ccf29a58d8c41e34b9dbfec980e413361261bbf666f5b21ca0",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "ebac6281b1667d15294e2fde4df2a4af03f395ef",
+    "tree": "clean",
+    "sources": "3e1786763e1ab7c26a4ea2a18fc52d285e02bf50cd9c7e3414f845ba3b7af98e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-over-stopped-and-requested-again-trace.jsonl",
+      "bytes": 13287,
+      "sha256": "93aceaded8ea1a3ad9ee59d7727a07434468374e60ffcb321a7f02f08b8208d9"
+    },
+    {
+      "path": "sandbox-over-stopped-and-requested-again-invariants.json",
+      "bytes": 11284,
+      "sha256": "429a521ce8b51ad46b8a388a8cf363497dc2122bbb7117407a26fe92788a89e8"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "f6527dac874a8fc06c080472a5b19138bfb9b541934faaf57779bdbe17a8d5bc",
+    "execution_sha256": "e26eb003f71a26dbc6a579b7f59eedd6f51c138beec3bc9a46fa4c2f86c86752",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

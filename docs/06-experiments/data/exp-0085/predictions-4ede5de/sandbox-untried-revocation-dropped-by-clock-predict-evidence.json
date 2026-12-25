@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-untried-revocation-dropped-by-clock",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "untried-revocation-dropped-by-clock.json",
+      "bytes": 833,
+      "sha256": "50b12631066bf9c13879770f841dbc907991cce4e099e8f1b670805671ef8912",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-untried-revocation-dropped-by-clock\",\n  \"model\": \"sandbox-authority-b5bd38c\",\n  \"scenario\": \"untried-revocation-dropped-by-clock\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 100}},\n    {\"at\": 20, \"node\": \"n1\", \"revoke\": {\"attempt\": \"a1\", \"ticks\": 300}},\n    {\"at\": 60, \"node\": \"n1\", \"revoke\": {\"attempt\": \"a2\"}},\n    {\"at\": 80, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 20}}\n  ],\n  \"faults\": [\n    {\"at\": 50, \"kind\": \"clock\", \"node\": \"n1\", \"by\": 400},\n    {\"at\": 70, \"kind\": \"clock\", \"node\": \"n1\", \"by\": -400}\n  ],\n  \"description\": \"Untried: the host's clock jumps ahead, another revocation is written, and the clock is set right.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed",
+    "model": "sandbox-authority-4ede5de"
+  },
+  "identity_sha256": "43d3532c6b13a1df55cb9baba89bead50ac353371313f18ce1447ae1e1941815",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-untried-revocation-dropped-by-clock-prediction.json",
+        "kind": "prediction",
+        "sha256": "3ea04b7ceda2523601b13c6727d4a3f0640d940e7f2d8e19f4c4106752e09234",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "751573097901641c89cf4ac743b468d7896cff312d2a02a1f41d11396c5d7915",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "ebac6281b1667d15294e2fde4df2a4af03f395ef",
+    "tree": "clean",
+    "sources": "3e1786763e1ab7c26a4ea2a18fc52d285e02bf50cd9c7e3414f845ba3b7af98e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-untried-revocation-dropped-by-clock-prediction.json",
+      "bytes": 5797,
+      "sha256": "3ea04b7ceda2523601b13c6727d4a3f0640d940e7f2d8e19f4c4106752e09234"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "f6527dac874a8fc06c080472a5b19138bfb9b541934faaf57779bdbe17a8d5bc",
+    "execution_sha256": "c4a26fd5dfbf52d4e532c45efe0f588b0928ebc869c002583d5631c420ead7a3",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "sandbox-over-caller-dies-as-it-ends",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "over-caller-dies-as-it-ends.json",
+      "bytes": 595,
+      "sha256": "d8f764c00678c39017669e05d8157219778a014ce36e1f1e9e683ddb16219ef5",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-over-caller-dies-as-it-ends\",\n  \"model\": \"sandbox-authority-4ede5de\",\n  \"scenario\": \"over-caller-dies-as-it-ends\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 30}}\n  ],\n  \"faults\": [\n    {\"at\": 1, \"kind\": \"caller-dies\", \"node\": \"n1\", \"before\": \"settle\"}\n  ],\n  \"description\": \"The caller dies just after the command ended with 0 and nothing is to be read: the row says succeeded, and nobody hears it.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "sandbox-over-caller-dies-as-it-ends",
+      "model": "sandbox-authority-4ede5de",
+      "scenario": "over-caller-dies-as-it-ends",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "hosts": 1,
+        "margin": 20,
+        "sandbox": "dies-with-daemon",
+        "scheduler": "heard",
+        "without": []
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "start": {
+            "attempt": "a1",
+            "work": 30,
+            "policy": 1
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 1,
+          "kind": "caller-dies",
+          "node": "n1",
+          "before": "settle"
+        }
+      ],
+      "description": "The caller dies just after the command ended with 0 and nothing is to be read: the row says succeeded, and nobody hears it."
+    },
+    "model_source": "sandbox@4ede5de73e5de67222cb72b639e5b8c7723c0d80 (main, not tagged)",
+    "randomness": "SplitMix64 keyed streams, one per host, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a command and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0070)"
+  },
+  "identity_sha256": "30226ba23cf41f894b674b7c6cd175b238c104b86eef48a4c247fd82a2c1a997",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "sandbox-over-caller-dies-as-it-ends-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 23,
+        "passed": 3,
+        "failed": 0,
+        "not_exercised": 20,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-over-caller-dies-as-it-ends-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "28a958eb22c74c64fd765a9ac2e411554b237aaf8d5b4e732fe78ab75d5065b1",
+        "events": 47
+      },
+      {
+        "path": "sandbox-over-caller-dies-as-it-ends-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "b11dd44d8b2cafdfb3b48d34dd76daddd1505d621a3e5ed5b07c740d1f5acc66",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "854c4cf38370b1f1172dc6248fde17edc00c463b1743b231b1ec7d43f6483077",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "ebac6281b1667d15294e2fde4df2a4af03f395ef",
+    "tree": "clean",
+    "sources": "3e1786763e1ab7c26a4ea2a18fc52d285e02bf50cd9c7e3414f845ba3b7af98e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-over-caller-dies-as-it-ends-trace.jsonl",
+      "bytes": 5553,
+      "sha256": "28a958eb22c74c64fd765a9ac2e411554b237aaf8d5b4e732fe78ab75d5065b1"
+    },
+    {
+      "path": "sandbox-over-caller-dies-as-it-ends-invariants.json",
+      "bytes": 11109,
+      "sha256": "b11dd44d8b2cafdfb3b48d34dd76daddd1505d621a3e5ed5b07c740d1f5acc66"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "f6527dac874a8fc06c080472a5b19138bfb9b541934faaf57779bdbe17a8d5bc",
+    "execution_sha256": "e5f3aa059ad782ccfaef463240bd83ca47e697823c7adb98b279ca3fc9e5ef13",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

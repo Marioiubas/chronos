@@ -1,0 +1,138 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "sandbox-t19-server-of-a-refused-attempt",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "t19-server-of-a-refused-attempt.json",
+      "bytes": 793,
+      "sha256": "9d9902778fb83373e3865cbcd31969d35c5a055bf4d3042834c9d5e092727838",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-t19-server-of-a-refused-attempt\",\n  \"model\": \"sandbox-authority-4ede5de\",\n  \"scenario\": \"t19-server-of-a-refused-attempt\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 300, \"mcp\": 300, \"mcp_start\": 80}}\n  ],\n  \"faults\": [\n    {\"at\": 1, \"kind\": \"slow\", \"node\": \"n1\", \"before\": \"ready-row\", \"ticks\": 20},\n    {\"at\": 18, \"kind\": \"log-down\", \"node\": \"n1\", \"ticks\": 40}\n  ],\n  \"description\": \"Trial T19: the command has started and called its MCP server, and then its own row cannot be written. It is refused, and the server, whose rows come when the log is back, works for as long as after a normal end.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "sandbox-t19-server-of-a-refused-attempt",
+      "model": "sandbox-authority-4ede5de",
+      "scenario": "t19-server-of-a-refused-attempt",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "hosts": 1,
+        "margin": 20,
+        "sandbox": "dies-with-daemon",
+        "scheduler": "heard",
+        "without": []
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "start": {
+            "attempt": "a1",
+            "work": 300,
+            "policy": 1,
+            "mcp": 300,
+            "mcp_start": 80
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 1,
+          "kind": "slow",
+          "node": "n1",
+          "before": "ready-row",
+          "ticks": 20
+        },
+        {
+          "at": 18,
+          "kind": "log-down",
+          "node": "n1",
+          "ticks": 40
+        }
+      ],
+      "description": "Trial T19: the command has started and called its MCP server, and then its own row cannot be written. It is refused, and the server, whose rows come when the log is back, works for as long as after a normal end."
+    },
+    "model_source": "sandbox@4ede5de73e5de67222cb72b639e5b8c7723c0d80 (main, not tagged)",
+    "randomness": "SplitMix64 keyed streams, one per host, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a command and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0070)"
+  },
+  "identity_sha256": "a2973d0c1114cb4fc22d930ead20b0ac356bac9cf375d0069b493e12573c9477",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "sandbox-t19-server-of-a-refused-attempt-invariants.json",
+      "verdict": "fail",
+      "summary": {
+        "checks": 23,
+        "passed": 4,
+        "failed": 1,
+        "not_exercised": 18,
+        "violations": 1,
+        "hypothesis_violations": 0
+      },
+      "passed": false
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-t19-server-of-a-refused-attempt-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "c992c83babe5ed90bd87ea690cdf74a9eed8e755fc468ca38a52bf5a9bdff5b4",
+        "events": 103
+      },
+      {
+        "path": "sandbox-t19-server-of-a-refused-attempt-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "6505fb3788ef240f4bb50f674c2f30df369919053accb5e46ec2b8aae3b59c00",
+        "verdict": "fail",
+        "violations": 1
+      }
+    ]
+  },
+  "results_sha256": "2835ea76b03530b282c132c1fa71d1db24412e8c45eb4d6ebdfd1b6eddc77f72",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "ebac6281b1667d15294e2fde4df2a4af03f395ef",
+    "tree": "clean",
+    "sources": "3e1786763e1ab7c26a4ea2a18fc52d285e02bf50cd9c7e3414f845ba3b7af98e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-t19-server-of-a-refused-attempt-trace.jsonl",
+      "bytes": 11636,
+      "sha256": "c992c83babe5ed90bd87ea690cdf74a9eed8e755fc468ca38a52bf5a9bdff5b4"
+    },
+    {
+      "path": "sandbox-t19-server-of-a-refused-attempt-invariants.json",
+      "bytes": 11320,
+      "sha256": "6505fb3788ef240f4bb50f674c2f30df369919053accb5e46ec2b8aae3b59c00"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "f6527dac874a8fc06c080472a5b19138bfb9b541934faaf57779bdbe17a8d5bc",
+    "execution_sha256": "d69e02a40e43b29cf569ed4fa39e491872d33fb7b9e948763b8b1589c442f7ff",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

@@ -1,0 +1,132 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "sandbox-over-server-starts-too-late",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "over-server-starts-too-late.json",
+      "bytes": 603,
+      "sha256": "8135a30d8f3d9a9cb805e1ab165c2566cb3a117879571ac3b6acd5bffd5a581d",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-over-server-starts-too-late\",\n  \"model\": \"sandbox-authority-4ede5de\",\n  \"scenario\": \"over-server-starts-too-late\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 300, \"mcp\": 300, \"mcp_start\": 70}},\n    {\"at\": 40, \"node\": \"n1\", \"revoke\": {\"attempt\": \"a1\"}}\n  ],\n  \"description\": \"The attempt is revoked while its MCP server is being started. Nothing asks again before it runs, and it is ended as soon as it does.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "sandbox-over-server-starts-too-late",
+      "model": "sandbox-authority-4ede5de",
+      "scenario": "over-server-starts-too-late",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "hosts": 1,
+        "margin": 20,
+        "sandbox": "dies-with-daemon",
+        "scheduler": "heard",
+        "without": []
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "start": {
+            "attempt": "a1",
+            "work": 300,
+            "policy": 1,
+            "mcp": 300,
+            "mcp_start": 70
+          }
+        },
+        {
+          "at": 40,
+          "node": "n1",
+          "revoke": {
+            "attempt": "a1",
+            "ticks": 100000
+          }
+        }
+      ],
+      "faults": [],
+      "description": "The attempt is revoked while its MCP server is being started. Nothing asks again before it runs, and it is ended as soon as it does."
+    },
+    "model_source": "sandbox@4ede5de73e5de67222cb72b639e5b8c7723c0d80 (main, not tagged)",
+    "randomness": "SplitMix64 keyed streams, one per host, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a command and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0070)"
+  },
+  "identity_sha256": "03944246ef9540646b7e0abd42c5d1896b9afb2c86bc7c674f36e9a748a07df2",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "sandbox-over-server-starts-too-late-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 23,
+        "passed": 9,
+        "failed": 0,
+        "not_exercised": 14,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-over-server-starts-too-late-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "eadaabaaea2ae1a662ffd766bfc5819de310edbf543257d2e09b9751955c3b29",
+        "events": 75
+      },
+      {
+        "path": "sandbox-over-server-starts-too-late-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "ab8561316b0230b8c6969e0b87fb971f984b1edfdbbfa3086e7d9f903115da2f",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "272058c595ad0d44b6d72fa87115b62765f01ac4d73169ddf6c88fea665065c2",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "ebac6281b1667d15294e2fde4df2a4af03f395ef",
+    "tree": "clean",
+    "sources": "3e1786763e1ab7c26a4ea2a18fc52d285e02bf50cd9c7e3414f845ba3b7af98e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-over-server-starts-too-late-trace.jsonl",
+      "bytes": 8856,
+      "sha256": "eadaabaaea2ae1a662ffd766bfc5819de310edbf543257d2e09b9751955c3b29"
+    },
+    {
+      "path": "sandbox-over-server-starts-too-late-invariants.json",
+      "bytes": 11055,
+      "sha256": "ab8561316b0230b8c6969e0b87fb971f984b1edfdbbfa3086e7d9f903115da2f"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "f6527dac874a8fc06c080472a5b19138bfb9b541934faaf57779bdbe17a8d5bc",
+    "execution_sha256": "13133d5d1db93db84a092c7a06944cdb9a4271766a52ccefcafb65dd9b90e317",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

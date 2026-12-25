@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-control-grant",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "control-grant.json",
+      "bytes": 698,
+      "sha256": "31471e6fcadd11da2432c5719ee0ddd4aa3ce686b305d48cf3a664c199134346",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-control-grant\",\n  \"model\": \"sandbox-authority-b5bd38c\",\n  \"scenario\": \"control-grant\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 60}},\n    {\"at\": 20, \"node\": \"n1\", \"ask\": {\"attempt\": \"a1\"}},\n    {\"at\": 25, \"node\": \"n1\", \"grant\": {\"attempt\": \"a1\"}},\n    {\"at\": 35, \"node\": \"n1\", \"ask\": {\"attempt\": \"a1\"}},\n    {\"at\": 40, \"node\": \"n1\", \"revoke\": {}},\n    {\"at\": 50, \"node\": \"n1\", \"grant\": {\"attempt\": \"a1\"}}\n  ],\n  \"description\": \"No fault: an approval is granted; after a revocation another one is not.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed",
+    "model": "sandbox-authority-4ede5de"
+  },
+  "identity_sha256": "9df13e90c31588399469f0498b533d93825b77471ab9ef5fe7f45233c5ed7188",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-control-grant-prediction.json",
+        "kind": "prediction",
+        "sha256": "2c017cb74ce93ff2c761680838c351cade0e54549a84b07d96df07dd052ca14a",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "23ca7c3e7b518c9ff1854fa398c5e2b55f193161deb44ef0490ca3d00386354e",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "ebac6281b1667d15294e2fde4df2a4af03f395ef",
+    "tree": "clean",
+    "sources": "3e1786763e1ab7c26a4ea2a18fc52d285e02bf50cd9c7e3414f845ba3b7af98e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-control-grant-prediction.json",
+      "bytes": 5717,
+      "sha256": "2c017cb74ce93ff2c761680838c351cade0e54549a84b07d96df07dd052ca14a"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "f6527dac874a8fc06c080472a5b19138bfb9b541934faaf57779bdbe17a8d5bc",
+    "execution_sha256": "768e5cb7ee2ef4154b078c4cb8fa86babbdbe8b38e5433e55a5452084dc7bff7",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-fix-lapsed-while-recorded",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "fix-lapsed-while-recorded.json",
+      "bytes": 678,
+      "sha256": "482bc31f52938efa8f23b609eb39c3ed5cb7db5f53ceb9bf682c1ad150dd7e53",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-fix-lapsed-while-recorded\",\n  \"model\": \"sandbox-authority-5b294e4\",\n  \"scenario\": \"fix-lapsed-while-recorded\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"fence\": 1, \"lease\": 60, \"work\": 300}},\n    {\"at\": 50, \"node\": \"n1\", \"renew\": {\"fence\": 1, \"ttl\": 100}}\n  ],\n  \"faults\": [\n    {\"at\": 50, \"kind\": \"slow\", \"node\": \"n1\", \"before\": \"extend-lease\", \"ticks\": 20}\n  ],\n  \"description\": \"ADR-076, 4: the lease lapses while its renewal is written. The row is there, and the lease is not revived.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed",
+    "model": "sandbox-authority-4ede5de"
+  },
+  "identity_sha256": "bd2f153c03e6f74ed07a2c6f0eb1ba0b20a7e28bd6f564f5beb0f73896e91dd5",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-fix-lapsed-while-recorded-prediction.json",
+        "kind": "prediction",
+        "sha256": "2a53b336250309f6d64c781743cedd4abfa6b8c0582875185ebbe1e3b8b9a0f0",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "245ea41237c2663e11c5157e7e8943c795f4d963be9e456b849ff78c3662b91c",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "ebac6281b1667d15294e2fde4df2a4af03f395ef",
+    "tree": "clean",
+    "sources": "3e1786763e1ab7c26a4ea2a18fc52d285e02bf50cd9c7e3414f845ba3b7af98e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-fix-lapsed-while-recorded-prediction.json",
+      "bytes": 5732,
+      "sha256": "2a53b336250309f6d64c781743cedd4abfa6b8c0582875185ebbe1e3b8b9a0f0"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "f6527dac874a8fc06c080472a5b19138bfb9b541934faaf57779bdbe17a8d5bc",
+    "execution_sha256": "a323e4691bf3a24d39d30db001609a5b711c1f188532cd3f00e12e6f0b7639c7",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

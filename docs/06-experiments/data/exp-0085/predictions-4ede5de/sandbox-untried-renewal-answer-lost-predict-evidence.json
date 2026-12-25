@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-untried-renewal-answer-lost",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "untried-renewal-answer-lost.json",
+      "bytes": 756,
+      "sha256": "072dd1f11557b944c8031a5bfadd98aba10b13bfa1fffc89308b0b6426eefe71",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-untried-renewal-answer-lost\",\n  \"model\": \"sandbox-authority-b5bd38c\",\n  \"scenario\": \"untried-renewal-answer-lost\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 2},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"fence\": 1, \"lease\": 60, \"work\": 300}},\n    {\"at\": 30, \"node\": \"n1\", \"renew\": {\"fence\": 1, \"ttl\": 150}},\n    {\"at\": 40, \"node\": \"n2\", \"start\": {\"attempt\": \"a2\", \"fence\": 2, \"lease\": 100, \"work\": 50, \"hand_over\": true}}\n  ],\n  \"faults\": [\n    {\"at\": 30, \"kind\": \"lose-answer\", \"node\": \"n1\"}\n  ],\n  \"description\": \"Untried: a renewal is done but its answer gets lost, and the scheduler hands over at the old end.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed",
+    "model": "sandbox-authority-4ede5de"
+  },
+  "identity_sha256": "f8c40b12dfc3eb2f41d870f35925b113091d59d1bf41d1d7104fef3eff3c5704",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-untried-renewal-answer-lost-prediction.json",
+        "kind": "prediction",
+        "sha256": "40bc508405863e83978e9ca05cc0d638b70ec6ae0e6fd823c6a52dc7203e79d6",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "3371a69b3eaf7d83e181d3a08de0f8512585850d071d4a75e96db11d0b5c093c",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "ebac6281b1667d15294e2fde4df2a4af03f395ef",
+    "tree": "clean",
+    "sources": "3e1786763e1ab7c26a4ea2a18fc52d285e02bf50cd9c7e3414f845ba3b7af98e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-untried-renewal-answer-lost-prediction.json",
+      "bytes": 5786,
+      "sha256": "40bc508405863e83978e9ca05cc0d638b70ec6ae0e6fd823c6a52dc7203e79d6"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "f6527dac874a8fc06c080472a5b19138bfb9b541934faaf57779bdbe17a8d5bc",
+    "execution_sha256": "06e085f5c5a7d834cbb3a188f375e7b7de81c9604e9da61435a10b13376a5ad6",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

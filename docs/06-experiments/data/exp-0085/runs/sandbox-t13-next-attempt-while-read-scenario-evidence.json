@@ -1,0 +1,134 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "sandbox-t13-next-attempt-while-read",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "t13-next-attempt-while-read.json",
+      "bytes": 576,
+      "sha256": "9283e1c1a41fde73fa764543fb6feef9d5e973bf5a906be2285a36fcb61b80a3",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-t13-next-attempt-while-read\",\n  \"model\": \"sandbox-authority-4ede5de\",\n  \"scenario\": \"t13-next-attempt-while-read\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"fence\": 1, \"work\": 20, \"outputs\": 400}},\n    {\"at\": 60, \"node\": \"n1\", \"start\": {\"attempt\": \"a2\", \"fence\": 2, \"work\": 30}}\n  ],\n  \"description\": \"Trial T13: hashing the outputs takes very long, and a newer attempt takes the fence.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "sandbox-t13-next-attempt-while-read",
+      "model": "sandbox-authority-4ede5de",
+      "scenario": "t13-next-attempt-while-read",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "hosts": 1,
+        "margin": 20,
+        "sandbox": "dies-with-daemon",
+        "scheduler": "heard",
+        "without": []
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "start": {
+            "attempt": "a1",
+            "fence": 1,
+            "work": 20,
+            "outputs": 400,
+            "policy": 1
+          }
+        },
+        {
+          "at": 60,
+          "node": "n1",
+          "start": {
+            "attempt": "a2",
+            "fence": 2,
+            "work": 30,
+            "policy": 1
+          }
+        }
+      ],
+      "faults": [],
+      "description": "Trial T13: hashing the outputs takes very long, and a newer attempt takes the fence."
+    },
+    "model_source": "sandbox@4ede5de73e5de67222cb72b639e5b8c7723c0d80 (main, not tagged)",
+    "randomness": "SplitMix64 keyed streams, one per host, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a command and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0070)"
+  },
+  "identity_sha256": "db69f1f2372460abd01ac9dec17a369c52f83f45acdb6759b83495d90fb71b80",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "sandbox-t13-next-attempt-while-read-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 23,
+        "passed": 7,
+        "failed": 0,
+        "not_exercised": 16,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-t13-next-attempt-while-read-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "27810dba31c89c02e4194ad729756184b53f66b448935886bd11ca332ed1e86a",
+        "events": 121
+      },
+      {
+        "path": "sandbox-t13-next-attempt-while-read-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "618b80026a1d0e5a04c66bbf8af3136a7330225f282a991e3747e14fa1582b48",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "8d4ae59521d93562be50bb7bea8d6cd19b7ec42d7cb8b4b7d23c6a1216f38bd6",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "ebac6281b1667d15294e2fde4df2a4af03f395ef",
+    "tree": "clean",
+    "sources": "3e1786763e1ab7c26a4ea2a18fc52d285e02bf50cd9c7e3414f845ba3b7af98e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-t13-next-attempt-while-read-trace.jsonl",
+      "bytes": 13781,
+      "sha256": "27810dba31c89c02e4194ad729756184b53f66b448935886bd11ca332ed1e86a"
+    },
+    {
+      "path": "sandbox-t13-next-attempt-while-read-invariants.json",
+      "bytes": 11073,
+      "sha256": "618b80026a1d0e5a04c66bbf8af3136a7330225f282a991e3747e14fa1582b48"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "f6527dac874a8fc06c080472a5b19138bfb9b541934faaf57779bdbe17a8d5bc",
+    "execution_sha256": "d9b151866c631cf352c872031088a92f57e63650eb9f1b8decab185e1e38fd24",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

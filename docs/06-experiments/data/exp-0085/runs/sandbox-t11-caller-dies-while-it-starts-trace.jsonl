@@ -1,0 +1,29 @@
+{"schema":"chronos-trace-json/1","trace_schema":"chronos-trace/4","evidence_class":"simulated result","name":"sandbox-t11-caller-dies-while-it-starts","model":"sandbox-authority-4ede5de","seed":1,"events":28,"trace_lines":30,"trace_sha256":"1b331e6250c54e34f16729f140ecd7f9e4700836688b2c9f1e409a54a9a1250b"}
+{"seq":0,"tick":1,"event":"INPUT","node":"n1","kind":"Run","body":"Run[command=1]","delivered":true,"line":"t=1 INPUT n1 Run[command=1]"}
+{"seq":1,"tick":1,"event":"NOTE","node":"n1","kind":"Sent","note":"Sent[command=1, line=start a1 policy 1]","line":"t=1 NOTE n1 Sent[command=1, line=start a1 policy 1]"}
+{"seq":2,"tick":1,"event":"NOTE","node":"n1","kind":"DaemonStarted","note":"DaemonStarted[]","line":"t=1 NOTE n1 DaemonStarted[]"}
+{"seq":3,"tick":2,"event":"TIMER","node":"n1","timer":"task-1","line":"t=2 TIMER n1 task-1"}
+{"seq":4,"tick":3,"event":"TIMER","node":"n1","timer":"task-1","line":"t=3 TIMER n1 task-1"}
+{"seq":5,"tick":4,"event":"TIMER","node":"n1","timer":"task-1","line":"t=4 TIMER n1 task-1"}
+{"seq":6,"tick":5,"event":"TIMER","node":"n1","timer":"task-1","line":"t=5 TIMER n1 task-1"}
+{"seq":7,"tick":5,"event":"NOTE","node":"n1","kind":"Row","note":"Row[command=1, row=session.start, written=true]","line":"t=5 NOTE n1 Row[command=1, row=session.start, written=true]"}
+{"seq":8,"tick":6,"event":"TIMER","node":"n1","timer":"task-1","line":"t=6 TIMER n1 task-1"}
+{"seq":9,"tick":6,"event":"NOTE","node":"n1","kind":"Launched","note":"Launched[command=1, policy=1]","line":"t=6 NOTE n1 Launched[command=1, policy=1]"}
+{"seq":10,"tick":7,"event":"TIMER","node":"n1","timer":"enforce","line":"t=7 TIMER n1 enforce"}
+{"seq":11,"tick":7,"event":"TIMER","node":"n1","timer":"task-1","line":"t=7 TIMER n1 task-1"}
+{"seq":12,"tick":7,"event":"NOTE","node":"n1","kind":"CallerDied","note":"CallerDied[command=1]","line":"t=7 NOTE n1 CallerDied[command=1]"}
+{"seq":13,"tick":7,"event":"NOTE","node":"n1","kind":"Row","note":"Row[command=1, row=session.ready, written=true]","line":"t=7 NOTE n1 Row[command=1, row=session.ready, written=true]"}
+{"seq":14,"tick":8,"event":"TIMER","node":"n1","timer":"task-1","line":"t=8 TIMER n1 task-1"}
+{"seq":15,"tick":9,"event":"TIMER","node":"n1","timer":"task-1","line":"t=9 TIMER n1 task-1"}
+{"seq":16,"tick":9,"event":"NOTE","node":"n1","kind":"Ended","note":"Ended[run=1, by=daemon]","line":"t=9 NOTE n1 Ended[run=1, by=daemon]"}
+{"seq":17,"tick":10,"event":"TIMER","node":"n1","timer":"enforce","line":"t=10 TIMER n1 enforce"}
+{"seq":18,"tick":10,"event":"TIMER","node":"n1","timer":"task-1","line":"t=10 TIMER n1 task-1"}
+{"seq":19,"tick":11,"event":"TIMER","node":"n1","timer":"task-1","line":"t=11 TIMER n1 task-1"}
+{"seq":20,"tick":12,"event":"TIMER","node":"n1","timer":"task-1","line":"t=12 TIMER n1 task-1"}
+{"seq":21,"tick":12,"event":"NOTE","node":"n1","kind":"Settled","note":"Settled[command=1, end=failed/signalled]","line":"t=12 NOTE n1 Settled[command=1, end=failed/signalled]"}
+{"seq":22,"tick":13,"event":"TIMER","node":"n1","timer":"enforce","line":"t=13 TIMER n1 enforce"}
+{"seq":23,"tick":13,"event":"TIMER","node":"n1","timer":"task-1","line":"t=13 TIMER n1 task-1"}
+{"seq":24,"tick":13,"event":"NOTE","node":"n1","kind":"Row","note":"Row[command=1, row=session.stop, written=true, end=failed/signalled]","line":"t=13 NOTE n1 Row[command=1, row=session.stop, written=true, end=failed/signalled]"}
+{"seq":25,"tick":14,"event":"TIMER","node":"n1","timer":"task-1","line":"t=14 TIMER n1 task-1"}
+{"seq":26,"tick":14,"event":"NOTE","node":"n1","kind":"Answered","note":"Answered[command=1, reply=lost]","line":"t=14 NOTE n1 Answered[command=1, reply=lost]"}
+{"seq":27,"tick":16,"event":"TIMER","node":"n1","timer":"enforce","line":"t=16 TIMER n1 enforce"}

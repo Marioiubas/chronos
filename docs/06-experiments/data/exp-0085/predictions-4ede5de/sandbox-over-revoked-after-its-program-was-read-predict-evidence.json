@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-over-revoked-after-its-program-was-read",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "over-revoked-after-its-program-was-read.json",
+      "bytes": 750,
+      "sha256": "bcf9bafa5cb25005e27c5ce09150f034b600eb0e86d081b3e40299765463bfd1",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-over-revoked-after-its-program-was-read\",\n  \"model\": \"sandbox-authority-4ede5de\",\n  \"scenario\": \"over-revoked-after-its-program-was-read\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 300}},\n    {\"at\": 10, \"node\": \"n1\", \"revoke\": {\"attempt\": \"a1\", \"ticks\": 10}}\n  ],\n  \"faults\": [\n    {\"at\": 1, \"kind\": \"slow\", \"node\": \"n1\", \"before\": \"start-row\", \"ticks\": 60}\n  ],\n  \"description\": \"The revocation comes and runs out after the program was read and before the start is on record. Nothing asks about it any more, so the attempt starts, and is ended at once.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed"
+  },
+  "identity_sha256": "a9f538e278f95889b514fc3f771df0b9cbcb819f0f247820b9aab6f540e0ef7e",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-over-revoked-after-its-program-was-read-prediction.json",
+        "kind": "prediction",
+        "sha256": "8d646c5fbca03a70320fe5b64d9b747ffcc473a00b2734fd0b49f3fac15fff8e",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "0ff225fc1f72a51f6802fb9348c3b316c0b86c661a94df2121ddea59b70ada08",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "ebac6281b1667d15294e2fde4df2a4af03f395ef",
+    "tree": "clean",
+    "sources": "3e1786763e1ab7c26a4ea2a18fc52d285e02bf50cd9c7e3414f845ba3b7af98e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-over-revoked-after-its-program-was-read-prediction.json",
+      "bytes": 5779,
+      "sha256": "8d646c5fbca03a70320fe5b64d9b747ffcc473a00b2734fd0b49f3fac15fff8e"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "f6527dac874a8fc06c080472a5b19138bfb9b541934faaf57779bdbe17a8d5bc",
+    "execution_sha256": "5834723972353f53377ef7b6df739c626e6d7427054a7b2d2488284b4869a807",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

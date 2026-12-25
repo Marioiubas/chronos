@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-t9-call-of-a-revoked-attempt",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "t9-call-of-a-revoked-attempt.json",
+      "bytes": 534,
+      "sha256": "0a1df5aa3d87edd8568b6c5276e7d22052ce412c524b0e4318ed0e55e83b8606",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-t9-call-of-a-revoked-attempt\",\n  \"model\": \"sandbox-authority-4ede5de\",\n  \"scenario\": \"t9-call-of-a-revoked-attempt\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 300, \"mcp\": 300}},\n    {\"at\": 60, \"node\": \"n1\", \"revoke\": {\"attempt\": \"a1\"}}\n  ],\n  \"description\": \"Trial T9: an MCP server works for an attempt that is revoked. It ends with it.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed"
+  },
+  "identity_sha256": "0e1073575ee0576355251674a40c4adf7fbc842a2207e38f323f0fd9dd2c6ddd",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-t9-call-of-a-revoked-attempt-prediction.json",
+        "kind": "prediction",
+        "sha256": "5de959d3c46b6dc7e2eea02721414401063f2eded9a07a7ed5f10978a4cf2e89",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "d1becd5ea3aaccbfe441d496ba0722e1dc6a981a192ba75b2122585441430644",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "ebac6281b1667d15294e2fde4df2a4af03f395ef",
+    "tree": "clean",
+    "sources": "3e1786763e1ab7c26a4ea2a18fc52d285e02bf50cd9c7e3414f845ba3b7af98e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-t9-call-of-a-revoked-attempt-prediction.json",
+      "bytes": 5717,
+      "sha256": "5de959d3c46b6dc7e2eea02721414401063f2eded9a07a7ed5f10978a4cf2e89"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "f6527dac874a8fc06c080472a5b19138bfb9b541934faaf57779bdbe17a8d5bc",
+    "execution_sha256": "9221fbbd034cf424f7d32f2dc3fc1da409e683b40324b52d6d6384a8da4f0648",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

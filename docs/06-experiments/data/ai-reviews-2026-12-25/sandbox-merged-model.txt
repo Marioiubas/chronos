@@ -1,0 +1,105 @@
+# Independent review of the model `sandbox-authority-4ede5de`
+
+An AI (Claude) did this review. It wrote neither the model nor Sandbox. Chronos `277d6d6`, Sandbox `a207ee2`, Linux only.
+
+Paths: **C/** = `/home/user/chronos/rust/src/sandbox/`, **S/** = `/home/user/marioiubas/sandbox-repair2/code/crates/brokerd/src/`, **R/** = `/tmp/claude-0/s/881417319849/scratchpad/rev/model3/`.
+
+## Verdict: stands with corrections
+
+Most of the order of steps matches the source, and the two earlier models are unchanged. But the statement that no drawn schedule breaks what `main` promises does not carry over to the program. In two places the model assumes an order the source does not have, and each hides a failure that I reproduced on the real `brokerd` (1 and 2). Four violations of b18, b20 and b23 pass the checker (3).
+
+## Failures of Sandbox itself (both shown on the real program)
+
+**S1. A revocation on record ends nothing until its state file is replaced.** The order is row, file, then the note the enforcing thread reads: `S/revocation.rs:248`, `:260`, `:262`. `S/delegation.rs:272`, `:282`, `:283` has the same order (read, not tried).
+- Test: `R/sb/out/t/slowfile.py` delays only `rename` in `brokerd`, with strace. Times are the last write after the `session.revoked` row was on record.
+
+| Delay | Agent | MCP server |
+|---|---|---|
+| none | -0.04 s | -0.01 s |
+| 2 s | +1.96 s | +1.97 s |
+| 4 s | +3.98 s | +4.00 s |
+| 6 s | +5.98 s | +5.97 s |
+
+- This contradicts ADR-078 ("never waits for ... a state file"; "A revocation counts once its row is written") and the head of `S/enforcer.rs`.
+- Limit: the delay was injected. I did not measure how long a real disk takes.
+- Likely fix: note right after the row, before `store`. The source comment "Last: who watches from now on reads it from there" gives a reason for today's order, so a new watch must still see the revocation.
+
+**S2. An attempt refused because its `session.ready` row cannot be written still gets its MCP server, which works for up to 20 s after the refusal.** `S/session/launch.rs:336-347` calls only `guard.disarm()`. No cause is set, so `session.over()` is `None`, and `S/mcp/mod.rs` starts the server, which then has the 20 s of a normal end.
+- Test: `R/sb/out/t/t19b.py`. The log is locked from just after `session.start` for 6.5, 7 and 8 s. The caller gets `refused/launch_refused`. The server's last write is **18.46, 17.98 and 16.95 s after that answer**. Its `session.start` and `session.ready` rows are in the log; the attempt has no `session.ready` row.
+- It needs an agent that sends `tools/call` without `initialize` first. With `initialize` first (`t19.py`, 5.5, 6.5 and 8 s) the server still started each time but got no call.
+- ADR-080 points 2 and 3 keep the 20 s for a normal end only.
+- Likely fix: `guard.ended_early()` in that branch. Not tried.
+
+## Findings about the model, by severity
+
+**1. The model notes a revocation at its row; the source notes it after the file. Hides S1.** *Experiment.*
+- `C/daemon.rs:932-934` (`RevokeRow` pushes `Made::Revoked`, then goes to `StoreBook`) against `S/revocation.rs:248-262`.
+- `R/sc/a-slow-file.json` (60 ticks before `store-book`): the committed binary passes. In a copy with the push moved to after the file, b18 and b20 fail: "attempt 1 still ran 61 ticks after it was revoked".
+- With that one change your own generator finds it: 36 of 20,000 draws, first seed 770, by b18, b20 and b22. The default 3,000 draws are enough.
+- Fix: move the push, and add the scenario.
+
+**2. The model says a server never works for an attempt without a ready row. That is false. Hides S2.** *Experiment.*
+- `C/daemon.rs:723-735` starts the server only after a written ready row. `C/daemon/over.rs:289-300` also requires the attempt's process to be alive. The last limitation (`C/scenario.rs:62`) and `rust/scenarios/sandbox/over-no-ready-row-no-call.json` state it as fact, and `C/merged_tests.rs:168` says it was tried.
+- Why it is false: the server's row waits its own 5 s for the log after the ready row's 5 s ran out (`audit/src/store.rs`, busy timeout). A log that is free again between about 5 and 10 s refuses the first and takes the second.
+- Fix: start the server's timer at `Launch`, let it start after a failed ready row, and remove the limitation, the scenario's claim and the test comment.
+
+**3. Four violations that the checks let through.** *Experiment: hand-written traces, `review_traces` in `R/rust/src/sandbox/over_tests.rs`. Each gives no failure.*
+- **b18, b20: any slow command excuses a deaf daemon.** `soon_unheard` (`C/check/over.rs:89-92`) adds all slowed ticks of the host so far, from any command. An attempt that runs 60 ticks after its caller died fails. It passes once a finished, unrelated revocation had been slowed by 60 ticks earlier. Fix: count only that start's own slowed ticks after the death.
+- **b23: any old revocation counts.** `recorded` (`C/check/over.rs:238-239`) accepts one that ran out 100 ticks before the attempt was asked for. An attempt stopped by an unrecorded revocation and recorded as `revoked` then passes. Fix: require one that could apply to this attempt (in force at its admission, or recorded since).
+- **b20: a refused attempt's server gets the 200 ticks of a normal end** (`C/check/over.rs:132-134`). A server that works 190 ticks after `launch_refused` passes, so the checker would miss S2 even with a corrected model. Fix: allow the window only when the process ended by itself.
+- **b20: a server started for an attempt that is already over passes** if it ends soon after its own start (`since.max(from)`, line 103). ADR-080 point 4 says it is not started. Fix: judge `ServerStarted` itself.
+
+**4. Starting a server is one step in the model and takes seconds in the source.** *Experiment on the real program.*
+- `C/daemon/over.rs:289-310` checks and starts in one tick. In `S/mcp/mod.rs` the check comes first. Assembling, hashing the command, the row and the launch follow in `S/session/mcp_launch.rs`, and I found no further look before `arm`.
+- `R/sb/out/t/latesrv.py`, 400 MB to hash: a server's `session.start` and `session.ready` rows came 7.2 s **after** its revoked attempt's `session.stop` row. The enforcing thread killed it before it wrote anything, as ADR-080's Limits expect.
+- After a normal end, the server started 7.3 s after the answer and worked until 19.7 s after it. The model cannot produce either order.
+- Fix: split the start into check, prepare and launch.
+
+**5. The generator leaves out things the model claims to cover.** *Experiment: deliberate breaks in a copy, 20,000 draws each.*
+- **Waiting for the slot until it is refused (300 ticks):** a model that starts anyway is noticed in 0 draws **and by no test in the sandbox suite**.
+- **Policy version (b9):** always 1. A model that ignores it is noticed in 0 draws; one fixed scenario does notice.
+- Never drawn, by reading (`C/merged_tests.rs:348-495`): lost answers, a log or record files that stay down for good, a scheduler that counts what it asked for, more than one capability, and a caller that dies before `claim-fence`, `wait-alone`, `end-session`, `decide`, `stop-row` or `answer`.
+- `broken()` judges invariants only, so b4, b10 and b11 never count in a draw.
+- For comparison, a daemon slow to notice a dead caller, no end after 200 ticks, late reading and a wrong `revoked` were each noticed.
+
+**6. `broken()` excuses more than it has to.** *Experiment.*
+- It drops every b6 and b14 failure of a macOS run that merely *lists* a kill (`C/merged_tests.rs:501-504`), on either host, struck or not.
+- Of 20,000 draws, 977 get the excuse and 25 need it. When I made the macOS thread ignore leases, 111 runs had such a failure excused, and in 63 of them nothing else failed. The break was still found, in 897 other runs.
+- Fix: excuse only attempts whose own daemon was killed while they ran.
+
+**7. An approval asked for before registration is dropped silently.** *Model by experiment, source by reading.*
+- `C/daemon.rs:323-327` needs a registered session. The source binds approvals before the launch (`S/session.rs:300`) and registers after the ready row (`S/session/launch.rs`).
+- `R/sc/d-ask-early.json`: the later grant is answered `error`. With the request after registration (`d-ask-late.json`) it is `ok`. In the source the request would be kept, so this is a false outcome.
+- It also hides an order: a grant between the two writes its `approval.granted` row and then fails with "no longer running" (`S/approvals.rs`, `grant_until`), which b13 forbids. The window is narrow. I did not try it on the real program.
+
+**8. Smaller differences, by reading only.**
+- After the program file is read, the source looks again only at the lease and at revocations by scope (`S/session.rs:334-342`). The model asks about everything in the same tick as the `session.start` row (`C/daemon.rs:690-711`). A fence, capability revocation or stop in between is refused in the model; in the source it launches and is killed at `arm`.
+- `now_over` (`C/check/over.rs:55`) ignores what happened before the `session.start` row, so no check would see that.
+- The source gives the lease back after the last write to the caller (`S/server.rs:303`); the model does so at the answer.
+- Checks b18, b20, b21 and b22 excuse everything a dead daemon left. On macOS an MCP call then goes on after `broker_unavailable` until the next daemon starts, and no check says so (`R/sc/mac-call.json`: 28 ticks, pass).
+
+## The limitations
+
+One is false (finding 2). The others I found true as far as they go. Missing:
+- the caller's `session.stop` with its grace time, and signals (`S/server.rs:334-346`);
+- revoking by session id, including an MCP server's own;
+- capabilities derived from others (`S/delegation.rs`);
+- commands that fail by themselves;
+- the time a server takes to start, and its 20 s handshake;
+- that a dead daemon's leftovers are exempt from b18, b20, b21 and b22.
+
+## Checked and found right
+
+- **By reading:** the order admission, slot, fence, wait, file, lease, row, launch, `arm`, ready row, register; when slot and fence are taken and given back; which cause wins, including `superseded` over `revoked`; the last look under the gate; an unrecorded revocation (stop, error, nothing remembered); renewal and grant; reading in pieces; the start sweep before anything is served; on macOS, that the caller's sweep leaves the MCP server and the next daemon ends it.
+- **Unmodified model:** 170,000 draws (seeds 0-19,999 and 1,000,000-1,149,999), no failure outside the excuse. I found no check that fails wrongly.
+- **Earlier models:** they behave as recorded. All 45 stored traces and reports of EXP-0079 and EXP-0080 are identical, as are the 31 trace hashes and exit codes in EXP-0079's `results.csv` and all 71 predictions of EXP-0080.
+
+## Not checked
+
+- macOS on a real machine; the microVM backend; two hosts on the real program.
+- S1 with a disk that is really slow, and S1 for capabilities.
+- Whether the proposed fixes work in Sandbox.
+- The order in finding 7 on the real program.
+- `C/control_tests.rs` and `C/repaired_tests.rs` line by line, and most scenario descriptions.
+
+Nothing was changed in either repository. All files, including the changed copy of the model, are under R/. I stopped only daemons my own runs had started.

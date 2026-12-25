@@ -556,9 +556,9 @@ plans record.
           - [x] The AI review of what changed since `f70807d` ([answers](../06-experiments/ai-review-sandbox-draft-pull-request.md)): ready with corrections. Sandbox's CI on `6ef747d` is green, `tiers` too.
           - [x] The owner pasted the [sixth request](../06-experiments/sandbox-authority-sixth-request.md): `a207ee2`. It holds on Linux. The pull request is merged, `main` is at `4ede5de`.
           - [x] AI review of `a207ee2`, after the merge ([answers](../06-experiments/ai-review-sandbox-last-commit.md)): good with corrections.
-          - [ ] The owner pastes the [seventh request](../06-experiments/sandbox-authority-seventh-request.md), when it suits.
-          - [ ] **Third model,** of the merged commit `4ede5de`, that includes T5 as option B and no longer leaves T7 out of the search,
-            and with what the review asks for: a check for T10, a caller that dies, falling fences, a second host.
+          - [x] **Third model,** of the merged commit `4ede5de` ([EXP-0085](../06-experiments/EXP-0085-sandbox-merged-model.md)), and its [AI review](../06-experiments/ai-review-sandbox-merged-model.md). It shows T19 to T21, private.
+          - [ ] The owner decides about T19 to T21 and pastes the [eighth request](../06-experiments/sandbox-authority-eighth-request.md), which contains the seventh. Then: test the commit on Linux, AI review, a new model name.
+          - [ ] T20 for a capability on the real program; T19 to T21 on macOS.
           - [ ] Then the draft pull request in Sandbox, and an AI review by an agent that wrote neither side. It is labelled as an AI review, and the
             owner needs no human one. No merge without the owner.
           - [ ] S2, after that: the harness as a draft pull request in Sandbox. It needs write access there. T6 belongs in it too.

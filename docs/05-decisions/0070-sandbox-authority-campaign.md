@@ -189,6 +189,17 @@ Tested 2026-12-24: [EXP-0080](../06-experiments/EXP-0080-sandbox-repair-linux.md
   corrections. **For the third model:** a session given up after 10 s never gets its end row, so the model must not promise one there.
 - **Three rules of the checker were made more precise,** before any campaign run. They judged by a guess where the trace does not say. Each has a control.
 
+### The merged version, `4ede5de`
+
+Added 2026-12-25. The third model, `sandbox-authority-4ede5de`, is for Sandbox's merged `main` ([EXP-0085](../06-experiments/EXP-0085-sandbox-merged-model.md)). The two earlier ones stay.
+
+- **`b17` to `b23` were added for it only.** An attempt that is over gets no approval, is ended soon with its MCP server, does not succeed, has its row, and is read no further; and only a revocation on record is claimed.
+- **T5 is option B**, so `b10` still fails there by the owner's decision.
+- **Three faults of the merged version:** T19, a refused attempt's MCP server works on; T20, a revocation waits for its state file; T21, a grant on record that failed. The real program shows all three. They are private until the owner
+  decides, like T1 to T18 before.
+- **Proposed repairs are in the model as a third group.** No commit has them and no scenario can name them. They serve the search: with them, nothing else may fail.
+- **The first version was wrong** in two orders of steps, and an [AI review](../06-experiments/ai-review-sandbox-merged-model.md) found it. A trial that does not show a fault says little until it is known that it could.
+
 ### What happens to #3 and #5
 
 - They are not merged, and their formats are not adopted.

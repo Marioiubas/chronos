@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-old-x1-early-hand-over",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "old-x1-early-hand-over.json",
+      "bytes": 740,
+      "sha256": "cf715521b3ce98a7659bd978f00b89ee16da4bb26e5e425f22f034e82037441f",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-old-x1-early-hand-over\",\n  \"model\": \"sandbox-authority-b5bd38c\",\n  \"scenario\": \"old-x1-early-hand-over\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 2, \"margin\": 0},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"fence\": 1, \"lease\": 60, \"work\": 300}},\n    {\"at\": 20, \"node\": \"n2\", \"start\": {\"attempt\": \"a2\", \"fence\": 2, \"lease\": 100, \"work\": 50, \"hand_over\": true}}\n  ],\n  \"faults\": [\n    {\"at\": 5, \"kind\": \"clock\", \"node\": \"n1\", \"by\": -5}\n  ],\n  \"description\": \"chronos#5's early reassignment: the first host's clock is a little behind, and the scheduler hands over at the lease's end without a margin.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed",
+    "model": "sandbox-authority-4ede5de"
+  },
+  "identity_sha256": "f35748de043f35fa81e4f6824b62be7d83c82df819a1d0781f15df2b56ae1acc",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-old-x1-early-hand-over-prediction.json",
+        "kind": "prediction",
+        "sha256": "41159969527c8f0b3e2bf76cf28019c2a4507c0d1527f9dd28a699d1d2c4b0a7",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "d5033c90df91faa8b4b81d8472859be5c38743b83b1bfe0b24c90ed503b4a042",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "ebac6281b1667d15294e2fde4df2a4af03f395ef",
+    "tree": "clean",
+    "sources": "3e1786763e1ab7c26a4ea2a18fc52d285e02bf50cd9c7e3414f845ba3b7af98e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-old-x1-early-hand-over-prediction.json",
+      "bytes": 5761,
+      "sha256": "41159969527c8f0b3e2bf76cf28019c2a4507c0d1527f9dd28a699d1d2c4b0a7"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "f6527dac874a8fc06c080472a5b19138bfb9b541934faaf57779bdbe17a8d5bc",
+    "execution_sha256": "eb86b6228b8bd0f3614b13c099f00431fc9cf435f691e457a78551d6f50c945a",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}
