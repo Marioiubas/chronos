@@ -9,11 +9,12 @@ tags: [chronos]
 
 # Private third request for the Sandbox session: T12 to T15
 
-**For the owner to paste**, if they agree that these four are repaired before the pull request. Private until the repair is published. The evidence is in
+The owner decided on 2026-12-25 that these four are repaired before the pull request. **For the owner to paste.** Private until the repair is published. The evidence is in
 [EXP-0081](EXP-0081-sandbox-second-repair-linux.md) and the [AI review](ai-review-sandbox-second-repair.md).
 
 ```text
 Third repair request from the Chronos session: T12 to T15, on top of 0c6b0cf. Private for now: push nothing yet.
+THE OWNER HAS DECIDED that all four are repaired before the pull request.
 
 YOUR SECOND REPAIR HOLDS ON LINUX
 T1 to T11: every old reproduction now ends as it should. The leased attempt stopped at most 0.2 s after its lease in every
