@@ -17,7 +17,7 @@ tags: [chronos]
   ([third request](../06-experiments/sandbox-authority-third-request.md)).
 - **`66b7442` repairs T12 to T15, and all hold** ([EXP-0082](../06-experiments/EXP-0082-sandbox-third-repair-linux.md)). One new fault, T16: an attempt that ends less than a second before its `wall_secs` can be reported `timed_out`.
   The [AI review](../06-experiments/ai-review-sandbox-third-repair.md) found it too, and T17 (MCP calls through pipes hang on this kernel) and T18 (a stuck teardown holds up revocations), both older.
-  The owner has the [fourth request](../06-experiments/sandbox-authority-fourth-request.md) to paste.
+  The owner decided that all three are repaired first, and has the [fourth request](../06-experiments/sandbox-authority-fourth-request.md) to paste.
 - **The third model waits** for the commit that will be published.
 
 ## Before (2026-12-24, Sandbox's repair tested on Linux)

@@ -9,11 +9,12 @@ tags: [chronos]
 
 # Private fourth request for the Sandbox session: T16 to T18
 
-**For the owner to paste,** if they agree. Private until the repair is published. The evidence is in [EXP-0082](EXP-0082-sandbox-third-repair-linux.md) and the
+The owner decided on 2026-12-25 that these three are repaired before the pull request. **For the owner to paste.** Private until the repair is published. The evidence is in [EXP-0082](EXP-0082-sandbox-third-repair-linux.md) and the
 [AI review](ai-review-sandbox-third-repair.md).
 
 ```text
 Fourth repair request from the Chronos session: T16 to T18, on top of 66b7442. Private for now: push nothing yet.
+THE OWNER HAS DECIDED that all three are repaired before the pull request.
 
 YOUR THIRD REPAIR HOLDS ON LINUX
 T12: a fourth attempt now ends 0.1 to 0.2 s after its lease, 5 s before. T13: the next daemon starts at once after SIGTERM. T14: the

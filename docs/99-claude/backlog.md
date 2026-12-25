@@ -548,6 +548,7 @@ plans record.
           - [x] The owner decided: T12 to T15 are repaired before the pull request.
           - [x] [Third request](../06-experiments/sandbox-authority-third-request.md) (T12 to T15) repaired in `66b7442` and tested on Linux, also with aggregate limits ([EXP-0082](../06-experiments/EXP-0082-sandbox-third-repair-linux.md)): all hold; T16 is new.
           - [x] AI review of `66b7442` ([answers](../06-experiments/ai-review-sandbox-third-repair.md)): ready with corrections; T16 again, and T17 and T18, both older.
+          - [x] The owner decided: T16 to T18 are repaired before the pull request.
           - [ ] The owner pastes the [fourth request](../06-experiments/sandbox-authority-fourth-request.md) (T16 to T18); the change is tested on Linux and reviewed.
           - [ ] A model of the commit that will be published, that includes T5 as option B and no longer leaves T7 out of the search,
             and with what the review asks for: a check for T10, a caller that dies, falling fences, a second host.
