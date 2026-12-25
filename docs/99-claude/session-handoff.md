@@ -9,7 +9,7 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-25, Sandbox's second and third repair tested on Linux)
+## Latest (2026-12-25, Sandbox's second to fourth repair tested on Linux)
 
 - **`0c6b0cf` holds for T1 to T11** ([EXP-0081](../06-experiments/EXP-0081-sandbox-second-repair-linux.md)). It is private and local; never push it from here.
 - **T12, Linux only, is older than the repair:** the thread that ends attempts waits up to 2 s for a session's cgroup to empty, so others end late. The public `main` is worse.
@@ -18,6 +18,8 @@ tags: [chronos]
 - **`66b7442` repairs T12 to T15, and all hold** ([EXP-0082](../06-experiments/EXP-0082-sandbox-third-repair-linux.md)). One new fault, T16: an attempt that ends less than a second before its `wall_secs` can be reported `timed_out`.
   The [AI review](../06-experiments/ai-review-sandbox-third-repair.md) found it too, and T17 (MCP calls through pipes hang on this kernel) and T18 (a stuck teardown holds up revocations), both older.
   The owner decided that all three are repaired first, and has the [fourth request](../06-experiments/sandbox-authority-fourth-request.md) to paste.
+- **`f70807d` repairs T16 to T18, and all hold**, T1 to T15 too ([EXP-0083](../06-experiments/EXP-0083-sandbox-fourth-repair-linux.md)). An AI review of it runs. If it is good, the owner may let the Sandbox
+  session open the draft pull request.
 - **The third model waits** for the commit that will be published.
 
 ## Before (2026-12-24, Sandbox's repair tested on Linux)
