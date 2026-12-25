@@ -44,3 +44,6 @@ with one clock everywhere.
 
 **The draft pull request, 2026-12-25.** The owner let Sandbox publish the repairs as a draft ([EXP-0084](../06-experiments/EXP-0084-sandbox-draft-pull-request-linux.md)). The [reviewer](../06-experiments/ai-review-sandbox-draft-pull-request.md) asked the last
 review's question again about another kind of process and found that the repair did not cover it. To explain: a request should name the goal ("the file stays as long as the daemon"), not only the case that was seen.
+
+**Merged, 2026-12-25.** The last commit removes `brokerd.pid` as the last thing the daemon does, and it holds on Linux ([EXP-0084](../06-experiments/EXP-0084-sandbox-draft-pull-request-linux.md)). The merge came before that test and before a review of
+that commit. The tests found nothing against it.

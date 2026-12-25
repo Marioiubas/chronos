@@ -21,8 +21,8 @@ tags: [chronos]
 - **`f70807d` repairs T16 to T18, and all hold**, T1 to T15 too ([EXP-0083](../06-experiments/EXP-0083-sandbox-fourth-repair-linux.md)). The [AI review](../06-experiments/ai-review-sandbox-fourth-repair.md) says ready with
   small corrections. The owner has the [fifth request](../06-experiments/sandbox-authority-fifth-request.md): they decided that the draft pull request is opened after
   the corrections. When they bring its number and last commit, test that commit and have an AI read what changed since `f70807d`.
-- **The draft Sandbox pull request 27 is open** (head `6ef747d`, CI green, [EXP-0084](../06-experiments/EXP-0084-sandbox-draft-pull-request-linux.md), [AI review](../06-experiments/ai-review-sandbox-draft-pull-request.md)). The owner
-  has the [sixth request](../06-experiments/sandbox-authority-sixth-request.md). When a new commit comes: test `brokerd.pid` with a frozen MCP server and the suite, and read the difference. The merge is the owner's decision.
+- **Sandbox pull request 27 is merged** (`main` at `4ede5de`, same tree as `a207ee2`, tested on Linux, [EXP-0084](../06-experiments/EXP-0084-sandbox-draft-pull-request-linux.md), [AI review](../06-experiments/ai-review-sandbox-draft-pull-request.md)). An AI
+  review of `a207ee2` runs. Then comes the third model, for `4ede5de`; the two earlier models stay as they are.
 - **The third model waits** for the commit that will be published.
 
 ## Before (2026-12-24, Sandbox's repair tested on Linux)

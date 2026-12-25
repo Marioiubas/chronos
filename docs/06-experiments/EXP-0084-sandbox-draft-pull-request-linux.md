@@ -9,7 +9,8 @@ tags: [chronos]
 
 # EXP-0084 — Is Sandbox's draft pull request 27 good on Linux? (ADR-0070)
 
-**The repairs are public** since 2026-12-25, as the draft [Sandbox pull request 27](https://github.com/Marioiubas/sandbox/pull/27). The owner decided that. It is not merged.
+**The repairs are public** since 2026-12-25, as the draft [Sandbox pull request 27](https://github.com/Marioiubas/sandbox/pull/27). The owner decided that.
+**It was merged on 2026-12-25 at 17:40 UTC** from the owner's GitHub account, with a third commit, `a207ee2` (see below). The Linux tests of that commit came after the merge.
 
 ## Question
 
@@ -66,6 +67,24 @@ stranger lived in 8 of 8. T15: 19.9 s. T6, T11, T12 and T18 were not repeated by
 
 - **On `4e92980`:** the tests passed on Ubuntu 22.04 and 24.04 and on macOS 15 and 26, and so did the Firecracker job on KVM. **`tiers`, the gVisor job, failed** in two tests.
 - **On `6ef747d`:** all jobs passed, `tiers` and the fuzzing job too. `real-mcp` and `real-github` were skipped, as on the commit before.
+
+## The last commit, `a207ee2`, and the merge
+
+It answers the [sixth request](sandbox-authority-sixth-request.md): the file `brokerd.pid` is removed last, after the daemon's threads are gone. `main` is at `4ede5de73e5de67222cb72b639e5b8c7723c0d80`, and its git tree is that of
+`a207ee2cf61b8c0b9ea26bae5ffe2a44acbeaad4`, `342f5e5c`. All CI jobs passed on that commit before the merge; `real-mcp` and `real-github` were skipped.
+
+| Check on Linux | Result |
+|---|---|
+| The whole suite, in two halves at once | 765 passed, **1 failed**, 4 ignored |
+| The one again, not as root | passes, 3 of 3. One try before failed because the author had given it the shared `/tmp` as home |
+| clippy, also with the gVisor feature, fmt | clean |
+| A frozen process of an MCP server, SIGTERM (special build) | The file and the daemon both stay for the 32 s watched; the next daemon is refused after 15.1 s; when the process goes, both are gone. On `6ef747d` the file went after 0.02 s |
+| The same, ended with `broker daemon stop` | the same |
+| A frozen process of the agent | the same |
+| While an MCP server's program is hashed, which Sandbox had not tried | The file and the daemon both stay for the 20 s watched. On `6ef747d` the file went after 0.06 s |
+| An ordinary stop | both gone after 0.06 s |
+| The new tests, `m17_ending` | 3 of 3 rounds pass, and 2 of 2 beside 12 busy loops on 4 cores |
+| The same with the removal of `6ef747d` put back | the one for an MCP server fails, as it should |
 
 ## Limits
 
