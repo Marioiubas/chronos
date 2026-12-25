@@ -3,7 +3,7 @@ title: "Scoped development backlog"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-12-24
+updated: 2026-12-25
 tags: [chronos]
 ---
 
@@ -624,6 +624,12 @@ plans record.
       1,810 agree, 30 reproduced, 20 discrepancies (known kind 2), no real defect.
     - [ ] Independent review of the rc.9 model and harness.
     - [x] Real rc.9 runs on macOS, ten per scenario: identical to Linux (EXP-0063).
+
+## This branch lands on `main` ([ADR-0072](../05-decisions/0072-landing-the-work-branch.md), proposed)
+
+- [ ] Part 1, the envelope: draft [pull request 6](https://github.com/Marioiubas/chronos/pull/6), waiting for the owner.
+- [ ] Owner: the account's billing (no check starts), and whether pull requests 2 and 4 are closed as contained in this branch.
+- [ ] Parts 2a to 8, in the order of the decision.
 
 ## Open owner and course items
 

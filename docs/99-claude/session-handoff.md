@@ -3,13 +3,22 @@ title: "Current session handoff"
 type: reference
 status: verified
 created: 2026-10-17
-updated: 2026-12-24
+updated: 2026-12-25
 tags: [chronos]
 ---
 
 # Current session handoff
 
-## Latest (2026-12-25, Sandbox's second to fourth repair tested on Linux)
+## Latest (2026-12-25, the first part for `main`)
+
+- **[ADR-0072](../05-decisions/0072-landing-the-work-branch.md) is proposed:** this branch lands on `main` in parts. **Part 1 is the draft [pull request 6](https://github.com/Marioiubas/chronos/pull/6)**,
+  branch `claude/envelope-first`. Never merge it; the owner does. Pull requests 2 and 4 are contained in this branch, and whether to close them is the owner's decision.
+- **GitHub runs no check for Chronos:** no job starts because of the account's billing. Only the owner can fix that. Red there is not a failed test.
+- **Part 2a is next, after part 1 is merged.** Each part that brings a reader (charts, scenario files, predictions, campaigns) takes its kind out of `unread` in `rust/src/evidence/verify.rs`, and out of the case for it in `rust/tests/refusals.rs`,
+  which is only on part 1's branch.
+- **IntelligenceOS pull request 17** says what the first reader of a campaign result must do: no result is a pass, and `gaps` alone says whether a campaign is complete. It stays a draft until something reads the format.
+
+## Before (2026-12-25, Sandbox's second to fourth repair tested on Linux)
 
 - **`0c6b0cf` holds for T1 to T11** ([EXP-0081](../06-experiments/EXP-0081-sandbox-second-repair-linux.md)). It is private and local; never push it from here.
 - **T12, Linux only, is older than the repair:** the thread that ends attempts waits up to 2 s for a session's cgroup to empty, so others end late. The public `main` is worse.

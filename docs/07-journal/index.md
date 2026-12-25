@@ -124,6 +124,7 @@ explain-back observations separately from generated code explanations.
 - [2026-12-24 — AI reviews](2026-12-24-ai-reviews.md)
 - [2026-12-24 — A model of Sandbox's authority records](2026-12-24-sandbox-model.md)
 - [2026-12-25 — A model of Sandbox's merged version](2026-12-25-sandbox-merged-model.md)
+- [2026-12-25 — The first part for main](2026-12-25-first-part-for-main.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)

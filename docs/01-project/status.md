@@ -3,7 +3,7 @@ title: "Current implementation and verification status"
 type: reference
 status: verified
 created: 2026-10-17
-updated: 2026-12-24
+updated: 2026-12-25
 tags: [chronos]
 ---
 
@@ -153,6 +153,7 @@ tags: [chronos]
     ([EXP-0078](../06-experiments/EXP-0078-codeproof-log-triage.md)): five causes, two of them proposed as defects and now in the corpus. Two writers that take over
     one dead lock damaged the log in 17 of 1,500 trials without any delay. Which causes are defects is for CodeProof's maintainer. Nobody has reviewed either side
     independently.
+  - This branch lands on `main` in parts ([ADR-0072](../05-decisions/0072-landing-the-work-branch.md), proposed). Part 1, the envelope, is a draft pull request and is not merged.
   - Phase 3, the second campaign, on Sandbox, is accepted ([ADR-0070](../05-decisions/0070-sandbox-authority-campaign.md)). S1 is done: a model of Sandbox
     `b5bd38c` gives what the trials by hand showed, and it predicted one more failure, which the real program then showed in 3 of 3 trials
     ([EXP-0079](../06-experiments/EXP-0079-sandbox-authority-model.md)). Trials are not campaign evidence, and nothing of this is published.

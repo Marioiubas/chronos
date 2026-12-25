@@ -1,0 +1,119 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "power-later-torn",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "power-later-torn.json",
+      "bytes": 425,
+      "sha256": "c369548d1c505ff51b5e06aa4560e1760e42b61f27bcaf4e919d773f43914bd7",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"power-later-torn\",\n  \"model\": \"raft\",\n  \"scenario\": \"power-loss-election\",\n  \"seed\": 188,\n  \"conditions\": {\"jitter\": 1, \"loss\": 0},\n  \"cluster\": \"nodes=5 timeout=20-40 heartbeat=8 disk=8 persist=later torn=on\",\n  \"description\": \"EXP-0042: servers answer before syncing, and a crash tears the unsynced writes; this run is expected to violate one leadership per term (exit 1).\"\n}\n"
+    },
+    "plan": {
+      "file": null,
+      "bytes": 182,
+      "sha256": "7f6412105b916aaae7d2c6fb0b507efd0d207f94fd175780775942423cabb0b2",
+      "text": "# chronos-experiment/1 name=power-later-torn\nscenario power-loss-election\ncluster nodes=5 timeout=20-40 heartbeat=8 disk=8 persist=later torn=on\nseeds 188\nconditions jitter=1 loss=0\n"
+    },
+    "inputs": [],
+    "resolved": {
+      "name": "power-later-torn",
+      "model": "raft",
+      "scenario": "power-loss-election",
+      "seed": 188,
+      "conditions": {
+        "jitter": 1,
+        "loss": 0
+      },
+      "cluster": "nodes=5 timeout=20-40 heartbeat=8 disk=8 persist=later torn=on"
+    },
+    "canonical": "# chronos-experiment/1 name=power-later-torn\nscenario power-loss-election\ncluster nodes=5 timeout=20-40 heartbeat=8 disk=8 persist=later torn=on\nseeds 188\nconditions jitter=1 loss=0\n",
+    "randomness": "SplitMix64 keyed streams, one per independent consumer, seeded from the run's seed (ADR-0007)",
+    "scheduler": "logical ticks; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001)"
+  },
+  "identity_sha256": "290126f809d8cbb78f1a4f866275344c1cb5da9f689987e0e7264ccab0cae5a8",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "power-later-torn-invariants.json",
+      "verdict": "fail",
+      "summary": {
+        "checks": 19,
+        "passed": 12,
+        "failed": 1,
+        "not_exercised": 6,
+        "violations": 1
+      },
+      "passed": false
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "power-later-torn.run",
+        "kind": "run-file",
+        "sha256": "b50715b3a9317099e4361afc8cc6743ef3dc273597ae67eae3455328bcdb9ff9",
+        "trace_lines": 849,
+        "trace_sha256": "b460136f60b2ce1127cc9a894f3fccf3decaa8ffd6ac0e6c82f93369e09645f2"
+      },
+      {
+        "path": "power-later-torn-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "08c81448c6d2326585509b7c07e769f131da4515638f813b3bc86ab1bd9add63",
+        "events": 847
+      },
+      {
+        "path": "power-later-torn-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "ece2c1f2f43d764ae766032d39cd62fbb00164e59f23d6560ad749345fb177df",
+        "verdict": "fail",
+        "violations": 1
+      }
+    ]
+  },
+  "results_sha256": "946b98961c57e11140a7d17ee833586262be5f1b52155782b350f14410e07b07",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "7a81738a44b7017ea066c96a37be5973830f493c",
+    "tree": "clean",
+    "sources": "26ccc3c8d1ce298e63d39be6096f26a882f10e4051a22ebff588ebb1b7aed732",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "power-later-torn.run",
+      "bytes": 73701,
+      "sha256": "d822f584f2fc329b8dd0030c2a056c7c1a8339f75cbf7ce750754520fcac7c8d"
+    },
+    {
+      "path": "power-later-torn-trace.jsonl",
+      "bytes": 218169,
+      "sha256": "08c81448c6d2326585509b7c07e769f131da4515638f813b3bc86ab1bd9add63"
+    },
+    {
+      "path": "power-later-torn-invariants.json",
+      "bytes": 6158,
+      "sha256": "ece2c1f2f43d764ae766032d39cd62fbb00164e59f23d6560ad749345fb177df"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "fcf8c25c37f37b75b3a75ed22ec58cf10d406aeb7212643d4c942d59caeff47f",
+    "execution_sha256": "0a6b5a4fe9a57b37e8688eac4720a5da79e145e2c2b76fee223984333a9e2792",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}
