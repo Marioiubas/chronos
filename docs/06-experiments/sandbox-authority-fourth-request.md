@@ -9,7 +9,8 @@ tags: [chronos]
 
 # Private fourth request for the Sandbox session: T16 to T18
 
-The owner decided on 2026-12-25 that these three are repaired before the pull request. **For the owner to paste.** Private until the repair is published. The evidence is in [EXP-0082](EXP-0082-sandbox-third-repair-linux.md) and the
+The owner decided on 2026-12-25 that these three are repaired before the pull request. **For the owner to paste.** Private until the repair is published. **Correction:** the cause given for T17 is
+wrong. One splice into the pipe is enough ([review, R2](ai-review-sandbox-fourth-repair.md)). The text stays as it was sent. The evidence is in [EXP-0082](EXP-0082-sandbox-third-repair-linux.md) and the
 [AI review](ai-review-sandbox-third-repair.md).
 
 ```text

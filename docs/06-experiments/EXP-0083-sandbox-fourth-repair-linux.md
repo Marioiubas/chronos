@@ -17,6 +17,7 @@ Sandbox's session repaired T16 to T18 on a Mac ([request](sandbox-authority-four
 still hold? Does the repair break something?
 
 **Answer:** T16, T17 and T18 hold, and so do T1 to T15. The author's trials found no new fault. One new test fails by hanging, not by an error.
+The [AI review](ai-review-sandbox-fourth-repair.md) agrees and adds small corrections.
 
 ## Kinds of result
 
@@ -54,6 +55,7 @@ Implementation tests: Sandbox's own suite, and trials by hand on the real progra
 
 - **T18 and T12 need a changed build,** as in EXP-0082. The code that kills was not changed.
 - **`brokerd.pid`:** a daemon whose disk does not answer still had the file 20 s after SIGTERM. Before, the file was gone after 0.1 s.
+  This is not so in every case: with a frozen child of the broker the file goes after 10 s (R1 of the review).
 - **Nothing is left behind** when the daemon is told to stop: 6 rounds with 6 attempts each, 0 cgroups left and 36 stop rows, the same in both versions.
 
 ## T1 to T15 again
@@ -74,4 +76,4 @@ next attempt succeeded. T14: the stranger lived in 12 of 12. T15: 19.9 s. T1 to 
 
 ## Related
 
-- [EXP-0082](EXP-0082-sandbox-third-repair-linux.md), [fourth request](sandbox-authority-fourth-request.md), [ADR-0070](../05-decisions/0070-sandbox-authority-campaign.md), [ADR-0071](../05-decisions/0071-ai-review-counts.md)
+- [AI review of this repair](ai-review-sandbox-fourth-repair.md), [fifth request](sandbox-authority-fifth-request.md), [EXP-0082](EXP-0082-sandbox-third-repair-linux.md), [fourth request](sandbox-authority-fourth-request.md), [ADR-0070](../05-decisions/0070-sandbox-authority-campaign.md), [ADR-0071](../05-decisions/0071-ai-review-counts.md)

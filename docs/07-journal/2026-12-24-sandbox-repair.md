@@ -38,3 +38,6 @@ I had written that the repair brought T12, but the version before it is later st
 **The third repair, 2026-12-25.** All fifteen old faults are gone on Linux ([EXP-0082](../06-experiments/EXP-0082-sandbox-third-repair-linux.md)), and there is one new one: work that is finished in time can be called
 late. The author and the [reviewer](../06-experiments/ai-review-sandbox-third-repair.md) found it separately. To explain: a time rounded down to a second makes every limit up to a second shorter. One rule must be measured
 with one clock everywhere.
+
+**The fourth repair, 2026-12-25.** T1 to T18 are gone on Linux ([EXP-0083](../06-experiments/EXP-0083-sandbox-fourth-repair-linux.md)). The author's guess about the cause of T17 was wrong, and the other session copied it into its documents. The
+[reviewer](../06-experiments/ai-review-sandbox-fourth-repair.md) found that by changing one thing at a time. To explain: a repair that works does not prove the explanation that came with it.

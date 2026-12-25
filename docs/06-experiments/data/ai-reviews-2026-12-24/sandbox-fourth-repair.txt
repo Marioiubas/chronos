@@ -1,0 +1,106 @@
+Reviewed by an AI agent that wrote neither side.
+
+Read: `repair.diff` (66b7442 to f70807d), the changed files and what they call, `request.txt`, and the changed documents. Run on Linux 6.18.44 (4 cores, root, no cgroup controllers), old and new programs side by side.
+
+## Verdict
+
+**Ready with corrections.** T16, T17 and T18 are repaired on Linux, on the real programs, and the old version shows each fault. I found no false success, no wrong row, no process left behind and no weakened check. What is left is small: the pid file goes too early in one case that ADR-079 promises to cover (R1), the documents give a wrong cause for T17 (R2), and two new tests need a small change (R3, R4).
+
+## Findings
+
+**R1 (medium; the claim is new, the behaviour is older and was worse). `brokerd.pid` still goes away while a daemon hangs. Confirmed.**
+ADR-079 (Limits) and the comment at `server.rs:103` say that the file stays until the sessions have ended, so that a daemon that does not end can be found. But `end_sessions` (`server/serving.rs`) waits at most 10 s for sessions that are not being concluded yet. Then the file is removed, and the process can stay for ever: the runtime waits for the thread that waits for the child.
+Shown with a frozen child of the broker (`bwrap`), then SIGTERM:
+
+| | pid file gone after | daemon | next daemon |
+|---|---|---|---|
+| old | 0.01 s | still there after 32 s | refused after 15 s |
+| new | 10.02 s | still there after 32 s | refused after 15 s |
+
+So the person who has to find the daemon starts looking after the file is gone. If only another process of the session is stuck, the new version is right: the file and the daemon both go after 6.5 s.
+Reproduce: `out/tools/cgrun.sh stopstuck.py new child` (needs the special build from `cgbuild.sh`; it does not change this code).
+Correction: remove the file only when no session is left, or say in ADR-079 that it goes after 10 s and name another way (who holds `brokerd.lock`).
+From reading only: a start that hangs while it reads an input from a dead file system goes the same way.
+
+**R2 (low; new text). The cause given for T17 is not the cause here. Confirmed.**
+`mcp.rs:39-43`, ADR-030, MCP Guard and the comment at `m17_over.rs:288` say that two splices on one socket keep each other waiting. One is enough. A small program with 20 calls through pipes:
+
+| copied with `splice(2)` | answers |
+|---|---|
+| none | 20 of 20 |
+| only stdin pipe to socket | 20 of 20 |
+| only socket to stdout pipe | 0 of 20, the reader is in state D |
+| both | 0 of 20, the reader is in state D |
+
+The likely reason (not checked in the kernel source): a splice into a pipe holds the pipe's lock while it waits for the socket, so nobody can read the pipe. The repair is right either way. The words matter because a single `io::copy` from a socket to a locked stdout would look safe and is not.
+Reproduce: `setsid -w python3 out/t/splice1.py down` (also `none`, `up`, `down,up`).
+I looked for other places: the microVM's `relay` (`supervise.rs:243`) copies to `Stdout`, not `StdoutLock`. A small program shows that this form does not stall.
+
+**R3 (low; new). The T17 test hangs instead of failing when the fault is there. Confirmed.**
+With the old programs, `an_agent_that_waits_for_each_answer_gets_it_through_pipes` printed no failure in 400 s, when I stopped it. Its `alarm 45` cannot work: the agent is in state D and takes no signal (seen in `ps`: `perl agent.pl`, `D`, `anon_pipe_read`). `ci.yml` sets no `timeout-minutes`, so CI would hang until the service's own limit.
+Correction: give the test a limit outside the session, for example `limits.wall_secs` or a killed child on the host.
+
+**R4 (low; new). The T16 test fails on a very busy machine. Confirmed.**
+`whole_time::an_attempt_that_starts_late_in_a_second_has_all_of_its_time` needs three starts that take less than 0.2 s, in 20 tries. Otherwise it panics with "this machine is too slow for the test".
+
+| load on 4 cores | result |
+|---|---|
+| none | passed |
+| 4 busy loops and 3 copies of the tests | 9 of 9 passed |
+| 12 busy loops and 3 copies of the tests | 5 of 6 failed, each after about 60 s |
+
+It never gave a wrong verdict about the program. The other three new `brokerd` tests passed in all these runs, and the T17 test passed all 8 runs under the heavy load.
+Correction: skip with a message, or allow more tries.
+
+**R5 (low; text). ADR-082 leaves out one limit of `wall_secs`. Confirmed.**
+It says that a slow rest of the teardown changes nothing. But the first wait for killed processes (up to 2 s) comes before the outputs are read, and it counts. A command that exited 0 at 2.5 s with `wall_secs` 4 and left a process that cannot die was `timed_out`; with `wall_secs` 6 it succeeded. The old version said `timed_out` for both. The behaviour fits decision 3; only the sentence is missing.
+Reproduce: `out/tools/cgrun.sh t16stuck.py new`.
+
+**R6 (very low; text). "`broker exec --plan` reads on when the daemon stops" (ADR-082).** It does not keep the daemon: with a 4 TB input the daemon was gone 1.0 s after SIGTERM (old: 1.7 s), and the caller got `broker_unavailable`. Confirmed.
+
+## Checked and sound
+
+**T16.** 20 attempts each, started at every tenth of a second:
+
+| command / `wall_secs` | old | new |
+|---|---|---|
+| 2.3 s / 3 | 6 of 20 `timed_out` | 20 succeeded |
+| 0.05 s / 1 | 2 of 20 `timed_out` | 20 succeeded |
+| 0.6 s / 1 | 12 of 20 `timed_out` | 20 succeeded |
+| 3.2 s / 3 and 1.05 s / 1 | all `timed_out` | all `timed_out` |
+
+- Up to 0.98 s of 1 s: 48 of 48 succeeded on the new version.
+- Outputs read past the limit do not succeed: with `wall_secs` 3, sizes from 80 MB to 4 TB were `timed_out` at 3.1 to 3.2 s; 8 and 40 MB succeeded.
+
+**T17.** Shipped stub, real broker, own MCP server.
+- New: 20 of 20 answers. Old: not even the answer to `initialize` was read, and the attempt ran to its deadline (40 s).
+- New: the stub ends at once when the agent closes its side or is killed, when the server ends while the agent keeps its pipe open, and when nobody reads its output.
+- New: 60 calls and answers of 1 byte to 900 KB, all complete (length and SHA-256 or content compared). Exit code 0 as before.
+
+**T18.** Special build, a frozen process, asked right after the other attempt's row:
+
+| | old | new |
+|---|---|---|
+| `broker revoke` of another attempt | 2.52 s, it ran on for 2.49 s | 0.01 s, it ended at once |
+| a start with a fence (not tested by the author) | 2.67 s | 0.17 s |
+
+- The answer still comes 2.55 s after the row, and the empty cgroup stays behind, in both versions, as ADR-081 now says.
+- From reading: the child's number stays reserved until nothing signals it any more; `concluding` still covers the late part, so the daemon does not end under it; the workload's slot is still left before `broker exec` returns.
+
+**Both versions under mixed load.** 120 attempts, 6 at a time, with revocations, cancels, killed callers, leases, `not_after`, fences and time limits, each with a process that left its session. Every answer equalled its `session.stop` row (state, failure, outputs, evidence digest), no success was later than its limit, no process or zombie was left, the audit chain verified. Exit codes for each state were the same in both versions.
+
+**Restarts.** 12 rounds of SIGTERM during an attempt with a new start at once: the pid file always named the live daemon; 24 starts, 24 stops.
+
+**Tests.** New version: `brokerd` 169 of 169, `launcher` 58 (1 ignored), m15 3, m16 4, m17 9, m3_mcp 2, all passed. The four new `brokerd` tests for T16, T18 and the pid file, built on the old source, all fail there for the right reason.
+No existing test, check or invariant is weaker. `nothing_succeeds_past_its_deadline` has the same cases as before.
+
+## Not checked
+
+- Real cgroup controllers, gVisor, KVM, macOS, cvc5, CI, clippy, fmt, and the rest of the suite.
+- The author's twenty deliberate breaks; I used the old source as the control instead.
+- From reading only: `Instant` does not count time while a machine sleeps, so after a suspend `wall_secs` is now longer than the clock says, also for the result. The enforcing thread already measured that way.
+- The numbers that ADR-082 quotes for a caller that dies as the command exits.
+
+## Touched outside this folder
+
+The test programs make temporary folders in `/tmp`. Nine were left by runs that I stopped or that failed; I removed those nine by name. Processes: only my own, stopped by id. My two special builds are deleted; the scripts are in `out/t` and `out/`.
