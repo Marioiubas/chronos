@@ -551,6 +551,7 @@ plans record.
           - [x] The owner decided: T16 to T18 are repaired before the pull request.
           - [x] The owner pasted the [fourth request](../06-experiments/sandbox-authority-fourth-request.md) and brought back `f70807d`. Tested on Linux ([EXP-0083](../06-experiments/EXP-0083-sandbox-fourth-repair-linux.md)): T1 to T18 hold.
           - [x] AI review of `f70807d` ([answers](../06-experiments/ai-review-sandbox-fourth-repair.md)): ready with six small corrections.
+          - [x] The owner decided: the draft pull request is published after the small corrections.
           - [ ] The owner pastes the [fifth request](../06-experiments/sandbox-authority-fifth-request.md): corrections, then the draft pull request. Its last commit is tested on Linux, and an AI reads what changed.
           - [ ] A model of the commit that will be published, that includes T5 as option B and no longer leaves T7 out of the search,
             and with what the review asks for: a check for T10, a caller that dies, falling fences, a second host.

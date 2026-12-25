@@ -9,12 +9,12 @@ tags: [chronos]
 
 # Private fifth request for the Sandbox session: last corrections and the draft pull request
 
-**For the owner to paste.** Pasting it is the owner's decision to publish: its last part opens a public draft pull request. The evidence is in [EXP-0083](EXP-0083-sandbox-fourth-repair-linux.md) and the
+**For the owner to paste.** The owner decided on 2026-12-25 to publish: the last part opens a public draft pull request. The evidence is in [EXP-0083](EXP-0083-sandbox-fourth-repair-linux.md) and the
 [AI review](ai-review-sandbox-fourth-repair.md).
 
 ```text
 Fifth and last request from the Chronos session, on top of f70807d: small corrections, then the DRAFT pull request.
-By pasting this, the owner allows you to push this branch and open that draft. Nobody merges it without the owner.
+The owner has decided that you may push this branch and open that draft after the corrections. Nobody merges it without the owner.
 
 YOUR FOURTH REPAIR HOLDS ON LINUX
 T16: 0 of 42 timed out (15 of 42 on 66b7442). T17: 20 of 20 answers (0 of 20). T18: a revocation takes 0.01 s and a start with a fence
