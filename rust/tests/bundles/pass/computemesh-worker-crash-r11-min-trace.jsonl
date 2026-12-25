@@ -1,0 +1,91 @@
+{"schema":"chronos-trace-json/1","trace_schema":"chronos-trace/4","evidence_class":"simulated result","name":"computemesh-worker-crash-r11-min","model":"computemesh-1.2.1","seed":1,"events":90,"trace_lines":92,"trace_sha256":"6db8f8db335f5c7aea2554c1c1911787bc8e20bc40bffdfc4685e14a2e8418b1"}
+{"seq":0,"tick":0,"event":"NOTE","node":"n1","kind":"Epoch","note":"Epoch[epoch=1, next_lease=1099511627776, kept=0, lost=0]","line":"t=0 NOTE n1 Epoch[epoch=1, next_lease=1099511627776, kept=0, lost=0]"}
+{"seq":1,"tick":0,"event":"NOTE","node":"n1","kind":"Reconciled","note":"Reconciled[republished=0, released=0, dropped=0]","line":"t=0 NOTE n1 Reconciled[republished=0, released=0, dropped=0]"}
+{"seq":2,"tick":0,"event":"SENT","message":1,"from":"n2","to":"n1","kind":"Hello","body":"Hello[conn=1, seq=1, ack=0, slots=2]","line":"t=0 SENT #1 n2->n1 Hello[conn=1, seq=1, ack=0, slots=2]"}
+{"seq":3,"tick":0,"event":"SENT","message":2,"from":"n3","to":"n1","kind":"Hello","body":"Hello[conn=1, seq=1, ack=0, slots=2]","line":"t=0 SENT #2 n3->n1 Hello[conn=1, seq=1, ack=0, slots=2]"}
+{"seq":4,"tick":1,"event":"DELIVERED","message":1,"from":"n2","to":"n1","kind":"Hello","body":"Hello[conn=1, seq=1, ack=0, slots=2]","line":"t=1 DELIVERED #1 n2->n1 Hello[conn=1, seq=1, ack=0, slots=2]"}
+{"seq":5,"tick":1,"event":"SENT","message":3,"from":"n1","to":"n2","kind":"Ack","body":"Ack[conn=1, ack=1]","line":"t=1 SENT #3 n1->n2 Ack[conn=1, ack=1]"}
+{"seq":6,"tick":1,"event":"NOTE","node":"n1","kind":"WorkerAdded","note":"WorkerAdded[worker=1, node=n2, conn=1, slots=2]","line":"t=1 NOTE n1 WorkerAdded[worker=1, node=n2, conn=1, slots=2]"}
+{"seq":7,"tick":1,"event":"SENT","message":4,"from":"n1","to":"n2","kind":"Welcome","body":"Welcome[conn=1, seq=1, ack=1, worker=1]","line":"t=1 SENT #4 n1->n2 Welcome[conn=1, seq=1, ack=1, worker=1]"}
+{"seq":8,"tick":1,"event":"TIMER","node":"n2","timer":"rto","line":"t=1 TIMER n2 rto"}
+{"seq":9,"tick":1,"event":"SENT","message":5,"from":"n2","to":"n1","kind":"Hello","body":"Hello[conn=1, seq=1, ack=0, slots=2]","line":"t=1 SENT #5 n2->n1 Hello[conn=1, seq=1, ack=0, slots=2]"}
+{"seq":10,"tick":1,"event":"DELIVERED","message":2,"from":"n3","to":"n1","kind":"Hello","body":"Hello[conn=1, seq=1, ack=0, slots=2]","line":"t=1 DELIVERED #2 n3->n1 Hello[conn=1, seq=1, ack=0, slots=2]"}
+{"seq":11,"tick":1,"event":"SENT","message":6,"from":"n1","to":"n3","kind":"Ack","body":"Ack[conn=1, ack=1]","line":"t=1 SENT #6 n1->n3 Ack[conn=1, ack=1]"}
+{"seq":12,"tick":1,"event":"NOTE","node":"n1","kind":"WorkerAdded","note":"WorkerAdded[worker=2, node=n3, conn=1, slots=2]","line":"t=1 NOTE n1 WorkerAdded[worker=2, node=n3, conn=1, slots=2]"}
+{"seq":13,"tick":1,"event":"SENT","message":7,"from":"n1","to":"n3","kind":"Welcome","body":"Welcome[conn=1, seq=1, ack=1, worker=2]","line":"t=1 SENT #7 n1->n3 Welcome[conn=1, seq=1, ack=1, worker=2]"}
+{"seq":14,"tick":1,"event":"TIMER","node":"n3","timer":"rto","line":"t=1 TIMER n3 rto"}
+{"seq":15,"tick":1,"event":"SENT","message":8,"from":"n3","to":"n1","kind":"Hello","body":"Hello[conn=1, seq=1, ack=0, slots=2]","line":"t=1 SENT #8 n3->n1 Hello[conn=1, seq=1, ack=0, slots=2]"}
+{"seq":16,"tick":2,"event":"DELIVERED","message":3,"from":"n1","to":"n2","kind":"Ack","body":"Ack[conn=1, ack=1]","line":"t=2 DELIVERED #3 n1->n2 Ack[conn=1, ack=1]"}
+{"seq":17,"tick":2,"event":"DELIVERED","message":4,"from":"n1","to":"n2","kind":"Welcome","body":"Welcome[conn=1, seq=1, ack=1, worker=1]","line":"t=2 DELIVERED #4 n1->n2 Welcome[conn=1, seq=1, ack=1, worker=1]"}
+{"seq":18,"tick":2,"event":"SENT","message":9,"from":"n2","to":"n1","kind":"Ack","body":"Ack[conn=1, ack=1]","line":"t=2 SENT #9 n2->n1 Ack[conn=1, ack=1]"}
+{"seq":19,"tick":2,"event":"NOTE","node":"n2","kind":"Connected","note":"Connected[conn=1, worker=1]","line":"t=2 NOTE n2 Connected[conn=1, worker=1]"}
+{"seq":20,"tick":2,"event":"SENT","message":10,"from":"n2","to":"n1","kind":"Heartbeat","body":"Heartbeat[conn=1, seq=2, ack=1, running=0]","line":"t=2 SENT #10 n2->n1 Heartbeat[conn=1, seq=2, ack=1, running=0]"}
+{"seq":21,"tick":2,"event":"TIMER","node":"n1","timer":"rto:2:1","line":"t=2 TIMER n1 rto:2:1"}
+{"seq":22,"tick":2,"event":"SENT","message":11,"from":"n1","to":"n2","kind":"Welcome","body":"Welcome[conn=1, seq=1, ack=1, worker=1]","line":"t=2 SENT #11 n1->n2 Welcome[conn=1, seq=1, ack=1, worker=1]"}
+{"seq":23,"tick":2,"event":"DELIVERED","message":5,"from":"n2","to":"n1","kind":"Hello","body":"Hello[conn=1, seq=1, ack=0, slots=2]","line":"t=2 DELIVERED #5 n2->n1 Hello[conn=1, seq=1, ack=0, slots=2]"}
+{"seq":24,"tick":2,"event":"SENT","message":12,"from":"n1","to":"n2","kind":"Ack","body":"Ack[conn=1, ack=1]","line":"t=2 SENT #12 n1->n2 Ack[conn=1, ack=1]"}
+{"seq":25,"tick":2,"event":"DELIVERED","message":6,"from":"n1","to":"n3","kind":"Ack","body":"Ack[conn=1, ack=1]","line":"t=2 DELIVERED #6 n1->n3 Ack[conn=1, ack=1]"}
+{"seq":26,"tick":2,"event":"DELIVERED","message":7,"from":"n1","to":"n3","kind":"Welcome","body":"Welcome[conn=1, seq=1, ack=1, worker=2]","line":"t=2 DELIVERED #7 n1->n3 Welcome[conn=1, seq=1, ack=1, worker=2]"}
+{"seq":27,"tick":2,"event":"SENT","message":13,"from":"n3","to":"n1","kind":"Ack","body":"Ack[conn=1, ack=1]","line":"t=2 SENT #13 n3->n1 Ack[conn=1, ack=1]"}
+{"seq":28,"tick":2,"event":"NOTE","node":"n3","kind":"Connected","note":"Connected[conn=1, worker=2]","line":"t=2 NOTE n3 Connected[conn=1, worker=2]"}
+{"seq":29,"tick":2,"event":"SENT","message":14,"from":"n3","to":"n1","kind":"Heartbeat","body":"Heartbeat[conn=1, seq=2, ack=1, running=0]","line":"t=2 SENT #14 n3->n1 Heartbeat[conn=1, seq=2, ack=1, running=0]"}
+{"seq":30,"tick":2,"event":"TIMER","node":"n1","timer":"rto:3:1","line":"t=2 TIMER n1 rto:3:1"}
+{"seq":31,"tick":2,"event":"SENT","message":15,"from":"n1","to":"n3","kind":"Welcome","body":"Welcome[conn=1, seq=1, ack=1, worker=2]","line":"t=2 SENT #15 n1->n3 Welcome[conn=1, seq=1, ack=1, worker=2]"}
+{"seq":32,"tick":2,"event":"DELIVERED","message":8,"from":"n3","to":"n1","kind":"Hello","body":"Hello[conn=1, seq=1, ack=0, slots=2]","line":"t=2 DELIVERED #8 n3->n1 Hello[conn=1, seq=1, ack=0, slots=2]"}
+{"seq":33,"tick":2,"event":"SENT","message":16,"from":"n1","to":"n3","kind":"Ack","body":"Ack[conn=1, ack=1]","line":"t=2 SENT #16 n1->n3 Ack[conn=1, ack=1]"}
+{"seq":34,"tick":3,"event":"DELIVERED","message":9,"from":"n2","to":"n1","kind":"Ack","body":"Ack[conn=1, ack=1]","line":"t=3 DELIVERED #9 n2->n1 Ack[conn=1, ack=1]"}
+{"seq":35,"tick":3,"event":"DELIVERED","message":10,"from":"n2","to":"n1","kind":"Heartbeat","body":"Heartbeat[conn=1, seq=2, ack=1, running=0]","line":"t=3 DELIVERED #10 n2->n1 Heartbeat[conn=1, seq=2, ack=1, running=0]"}
+{"seq":36,"tick":3,"event":"SENT","message":17,"from":"n1","to":"n2","kind":"Ack","body":"Ack[conn=1, ack=2]","line":"t=3 SENT #17 n1->n2 Ack[conn=1, ack=2]"}
+{"seq":37,"tick":3,"event":"TIMER","node":"n2","timer":"rto","line":"t=3 TIMER n2 rto"}
+{"seq":38,"tick":3,"event":"SENT","message":18,"from":"n2","to":"n1","kind":"Heartbeat","body":"Heartbeat[conn=1, seq=2, ack=1, running=0]","line":"t=3 SENT #18 n2->n1 Heartbeat[conn=1, seq=2, ack=1, running=0]"}
+{"seq":39,"tick":3,"event":"DELIVERED","message":11,"from":"n1","to":"n2","kind":"Welcome","body":"Welcome[conn=1, seq=1, ack=1, worker=1]","line":"t=3 DELIVERED #11 n1->n2 Welcome[conn=1, seq=1, ack=1, worker=1]"}
+{"seq":40,"tick":3,"event":"SENT","message":19,"from":"n2","to":"n1","kind":"Ack","body":"Ack[conn=1, ack=1]","line":"t=3 SENT #19 n2->n1 Ack[conn=1, ack=1]"}
+{"seq":41,"tick":3,"event":"DELIVERED","message":12,"from":"n1","to":"n2","kind":"Ack","body":"Ack[conn=1, ack=1]","line":"t=3 DELIVERED #12 n1->n2 Ack[conn=1, ack=1]"}
+{"seq":42,"tick":3,"event":"DELIVERED","message":13,"from":"n3","to":"n1","kind":"Ack","body":"Ack[conn=1, ack=1]","line":"t=3 DELIVERED #13 n3->n1 Ack[conn=1, ack=1]"}
+{"seq":43,"tick":3,"event":"DELIVERED","message":14,"from":"n3","to":"n1","kind":"Heartbeat","body":"Heartbeat[conn=1, seq=2, ack=1, running=0]","line":"t=3 DELIVERED #14 n3->n1 Heartbeat[conn=1, seq=2, ack=1, running=0]"}
+{"seq":44,"tick":3,"event":"SENT","message":20,"from":"n1","to":"n3","kind":"Ack","body":"Ack[conn=1, ack=2]","line":"t=3 SENT #20 n1->n3 Ack[conn=1, ack=2]"}
+{"seq":45,"tick":3,"event":"TIMER","node":"n3","timer":"rto","line":"t=3 TIMER n3 rto"}
+{"seq":46,"tick":3,"event":"SENT","message":21,"from":"n3","to":"n1","kind":"Heartbeat","body":"Heartbeat[conn=1, seq=2, ack=1, running=0]","line":"t=3 SENT #21 n3->n1 Heartbeat[conn=1, seq=2, ack=1, running=0]"}
+{"seq":47,"tick":3,"event":"DELIVERED","message":15,"from":"n1","to":"n3","kind":"Welcome","body":"Welcome[conn=1, seq=1, ack=1, worker=2]","line":"t=3 DELIVERED #15 n1->n3 Welcome[conn=1, seq=1, ack=1, worker=2]"}
+{"seq":48,"tick":3,"event":"SENT","message":22,"from":"n3","to":"n1","kind":"Ack","body":"Ack[conn=1, ack=1]","line":"t=3 SENT #22 n3->n1 Ack[conn=1, ack=1]"}
+{"seq":49,"tick":3,"event":"DELIVERED","message":16,"from":"n1","to":"n3","kind":"Ack","body":"Ack[conn=1, ack=1]","line":"t=3 DELIVERED #16 n1->n3 Ack[conn=1, ack=1]"}
+{"seq":50,"tick":4,"event":"DELIVERED","message":17,"from":"n1","to":"n2","kind":"Ack","body":"Ack[conn=1, ack=2]","line":"t=4 DELIVERED #17 n1->n2 Ack[conn=1, ack=2]"}
+{"seq":51,"tick":4,"event":"DELIVERED","message":18,"from":"n2","to":"n1","kind":"Heartbeat","body":"Heartbeat[conn=1, seq=2, ack=1, running=0]","line":"t=4 DELIVERED #18 n2->n1 Heartbeat[conn=1, seq=2, ack=1, running=0]"}
+{"seq":52,"tick":4,"event":"SENT","message":23,"from":"n1","to":"n2","kind":"Ack","body":"Ack[conn=1, ack=2]","line":"t=4 SENT #23 n1->n2 Ack[conn=1, ack=2]"}
+{"seq":53,"tick":4,"event":"DELIVERED","message":19,"from":"n2","to":"n1","kind":"Ack","body":"Ack[conn=1, ack=1]","line":"t=4 DELIVERED #19 n2->n1 Ack[conn=1, ack=1]"}
+{"seq":54,"tick":4,"event":"DELIVERED","message":20,"from":"n1","to":"n3","kind":"Ack","body":"Ack[conn=1, ack=2]","line":"t=4 DELIVERED #20 n1->n3 Ack[conn=1, ack=2]"}
+{"seq":55,"tick":4,"event":"DELIVERED","message":21,"from":"n3","to":"n1","kind":"Heartbeat","body":"Heartbeat[conn=1, seq=2, ack=1, running=0]","line":"t=4 DELIVERED #21 n3->n1 Heartbeat[conn=1, seq=2, ack=1, running=0]"}
+{"seq":56,"tick":4,"event":"SENT","message":24,"from":"n1","to":"n3","kind":"Ack","body":"Ack[conn=1, ack=2]","line":"t=4 SENT #24 n1->n3 Ack[conn=1, ack=2]"}
+{"seq":57,"tick":4,"event":"DELIVERED","message":22,"from":"n3","to":"n1","kind":"Ack","body":"Ack[conn=1, ack=1]","line":"t=4 DELIVERED #22 n3->n1 Ack[conn=1, ack=1]"}
+{"seq":58,"tick":5,"event":"INPUT","node":"n1","kind":"Submit","body":"Submit[tasks=2, max_attempts=3]","delivered":true,"line":"t=5 INPUT n1 Submit[tasks=2, max_attempts=3]"}
+{"seq":59,"tick":5,"event":"DELIVERED","message":23,"from":"n1","to":"n2","kind":"Ack","body":"Ack[conn=1, ack=2]","line":"t=5 DELIVERED #23 n1->n2 Ack[conn=1, ack=2]"}
+{"seq":60,"tick":5,"event":"DELIVERED","message":24,"from":"n1","to":"n3","kind":"Ack","body":"Ack[conn=1, ack=2]","line":"t=5 DELIVERED #24 n1->n3 Ack[conn=1, ack=2]"}
+{"seq":61,"tick":6,"event":"TIMER","node":"n1","timer":"commit","line":"t=6 TIMER n1 commit"}
+{"seq":62,"tick":6,"event":"NOTE","node":"n1","kind":"Committed","note":"Committed[transactions=1, batches=1, lost=0, jobs=[1], cancels=[], finishes=[], tasks=0]","line":"t=6 NOTE n1 Committed[transactions=1, batches=1, lost=0, jobs=[1], cancels=[], finishes=[], tasks=0]"}
+{"seq":63,"tick":6,"event":"NOTE","node":"n1","kind":"Submitted","note":"Submitted[job=1, tasks=2, max_attempts=3]","line":"t=6 NOTE n1 Submitted[job=1, tasks=2, max_attempts=3]"}
+{"seq":64,"tick":6,"event":"NOTE","node":"n1","kind":"Assigned","note":"Assigned[job=1, slot=0, attempt=1, lease=1099511627776, worker=1]","line":"t=6 NOTE n1 Assigned[job=1, slot=0, attempt=1, lease=1099511627776, worker=1]"}
+{"seq":65,"tick":6,"event":"SENT","message":25,"from":"n1","to":"n2","kind":"Assign","body":"Assign[conn=1, seq=2, ack=2, job=1, slot=0, attempt=1, lease=1099511627776]","line":"t=6 SENT #25 n1->n2 Assign[conn=1, seq=2, ack=2, job=1, slot=0, attempt=1, lease=1099511627776]"}
+{"seq":66,"tick":6,"event":"NOTE","node":"n1","kind":"Assigned","note":"Assigned[job=1, slot=1, attempt=1, lease=1099511627777, worker=2]","line":"t=6 NOTE n1 Assigned[job=1, slot=1, attempt=1, lease=1099511627777, worker=2]"}
+{"seq":67,"tick":6,"event":"SENT","message":26,"from":"n1","to":"n3","kind":"Assign","body":"Assign[conn=1, seq=2, ack=2, job=1, slot=1, attempt=1, lease=1099511627777]","line":"t=6 SENT #26 n1->n3 Assign[conn=1, seq=2, ack=2, job=1, slot=1, attempt=1, lease=1099511627777]"}
+{"seq":68,"tick":7,"event":"DELIVERED","message":25,"from":"n1","to":"n2","kind":"Assign","body":"Assign[conn=1, seq=2, ack=2, job=1, slot=0, attempt=1, lease=1099511627776]","line":"t=7 DELIVERED #25 n1->n2 Assign[conn=1, seq=2, ack=2, job=1, slot=0, attempt=1, lease=1099511627776]"}
+{"seq":69,"tick":7,"event":"SENT","message":27,"from":"n2","to":"n1","kind":"Ack","body":"Ack[conn=1, ack=2]","line":"t=7 SENT #27 n2->n1 Ack[conn=1, ack=2]"}
+{"seq":70,"tick":7,"event":"NOTE","node":"n2","kind":"TaskStarted","note":"TaskStarted[job=1, slot=0, lease=1099511627776, attempt=1, until=59]","line":"t=7 NOTE n2 TaskStarted[job=1, slot=0, lease=1099511627776, attempt=1, until=59]"}
+{"seq":71,"tick":7,"event":"TIMER","node":"n1","timer":"rto:2:1","line":"t=7 TIMER n1 rto:2:1"}
+{"seq":72,"tick":7,"event":"SENT","message":28,"from":"n1","to":"n2","kind":"Assign","body":"Assign[conn=1, seq=2, ack=2, job=1, slot=0, attempt=1, lease=1099511627776]","line":"t=7 SENT #28 n1->n2 Assign[conn=1, seq=2, ack=2, job=1, slot=0, attempt=1, lease=1099511627776]"}
+{"seq":73,"tick":7,"event":"DELIVERED","message":26,"from":"n1","to":"n3","kind":"Assign","body":"Assign[conn=1, seq=2, ack=2, job=1, slot=1, attempt=1, lease=1099511627777]","line":"t=7 DELIVERED #26 n1->n3 Assign[conn=1, seq=2, ack=2, job=1, slot=1, attempt=1, lease=1099511627777]"}
+{"seq":74,"tick":7,"event":"SENT","message":29,"from":"n3","to":"n1","kind":"Ack","body":"Ack[conn=1, ack=2]","line":"t=7 SENT #29 n3->n1 Ack[conn=1, ack=2]"}
+{"seq":75,"tick":7,"event":"NOTE","node":"n3","kind":"TaskStarted","note":"TaskStarted[job=1, slot=1, lease=1099511627777, attempt=1, until=60]","line":"t=7 NOTE n3 TaskStarted[job=1, slot=1, lease=1099511627777, attempt=1, until=60]"}
+{"seq":76,"tick":7,"event":"TIMER","node":"n1","timer":"rto:3:1","line":"t=7 TIMER n1 rto:3:1"}
+{"seq":77,"tick":7,"event":"SENT","message":30,"from":"n1","to":"n3","kind":"Assign","body":"Assign[conn=1, seq=2, ack=2, job=1, slot=1, attempt=1, lease=1099511627777]","line":"t=7 SENT #30 n1->n3 Assign[conn=1, seq=2, ack=2, job=1, slot=1, attempt=1, lease=1099511627777]"}
+{"seq":78,"tick":8,"event":"CRASH","node":"n3","line":"t=8 CRASH n3"}
+{"seq":79,"tick":8,"event":"DELIVERED","message":27,"from":"n2","to":"n1","kind":"Ack","body":"Ack[conn=1, ack=2]","line":"t=8 DELIVERED #27 n2->n1 Ack[conn=1, ack=2]"}
+{"seq":80,"tick":8,"event":"DELIVERED","message":28,"from":"n1","to":"n2","kind":"Assign","body":"Assign[conn=1, seq=2, ack=2, job=1, slot=0, attempt=1, lease=1099511627776]","line":"t=8 DELIVERED #28 n1->n2 Assign[conn=1, seq=2, ack=2, job=1, slot=0, attempt=1, lease=1099511627776]"}
+{"seq":81,"tick":8,"event":"SENT","message":31,"from":"n2","to":"n1","kind":"Ack","body":"Ack[conn=1, ack=2]","line":"t=8 SENT #31 n2->n1 Ack[conn=1, ack=2]"}
+{"seq":82,"tick":8,"event":"DELIVERED","message":29,"from":"n3","to":"n1","kind":"Ack","body":"Ack[conn=1, ack=2]","line":"t=8 DELIVERED #29 n3->n1 Ack[conn=1, ack=2]"}
+{"seq":83,"tick":8,"event":"DROPPED","message":30,"from":"n1","to":"n3","kind":"Assign","body":"Assign[conn=1, seq=2, ack=2, job=1, slot=1, attempt=1, lease=1099511627777]","reason":"node-down","line":"t=8 DROPPED #30 n1->n3 Assign[conn=1, seq=2, ack=2, job=1, slot=1, attempt=1, lease=1099511627777] node-down"}
+{"seq":84,"tick":9,"event":"INPUT","node":"n1","kind":"Eof","body":"Eof[peer=n3]","delivered":true,"line":"t=9 INPUT n1 Eof[peer=n3]"}
+{"seq":85,"tick":9,"event":"NOTE","node":"n1","kind":"WorkerRemoved","note":"WorkerRemoved[worker=2, reason=eof]","line":"t=9 NOTE n1 WorkerRemoved[worker=2, reason=eof]"}
+{"seq":86,"tick":9,"event":"NOTE","node":"n1","kind":"Lost","note":"Lost[job=1, slot=1, lease=1099511627777, worker=2, status=pending, losses=1]","line":"t=9 NOTE n1 Lost[job=1, slot=1, lease=1099511627777, worker=2, status=pending, losses=1]"}
+{"seq":87,"tick":9,"event":"NOTE","node":"n1","kind":"Assigned","note":"Assigned[job=1, slot=1, attempt=2, lease=1099511627778, worker=1]","line":"t=9 NOTE n1 Assigned[job=1, slot=1, attempt=2, lease=1099511627778, worker=1]"}
+{"seq":88,"tick":9,"event":"SENT","message":32,"from":"n1","to":"n2","kind":"Assign","body":"Assign[conn=1, seq=3, ack=2, job=1, slot=1, attempt=2, lease=1099511627778]","line":"t=9 SENT #32 n1->n2 Assign[conn=1, seq=3, ack=2, job=1, slot=1, attempt=2, lease=1099511627778]"}
+{"seq":89,"tick":9,"event":"DELIVERED","message":31,"from":"n2","to":"n1","kind":"Ack","body":"Ack[conn=1, ack=2]","line":"t=9 DELIVERED #31 n2->n1 Ack[conn=1, ack=2]"}

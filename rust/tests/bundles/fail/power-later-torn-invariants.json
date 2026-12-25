@@ -1,0 +1,229 @@
+{
+  "schema": "chronos-invariants/1",
+  "evidence_class": "simulated result",
+  "name": "power-later-torn",
+  "model": "raft",
+  "scenario": "power-loss-election",
+  "seed": 188,
+  "trace_sha256": "b460136f60b2ce1127cc9a894f3fccf3decaa8ffd6ac0e6c82f93369e09645f2",
+  "verdict": "fail",
+  "summary": {
+    "checks": 19,
+    "passed": 12,
+    "failed": 1,
+    "not_exercised": 6,
+    "violations": 1
+  },
+  "checks": [
+    {
+      "id": "election-safety",
+      "title": "At most one leader per term",
+      "status": "pass",
+      "observations": 1,
+      "observed_from": [
+        "leader terms"
+      ],
+      "violations": []
+    },
+    {
+      "id": "election-quorum",
+      "title": "Every leader was observed to hold votes from a majority of its configuration",
+      "status": "pass",
+      "observations": 1,
+      "observed_from": [
+        "leader terms"
+      ],
+      "violations": []
+    },
+    {
+      "id": "term-monotonicity",
+      "title": "No server's term decreases",
+      "status": "pass",
+      "observations": 24,
+      "observed_from": [
+        "RaftState"
+      ],
+      "violations": []
+    },
+    {
+      "id": "one-vote-per-term",
+      "title": "A server votes for at most one candidate per term",
+      "status": "pass",
+      "observations": 16,
+      "observed_from": [
+        "RaftState with a vote"
+      ],
+      "violations": []
+    },
+    {
+      "id": "one-leadership-per-term",
+      "title": "A server leads a term at most once",
+      "status": "fail",
+      "observations": 1,
+      "observed_from": [
+        "leader terms"
+      ],
+      "violations": [
+        {
+          "tick": 81,
+          "node": "n2",
+          "rule": "leadership-resumed",
+          "message": "t=81 n2: leads term 1 again after its leadership of that term ended"
+        }
+      ]
+    },
+    {
+      "id": "prevote",
+      "title": "A pre-candidate does not advance its term",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "RaftState as pre-candidate"
+      ],
+      "violations": []
+    },
+    {
+      "id": "transfers",
+      "title": "A transfer starts at the leader of its term, to another member, and nothing is appended while it lasts",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "TransferStarted",
+        "TransferAborted",
+        "TransferRejected",
+        "AutoTransferRejected"
+      ],
+      "violations": []
+    },
+    {
+      "id": "apply-order",
+      "title": "Each server applies indexes in order, without gaps",
+      "status": "pass",
+      "observations": 35,
+      "observed_from": [
+        "EntryApplied"
+      ],
+      "violations": []
+    },
+    {
+      "id": "state-machine-safety",
+      "title": "No two servers apply different entries at the same index",
+      "status": "pass",
+      "observations": 35,
+      "observed_from": [
+        "EntryApplied"
+      ],
+      "violations": []
+    },
+    {
+      "id": "client-requests",
+      "title": "A client request executes at most once, after the requests it follows",
+      "status": "pass",
+      "observations": 30,
+      "observed_from": [
+        "EntryApplied with a request"
+      ],
+      "violations": []
+    },
+    {
+      "id": "sessions",
+      "title": "Registered sessions open, expire, and are evicted alike on every server",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "SessionOpened",
+        "SessionExpired",
+        "SessionLost"
+      ],
+      "violations": []
+    },
+    {
+      "id": "snapshots",
+      "title": "A snapshot is taken at the last applied index, and installed or restored with what was applied there",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "SnapshotTaken",
+        "SnapshotInstalled",
+        "SnapshotRestored"
+      ],
+      "violations": []
+    },
+    {
+      "id": "reads",
+      "title": "A read returns the log's value and misses no write its mode promises to show",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "QueryAnswered"
+      ],
+      "violations": []
+    },
+    {
+      "id": "configuration-changes",
+      "title": "Configuration entries follow one another as allowed steps, after an entry of the leader's term",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "EntryAppended with a membership"
+      ],
+      "violations": []
+    },
+    {
+      "id": "log-matching",
+      "title": "Logs that hold the same term at an index hold the same entries up to it",
+      "status": "pass",
+      "observations": 8,
+      "observed_from": [
+        "EntryAppended"
+      ],
+      "violations": []
+    },
+    {
+      "id": "committed-durability",
+      "title": "Every applied entry is stored on a majority of the committed configuration",
+      "status": "pass",
+      "observations": 35,
+      "observed_from": [
+        "EntryApplied"
+      ],
+      "violations": []
+    },
+    {
+      "id": "leader-completeness",
+      "title": "The last leader's log holds every applied entry",
+      "status": "pass",
+      "observations": 35,
+      "observed_from": [
+        "EntryApplied"
+      ],
+      "violations": []
+    },
+    {
+      "id": "equal-state-machines",
+      "title": "Servers that applied through the same index hold the same state",
+      "status": "pass",
+      "observations": 35,
+      "observed_from": [
+        "EntryApplied"
+      ],
+      "violations": []
+    },
+    {
+      "id": "halts",
+      "title": "No server halted on finding a state Raft rules out",
+      "status": "pass",
+      "observations": 78,
+      "observed_from": [
+        "every note"
+      ],
+      "violations": []
+    }
+  ],
+  "limitations": [
+    "One finite seeded run of a simulation: evidence about this run, not a proof for all runs.",
+    "The checks see only what the trace and the servers' final logs and states record.",
+    "A not_exercised check had nothing to examine in this run; it is not a pass.",
+    "The model is the educational Raft of Chronos, not a production service; nothing here was measured on hardware."
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "computemesh-worker-crash-r11-min",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "computemesh-worker-crash-r11-min.json",
+      "bytes": 597,
+      "sha256": "7247ce799373ebb054751ff271a5c1cee84a610ad4237193ceb27442a7bcdabb",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"computemesh-worker-crash-r11-min\",\n  \"model\": \"computemesh-1.2.1\",\n  \"scenario\": \"worker-process-crash\",\n  \"seed\": 1,\n  \"conditions\": {\n    \"jitter\": 0,\n    \"loss\": 0\n  },\n  \"horizon\": 9,\n  \"workload\": [\n    {\n      \"at\": 5,\n      \"submit\": {\n        \"tasks\": 2\n      }\n    }\n  ],\n  \"faults\": [\n    {\n      \"at\": 8,\n      \"kind\": \"crash\",\n      \"node\": \"n3\"\n    }\n  ],\n  \"cluster\": {\n    \"workers\": 2\n  },\n  \"description\": \"Minimized from computemesh-worker-crash-r11 by chronos minimize (ADR-0049): h4-no-orphans still fails with the same seed.\"\n}\n\n"
+    },
+    "resolved": {
+      "name": "computemesh-worker-crash-r11-min",
+      "model": "computemesh-1.2.1",
+      "scenario": "worker-process-crash",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "workers": 2,
+        "slots": 2,
+        "latency": 1,
+        "commit": 1,
+        "sync": "normal",
+        "checkpoint": 8,
+        "batch_fail": 0,
+        "task_ticks": "20-60",
+        "task_fail": 0
+      },
+      "horizon": 9,
+      "workload": [
+        {
+          "at": 5,
+          "submit": {
+            "tasks": 2,
+            "max_attempts": 3
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 8,
+          "kind": "crash",
+          "node": "n3"
+        }
+      ]
+    },
+    "model_source": "computemesh@4108eea9b005a4f7e371ad1a6b31079a436375e6 (v1.2.1)",
+    "randomness": "SplitMix64 keyed streams, one per independent consumer, seeded from the run's seed (ADR-0007)",
+    "scheduler": "logical ticks of 250 ms of simulated time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0047)"
+  },
+  "identity_sha256": "d37872803a4620b78f5587f67c8c70884db49f996b215c737c8e4245edae2cb2",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "computemesh-worker-crash-r11-min-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 15,
+        "passed": 6,
+        "failed": 1,
+        "not_exercised": 8,
+        "violations": 0,
+        "hypothesis_violations": 1
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "computemesh-worker-crash-r11-min-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "cdcbe8d2e85e60b4bcffda26cd492f17d95f09195b9ba0c9999765f409a4264d",
+        "events": 90
+      },
+      {
+        "path": "computemesh-worker-crash-r11-min-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "46694b97a454b141d99eb856b22027a37b616599400668e968f9f54446fb2b41",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "802b3f8ad0c076d5b9c81ca91160b9982add04b5b3a2e222a41b575a2e0d19dd",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "7a81738a44b7017ea066c96a37be5973830f493c",
+    "tree": "clean",
+    "sources": "26ccc3c8d1ce298e63d39be6096f26a882f10e4051a22ebff588ebb1b7aed732",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "computemesh-worker-crash-r11-min-trace.jsonl",
+      "bytes": 17086,
+      "sha256": "cdcbe8d2e85e60b4bcffda26cd492f17d95f09195b9ba0c9999765f409a4264d"
+    },
+    {
+      "path": "computemesh-worker-crash-r11-min-invariants.json",
+      "bytes": 6301,
+      "sha256": "46694b97a454b141d99eb856b22027a37b616599400668e968f9f54446fb2b41"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "fcf8c25c37f37b75b3a75ed22ec58cf10d406aeb7212643d4c942d59caeff47f",
+    "execution_sha256": "bfbe98c9bfdb8066c728f6c9e9d269599b23266da67e91fb21570680353b1ad3",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}
