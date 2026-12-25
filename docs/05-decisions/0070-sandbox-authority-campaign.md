@@ -196,7 +196,7 @@ Added 2026-12-25. The third model, `sandbox-authority-4ede5de`, is for Sandbox's
 - **`b17` to `b23` were added for it only.** An attempt that is over gets no approval, is ended soon with its MCP server, does not succeed, has its row, and is read no further; and only a revocation on record is claimed.
 - **T5 is option B**, so `b10` still fails there by the owner's decision.
 - **Three faults of the merged version:** T19, a refused attempt's MCP server works on; T20, a revocation waits for its state file; T21, a grant on record that failed. The real program shows all three. They are private until the owner
-  decides, like T1 to T18 before.
+  decides, like T1 to T18 before. **The owner decided on 2026-12-25 that they are repaired before S2.**
 - **Proposed repairs are in the model as a third group.** No commit has them and no scenario can name them. They serve the search: with them, nothing else may fail.
 - **The first version was wrong** in two orders of steps, and an [AI review](../06-experiments/ai-review-sandbox-merged-model.md) found it. A trial that does not show a fault says little until it is known that it could.
 

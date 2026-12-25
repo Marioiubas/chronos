@@ -25,7 +25,7 @@ tags: [chronos]
   [AI review](../06-experiments/ai-review-sandbox-last-commit.md) of `a207ee2` says good with corrections; the owner has the [seventh request](../06-experiments/sandbox-authority-seventh-request.md), not urgent. The two earlier models stay as they are.
 - **The third model is built** ([EXP-0085](../06-experiments/EXP-0085-sandbox-merged-model.md), [AI review](../06-experiments/ai-review-sandbox-merged-model.md)). It shows **three new faults in the public `main`, T19 to T21, all private**: publish
   nothing about them until the owner decides. The owner has the [eighth request](../06-experiments/sandbox-authority-eighth-request.md), which replaces the seventh. When a commit comes back: test it on Linux, AI review, new model name
-  (the three proposed repairs are already in `Repair`). S2 waits for that decision, and needs write access to Sandbox.
+  (the three proposed repairs are already in `Repair`). **The owner decided on 2026-12-25 that they are repaired before S2.** S2 also needs write access to Sandbox. Whether and when the repairs are published is still the owner's decision.
 
 ## Before (2026-12-24, Sandbox's repair tested on Linux)
 

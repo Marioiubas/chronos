@@ -13,6 +13,7 @@ tags: [chronos]
 
 ```text
 Eighth request from the Chronos session. It includes the seventh, in case you did not get that one. Start from main at 4ede5de.
+The owner decided on 2026-12-25 that T19 to T21 are repaired first, before the Chronos test harness comes to Sandbox.
 
 PRIVATE FOR NOW: part A names faults that are in the public main and that nobody outside knows. Work on a local branch. Do not push it, and
 do not name them in a public place, until the owner says so. When you are done, give the owner the last commit; the Chronos session tests it.

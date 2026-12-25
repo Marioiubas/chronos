@@ -557,7 +557,8 @@ plans record.
           - [x] The owner pasted the [sixth request](../06-experiments/sandbox-authority-sixth-request.md): `a207ee2`. It holds on Linux. The pull request is merged, `main` is at `4ede5de`.
           - [x] AI review of `a207ee2`, after the merge ([answers](../06-experiments/ai-review-sandbox-last-commit.md)): good with corrections.
           - [x] **Third model,** of the merged commit `4ede5de` ([EXP-0085](../06-experiments/EXP-0085-sandbox-merged-model.md)), and its [AI review](../06-experiments/ai-review-sandbox-merged-model.md). It shows T19 to T21, private.
-          - [ ] The owner decides about T19 to T21 and pastes the [eighth request](../06-experiments/sandbox-authority-eighth-request.md), which contains the seventh. Then: test the commit on Linux, AI review, a new model name.
+          - [x] The owner decided on 2026-12-25: T19 to T21 are repaired before S2.
+          - [ ] The owner pastes the [eighth request](../06-experiments/sandbox-authority-eighth-request.md), which contains the seventh. Then: test the commit on Linux, AI review, a new model name.
           - [ ] T20 for a capability on the real program; T19 to T21 on macOS.
           - [ ] Then the draft pull request in Sandbox, and an AI review by an agent that wrote neither side. It is labelled as an AI review, and the
             owner needs no human one. No merge without the owner.
