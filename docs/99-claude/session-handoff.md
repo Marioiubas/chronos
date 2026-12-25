@@ -93,8 +93,8 @@ P1 to P5 follow one another without asking, **stopping if P1 finds a wrong check
   finding gets an entry. The test in `rust/src/app/corpus_run_tests.rs` counts them.
 - **P6:** `campaign FILE OBSERVATIONS DIR` ([EXP-0073](../06-experiments/EXP-0073-campaign-file.md)). Files go in
   `rust/campaigns/`. Commit the next one **before** its runs, with `"when": "before any run"`.
-- **Proposed:** draft [IntelligenceOS#17](https://github.com/Marioiubas/intelligenceos/pull/17), on PR #12's branch, adds the format to
-  `contracts/`. It is not merged before it has a consumer, and then only by the owner. A change to what `campaign` reads must
+- **Proposed:** draft [IntelligenceOS#17](https://github.com/Marioiubas/intelligenceos/pull/17), adds the format to
+  `contracts/`. PR #12 was merged from the owner's account on 2026-12-25 (`2e02f52`), so #17 now targets the default branch, with it merged in (`ef3d2b7`). It is not merged before it has a consumer, and then only by the owner. A change to what `campaign` reads must
   be made there too.
 - **C1-1 is fixed in ComputeMesh** by its maintainer, [`c5da8ee`](https://github.com/Marioiubas/computemesh/commit/c5da8ee670f34694161bb7f391c5d18aa6f0e460), not released yet. Draft
   computemesh#42 is superseded and conflicts with `main`, which now has its tests. It was closed without merging on 2026-12-23.

@@ -385,10 +385,9 @@ plans record.
   - [x] Owner's answers recorded and the shared contract
     `chronos.simulation-evidence/1` proposed
     ([ADR-0051](../05-decisions/0051-shared-simulation-evidence-contract.md)).
-  - [ ] Review of the draft IntelligenceOS pull request
-    Marioiubas/intelligenceos#12 (posture groups, contracts, `chronos`
-    registration). This is owner and maintainer work; an agent does not merge
-    it.
+  - [x] Marioiubas/intelligenceos#12 (posture groups, contracts, `chronos`
+    registration) was merged from the owner's account on 2026-12-25, as
+    `2e02f52`. Chronos knows of no review record for it.
   - [ ] Later, as its own reviewed milestone: the Reliability Studio views and
     an artifact store.
   - [x] D1: `predict` and `compare`, `chronos-prediction/1`,
