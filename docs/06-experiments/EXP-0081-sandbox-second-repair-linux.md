@@ -3,7 +3,7 @@ title: "EXP-0081 — Does Sandbox's second repair hold on Linux? (ADR-0070)"
 type: experiment
 status: verified
 created: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-25
 tags: [chronos]
 ---
 
@@ -16,7 +16,7 @@ tags: [chronos]
 Sandbox's session repaired T5 (as option B) and T7 to T11 on a Mac and asked for a test on Linux ([request](sandbox-authority-followup.md)). Do the old trials now end as they should? Does the
 repair bring something new?
 
-**Answer:** every old trial now ends as it should. But the repair has **one new weak spot, Linux only (T12)**: an attempt whose processes cannot die at once can make the end of *other* attempts late, by about 2 seconds each.
+**Answer:** every old trial now ends as it should. But a lease can still be overrun in **one case, Linux only (T12)**: an attempt with aggregate limits whose processes cannot die at once makes the end of *other* attempts late, by up to 2 seconds each. This is older than the repair, which made it shorter. (**Corrected 2026-12-25:** this record first said that the repair had brought T12.) The [AI review](ai-review-sandbox-second-repair.md) found T12 too, and three more.
 
 ## Kinds of result
 
@@ -85,14 +85,24 @@ If the log stays locked longer than the 5 seconds that Sandbox waits, a session'
 | 3 | 6.2, 6.2, 6.1 s |
 
 - **Not a cause:** three attempts that die at once (0.0 s) and two with 3 GB of memory each (0.4 s).
-- **New with this repair.** Before, each attempt was ended by its own loop. macOS has no cgroups, so tests there cannot show it.
-- **Limit of this trial.** The wait was copied from Sandbox's source into a scratch program, because this container cannot give the daemon aggregate limits. The path through the whole daemon was read, not run.
+- **The whole daemon does it too.** The reviewer's trial, repeated here: three attempts with an aggregate limit are killed while they write much data to disk, and a fourth attempt has a lease. It needs a changed build,
+  because this container has no memory, pids or cpu controllers; the code that kills and waits was not changed.
+
+| Build | The fourth attempt was late by | Runs |
+|---|---|---|
+| `0c6b0cf`, three attempts with a limit | 5.0, 5.1 s | 2 |
+| `0c6b0cf`, one attempt with a limit | 1.2 s | 1 |
+| `0c6b0cf`, three attempts without a limit | 0.0 s | 1 |
+| `bcc877a`, the public `main`, three with a limit | 9.5, 9.5 s | 2 |
+| `bcc877a`, three without a limit | 0.0 s | 1 |
+
+- **Older than the repair.** This record first said "new with this repair", from reading only. The control shows that it was wrong. macOS has no cgroups, so tests there cannot show T12.
 - **A repair:** the thread writes `cgroup.kill` and goes on; whoever tears the session down waits.
 
 ## What comes next
 
 - **No model of `0c6b0cf`.** T12 changes the code again, so the third model is written for the commit that will be published. Until then the search of EXP-0080 has not been repeated for the second repair.
-- An AI agent that wrote neither side reviews the commit ([ADR-0071](../05-decisions/0071-ai-review-counts.md)).
+- The [AI review](ai-review-sandbox-second-repair.md) is done ([ADR-0071](../05-decisions/0071-ai-review-counts.md)). The [third request](sandbox-authority-third-request.md) goes to Sandbox's session through the owner.
 
 ## Limits
 

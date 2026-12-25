@@ -12,8 +12,8 @@ tags: [chronos]
 ## Latest (2026-12-24, Sandbox's second repair tested on Linux)
 
 - **`0c6b0cf` holds for T1 to T11** ([EXP-0081](../06-experiments/EXP-0081-sandbox-second-repair-linux.md)). It is private and local; never push it from here.
-- **T12 is new, Linux only:** the one thread that ends attempts waits up to 2 s for a session's cgroup to empty, so others end late.
-- **An AI reviewer that wrote neither side reads the same commit.** Its report and the answers come next, then a short third text for the owner to paste.
+- **T12, Linux only, is older than the repair:** the thread that ends attempts waits up to 2 s for a session's cgroup to empty, so others end late. The public `main` is worse.
+- **The [AI review](../06-experiments/ai-review-sandbox-second-repair.md) is answered:** ready with corrections. T13 to T15 are more. The owner has the [third request](../06-experiments/sandbox-authority-third-request.md) to paste.
 - **The third model waits** for the commit that will be published.
 
 ## Before (2026-12-24, Sandbox's repair tested on Linux)

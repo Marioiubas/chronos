@@ -31,3 +31,6 @@ Then the owner made that the rule for all repositories ([ADR-0071](../05-decisio
 
 **The second repair.** The owner brought commit `0c6b0cf` ([EXP-0081](../06-experiments/EXP-0081-sandbox-second-repair-linux.md)). All old trials end as they should. Reading the code gave one suspicion that a Mac cannot show:
 the thread that must be on time waits for a dying process. A frozen disk confirmed it. To explain: a repair that moves work to one place also moves every wait there.
+
+**The second review, 2026-12-25.** Another AI agent read the second repair without seeing my results ([answers](../06-experiments/ai-review-sandbox-second-repair.md)). It found the same thread that waits, and three more things. It also proved me wrong:
+I had written that the repair brought T12, but the version before it is later still. I had not run a control for that sentence. To explain: "new" is a claim about two versions, so it needs a run of both.

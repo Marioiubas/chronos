@@ -543,8 +543,9 @@ plans record.
           - [x] The owner decided: T9, T10 and T11 are repaired in the same step.
           - [x] CodeProof's corrections are [posted on codeproof#63](https://github.com/Marioiubas/codeproof/pull/63#issuecomment-8042770823).
           - [x] The owner pasted the [follow-up](../06-experiments/sandbox-authority-followup.md) and brought back `0c6b0cf`.
-          - [x] Trials by hand on Linux ([EXP-0081](../06-experiments/EXP-0081-sandbox-second-repair-linux.md)): T1 to T11 hold; T12 is new.
-          - [ ] Sandbox repairs T12, and the change is tested on Linux.
+          - [x] Trials by hand on Linux ([EXP-0081](../06-experiments/EXP-0081-sandbox-second-repair-linux.md)): T1 to T11 hold; T12 is left.
+          - [x] AI review of `0c6b0cf` ([answers](../06-experiments/ai-review-sandbox-second-repair.md)): ready with corrections; T13 to T15 are more.
+          - [ ] The owner pastes the [third request](../06-experiments/sandbox-authority-third-request.md) (T12 to T15); the change is tested on Linux, also with aggregate limits.
           - [ ] A model of the commit that will be published, that includes T5 as option B and no longer leaves T7 out of the search,
             and with what the review asks for: a check for T10, a caller that dies, falling fences, a second host.
           - [ ] Then the draft pull request in Sandbox, and an AI review by an agent that wrote neither side. It is labelled as an AI review, and the

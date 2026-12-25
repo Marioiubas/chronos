@@ -1,0 +1,98 @@
+This is a review by an AI agent that wrote neither the code nor the request.
+
+# Verdict: ready with corrections
+
+T5, T8, T9, T10 and T11 do what was asked. T7 does so in every case the request names, but not when a session has aggregate resource limits: then the enforcing thread itself waits (finding 1). Correct findings 1 and 2, or, if they are left as they are, take back the sentences in ADR-078 and ADR-079 that say otherwise.
+
+Where: Linux container, 4 cores, root, debug builds, `sandbox-main` as the control. "+x s" is the last write of the workload after its lease end or after the revocation. Drivers: `$R/out/t`; mine: `$R/out/r` and `$R/out/t/slowmcp.py` (the helper was missing). The reviewed source was not changed: `sandbox-main` plus `repair.diff` equals `sandbox-new`.
+
+| Item | Result | How I know |
+|---|---|---|
+| T5 | holds | Ran it (1 scripted run, plus the flood runs of finding 4): `revoke` exits 1, the attempt ends `cancelled`/`cancelled`, no outputs. Main does the same for sessions, workloads and attempts; new is the capability. For that I ran only the repair's own test (1 pass) and read the code. |
+| T7 | partly | Ran it. New: 4×400 MB outputs +0.16, +0.08, +0.14 s; 6×400 MB +0.07; five revokes on a locked log +0.02, +0.11, +0.01; log locked after `session.start` +0.20, +0.10, +0.03; refused connections with a locked log −0.02 to +0.21 (4 runs); 5 inputs of 400 MB −0.02. Main: +7.75, +1.85 and +2.55 s in the first, third and fourth case. A revocation on record while 6 outputs were hashed ended its attempt before the command returned (1 run). **With aggregate limits: up to +5.1 s (finding 1).** |
+| T8 | holds | Ran it once, and read it: with a file that cannot be replaced, doctor says "1 in force" and says that capabilities are not counted. Without a daemon it says "at least" (repair's test, passes). |
+| T9 | holds | Ran it, 1 run each: a revocation stops the call at once; at the end of a lease the call stops at +0.2 s and the next fence starts at +0.38 s, after it. Main: 20.0 s. Also 6 runs of 40 attempts with an MCP call that were superseded, revoked, terminated or killed at random moments: no session without a stop row, none still counted, chain OK. In the first of them one process of the MCP server was still listed 1.5 s after the last revocation; it was gone when I looked again, and three repeats with the same seed showed none. The 20 s window after a normal end is not always kept (finding 5). |
+| T10 | holds | Ran it, 1 run each: after `revoke --ttl 1`, after a higher fence and after the lease, `approve` is refused. Main granted the first. The decision for the last two is written in ADR-080. |
+| T11 | holds | Ran it: `session.stop` is on record, 0 sessions, `daemon stop` works. Main does this too (PR 26), as the build log says. |
+
+## Findings
+
+**1. High: the enforcing thread waits up to 2 s per session for a cgroup to become empty, so other attempts overrun their leases.**
+`launcher/src/cgroup/linux.rs:210-222`, called from `brokerd/src/enforcer.rs:196-202` through `session/running.rs:118`.
+- What happens: for a session with aggregate limits (ADR-056), `SessionCgroup::kill` sleeps in a loop until the cgroup is empty or 2 s are over. A process that is killed inside an `fsync` cannot die until the write is done, and any attempt can bring that about. Sessions are looked at one after another, so the waits add up, and they repeat on the next look.
+- Reproduce: `out/run.sh ../r/cg.py cg 3 40000 cgroup 0.5` (three attempts with about 160 MB of random dirty pages each, and a fourth with a lease). The fourth: **+5.10 and +5.10 s**. With one such attempt and 120000 pages: +1.02 and +1.04 s; with one and 40000 pages: +0.11, +0.05, +0.43 s. Without aggregate limits: +0.02 and +0.07 s.
+- Limit of this evidence: the container has no v2 memory, pids or cpu controllers. I ran a copy in which `cgroup/linux.rs` reports them as present and skips control files that do not exist; the kill code was unchanged. I have deleted the copy. Please repeat this on a host with real delegation.
+- By reading only: with `prototype-microvm`, `gone()` (`backends/microvm/launch.rs:236`) also waits, and runs a helper, on this thread; the gVisor sweep can take several rounds. `let_go()` (`enforcer.rs:186`) holds the session's `process` lock during the same kill, and `look()` needs that lock.
+- Since when: the wait is older, and main is worse (+9.93, +9.36 s). It is not a regression, but T7 asks for exactly this, and ADR-078 decision 2 ("reads memory only", "never waits") is not true here.
+- Suggested correction: on the enforcing thread, only write `cgroup.kill` and send the signal; wait for the cgroup on the connection's thread. Add a test with a session whose kill is slow.
+
+**2. Medium: one attempt with a sparse output can make `brokerd` unstartable until somebody kills it by hand.**
+`brokerd/src/exec.rs:101` (no size limit, cannot be interrupted), `server/serving.rs:54` (waits with no time limit), `single.rs:13`.
+- What happens: the attempt runs `truncate -s 8T out`, which needs no disk space. Hashing takes hours. A revocation does not stop it and `daemon stop` is refused. After SIGTERM the daemon gives up its socket but keeps `brokerd.lock`, so every new start fails after 15 s (`error`/`broker_unavailable`) until SIGKILL.
+- Reproduce: `out/run.sh ../r/sparse.py new 8T` (1 run). Main hashes just as long, but the next attempt succeeded after 0.4 s in a second daemon.
+- The workload itself is blocked too: `misc.py new next`: the next fence is refused after 29.9 s. Main: 29.8 s.
+- Since when: the endless hash is older; the lockout of the whole host is new with ADR-079. Its Limits say "Run the command again", which does not help here.
+- Suggested correction: stop hashing once the attempt has lost its authority or the daemon is stopping, or limit the size.
+
+**3. Medium: a process group that is not the session's can be killed after its process id was reused.**
+`exec/ending.rs:58` and `session/running.rs:108-112, 146, 195`.
+- What happens: the ended process is reaped, then outputs are hashed, then `finish()` sends SIGKILL to the old number again. On SIGTERM, `kill_all_sessions` does so every 50 ms. If a group leader of the same user has that number by then, it dies.
+- Reproduce: `out/run.sh ../r/reuse.py new end`: 3 of 3 strangers killed by signal 9; also with `new term`. I forced the number through `ns_last_pid`; in normal use this is rare.
+- Since when: older; main does it too. The enforcing thread itself is safe. ADR-078 decision 6 is correct for that thread only and should say so.
+
+**4. Low: the threads that replace blocked workers are limited to 512.**
+`aside.rs:13`: `block_in_place` takes them from tokio's blocking pool.
+- What happens: one attempt with about 600 refused connections open, while `audit.db` is locked, stalls the shared runtime.
+- Reproduce: `out/run.sh ../r/flood.py new 700 12`: `daemon status` took 8.2 to 9.5 s in every run with 600 or 700 connections, and 0.01 s with 450. The leases still ended on time (−0.00 to +0.17 s).
+- Since when: main stalls with 50 already, so this is much better than before. But ADR-078 decision 7 says without a limit that a locked log "no longer holds up other sessions' traffic or `daemon.status`". Name the limit.
+
+**5. Low: the 20 s window after a normal end is not kept when the MCP server does not read its input.**
+`mcp/mod.rs:177` and `:203`: the relay waits in `send(...)`, so the drain timer never starts.
+- Reproduce: `out/run.sh ../r/stuck.py new 300` (a second call with 300 KB of arguments to a busy server): the call worked on for 42.3 s, until it ended by itself. Main: 42.2 s.
+- Since when: older. A lease, `not_after`, a higher fence or a revocation still ends it. An attempt or `broker run` session with none of these has no limit. ADR-038 point 7 and ADR-080 decision 3 say 20 s.
+
+**6. Low: the list of revocations and fences in memory grows with every fenced start while any session stays open.**
+`revocation/watch.rs` (`Made::Fence`, searched at `:120`).
+- Measured with a test added to a copy (debug build), per session and look: 0.76 ms and 3 MB for 10 000 fenced starts, 7.7 ms and 20 MB for 100 000, 42 ms and 96 MB for 500 000.
+- Since when: the fence entries are new. It matters only for a very long session beside a busy scheduler. It is not documented.
+
+**7. Low, documents: ADR-077's "up to its 5 s limit" is too short.** With a locked log and a flood of refused connections, `broker revoke` returned after 6.5 to 9.5 s, because its row can wait behind a batch that is already waiting. I did not measure this on main.
+
+What I looked for and did not find: a deadlock or a wrong lock order (by reading); two daemons on one state directory (3 × 8 commands at once after SIGTERM: all succeeded, one daemon, chain OK); trouble after SIGKILL of the daemon (3 runs: attempts dead at once, next command after 0.07 s); a leak of sessions, threads or session directories in the random runs. Clock changes: leases follow the wall clock and `wall_secs` does not; ADR-071 documents what a clock set back does. I did not run that.
+
+## Question 3: were checks or tests weakened?
+
+No. I compared both trees.
+- No test was removed. The number of `#[ignore]` is the same (4). No assertion was removed or loosened, and no expected value was changed.
+- Changed lines in older tests: one helper in `agreement_tests.rs` now uses `server.serve`, which is what the daemon does. `m16_agreement.rs`, `unrecorded.rs`, `m3_mcp.rs` and `audit/src/store/tests.rs` only gained assertions or tests. `fake-mcp-server.rs` gained an option that is off by default.
+- The test that pinned the old T5 behaviour is not changed in this diff; that happened in PR 26. ADR-077 says that the owner decided it.
+- No invariant is weakened. The exception in I9 now covers capabilities, for ending work only, as asked.
+
+Two weak spots in the new tests:
+- The `on_time` tests use a launcher without a sandbox or cgroup, so they cannot see finding 1.
+- `m17_over.rs:307` checks that hashing was still going on in debug builds only. In a release build the test can pass without showing anything.
+
+Tests I ran on `sandbox-new` (Linux, which the ADRs say was never run):
+- Library tests of `brokerd` (148), `audit` and `broker-cli`: 188 passed, 0 failed.
+- `m15_leases` 3/3, `m16_agreement` 3/3, `m17_over` 7/7, `m3_mcp` 2/2, `m8_lifecycle` 8/8.
+- `invariants` 13/14; `m1_git` 1/3. The three failures (`i1_the_daemon_is_not_dumpable`, `b2`, `b3`) are the ones I was told come from this container. I did not run them on main.
+- My first conformance runs failed for reasons of my setup (the sandbox could not see the binaries under this path, then an old compiled path). They passed after a bind mount and a rebuild.
+
+## Question 4: do the documents say what the code does?
+
+Mostly yes. The changes in ADR-037, 038, 068, 071, 076 and 077, in I2 and I9 and in both contracts match the code I read and ran. ADR-071's promise is not reworded. ADR-038 and ADR-071 mention T9, as asked. ADR-080 lists its limits openly, including one untested check. Not kept, or missing:
+- ADR-078 decision 2, and the comment at the top of `enforcer.rs`: "reads memory only", "never waits" (finding 1). ADR-056 point 3 says that teardown waits until the cgroup is empty; the two were not brought together.
+- ADR-078 decision 6: true for the enforcing thread only (finding 3).
+- ADR-078 decision 7: the limit of 512 is missing (finding 4). "There is no pool that enough of them could fill" is true for control connections, not for the rows of the proxy and the MCP relay.
+- ADR-079 Limits: "Run the command again" does not help while the old daemon hashes without end (finding 2).
+- ADR-080 decision 3: 20 s is not an upper limit (finding 5).
+- ADR-077: the 5 s (finding 7).
+- The contract `execution-v1` promises schedulers that the check "does not wait for the daemon's other work". With aggregate limits it does (finding 1).
+
+## What I did not check
+
+- Real cgroup v2 delegation, KVM and microVM, gVisor, macOS, cvc5, CI, release builds, the full test suite, clippy, fmt, fuzzing, and the latency figures of ADR-078.
+- A capability revocation with the real binaries (T5), and T9 with `broker run`.
+- The authors' "deliberate breaks", and their claim that the new tests fail on `5b294e4`: I had no tree of that commit. My controls ran against `sandbox-main`.
+- A clock that jumps, a suspended host, and `brokerd` out of file descriptors. I tried the last one, but did not reach the limit: one attempt got fewer than 500 connections open.
+- Results marked "1 run" were not repeated.
