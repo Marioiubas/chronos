@@ -41,3 +41,6 @@ with one clock everywhere.
 
 **The fourth repair, 2026-12-25.** T1 to T18 are gone on Linux ([EXP-0083](../06-experiments/EXP-0083-sandbox-fourth-repair-linux.md)). The author's guess about the cause of T17 was wrong, and the other session copied it into its documents. The
 [reviewer](../06-experiments/ai-review-sandbox-fourth-repair.md) found that by changing one thing at a time. To explain: a repair that works does not prove the explanation that came with it.
+
+**The draft pull request, 2026-12-25.** The owner let Sandbox publish the repairs as a draft ([EXP-0084](../06-experiments/EXP-0084-sandbox-draft-pull-request-linux.md)). The [reviewer](../06-experiments/ai-review-sandbox-draft-pull-request.md) asked the last
+review's question again about another kind of process and found that the repair did not cover it. To explain: a request should name the goal ("the file stays as long as the daemon"), not only the case that was seen.

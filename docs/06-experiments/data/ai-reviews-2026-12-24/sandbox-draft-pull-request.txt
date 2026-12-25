@@ -1,0 +1,71 @@
+# Review of f70807d..6ef747d (Sandbox)
+
+Written by an AI agent (Claude). I wrote neither side. No person has checked this review.
+Machine: Linux 6.18.44, 4 cores, root, debug builds. "Shown" means I ran it.
+
+## Verdict: ready with corrections
+
+The two commits break nothing I could find, and every point of the request is answered. One correction matters: `brokerd.pid`
+is still removed under a daemon that stays when what is left belongs to an MCP server. ADR-079 now says this does not happen.
+
+## Findings
+
+| # | What | How serious | New or older | How shown |
+|---|---|---|---|---|
+| 1 | **`brokerd.pid` still goes while the daemon stays, for the session of an MCP server.** `Running::finish` takes the session out of the table, then `let_go` waits without limit for its process. For an agent session `concluding` covers that wait. For a server (`mcp/mod.rs`, `running.end`) nothing does, so `busy_sessions()` is 0. This is the fault of point 1 by another way. The sentence in ADR-079 "If one is left after that, because its killed process does not go, the file stays" is wrong here. | medium | The fault is older; the repair is incomplete and the sentence is new | `out/tools/cgrun.sh pidfile.py mcplate`: froze the server's `bwrap`, killed the caller, waited 20 s for both stop rows, sent SIGTERM. File gone after 0.02 s, daemon there after 32 s, next start refused after 15.1 s (`broker_unavailable`). The same with `broker daemon stop`, which exits 0. |
+| 2 | **The same while an MCP server's program is hashed.** The hash runs in `spawn_blocking` and the end of the runtime waits for it. ADR-082 says it is not interrupted, but not that the daemon then stays without its file. | low | older | `out/run.sh hashing.py` (one sparse 1 GiB file named 8 times): file gone after 0.06 s, daemon there after 120 s. A debug build hashes slowly; a release build will be shorter. |
+| 3 | **The file can stay although the daemon ended.** ADR-079 says so, and no program reads the file (only tests do), so it misleads only a person. | very low | new, documented | `pidfile.py mcp`: daemon gone after 10.0 s, file still there. |
+| 4 | **gVisor: when the probe fails, launches that come together now wait one after the other**, each with a try of its own. The comment "wait for the first one's answer" is true only of success. A probe that never returns now holds every launch, `doctor` in the daemon and `capabilities`; there is no time limit. Before, the others were refused at once. It fails closed. | low (prototype, off by default) | the queue is new, the missing limit older | A stand-in that fails after 1 s, 6 callers: answers after 1, 2, 3, 4, 5 and 6 s. The hang is read only. |
+| 5 | **`sh_in_time` reads the output only at the end.** A script that writes more than a pipe holds is reported as "no end within 90 s", and the panic shows none of the output. Today's callers write a few lines, so nothing is wrong now. | very low | new | Test of my own with 200,000 bytes and exit 7: failed after 90.0 s with that message, without its stderr. |
+| 6 | The unit test for point 1 only raises the counter `starting`. It shows the `if`, not that a real left-over session is counted, so it could not find no. 1. The author says it is a stand-in. | very low | new | read, and no. 1 |
+| 7 | The message of 6ef747d says as a fact that all but one were refused. ADR-074 rightly calls the cause "our reading". | very low | new | read only |
+
+**Proposal for 1, 2 and 3 together (not tried):** remove the file in `main.rs` after the runtime has been dropped. The process still
+holds the lock then, so the next daemon has not written its own. The file would then go exactly when the daemon really ends, and
+`busy_sessions()` would not be needed. Otherwise count a session until `let_go` is done, or correct ADR-079.
+
+## Your questions
+
+**1. Request.** All five points are answered in code, tests and words. Wrong or too strong: nos. 1, 4 and 7. The new cause of T17 is right,
+and "probably" can become "seen": with the old stub the agent sat in state D in `anon_pipe_read` with SIGALRM pending, and the stub in
+`tcp_splice_read` under `splice_file_to_pipe`. (The stacks fit "it holds the pipe while it waits for the socket"; I did not read the kernel source.)
+
+**2. `brokerd.pid`.** The agent case works: with a frozen `bwrap` the file stayed for the 32 s I watched, as did the daemon. No program reads
+the file; `daemon stop` and `doctor` use the socket. No race with the next daemon: it writes only once it has the lock. In theory a session
+could begin to be concluded between the last two checks in `run`; that is a few instructions wide (read only).
+
+**3. Tests.**
+- `whole_time`, on my 4 cores:
+
+  | Source | Load | Result |
+  |---|---|---|
+  | repaired | none | 3 of 3 pass, 9 to 12 s |
+  | fault put back in `past_deadline` | none | 3 of 3 fail, about 3 s, `TimedOut` |
+  | repaired | 12 busy loops | 3 of 3 pass, 18 s |
+  | fault put back | 12 busy loops | 2 of 2 fail |
+  | repaired | 24 busy loops | 1 of 1 passes, 99 s |
+  | repaired, old version of the test | 12 busy loops | 3 of 3 fail, "too slow" |
+
+  It cannot pass without having shown something: it needs three tries that started in the second and ended within 3 s.
+- T17 test with the old stub (`std::io::copy`): fails after 90.5 s and does not hang. Right after it one `brokerd` and two dead `bwrap` were left; 25 s later nothing was. With the repair it passed 3 of 3 beside 12 busy loops, about 2 s each.
+- `end` in the fake server: only `m17_over` uses `--work-dir`, each test in a directory of its own. It weakens nothing I can see: the relay sees the server go in both cases.
+
+**4. gVisor.** No deadlock: the lock is taken in one place, nothing inside takes it again, and a poisoned lock is handled. Only success is remembered.
+Launches wait on threads of their own, not on the runtime's workers (read only). The new test failed 100 of 100 times on the old code ("File exists")
+and passed 100 of 100 on the new. `/bin/true` is enough for this fault, not to show that a guest starts. The test leaves "a guest starts"
+remembered for its whole test program; no other test there uses it today.
+
+**5. Weakened or skipped?** Nothing found. The `#[ignore]` lines are the same before and after.
+
+## Checks
+
+- Full suite on 6ef747d: 87 result lines, 761 passed, 4 failed, 4 ignored. One failure is `i1_the_daemon_is_not_dumpable` (root). The other three (`b2_push…`, `b3_main_force…` in `m1_git`, `c1_learned…` in `m2_learn`) came from this machine's commit signing, which the environment variables do not switch off inside a session. With a neutral git configuration all three passed.
+- `cargo fmt --check` clean. Clippy with `-D warnings` clean for the default build, and with `prototype-gvisor` for `launcher` and `brokerd`.
+- The launcher's unit tests with `prototype-gvisor`: 69 passed, 1 ignored.
+- `brokerd.pid` always removed again (put back by hand): the new test for it fails, as it should.
+
+## Not run
+
+`runsc` and so any real gVisor guest, KVM/Firecracker, cvc5, macOS, release builds, real cgroup controllers, `exec --plan` in a daemon that stops, sleep of the
+machine. I did not check the numbers the documents give for macOS, for CI or for the other session's tests. I did not run the source at f70807d
+as a whole: "older" in the table is from reading it. Of ADR-082's three new sentences I read the code for the first and the third only: the waits come first, and the limit is measured with `Instant`, which stops while the machine sleeps. Both fit.

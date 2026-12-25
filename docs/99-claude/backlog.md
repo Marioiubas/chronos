@@ -553,7 +553,8 @@ plans record.
           - [x] AI review of `f70807d` ([answers](../06-experiments/ai-review-sandbox-fourth-repair.md)): ready with six small corrections.
           - [x] The owner decided: the draft pull request is published after the small corrections.
           - [x] The owner pasted the [fifth request](../06-experiments/sandbox-authority-fifth-request.md): the draft [Sandbox pull request 27](https://github.com/Marioiubas/sandbox/pull/27) is open, head `6ef747d`. Tested on Linux ([EXP-0084](../06-experiments/EXP-0084-sandbox-draft-pull-request-linux.md)).
-          - [ ] The AI review of what changed since `f70807d`, and Sandbox's CI on `6ef747d` (`tiers` above all).
+          - [x] The AI review of what changed since `f70807d` ([answers](../06-experiments/ai-review-sandbox-draft-pull-request.md)): ready with corrections. Sandbox's CI on `6ef747d` is green, `tiers` too.
+          - [ ] The owner pastes the [sixth request](../06-experiments/sandbox-authority-sixth-request.md). Test the new commit; then the owner decides about the merge.
           - [ ] A model of the commit that will be published, that includes T5 as option B and no longer leaves T7 out of the search,
             and with what the review asks for: a check for T10, a caller that dies, falling fences, a second host.
           - [ ] Then the draft pull request in Sandbox, and an AI review by an agent that wrote neither side. It is labelled as an AI review, and the

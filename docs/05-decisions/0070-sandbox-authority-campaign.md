@@ -183,6 +183,8 @@ Tested 2026-12-24: [EXP-0080](../06-experiments/EXP-0080-sandbox-repair-linux.md
 - **The fourth repair, `f70807d`,** was tested the same day ([EXP-0083](../06-experiments/EXP-0083-sandbox-fourth-repair-linux.md)). T1 to T18 hold. The [AI review](../06-experiments/ai-review-sandbox-fourth-repair.md) calls it
   ready with corrections, all small. The [fifth request](../06-experiments/sandbox-authority-fifth-request.md) asks for them and then for the draft pull request. The owner decided on 2026-12-25 that
   the draft is published after these corrections, without another private round. It is not merged without the owner.
+- **The repairs are public** as the draft [Sandbox pull request 27](https://github.com/Marioiubas/sandbox/pull/27), head `6ef747d` ([EXP-0084](../06-experiments/EXP-0084-sandbox-draft-pull-request-linux.md)). Its CI is green. The
+  [AI review](../06-experiments/ai-review-sandbox-draft-pull-request.md) asks for one more small step ([sixth request](../06-experiments/sandbox-authority-sixth-request.md)). It is not merged.
 - **Three rules of the checker were made more precise,** before any campaign run. They judged by a guess where the trace does not say. Each has a control.
 
 ### What happens to #3 and #5

@@ -160,7 +160,7 @@ tags: [chronos]
     ([EXP-0080](../06-experiments/EXP-0080-sandbox-repair-linux.md)). A second repair, of T5 and T7 to T11, holds on Linux too, but one
     attempt that cannot die at once still delays the end of others ([EXP-0081](../06-experiments/EXP-0081-sandbox-second-repair-linux.md)). A third repair ends that,
     but it can report finished work as timed out ([EXP-0082](../06-experiments/EXP-0082-sandbox-third-repair-linux.md)). A fourth repairs that too,
-    and all eighteen faults are gone on Linux ([EXP-0083](../06-experiments/EXP-0083-sandbox-fourth-repair-linux.md)). S2, the harness, waits until this
+    and all eighteen faults are gone on Linux ([EXP-0083](../06-experiments/EXP-0083-sandbox-fourth-repair-linux.md)). The repairs are a public draft pull request, not merged ([EXP-0084](../06-experiments/EXP-0084-sandbox-draft-pull-request-linux.md)). S2, the harness, waits until this
     is repaired and published. AegisQ has nothing to model yet.
   - I4 ([ADR-0048](../05-decisions/0048-codeproof-acceptance-reports.md),
     [EXP-0045](../06-experiments/EXP-0045-codeproof-acceptance.md)): `accept`
