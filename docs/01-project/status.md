@@ -23,6 +23,7 @@ JDK. No external build wrapper, test library, or scripting runtime is required.
 | GitHub | [Marioiubas/chronos](https://github.com/Marioiubas/chronos) | Private repository, pushed main branch |
 | Future UI | Swing/AWT plan | No desktop interface implemented |
 | Nodes/network/Raft/replay | Future milestones | Not implemented |
+| Rust `rust/` | Evidence checker and `envelope` command only ([ADR-0072](../05-decisions/0072-landing-the-work-branch.md), proposed) | Results are in the pull request |
 
 [Successful JDK-only CI](https://github.com/Marioiubas/chronos/actions/runs/39069034508) executed
 `java tools/Chronos.java verify` at source revision `a1120e141ab542495a74eff86749610da0dea349`

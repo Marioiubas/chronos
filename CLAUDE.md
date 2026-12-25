@@ -40,6 +40,14 @@ are evidence of earlier configurations, not current tooling instructions.
 - Four-space Java indentation; clear names; Javadoc for public behavioral contracts.
   Fail explicitly on invalid state. Do not weaken checks to make failing tests pass.
 
+## The Rust part
+
+`rust/` checks evidence bundles and writes IntelligenceOS envelopes (ADR-0072). It
+uses the Rust standard library only and does not change the Java rules above. No
+simulator is there yet: the work branch lands in the parts that ADR lists. Its checks,
+from `rust/`: `cargo fmt --check`, `cargo clippy --release --all-targets -- -D warnings`,
+`cargo test --release`.
+
 ## Verify
 
 From the repository root, with a full JDK available:

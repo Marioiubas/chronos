@@ -1,0 +1,221 @@
+{
+  "schema": "chronos-invariants/1",
+  "evidence_class": "simulated result",
+  "name": "computemesh-worker-crash-r11-min",
+  "model": "computemesh-1.2.1",
+  "model_source": "computemesh@4108eea9b005a4f7e371ad1a6b31079a436375e6 (v1.2.1)",
+  "scenario": "worker-process-crash",
+  "seed": 1,
+  "trace_sha256": "6db8f8db335f5c7aea2554c1c1911787bc8e20bc40bffdfc4685e14a2e8418b1",
+  "verdict": "pass",
+  "summary": {
+    "checks": 15,
+    "passed": 6,
+    "failed": 1,
+    "not_exercised": 8,
+    "violations": 0,
+    "hypothesis_violations": 1
+  },
+  "checks": [
+    {
+      "id": "i1-one-holder",
+      "kind": "invariant",
+      "title": "One holder per running task",
+      "status": "pass",
+      "observations": 3,
+      "observed_from": [
+        "Assigned"
+      ],
+      "violations": []
+    },
+    {
+      "id": "i2-capacity",
+      "kind": "invariant",
+      "title": "In-flight leases per worker never exceed its slots",
+      "status": "pass",
+      "observations": 3,
+      "observed_from": [
+        "Assigned"
+      ],
+      "violations": []
+    },
+    {
+      "id": "i3-fenced-results",
+      "kind": "invariant",
+      "title": "A result changes state only under the sender's live session and its exact lease",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Completed"
+      ],
+      "violations": []
+    },
+    {
+      "id": "i4-unique-leases",
+      "kind": "invariant",
+      "title": "No lease value is issued twice, across restarts",
+      "status": "pass",
+      "observations": 3,
+      "observed_from": [
+        "Assigned"
+      ],
+      "violations": []
+    },
+    {
+      "id": "i5-one-outcome",
+      "kind": "invariant",
+      "title": "At most one accepted terminal outcome per assignment",
+      "status": "pass",
+      "observations": 1,
+      "observed_from": [
+        "Completed",
+        "Lost"
+      ],
+      "violations": []
+    },
+    {
+      "id": "i6-bounded-counters",
+      "kind": "invariant",
+      "title": "attempts <= max(max_attempts, 1) and losses <= 5",
+      "status": "pass",
+      "observations": 1,
+      "observed_from": [
+        "Completed",
+        "Lost"
+      ],
+      "violations": []
+    },
+    {
+      "id": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "title": "A cancelled job is never assigned again",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Cancelled"
+      ],
+      "violations": []
+    },
+    {
+      "id": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "title": "Submitted and the cancel Ok imply their commits",
+      "status": "pass",
+      "observations": 1,
+      "observed_from": [
+        "Submitted",
+        "CancelOk"
+      ],
+      "violations": []
+    },
+    {
+      "id": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "title": "After a restart, with no committed transaction lost and no batch failed, a job that was durable keeps its outcomes",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Durable",
+        "Committed",
+        "Epoch",
+        "RestoredJob"
+      ],
+      "violations": []
+    },
+    {
+      "id": "i10-fenced-publication",
+      "kind": "invariant",
+      "title": "job: pins name only accepted successful leases; no candidate: pin survives reconciliation",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Pinned",
+        "Reconciled"
+      ],
+      "violations": []
+    },
+    {
+      "id": "i11-no-late-candidates",
+      "kind": "invariant",
+      "title": "An ended lease adds no new candidate pins",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Pinned"
+      ],
+      "violations": []
+    },
+    {
+      "id": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "title": "A job flagged durable has its statuses on disk",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Durable"
+      ],
+      "violations": []
+    },
+    {
+      "id": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "title": "Each published output is its task's recorded result, one per task",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Pinned"
+      ],
+      "violations": []
+    },
+    {
+      "id": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "title": "What was acknowledged or flagged durable survives every restart, power losses included; epochs and job ids are not reused",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Epoch",
+        "RestoredJob"
+      ],
+      "violations": []
+    },
+    {
+      "id": "h4-no-orphans",
+      "kind": "hypothesis",
+      "title": "No task process outlives its worker",
+      "status": "fail",
+      "observations": 1,
+      "observed_from": [
+        "Crashed"
+      ],
+      "violations": [
+        {
+          "tick": 8,
+          "node": "n3",
+          "rule": "h4-no-orphans",
+          "message": "t=8 n3: task 1/1 keeps running as an orphan until t=60 after its worker's process crashed"
+        }
+      ]
+    }
+  ],
+  "measurements": {
+    "unit": "ticks of 250 ms of simulated time",
+    "runs_started": 2,
+    "tasks_run": 2,
+    "reruns": 0,
+    "overlap_ticks": 0,
+    "longest_overlap_ticks": 0,
+    "overlapping_tasks": 0,
+    "orphaned_runs": 1,
+    "results_lost_to_restarts": 0,
+    "restarts": 0
+  },
+  "limitations": [
+    "One finite seeded run of a simulation: evidence about this run, not a proof for all runs.",
+    "The model is a reading of ComputeMesh 1.2.1's source, not its code; a failure here is a reason to read and test the real code, not a finding about it.",
+    "Simplified: every task takes one slot; memory, GPUs, tags, dependencies, client retries, tokens, TLS, and job garbage collection are not modeled.",
+    "Sessions are a TCP-like abstraction (ordered, retransmitted, reset); process deaths reach peers as modeled EOFs and refusals.",
+    "A not_exercised check had nothing to examine in this run; it is not a pass. A hypothesis is reported but does not decide the verdict.",
+    "Times are ticks of 250 ms of simulated time; nothing here was measured on hardware."
+  ]
+}

@@ -3,7 +3,7 @@ title: "Architecture decision register"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-10-17
+updated: 2026-12-25
 tags: [chronos]
 ---
 
@@ -20,5 +20,6 @@ replacement; do not erase the old rationale.
 | [0003](0003-vault-and-ai-memory.md) | Repository-local Markdown vault and concise Claude instructions | Accepted |
 | [0004](0004-incremental-scope.md) | Scheduler-only v0.1 and incremental Raft | Accepted |
 | [0005](0005-jdk-only-project.md) | JDK-only application, tests, tools, and future Swing/AWT UI | Accepted |
+| [0072](0072-landing-the-work-branch.md) | The work branch lands in parts, the envelope first | Proposed |
 
 [ADR template](../90-templates/adr-template.md) · [Architecture](../02-architecture/overview.md)

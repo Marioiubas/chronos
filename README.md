@@ -48,6 +48,12 @@ tick=10 event=first-at-ten
 tick=10 event=second-at-ten
 ```
 
+## Evidence envelopes (Rust)
+
+[`rust/`](rust/README.md) checks an evidence bundle Chronos wrote and writes its
+IntelligenceOS envelope. It cannot make a bundle yet; see
+[ADR-0072](docs/05-decisions/0072-landing-the-work-branch.md).
+
 ## Project knowledge
 
 - [Vault home](docs/00-home.md): open `docs/` as an Obsidian vault.
