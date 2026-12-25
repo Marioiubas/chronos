@@ -281,6 +281,7 @@ fn drawn(model: Model, seed: i64) -> AuthorityScenario {
             policy: 1,
             capability: (draw(3) == 0).then(|| "c1".to_string()),
             mcp: 0,
+            mcp_start: 0,
             hand_over: false,
         };
         let line = Command::Start(start);
@@ -329,6 +330,7 @@ fn drawn(model: Model, seed: i64) -> AuthorityScenario {
             policy: 1,
             capability: None,
             mcp: 0,
+            mcp_start: 0,
             hand_over: false,
         });
         workload.push(Work {

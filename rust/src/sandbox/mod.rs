@@ -75,14 +75,19 @@ impl Model {
         match self {
             Model::B5bd38c => &Repair::ALL[..5],
             Model::R5b294e4 => &Repair::ALL[..12],
-            Model::M4ede5de => Repair::ALL,
+            Model::M4ede5de => &Repair::ALL[..18],
         }
+    }
+
+    /// What no commit has yet: the repairs that Chronos proposes for what fails at `4ede5de`. No scenario can name them.
+    pub fn proposed() -> &'static [Repair] {
+        &Repair::ALL[18..]
     }
 
     pub fn has_step(self, step: Step) -> bool {
         match step {
             Step::Decide | Step::OfferLease => self != Model::B5bd38c,
-            Step::Register => self == Model::M4ede5de,
+            Step::ReadProgram | Step::Register => self == Model::M4ede5de,
             _ => true,
         }
     }
@@ -154,6 +159,9 @@ words! {
         ClaimFence => "claim-fence",
         /// `slots::wait_alone`.
         WaitAlone => "wait-alone",
+        /// Since `4ede5de` a step of its own: the program's file has been read, while the daemon asked whether that still
+        /// matters.
+        ReadProgram => "read-program",
         /// The `session.start` row.
         StartRow => "start-row",
         /// The sandbox runs.
@@ -216,7 +224,8 @@ words! {
 
 words! {
     /// One of Sandbox's repairs. A scenario can take one away. The first five followed chronos#3 (its ADR-063), the next
-    /// seven trials T1 to T6 (its ADR-076), and the last six T5 again and T7 to T13 (its ADR-077 to ADR-082).
+    /// seven trials T1 to T6 (its ADR-076), the
+    /// next six T5 again and T7 to T13 (its ADR-077 to ADR-082). The last three are proposals ([`Model::proposed`]).
     Repair {
         /// A CLI that lost its daemon stops what is left of the session before it reports.
         CliSweep => "cli-sweep",
@@ -254,6 +263,12 @@ words! {
         CallerSeen => "caller-seen",
         /// Outputs are read only while the attempt can still succeed (T13).
         StopReading => "stop-reading",
+        /// Proposed: a revocation is in force, and noted for what runs, right after its row and not after its file (T20).
+        NoteFirst => "note-first",
+        /// Proposed: an attempt refused after its launch did not end normally, so its MCP server ends with it (T19).
+        RefusedEndsServers => "refused-ends-servers",
+        /// Proposed: no approval is granted before the attempt's session is there to take it (T21).
+        GrantAsksRegistered => "grant-asks-registered",
     }
 }
 
@@ -305,6 +320,8 @@ pub struct Start {
     pub capability: Option<String>,
     /// How long its call to an MCP server takes, 0 for no call. The server starts for this attempt alone.
     pub mcp: i64,
+    /// How long the daemon takes to start that server once it has decided to: 0 for one step.
+    pub mcp_start: i64,
     /// The scheduler sends it only once it believes that every lease on another host is over.
     pub hand_over: bool,
 }
@@ -362,6 +379,9 @@ impl fmt::Display for Command {
                 write!(f, " policy {}", s.policy)?;
                 if s.mcp > 0 {
                     write!(f, " mcp {}", s.mcp)?;
+                }
+                if s.mcp_start > 0 {
+                    write!(f, " mcp-start {}", s.mcp_start)?;
                 }
                 if s.hand_over {
                     write!(f, " hand-over")?;
@@ -491,7 +511,10 @@ pub enum Note {
     ReadingEnded {
         command: u64,
     },
-    /// The attempt's MCP server runs, and none of it runs any more.
+    /// The daemon has decided to start the attempt's MCP server; it runs; and none of it runs any more.
+    ServerAsked {
+        run: u64,
+    },
     ServerStarted {
         run: u64,
     },
@@ -586,6 +609,7 @@ impl fmt::Display for Note {
             Note::CallerDied { command } => write!(f, "CallerDied[command={command}]"),
             Note::ReadingBegan { command } => write!(f, "ReadingBegan[command={command}]"),
             Note::ReadingEnded { command } => write!(f, "ReadingEnded[command={command}]"),
+            Note::ServerAsked { run } => write!(f, "ServerAsked[run={run}]"),
             Note::ServerStarted { run } => write!(f, "ServerStarted[run={run}]"),
             Note::ServerEnded { run, by } => write!(f, "ServerEnded[run={run}, by={}]", by.word()),
             Note::LogWritable(yes) => write!(f, "LogWritable[yes={yes}]"),

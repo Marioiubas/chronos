@@ -1,7 +1,7 @@
 //! The model of Sandbox's `main` at `4ede5de` (its ADR-076 to ADR-082) on the scenarios of the first two models and on
 //! its own.
 
-use super::scenario::{run, AuthorityScenario, Fault, Work};
+use super::scenario::{run, run_with, AuthorityScenario, Fault, Work, CALLED};
 use super::tests::{as_expected, failed};
 use super::{
     Command, Model, Note, Repair, Row, Scope, Start, Step, CANCELLED, SIGNALLED, SUCCEEDED,
@@ -12,10 +12,15 @@ use crate::network::TraceEvent;
 use crate::sandbox::daemon::{Blow, Strike};
 use crate::scenario::report::{Check, INVARIANT};
 use crate::simulation::SplitMix64;
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 const MERGED: Model = Model::M4ede5de;
 const B10: &str = "b10-revocable-without-a-log";
+const B11: &str = "b11-one-host-at-a-time";
+const B13: &str = "b13-granted-row-takes-effect";
+const B18: &str = "b18-over-is-ended-soon";
+const B20: &str = "b20-servers-end-too";
+const B23: &str = "b23-unrecorded-is-not-claimed";
 
 macro_rules! committed {
     ($name:literal) => {
@@ -27,8 +32,8 @@ fn merged(text: &str) -> AuthorityScenario {
     AuthorityScenario::read_as(&Json::parse(text).unwrap(), MERGED).unwrap()
 }
 
-/// The first eleven trials and the thirteenth on the real program, on Linux (EXP-0081 to EXP-0084). What its callers
-/// heard is theirs, not the model's. T8 and T12, T14 to T18 are about things that are not modeled.
+/// The first eleven trials, the thirteenth, and T19 to T21 on the real program, on Linux (EXP-0081 to EXP-0085). What
+/// its callers heard is theirs, not the model's. T8 and T12, T14 to T18 are about things that are not modeled.
 #[test]
 fn the_trials_on_the_merged_program_come_out_the_same() {
     as_expected(MERGED, &[
@@ -123,6 +128,27 @@ fn the_trials_on_the_merged_program_come_out_the_same() {
             "1:expired/lease_expired log:1.session.start,1.session.ready,1.session.stop",
             &[],
         ),
+        // These three fail at this commit, on the real program too.
+        (
+            committed!("t19-server-of-a-refused-attempt"),
+            "1:refused/launch_refused log:1.session.start",
+            &[B20],
+        ),
+        (
+            committed!("t20-revocation-waits-for-its-file"),
+            "1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop",
+            &[B18, B20],
+        ),
+        (
+            committed!("t20-ends-a-later-attempt"),
+            "1:ok 2:cancelled/revoked log:1.session.revoked,2.session.start,2.session.ready,2.session.stop",
+            &[B23],
+        ),
+        (
+            committed!("t21-granted-while-it-starts"),
+            "1:succeeded 2:done 3:error log:1.session.start,1.session.ready,3.approval.granted,1.session.stop",
+            &[B13],
+        ),
     ]);
 }
 
@@ -165,10 +191,30 @@ fn what_the_later_repairs_promise_beyond_the_trials_holds() {
             "1:lost log:1.session.start,1.session.ready,1.session.stop",
             &[],
         ),
-        // Tried three times on the real program: refused, and the server's first row comes too late to start anything.
+        // T20 for a capability, whose revocation is written in the same order.
         (
-            committed!("over-no-ready-row-no-call"),
-            "1:refused/launch_refused log:1.session.start",
+            committed!("t20-capability-waits-for-its-file"),
+            "1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop",
+            &[B18, B20],
+        ),
+        (
+            committed!("over-revoked-after-its-program-was-read"),
+            "1:cancelled/revoked 2:ok log:2.session.revoked,1.session.start,1.session.ready,1.session.stop",
+            &[],
+        ),
+        (
+            committed!("over-server-starts-late"),
+            "1:succeeded log:1.session.start,1.session.ready,1.session.stop",
+            &[],
+        ),
+        (
+            committed!("over-server-starts-too-late"),
+            "1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop",
+            &[],
+        ),
+        (
+            committed!("over-the-older-one-is-not-gone"),
+            "1:cancelled/superseded 2:refused/broker_unavailable log:1.session.start,1.session.ready,2.launch_refused,1.session.stop",
             &[],
         ),
         // Sandbox names it as a limit on macOS: nobody is left to end it until the next daemon starts.
@@ -299,7 +345,7 @@ fn each_later_repair_is_needed() {
             &["b22-over-is-read-no-further"],
         ),
     ];
-    assert_eq!(needed.map(|n| n.0), Repair::ALL[12..]);
+    assert_eq!(needed.map(|n| n.0), Repair::ALL[12..18]);
     for (repair, text, fails) in needed {
         let without = AuthorityScenario {
             without: BTreeSet::from([repair]),
@@ -307,6 +353,40 @@ fn each_later_repair_is_needed() {
         };
         assert_eq!(failed(&run(&without).unwrap()), fails, "{}", repair.word());
     }
+}
+
+/// What fails at this commit holds with the repair that is proposed for it, and with that one alone.
+#[test]
+fn each_proposed_repair_repairs_its_trial() {
+    let repaired = [
+        (
+            Repair::NoteFirst,
+            committed!("t20-revocation-waits-for-its-file"),
+        ),
+        (
+            Repair::NoteFirst,
+            committed!("t20-capability-waits-for-its-file"),
+        ),
+        (Repair::NoteFirst, committed!("t20-ends-a-later-attempt")),
+        (
+            Repair::RefusedEndsServers,
+            committed!("t19-server-of-a-refused-attempt"),
+        ),
+        (
+            Repair::GrantAsksRegistered,
+            committed!("t21-granted-while-it-starts"),
+        ),
+    ];
+    for (repair, text) in repaired {
+        for more in Model::proposed() {
+            let fails = failed(&run_with(&merged(text), &[*more]).unwrap());
+            assert_eq!(fails.is_empty(), *more == repair, "{}", more.word());
+        }
+    }
+    let text = committed!("t19-server-of-a-refused-attempt");
+    let named = text.replace(r#""hosts": 1"#, r#""hosts": 1, "without": ["note-first"]"#);
+    let error = AuthorityScenario::read_as(&Json::parse(&named).unwrap(), MERGED).unwrap_err();
+    assert!(error.to_string().contains("Unknown repair note-first"));
 }
 
 /// Only this model's files may have what the earlier commits were not modeled with.
@@ -343,8 +423,9 @@ enum Fences {
 
 /// One or two hosts, up to three attempts, some with an MCP server, up to six commands about them, and up to three
 /// faults, all drawn from `seed`. Unlike the second model's draws, single commands are held up anywhere, callers die,
-/// fences fall, and sandboxes may outlive their daemon. A daemon that stands still as a whole is left out: it keeps no
-/// time at all, which `untried-daemon-stands-still` shows.
+/// fences fall, policies change, and sandboxes may outlive their daemon. Two things are left out. A daemon that stands
+/// still as a whole keeps no time at all (`untried-daemon-stands-still`). A scheduler that counts a renewal it only asked
+/// for breaks its own rule.
 fn drawn(seed: i64) -> AuthorityScenario {
     let mut stream = SplitMix64::stream(seed, &[71]);
     let mut draw = |bound: i64| stream.next_bounded(bound).unwrap();
@@ -366,10 +447,15 @@ fn drawn(seed: i64) -> AuthorityScenario {
             lease,
             work: 1 + draw(80),
             outputs: draw(3) * draw(60),
-            policy: 1,
-            capability: (draw(3) == 0).then(|| "c1".to_string()),
+            policy: 1 + u64::from(draw(12) == 0),
+            capability: (draw(3) == 0).then(|| format!("c{}", 1 + draw(2))),
             mcp: if draw(3) == 0 { 1 + draw(300) } else { 0 },
-            hand_over: hosts == 2 && lease.is_some() && draw(2) == 0,
+            mcp_start: 0,
+            hand_over: hosts == 2 && lease.is_some() && draw(4) > 0,
+        };
+        let start = Start {
+            mcp_start: if start.mcp > 0 { draw(2) * draw(80) } else { 0 },
+            ..start
         };
         let line = Command::Start(start);
         workload.push(Work { at, node, line });
@@ -377,7 +463,10 @@ fn drawn(seed: i64) -> AuthorityScenario {
     }
     for _ in 0..draw(7) {
         let attempt = format!("a{}", 1 + draw(2));
-        let line = match draw(8) {
+        let line = match draw(9) {
+            8 => Command::Policy {
+                version: 1 + draw(2) as u64,
+            },
             0 | 1 if fences != Fences::No => Command::Renew {
                 fence: 1 + draw(3) as u64,
                 ttl: 1 + draw(120),
@@ -386,7 +475,7 @@ fn drawn(seed: i64) -> AuthorityScenario {
             3 | 4 => Command::Grant { attempt },
             _ => match draw(4) {
                 1 => Command::Revoke {
-                    scope: Scope::Capability("c1".into()),
+                    scope: Scope::Capability(format!("c{}", 1 + draw(2))),
                     ticks: None,
                 },
                 other => Command::Revoke {
@@ -420,6 +509,7 @@ fn drawn(seed: i64) -> AuthorityScenario {
             policy: 1,
             capability: None,
             mcp: 0,
+            mcp_start: 0,
             hand_over: false,
         });
         let short = 1 + draw(40);
@@ -433,27 +523,18 @@ fn drawn(seed: i64) -> AuthorityScenario {
         faults.push(Fault::Clock { at, node, by });
     }
     let steps: Vec<Step> = Step::ALL.to_vec();
-    let called = [
-        Step::Admit,
-        Step::StartRow,
-        Step::Launch,
-        Step::ReadyRow,
-        Step::Register,
-        Step::Supervise,
-        Step::Settle,
-        Step::ReadOutputs,
-    ];
     for _ in 0..draw(4) {
         let near = workload[draw(workload.len() as i64) as usize].at;
         let at = near + draw(40);
         let node = NodeId::of(1 + draw(hosts) as u32);
-        let ticks = Some(1 + draw(60));
+        let ticks = (draw(8) > 0).then(|| 1 + draw(60));
         let any = steps[draw(steps.len() as i64) as usize];
         let strike = |step: Step, what: Blow| Fault::Strike {
             node,
             strike: Strike { at, step, what },
         };
-        faults.push(match draw(7) {
+        faults.push(match draw(8) {
+            7 => Fault::LoseAnswer { at, node },
             0 => Fault::LogDown { at, node, ticks },
             1 => Fault::RecordsDown { at, node, ticks },
             2 => Fault::Clock {
@@ -461,19 +542,18 @@ fn drawn(seed: i64) -> AuthorityScenario {
                 node,
                 by: draw(200) - 100,
             },
-            3 => strike(called[draw(called.len() as i64) as usize], Blow::CallerDies),
+            3 => strike(CALLED[draw(CALLED.len() as i64) as usize], Blow::CallerDies),
             4 => strike(
                 any,
                 Blow::Kill {
                     after: draw(2) == 0,
                 },
             ),
-            _ => strike(
-                any,
-                Blow::Slow {
-                    ticks: 1 + draw(90),
-                },
-            ),
+            _ => {
+                let most = if draw(8) == 0 { 500 } else { 90 };
+                let ticks = 1 + draw(most);
+                strike(any, Blow::Slow { ticks })
+            }
         });
     }
     AuthorityScenario {
@@ -494,44 +574,110 @@ fn drawn(seed: i64) -> AuthorityScenario {
     }
 }
 
-/// What the invariants say about a drawn run. Where sandboxes outlive a killed daemon, two are known to fail: only the
-/// next daemon ends what is left, so it runs on after its result and past its lease (`over-orphan-past-its-lease`).
-fn broken(scenario: &AuthorityScenario) -> BTreeSet<&'static str> {
-    let run = run(scenario).unwrap();
-    let kill = |f: &Fault| matches!(f, Fault::Strike { strike, .. } if matches!(strike.what, Blow::Kill { .. }));
-    let orphans = !scenario.dies_with_daemon && scenario.faults.iter().any(kill);
-    let past = ["b6-ends-with-its-lease", "b14-nothing-after-the-result"];
-    let known = |c: &Check| orphans && past.contains(&c.id);
-    let bad = |c: &&Check| c.kind == INVARIANT && !c.violations.is_empty() && !known(c);
-    run.report.checks.iter().filter(bad).map(|c| c.id).collect()
+/// The repairs proposed for T19 to T21, all but one. With all three, nothing else may be left to find.
+fn proposed(but: Option<Repair>) -> Vec<Repair> {
+    let all = Model::proposed().iter().copied();
+    all.filter(|r| Some(*r) != but).collect()
 }
 
-/// A search for a schedule that breaks what `main` promises. `CHRONOS_DRAWS` and `CHRONOS_FROM` make it a longer or
-/// another one.
+/// What fails in a drawn run with these repairs: the invariants, `b4`, and `b11` where the scheduler can keep its rule.
+/// Where sandboxes outlive a killed daemon, two are known to fail for what that daemon left, and for that alone: only
+/// the next daemon ends it, so it runs on after its result and past its lease (`over-orphan-past-its-lease`).
+fn broken(scenario: &AuthorityScenario, more: &[Repair]) -> BTreeSet<&'static str> {
+    let run = run_with(scenario, more).unwrap();
+    let (mut running, mut left) = (BTreeMap::new(), BTreeSet::new());
+    for event in run.network.trace() {
+        match event {
+            TraceEvent::Observed(_, node, Note::Launched { command, .. }) => {
+                running.insert(*command, *node);
+            }
+            TraceEvent::Observed(_, _, Note::Ended { run, .. }) => {
+                running.remove(run);
+            }
+            TraceEvent::Observed(_, node, Note::Killed { .. }) => {
+                let own = running.iter().filter(|(_, host)| *host == node);
+                left.extend(own.map(|(run, _)| format!("attempt {run} ")));
+            }
+            _ => {}
+        }
+    }
+    let past = ["b6-ends-with-its-lease", "b14-nothing-after-the-result"];
+    let known = |c: &Check, says: &str| {
+        past.contains(&c.id) && left.iter().any(|attempt| says.contains(attempt.as_str()))
+    };
+    // Every attempt has a lease and every one after the first waits for it, the clocks are right, the scheduler hears its
+    // answers, and its margin covers the ends that take their time and whatever holds the daemon up: an attempt whose
+    // lease was good when it was looked at may be launched later.
+    let unruly = |f: &Fault| match f {
+        Fault::Clock { .. } | Fault::LoseAnswer { .. } => true,
+        Fault::Strike { strike, .. } => {
+            matches!(strike.what, Blow::Kill { .. } | Blow::CallerDies)
+        }
+        _ => false,
+    };
+    let slow = |f: &Fault| match f {
+        Fault::Strike { strike, .. } => match strike.what {
+            Blow::Slow { ticks } => ticks,
+            _ => 0,
+        },
+        _ => 0,
+    };
+    let mut starts = scenario.workload.iter().filter_map(|w| w.line.start());
+    let ruly = scenario.margin >= 15 + scenario.faults.iter().map(slow).sum::<i64>()
+        && starts.next().is_some_and(|s| s.lease.is_some())
+        && starts.all(|s| s.hand_over)
+        && !scenario.faults.iter().any(unruly);
+    let judged = |c: &&Check| match c.id {
+        B11 => ruly,
+        "b4-failed-renewal-changes-nothing" => true,
+        _ => c.kind == INVARIANT,
+    };
+    let bad = |c: &&Check| c.violations.iter().any(|v| !known(c, &v.message));
+    let checks = run.report.checks.iter().filter(judged).filter(bad);
+    checks.map(|c| c.id).collect()
+}
+
+/// A search for a schedule that breaks what `main` promises, in another way than T19 to T21 do. `CHRONOS_DRAWS` and
+/// `CHRONOS_FROM` make it a longer or another one.
 #[test]
-fn no_drawn_schedule_breaks_what_main_promises() {
+fn no_drawn_schedule_breaks_more_than_the_three_that_are_known() {
     let set = |name: &str, usual: i64| std::env::var(name).map_or(usual, |n| n.parse().unwrap());
     let from = set("CHRONOS_FROM", 0);
+    let mut as_it_is = BTreeMap::new();
     for seed in from..from + set("CHRONOS_DRAWS", 3000) {
         let scenario = drawn(seed);
-        let fails = broken(&scenario);
+        let fails = broken(&scenario, &proposed(None));
         assert_eq!(
             fails,
             BTreeSet::new(),
             "seed {seed}: {}",
             scenario.resolved().compact()
         );
+        for check in broken(&scenario, &[]) {
+            as_it_is.entry(check).or_insert((0, seed)).0 += 1;
+        }
     }
+    println!("from {from}, without the proposed repairs, how many and the first: {as_it_is:?}");
 }
 
-/// The same draws notice each of the thirteen repairs since `b5bd38c` when it is taken away.
+/// The same draws notice each repair since `b5bd38c` when it is taken away, and each proposed one that is not there.
 #[test]
 fn the_wider_draws_can_find_what_is_wrong() {
+    let without = |scenario: &AuthorityScenario, repair: Repair| {
+        let mut scenario = scenario.clone();
+        scenario.without.insert(repair);
+        scenario
+    };
     for repair in &Repair::ALL[5..] {
-        let seed = (0..20_000).find(|seed| {
-            let mut scenario = drawn(*seed);
-            scenario.without.insert(*repair);
-            !broken(&scenario).is_empty()
+        let seed = (0..60_000).find(|seed| {
+            let scenario = drawn(*seed);
+            if Model::proposed().contains(repair) {
+                return !broken(&scenario, &proposed(Some(*repair))).is_empty();
+            }
+            // Something fails that does not fail with it. The proposed ones are left out: one of them does more than
+            // `row-is-enough` and would hide it.
+            let fails = broken(&without(&scenario, *repair), &[]);
+            !fails.is_subset(&broken(&scenario, &[]))
         });
         println!("without {}: {seed:?}", repair.word());
         assert!(seed.is_some(), "{}", repair.word());

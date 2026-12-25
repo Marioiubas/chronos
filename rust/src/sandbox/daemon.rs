@@ -164,6 +164,8 @@ pub struct Host {
     /// The MCP servers that run, by the attempt they work for, and those with a call under way.
     servers: BTreeSet<u64>,
     calls: BTreeSet<u64>,
+    /// The attempts whose MCP server is being started: the daemon asked whether they are over, and does not ask again.
+    starting: BTreeSet<u64>,
     /// The starts whose caller died, and when.
     gone: BTreeMap<u64, i64>,
     /// `session-revocations.json`: what is revoked, and until when.
@@ -201,6 +203,7 @@ impl Host {
             sandboxes: BTreeSet::new(),
             servers: BTreeSet::new(),
             calls: BTreeSet::new(),
+            starting: BTreeSet::new(),
             gone: BTreeMap::new(),
             revocations: Vec::new(),
             recorded: Vec::new(),
@@ -321,7 +324,11 @@ impl Host {
                 return Ok(());
             }
             Command::Ask { attempt } => {
-                if let Some(run) = self.session_of(attempt) {
+                let run = match self.setup.company {
+                    true => self.asking(attempt),
+                    false => self.session_of(attempt),
+                };
+                if let Some(run) = run {
                     self.memory().pending.insert(run);
                 }
                 return Ok(());
@@ -443,6 +450,10 @@ impl Host {
         self.paused_until = 0;
         if self.setup.company {
             context.cancel_timer(ENFORCE)?;
+            for run in memory.terms.keys() {
+                context.cancel_timer(&format!("{SERVE}{run}"))?;
+            }
+            self.starting.clear();
         }
         if self.setup.dies_with_daemon {
             self.end_all(context, Ender::DaemonsDeath)?;
@@ -657,7 +668,7 @@ impl Host {
                     return refuse(task, REFUSED_SUPERSEDED);
                 }
                 let Some(fence) = start.fence else {
-                    return Ok(Then::Go(Step::StartRow));
+                    return Ok(Then::Go(self.once_alone()));
                 };
                 let stored = self.records_writable;
                 context.observe(Note::FenceStored {
@@ -680,19 +691,21 @@ impl Host {
                 }
                 let own = (command, false);
                 if self.memory().slots.iter().all(|slot| *slot == own) {
-                    Then::Go(Step::StartRow)
+                    Then::Go(self.once_alone())
                 } else if now - since >= SLOT_WAIT {
                     return refuse(task, REFUSED_UNAVAILABLE);
                 } else {
                     Then::In(Step::WaitAlone, 1)
                 }
             }
+            Step::ReadProgram => match self.over_before(command, host_now) {
+                Some(end) => return refuse(task, end),
+                None => Then::Go(Step::StartRow),
+            },
             Step::StartRow => {
                 if self.setup.company {
-                    // The program's file has been read, and the lease is held before anything of the attempt runs.
-                    if let Some(end) = self.over_before(command, host_now) {
-                        return refuse(task, end);
-                    }
+                    // The lease is held before anything of the attempt runs. From here on only the lease and the
+                    // revocations by scope can refuse it; anything else ends it at its launch.
                     self.hold_lease(command, start, task);
                     if start.lease.is_some() && self.lapsed(command, host_now) {
                         return refuse(task, REFUSED_LEASE);
@@ -719,20 +732,23 @@ impl Host {
                 context.start_timer(&format!("{WORK}{command}"), start.work)?;
                 if self.setup.company {
                     self.wake_enforcer(context)?;
+                    // It asks for its server as soon as it runs, whatever becomes of its own row.
+                    if start.mcp > 0 {
+                        let ticks = self.a_step(context)?;
+                        context.start_timer(&format!("{SERVE}{command}"), ticks)?;
+                    }
                 }
                 Then::Go(Step::ReadyRow)
             }
             Step::ReadyRow => {
                 if !self.row(context, command, Row::Ready, task.clone()) {
                     self.end(context, command, Ender::Daemon)?;
+                    if self.has(Repair::RefusedEndsServers) {
+                        self.ended_early(context, command, host_now)?;
+                    }
                     return refuse(task, REFUSED_LAUNCH);
                 }
                 if self.setup.company {
-                    // Its rows come after this one in the same log, so none of them is there if this one fails.
-                    if start.mcp > 0 {
-                        let ticks = self.a_step(context)?;
-                        context.start_timer(&format!("{SERVE}{command}"), ticks)?;
-                    }
                     return Ok(Then::Go(Step::Register));
                 }
                 task.known = true;
@@ -833,6 +849,13 @@ impl Host {
                 Then::Go(Step::Answer)
             }
             Step::RefuseRow => {
+                if self.setup.company {
+                    // `Registry::unregister`, which waits for a grant under way.
+                    if self.memory().granting && self.has(Repair::AtomicGrant) {
+                        return Ok(Then::In(Step::RefuseRow, 1));
+                    }
+                    self.memory().pending.remove(&command);
+                }
                 self.memory().slots.remove(&(command, false));
                 self.memory().sessions.remove(&command);
                 self.row(context, command, Row::Refused, task.clone());
@@ -930,7 +953,14 @@ impl Host {
                     return Ok(self.revoke_fails(capability, task));
                 }
                 self.recorded.push((scope.clone(), task.until));
-                self.memory().made.push(Made::Revoked(scope.clone()));
+                if !self.setup.company {
+                    self.memory().made.push(Made::Revoked(scope.clone()));
+                } else if self.has(Repair::NoteFirst) {
+                    // In force for whoever is admitted from now on, too.
+                    self.unfile(scope.clone(), task.until);
+                    self.memory().made.push(Made::Revoked(scope.clone()));
+                    self.signal(context)?;
+                }
                 Then::Go(Step::StoreBook)
             }
             Step::StoreBook => {
@@ -944,9 +974,16 @@ impl Host {
                     let asked_at = task.asked_at;
                     self.revocations.retain(|(_, until)| *until > asked_at);
                 }
-                self.unfile(scope.clone(), task.until);
+                if !self.has(Repair::NoteFirst) {
+                    self.unfile(scope.clone(), task.until);
+                }
                 if stored {
                     self.file(capability);
+                }
+                if self.setup.company && !self.has(Repair::NoteFirst) {
+                    // `note`, the last thing `revocation::revoke` and `delegation::revoke` do: the thread that ends
+                    // sessions knows of the revocation only now.
+                    self.memory().made.push(Made::Revoked(scope.clone()));
                 }
                 Then::Go(Step::Wake)
             }
@@ -1072,7 +1109,10 @@ impl Host {
                 if self.memory().granting || !self.shared(command) {
                     return Then::In(Step::CheckGrant, 1);
                 }
-                let session = self.session_of(attempt);
+                let session = match self.setup.company {
+                    true => self.asked(attempt),
+                    false => self.session_of(attempt),
+                };
                 let pending = session.filter(|run| self.memory().pending.contains(run));
                 let over = pending.filter(|run| {
                     self.has(Repair::GrantAsksOver) && self.over(*run, now + self.clock).is_some()

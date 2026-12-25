@@ -12,7 +12,7 @@
     {"at": 10, "node": "n1", "revoke": {"attempt": "a1", "ticks": 10}}
   ],
   "faults": [
-    {"at": 1, "kind": "slow", "node": "n1", "before": "start-row", "ticks": 60}
+    {"at": 1, "kind": "slow", "node": "n1", "before": "read-program", "ticks": 60}
   ],
   "description": "ADR-082, 4: a revocation comes and runs out while the program is read. Nothing starts."
 }

@@ -29,6 +29,7 @@ pub(super) fn start(
         policy: 1,
         capability: None,
         mcp: 0,
+        mcp_start: 0,
         hand_over,
     })
 }

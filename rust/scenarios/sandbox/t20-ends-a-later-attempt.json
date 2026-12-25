@@ -1,0 +1,18 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "sandbox-t20-ends-a-later-attempt",
+  "model": "sandbox-authority-4ede5de",
+  "scenario": "t20-ends-a-later-attempt",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"hosts": 1},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n1", "revoke": {"attempt": "a1", "ticks": 10}},
+    {"at": 20, "node": "n1", "start": {"attempt": "a1", "work": 100}}
+  ],
+  "faults": [
+    {"at": 1, "kind": "slow", "node": "n1", "before": "store-book", "ticks": 60}
+  ],
+  "description": "Trial T20, found by the search first and then on the real program: the revocation runs out while its file is being replaced. An attempt that was requested after that is stopped as revoked."
+}

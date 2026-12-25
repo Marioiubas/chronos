@@ -1,0 +1,18 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "sandbox-over-the-older-one-is-not-gone",
+  "model": "sandbox-authority-4ede5de",
+  "scenario": "over-the-older-one-is-not-gone",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"hosts": 1},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n1", "start": {"attempt": "a1", "fence": 1, "work": 300}},
+    {"at": 40, "node": "n1", "start": {"attempt": "a2", "fence": 2, "work": 30}}
+  ],
+  "faults": [
+    {"at": 40, "kind": "slow", "node": "n1", "before": "stop-row", "ticks": 400}
+  ],
+  "description": "ADR-068: the older attempt is not torn down in 30 s, so the newer one is refused."
+}

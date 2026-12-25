@@ -1,0 +1,18 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "sandbox-over-revoked-after-its-program-was-read",
+  "model": "sandbox-authority-4ede5de",
+  "scenario": "over-revoked-after-its-program-was-read",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"hosts": 1},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n1", "start": {"attempt": "a1", "work": 300}},
+    {"at": 10, "node": "n1", "revoke": {"attempt": "a1", "ticks": 10}}
+  ],
+  "faults": [
+    {"at": 1, "kind": "slow", "node": "n1", "before": "start-row", "ticks": 60}
+  ],
+  "description": "The revocation comes and runs out after the program was read and before the start is on record. Nothing asks about it any more, so the attempt starts, and is ended at once."
+}

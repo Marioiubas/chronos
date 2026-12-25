@@ -1,7 +1,7 @@
 //! What Sandbox promises since `4ede5de` for an attempt that is over (its ADR-077 to ADR-082): `b17` to `b23`. As in the
 //! rest of the checker, everything comes from the trace.
 
-use super::{soon, Given, Moment, Run, Tally, View, B17, B18, B19, B20, B21, B22, B23};
+use super::{soon, Given, Moment, Revocation, Run, Tally, View, B17, B18, B19, B20, B21, B22, B23};
 use crate::sandbox::{End, Start, AFTER_END, REVOKED, SUCCEEDED};
 
 /// Why an attempt is over, apart from its lease and its caller.
@@ -38,7 +38,10 @@ pub(super) struct Fate {
     /// It was stopped or superseded before a row said how it ended.
     not_to_succeed: Option<Why>,
     pub(super) caller_died: Option<i64>,
+    /// How long the start itself, and no other command, was held up since then.
+    pub(super) held_since: i64,
     pub(super) ended_at: Option<i64>,
+    pub(super) by_itself: bool,
     /// Since when its outputs are read, and its MCP server runs.
     pub(super) reading: Option<i64>,
     pub(super) serving: Option<i64>,
@@ -49,10 +52,19 @@ pub(super) struct Fate {
 }
 
 impl View {
-    /// Something takes the authority of the attempts it `covers`, from their `session.start` row on.
-    pub(super) fn now_over(&mut self, now: Moment, why: Why, covers: impl Fn(&Start) -> bool) {
+    /// Something takes the authority of the attempts it `covers`, from their `session.start` row on. What is `for_good`,
+    /// a higher fence or a revoked capability, also takes it from one that was requested and has no row yet: if the
+    /// daemon had already admitted it, it may still start, but not go on. Anything else may be over by its admission.
+    pub(super) fn now_over(
+        &mut self,
+        now: Moment,
+        why: Why,
+        for_good: bool,
+        covers: impl Fn(&Start) -> bool,
+    ) {
         for run in self.runs.values_mut() {
-            if run.host == now.node && run.start_row.is_some() && covers(&run.start) {
+            let there = for_good || run.start_row.is_some();
+            if run.host == now.node && there && covers(&run.start) {
                 let fate = &mut run.fate;
                 fate.over = fate.over.or(Some((why, now.tick)));
                 if why != Why::Revoked && !fate.row {
@@ -86,9 +98,8 @@ pub(super) fn granted(tally: &mut Tally, view: &View, command: u64, run: u64, no
 }
 
 /// How long a dead caller's attempt may go on: its connection's loop has to begin first, and is held up with it.
-fn soon_unheard(view: &View, run: &Run, jitter: i64) -> i64 {
-    let slowed = view.hosts.get(&run.host).map_or(0, |h| h.slowed);
-    soon(jitter) + 2 * (1 + jitter) + slowed
+fn soon_unheard(run: &Run, jitter: i64) -> i64 {
+    soon(jitter) + 2 * (1 + jitter) + run.fate.held_since
 }
 
 /// Something of an attempt goes on since `from`: whether that is too long after the attempt was over.
@@ -97,7 +108,7 @@ fn too_late(view: &View, run: &Run, from: i64, now: Moment, jitter: i64) -> Opti
     let died = run.fate.caller_died;
     let died = died.filter(|died| run.fate.ended_at.is_none_or(|ended| *died < ended));
     let over = known(view, run, now).map(|(why, t)| (why, t, soon(jitter)));
-    let unheard = died.map(|t| ("left by its caller", t, soon_unheard(view, run, jitter)));
+    let unheard = died.map(|t| ("left by its caller", t, soon_unheard(run, jitter)));
     let mut all = [over, unheard].into_iter().flatten();
     all.find_map(|(why, since, soon)| {
         let late = now.tick - since.max(from);
@@ -129,13 +140,27 @@ pub(super) fn server_kept(tally: &mut Tally, view: &View, command: u64, now: Mom
         return;
     };
     tally.saw(B20);
-    let after = run.fate.ended_at.map(|t| now.tick - t);
-    let too_long = after.filter(|late| *late > AFTER_END + soon(jitter));
-    let too_long = too_long.map(|late| ("at its end".to_string(), late));
+    // Only a normal end leaves it a while. One that was killed, for whatever reason, takes it along.
+    let after = run.fate.ended_at.map(|t| match run.fate.by_itself {
+        true => ("at its end", now.tick - t, AFTER_END + soon(jitter)),
+        false => ("killed", now.tick - t.max(from), soon(jitter)),
+    });
+    let too_long = after.filter(|(_, late, most)| late > most);
+    let too_long = too_long.map(|(why, late, _)| (why.to_string(), late));
     if let Some((why, late)) = too_late(view, run, from, now, jitter).or(too_long) {
         let says = format!(
             "the MCP server of attempt {command} still worked {late} ticks after that was {why}"
         );
+        tally.fail(B20, now, says);
+    }
+}
+
+/// `b20`: the daemon decides to start an MCP server. It may run only later, and then the enforcing thread ends it.
+pub(super) fn server_asked(tally: &mut Tally, view: &View, command: u64, now: Moment) {
+    let over = known(view, &view.runs[&command], now);
+    if let Some((why, _)) = over.filter(|(_, since)| *since < now.tick) {
+        let says =
+            format!("an MCP server was started for attempt {command} although that was {why}");
         tally.fail(B20, now, says);
     }
 }
@@ -235,7 +260,11 @@ pub(super) fn recorded(
         return;
     }
     tally.saw(B23);
-    let covers = |r: &super::Revocation| r.host == run.host && r.scope.covers(&run.start);
+    // One that had run out before the attempt was requested, by any time its host has shown since, says nothing of it.
+    let covers = |r: &Revocation| {
+        let could = r.row > run.sent || r.until > run.earliest;
+        could && r.host == run.host && r.scope.covers(&run.start)
+    };
     if !view.revocations.iter().any(covers) {
         let says =
             format!("attempt {command} is recorded as revoked and no revocation is on record");

@@ -42,7 +42,8 @@ fn valid() -> Trace {
         (4, plain(1, Row::Start)),
         (5, launched(1)),
         (6, plain(1, Row::Ready)),
-        (7, Note::ServerStarted { run: 1 }),
+        (7, Note::ServerAsked { run: 1 }),
+        (8, Note::ServerStarted { run: 1 }),
         (10, Note::LogWritable(false)),
         (11, sent(2, revoke(Scope::Attempt("a1".into())))),
         (12, row(2, Row::Revoked, false, None, Some(411))),
@@ -127,7 +128,7 @@ fn fails(trace: Trace) -> BTreeMap<&'static str, Vec<String>> {
 
 type Control = (&'static str, &'static str, fn(&mut Trace));
 
-const CONTROLS: [Control; 10] = [
+const CONTROLS: [Control; 11] = [
     (
         "b17-over-is-granted-nothing",
         "grant 5 went to attempt 3, which was past its lease",
@@ -158,6 +159,11 @@ const CONTROLS: [Control; 10] = [
         "b20-servers-end-too",
         "of attempt 1 still worked 6 ticks after that was stopped",
         |t| postpone(t, &[14], 18),
+    ),
+    (
+        "b20-servers-end-too",
+        "an MCP server was started for attempt 1 although that was stopped",
+        |t| insert(t, 13, vec![Note::ServerAsked { run: 1 }]),
     ),
     (
         "b20-servers-end-too",
@@ -276,4 +282,54 @@ fn a_dead_daemons_attempts_are_judged_up_to_its_death() {
     };
     assert_eq!(killed(107), BTreeMap::new());
     assert!(killed(130).contains_key("b18-over-is-ended-soon"));
+}
+
+/// What the independent review got past the checks (EXP-0085): one trace for each.
+#[test]
+fn nothing_else_excuses_an_attempt_that_goes_on() {
+    let of = |change: &dyn Fn(&mut Trace)| {
+        let mut trace = valid();
+        change(&mut trace);
+        fails(trace)
+    };
+    let slowed = |command: u64| Note::Slowed {
+        command,
+        before: super::Step::Settle,
+        ticks: 20,
+    };
+    let b18 = "b18-over-is-ended-soon";
+    // Another command was held up, or the start itself before its caller died; and the start itself, after that.
+    let late = |command: u64, at: i64| {
+        of(&|t| {
+            postpone(t, &[107, 108, 109, 110, 111], 120);
+            let place = t.iter().position(|(tick, _, _)| *tick > at).unwrap();
+            t.insert(place, (at, 1, slowed(command)));
+        })
+    };
+    assert!(late(2, 14).contains_key(b18));
+    assert!(late(6, 103).contains_key(b18));
+    assert_eq!(late(6, 106), BTreeMap::new());
+    // A revocation that had run out before the attempt was requested, unless the clock was set back since.
+    let revoked = |by: i64| {
+        of(&|t| {
+            let short = row(10, Row::Revoked, true, None, Some(95));
+            let revocation = vec![sent(10, revoke(Scope::Workload)), short];
+            insert(t, 100, revocation);
+            insert(t, 101, vec![Note::ClockMoved { by }]);
+            change(t, 110, stop(6, REVOKED));
+        })
+    };
+    let b23 = "b23-unrecorded-is-not-claimed";
+    assert!(revoked(0)[b23][0].contains("attempt 6 is recorded as revoked"));
+    assert!(!revoked(-20).contains_key(b23));
+    // Only a normal end leaves the server a while.
+    let killed = of(&|t| change(t, 135, ended(8, Ender::Daemon)));
+    assert!(killed["b20-servers-end-too"][0].contains("190 ticks after that was killed"));
+    // A fence that was taken after the attempt was requested and before its session.start row.
+    let before = of(&|t| {
+        let newer = sent(10, start("a9", Some(4), None, false));
+        insert(t, 121, vec![newer, fence(10, 4)]);
+        postpone(t, &[127, 128, 129, 130], 131);
+    });
+    assert!(before[b18][0].contains("attempt 7 still ran 9 ticks after it was superseded"));
 }

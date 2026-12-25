@@ -1,0 +1,15 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "sandbox-over-server-starts-too-late",
+  "model": "sandbox-authority-4ede5de",
+  "scenario": "over-server-starts-too-late",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"hosts": 1},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n1", "start": {"attempt": "a1", "work": 300, "mcp": 300, "mcp_start": 70}},
+    {"at": 40, "node": "n1", "revoke": {"attempt": "a1"}}
+  ],
+  "description": "The attempt is revoked while its MCP server is being started. Nothing asks again before it runs, and it is ended as soon as it does."
+}

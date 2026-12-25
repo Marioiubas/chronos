@@ -11,7 +11,7 @@
     {"at": 1, "node": "n1", "start": {"attempt": "a1", "fence": 1, "lease": 30, "work": 20}}
   ],
   "faults": [
-    {"at": 1, "kind": "slow", "node": "n1", "before": "start-row", "ticks": 60}
+    {"at": 1, "kind": "slow", "node": "n1", "before": "read-program", "ticks": 60}
   ],
   "description": "ADR-078 and ADR-082, 4: the lease ends while the program is read. Nothing starts."
 }

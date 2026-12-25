@@ -53,13 +53,15 @@ pub const LIMITATIONS: [&str; 8] = [
 ];
 
 /// What takes the place of the sixth and seventh limit since `4ede5de`, and what comes with them.
-const LIMITATIONS_4EDE5DE: [&str; 6] = [
+const LIMITATIONS_4EDE5DE: [&str; 8] = [
     "A record file is replaced whole or not at all, and it can always be read. Losing power and a changed audit log are not modeled.",
     "A request's own deadline and its time limit are not modeled, and a fence is held longer than any run, as its 7 days are.",
     "A daemon that is told to stop is not modeled. In the source it ends its sessions, and one it gives up on gets no row for its end.",
     "Killing always works at once. A process that does not go, and the waits for it, are not modeled.",
     "A host has one daemon, which starts when a command needs it. Two daemons and the wait for an old one's lock are not modeled.",
-    "An attempt has at most one MCP server with one call. Its rows are not modeled; the attempt's session.ready row is taken to reach the log before them, so a server never works for an attempt without that row.",
+    "An attempt has at most one MCP server with one call. Its rows are not modeled, only that it does not start while the log is down. Nor is its handshake, or that a server's own session can be revoked.",
+    "Revoking by a session's id, capabilities derived from others, a caller that ends its session or sends it a signal, and a command that fails by itself are not modeled.",
+    "What a dead daemon left is judged by its lease, its result and the next start alone. That its MCP server, its outputs or its missing row are left to the next daemon is not reported.",
 ];
 
 pub fn limitations(model: Model) -> Vec<&'static str> {
@@ -374,7 +376,7 @@ fn start(json: &Json, hosts: i64, model: Model) -> Result<Start> {
         "hand_over",
     ];
     if model.has_company() {
-        keys.push("mcp");
+        keys.extend(["mcp", "mcp_start"]);
     }
     only_keys(json, &keys, "start")?;
     let start = Start {
@@ -386,6 +388,7 @@ fn start(json: &Json, hosts: i64, model: Model) -> Result<Start> {
         policy: some(json, "policy", count)?.unwrap_or(1),
         capability: some(json, "capability", word)?,
         mcp: some(json, "mcp", ticks)?.unwrap_or(0),
+        mcp_start: some(json, "mcp_start", ticks)?.unwrap_or(0),
         hand_over: match json.get("hand_over") {
             None => false,
             Some(Json::Bool(yes)) => *yes,
@@ -394,6 +397,9 @@ fn start(json: &Json, hosts: i64, model: Model) -> Result<Start> {
     };
     if start.lease.is_some() && start.fence.is_none() {
         return argument("A lease needs a fence");
+    }
+    if start.mcp_start > 0 && start.mcp == 0 {
+        return argument("mcp_start is for an attempt with an mcp call");
     }
     if start.hand_over && (hosts < 2 || start.lease.is_none()) {
         return argument("A hand-over needs a second host and a lease");
@@ -488,11 +494,12 @@ fn step_of(entry: &Json, key: &str, model: Model) -> Result<Step> {
 
 const FAULTS: &str = "kill, pause, slow, log-down, records-down, lose-answer, clock";
 
-/// The steps at which a caller can die: those of its start, up to the end of its session's loop.
-const CALLED: [Step; 10] = [
+/// The steps at which a caller can die: all of its start's but the row of a refusal.
+pub(super) const CALLED: [Step; 15] = [
     Step::Admit,
     Step::ClaimFence,
     Step::WaitAlone,
+    Step::ReadProgram,
     Step::StartRow,
     Step::Launch,
     Step::ReadyRow,
@@ -500,6 +507,10 @@ const CALLED: [Step; 10] = [
     Step::Supervise,
     Step::Settle,
     Step::ReadOutputs,
+    Step::EndSession,
+    Step::Decide,
+    Step::StopRow,
+    Step::Answer,
 ];
 
 fn fault(entry: &Json, horizon: i64, hosts: i64, model: Model) -> Result<Fault> {
@@ -599,6 +610,9 @@ fn work_json(work: &Work) -> Json {
             if s.mcp > 0 {
                 fields.push(("mcp", Json::int(s.mcp)));
             }
+            if s.mcp_start > 0 {
+                fields.push(("mcp_start", Json::int(s.mcp_start)));
+            }
             if s.hand_over {
                 fields.push(("hand_over", Json::Bool(true)));
             }
@@ -674,6 +688,11 @@ pub struct AuthorityRun {
 }
 
 pub fn run(scenario: &AuthorityScenario) -> Result<AuthorityRun> {
+    run_with(scenario, &[])
+}
+
+/// The run with repairs that its commit does not have.
+pub(super) fn run_with(scenario: &AuthorityScenario, more: &[Repair]) -> Result<AuthorityRun> {
     let topology = Topology::full_mesh(scenario.hosts as i32, 1)?;
     // The seed draws each step's extra ticks, from the host's own stream; no message is ever sent.
     let conditions = NetworkConditions::seeded(scenario.seed, 0, 0)?;
@@ -682,7 +701,11 @@ pub fn run(scenario: &AuthorityScenario) -> Result<AuthorityRun> {
         jitter: scenario.jitter,
         dies_with_daemon: scenario.dies_with_daemon,
         company: scenario.model.has_company(),
-        repairs: scenario.repairs(),
+        repairs: scenario
+            .repairs()
+            .into_iter()
+            .chain(more.iter().copied())
+            .collect(),
         commands: Rc::new(lines),
     };
     let scheduler = Rc::new(RefCell::new(Scheduler::new(

@@ -121,6 +121,32 @@ impl Host {
         made[from..].iter().any(stops)
     }
 
+    /// What a start does once it has its workload for itself.
+    pub(super) fn once_alone(&self) -> Step {
+        match self.setup.company {
+            true => Step::ReadProgram,
+            false => Step::StartRow,
+        }
+    }
+
+    /// The running attempt that asks for an approval. Its session need not be registered yet.
+    pub(super) fn asking(&self, attempt: &str) -> Option<u64> {
+        let terms = &self.memory.as_ref()?.terms;
+        let own = |run: &&u64| self.start_of(**run).attempt == attempt;
+        let running = terms.keys().filter(|run| self.sandboxes.contains(run));
+        running.rev().find(own).copied()
+    }
+
+    /// The attempt whose approval is pending.
+    pub(super) fn asked(&self, attempt: &str) -> Option<u64> {
+        let memory = self.memory.as_ref()?;
+        let own = |run: &&u64| self.start_of(**run).attempt == attempt;
+        let there =
+            |run: &&u64| !self.has(Repair::GrantAsksRegistered) || memory.sessions.contains(run);
+        let pending = memory.pending.iter().rev();
+        pending.filter(own).find(there).copied()
+    }
+
     /// Why a start may not go on, once its files are read (ADR-082, 4).
     pub(super) fn over_before(&mut self, command: u64, host_now: i64) -> Option<End> {
         self.over(command, host_now).map(Cause::refusal)
@@ -195,7 +221,12 @@ impl Host {
     }
 
     /// `Guard::ended_early`: what works for the session ends with it.
-    fn ended_early(&mut self, context: Context<'_, '_>, run: u64, host_now: i64) -> Result<()> {
+    pub(super) fn ended_early(
+        &mut self,
+        context: Context<'_, '_>,
+        run: u64,
+        host_now: i64,
+    ) -> Result<()> {
         let cause = self.over(run, host_now).unwrap_or(Cause::Caller);
         self.memory().terms.get_mut(&run).expect("it runs").cause = Some(cause);
         self.wake_enforcer(context)
@@ -285,28 +316,42 @@ impl Host {
         Then::Go(Step::EndSession)
     }
 
-    /// The attempt connects to its MCP server, which the daemon starts for it: `mcp::serve`.
+    /// The attempt connects to its MCP server, which the daemon starts for it: `mcp::serve`. It asks first whether the
+    /// attempt is over. Then it assembles the server's session, hashes its program and writes its rows, and does not ask
+    /// again; the enforcing thread looks as soon as the server runs.
     pub(super) fn start_server(&mut self, context: Context<'_, '_>, run: u64) -> Result<()> {
         let now = context.now()?.ticks() as i64;
-        if !self.sandboxes.contains(&run) || self.memory.is_none() {
+        if self.memory.is_none() {
             return Ok(());
         }
         if now < self.paused_until {
             return context.start_timer(&format!("{SERVE}{run}"), self.paused_until - now);
         }
-        // Not for an attempt that is over, and not without its own rows.
-        let host_now = now + self.clock;
-        if self.over(run, host_now).is_some() || !self.log_writable {
-            return Ok(());
+        let start = self.start_of(run);
+        if !self.starting.remove(&run) {
+            if !self.sandboxes.contains(&run) || self.over(run, now + self.clock).is_some() {
+                return Ok(());
+            }
+            self.starting.insert(run);
+            if self.has(Repair::ServersToo) {
+                self.memory().slots.insert((run, true));
+            }
+            context.observe(Note::ServerAsked { run });
+            let ticks = match start.mcp_start {
+                0 => self.a_step(context)?,
+                ticks => ticks,
+            };
+            return context.start_timer(&format!("{SERVE}{run}"), ticks);
+        }
+        if !self.log_writable {
+            // Not without its own rows.
+            return self.end_server(context, run, Ender::Itself);
         }
         self.servers.insert(run);
         self.calls.insert(run);
-        if self.has(Repair::ServersToo) {
-            self.memory().slots.insert((run, true));
-        }
         context.observe(Note::ServerStarted { run });
-        let ticks = self.start_of(run).mcp;
-        context.start_timer(&format!("{CALL}{run}"), ticks)
+        context.start_timer(&format!("{CALL}{run}"), start.mcp)?;
+        self.wake_enforcer(context)
     }
 
     /// The call is done. The server stays for the next one as long as its attempt runs.
@@ -324,6 +369,10 @@ impl Host {
         run: u64,
         by: Ender,
     ) -> Result<()> {
+        if self.starting.contains(&run) {
+            // Nothing of it runs yet that could be ended.
+            return Ok(());
+        }
         if self.servers.remove(&run) {
             self.calls.remove(&run);
             context.cancel_timer(&format!("{CALL}{run}"))?;
@@ -342,7 +391,7 @@ impl Host {
     pub(super) fn let_go(&mut self, run: u64, host_now: i64) {
         // A renewal that no look has seen yet still counts for a server.
         self.over(run, host_now);
-        let serving = self.servers.contains(&run);
+        let serving = self.servers.contains(&run) || self.starting.contains(&run);
         let terms = &mut self.memory().terms;
         match terms.get_mut(&run) {
             Some(own) if serving => own.answered = true,

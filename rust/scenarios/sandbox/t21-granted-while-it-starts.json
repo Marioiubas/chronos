@@ -1,0 +1,19 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "sandbox-t21-granted-while-it-starts",
+  "model": "sandbox-authority-4ede5de",
+  "scenario": "t21-granted-while-it-starts",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"hosts": 1},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n1", "start": {"attempt": "a1", "work": 300}},
+    {"at": 40, "node": "n1", "ask": {"attempt": "a1"}},
+    {"at": 50, "node": "n1", "grant": {"attempt": "a1"}}
+  ],
+  "faults": [
+    {"at": 1, "kind": "slow", "node": "n1", "before": "register", "ticks": 100}
+  ],
+  "description": "Trial T21: the attempt runs and asks for an approval before its session is registered. The grant is put on record and has no effect."
+}

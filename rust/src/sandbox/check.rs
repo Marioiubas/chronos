@@ -8,7 +8,8 @@
 mod over;
 
 use super::{
-    Command, End, Model, Note, Reply, Row, SandboxAuthority, Scope, Start, LEASE_CHECK, SUCCEEDED,
+    Command, End, Ender, Model, Note, Reply, Row, SandboxAuthority, Scope, Start, LEASE_CHECK,
+    SUCCEEDED,
 };
 use crate::core::NodeId;
 use crate::evidence::Json;
@@ -68,7 +69,7 @@ const SPECS: [Spec; 23] = [
     Spec { id: "b17-over-is-granted-nothing", kind: INVARIANT, title: "No approval is granted to an attempt that is over: revoked since its session.start row, stopped, superseded, or past its lease", observed_from: &["Row", "FenceStored", "Extended"] },
     Spec { id: "b18-over-is-ended-soon", kind: INVARIANT, title: "What runs of an attempt has ended soon after it was revoked, stopped or superseded, or after its caller died", observed_from: &["Row", "FenceStored", "CallerDied", "Ended"] },
     Spec { id: "b19-over-cannot-succeed", kind: INVARIANT, title: "No attempt succeeds that was stopped or superseded before its result, or whose lease was over when it was decided", observed_from: &["Row", "FenceStored", "Settled", "Answered"] },
-    Spec { id: "b20-servers-end-too", kind: INVARIANT, title: "An attempt's MCP server has ended soon after the attempt was over, a while after its normal end, and before another fenced attempt starts", observed_from: &["ServerStarted", "ServerEnded", "Launched"] },
+    Spec { id: "b20-servers-end-too", kind: INVARIANT, title: "An attempt's MCP server has ended soon after the attempt was over or killed, a while after its normal end, and before another fenced attempt starts, and none is started for an attempt that is over", observed_from: &["ServerAsked", "ServerStarted", "ServerEnded", "Launched"] },
     Spec { id: "b21-an-end-has-its-row", kind: INVARIANT, title: "A daemon that lives on writes a row for the end of every attempt it launched, or tries to", observed_from: &["Launched", "Row", "Answered"] },
     Spec { id: "b22-over-is-read-no-further", kind: INVARIANT, title: "The outputs of an attempt that is over are soon read no further", observed_from: &["ReadingBegan", "ReadingEnded"] },
     Spec { id: "b23-unrecorded-is-not-claimed", kind: INVARIANT, title: "A revocation without its row is not reported as done, and no attempt is recorded as revoked without a revocation on record", observed_from: &["Row", "Answered"] },
@@ -153,6 +154,8 @@ struct Run {
     settled: bool,
     /// As `ran_out`, for a clock set back after that: nobody looks again, so its success is not judged by these.
     ran_out_before: BTreeSet<u64>,
+    /// The earliest time its host has shown since its request.
+    earliest: i64,
     fate: over::Fate,
     answered: bool,
 }
@@ -498,7 +501,8 @@ fn row(
             let Command::Revoke { scope, .. } = view.lines[&command].clone() else {
                 return;
             };
-            view.now_over(now, over::why(written), |start| scope.covers(start));
+            let for_good = written && matches!(scope, Scope::Capability(_));
+            view.now_over(now, over::why(written), for_good, |s| scope.covers(s));
             if written {
                 view.revocations.push(Revocation {
                     command,
@@ -595,6 +599,7 @@ pub fn check(trace: &[TraceEvent<SandboxAuthority>], given: &Given) -> Checked {
                         ran_out: BTreeSet::new(),
                         settled: false,
                         ran_out_before: BTreeSet::new(),
+                        earliest: now.tick + offset,
                         fate: over::Fate::default(),
                         answered: false,
                     };
@@ -616,11 +621,12 @@ pub fn check(trace: &[TraceEvent<SandboxAuthority>], given: &Given) -> Checked {
             Note::Launched { command, policy } => {
                 launched(&mut tally, &mut view, *command, *policy, now);
             }
-            Note::Ended { run, .. } => {
+            Note::Ended { run, by } => {
                 lease_kept(&mut tally, &view, *run, now, given.jitter);
                 over::process_kept(&mut tally, &view, *run, now, given.jitter);
                 let own = view.runs.get_mut(run).expect("it was sent");
                 (own.running, own.fate.ended_at) = (false, Some(now.tick));
+                own.fate.by_itself = *by == Ender::Itself;
             }
             Note::CallerDied { command } => {
                 struck += 1;
@@ -639,6 +645,7 @@ pub fn check(trace: &[TraceEvent<SandboxAuthority>], given: &Given) -> Checked {
                     .fate
                     .reading = None;
             }
+            Note::ServerAsked { run } => over::server_asked(&mut tally, &view, *run, now),
             Note::ServerStarted { run } => {
                 view.runs.get_mut(run).expect("it was sent").fate.serving = Some(now.tick);
             }
@@ -684,8 +691,12 @@ pub fn check(trace: &[TraceEvent<SandboxAuthority>], given: &Given) -> Checked {
                 struck += 1;
                 over::daemon_died(&mut tally, &mut view, now, given.jitter);
             }
-            Note::Slowed { ticks, .. } => {
+            Note::Slowed { command, ticks, .. } => {
                 struck += 1;
+                let run = view.runs.get_mut(command);
+                if let Some(run) = run.filter(|r| r.fate.caller_died.is_some()) {
+                    run.fate.held_since += ticks;
+                }
                 view.host(*node).slowed += ticks;
             }
             Note::Paused { .. } | Note::AnswerLost { .. } => struck += 1,
@@ -695,11 +706,15 @@ pub fn check(trace: &[TraceEvent<SandboxAuthority>], given: &Given) -> Checked {
                 let host = view.host(*node);
                 host.offset += by;
                 host.clock_moved_at = now.tick;
+                let shows = now.tick + host.offset;
+                for run in view.runs.values_mut().filter(|r| r.host == *node) {
+                    run.earliest = run.earliest.min(shows);
+                }
             }
             Note::FenceStored { fence, stored, .. } => {
                 if *stored {
                     let above = |start: &Start| start.fence.is_none_or(|own| *fence > own);
-                    view.now_over(now, over::Why::Superseded, above);
+                    view.now_over(now, over::Why::Superseded, true, above);
                 }
             }
             Note::BookStored { .. } | Note::RecordsWritable(_) => {}

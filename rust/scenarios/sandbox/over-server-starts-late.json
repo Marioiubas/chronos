@@ -1,0 +1,14 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "sandbox-over-server-starts-late",
+  "model": "sandbox-authority-4ede5de",
+  "scenario": "over-server-starts-late",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"hosts": 1},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n1", "start": {"attempt": "a1", "work": 30, "mcp": 400, "mcp_start": 70}}
+  ],
+  "description": "Starting an MCP server takes longer than the attempt runs. It works for the rest of the while after a normal end."
+}
