@@ -12,9 +12,14 @@ use crate::network::TraceEvent;
 use crate::scenario::report::Check;
 use std::collections::{BTreeMap, BTreeSet};
 
-type Trace = Vec<(i64, u32, Note)>;
+pub(super) type Trace = Vec<(i64, u32, Note)>;
 
-fn start(attempt: &str, fence: Option<u64>, lease: Option<i64>, hand_over: bool) -> Command {
+pub(super) fn start(
+    attempt: &str,
+    fence: Option<u64>,
+    lease: Option<i64>,
+    hand_over: bool,
+) -> Command {
     Command::Start(Start {
         attempt: attempt.into(),
         fence,
@@ -23,15 +28,22 @@ fn start(attempt: &str, fence: Option<u64>, lease: Option<i64>, hand_over: bool)
         outputs: 0,
         policy: 1,
         capability: None,
+        mcp: 0,
         hand_over,
     })
 }
 
-fn sent(command: u64, line: Command) -> Note {
+pub(super) fn sent(command: u64, line: Command) -> Note {
     Note::Sent { command, line }
 }
 
-fn row(command: u64, row: Row, written: bool, end: Option<End>, until: Option<i64>) -> Note {
+pub(super) fn row(
+    command: u64,
+    row: Row,
+    written: bool,
+    end: Option<End>,
+    until: Option<i64>,
+) -> Note {
     Note::Row {
         command,
         row,
@@ -41,23 +53,23 @@ fn row(command: u64, row: Row, written: bool, end: Option<End>, until: Option<i6
     }
 }
 
-fn plain(command: u64, what: Row) -> Note {
+pub(super) fn plain(command: u64, what: Row) -> Note {
     row(command, what, true, None, None)
 }
 
-fn stop(command: u64, end: End) -> Note {
+pub(super) fn stop(command: u64, end: End) -> Note {
     row(command, Row::Stop, true, Some(end), None)
 }
 
-fn launched(command: u64) -> Note {
+pub(super) fn launched(command: u64) -> Note {
     Note::Launched { command, policy: 1 }
 }
 
-fn ended(run: u64, by: Ender) -> Note {
+pub(super) fn ended(run: u64, by: Ender) -> Note {
     Note::Ended { run, by }
 }
 
-fn answered(command: u64, reply: Reply) -> Note {
+pub(super) fn answered(command: u64, reply: Reply) -> Note {
     Note::Answered { command, reply }
 }
 
@@ -65,14 +77,14 @@ fn renew(fence: u64) -> Command {
     Command::Renew { fence, ttl: 80 }
 }
 
-fn revoke(scope: Scope) -> Command {
+pub(super) fn revoke(scope: Scope) -> Command {
     Command::Revoke {
         scope,
         ticks: Some(400),
     }
 }
 
-fn grant(attempt: &str) -> Command {
+pub(super) fn grant(attempt: &str) -> Command {
     Command::Grant {
         attempt: attempt.into(),
     }
@@ -162,18 +174,18 @@ fn at(t: &Trace, tick: i64) -> usize {
     places[0]
 }
 
-fn change(t: &mut Trace, tick: i64, note: Note) {
+pub(super) fn change(t: &mut Trace, tick: i64, note: Note) {
     let i = at(t, tick);
     t[i].2 = note;
 }
 
-fn remove(t: &mut Trace, tick: i64) {
+pub(super) fn remove(t: &mut Trace, tick: i64) {
     let i = at(t, tick);
     t.remove(i);
 }
 
 /// Moves notes to just after the one at `after`, and to its tick.
-fn postpone(t: &mut Trace, ticks: &[i64], after: i64) {
+pub(super) fn postpone(t: &mut Trace, ticks: &[i64], after: i64) {
     for tick in ticks.iter().rev() {
         let i = at(t, *tick);
         let (_, node, note) = t.remove(i);
@@ -183,7 +195,7 @@ fn postpone(t: &mut Trace, ticks: &[i64], after: i64) {
 }
 
 /// Puts notes on host 1 just before the one at `tick`.
-fn insert(t: &mut Trace, tick: i64, notes: Vec<Note>) {
+pub(super) fn insert(t: &mut Trace, tick: i64, notes: Vec<Note>) {
     let i = at(t, tick);
     let notes = notes.into_iter().map(|note| (tick, 1, note));
     t.splice(i..i, notes);
@@ -367,10 +379,10 @@ const CONTROLS: [Control; 20] = [
 ];
 
 fn checks(trace: Trace) -> Vec<Check> {
-    checks_of(Model::R5b294e4, trace)
+    checks_of(Model::R5b294e4, 200, trace)
 }
 
-fn checks_of(model: Model, trace: Trace) -> Vec<Check> {
+pub(super) fn checks_of(model: Model, horizon: i64, trace: Trace) -> Vec<Check> {
     let events: Vec<TraceEvent<SandboxAuthority>> = trace
         .into_iter()
         .map(|(tick, node, note)| {
@@ -379,14 +391,14 @@ fn checks_of(model: Model, trace: Trace) -> Vec<Check> {
         .collect();
     let given = Given {
         jitter: 0,
-        horizon: 200,
+        horizon,
         faults: 0,
         model,
     };
     check(&events, &given).checks
 }
 
-fn failures(checks: &[Check]) -> BTreeMap<&'static str, Vec<String>> {
+pub(super) fn failures(checks: &[Check]) -> BTreeMap<&'static str, Vec<String>> {
     checks
         .iter()
         .filter(|c| !c.violations.is_empty())
@@ -552,7 +564,7 @@ fn a_grant_is_judged_by_the_attempt_it_went_to() {
 /// Sandbox promises `b16` only since its ADR-076, so the reports of the first model stay as they were.
 #[test]
 fn the_first_model_is_not_judged_by_what_only_the_repair_promises() {
-    let old = checks_of(Model::B5bd38c, valid());
+    let old = checks_of(Model::B5bd38c, 200, valid());
     let new = checks(valid());
     assert_eq!((old.len(), new.len()), (15, 16));
     assert!(old.iter().zip(&new).all(|(a, b)| a.id == b.id));

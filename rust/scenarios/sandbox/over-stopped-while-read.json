@@ -1,0 +1,18 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "sandbox-over-stopped-while-read",
+  "model": "sandbox-authority-4ede5de",
+  "scenario": "over-stopped-while-read",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"hosts": 1},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n1", "start": {"attempt": "a1", "work": 20, "outputs": 200}},
+    {"at": 60, "node": "n1", "revoke": {"attempt": "a1"}}
+  ],
+  "faults": [
+    {"at": 55, "kind": "log-down", "node": "n1", "ticks": 20}
+  ],
+  "description": "ADR-077: the attempt had already ended by itself and its outputs were read when it was stopped."
+}

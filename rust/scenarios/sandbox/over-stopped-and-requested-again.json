@@ -1,0 +1,19 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "sandbox-over-stopped-and-requested-again",
+  "model": "sandbox-authority-4ede5de",
+  "scenario": "over-stopped-and-requested-again",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"hosts": 1},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n1", "start": {"attempt": "a1", "work": 300}},
+    {"at": 50, "node": "n1", "revoke": {"attempt": "a1"}},
+    {"at": 150, "node": "n1", "start": {"attempt": "a1", "work": 30}}
+  ],
+  "faults": [
+    {"at": 45, "kind": "log-down", "node": "n1", "ticks": 50}
+  ],
+  "description": "ADR-077: a revocation that cannot be recorded stops the attempt. It is not revoked, so the same attempt can start again."
+}

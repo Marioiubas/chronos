@@ -1,0 +1,18 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "sandbox-over-no-ready-row-no-call",
+  "model": "sandbox-authority-4ede5de",
+  "scenario": "over-no-ready-row-no-call",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"hosts": 1},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n1", "start": {"attempt": "a1", "work": 300, "mcp": 300}}
+  ],
+  "faults": [
+    {"at": 1, "kind": "slow", "node": "n1", "before": "ready-row", "ticks": 20},
+    {"at": 10, "kind": "log-down", "node": "n1", "ticks": 40}
+  ],
+  "description": "The command has started and asks for its MCP server, but its own row cannot be written. The server's rows come later in the same log, so it never works."
+}

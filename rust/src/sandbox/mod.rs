@@ -1,6 +1,7 @@
 //! A model of Sandbox's authority records (ADR-0070, S1), read from `code/crates/brokerd` and `code/crates/broker-cli`
-//! at commit `b5bd38c`, and at `5b294e4`, which repairs what the first reading found ([`Model`]). It is modeled behavior: a reading of the source, not the Sandbox code, and a run of it is a
-//! simulated result, never a measurement of a real system. Whether the sandbox itself holds is not part of it.
+//! at commit `b5bd38c`, at `5b294e4`, which repairs what the first reading found, and at `4ede5de`, `main` with all the
+//! repairs that followed ([`Model`]). It is modeled behavior: a reading of the source, not the Sandbox code, and a run of
+//! it is a simulated result, never a measurement of a real system. Whether the sandbox itself holds is not part of it.
 //!
 //! The parts are one or two hosts, each with one broker daemon, its audit log, its record files and its memory; one
 //! workload with its attempts; a scheduler that starts, renews and hands over; and an operator who revokes and grants.
@@ -18,6 +19,10 @@ pub mod scenario;
 #[cfg(test)]
 mod control_tests;
 #[cfg(test)]
+mod merged_tests;
+#[cfg(test)]
+mod over_tests;
+#[cfg(test)]
 mod repaired_tests;
 #[cfg(test)]
 mod tests;
@@ -32,16 +37,19 @@ pub enum Model {
     B5bd38c,
     /// The repair of trials T1 to T6 (Sandbox's ADR-076), on a branch that is not published.
     R5b294e4,
+    /// `main` on 2026-12-25: the repairs of trials T1 to T18 (its ADR-076 to ADR-082).
+    M4ede5de,
 }
 
 impl Model {
-    pub const ALL: [Model; 2] = [Model::B5bd38c, Model::R5b294e4];
+    pub const ALL: [Model; 3] = [Model::B5bd38c, Model::R5b294e4, Model::M4ede5de];
 
     /// Its name in a `chronos-scenario/1` file.
     pub fn name(self) -> &'static str {
         match self {
             Model::B5bd38c => "sandbox-authority-b5bd38c",
             Model::R5b294e4 => "sandbox-authority-5b294e4",
+            Model::M4ede5de => "sandbox-authority-4ede5de",
         }
     }
 
@@ -51,6 +59,9 @@ impl Model {
             Model::B5bd38c => "sandbox@b5bd38c9d4ff192a63aa691b94394acd7ed85af7 (main, not tagged)",
             Model::R5b294e4 => {
                 "sandbox@5b294e4d905a3ffe57aa4fe83411f9487b05aa31 (local branch, not published)"
+            }
+            Model::M4ede5de => {
+                "sandbox@4ede5de73e5de67222cb72b639e5b8c7723c0d80 (main, not tagged)"
             }
         }
     }
@@ -63,12 +74,23 @@ impl Model {
     pub fn repairs(self) -> &'static [Repair] {
         match self {
             Model::B5bd38c => &Repair::ALL[..5],
-            Model::R5b294e4 => Repair::ALL,
+            Model::R5b294e4 => &Repair::ALL[..12],
+            Model::M4ede5de => Repair::ALL,
         }
     }
 
     pub fn has_step(self, step: Step) -> bool {
-        self == Model::R5b294e4 || !matches!(step, Step::Decide | Step::OfferLease)
+        match step {
+            Step::Decide | Step::OfferLease => self != Model::B5bd38c,
+            Step::Register => self == Model::M4ede5de,
+            _ => true,
+        }
+    }
+
+    /// Whether its scenarios may have callers that die and attempts that call an MCP server. The earlier models were
+    /// written without them and stay as they are.
+    pub fn has_company(self) -> bool {
+        self == Model::M4ede5de
     }
 }
 
@@ -78,6 +100,8 @@ pub const LEASE_CHECK: i64 = 3;
 pub const MAX_LEASE: i64 = 300;
 /// How long a start waits for the attempt it supersedes: 30 s in the source.
 pub const SLOT_WAIT: i64 = 300;
+/// How long an MCP server may go on after its attempt ended by itself, `AFTER_END`: 20 s in the source.
+pub const AFTER_END: i64 = 200;
 
 /// How an attempt ended, as `broker exec` reports it: the state and, unless it succeeded, the reason.
 pub type End = &'static str;
@@ -85,11 +109,17 @@ pub const SUCCEEDED: End = "succeeded";
 pub const REVOKED: End = "cancelled/revoked";
 pub const SUPERSEDED: End = "cancelled/superseded";
 pub const LEASE_EXPIRED: End = "expired/lease_expired";
+/// Since `4ede5de`: stopped by a revocation that could not be recorded, or its caller went before its outputs were read.
+pub const CANCELLED: End = "cancelled/cancelled";
+/// Since `4ede5de`: killed because its caller went.
+pub const SIGNALLED: End = "failed/signalled";
 pub const UNAVAILABLE: End = "error/broker_unavailable";
 pub const REFUSED_EXPIRED: End = "refused/expired";
 pub const REFUSED_REVOKED: End = "refused/revoked";
 pub const REFUSED_CAPABILITY: End = "refused/capability_invalid";
 pub const REFUSED_SUPERSEDED: End = "refused/superseded";
+pub const REFUSED_LEASE: End = "refused/lease_expired";
+pub const REFUSED_CANCELLED: End = "refused/cancelled";
 pub const REFUSED_POLICY: End = "refused/policy_mismatch";
 pub const REFUSED_LAUNCH: End = "refused/launch_refused";
 pub const REFUSED_UNAVAILABLE: End = "refused/broker_unavailable";
@@ -130,6 +160,8 @@ words! {
         Launch => "launch",
         /// The `session.ready` row; then the caller hears the session's id.
         ReadyRow => "ready-row",
+        /// Since `4ede5de` a step of its own: approvals can be granted into the session, and the caller hears its id.
+        Register => "register",
         /// One round of the session's loop.
         Supervise => "supervise",
         /// `exec::settle` and the lease's last check: how the attempt ended is decided here.
@@ -183,8 +215,8 @@ words! {
 }
 
 words! {
-    /// One of Sandbox's repairs. A scenario can take one away. The first five followed chronos#3 (its ADR-063), the others
-    /// trials T1 to T6 (its ADR-076).
+    /// One of Sandbox's repairs. A scenario can take one away. The first five followed chronos#3 (its ADR-063), the next
+    /// seven trials T1 to T6 (its ADR-076), and the last six T5 again and T7 to T13 (its ADR-077 to ADR-082).
     Repair {
         /// A CLI that lost its daemon stops what is left of the session before it reports.
         CliSweep => "cli-sweep",
@@ -210,6 +242,18 @@ words! {
         RowBeforeLease => "row-before-lease",
         /// An attempt whose `session.stop` row cannot be written did not succeed.
         NoRowNoSuccess => "no-row-no-success",
+        /// A revocation that cannot be recorded still stops what runs in its scope (T5).
+        StopUnrecorded => "stop-unrecorded",
+        /// A thread of its own ends sessions from their launch on, whatever their connection waits for (T7).
+        Enforcer => "enforcer",
+        /// No approval is granted to an attempt that is over, for whatever reason (T10).
+        GrantAsksOver => "grant-asks-over",
+        /// An attempt's MCP servers end with its authority, and the next attempt waits for them (T9).
+        ServersToo => "servers-too",
+        /// A session whose caller died while it started is supervised and recorded like any other (T11).
+        CallerSeen => "caller-seen",
+        /// Outputs are read only while the attempt can still succeed (T13).
+        StopReading => "stop-reading",
     }
 }
 
@@ -218,6 +262,8 @@ words! {
     Ender {
         Itself => "itself",
         Daemon => "daemon",
+        /// Since `4ede5de`: the daemon's enforcing thread.
+        Enforcer => "enforcer",
         /// Linux: the sandbox dies with the daemon that forked it.
         DaemonsDeath => "daemons-death",
         CliSweep => "cli-sweep",
@@ -257,6 +303,8 @@ pub struct Start {
     /// The policy version it was authorised against.
     pub policy: u64,
     pub capability: Option<String>,
+    /// How long its call to an MCP server takes, 0 for no call. The server starts for this attempt alone.
+    pub mcp: i64,
     /// The scheduler sends it only once it believes that every lease on another host is over.
     pub hand_over: bool,
 }
@@ -312,6 +360,9 @@ impl fmt::Display for Command {
                     write!(f, " capability {capability}")?;
                 }
                 write!(f, " policy {}", s.policy)?;
+                if s.mcp > 0 {
+                    write!(f, " mcp {}", s.mcp)?;
+                }
                 if s.hand_over {
                     write!(f, " hand-over")?;
                 }
@@ -429,6 +480,25 @@ pub enum Note {
     AnswerLost {
         command: u64,
     },
+    /// The caller of a start is gone; its daemon sees that only when it looks.
+    CallerDied {
+        command: u64,
+    },
+    /// The daemon begins to read the outputs, and stops.
+    ReadingBegan {
+        command: u64,
+    },
+    ReadingEnded {
+        command: u64,
+    },
+    /// The attempt's MCP server runs, and none of it runs any more.
+    ServerStarted {
+        run: u64,
+    },
+    ServerEnded {
+        run: u64,
+        by: Ender,
+    },
     LogWritable(bool),
     RecordsWritable(bool),
     ClockMoved {
@@ -513,6 +583,11 @@ impl fmt::Display for Note {
                 before.word()
             ),
             Note::AnswerLost { command } => write!(f, "AnswerLost[command={command}]"),
+            Note::CallerDied { command } => write!(f, "CallerDied[command={command}]"),
+            Note::ReadingBegan { command } => write!(f, "ReadingBegan[command={command}]"),
+            Note::ReadingEnded { command } => write!(f, "ReadingEnded[command={command}]"),
+            Note::ServerStarted { run } => write!(f, "ServerStarted[run={run}]"),
+            Note::ServerEnded { run, by } => write!(f, "ServerEnded[run={run}, by={}]", by.word()),
             Note::LogWritable(yes) => write!(f, "LogWritable[yes={yes}]"),
             Note::RecordsWritable(yes) => write!(f, "RecordsWritable[yes={yes}]"),
             Note::ClockMoved { by } => write!(f, "ClockMoved[by={by}]"),

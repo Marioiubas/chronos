@@ -1,0 +1,18 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "sandbox-over-revoked-before-launch",
+  "model": "sandbox-authority-4ede5de",
+  "scenario": "over-revoked-before-launch",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"hosts": 1},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n1", "start": {"attempt": "a1", "work": 20}},
+    {"at": 10, "node": "n1", "revoke": {"attempt": "a1", "ticks": 10}}
+  ],
+  "faults": [
+    {"at": 1, "kind": "slow", "node": "n1", "before": "start-row", "ticks": 60}
+  ],
+  "description": "ADR-082, 4: a revocation comes and runs out while the program is read. Nothing starts."
+}

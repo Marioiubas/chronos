@@ -52,6 +52,24 @@ pub const LIMITATIONS: [&str; 8] = [
     "A not_exercised check had nothing to examine in this run; it is not a pass. A hypothesis is reported but does not decide the verdict.",
 ];
 
+/// What takes the place of the sixth and seventh limit since `4ede5de`, and what comes with them.
+const LIMITATIONS_4EDE5DE: [&str; 6] = [
+    "A record file is replaced whole or not at all, and it can always be read. Losing power and a changed audit log are not modeled.",
+    "A request's own deadline and its time limit are not modeled, and a fence is held longer than any run, as its 7 days are.",
+    "A daemon that is told to stop is not modeled. In the source it ends its sessions, and one it gives up on gets no row for its end.",
+    "Killing always works at once. A process that does not go, and the waits for it, are not modeled.",
+    "A host has one daemon, which starts when a command needs it. Two daemons and the wait for an old one's lock are not modeled.",
+    "An attempt has at most one MCP server with one call. Its rows are not modeled; the attempt's session.ready row is taken to reach the log before them, so a server never works for an attempt without that row.",
+];
+
+pub fn limitations(model: Model) -> Vec<&'static str> {
+    let mut all = LIMITATIONS.to_vec();
+    if model.has_company() {
+        all.splice(5..7, LIMITATIONS_4EDE5DE);
+    }
+    all
+}
+
 /// A command and the host it is sent to.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Work {
@@ -195,7 +213,7 @@ impl AuthorityScenario {
         let horizon = or(json, "horizon", 1, MAX_HORIZON, DEFAULT_HORIZON)?;
         let workload: Vec<Work> = list(json, "workload")?
             .iter()
-            .map(|entry| work(entry, horizon, hosts))
+            .map(|entry| work(entry, horizon, hosts, model))
             .collect::<Result<_>>()?;
         if workload.iter().filter(|w| w.line.start().is_some()).count() > MAX_STARTS {
             return argument(format!("A run has at most {MAX_STARTS} starts"));
@@ -344,8 +362,8 @@ fn lease_ticks(json: &Json, key: &str) -> Result<i64> {
     ranged(json, key, 1, MAX_LEASE)
 }
 
-fn start(json: &Json, hosts: i64) -> Result<Start> {
-    let keys = [
+fn start(json: &Json, hosts: i64, model: Model) -> Result<Start> {
+    let mut keys = vec![
         "attempt",
         "fence",
         "lease",
@@ -355,6 +373,9 @@ fn start(json: &Json, hosts: i64) -> Result<Start> {
         "capability",
         "hand_over",
     ];
+    if model.has_company() {
+        keys.push("mcp");
+    }
     only_keys(json, &keys, "start")?;
     let start = Start {
         attempt: word(json, "attempt")?,
@@ -364,6 +385,7 @@ fn start(json: &Json, hosts: i64) -> Result<Start> {
         outputs: some(json, "outputs", ticks)?.unwrap_or(0),
         policy: some(json, "policy", count)?.unwrap_or(1),
         capability: some(json, "capability", word)?,
+        mcp: some(json, "mcp", ticks)?.unwrap_or(0),
         hand_over: match json.get("hand_over") {
             None => false,
             Some(Json::Bool(yes)) => *yes,
@@ -381,7 +403,7 @@ fn start(json: &Json, hosts: i64) -> Result<Start> {
 
 const WORKS: [&str; 6] = ["start", "revoke", "renew", "ask", "grant", "policy"];
 
-fn work(entry: &Json, horizon: i64, hosts: i64) -> Result<Work> {
+fn work(entry: &Json, horizon: i64, hosts: i64, model: Model) -> Result<Work> {
     let mut keys = vec!["at", "node"];
     keys.extend(WORKS);
     only_keys(entry, &keys, "workload")?;
@@ -395,7 +417,7 @@ fn work(entry: &Json, horizon: i64, hosts: i64) -> Result<Work> {
         return argument(format!("A workload entry has one of {}", WORKS.join(", ")));
     };
     let line = match key {
-        "start" => Command::Start(start(json, hosts)?),
+        "start" => Command::Start(start(json, hosts, model)?),
         "revoke" => {
             only_keys(json, &["attempt", "capability", "ticks"], "revoke")?;
             let scope = match (
@@ -466,6 +488,20 @@ fn step_of(entry: &Json, key: &str, model: Model) -> Result<Step> {
 
 const FAULTS: &str = "kill, pause, slow, log-down, records-down, lose-answer, clock";
 
+/// The steps at which a caller can die: those of its start, up to the end of its session's loop.
+const CALLED: [Step; 10] = [
+    Step::Admit,
+    Step::ClaimFence,
+    Step::WaitAlone,
+    Step::StartRow,
+    Step::Launch,
+    Step::ReadyRow,
+    Step::Register,
+    Step::Supervise,
+    Step::Settle,
+    Step::ReadOutputs,
+];
+
 fn fault(entry: &Json, horizon: i64, hosts: i64, model: Model) -> Result<Fault> {
     let kind = text(entry, "kind")?;
     let own: &[&str] = match kind.as_str() {
@@ -474,7 +510,17 @@ fn fault(entry: &Json, horizon: i64, hosts: i64, model: Model) -> Result<Fault> 
         "log-down" | "records-down" => &["ticks"],
         "lose-answer" => &[],
         "clock" => &["by"],
-        _ => return argument(format!("Unknown fault {kind}; the faults are {FAULTS}")),
+        "caller-dies" if model.has_company() => &["before"],
+        _ => {
+            let more = if model.has_company() {
+                ", caller-dies"
+            } else {
+                ""
+            };
+            return argument(format!(
+                "Unknown fault {kind}; the faults are {FAULTS}{more}"
+            ));
+        }
     };
     let keys: Vec<&str> = ["at", "kind", "node"]
         .into_iter()
@@ -503,6 +549,14 @@ fn fault(entry: &Json, horizon: i64, hosts: i64, model: Model) -> Result<Fault> 
         "slow" => {
             let ticks = ticks(entry, "ticks")?;
             strike(step_of(entry, "before", model)?, Blow::Slow { ticks })
+        }
+        "caller-dies" => {
+            let step = step_of(entry, "before", model)?;
+            if !CALLED.contains(&step) {
+                let words = CALLED.map(Step::word).join(", ");
+                return argument(format!("A caller dies before one of {words}"));
+            }
+            strike(step, Blow::CallerDies)
         }
         "log-down" => Fault::LogDown {
             at,
@@ -541,6 +595,9 @@ fn work_json(work: &Work) -> Json {
             fields.push(("policy", Json::int(s.policy)));
             if let Some(capability) = &s.capability {
                 fields.push(("capability", Json::str(capability)));
+            }
+            if s.mcp > 0 {
+                fields.push(("mcp", Json::int(s.mcp)));
             }
             if s.hand_over {
                 fields.push(("hand_over", Json::Bool(true)));
@@ -598,6 +655,7 @@ fn fault_json(fault: &Fault) -> Json {
                     let more = vec![("before", step), ("ticks", Json::int(ticks))];
                     common(strike.at, "slow", node, more)
                 }
+                Blow::CallerDies => common(strike.at, "caller-dies", node, vec![("before", step)]),
             }
         }
         Fault::LogDown { at, node, ticks } => common(at, "log-down", node, lasting(ticks)),
@@ -623,6 +681,7 @@ pub fn run(scenario: &AuthorityScenario) -> Result<AuthorityRun> {
     let setup = Setup {
         jitter: scenario.jitter,
         dies_with_daemon: scenario.dies_with_daemon,
+        company: scenario.model.has_company(),
         repairs: scenario.repairs(),
         commands: Rc::new(lines),
     };
@@ -693,7 +752,7 @@ pub fn run(scenario: &AuthorityScenario) -> Result<AuthorityRun> {
         checked.checks,
         ModelExtra {
             model_source: scenario.model.source().to_string(),
-            limitations: LIMITATIONS.to_vec(),
+            limitations: limitations(scenario.model),
             measurements: checked.measurements,
         },
     );

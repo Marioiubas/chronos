@@ -1,0 +1,288 @@
+//! What Sandbox promises since `4ede5de` for an attempt that is over (its ADR-077 to ADR-082): `b17` to `b23`. As in the
+//! rest of the checker, everything comes from the trace.
+
+use super::{soon, Given, Moment, Run, Tally, View, B17, B18, B19, B20, B21, B22, B23};
+use crate::sandbox::{End, Start, AFTER_END, REVOKED, SUCCEEDED};
+
+/// Why an attempt is over, apart from its lease and its caller.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum Why {
+    Revoked,
+    /// By a revocation that could not be recorded.
+    Stopped,
+    Superseded,
+}
+
+impl Why {
+    fn word(self) -> &'static str {
+        match self {
+            Why::Revoked => "revoked",
+            Why::Stopped => "stopped",
+            Why::Superseded => "superseded",
+        }
+    }
+}
+
+pub(super) fn why(written: bool) -> Why {
+    match written {
+        true => Why::Revoked,
+        false => Why::Stopped,
+    }
+}
+
+/// What the checker keeps of an attempt for these checks.
+#[derive(Default)]
+pub(super) struct Fate {
+    /// The first event since its `session.start` row that took its authority, and when.
+    over: Option<(Why, i64)>,
+    /// It was stopped or superseded before a row said how it ended.
+    not_to_succeed: Option<Why>,
+    pub(super) caller_died: Option<i64>,
+    pub(super) ended_at: Option<i64>,
+    /// Since when its outputs are read, and its MCP server runs.
+    pub(super) reading: Option<i64>,
+    pub(super) serving: Option<i64>,
+    /// The daemon wrote a row for its end, or tried to.
+    pub(super) row: bool,
+    /// Its daemon died. Nothing here is promised for what that daemon left.
+    orphan: bool,
+}
+
+impl View {
+    /// Something takes the authority of the attempts it `covers`, from their `session.start` row on.
+    pub(super) fn now_over(&mut self, now: Moment, why: Why, covers: impl Fn(&Start) -> bool) {
+        for run in self.runs.values_mut() {
+            if run.host == now.node && run.start_row.is_some() && covers(&run.start) {
+                let fate = &mut run.fate;
+                fate.over = fate.over.or(Some((why, now.tick)));
+                if why != Why::Revoked && !fate.row {
+                    fate.not_to_succeed = fate.not_to_succeed.or(Some(why));
+                }
+            }
+        }
+    }
+}
+
+/// Why and since when an attempt has no authority any more, whatever came first.
+pub(super) fn known(view: &View, run: &Run, now: Moment) -> Option<(&'static str, i64)> {
+    let lease = view
+        .over_since(run, now.tick)
+        .map(|t| ("past its lease", t));
+    let event = run.fate.over.map(|(why, t)| (why.word(), t));
+    [event, lease].into_iter().flatten().min_by_key(|(_, t)| *t)
+}
+
+/// `b17`: an `approval.granted` row for a run. A lease may lapse while the row is written, so only one that was over
+/// when the grant was asked for counts.
+pub(super) fn granted(tally: &mut Tally, view: &View, command: u64, run: u64, now: Moment) {
+    let own = &view.runs[&run];
+    let lapsed = |t: &i64| *t <= view.asked_at[&command];
+    let lease = view.over_since(own, now.tick).filter(lapsed);
+    let why = own.fate.over.map(|(why, _)| why.word());
+    if let Some(why) = why.or(lease.map(|_| "past its lease")) {
+        let says = format!("grant {command} went to attempt {run}, which was {why}");
+        tally.fail(B17, now, says);
+    }
+}
+
+/// How long a dead caller's attempt may go on: its connection's loop has to begin first, and is held up with it.
+fn soon_unheard(view: &View, run: &Run, jitter: i64) -> i64 {
+    let slowed = view.hosts.get(&run.host).map_or(0, |h| h.slowed);
+    soon(jitter) + 2 * (1 + jitter) + slowed
+}
+
+/// Something of an attempt goes on since `from`: whether that is too long after the attempt was over.
+fn too_late(view: &View, run: &Run, from: i64, now: Moment, jitter: i64) -> Option<(String, i64)> {
+    // One that had already ended by itself had a normal end, whoever is left to hear of it.
+    let died = run.fate.caller_died;
+    let died = died.filter(|died| run.fate.ended_at.is_none_or(|ended| *died < ended));
+    let over = known(view, run, now).map(|(why, t)| (why, t, soon(jitter)));
+    let unheard = died.map(|t| ("left by its caller", t, soon_unheard(view, run, jitter)));
+    let mut all = [over, unheard].into_iter().flatten();
+    all.find_map(|(why, since, soon)| {
+        let late = now.tick - since.max(from);
+        (late > soon).then(|| (why.to_string(), late))
+    })
+}
+
+/// `b18`: the process ends, or runs at the end of the trace. `b6` looks at its lease.
+pub(super) fn process_kept(tally: &mut Tally, view: &View, command: u64, now: Moment, jitter: i64) {
+    let run = &view.runs[&command];
+    let fate = &run.fate;
+    if fate.orphan || (fate.over.is_none() && fate.caller_died.is_none()) {
+        return;
+    }
+    tally.saw(B18);
+    let from = run.launched_at.expect("it ran");
+    if let Some((why, late)) =
+        too_late(view, run, from, now, jitter).filter(|(w, _)| w != "past its lease")
+    {
+        let says = format!("attempt {command} still ran {late} ticks after it was {why}");
+        tally.fail(B18, now, says);
+    }
+}
+
+/// `b20`: the MCP server ends, or works at the end of the trace.
+pub(super) fn server_kept(tally: &mut Tally, view: &View, command: u64, now: Moment, jitter: i64) {
+    let run = &view.runs[&command];
+    let Some(from) = run.fate.serving.filter(|_| !run.fate.orphan) else {
+        return;
+    };
+    tally.saw(B20);
+    let after = run.fate.ended_at.map(|t| now.tick - t);
+    let too_long = after.filter(|late| *late > AFTER_END + soon(jitter));
+    let too_long = too_long.map(|late| ("at its end".to_string(), late));
+    if let Some((why, late)) = too_late(view, run, from, now, jitter).or(too_long) {
+        let says = format!(
+            "the MCP server of attempt {command} still worked {late} ticks after that was {why}"
+        );
+        tally.fail(B20, now, says);
+    }
+}
+
+/// `b20`: a fenced attempt starts.
+pub(super) fn launched(tally: &mut Tally, view: &View, command: u64, now: Moment) {
+    let serves = |r: &Run| r.host == now.node && r.fate.serving.is_some();
+    let mut others = view
+        .runs
+        .iter()
+        .filter(|(c, r)| **c != command && serves(r));
+    let fenced = view.runs[&command].start.fence.is_some();
+    if let Some((other, _)) = others.next().filter(|_| fenced) {
+        let says =
+            format!("attempt {command} started while the MCP server of attempt {other} works");
+        tally.fail(B20, now, says);
+    }
+}
+
+/// `b22`: the reading ends, or goes on at the end of the trace. That its caller died is not noticed in it.
+pub(super) fn reading_kept(tally: &mut Tally, view: &View, command: u64, now: Moment, jitter: i64) {
+    let run = &view.runs[&command];
+    let Some(from) = run.fate.reading.filter(|_| !run.fate.orphan) else {
+        return;
+    };
+    let Some((why, since)) = known(view, run, now) else {
+        return;
+    };
+    tally.saw(B22);
+    let late = now.tick - since.max(from);
+    if late > soon(jitter) {
+        let says = format!(
+            "the outputs of attempt {command} were still read {late} ticks after it was {why}"
+        );
+        tally.fail(B22, now, says);
+    }
+}
+
+/// `b19`: its result is decided.
+pub(super) fn settled(tally: &mut Tally, view: &View, command: u64, end: End, now: Moment) {
+    if view.over_since(&view.runs[&command], now.tick).is_none() {
+        return;
+    }
+    tally.saw(B19);
+    if end == SUCCEEDED {
+        let says = format!("attempt {command} was decided to have succeeded after its lease");
+        tally.fail(B19, now, says);
+    }
+}
+
+/// `b19`: it succeeded, on record or in its caller's eyes.
+pub(super) fn succeeded(tally: &mut Tally, run: &Run, command: u64, now: Moment) {
+    if let Some(why) = run.fate.not_to_succeed {
+        let says = format!(
+            "attempt {command} succeeded although it had been {}",
+            why.word()
+        );
+        tally.fail(B19, now, says);
+    }
+}
+
+/// `b21`: nothing more will be said about the attempt.
+fn has_row(tally: &mut Tally, run: &Run, command: u64, now: Moment) {
+    if run.launched_at.is_none() || run.fate.orphan {
+        return;
+    }
+    tally.saw(B21);
+    if !run.fate.row {
+        let says = format!("attempt {command} ended and its daemon wrote no row for that");
+        tally.fail(B21, now, says);
+    }
+}
+
+pub(super) fn answered(tally: &mut Tally, run: &Run, command: u64, now: Moment) {
+    if run.fate.not_to_succeed.is_some() {
+        tally.saw(B19);
+    }
+    has_row(tally, run, command, now);
+}
+
+/// `b23`: a revocation without a row is reported as done.
+pub(super) fn claimed(tally: &mut Tally, command: u64, now: Moment) {
+    let says = format!("revocation {command} is reported done and has no row");
+    tally.fail(B23, now, says);
+}
+
+/// `b23`: its `session.stop` row is written.
+pub(super) fn recorded(
+    tally: &mut Tally,
+    view: &View,
+    command: u64,
+    end: Option<End>,
+    now: Moment,
+) {
+    let run = &view.runs[&command];
+    if end != Some(REVOKED) {
+        return;
+    }
+    tally.saw(B23);
+    let covers = |r: &super::Revocation| r.host == run.host && r.scope.covers(&run.start);
+    if !view.revocations.iter().any(covers) {
+        let says =
+            format!("attempt {command} is recorded as revoked and no revocation is on record");
+        tally.fail(B23, now, says);
+    }
+}
+
+/// What still went on when the daemon died is judged by that moment, and not after it.
+pub(super) fn daemon_died(tally: &mut Tally, view: &mut View, now: Moment, jitter: i64) {
+    going_on(tally, view, now, jitter, |run| run.host == now.node);
+    for run in view.runs.values_mut().filter(|r| r.host == now.node) {
+        run.fate.orphan |= run.launched_at.is_some();
+        run.fate.reading = None;
+    }
+}
+
+fn going_on(tally: &mut Tally, view: &View, now: Moment, jitter: i64, of: impl Fn(&Run) -> bool) {
+    for (command, run) in view.runs.iter().filter(|(_, r)| of(r)) {
+        let now = Moment {
+            node: run.host,
+            ..now
+        };
+        if run.running {
+            process_kept(tally, view, *command, now, jitter);
+        }
+        server_kept(tally, view, *command, now, jitter);
+        reading_kept(tally, view, *command, now, jitter);
+    }
+}
+
+/// The end of the trace.
+pub(super) fn left(tally: &mut Tally, view: &View, place: usize, given: &Given) {
+    let node = crate::core::NodeId::of(1);
+    let tick = given.horizon;
+    let now = Moment { place, tick, node };
+    going_on(tally, view, now, given.jitter, |_| true);
+    for (command, run) in &view.runs {
+        // Far more than the steps it takes, with all that held commands up.
+        let slowed = view.hosts.get(&run.host).map_or(0, |h| h.slowed);
+        let long = 100 * (1 + given.jitter) + run.start.outputs + slowed;
+        let due = |ended: i64| tick - ended > long && !run.fate.row && !run.answered;
+        if run.fate.ended_at.is_some_and(due) {
+            let now = Moment {
+                node: run.host,
+                ..now
+            };
+            has_row(tally, run, *command, now);
+        }
+    }
+}

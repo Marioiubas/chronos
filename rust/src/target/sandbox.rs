@@ -76,7 +76,7 @@ fn one_by_one(s: &mut Search<'_>) -> bool {
     }
     for i in 0..len(&s.current, "workload") {
         changed |= s.shrink("earlier-work", &[k("workload"), Key::Index(i), k("at")], 1);
-        for value in ["work", "outputs"] {
+        for value in ["work", "outputs", "mcp"] {
             let path = [k("workload"), Key::Index(i), k("start"), k(value)];
             changed |= s.shrink("shorter-attempts", &path, 1);
         }

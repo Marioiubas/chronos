@@ -5,6 +5,8 @@
 //! question for the maintainer, not a broken promise. Whether something was still in force is judged by the host's clock,
 //! as Sandbox's documents do.
 
+mod over;
+
 use super::{
     Command, End, Model, Note, Reply, Row, SandboxAuthority, Scope, Start, LEASE_CHECK, SUCCEEDED,
 };
@@ -37,9 +39,16 @@ const B13: usize = 12;
 const B14: usize = 13;
 const B15: usize = 14;
 const B16: usize = 15;
+const B17: usize = 16;
+const B18: usize = 17;
+const B19: usize = 18;
+const B20: usize = 19;
+const B21: usize = 20;
+const B22: usize = 21;
+const B23: usize = 22;
 
 #[rustfmt::skip]
-const SPECS: [Spec; 16] = [
+const SPECS: [Spec; 23] = [
     Spec { id: "b1-revoked-is-over", kind: INVARIANT, title: "After a revocation reported as done, no attempt it covers succeeds, and none requested later starts, until it expires", observed_from: &["Answered", "Sent", "Launched", "Row"] },
     Spec { id: "b2-no-success-after-revoked-row", kind: INVARIANT, title: "No success of an attempt follows a revocation's row that covers it, until the revocation expires", observed_from: &["Row", "Answered"] },
     Spec { id: "b3-extension-has-its-row", kind: INVARIANT, title: "Every extension of a lease has its lease.renewed row", observed_from: &["Extended", "Row"] },
@@ -56,13 +65,22 @@ const SPECS: [Spec; 16] = [
     Spec { id: "b14-nothing-after-the-result", kind: INVARIANT, title: "When an attempt's result is reported, nothing of it runs any more", observed_from: &["Launched", "Ended", "Answered"] },
     Spec { id: "b15-no-orphan-beside-an-attempt", kind: INVARIANT, title: "No attempt starts while something an earlier daemon left still runs", observed_from: &["DaemonStarted", "Launched", "Ended"] },
     Spec { id: "b16-revoked-while-there", kind: INVARIANT, title: "No attempt succeeds that was revoked, on record, between its session.start row and its result, even if the revocation ran out before", observed_from: &["Row", "Answered"] },
+    Spec { id: "b17-over-is-granted-nothing", kind: INVARIANT, title: "No approval is granted to an attempt that is over: revoked since its session.start row, stopped, superseded, or past its lease", observed_from: &["Row", "FenceStored", "Extended"] },
+    Spec { id: "b18-over-is-ended-soon", kind: INVARIANT, title: "What runs of an attempt has ended soon after it was revoked, stopped or superseded, or after its caller died", observed_from: &["Row", "FenceStored", "CallerDied", "Ended"] },
+    Spec { id: "b19-over-cannot-succeed", kind: INVARIANT, title: "No attempt succeeds that was stopped or superseded before its result, or whose lease was over when it was decided", observed_from: &["Row", "FenceStored", "Settled", "Answered"] },
+    Spec { id: "b20-servers-end-too", kind: INVARIANT, title: "An attempt's MCP server has ended soon after the attempt was over, a while after its normal end, and before another fenced attempt starts", observed_from: &["ServerStarted", "ServerEnded", "Launched"] },
+    Spec { id: "b21-an-end-has-its-row", kind: INVARIANT, title: "A daemon that lives on writes a row for the end of every attempt it launched, or tries to", observed_from: &["Launched", "Row", "Answered"] },
+    Spec { id: "b22-over-is-read-no-further", kind: INVARIANT, title: "The outputs of an attempt that is over are soon read no further", observed_from: &["ReadingBegan", "ReadingEnded"] },
+    Spec { id: "b23-unrecorded-is-not-claimed", kind: INVARIANT, title: "A revocation without its row is not reported as done, and no attempt is recorded as revoked without a revocation on record", observed_from: &["Row", "Answered"] },
 ];
 
-/// The checks of a model's reports. Only the repaired commit promises `b16` (Sandbox's ADR-076).
+/// The checks of a model's reports. Only the repaired commits promise `b16` (Sandbox's ADR-076), and what follows it was
+/// promised with its ADR-077 to ADR-082.
 fn promised(model: Model) -> usize {
     match model {
         Model::B5bd38c => B16,
-        Model::R5b294e4 => SPECS.len(),
+        Model::R5b294e4 => B17,
+        Model::M4ede5de => SPECS.len(),
     }
 }
 
@@ -135,6 +153,8 @@ struct Run {
     settled: bool,
     /// As `ran_out`, for a clock set back after that: nobody looks again, so its success is not judged by these.
     ran_out_before: BTreeSet<u64>,
+    fate: over::Fate,
+    answered: bool,
 }
 
 struct Revocation {
@@ -153,6 +173,8 @@ struct Revocation {
 struct HostView {
     offset: i64,
     clock_moved_at: i64,
+    /// How long single commands were held up so far.
+    slowed: i64,
     log_down: bool,
     daemons: u32,
     fences: BTreeSet<u64>,
@@ -171,6 +193,8 @@ struct View {
     grant_rows: BTreeMap<u64, u64>,
     /// How far the host's clock was off when each command was sent.
     asked: BTreeMap<u64, i64>,
+    /// When it was.
+    asked_at: BTreeMap<u64, i64>,
     /// The run each grant of the whole trace went to.
     granted: BTreeMap<u64, u64>,
     /// Revocations that could not be put on record while an attempt they cover ran.
@@ -257,6 +281,7 @@ fn success(tally: &mut Tally, view: &View, command: u64, now: Moment) {
         );
         tally.fail(B2, now, says);
     }
+    over::succeeded(tally, run, command, now);
 }
 
 fn launched(tally: &mut Tally, view: &mut View, command: u64, policy: u64, now: Moment) {
@@ -288,6 +313,7 @@ fn launched(tally: &mut Tally, view: &mut View, command: u64, policy: u64, now: 
         );
         tally.fail(B9, now, says);
     }
+    over::launched(tally, view, command, now);
     let others = || {
         view.runs
             .iter()
@@ -336,6 +362,10 @@ fn launched(tally: &mut Tally, view: &mut View, command: u64, policy: u64, now: 
     view.host(now.node).fences.extend(fence);
 }
 
+fn soon(jitter: i64) -> i64 {
+    LEASE_CHECK + 2 * (1 + jitter)
+}
+
 /// How long after its lease a run has ended, or not yet ended at the end of the trace.
 fn lease_kept(tally: &mut Tally, view: &View, command: u64, now: Moment, jitter: i64) {
     let Some(since) = view.over_since(&view.runs[&command], now.tick) else {
@@ -343,7 +373,7 @@ fn lease_kept(tally: &mut Tally, view: &View, command: u64, now: Moment, jitter:
     };
     tally.saw(B6);
     // The check that finds it, and before the first one the two steps that lead to it.
-    let soon = LEASE_CHECK + 2 * (1 + jitter);
+    let soon = soon(jitter);
     let late = now.tick - since;
     if late > soon {
         let says = format!("attempt {command} still ran {late} ticks after its lease");
@@ -364,6 +394,7 @@ fn answered(tally: &mut Tally, view: &mut View, command: u64, reply: Reply, now:
             if view.revocations.iter().any(|r| run.there_for(r)) {
                 tally.saw(B16);
             }
+            over::answered(tally, run, command, now);
             if reply == Reply::End(SUCCEEDED) {
                 tally.saw(B8);
                 if run.stopped.is_none() {
@@ -392,6 +423,8 @@ fn answered(tally: &mut Tally, view: &mut View, command: u64, reply: Reply, now:
                 let own = |r: &&mut Revocation| r.command == command;
                 if let Some(revocation) = view.revocations.iter_mut().find(own) {
                     revocation.done = Some(now.place);
+                } else {
+                    over::claimed(tally, command, now);
                 }
             }
             if view.unrecorded.remove(&command) {
@@ -418,6 +451,9 @@ fn answered(tally: &mut Tally, view: &mut View, command: u64, reply: Reply, now:
             let run = view.run_of(now.node, attempt).map(|c| &view.runs[&c]);
             if run.is_some_and(|run| view.revoked(run, now.tick).any(|r| r.done.is_some())) {
                 tally.saw(B12);
+            }
+            if run.is_some_and(|run| over::known(view, run, now).is_some()) {
+                tally.saw(B17);
             }
             if view.grant_rows.remove(&command).is_some() {
                 tally.saw(B13);
@@ -447,16 +483,22 @@ fn row(
             run.start_row = written.then_some(now.place);
         }
         Row::Stop if written => {
-            view.runs.get_mut(&command).expect("it was sent").stopped = end;
+            let run = view.runs.get_mut(&command).expect("it was sent");
+            (run.stopped, run.fate.row) = (end, true);
+            over::recorded(tally, view, command, end, now);
             if end == Some(SUCCEEDED) {
                 success(tally, view, command, now);
             }
         }
-        Row::Ready | Row::Stop | Row::Refused => {}
+        Row::Ready => {}
+        Row::Stop | Row::Refused => {
+            view.runs.get_mut(&command).expect("it was sent").fate.row = true;
+        }
         Row::Revoked | Row::CapabilityRevoked => {
             let Command::Revoke { scope, .. } = view.lines[&command].clone() else {
                 return;
             };
+            view.now_over(now, over::why(written), |start| scope.covers(start));
             if written {
                 view.revocations.push(Revocation {
                     command,
@@ -468,6 +510,7 @@ fn row(
                 });
             } else {
                 let covered = |r: &Run| r.running && r.host == now.node && scope.covers(&r.start);
+                tally.saw(B23);
                 if view.runs.values().any(covered) {
                     view.unrecorded.insert(command);
                 }
@@ -506,6 +549,9 @@ fn row(
                     tally.fail(B12, now, says);
                 }
             }
+            if known {
+                over::granted(tally, view, command, run, now);
+            }
             view.grant_rows.insert(command, run);
         }
         Row::Granted => {}
@@ -534,6 +580,7 @@ pub fn check(trace: &[TraceEvent<SandboxAuthority>], given: &Given) -> Checked {
                 view.lines.insert(*command, line.clone());
                 let offset = view.host(*node).offset;
                 view.asked.insert(*command, offset);
+                view.asked_at.insert(*command, now.tick);
                 if let Command::Start(start) = line {
                     let run = Run {
                         start: start.clone(),
@@ -548,6 +595,8 @@ pub fn check(trace: &[TraceEvent<SandboxAuthority>], given: &Given) -> Checked {
                         ran_out: BTreeSet::new(),
                         settled: false,
                         ran_out_before: BTreeSet::new(),
+                        fate: over::Fate::default(),
+                        answered: false,
                     };
                     view.runs.insert(*command, run);
                 }
@@ -569,7 +618,33 @@ pub fn check(trace: &[TraceEvent<SandboxAuthority>], given: &Given) -> Checked {
             }
             Note::Ended { run, .. } => {
                 lease_kept(&mut tally, &view, *run, now, given.jitter);
-                view.runs.get_mut(run).expect("it was sent").running = false;
+                over::process_kept(&mut tally, &view, *run, now, given.jitter);
+                let own = view.runs.get_mut(run).expect("it was sent");
+                (own.running, own.fate.ended_at) = (false, Some(now.tick));
+            }
+            Note::CallerDied { command } => {
+                struck += 1;
+                let run = view.runs.get_mut(command).expect("it was sent");
+                run.fate.caller_died = Some(now.tick);
+            }
+            Note::ReadingBegan { command } => {
+                let run = view.runs.get_mut(command).expect("it was sent");
+                run.fate.reading = Some(now.tick);
+            }
+            Note::ReadingEnded { command } => {
+                over::reading_kept(&mut tally, &view, *command, now, given.jitter);
+                view.runs
+                    .get_mut(command)
+                    .expect("it was sent")
+                    .fate
+                    .reading = None;
+            }
+            Note::ServerStarted { run } => {
+                view.runs.get_mut(run).expect("it was sent").fate.serving = Some(now.tick);
+            }
+            Note::ServerEnded { run, .. } => {
+                over::server_kept(&mut tally, &view, *run, now, given.jitter);
+                view.runs.get_mut(run).expect("it was sent").fate.serving = None;
             }
             Note::Extended {
                 command,
@@ -600,12 +675,20 @@ pub fn check(trace: &[TraceEvent<SandboxAuthority>], given: &Given) -> Checked {
             Note::Answered { command, reply } => {
                 succeeded += u64::from(*reply == Reply::End(SUCCEEDED));
                 answered(&mut tally, &mut view, *command, *reply, now);
+                if let Some(run) = view.runs.get_mut(command) {
+                    run.answered = true;
+                }
             }
             Note::Killed { .. } => {
                 killed += 1;
                 struck += 1;
+                over::daemon_died(&mut tally, &mut view, now, given.jitter);
             }
-            Note::Paused { .. } | Note::Slowed { .. } | Note::AnswerLost { .. } => struck += 1,
+            Note::Slowed { ticks, .. } => {
+                struck += 1;
+                view.host(*node).slowed += ticks;
+            }
+            Note::Paused { .. } | Note::AnswerLost { .. } => struck += 1,
             Note::LogWritable(yes) => view.host(*node).log_down = !yes,
             Note::ClockMoved { by } => {
                 view.clock_moves(*node, now.tick);
@@ -613,8 +696,15 @@ pub fn check(trace: &[TraceEvent<SandboxAuthority>], given: &Given) -> Checked {
                 host.offset += by;
                 host.clock_moved_at = now.tick;
             }
-            Note::FenceStored { .. } | Note::BookStored { .. } | Note::RecordsWritable(_) => {}
-            Note::Settled { command, .. } => {
+            Note::FenceStored { fence, stored, .. } => {
+                if *stored {
+                    let above = |start: &Start| start.fence.is_none_or(|own| *fence > own);
+                    view.now_over(now, over::Why::Superseded, above);
+                }
+            }
+            Note::BookStored { .. } | Note::RecordsWritable(_) => {}
+            Note::Settled { command, end } => {
+                over::settled(&mut tally, &view, *command, end, now);
                 let run = view.runs.get_mut(command).expect("it was sent");
                 run.settled = true;
             }
@@ -634,6 +724,7 @@ pub fn check(trace: &[TraceEvent<SandboxAuthority>], given: &Given) -> Checked {
         };
         lease_kept(&mut tally, &view, command, end, given.jitter);
     }
+    over::left(&mut tally, &view, trace.len(), given);
 
     let launches = view.runs.values().filter(|r| r.launched_at.is_some());
     let measurements = Json::object([

@@ -166,11 +166,11 @@ fn what_the_repair_leaves_alone_is_predicted_as_before() {
     }
 }
 
-/// Trial T7: a lease is not kept while the daemon waits for its log, at either commit. The answers and rows are the
+/// Trial T7: a lease is not kept while the daemon waits for its log, at the first two commits. The answers and rows are the
 /// program's.
 #[test]
 fn a_lease_is_overrun_while_the_ready_row_waits() {
-    for model in Model::ALL {
+    for model in [Model::B5bd38c, Model::R5b294e4] {
         as_expected(
             model,
             &[(
@@ -231,7 +231,7 @@ fn each_repair_is_needed() {
             &["b8-success-has-its-stop-row"],
         ),
     ];
-    assert_eq!(needed.map(|n| n.0), Repair::ALL[5..]);
+    assert_eq!(needed.map(|n| n.0), Repair::ALL[5..12]);
     for (repair, text, fails) in needed {
         let without = AuthorityScenario {
             without: BTreeSet::from([repair]),
@@ -280,6 +280,7 @@ fn drawn(model: Model, seed: i64) -> AuthorityScenario {
             outputs: draw(3) * draw(40),
             policy: 1,
             capability: (draw(3) == 0).then(|| "c1".to_string()),
+            mcp: 0,
             hand_over: false,
         };
         let line = Command::Start(start);
@@ -327,6 +328,7 @@ fn drawn(model: Model, seed: i64) -> AuthorityScenario {
             outputs: 0,
             policy: 1,
             capability: None,
+            mcp: 0,
             hand_over: false,
         });
         workload.push(Work {
@@ -425,7 +427,7 @@ fn the_drawn_schedules_can_find_what_is_wrong() {
         println!("first model, {id}: {seed:?}");
         assert!(seed.is_some(), "{id}");
     }
-    for repair in &Repair::ALL[5..] {
+    for repair in &Repair::ALL[5..12] {
         let seed = first(&|seed| {
             let mut scenario = drawn(Model::R5b294e4, seed);
             scenario.without.insert(*repair);

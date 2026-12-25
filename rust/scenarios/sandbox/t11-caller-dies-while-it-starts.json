@@ -1,0 +1,17 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "sandbox-t11-caller-dies-while-it-starts",
+  "model": "sandbox-authority-4ede5de",
+  "scenario": "t11-caller-dies-while-it-starts",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"hosts": 1},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n1", "start": {"attempt": "a1", "work": 300}}
+  ],
+  "faults": [
+    {"at": 1, "kind": "caller-dies", "node": "n1", "before": "ready-row"}
+  ],
+  "description": "Trial T11: the caller dies while its attempt starts. Nobody hears the answer, but the end is on record."
+}

@@ -2,15 +2,18 @@
 //! `session.rs`, `server.rs`, `revocation.rs`, `lease.rs`, `fence.rs` and `approvals.rs`; and what outlives the daemon,
 //! which is the record files, the audit log and, on macOS, the sandboxes. Also what the scheduler believes.
 
+mod over;
+
 use super::{
     Body, Command, End, Ender, Note, Repair, Reply, Row, SandboxAuthority, Scope, Start, Step,
-    LEASE_CHECK, LEASE_EXPIRED, MAX_LEASE, REFUSED_CAPABILITY, REFUSED_EXPIRED, REFUSED_LAUNCH,
-    REFUSED_POLICY, REFUSED_REVOKED, REFUSED_SUPERSEDED, REFUSED_UNAVAILABLE, REVOKED, SLOT_WAIT,
-    SUCCEEDED, SUPERSEDED, UNAVAILABLE,
+    CANCELLED, LEASE_CHECK, LEASE_EXPIRED, MAX_LEASE, REFUSED_CAPABILITY, REFUSED_EXPIRED,
+    REFUSED_LAUNCH, REFUSED_LEASE, REFUSED_POLICY, REFUSED_REVOKED, REFUSED_SUPERSEDED,
+    REFUSED_UNAVAILABLE, REVOKED, SIGNALLED, SLOT_WAIT, SUCCEEDED, SUPERSEDED, UNAVAILABLE,
 };
 use crate::core::NodeId;
 use crate::error::{state, Result};
 use crate::network::{Message, NodeBehavior, NodeContext};
+use over::{Made, Terms, CALL, ENFORCE, SERVE};
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
@@ -32,9 +35,17 @@ pub struct Strike {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Blow {
-    Kill { after: bool },
-    Pause { ticks: i64 },
-    Slow { ticks: i64 },
+    Kill {
+        after: bool,
+    },
+    Pause {
+        ticks: i64,
+    },
+    Slow {
+        ticks: i64,
+    },
+    /// Only the caller of a start, with its CLI; the daemon goes on.
+    CallerDies,
 }
 
 /// What every host of a run shares.
@@ -44,6 +55,8 @@ pub struct Setup {
     pub jitter: i64,
     /// Linux: `--die-with-parent`. macOS has nothing like it.
     pub dies_with_daemon: bool,
+    /// The commit has what `daemon/over.rs` models.
+    pub company: bool,
     /// Sandbox's repairs that this run has.
     pub repairs: BTreeSet<Repair>,
     pub commands: Rc<Vec<Command>>,
@@ -103,8 +116,10 @@ struct Task {
     until: i64,
     reply: Reply,
     run: u64,
-    /// How many revocations the daemon had made when it admitted this start.
+    /// How much the daemon had noted when it admitted this start.
     watches_from: usize,
+    /// When its outputs will be read, once that has begun.
+    reading_until: Option<i64>,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -122,16 +137,18 @@ struct Memory {
     /// The sessions an approval can be granted into.
     sessions: BTreeSet<u64>,
     pending: BTreeSet<u64>,
-    /// `Slots`: the sessions of the workload, from a start's admission to its teardown.
-    slots: BTreeSet<u64>,
+    /// `Slots`: the sessions of the workload, from a start's admission to its teardown, and those of its MCP servers.
+    slots: BTreeSet<(u64, bool)>,
     revoking: bool,
     revoking_capability: bool,
     granting: bool,
     /// Revocations on record that are not in their file, `UNFILED` in the source.
     unfiled: Vec<(Scope, i64)>,
     unfiled_capabilities: BTreeSet<String>,
-    /// Every revocation this daemon put on record, for the attempts that were there.
-    made: Vec<Scope>,
+    /// What this daemon noted for the attempts that were there: every revocation it put on record, and more.
+    made: Vec<Made>,
+    /// What the enforcing thread knows, by the command that started the session.
+    terms: BTreeMap<u64, Terms>,
     /// `OneStep`: a revocation or a claimed fence holds the gate alone, results and grants hold it together.
     gate_alone: bool,
     gate_shared: BTreeSet<u64>,
@@ -144,6 +161,11 @@ pub struct Host {
     memory: Option<Memory>,
     /// The sandboxes that run, by the command that started them.
     sandboxes: BTreeSet<u64>,
+    /// The MCP servers that run, by the attempt they work for, and those with a call under way.
+    servers: BTreeSet<u64>,
+    calls: BTreeSet<u64>,
+    /// The starts whose caller died, and when.
+    gone: BTreeMap<u64, i64>,
     /// `session-revocations.json`: what is revoked, and until when.
     revocations: Vec<(Scope, i64)>,
     /// Every revocation on the audit log.
@@ -177,6 +199,9 @@ impl Host {
             strikes,
             memory: None,
             sandboxes: BTreeSet::new(),
+            servers: BTreeSet::new(),
+            calls: BTreeSet::new(),
+            gone: BTreeMap::new(),
             revocations: Vec::new(),
             recorded: Vec::new(),
             capabilities: BTreeSet::new(),
@@ -227,7 +252,8 @@ impl Host {
     /// `Watch::saw`: revoked since the attempt was admitted, whether or not that is still in force.
     fn saw(&self, start: &Start, task: &Task) -> bool {
         let made = self.memory.as_ref().map_or(&[][..], |m| &m.made);
-        self.has(Repair::Watch) && made[task.watches_from..].iter().any(|s| s.covers(start))
+        let revoked = |m: &Made| matches!(m, Made::Revoked(scope) if scope.covers(start));
+        self.has(Repair::Watch) && made[task.watches_from..].iter().any(revoked)
     }
 
     fn revoked_now(&self, start: &Start, task: &Task, host_now: i64) -> bool {
@@ -325,6 +351,7 @@ impl Host {
             reply: Reply::Ok,
             run: 0,
             watches_from: 0,
+            reading_until: None,
         };
         self.memory().tasks.insert(command, task);
         let ticks = self.a_step(context)?;
@@ -399,18 +426,13 @@ impl Host {
         sessions.iter().rev().find(own).copied()
     }
 
-    /// Ends a sandbox that still runs.
-    fn end(&mut self, context: Context<'_, '_>, run: u64, by: Ender) -> Result<()> {
-        if self.sandboxes.remove(&run) {
-            context.cancel_timer(&format!("{WORK}{run}"))?;
-            context.observe(Note::Ended { run, by });
-        }
-        Ok(())
-    }
-
+    /// Every sandbox, and every MCP server's.
     fn end_all(&mut self, context: Context<'_, '_>, by: Ender) -> Result<()> {
         for run in self.sandboxes.clone() {
             self.end(context, run, by)?;
+        }
+        for run in self.servers.clone() {
+            self.end_server(context, run, by)?;
         }
         Ok(())
     }
@@ -419,6 +441,9 @@ impl Host {
     fn die(&mut self, context: Context<'_, '_>) -> Result<()> {
         let memory = self.memory.take().expect("the daemon runs");
         self.paused_until = 0;
+        if self.setup.company {
+            context.cancel_timer(ENFORCE)?;
+        }
         if self.setup.dies_with_daemon {
             self.end_all(context, Ender::DaemonsDeath)?;
         }
@@ -426,7 +451,8 @@ impl Host {
             context.cancel_timer(&format!("{TASK}{command}"))?;
             let is_start = self.line(command).start().is_some();
             // Without the session's id the CLI cannot find what is left of it.
-            if is_start && task.known && self.has(Repair::CliSweep) {
+            let heard = !self.gone.contains_key(&command);
+            if is_start && task.known && heard && self.has(Repair::CliSweep) {
                 self.end(context, command, Ender::CliSweep)?;
             }
             let reply = if is_start {
@@ -441,6 +467,11 @@ impl Host {
 
     /// The caller hears `reply`, and so does the scheduler if it is the caller.
     fn answer(&mut self, context: Context<'_, '_>, command: u64, reply: Reply) {
+        if self.gone.contains_key(&command) {
+            // Nobody is there to hear it, or to tell the scheduler.
+            let reply = Reply::Lost;
+            return context.observe(Note::Answered { command, reply });
+        }
         context.observe(Note::Answered { command, reply });
         let ended = (context.self_id(), command);
         self.scheduler.borrow_mut().leases.remove(&ended);
@@ -471,14 +502,21 @@ impl Host {
         for (command, ticks) in woken {
             self.arm(context, command, ticks)?;
         }
-        Ok(())
+        self.wake_enforcer(context)
     }
 
-    /// The faults that strike the command at this step. Takes the first that does.
-    fn struck(&mut self, now: i64, here: Step, after: bool) -> Option<Blow> {
+    /// The faults that strike the command at this step. Takes the first that does. `began` is a start that is in the
+    /// middle of the step: nothing holds it up there, because one read that does not return is not interrupted.
+    fn struck(&mut self, now: i64, here: Step, after: bool, line: (bool, bool)) -> Option<Blow> {
+        let (is_start, began) = line;
         let i = self.strikes.iter().position(|s| {
             let kills_after = s.what == Blow::Kill { after: true };
-            s.at <= now && s.step == here && kills_after == after
+            let fits = match s.what {
+                Blow::CallerDies => is_start,
+                Blow::Slow { .. } => !began,
+                _ => true,
+            };
+            s.at <= now && s.step == here && kills_after == after && fits
         })?;
         Some(self.strikes.remove(i).what)
     }
@@ -492,7 +530,13 @@ impl Host {
             return state(format!("Command {command} is not running"));
         };
         let here = task.next;
-        match self.struck(now, here, false) {
+        let line = self.line(command);
+        let is_start = line.start().is_some();
+        match self.struck(now, here, false, (is_start, task.reading_until.is_some())) {
+            Some(Blow::CallerDies) => {
+                self.gone.insert(command, now);
+                context.observe(Note::CallerDied { command });
+            }
             Some(Blow::Kill { after }) => {
                 context.observe(Note::Killed {
                     command,
@@ -525,7 +569,6 @@ impl Host {
             }
             None => {}
         }
-        let line = self.line(command);
         let then = match &line {
             Command::Start(start) => self.start_step(context, command, start, &mut task, now)?,
             Command::Revoke { scope, ticks } => {
@@ -553,7 +596,7 @@ impl Host {
                 self.arm(context, command, ticks)?;
             }
         }
-        if let Some(Blow::Kill { after }) = self.struck(now, here, true) {
+        if let Some(Blow::Kill { after }) = self.struck(now, here, true, (is_start, false)) {
             context.observe(Note::Killed {
                 command,
                 after,
@@ -581,6 +624,9 @@ impl Host {
             Step::Admit => {
                 task.watches_from = self.memory().made.len();
                 let lease_ends = start.lease.map(|lease| task.sent_at + lease);
+                if self.setup.company {
+                    self.watch_from_here(command, lease_ends);
+                }
                 if lease_ends.is_some_and(|at| at <= host_now || at > host_now + MAX_LEASE) {
                     return refuse(task, REFUSED_EXPIRED);
                 }
@@ -596,7 +642,7 @@ impl Host {
                 if self.revoked_capability(start) {
                     return refuse(task, REFUSED_CAPABILITY);
                 }
-                self.memory().slots.insert(command);
+                self.memory().slots.insert((command, false));
                 Then::Go(Step::ClaimFence)
             }
             Step::ClaimFence => {
@@ -623,6 +669,7 @@ impl Host {
                     return refuse(task, REFUSED_UNAVAILABLE);
                 }
                 self.fence = Some(fence);
+                self.memory().made.push(Made::Fence(fence));
                 self.signal(context)?;
                 Then::Go(Step::WaitAlone)
             }
@@ -631,7 +678,8 @@ impl Host {
                 if self.superseded(start) {
                     return refuse(task, REFUSED_SUPERSEDED);
                 }
-                if self.memory().slots.iter().all(|slot| *slot == command) {
+                let own = (command, false);
+                if self.memory().slots.iter().all(|slot| *slot == own) {
                     Then::Go(Step::StartRow)
                 } else if now - since >= SLOT_WAIT {
                     return refuse(task, REFUSED_UNAVAILABLE);
@@ -640,10 +688,25 @@ impl Host {
                 }
             }
             Step::StartRow => {
+                if self.setup.company {
+                    // The program's file has been read, and the lease is held before anything of the attempt runs.
+                    if let Some(end) = self.over_before(command, host_now) {
+                        return refuse(task, end);
+                    }
+                    self.hold_lease(command, start, task);
+                    if start.lease.is_some() && self.lapsed(command, host_now) {
+                        return refuse(task, REFUSED_LEASE);
+                    }
+                    if self.revoked_by_scope(start, host_now) {
+                        return refuse(task, REFUSED_REVOKED);
+                    }
+                }
                 if !self.row(context, command, Row::Start, task.clone()) {
                     return refuse(task, REFUSED_LAUNCH);
                 }
-                self.memory().sessions.insert(command);
+                if !self.setup.company {
+                    self.memory().sessions.insert(command);
+                }
                 Then::Go(Step::Launch)
             }
             Step::Launch => {
@@ -654,6 +717,9 @@ impl Host {
                     policy: start.policy,
                 });
                 context.start_timer(&format!("{WORK}{command}"), start.work)?;
+                if self.setup.company {
+                    self.wake_enforcer(context)?;
+                }
                 Then::Go(Step::ReadyRow)
             }
             Step::ReadyRow => {
@@ -661,15 +727,39 @@ impl Host {
                     self.end(context, command, Ender::Daemon)?;
                     return refuse(task, REFUSED_LAUNCH);
                 }
+                if self.setup.company {
+                    // Its rows come after this one in the same log, so none of them is there if this one fails.
+                    if start.mcp > 0 {
+                        let ticks = self.a_step(context)?;
+                        context.start_timer(&format!("{SERVE}{command}"), ticks)?;
+                    }
+                    return Ok(Then::Go(Step::Register));
+                }
                 task.known = true;
                 // The loop looks at the revocations once at its start.
                 task.signalled = true;
-                if let (Some(fence), Some(lease)) = (start.fence, start.lease) {
-                    let until = task.sent_at + lease;
-                    let run = command;
-                    self.memory().lease = Some(Lease { run, fence, until });
-                }
+                self.hold_lease(command, start, task);
                 Then::Go(Step::Supervise)
+            }
+            Step::Register => {
+                self.memory().sessions.insert(command);
+                if self.gone.contains_key(&command) && !self.has(Repair::CallerSeen) {
+                    // The answer cannot be written, and the session is dropped as it is.
+                    self.end(context, command, Ender::Daemon)?;
+                    self.let_go(command, host_now);
+                    let memory = self.memory();
+                    memory.slots.remove(&(command, false));
+                    memory.sessions.remove(&command);
+                    memory.lease = memory.lease.filter(|l| l.run != command);
+                    self.answer(context, command, Reply::Lost);
+                    return Ok(Then::Done);
+                }
+                task.known = !self.gone.contains_key(&command);
+                task.signalled = true;
+                Then::Go(Step::Supervise)
+            }
+            Step::Supervise if self.setup.company => {
+                return self.supervise(context, command, start, task, now)
             }
             Step::Supervise => {
                 if self.sandboxes.contains(&command) {
@@ -689,12 +779,23 @@ impl Host {
             }
             Step::Settle => {
                 self.last_look(command, start, task, host_now);
-                let end = *task.end.get_or_insert(SUCCEEDED);
-                context.observe(Note::Settled { command, end });
+                let terms = self.memory().terms.get(&command);
+                let by_itself = match terms.is_some_and(|t| t.killed) {
+                    true => SIGNALLED,
+                    false => SUCCEEDED,
+                };
+                let end = *task.end.get_or_insert(by_itself);
+                // Since `4ede5de` it is said where it is decided.
+                if !self.setup.company || !self.has(Repair::OneStep) {
+                    context.observe(Note::Settled { command, end });
+                }
                 match end {
                     SUCCEEDED if start.outputs > 0 => Then::Go(Step::ReadOutputs),
                     _ => Then::Go(Step::EndSession),
                 }
+            }
+            Step::ReadOutputs if self.setup.company => {
+                self.read_outputs(context, command, start, task, now)
             }
             Step::ReadOutputs => Then::In(Step::EndSession, start.outputs),
             Step::EndSession => {
@@ -714,7 +815,7 @@ impl Host {
                 }
                 let before = task.end;
                 self.last_look(command, start, task, host_now);
-                if task.end != before {
+                if task.end != before || self.setup.company {
                     let end = task.end.expect("a look only adds an end");
                     context.observe(Note::Settled { command, end });
                 }
@@ -726,16 +827,22 @@ impl Host {
                 if !on_record && self.has(Repair::NoRowNoSuccess) && task.end == Some(SUCCEEDED) {
                     task.end = Some(UNAVAILABLE);
                 }
-                self.memory().slots.remove(&command);
+                if !self.setup.company {
+                    self.memory().slots.remove(&(command, false));
+                }
                 Then::Go(Step::Answer)
             }
             Step::RefuseRow => {
-                self.memory().slots.remove(&command);
+                self.memory().slots.remove(&(command, false));
                 self.memory().sessions.remove(&command);
                 self.row(context, command, Row::Refused, task.clone());
                 Then::Go(Step::Answer)
             }
             Step::Answer => {
+                if self.setup.company {
+                    self.let_go(command, host_now);
+                    self.memory().slots.remove(&(command, false));
+                }
                 if self.memory().lease.is_some_and(|l| l.run == command) {
                     self.memory().lease = None;
                 }
@@ -757,9 +864,21 @@ impl Host {
         if task.end == Some(REVOKED) && self.superseded(start) {
             task.end = Some(SUPERSEDED);
         }
-        let undecided = matches!(task.end, None | Some(SUCCEEDED));
+        let undecided = |task: &Task| matches!(task.end, None | Some(SUCCEEDED | SIGNALLED));
+        if undecided(task) && self.stopped(start, task.watches_from) {
+            task.end = Some(CANCELLED);
+        }
+        let undecided = undecided(task);
         if undecided && start.lease.is_some() && self.lapsed(command, host_now) {
             task.end = Some(LEASE_EXPIRED);
+        }
+    }
+
+    /// `Leases::hold`.
+    fn hold_lease(&mut self, run: u64, start: &Start, task: &Task) {
+        if let (Some(fence), Some(lease)) = (start.fence, start.lease) {
+            let until = task.sent_at + lease;
+            self.memory().lease = Some(Lease { run, fence, until });
         }
     }
 
@@ -804,10 +923,14 @@ impl Host {
                     false => Row::Revoked,
                 };
                 if !self.row(context, command, row, task.clone()) {
+                    if self.has(Repair::StopUnrecorded) {
+                        self.memory().made.push(Made::Stopped(scope.clone()));
+                        self.signal(context)?;
+                    }
                     return Ok(self.revoke_fails(capability, task));
                 }
                 self.recorded.push((scope.clone(), task.until));
-                self.memory().made.push(scope.clone());
+                self.memory().made.push(Made::Revoked(scope.clone()));
                 Then::Go(Step::StoreBook)
             }
             Step::StoreBook => {
@@ -951,7 +1074,13 @@ impl Host {
                 }
                 let session = self.session_of(attempt);
                 let pending = session.filter(|run| self.memory().pending.contains(run));
+                let over = pending.filter(|run| {
+                    self.has(Repair::GrantAsksOver) && self.over(*run, now + self.clock).is_some()
+                });
                 let allowed = pending.filter(|run| {
+                    if over.is_some() {
+                        return false;
+                    }
                     let start = self.start_of(*run);
                     let scope = self.has(Repair::GrantRecheck)
                         && self.revoked_by_scope(&start, now + self.clock);
@@ -1029,23 +1158,18 @@ impl NodeBehavior<SandboxAuthority> for Host {
         if let Some(command) = of(SEND) {
             return self.send(context, command);
         }
+        if timer == ENFORCE {
+            return self.enforce(context);
+        }
+        if let Some(run) = of(SERVE) {
+            return self.start_server(context, run);
+        }
+        if let Some(run) = of(CALL) {
+            return self.call_done(context, run);
+        }
         let Some(run) = of(WORK) else {
             return state(format!("Unknown timer {timer}"));
         };
-        self.sandboxes.remove(&run);
-        context.observe(Note::Ended {
-            run,
-            by: Ender::Itself,
-        });
-        // Its session's loop sees the exit, if a daemon is there and the loop has begun.
-        let now = context.now()?.ticks() as i64;
-        let task = self.memory.as_ref().and_then(|m| m.tasks.get(&run));
-        match task.filter(|t| t.next == Step::Supervise) {
-            Some(task) => {
-                let ticks = (task.held_until - now).max(1);
-                self.arm(context, run, ticks)
-            }
-            None => Ok(()),
-        }
+        self.exited(context, run)
     }
 }

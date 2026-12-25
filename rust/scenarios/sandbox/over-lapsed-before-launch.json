@@ -1,0 +1,17 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "sandbox-over-lapsed-before-launch",
+  "model": "sandbox-authority-4ede5de",
+  "scenario": "over-lapsed-before-launch",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"hosts": 1},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n1", "start": {"attempt": "a1", "fence": 1, "lease": 30, "work": 20}}
+  ],
+  "faults": [
+    {"at": 1, "kind": "slow", "node": "n1", "before": "start-row", "ticks": 60}
+  ],
+  "description": "ADR-078 and ADR-082, 4: the lease ends while the program is read. Nothing starts."
+}

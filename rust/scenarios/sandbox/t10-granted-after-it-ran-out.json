@@ -1,0 +1,20 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "sandbox-t10-granted-after-it-ran-out",
+  "model": "sandbox-authority-4ede5de",
+  "scenario": "t10-granted-after-it-ran-out",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"hosts": 1},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n1", "start": {"attempt": "a1", "work": 300}},
+    {"at": 30, "node": "n1", "ask": {"attempt": "a1"}},
+    {"at": 40, "node": "n1", "revoke": {"attempt": "a1", "ticks": 20}},
+    {"at": 80, "node": "n1", "grant": {"attempt": "a1"}}
+  ],
+  "faults": [
+    {"at": 40, "kind": "slow", "node": "n1", "before": "settle", "ticks": 80}
+  ],
+  "description": "Trial T10: the revocation has run out while the attempt it ended is torn down, and then an approval is granted."
+}

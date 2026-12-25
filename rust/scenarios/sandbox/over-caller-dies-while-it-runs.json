@@ -1,0 +1,17 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "sandbox-over-caller-dies-while-it-runs",
+  "model": "sandbox-authority-4ede5de",
+  "scenario": "over-caller-dies-while-it-runs",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"hosts": 1},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n1", "start": {"attempt": "a1", "work": 300, "mcp": 300}}
+  ],
+  "faults": [
+    {"at": 60, "kind": "caller-dies", "node": "n1", "before": "supervise"}
+  ],
+  "description": "ADR-080, 2: the caller dies while its attempt and an MCP server run. Both end."
+}

@@ -1,0 +1,17 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "sandbox-over-caller-dies-as-it-ends",
+  "model": "sandbox-authority-4ede5de",
+  "scenario": "over-caller-dies-as-it-ends",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"hosts": 1},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n1", "start": {"attempt": "a1", "work": 30}}
+  ],
+  "faults": [
+    {"at": 1, "kind": "caller-dies", "node": "n1", "before": "settle"}
+  ],
+  "description": "The caller dies just after the command ended with 0 and nothing is to be read: the row says succeeded, and nobody hears it."
+}

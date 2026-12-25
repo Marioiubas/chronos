@@ -1,0 +1,18 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "sandbox-over-restart-beside-a-call",
+  "model": "sandbox-authority-4ede5de",
+  "scenario": "over-restart-beside-a-call",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"hosts": 1, "sandbox": "outlives-daemon"},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n1", "start": {"attempt": "a1", "work": 300, "mcp": 300}},
+    {"at": 100, "node": "n1", "start": {"attempt": "a2", "work": 30}}
+  ],
+  "faults": [
+    {"at": 60, "kind": "kill", "node": "n1", "before": "supervise"}
+  ],
+  "description": "On macOS sandboxes outlive a killed daemon. The next one ends what is left, the MCP server too, before it starts anything."
+}

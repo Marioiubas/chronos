@@ -1,0 +1,17 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "sandbox-over-orphan-past-its-lease",
+  "model": "sandbox-authority-4ede5de",
+  "scenario": "over-orphan-past-its-lease",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"hosts": 1, "sandbox": "outlives-daemon"},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n1", "start": {"attempt": "a1", "fence": 1, "lease": 40, "work": 300}}
+  ],
+  "faults": [
+    {"at": 1, "kind": "kill", "node": "n1", "after": "launch"}
+  ],
+  "description": "On macOS a sandbox outlives a killed daemon. Before the caller knows the session, nobody is left to end it, and its lease passes."
+}
