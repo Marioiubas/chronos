@@ -1,0 +1,37 @@
+# Review of a207ee2 (on 6ef747d): `brokerd.pid` is there for as long as the daemon
+
+I am an AI agent. I wrote neither side. Run on Linux 6.18 as root, debug build, 2026-12-25.
+
+**Verdict: good with corrections.** The code does what it is for. No new fault in `brokerd`. The corrections are words that say more than is true, and one small thing in the new tests.
+
+## Findings
+
+| # | What | How serious | New or older | How shown |
+|---|---|---|---|---|
+| 1 | **"Exactly as long as the daemon" is not true at the start.** The file is written in `bind`, after the lock is taken and the audit log is opened and verified. In between the daemon holds the lock and has no file, so one that hangs there (the ADR's own "disk that does not answer") blocks the next start and cannot be found by it. Said too strongly in the ADR-079 limit and its last entry, the commit message, the comment in `dirs.rs`, the header of `m17_ending.rs`. Either say "from when it serves", or write the file once the lock is held (I did not try that). | low to medium | behaviour older, words new | Run: audit log held by another connection; daemon alive, lock held, no file, until it gave up after 5.0 s |
+| 2 | **"Unless it ends after all, ... the last sessions have no stop row" reads as if they had one when it does end.** An agent session given up after 10 s gets no `session.stop` even when its process then goes and the daemon ends by itself with exit code 0. Its directories stay too. (An MCP server's session does have its row.) Say so in the limit. | low to medium (words about the audit log) | behaviour older, words new | Run: real `brokerd` with a frozen `bwrap`, and `brokerd-held`; rows end at `session.start, session.ready`. The same with the old code put back |
+| 3 | **"Whatever kept it" holds only for the runtime's own threads.** `brokerd-ctl`, `brokerd-sandbox`, `brokerd-enforcer` and `seccomp-record` are plain threads that `drop(rt)` does not wait for. If one of them cannot die, the file goes and the process stays with the lock. | low, unlikely | older, words new | Run, artificially: one `brokerd-ctl` thread frozen; file gone after 0.01 s, lock still held after 4 s. I have no natural case |
+| 4 | The file is also left after SIGINT, SIGHUP, SIGQUIT, a panic, and a SIGTERM that comes before the handler is set (right after the file appears). The ADR names only "a crash or a SIGKILL". Harmless: it already says to check the number. | low | older | Run: each signal once, early SIGTERM 15 of 15; the panic was put in by hand |
+| 5 | **A failing `m17_ending` test leaves its stand-in process for up to 2 minutes.** `Lab::drop` writes `over` and then the home directory is deleted, usually before the stand-in (every 0.1 s) looks. Let it also end when that directory is gone. | low, tests only | new | Run: 6 left after three failing runs, the oldest seen after 94 s. None after passing runs |
+| 6 | Each passing run of `a_daemon_that_leaves_a_session_behind_...` leaves one `/tmp/broker-<id>` directory. Follows from 2. | very low, tests only | new | Run |
+| 7 | The message says `brokerd` "now waits for its threads". It did before; new is only that the file goes after that. | wording | new | Run: old removal and no `drop(rt)`: the process stays just as long |
+
+## The questions
+
+1. **Does it do what it says?** Yes, from serving to the end. Idle end, SIGTERM, `broker daemon stop`: exit 0, file gone 0.6 to 0.7 ms before the process. Real `brokerd` with the `bwrap` of an MCP server frozen: file and process both there for 14 s, both gone after thawing; with the old code the file went after 0.05 s. The same with an agent's `bwrap` (13 s). `take_over` fails (put in by hand): exit 1, file and socket gone. Broken audit chain: exit 1, no file. File cannot be written: exit 1. A second daemon, beside a serving one or after waiting 15 s for the lock, leaves the first one's file alone. Exceptions: 1, 3, 4.
+2. **Dropping the runtime.** It was dropped before too, at the end of `run`, and waited in the same way. I found no new hang, later end, lost row or changed exit code. The rows and the exit code were the same with the old code in the held cases. The missing row of finding 2 is older.
+3. **`run` in the library.** Nothing weakened: same order (harden, cgroup, directories, lock, audit log, shim, backend); `main.rs` passes `launcher::host_backend`, and no variable or flag selects another. `brokerd` contains no `BROKER_TEST_HOLD`. `brokerd-held` does not reach a release: `release.yml` builds `-p broker-cli -p brokerd -p launcher` and copies three named programs; `nfpm.yaml` names the same three (read only).
+4. **Tests.** Nothing the two removed tests covered is lost; the real process is the better place. Put back by hand: the state before this commit (2 of 3 fail), the one before that (3), removal before `drop(rt)` (2), no removal (3), not waiting for the runtime (2). Not fragile here: 4 of 4 runs passed beside 24 busy loops on 4 cores. A gap, read only: `a_daemon_that_is_ending_can_be_found` does not check that the stop row was written in the end; on a stall of more than 5 s it would be lost and the test still pass.
+5. **Words.** See 1, 2, 3, 4, 7. The rest fits. The ADR-074 text agrees with `guest_starts` (read only), and it says itself what was only read. "Not run on Linux" in the Build Log was honest; it has now run here.
+
+## Also run
+
+`m17_ending` 3 of 3; `m16_agreement` 4, `m17_over` 9, `m8_lifecycle` 8, all passed; `invariants` 13 of 14 (`i1_the_daemon_is_not_dumpable` cannot pass as root); `brokerd` library tests for `agreement_tests` and `single` 53 of 53; `cargo fmt --check` clean.
+
+## Not run
+
+The whole suite, clippy, a release build, macOS, gVisor (so also `m17_ending` there, which the `tiers` job will run), KVM, a normal user, the build that pretends cgroup controllers exist, a truly dead disk, the hashing of a large MCP program during the end, and the new output of `so_far` in `m17_over` (read only). The numbers of the macOS run and of Chronos I cannot confirm.
+
+## Left behind
+
+The source is as I got it and the target folder is deleted. My scripts are in `out/t`. In `/tmp` about 20 small `broker-*` and `broker-mcp-work-*` directories from these runs remain: I could not tell them from others' with certainty, so I did not delete them. Two dead `bwrap` entries wait for PID 1 of this container, which does not collect them.

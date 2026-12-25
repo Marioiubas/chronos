@@ -555,9 +555,9 @@ plans record.
           - [x] The owner pasted the [fifth request](../06-experiments/sandbox-authority-fifth-request.md): the draft [Sandbox pull request 27](https://github.com/Marioiubas/sandbox/pull/27) is open, head `6ef747d`. Tested on Linux ([EXP-0084](../06-experiments/EXP-0084-sandbox-draft-pull-request-linux.md)).
           - [x] The AI review of what changed since `f70807d` ([answers](../06-experiments/ai-review-sandbox-draft-pull-request.md)): ready with corrections. Sandbox's CI on `6ef747d` is green, `tiers` too.
           - [x] The owner pasted the [sixth request](../06-experiments/sandbox-authority-sixth-request.md): `a207ee2`. It holds on Linux. The pull request is merged, `main` is at `4ede5de`.
-          - [ ] AI review of `a207ee2`, after the merge.
-          - [ ] Third model, for `4ede5de`.
-          - [ ] A model of the commit that will be published, that includes T5 as option B and no longer leaves T7 out of the search,
+          - [x] AI review of `a207ee2`, after the merge ([answers](../06-experiments/ai-review-sandbox-last-commit.md)): good with corrections.
+          - [ ] The owner pastes the [seventh request](../06-experiments/sandbox-authority-seventh-request.md), when it suits.
+          - [ ] **Third model,** of the merged commit `4ede5de`, that includes T5 as option B and no longer leaves T7 out of the search,
             and with what the review asks for: a check for T10, a caller that dies, falling fences, a second host.
           - [ ] Then the draft pull request in Sandbox, and an AI review by an agent that wrote neither side. It is labelled as an AI review, and the
             owner needs no human one. No merge without the owner.

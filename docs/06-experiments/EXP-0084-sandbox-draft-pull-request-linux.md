@@ -86,6 +86,8 @@ It answers the [sixth request](sandbox-authority-sixth-request.md): the file `br
 | The new tests, `m17_ending` | 3 of 3 rounds pass, and 2 of 2 beside 12 busy loops on 4 cores |
 | The same with the removal of `6ef747d` put back | the one for an MCP server fails, as it should |
 
+The [AI review of this commit](ai-review-sandbox-last-commit.md) came after the merge: good with corrections. It found that a session given up after 10 s never gets its end row in the audit log. That is older than this pull request.
+
 ## Limits
 
 One machine and one kernel. The special build changes how the broker finds cgroups. A frozen process stands in for one that cannot die.

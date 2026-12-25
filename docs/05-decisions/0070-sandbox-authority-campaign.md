@@ -185,7 +185,8 @@ Tested 2026-12-24: [EXP-0080](../06-experiments/EXP-0080-sandbox-repair-linux.md
   the draft is published after these corrections, without another private round. It is not merged without the owner.
 - **The repairs are public** as the draft [Sandbox pull request 27](https://github.com/Marioiubas/sandbox/pull/27), head `6ef747d` ([EXP-0084](../06-experiments/EXP-0084-sandbox-draft-pull-request-linux.md)). Its CI is green. The
   [AI review](../06-experiments/ai-review-sandbox-draft-pull-request.md) asks for one more small step ([sixth request](../06-experiments/sandbox-authority-sixth-request.md)). That step is `a207ee2`; it holds on Linux.
-  The pull request was merged on 2026-12-25 from the owner's account: `main` is at `4ede5de`.
+  The pull request was merged on 2026-12-25 from the owner's account: `main` is at `4ede5de`. The [AI review](../06-experiments/ai-review-sandbox-last-commit.md) of that step came after the merge: good with
+  corrections. **For the third model:** a session given up after 10 s never gets its end row, so the model must not promise one there.
 - **Three rules of the checker were made more precise,** before any campaign run. They judged by a guess where the trace does not say. Each has a control.
 
 ### What happens to #3 and #5
