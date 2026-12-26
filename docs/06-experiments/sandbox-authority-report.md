@@ -9,7 +9,7 @@ tags: [chronos]
 
 # Report to Sandbox's maintainer: the campaign (ADR-0070)
 
-For the owner of Sandbox. The text below the line is also in the description of [Sandbox pull request 34](https://github.com/Marioiubas/sandbox/pull/34), shortened. All the faults it names are repaired and public. The first report was [private](sandbox-authority-private-report.md).
+For the owner of Sandbox. The text below the line is also in the description of [Sandbox pull request 34](https://github.com/Marioiubas/sandbox/pull/34), shortened. **The suggested test is proposed since 2026-12-26,** on the owner's word, in the draft [Sandbox pull request 39](https://github.com/Marioiubas/sandbox/pull/39). All the faults it names are repaired and public. The first report was [private](sandbox-authority-private-report.md).
 
 ---
 

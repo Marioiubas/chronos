@@ -13,7 +13,8 @@ tags: [chronos]
 
 - **The Sandbox campaign is finished** ([EXP-0091](../06-experiments/EXP-0091-sandbox-campaign-triage.md), [report](../06-experiments/sandbox-authority-report.md)). Nothing is left to repair at `169912a`.
 - **An [AI review](../06-experiments/ai-review-sandbox-campaign-runs.md) corrected what S4 had claimed.** Read it before you quote a number of the campaign.
-- **Next, on the owner's word:** a test for Sandbox, a model of its newest `main`, or the next campaign of Phase 3. AegisQ waits for gate P0a and for code.
+- **Draft [Sandbox pull request 39](https://github.com/Marioiubas/sandbox/pull/39)** has the test that the report suggests. It and pull request 34 both end the Build Log, so the second to be merged needs its conflict resolved.
+- **Next, on the owner's word:** a model of Sandbox's newest `main`, or the next campaign of Phase 3. AegisQ waits for gate P0a and for code.
 - **The files in `rust/differential/sandbox-authority-small/` and `data/exp-0091/` do not change.**
 
 ## Before (2026-12-26, S4: the runs)
