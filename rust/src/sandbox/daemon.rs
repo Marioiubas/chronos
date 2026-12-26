@@ -121,7 +121,7 @@ struct Task {
     until: i64,
     reply: Reply,
     run: u64,
-    /// How much the daemon had noted when it admitted this start.
+    /// How much the daemon had noted when this start began to watch: at its admission, before `5cf2305`.
     watches_from: usize,
     /// When that was, in ticks and by the host's clock.
     began: (i64, i64),
@@ -263,7 +263,7 @@ impl Host {
             .is_some_and(|mark| start.fence.is_none_or(|own| mark > own))
     }
 
-    /// `Watch::saw`: revoked since the attempt was admitted, whether or not that is still in force.
+    /// `Watch::saw`: revoked since the attempt began to watch, whether or not that is still in force.
     fn saw(&self, start: &Start, task: &Task) -> bool {
         let made = self.memory.as_ref().map_or(&[][..], |m| &m.made);
         let revoked = |m: &Made| self.revokes(m, start, task.began);
@@ -1032,6 +1032,9 @@ impl Host {
                     return Ok(self.revoke_fails(capability, task));
                 }
                 self.recorded.push((scope.clone(), task.until));
+                if self.setup.watches_first {
+                    return Ok(Then::Go(Step::TellRevoked));
+                }
                 if !self.setup.company {
                     self.memory().made.push(revoked(task));
                 } else if self.has(Repair::NoteFirst) {
@@ -1042,6 +1045,21 @@ impl Host {
                         self.signal(context)?;
                     }
                     // Otherwise nobody is woken before the file is there. Until then a look at the usual time has to do.
+                }
+                if gate_first {
+                    self.memory().gate_alone = false;
+                    self.takes_the_file(capability, task);
+                }
+                Then::Go(Step::StoreBook)
+            }
+            Step::TellRevoked => {
+                context.observe(Note::Told { command });
+                if self.has(Repair::NoteFirst) {
+                    self.unfile(scope.clone(), task.until);
+                    self.memory().made.push(revoked(task));
+                    if !gate_first {
+                        self.signal(context)?;
+                    }
                 }
                 if gate_first {
                     self.memory().gate_alone = false;

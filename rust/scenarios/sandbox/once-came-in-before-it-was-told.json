@@ -1,0 +1,19 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "sandbox-once-came-in-before-it-was-told",
+  "model": "sandbox-authority-5cf2305",
+  "scenario": "once-came-in-before-it-was-told",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"hosts": 1},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n1", "revoke": {"attempt": "a1", "ticks": 40}},
+    {"at": 15, "node": "n1", "start": {"attempt": "a1", "work": 120}}
+  ],
+  "faults": [
+    {"at": 1, "kind": "slow", "node": "n1", "before": "tell-revoked", "ticks": 30},
+    {"at": 15, "kind": "slow", "node": "n1", "before": "admit", "ticks": 50}
+  ],
+  "description": "A limit that Sandbox names (its ADR-088): an attempt comes in when the row is on disk and nobody has been told of the revocation yet. It is told, and refused for that, although the revocation has run out by its admission. In the source the two are a moment apart."
+}

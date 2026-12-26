@@ -75,8 +75,9 @@ const LIMITATIONS_169912A: [&str; 6] = [
 ];
 
 /// What takes the place of the fifth of those since `5cf2305`.
-const LIMITATIONS_5CF2305: [&str; 1] = [
+const LIMITATIONS_5CF2305: [&str; 2] = [
     "An attempt begins to watch once. In the source its connection and the thread that ends sessions each begin to, one right after the other.",
+    "That nobody is ended for a revocation that had run out at their admission is judged by how the attempt ended. If only its MCP server were ended for one, or its end were recorded as stopped, that would not be reported.",
 ];
 
 pub fn limitations(model: Model) -> Vec<&'static str> {

@@ -1,0 +1,16 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "sandbox-once-refused-beside-a-fence",
+  "model": "sandbox-authority-5cf2305",
+  "scenario": "once-refused-beside-a-fence",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"hosts": 1},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n1", "start": {"attempt": "a2", "fence": 1, "work": 100}},
+    {"at": 25, "node": "n1", "revoke": {"attempt": "a1", "ticks": 500}},
+    {"at": 45, "node": "n1", "start": {"attempt": "a1", "fence": 2, "work": 20}}
+  ],
+  "description": "A revoked attempt with a higher fence comes in while another one runs. Its admission refuses it, so it takes no fence, and the other one goes on. The independent review asked for it: without that look the running attempt would have been ended."
+}

@@ -78,7 +78,7 @@ const SPECS: [Spec; 26] = [
     Spec { id: "b23-unrecorded-is-not-claimed", kind: INVARIANT, title: "A revocation without its row is not reported as done, and no attempt is recorded as revoked without a revocation on record", observed_from: &["Row", "Answered"] },
     Spec { id: "b24-over-is-not-launched", kind: INVARIANT, title: "Neither an attempt nor an MCP server is launched for an attempt that is over when the daemon asks for the last time", observed_from: &["Row", "FenceStored", "Extended", "Launched", "ServerStarted"] },
     Spec { id: "b25-no-revocation-waits-for-a-file", kind: INVARIANT, title: "A revocation is on record or refused soon after it was asked for, whatever file is being written", observed_from: &["Sent", "Row", "Answered"] },
-    Spec { id: "b26-admission-alone-decides", kind: INVARIANT, title: "An attempt that came in after a revocation's row, and was admitted after its end, is not ended for it", observed_from: &["Watching", "Admitted", "Row"] },
+    Spec { id: "b26-admission-alone-decides", kind: INVARIANT, title: "An attempt that came in after a revocation was told of is not admitted while that is in force, and not ended for it once it has run out", observed_from: &["Told", "Watching", "Admitted", "Row"] },
 ];
 
 /// The checks of a model's reports. Only the repaired commits promise `b16` (Sandbox's ADR-076). What follows it was
@@ -175,13 +175,16 @@ struct Run {
     /// The earliest time its host has shown since its request, and the latest until its `session.start` row.
     earliest: i64,
     latest: i64,
-    /// Where in the trace it began to watch, and the earliest time its host has shown since it was admitted.
+    /// Where in the trace it began to watch, and the earliest time its host has shown since then: anew once it
+    /// was admitted.
     came: Option<usize>,
-    since_let_in: Option<i64>,
+    since_then: Option<i64>,
+    let_in: bool,
     fate: over::Fate,
     answered: bool,
 }
 
+#[derive(Clone)]
 struct Revocation {
     command: u64,
     host: NodeId,
@@ -190,6 +193,8 @@ struct Revocation {
     /// Where in the trace it was sent, and where its row is.
     sent: usize,
     row: usize,
+    /// Where the daemon told of it, since `5cf2305`, or where the next daemon read it in the log.
+    told: Option<Moment>,
     /// When its caller heard that it is done.
     done: Option<usize>,
 }
@@ -213,6 +218,8 @@ struct View {
     /// Since `169912a` a revocation counts for what began after it was asked for only while it lasts, and a fence once
     /// it is told.
     by_terms: bool,
+    /// The daemon tells of a revocation in a step of its own.
+    tells: bool,
     /// The revocations that have no row yet, by command: since when, and how much of that was held up otherwise.
     waiting: BTreeMap<u64, over::Waiting>,
     /// Where in the trace each command was sent.
@@ -556,9 +563,13 @@ fn row(
             let sent = view.sent[&command];
             let ends = until.unwrap_or(i64::MAX);
             let by_terms = view.by_terms && written && !for_good;
-            view.now_over(now, over::why(written), for_good, |run| {
-                scope.covers(&run.start) && (!by_terms || run.counts(sent, ends))
-            });
+            if view.tells && written {
+                over::waits(view, command, true, now);
+            } else {
+                view.now_over(now, over::why(written), for_good, |run| {
+                    scope.covers(&run.start) && (!by_terms || run.counts(sent, ends))
+                });
+            }
             if written {
                 view.revocations.push(Revocation {
                     command,
@@ -567,6 +578,7 @@ fn row(
                     until: ends,
                     sent,
                     row: now.place,
+                    told: None,
                     done: None,
                 });
             } else {
@@ -623,6 +635,7 @@ pub fn check(trace: &[TraceEvent<SandboxAuthority>], given: &Given) -> Checked {
     let mut tally = Tally::default();
     let mut view = View {
         by_terms: given.model.counts_by_terms(),
+        tells: given.model.has_step(super::Step::TellRevoked),
         ..View::default()
     };
     view.granted.extend(trace.iter().filter_map(|e| match e {
@@ -647,7 +660,7 @@ pub fn check(trace: &[TraceEvent<SandboxAuthority>], given: &Given) -> Checked {
                 view.asked_at.insert(*command, now.tick);
                 view.sent.insert(*command, place);
                 if let Command::Revoke { .. } = line {
-                    over::waits(&mut view, *command, now);
+                    over::waits(&mut view, *command, false, now);
                 }
                 if let Command::Start(start) = line {
                     let run = Run {
@@ -666,14 +679,24 @@ pub fn check(trace: &[TraceEvent<SandboxAuthority>], given: &Given) -> Checked {
                         earliest: now.tick + offset,
                         latest: now.tick + offset,
                         came: None,
-                        since_let_in: None,
+                        since_then: None,
+                        let_in: false,
                         fate: over::Fate::default(),
                         answered: false,
                     };
                     view.runs.insert(*command, run);
                 }
             }
-            Note::DaemonStarted => view.host(*node).daemons += 1,
+            Note::DaemonStarted => {
+                view.host(*node).daemons += 1;
+                let read = view.revocations.iter_mut().filter(|r| r.host == *node);
+                for revocation in read {
+                    revocation.told.get_or_insert(now);
+                }
+            }
+            Note::Told { command } => {
+                over::told(&mut tally, &mut view, *command, now, given.jitter)
+            }
             Note::Row {
                 command,
                 row: what,
@@ -790,7 +813,7 @@ pub fn check(trace: &[TraceEvent<SandboxAuthority>], given: &Given) -> Checked {
                 let shows = now.tick + host.offset;
                 for run in view.runs.values_mut().filter(|r| r.host == *node) {
                     run.earliest = run.earliest.min(shows);
-                    run.since_let_in = run.since_let_in.map(|t| t.min(shows));
+                    run.since_then = run.since_then.map(|t| t.min(shows));
                     if run.start_row.is_none() {
                         run.latest = run.latest.max(shows);
                     }
@@ -803,14 +826,15 @@ pub fn check(trace: &[TraceEvent<SandboxAuthority>], given: &Given) -> Checked {
             }
             Note::FenceTaken { fence, .. } => view.supersede(now, *fence),
             Note::Watching { command } => {
-                view.runs.get_mut(command).expect("it was sent").came = Some(place);
+                let shows = now.tick + view.host(*node).offset;
+                let run = view.runs.get_mut(command).expect("it was sent");
+                (run.came, run.since_then) = (Some(place), Some(shows));
             }
             Note::Admitted { command } => {
                 let shows = now.tick + view.host(*node).offset;
-                view.runs
-                    .get_mut(command)
-                    .expect("it was sent")
-                    .since_let_in = Some(shows);
+                over::admitted(&mut tally, &view, *command, now, shows);
+                let run = view.runs.get_mut(command).expect("it was sent");
+                (run.let_in, run.since_then) = (true, Some(shows));
             }
             Note::BookStored { .. } | Note::RecordsWritable(_) => {}
             Note::Settled { command, end } => {

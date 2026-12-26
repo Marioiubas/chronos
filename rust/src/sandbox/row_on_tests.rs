@@ -119,8 +119,10 @@ fn its_own_scenarios_come_out_as_written() {
             &[],
         ),
     ];
+    // The first one's rows can come in another order at `5cf2305`; see `once_tests`.
+    as_expected(NEW, &cases[..1]);
     for model in BOTH {
-        as_expected(model, &cases);
+        as_expected(model, &cases[1..]);
     }
 }
 
@@ -571,7 +573,13 @@ fn held(delays: &[(i64, u32, u64, Step, i64)]) -> bool {
 /// else. The independent review found the first version too generous (EXP-0087).
 #[test]
 fn only_the_gate_is_an_excuse_for_a_late_row() {
-    let gate = [Step::StopRow, Step::GrantRow, Step::Grant, Step::RevokeRow];
+    let gate = [
+        Step::StopRow,
+        Step::GrantRow,
+        Step::Grant,
+        Step::RevokeRow,
+        Step::TellRevoked,
+    ];
     for step in gate {
         assert!(!held(&[(90, 1, 4, step, 40)]), "{}", step.word());
         assert!(!held(&[(89, 1, 4, step, 40)]), "{}", step.word());

@@ -44,7 +44,7 @@ pub enum Model {
     R5b294e4,
     /// `main` on 2026-12-25: the repairs of trials T1 to T18 (its ADR-076 to ADR-082).
     M4ede5de,
-    /// The repair of trials T19 to T21 (its ADR-088), on a draft pull request.
+    /// The repair of trials T19 to T21 (its ADR-088), on what was a draft pull request then and is merged now.
     R169912a,
     /// `main` on 2026-12-26: what runs is told of a revocation once (its ADR-088).
     M5cf2305,
@@ -115,7 +115,7 @@ impl Model {
             Step::Decide | Step::OfferLease => self != Model::B5bd38c,
             Step::ReadProgram | Step::Register => self.has_company(),
             Step::TellFence => self.counts_by_terms(),
-            Step::Watch => self == Model::M5cf2305,
+            Step::Watch | Step::TellRevoked => self == Model::M5cf2305,
             _ => true,
         }
     }
@@ -245,6 +245,9 @@ words! {
         /// Since `5cf2305` a step of its own, the first of a start: `revocation::watch`. What is told of from here on
         /// reaches the attempt. In the source the directory it runs in is resolved between this and its admission.
         Watch => "watch",
+        /// Since `5cf2305` a step of its own: a revocation on record gets into the daemon's memory, and what runs is told
+        /// of it, under the gate.
+        TellRevoked => "tell-revoked",
     }
 }
 
@@ -510,7 +513,10 @@ pub enum Note {
         command: u64,
         stored: bool,
     },
-    /// Since `5cf2305`: a start has begun to watch, and later it was admitted.
+    /// Since `5cf2305`: a revocation on record was told of, a start has begun to watch, and later it was admitted.
+    Told {
+        command: u64,
+    },
     Watching {
         command: u64,
     },
@@ -635,6 +641,7 @@ impl fmt::Display for Note {
             Note::BookStored { command, stored } => {
                 write!(f, "BookStored[command={command}, stored={stored}]")
             }
+            Note::Told { command } => write!(f, "Told[command={command}]"),
             Note::Watching { command } => write!(f, "Watching[command={command}]"),
             Note::Admitted { command } => write!(f, "Admitted[command={command}]"),
             Note::Launched { command, policy } => {

@@ -6,7 +6,7 @@ use super::{
     soon, Given, Moment, Revocation, Run, Tally, View, B17, B18, B19, B20, B21, B22, B23, B24, B25,
     B26,
 };
-use crate::sandbox::{End, Start, Step, AFTER_END, REFUSED_REVOKED, REVOKED, SUCCEEDED};
+use crate::sandbox::{End, Scope, Start, Step, AFTER_END, REFUSED_REVOKED, REVOKED, SUCCEEDED};
 
 /// Why an attempt is over, apart from its lease and its caller.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -169,8 +169,9 @@ pub(super) fn server_kept(tally: &mut Tally, view: &View, command: u64, now: Mom
 
 /// `b20`: the daemon decides to start an MCP server. It may run only later, and then the enforcing thread ends it.
 pub(super) fn server_asked(tally: &mut Tally, view: &View, command: u64, now: Moment) {
-    let over = known(view, &view.runs[&command], now);
-    if let Some((why, _)) = over.filter(|(_, since)| *since < now.tick) {
+    let run = &view.runs[&command];
+    let over = known(view, run, now).filter(|(_, since)| *since < now.tick);
+    if let Some((why, _)) = over {
         let says =
             format!("an MCP server was started for attempt {command} although that was {why}");
         tally.fail(B20, now, says);
@@ -270,7 +271,7 @@ pub(super) fn was_over(tally: &mut Tally, view: &View, command: u64, what: &str,
 /// `b18`, `b20`, `b24`: the attempt has its first row, and a revocation that is on record is still in force.
 pub(super) fn started(view: &mut View, command: u64, now: Moment) {
     let run = &view.runs[&command];
-    let counts = |r: &Revocation| run.there_for(r, true);
+    let counts = |r: &Revocation| (!view.tells || r.told.is_some()) && run.there_for(r, true);
     if view.revocations.iter().any(counts) {
         let run = view.runs.get_mut(&command).expect("it has a row");
         run.fate.over = run.fate.over.or(Some((Why::Revoked, now.tick)));
@@ -285,6 +286,8 @@ pub(super) struct Waiting {
     excused: i64,
     counted: i64,
     now: Moment,
+    /// It has its row and nobody has been told of it yet.
+    recorded: bool,
 }
 
 impl Waiting {
@@ -295,14 +298,15 @@ impl Waiting {
     }
 }
 
-/// `b25`: it was asked for.
-pub(super) fn waits(view: &mut View, command: u64, now: Moment) {
+/// `b25`: it was asked for. Since `5cf2305` it waits once more, from its row to its telling.
+pub(super) fn waits(view: &mut View, command: u64, recorded: bool, now: Moment) {
     let held = view.host(now.node).held_until;
     let mut waiting = Waiting {
         since: now.tick,
         excused: 0,
         counted: now.tick,
         now,
+        recorded,
     };
     waiting.excuse(now.tick, held);
     view.waiting.insert(command, waiting);
@@ -313,7 +317,7 @@ pub(super) fn waits(view: &mut View, command: u64, now: Moment) {
 pub(super) fn held_up(view: &mut View, command: u64, before: Step, ticks: i64, now: Moment) {
     let start = matches!(view.lines.get(&command), Some(super::Command::Start(_)));
     let gate = match before {
-        Step::RevokeRow | Step::StopRow | Step::GrantRow | Step::Grant => true,
+        Step::RevokeRow | Step::TellRevoked | Step::StopRow | Step::GrantRow | Step::Grant => true,
         Step::Answer => start,
         _ => false,
     };
@@ -350,8 +354,17 @@ pub(super) fn waits_no_more(
     };
     tally.saw(B25);
     let late = now.tick - waiting.since - waiting.excused;
-    if late > 12 * (1 + jitter) {
-        let says = format!("revocation {command} had no row {late} ticks after it was asked for");
+    let (steps, what) = match waiting.recorded {
+        true => (2, "was not told of"),
+        false => (12, "had no row"),
+    };
+    if late > steps * (1 + jitter) {
+        let since = if waiting.recorded {
+            "its row"
+        } else {
+            "it was asked for"
+        };
+        let says = format!("revocation {command} {what} {late} ticks after {since}");
         tally.fail(B25, now, says);
     }
 }
@@ -389,9 +402,54 @@ pub(super) fn recorded(
     }
 }
 
-/// `b26`: how an attempt ended that was admitted, by the row that says so or could not be written. A revocation that was
-/// on record before the attempt came in was for its admission to judge. One that had run out by then, by every time the
-/// host has shown since, is no reason to end it.
+/// A revocation on record is told of. Since `5cf2305` that is a step of its own, and what is over for it is over from here
+/// on: what asks without the gate may come in between. That it is soon is part of `b25`: if it waited for a file, as in
+/// T20, what runs would be ended late.
+pub(super) fn told(tally: &mut Tally, view: &mut View, command: u64, now: Moment, jitter: i64) {
+    waits_no_more(tally, view, command, now, jitter);
+    let own = view.revocations.iter_mut().find(|r| r.command == command);
+    let own = own.expect("it is on record");
+    own.told = Some(now);
+    let Revocation {
+        scope, sent, until, ..
+    } = own.clone();
+    let for_good = matches!(scope, Scope::Capability(_));
+    view.now_over(now, Why::Revoked, for_good, |run| {
+        scope.covers(&run.start) && (for_good || run.counts(sent, until))
+    });
+}
+
+/// The revocations that an attempt found when it came in, as they had been told of by then, and all others that cover it.
+fn found(view: &View, run: &Run, came: usize) -> (Vec<Revocation>, Vec<Revocation>) {
+    let covers = |r: &&Revocation| r.host == run.host && r.scope.covers(&run.start);
+    let all = view.revocations.iter().filter(covers).cloned();
+    all.partition(|r| r.told.is_some_and(|told| told.place < came))
+}
+
+/// `b26`, the one half: it is admitted. None that it found is in force, by the clock that its admission reads.
+pub(super) fn admitted(tally: &mut Tally, view: &View, command: u64, now: Moment, shows: i64) {
+    let run = &view.runs[&command];
+    let Some(came) = run.came else {
+        return;
+    };
+    let (found, _) = found(view, run, came);
+    if !found.is_empty() {
+        tally.saw(B26);
+    }
+    if let Some(r) = found.iter().find(|r| r.until > shows) {
+        let says = format!(
+            "attempt {command} was admitted while revocation {} was in force",
+            r.command
+        );
+        tally.fail(B26, now, says);
+    }
+}
+
+/// `b26`, the other half: how an attempt ended, by the row that says so or could not be written. One that it found and
+/// that had run out when it was admitted, by every time the host has shown since, is no reason to end it; nor to refuse
+/// it, if that had run out when it came in.
+/// This half sees the attempt alone, and only an end that is called revoked: not its MCP server, nor what is recorded as
+/// stopped for a revocation.
 pub(super) fn judged_by_admission(
     tally: &mut Tally,
     view: &View,
@@ -400,23 +458,24 @@ pub(super) fn judged_by_admission(
     now: Moment,
 ) {
     let run = &view.runs[&command];
-    let (Some(came), Some(since)) = (run.came, run.since_let_in) else {
+    let (Some(came), Some(since)) = (run.came, run.since_then) else {
         return;
     };
-    let covers = |r: &&Revocation| r.host == run.host && r.scope.covers(&run.start);
-    let (over, others): (Vec<&Revocation>, Vec<&Revocation>) = view
-        .revocations
-        .iter()
-        .filter(covers)
-        .partition(|r| r.row < came && r.until <= since);
-    let Some(last) = over.last() else {
+    let (found, others) = found(view, run, came);
+    let Some(last) = found.last() else {
         return;
     };
     tally.saw(B26);
-    if matches!(end, Some(REVOKED | REFUSED_REVOKED)) && others.is_empty() {
+    let reason = !others.is_empty() || found.iter().any(|r| r.until > since);
+    if matches!(end, Some(REVOKED | REFUSED_REVOKED)) && !reason {
         let says = format!(
-            "attempt {command} was ended as revoked, and revocation {} had run out when it was admitted",
-            last.command
+            "attempt {command} was ended as revoked, and revocation {} had run out when it {}",
+            last.command,
+            if run.let_in {
+                "was admitted"
+            } else {
+                "came in"
+            }
         );
         tally.fail(B26, now, says);
     }
@@ -425,6 +484,9 @@ pub(super) fn judged_by_admission(
 /// What still went on when the daemon died is judged by that moment, and not after it.
 pub(super) fn daemon_died(tally: &mut Tally, view: &mut View, now: Moment, jitter: i64) {
     going_on(tally, view, now, jitter, |run| run.host == now.node);
+    // The next one reads in the log what it did not get to tell.
+    view.waiting
+        .retain(|_, w| !w.recorded || w.now.node != now.node);
     for run in view.runs.values_mut().filter(|r| r.host == now.node) {
         run.fate.orphan |= run.launched_at.is_some();
         run.fate.reading = None;

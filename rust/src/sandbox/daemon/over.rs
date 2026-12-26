@@ -67,7 +67,7 @@ impl Cause {
 /// for it, also after the attempt has its result.
 #[derive(Debug, Clone, Default)]
 pub(super) struct Terms {
-    /// How much had been noted when it was admitted.
+    /// How much had been noted when it began to watch: at its admission, before `5cf2305`.
     from: usize,
     /// When that was, in ticks and by the host's clock.
     began: (i64, i64),
