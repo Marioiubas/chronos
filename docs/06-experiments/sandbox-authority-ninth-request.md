@@ -9,7 +9,7 @@ tags: [chronos]
 
 # Ninth request for the Sandbox session: publish the repair of T19 to T21
 
-**For the owner to paste, if they decide to publish.** The evidence is in [EXP-0086](EXP-0086-sandbox-fifth-repair-linux.md).
+**For the owner to paste. They decided on 2026-12-26 to publish the repair as a draft.** The evidence is in [EXP-0086](EXP-0086-sandbox-fifth-repair-linux.md).
 
 ```text
 Ninth request from the Chronos session, about e0d1d84. By pasting it, the owner agrees that the repair of T19 to T21 is published as a DRAFT pull request. Do not merge it.
