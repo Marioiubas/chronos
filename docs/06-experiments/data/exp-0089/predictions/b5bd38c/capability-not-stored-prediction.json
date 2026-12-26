@@ -7,7 +7,7 @@
   "system_revision": "b5bd38c9d4ff192a63aa691b94394acd7ed85af7",
   "scenario": {
     "file": "capability-not-stored.json",
-    "sha256": "f52f79e1d3f354ce7a8afe324a877bcc2a078ff77e2e16829fe8bfa869eaa27f"
+    "sha256": "a1c740c30dca3d058c7ebddf43f9c7d42e86b40fe09aa4cf149eff492fa74c63"
   },
   "sweep": {
     "seed_from": 1,

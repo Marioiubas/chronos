@@ -7,7 +7,7 @@
   "system_revision": "4ede5de73e5de67222cb72b639e5b8c7723c0d80",
   "scenario": {
     "file": "outputs-capability-revoked.json",
-    "sha256": "02b41ae7b73278ee87c5d1255a590c06e3f0b39bdca0ea276e4ecf735723fc38"
+    "sha256": "74726d723ab19326077b7a9fc700d20ef3335fb77e7c9d0e51cdf79465c60af7"
   },
   "sweep": {
     "seed_from": 1,

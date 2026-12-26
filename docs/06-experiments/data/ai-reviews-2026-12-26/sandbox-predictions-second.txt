@@ -1,0 +1,40 @@
+**Second review of S3, HEAD `8b7cd21`. I found no scenario that must be withdrawn.** One limitation in the campaign files is wrong and should be corrected before any run.
+
+**Checks run** (nothing edited, no daemon, no harness run)
+- **Emulation, all 132 pairs:** no discrepancy, outcome, measurement or unseen-failure lines. The margin and KeyError checks are clean.
+- **Kills "after" a step:** none of the ten meets a refusal. With the real `steps.c` in a stand-in process, a kill that falls due during a pause at the same step still strikes. That is the case in `servers-call-outlives-it`.
+- **Hashes:** 264, none wrong. `predictions.csv` outcomes match. `src/` and the harness code are unchanged.
+- **`sandbox_campaign`:** 4 passed, 1 ignored.
+
+**Earlier findings**
+- **Answered:**
+  - impossible kills
+  - capabilities nobody was given
+  - the race at the supervise kill
+  - `leases-renewed-twice`
+  - `b22`, now "new"
+  - the `classes.csv` row
+  - the "22 other scenarios" wording
+  - the local-build limitation
+- **Partly answered:**
+  - EXP-0089 exists but is untracked, although the campaign files cite it. It links to `ai-review-sandbox-predictions.md`, which is missing.
+  - The `b4` limitation is there but wrong (see 1).
+  - EXP-0089 says two GitHub runs built the same bytes. I did not check that.
+- **Not answered (tests):** `known()` still writes the descriptions and also checks them. No test feeds `can_be_shown` a bad scenario directly.
+
+**New scenarios, read by hand:** all the named ones and the new no-faults ones are sound.
+- `fences-newer-while-it-runs`: Sandbox keeps the older attempt's slot until after its stop row, so a2 cannot write a start row before the kill.
+- `leases-renewed`: at `b5bd38c` the attempt outlives its old lease by 40 ticks, so `b3`, `b4` and `b7` are seen to fail.
+- `outputs-renewed`: the real renewal comes after the work has ended, while outputs are read. The model gives the same result with the renewal at ticks 33 to 55.
+
+**New findings**
+1. **Wrong limitation, all three campaign files and EXP-0089.** It says only `b4` is unobservable, and only without a lease or after the end.
+   - In `leases-renewed` at `4ede5de` and `169912a`, the attempt has a lease and is running. `b3`, `b4` and `b7` are all `not_observable`, because the kill hides `expired`. The harness's own functions confirm this. A failure would still show, but "holds" cannot be confirmed.
+   - The reverse also occurs: in `leases-renewed-too-late` the attempt has ended and `b4` is observable.
+2. **"Any other failure that agrees is no discovery" says too much.** At `b5bd38c`, `b2` in `capability-not-stored` and `outputs-capability-revoked` goes through `delegation.rs`. T1, T2 and T6 all revoke an attempt. By the standard used for `b22` ("only the model has shown it"), these are new for capabilities.
+3. **`lasts` has a gap that no current scenario hits (from reading).** It counts only renewals that extended the lease. The harness needs exactly one renewal without a row, and it must be the last. So an extending renewal followed by a refused one would pass `lasts` and be invisible.
+4. **`moved` and `known`:** no mistake found. "The fault first" matches the harness.
+
+**Remaining risk, only a run can settle it:** at `4ede5de` and `169912a`, `revocations-workload-revoked`, `leases-revoked-then-renewed-2` and `servers-revoked-2` need the revoke's error to reach the client before the kill at the stop row. Sandbox wakes the ending before it returns that error. In T5 the stop row came 7–17 ms later, so this is probably fine. If the kill wins, the answer is `lost`, which is a false discrepancy. Consider naming this in the limitations now.
+
+**Recommendation:** correct 1 and 2, commit EXP-0089 with the missing review file, then run. No prediction needs to change.

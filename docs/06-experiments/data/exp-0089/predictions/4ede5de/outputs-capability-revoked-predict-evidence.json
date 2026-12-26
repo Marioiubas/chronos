@@ -6,15 +6,15 @@
     "command": "predict",
     "scenario_file": {
       "file": "outputs-capability-revoked.json",
-      "bytes": 966,
-      "sha256": "02b41ae7b73278ee87c5d1255a590c06e3f0b39bdca0ea276e4ecf735723fc38",
-      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"outputs-capability-revoked\",\n  \"model\": \"sandbox-authority-169912a\",\n  \"scenario\": \"outputs-capability-revoked\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 3, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\":5,\"node\":\"n1\",\"start\":{\"attempt\":\"a1\",\"capability\":\"c1\",\"work\":25,\"outputs\":80}},\n    {\"at\":65,\"node\":\"n1\",\"revoke\":{\"capability\":\"c1\"}},\n    {\"at\":155,\"node\":\"n1\",\"start\":{\"attempt\":\"a2\",\"capability\":\"c1\",\"work\":25}}\n  ],\n  \"faults\": [\n    {\"at\":65,\"kind\":\"kill\",\"node\":\"n1\",\"after\":\"revoke-row\"},\n    {\"at\":65,\"kind\":\"slow\",\"node\":\"n1\",\"before\":\"revoke-row\",\"ticks\":15}\n  ],\n  \"description\": \"Not tried. Generated from the space sandbox-outputs: capability-revoked, events kill:n1/after/revoke-row@65 slow:n1/revoke-row@65+15. Checks predicted to fail, and the trial that showed such a failure before, or new: b2 (T1, T2 or T6) at b5bd38c; none at 4ede5de; none at 169912a.\"\n}\n"
+      "bytes": 957,
+      "sha256": "74726d723ab19326077b7a9fc700d20ef3335fb77e7c9d0e51cdf79465c60af7",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"outputs-capability-revoked\",\n  \"model\": \"sandbox-authority-169912a\",\n  \"scenario\": \"outputs-capability-revoked\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 3, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\":5,\"node\":\"n1\",\"start\":{\"attempt\":\"a1\",\"capability\":\"c1\",\"work\":25,\"outputs\":80}},\n    {\"at\":65,\"node\":\"n1\",\"revoke\":{\"capability\":\"c1\"}},\n    {\"at\":155,\"node\":\"n1\",\"start\":{\"attempt\":\"a2\",\"capability\":\"c1\",\"work\":25}}\n  ],\n  \"faults\": [\n    {\"at\":65,\"kind\":\"kill\",\"node\":\"n1\",\"after\":\"revoke-row\"},\n    {\"at\":65,\"kind\":\"slow\",\"node\":\"n1\",\"before\":\"revoke-row\",\"ticks\":15}\n  ],\n  \"description\": \"Not tried. Generated from the space sandbox-outputs: capability-revoked, events kill:n1/after/revoke-row@65 slow:n1/revoke-row@65+15. Checks predicted to fail, and the trial that showed such a failure before, or new: b2 (new) at b5bd38c; none at 4ede5de; none at 169912a.\"\n}\n"
     },
     "runs": 1000,
     "varied": "seed",
     "model": "sandbox-authority-4ede5de"
   },
-  "identity_sha256": "4c1e6ed7092947bce5943547e9dfb6ad8f96f7e0652b7886efe3bdf740afb43f",
+  "identity_sha256": "9d77993d6accfaa9cdb6d749beb050abddeaafa67397818db122fb950fbf8e7d",
   "results": {
     "runs": {
       "expected": 1000,
@@ -32,19 +32,19 @@
       {
         "path": "outputs-capability-revoked-prediction.json",
         "kind": "prediction",
-        "sha256": "ef8106f485650c08005e10a4513edde6527eb5c6f4031ced86ebaf850325fd42",
+        "sha256": "50b8fe32343ffa70e570614864fd53b0806a6ab6cffef5bac638c411cbf3198c",
         "runs": 1000
       }
     ]
   },
-  "results_sha256": "9a90425eec835c337819c2011714b4bd050cf3b981ff15c59b45a8f5c63c0986",
+  "results_sha256": "d6453fe8fb0a55b7fbf1ea20580072bba998554bca87c1cf2d9e309ccde43047",
   "build": {
     "schema": "chronos-build/1",
     "package": "chronos",
     "version": "0.1.0",
-    "revision": "bc6bb33e50c9f7e5ef7b975bf1ce65a059d690f5",
+    "revision": "fad07770303f08c9545ffcb5800a38f4a8aa2f99",
     "tree": "clean",
-    "sources": "948563f086ccade6f04b7140fc96c34ed9f01ad2ea9887304f9e0012f447088e",
+    "sources": "d1b2a0a1b086ab6db2228bc4a9676dea9c839d9a0c8824ea1128063d77233faa",
     "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
     "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
     "rustc_release": "1.97.0",
@@ -58,12 +58,12 @@
     {
       "path": "outputs-capability-revoked-prediction.json",
       "bytes": 5832,
-      "sha256": "ef8106f485650c08005e10a4513edde6527eb5c6f4031ced86ebaf850325fd42"
+      "sha256": "50b8fe32343ffa70e570614864fd53b0806a6ab6cffef5bac638c411cbf3198c"
     }
   ],
   "execution": {
-    "executable_sha256": "c56ba10b8a725878f38a7c7f9ed987aa55f3a531bdbf63a32986afb01c9284c7",
-    "execution_sha256": "497ba0baf6b5ebd378776ce9d393dd6c4ad83e84bae45e124c43aef9bc9eabbe",
+    "executable_sha256": "560487e3603f16a863dd60f74cf1dcc2b292b4899f06193095009ba4b0b70ca0",
+    "execution_sha256": "dd6cc1c9374f38a215f0299f8fe3892d991ed36c3b77f4f66bf08418dd9ffe7e",
     "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
   }
 }

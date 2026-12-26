@@ -11,7 +11,7 @@ tags: [chronos]
 
 **Status: accepted** 2026-12-24 by the owner, with the recommended answer to each of the
 [questions](#questions-for-the-owner). **S1 is done** ([below](#s1-the-model)), and Sandbox's
-repair has been [tested on Linux](#the-repair-5b294e4). **S2 is built** ([below](#s2-the-harness)). This ADR
+repair has been [tested on Linux](#the-repair-5b294e4). **S2 is built** ([below](#s2-the-harness)), and **S3 is done** ([below](#s3-the-predictions)). This ADR
 covers the second item of Phase 3 in the owner's directive of 2026-12-20: "Sandbox and AegisQ: execution grants, revocation,
 rerouting obligations, audit availability and policy consistency."
 
@@ -223,6 +223,21 @@ Added 2026-12-26. The fourth model, `sandbox-authority-169912a`, is for the draf
 T21 is not in it: it happens at a step that is no system call. All scenarios were known, so this tests the harness and not the model.
 
 **What S3 has to respect:** in the model steps take time, in the real program next to none. A scenario has to leave room between its steps, and its prediction should be the same when steps take longer or shorter.
+
+### S3: the predictions
+
+**Done 2026-12-26,** on the owner's yes ([EXP-0089](../06-experiments/EXP-0089-sandbox-predictions.md)). None of the scenarios has run on the real program.
+
+| Asked for | What there is |
+|---|---|
+| Generated schedules | Ten spaces, 48,497 simulated runs. A rule chose 46 scenarios, and a test repeats it |
+| Every scenario says what is already known | Each says which checks should fail, and in which trial that was seen before or that it is new. Three are new, all at the older commits |
+| Room between steps, and a prediction that does not depend on their speed | Part of the rule, with 1,000 seeds, faster steps, and every event earlier and later |
+| Wrong if a prediction is changed after a run | They are committed. **A first set was withdrawn before any run,** after an [AI review](../06-experiments/ai-review-sandbox-predictions.md) found eight scenarios that could give no fair result |
+
+- **S3 was to change only Chronos.** One line in the harness was needed as well (Sandbox `447138d`), so that `chronos campaign` finds the daemon's digest. It was left over from S2.
+- **A clock that moves and lost replies are not in it,** though this ADR hoped for them: the harness cannot make them. `b9` can only hold, and `b11` is not exercised.
+- **S4's runs have to be GitHub's,** because only its builds have the pinned digests.
 
 ### What happens to #3 and #5
 

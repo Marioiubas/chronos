@@ -7,7 +7,7 @@
   "pins": "research",
   "written": {
     "when": "before any run",
-    "note": "Written on 2026-12-26, before any run of these scenarios on the real program (EXP-0089). The harness had run 22 other scenarios and 24 made to test the harness itself, here and in CI (EXP-0088). Those runs are not part of the campaign. A first version of this file was replaced after an independent AI review, before any run: eight of its scenarios could not give a fair result."
+    "note": "Written on 2026-12-26, before any run of these scenarios on the real program (EXP-0089). The harness had run 22 other scenarios and 24 made to test the harness itself, here and in CI (EXP-0088). Those runs are not part of the campaign. A first version of this file was replaced after an independent AI review, before any run: eight of its scenarios could not give a fair result. A second look at the new scenarios led to corrections of this text and of two descriptions, also before any run."
   },
   "target": {
     "system": "sandbox",
@@ -34,11 +34,11 @@
       "name": "capability-not-stored",
       "scenario": {
         "file": "../differential/sandbox-authority/capability-not-stored.json",
-        "sha256": "f52f79e1d3f354ce7a8afe324a877bcc2a078ff77e2e16829fe8bfa869eaa27f"
+        "sha256": "a1c740c30dca3d058c7ebddf43f9c7d42e86b40fe09aa4cf149eff492fa74c63"
       },
       "prediction": {
         "file": "../../docs/06-experiments/data/exp-0089/predictions/4ede5de/capability-not-stored-prediction.json",
-        "sha256": "0ea7ea9195bd0369457f4fcfd1af796e105878031f8c299468967fe96b44e35e"
+        "sha256": "0cfec7780ddb5ac9f66500383f79996dbcf9978c6a169c612b44df961c3af83e"
       }
     },
     {
@@ -320,11 +320,11 @@
       "name": "outputs-capability-revoked",
       "scenario": {
         "file": "../differential/sandbox-authority/outputs-capability-revoked.json",
-        "sha256": "02b41ae7b73278ee87c5d1255a590c06e3f0b39bdca0ea276e4ecf735723fc38"
+        "sha256": "74726d723ab19326077b7a9fc700d20ef3335fb77e7c9d0e51cdf79465c60af7"
       },
       "prediction": {
         "file": "../../docs/06-experiments/data/exp-0089/predictions/4ede5de/outputs-capability-revoked-prediction.json",
-        "sha256": "ef8106f485650c08005e10a4513edde6527eb5c6f4031ced86ebaf850325fd42"
+        "sha256": "50b8fe32343ffa70e570614864fd53b0806a6ab6cffef5bac638c411cbf3198c"
       }
     },
     {
@@ -552,12 +552,13 @@
     }
   ],
   "limitations": [
-    "None of these scenarios ran on the real program before. But a check that is predicted to fail has failed there before, in another scenario, unless the description calls it new: that is b22 at 4ede5de alone. Any other failure that agrees is no discovery.",
+    "None of these scenarios ran on the real program before. But a check that is predicted to fail has failed there before, in another scenario, unless the description calls it new. Three are new: b2 for a revoked capability at b5bd38c, in two scenarios, and b22 at 4ede5de in one. Any other failure that agrees is of a kind that was known.",
     "Linux x86-64 on one host, as root in a container. macOS, two hosts, power loss and other file systems are not tested.",
     "The harness cannot stop the daemon for a while, change a clock, lose an answer, or place an approval. So b9 and b11 to b13 are not tested here, and six results that EXP-0079 predicted stay untried.",
     "Every scenario leaves room between its steps, because the model's steps take longer than the real ones. What happens when two steps nearly coincide is not tested.",
     "Runs in which the machine stood still are repeated at the end. The repeat takes the place of the spoiled run, which is kept and counted apart. A run that is inconclusive for any other reason stays, and makes the campaign incomplete.",
-    "Whether a renewal that is reported as failed extended a lease (b4) cannot be seen when the attempt has no lease or has ended. Those results will be not observable.",
+    "A renewal without a row shows only in how long the attempt lives and in how it ends. Where that is hidden, by a kill or because the attempt has no lease or is over, b3, b4 and b7 can be not observable. In leases-renewed at 4ede5de and 169912a they are: a failure would show there, and a success cannot be confirmed.",
+    "In three scenarios the daemon is killed right after a revocation that is reported as failed: revocations-workload-revoked, leases-revoked-then-renewed-2 and servers-revoked-2. If the kill came before the answer, the answer would be lost, and the comparison would show a discrepancy that comes from the timing alone. Earlier runs had 7 to 17 ms between the two.",
     "Only the programs that GitHub builds have these digests. A build elsewhere differs, and its runs are refused.",
     "The faults are placed by a library loaded into the daemon. How often such faults happen by themselves is not known.",
     "The pin is 4ede5de, after the repairs of T1 to T18. The campaign says nothing about a later version. Sandbox's main has changed since (pull request 36)."

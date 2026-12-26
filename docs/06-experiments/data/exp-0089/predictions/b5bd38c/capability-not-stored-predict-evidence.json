@@ -6,15 +6,15 @@
     "command": "predict",
     "scenario_file": {
       "file": "capability-not-stored.json",
-      "bytes": 723,
-      "sha256": "f52f79e1d3f354ce7a8afe324a877bcc2a078ff77e2e16829fe8bfa869eaa27f",
-      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"capability-not-stored\",\n  \"model\": \"sandbox-authority-169912a\",\n  \"scenario\": \"capability-not-stored\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 3, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\":1,\"node\":\"n1\",\"start\":{\"attempt\":\"a1\",\"capability\":\"c1\",\"work\":100}},\n    {\"at\":20,\"node\":\"n1\",\"revoke\":{\"capability\":\"c1\"}}\n  ],\n  \"faults\": [\n    {\"at\":20,\"kind\":\"records-down\",\"node\":\"n1\",\"ticks\":20}\n  ],\n  \"description\": \"Not tried. From EXP-0079: a capability's revocation cannot be stored. Checks predicted to fail, and the trial that showed such a failure before, or new: b2 (T1, T2 or T6) at b5bd38c; none at 4ede5de; none at 169912a.\"\n}\n"
+      "bytes": 714,
+      "sha256": "a1c740c30dca3d058c7ebddf43f9c7d42e86b40fe09aa4cf149eff492fa74c63",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"capability-not-stored\",\n  \"model\": \"sandbox-authority-169912a\",\n  \"scenario\": \"capability-not-stored\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 3, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\":1,\"node\":\"n1\",\"start\":{\"attempt\":\"a1\",\"capability\":\"c1\",\"work\":100}},\n    {\"at\":20,\"node\":\"n1\",\"revoke\":{\"capability\":\"c1\"}}\n  ],\n  \"faults\": [\n    {\"at\":20,\"kind\":\"records-down\",\"node\":\"n1\",\"ticks\":20}\n  ],\n  \"description\": \"Not tried. From EXP-0079: a capability's revocation cannot be stored. Checks predicted to fail, and the trial that showed such a failure before, or new: b2 (new) at b5bd38c; none at 4ede5de; none at 169912a.\"\n}\n"
     },
     "runs": 1000,
     "varied": "seed",
     "model": "sandbox-authority-b5bd38c"
   },
-  "identity_sha256": "c141b5dc1709bacf95acb3c116cbb3e200a77813eca0c2e581e75a607d17b36e",
+  "identity_sha256": "8f44abd9890016ab013ade0c0ac42cf12104cae579f435052596e14145a5affa",
   "results": {
     "runs": {
       "expected": 1000,
@@ -32,19 +32,19 @@
       {
         "path": "capability-not-stored-prediction.json",
         "kind": "prediction",
-        "sha256": "be52150bde22e9e33db4bfa161818425c70ccd7b602bd30eb46324528be6a0df",
+        "sha256": "27103866fff37d4d3a8924178bba08aefcc5a1743468ef33972d81b0dfe89621",
         "runs": 1000
       }
     ]
   },
-  "results_sha256": "40ea3edaedb2b8ecd99f48daf394c312834d246e2deb2d0c1c54d52fa7f63b19",
+  "results_sha256": "fb8a435fad92fc1c1ae8207ad77452b75448b582bf750e078591f387d8a53ba0",
   "build": {
     "schema": "chronos-build/1",
     "package": "chronos",
     "version": "0.1.0",
-    "revision": "bc6bb33e50c9f7e5ef7b975bf1ce65a059d690f5",
+    "revision": "fad07770303f08c9545ffcb5800a38f4a8aa2f99",
     "tree": "clean",
-    "sources": "948563f086ccade6f04b7140fc96c34ed9f01ad2ea9887304f9e0012f447088e",
+    "sources": "d1b2a0a1b086ab6db2228bc4a9676dea9c839d9a0c8824ea1128063d77233faa",
     "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
     "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
     "rustc_release": "1.97.0",
@@ -58,12 +58,12 @@
     {
       "path": "capability-not-stored-prediction.json",
       "bytes": 4361,
-      "sha256": "be52150bde22e9e33db4bfa161818425c70ccd7b602bd30eb46324528be6a0df"
+      "sha256": "27103866fff37d4d3a8924178bba08aefcc5a1743468ef33972d81b0dfe89621"
     }
   ],
   "execution": {
-    "executable_sha256": "c56ba10b8a725878f38a7c7f9ed987aa55f3a531bdbf63a32986afb01c9284c7",
-    "execution_sha256": "603f15b9167a12e5bdf267c7162696df6b9edd63ad3cbad16da9d50e82ea4101",
+    "executable_sha256": "560487e3603f16a863dd60f74cf1dcc2b292b4899f06193095009ba4b0b70ca0",
+    "execution_sha256": "c7d3714eee807809d6a3bf269672708bb2a2c38ed13b985da6180cd72a97c62c",
     "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
   }
 }

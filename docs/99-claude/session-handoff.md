@@ -9,7 +9,13 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-26, S2: a harness in Sandbox)
+## Latest (2026-12-26, S3: predictions before any run)
+
+- **S3 is done:** 46 scenarios, 132 predictions and three campaign files ([EXP-0089](../06-experiments/EXP-0089-sandbox-predictions.md), [AI reviews](../06-experiments/ai-review-sandbox-predictions.md)). **None has run on the real program. From now on they do not change,** nor do the files in `rust/differential/sandbox-authority/` and `rust/campaigns/sandbox-authority-*.json`.
+- **Next is S4,** on the owner's word: ten runs for each, 1,320 in all, on GitHub, because only its builds have the pinned digests. The scenarios go into Sandbox outside `code/tests/chronos-authority/`, so that the harness's revision stays `447138d`.
+- **Draft [Sandbox pull request 34](https://github.com/Marioiubas/sandbox/pull/34) is at `31e3108`:** one line more in the harness, and Sandbox's newest `main` merged in. That `main` has changed how sessions are told of a revocation, and has no model yet.
+
+## Before (2026-12-26, S2: a harness in Sandbox)
 
 - **S2 is built:** draft [Sandbox pull request 34](https://github.com/Marioiubas/sandbox/pull/34), branch `claude/chronos-authority-harness`, last commit `d563d3e` ([EXP-0088](../06-experiments/EXP-0088-sandbox-authority-harness.md), [AI reviews](../06-experiments/ai-review-sandbox-harness.md)). Never merge it; the owner does.
 - **GitHub's results at `be1aecf` are compared:** no discrepancy. Its job was red because the machine stood still in two runs. `d563d3e` repeats such runs.

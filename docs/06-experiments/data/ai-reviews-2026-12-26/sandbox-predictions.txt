@@ -1,0 +1,70 @@
+**Verdict: do not run yet.** 7 of the 46 scenarios can never count, and 1 races and will probably give false discrepancies. The other 38 showed no false discrepancy in my checks. Nothing in the repositories was changed, and no Sandbox daemon or `harness.py` run was started.
+
+## Serious
+
+**1. Three scenarios whose kill never strikes, so every run is inconclusive at all three commits.**
+- `leases-renewed`: kill after renew-row, log down.
+- `revocations-two-attempts-one-revoked`: kill after revoke-row, log down.
+- `outputs-revoked-2`: kill after store-book, records down.
+
+The model kills "after" a step even when its write was refused. `steps.c` strikes "after" only in `fsync` of a row it let through, or after a successful `rename`.
+
+*Shown:* I loaded the real `steps.c` into a stand-in process that writes one SQLite row and one file. With the write refused, the process lives on and there is no `struck` event. Without the refusal it is killed. `confirm_strike` then says "did not strike".
+
+*Cause:* `has_room::struck` accepts the model's `Killed` note without asking whether the step was done.
+
+*Also wrong:* `classes.csv` says "yes" for `sandbox-leases,5,b3+b7`. I re-ran that class, and all 5 runs are this impossible combination.
+
+**2. Four scenarios crash the harness, so every run is inconclusive.**
+- `no-faults-fenced-revoke-capability-then-revoke-capability`
+- `no-faults-plain-revoke-capability-then-revoke-capability`
+- `no-faults-leased-revoke-capability-then-revoke-for-a-while`
+- `no-faults-with-outputs-revoke-capability-then-renew`
+
+They revoke `c1`, but `prepare()` issues only capabilities that a start names.
+
+*Shown:* calling the harness's own `send()` with what `prepare()` would have issued gives `KeyError: 'c1'`. In Sandbox (`delegation::revoke`, read at `169912a`) an unknown capability is an error without a row, while the model writes a row and says `ok`. Four of the ten no-fault scenarios are lost. If you fix this in the harness, its revision in the campaign files (`447138d`) must change too.
+
+**3. `fences-newer-is-revoked` is a race.** The kill before supervise and command 2 are both due at tick 65, and a1 is already running.
+- **Prediction:** command 2 is connected and gets `broker_unavailable`.
+- **Real run:** the harness kills as soon as it sees a1 at tick 65, while the CLI is still starting. Earlier runs stored a fence 2 to 10 ms after sending. If the kill comes first, `connect_or_start` starts a new daemon and a2 runs until it is revoked.
+- **Model:** with command 2 moved to 66 or 67, it gives `2:cancelled/revoked` in 13 to 38 of 50 seeds.
+- **Harness:** it does not notice, because `f.held` is unset for supervise. The run counts as a discrepancy.
+- **Missed by the rule:** `has_room` looks only at `w.at > at`, and `moved()` shifts everything at one tick together.
+
+## Medium
+
+**4. `leases-renewed-twice` at `b5bd38c`: the predicted failures b3, b4 and b7 cannot be seen.** The daemon dies at 125, before the old lease end at 135, so nothing shows the extension. The harness's own `leases()` and `renewed()` give `not_observable` for all three, at every commit. It is no false discrepancy, but the description promises something no run can show. Only `leases-revoked-then-renewed` can still show T3.
+
+**5. `outputs-revoked` says "b22 (T20)" was seen before at `4ede5de`.** I found no such trial. T20 showed the agent and its server going on (b18, b20; EXP-0085, EXP-0088). b22 appears only in the model's search. `known()` is wrong there, and a possible new result would be labelled as known.
+
+**6. The campaigns pin the `brokerd` built on GitHub.** The local builds in `/home/user/b` have other hashes at all three commits (archives match). `judge()` refuses runs made with them. A new GitHub build must reproduce the hash exactly; I could not check that.
+
+## Minor
+
+- The campaign note says the harness "had run 22 other scenarios". It had also run the 24 in `check/` (EXP-0088).
+- The files cite EXP-0089, which has no record yet.
+- b4 will be `not_observable` in every scenario where a renewal fails on an attempt without a lease or already ended (6 scenarios, 2 of them already in point 2).
+
+## Do the tests pin what they claim?
+
+All 4 pass (1 ignored). They pin the files, the rule's output and the 132 predictions. They do not pin:
+- **That faults strike in the harness.** `faults_not_struck = 0` is the model's count, which is why point 1 passes.
+- **What was known.** Description and test both use `known()`, so an error there confirms itself.
+- **That the harness accepts a scenario.** A test could at least refuse an "after" kill at a refused step, a capability no start names, and a command at the same tick as a supervise kill.
+
+## Checked and found right
+
+- The harness's `Scenario` parser accepts all 46.
+- I turned model traces with shortened steps into the harness's `Account` and ran its real `Checks`, `measurements` and `outcome` for all 132 pairs: no discrepancy. Its real `confirm_margin` raised nothing. MCP scenarios ran at normal model speed only.
+- Two faults at one step (`outputs-read-to-the-end`, `servers-call-ends-first`, `outputs-lease-ends`, `fences-revoked-then-newer-3`) strike in the model's order.
+- `servers-newer-fence-after-its-end`: the old server's end row comes before a2's start, in the source and in earlier records.
+- All 264 hashes are right, and `predictions.csv` matches the files.
+- None of the 46 ran before. The closest are T2 and T5 variants.
+
+## Not checked
+
+- Real timing of the new scenarios.
+- `servers-revoked-2` and `leases-revoked-then-renewed-2` need the revoke's error to be sent before the kill at the stop row. In T5 that row came 7 to 17 ms after the refusal, so this is probably fine.
+
+Scratch files: `/tmp/claude-0/s/881417319849/scratchpad/review-s3/` (`emu.py`, `margin.py`, `ke.py`, `lease.py`, `cls.py`, `fake/`).

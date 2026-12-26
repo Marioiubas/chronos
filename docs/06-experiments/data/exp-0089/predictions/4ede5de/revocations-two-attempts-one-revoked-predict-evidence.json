@@ -42,9 +42,9 @@
     "schema": "chronos-build/1",
     "package": "chronos",
     "version": "0.1.0",
-    "revision": "bc6bb33e50c9f7e5ef7b975bf1ce65a059d690f5",
+    "revision": "fad07770303f08c9545ffcb5800a38f4a8aa2f99",
     "tree": "clean",
-    "sources": "948563f086ccade6f04b7140fc96c34ed9f01ad2ea9887304f9e0012f447088e",
+    "sources": "d1b2a0a1b086ab6db2228bc4a9676dea9c839d9a0c8824ea1128063d77233faa",
     "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
     "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
     "rustc_release": "1.97.0",
@@ -62,8 +62,8 @@
     }
   ],
   "execution": {
-    "executable_sha256": "c56ba10b8a725878f38a7c7f9ed987aa55f3a531bdbf63a32986afb01c9284c7",
-    "execution_sha256": "956c90ba4a4f8aeb5f2975a45db577b7bf2497a025211b4642345894fb64914c",
+    "executable_sha256": "560487e3603f16a863dd60f74cf1dcc2b292b4899f06193095009ba4b0b70ca0",
+    "execution_sha256": "950389937210e36cc4b8527adb5ecf17bfc1becccc2d50ca0af38eb9a72b0d23",
     "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
   }
 }
