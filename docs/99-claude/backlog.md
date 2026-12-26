@@ -559,14 +559,16 @@ plans record.
           - [x] The owner decided on 2026-12-25: T19 to T21 are repaired before S2.
           - [x] The owner pasted the [eighth request](../06-experiments/sandbox-authority-eighth-request.md): `e0d1d84`, private. It holds on Linux ([EXP-0086](../06-experiments/EXP-0086-sandbox-fifth-repair-linux.md)); [AI review](../06-experiments/ai-review-sandbox-fifth-repair.md): nothing blocks it.
           - [x] The owner decided on 2026-12-26: publish it as a draft pull request.
-          - [x] The owner pasted the [ninth request](../06-experiments/sandbox-authority-ninth-request.md): draft Sandbox pull request 33, last commit `169912a`. It holds on Linux (EXP-0086). The owner decides about the merge.
+          - [x] The owner pasted the [ninth request](../06-experiments/sandbox-authority-ninth-request.md): Sandbox pull request 33, last commit of the repair `169912a`. It holds on Linux (EXP-0086). The owner merged it on 2026-12-26 (`1252ed7`).
           - [x] **Fourth model,** of `169912a` ([EXP-0087](../06-experiments/EXP-0087-sandbox-row-on-model.md)), and its [AI review](../06-experiments/ai-review-sandbox-row-on-model.md): nothing found.
           - [x] T20 for a capability on the real program (EXP-0086).
           - [ ] T19 to T21 on macOS.
           - [x] Then the draft pull request in Sandbox, and an AI review by an agent that wrote neither side. It is labelled as an AI review, and the
             owner needs no human one. No merge without the owner.
-          - [ ] S2, after that: the harness as a draft pull request in Sandbox. It needs write access there. T6 belongs in it too.
-          - [ ] S3: predictions, generated schedules and the campaign file. The untried predictions of EXP-0079 go in.
+          - [x] S2: the harness, draft [Sandbox pull request 34](https://github.com/Marioiubas/sandbox/pull/34) ([EXP-0088](../06-experiments/EXP-0088-sandbox-authority-harness.md)), and two [AI reviews](../06-experiments/ai-review-sandbox-harness.md).
+            - [ ] Compare what GitHub's runs at `be1aecf` left, and add it to EXP-0088. The artifacts go after 30 days.
+          - [ ] S3, on the owner's word: predictions, generated schedules and the campaign file. The untried predictions of EXP-0079 go in. Leave room between steps, and check that a prediction does not change when steps take longer or shorter.
+        - [ ] CodeProof says that 1.0.0-rc.8 repairs the four log faults of EXP-0077. Not tested here. On the owner's word: a new model, predictions and runs at rc.8 or later. The rc.5 model stays as it is.
         - [ ] After AegisQ passes gate P0a and has gateway or vault code: an ADR for it.
   - [x] #17's description points to ADR-0059, EXP-0061 and the rc.9 record, and states the Windows
     concern as open.

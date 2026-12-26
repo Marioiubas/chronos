@@ -1,0 +1,145 @@
+**This review was made by an AI agent (Claude), independently. I wrote none of the code under review.**
+
+Reviewed: Sandbox 14498e60, `code/tests/chronos-authority/` and its workflow. I ran a copy in `/home/user/review-s2/`.
+
+Line numbers without a file name are `harness.py`. "Ran" means I executed it. "Altered" means I changed the data of a real good run, as `check_harness.py` does. "Read" means code only.
+
+## Verdict
+- **Committed scenarios: I found no false result.** I ran each scenario once per pin (22 + 22 + 12), and all were `success`. `chronos compare` against exp-0087, exp-0085 and exp-0080 gave 0 discrepancies.
+- **ADR-0070's S2 "shown wrong" condition can be met.** A fault can land on another step than the one meant, or strike when no such step exists, and the run is still `success` (M1–M3). This needs scenarios that are not committed yet.
+- **Before adding unknown scenarios, fix at least M1–M10.**
+
+No finding is rated high.
+
+## Medium: faults
+
+**M1. A fault can strike an MCP server's row instead of the attempt's.** `steps.c:249-277`, `harness.py:677-692`
+- `step_of` looks only at the row's kind. MCP servers also write `session.start`, `session.ready`, `session.stop` and `launch_refused` rows. `confirm_strike` does not check whose row it was.
+- Ran `x-server-ready-kill.json`: a1 with a server that starts late, a2 at t=60, `kill before ready-row` at t=10.
+
+| | Outcome |
+|---|---|
+| Harness | `success`; struck at 22.1, right after the server's `session.start`; `2:succeeded` |
+| Model | a2 is killed at its ready row; `2:error/broker_unavailable` |
+
+- Compare: 5 discrepancies, all artefacts.
+- Ran `x-server-stop-kill.json` (`kill before stop-row`): `success`, struck at 242.2 on a1's server. The model kills at a1's own stop row.
+
+**M2. `kill before supervise` is accepted when no attempt runs.** 678-681
+- The test is only whether the newest row is a stop or a refusal.
+- Ran `x-supervise-none.json`: a1 ends at 22, is revoked at 40, kill at 60. Harness: `success`, 1 daemon killed. Model: `faults_not_struck` 1, 0 daemons killed.
+- The reverse also happens. In `x-supervise-refused.json` a1 was running and a2 had just been refused. The harness said "no attempt ran" and made the run inconclusive.
+
+**M3. `store-book` also matches the file written while a daemon starts (`revocation::recover`).** `steps.c:301-324`
+- Ran `x-recover-store2.json`: `kill before store-book` at 20, then `slow before store-book` at 21. The pause struck at 60.1, in the second daemon's start-up. Harness: `success`, `faults_not_struck` 0. Model: 1.
+
+**M4. The harness's own log watcher changes what a crash does.** 308
+- `watch()` holds one SQLite connection open for the whole run. If the daemon is killed after the WAL fsync and before the WAL index is updated, that connection seems to keep the next daemon from recovering the WAL. The mechanism is my inference; the effect is measured.
+- The fsynced row is lost and its number is reused.
+- Ran `x-after-revoke-kill.json` (`kill after revoke-row`), 3 runs each:
+
+| Harness | Attempt 3 | Status |
+|---|---|---|
+| As committed | `3:succeeded` | inconclusive, "the library and the log differ in rows [4, 4]" |
+| Copy whose watcher has no connection | `3:refused/revoked`, as predicted | success |
+
+- So it is noticed, but for a misleading reason, and this fault cannot be tested. A reader could mistake it for a Sandbox bug.
+- T2 is not affected: same result with and without the watcher.
+
+**M5. A pause can hold up other commands, although README line 80 says such scenarios are refused.** 148-150
+- The check uses the fault's `at`, not when it strikes.
+- Ran `x-pause-renew-holds.json`: fault at=2, struck at 30, and the revocation sent at 35 waited until 50.1. Harness: `success`, `2:ok`. Model: `2:error`.
+- `x-pause-holds-others.json` shows the same with a stop row.
+
+**M6. Too long a pause, and output pacing that does not work, are not noticed.** 702-706; nothing in `confirm()` looks at outputs
+- Pauses have only a lower bound. With `steps.c` pausing three times too long, T20 and T7 were still `success` (T20's revocation was answered at 180 instead of 100). README line 45 says "as long as asked".
+- With pacing set to 0, T6 and all three T13 runs were `success` with `1:succeeded`, because the outputs were read before the revocation or lease end came.
+- Pacing does work in the committed `steps.c`. But the harness would not notice if it stopped, and `check_harness.py` has no lie for either case.
+
+**M7. A `log-down` window counts as struck if it refused any row at all.** 645-648
+- Ran `x-log-down-other.json`: only MCP server rows were refused. Status `success`, while the same file says `rows_not_written: 0`.
+
+## Medium: false failures of a correct daemon (all ran, all at 169912a)
+
+**M8. b3, b4 and b7 fail when a good renewal is followed by a refused one.** 564-580
+- `extended` compares with the original lease, so the first renewal's extension is credited to the second.
+- `x-two-renewals.json`: all three fail; the model says they hold. The lease end is also set wrongly (141 instead of 121), so b6 and b19 silently become `not_exercised`.
+
+**M9. b22 fails with two attempts that both have outputs.** 520-527
+- Both get the first `reading` event, and a reused file descriptor joins the two reads.
+- `x-two-outputs.json`: "still read 131 ticks after it was revoked". Its result had come at 30.4.
+
+**M10. b19 fails when the success was decided in time and recorded late.** 909-912
+- The code compares the lease end with the answer. The model uses the moment of decision.
+- `x-lease-ends-in-stop-row.json`: b19 `fail`; model `not_exercised`.
+
+## Medium: wrong command (question 4)
+
+**M11. Rows go to the wrong command when an attempt id is reused.** 555-560
+- If the first command got no row and the second's result has no session id (daemon killed), the second's rows go to the first.
+- Ran `x-same-id.json`: outcome says `2.session.start`; it was command 3.
+- Ran `x-same-id-revoked.json`: the attempt that was refused is marked revoked, and the one that ran and was revoked is not. b16 and b18 become `not_exercised`; the model exercises both.
+
+## Medium: broken properties the checks miss (altered data; no check failed unless stated)
+
+| Check | Lines | What was altered in |
+|---|---|---|
+| b6 | 905 | Launched 3 ticks after its lease ended, then ran 200 ticks. b6 is not even looked at. |
+| b7 | 865-868 | Started while the log was down, its start row came 2 s later. Only the row's existence is checked. |
+| b8 | 872-876 | The stop row came 1 s after "succeeded" was reported. |
+| b3 | 828-835 | Renewal answered ok and extended, with no row written and none refused. |
+| b1 | 792 | Requested inside a revocation's term, let in, succeeded after the term. b1 misses it at both pins. At 169912a b16 and b18 catch it; at 4ede5de nothing does. |
+| b25 | 815-817 | Asked 1 tick before a 40-tick pause ended, row 49 ticks later. The whole pause is excused; the model excuses only the overlap. |
+| b24 | 917 | Launched 4.5 ticks after it was revoked. The model allows none. This `LAUNCH` tolerance of 0.5 s is not in the README. |
+| b9 | 880-883 | There is no start row at all: still `pass`. |
+
+Further gaps:
+- **b20 sees only a server whose call is working.** Ran `x-idle-server.json`: last sign of life at 12.1, while the server's own stop row came at 61.8. An idle server that outlives its attempt would pass. The server's stop row is in the log and is not used.
+- **b20 at 4ede5de (read).** A server started for an attempt that is already over is reported only as b24, which that pin drops. b20's title covers it.
+- **b14 on a normal end (read).** The last sign is written before the exit, so `pass` says nothing about other processes left behind.
+- **b23 (read, 953).** It ignores whether the revocation had already expired.
+- **b5 (read, 849-855).** It goes by command number, not by start time.
+- **b11, b12, b13, b17.** They say `not_exercised`. That is right only because such scenarios are refused.
+
+## Low
+
+- **L1. Kept evidence is less than claimed.** `keep()` (1051-1073) drops `brokerd.log` and the `c/at-N` log copies that prove where a fault struck (seen in the `kept/` listing). S2 asks for "every log", and the workflow header says it "keeps everything it left". Collect also deletes nearly everything of `check_harness.py`'s good runs, so they cannot be re-examined.
+- **L2. Leases are shorter than the scenario says.** In `control-renewed` the renewed lease ends at 121.0; the scenario implies 130. Sandbox counts whole seconds. README line 30 and `time_mapping` do not say so. I found no changed outcome from it.
+- **L3. README line 35:** an MCP server writes signs of life only during its call, not always.
+- **L4. README line 44:** "where it was named" is not true in M1–M3.
+- **L5. Stopping the harness leaves its daemon.** After SIGTERM to `harness.py`, one `brokerd` of the run was still there (idle limit 600 s). I stopped it.
+- **L6. Read:**
+  - `end()` signals the last daemon's PID without checking that it is still that process, and it is called twice.
+  - `send()` has no timeout, so a daemon that never answers hangs the run until the job limit.
+  - `build.sh` adds a worktree entry to the user's repository.
+  - Nothing checks the wall clock for a step during a run.
+- **L7. Read:** `unsynced` keeps only the last row of a group commit, so an `after` fault on an earlier row in the batch would be missed or strike a later one.
+
+## Checked and found sound
+- **The harness's self-check:** `check_harness.py` at 169912a gave 51 checks, 0 wrong.
+- **`steps.so`:** my own compile has the hash in `build.json`.
+- **System calls:** all three `brokerd` binaries import the same file-writing calls. `pwrite64`, `fsync`, `open*` and `rename` cover the log and the three state files, and both state-file writers use `.json.tmp`. A missed row would show as "the library and the log differ".
+- **`steps.c`, read:** errno is kept, there are no partial reads, and refusing a page makes SQLite roll back. Locks held during a pause are those a slow disk would hold.
+- **Preload:** the attempt's bwrap, shim, `mcp connect` and server had neither the variables nor `steps.so`.
+- **Concurrency:** eight attempts at once with one workload revocation were all attributed correctly.
+- **Other faults that worked:** kill with a live MCP server, `slow before store-book` for a capability, `slow after stop-row`, `records-down` on a fence.
+- **Workflow exit status:** with `bash -eo pipefail`, an inconclusive run piped to `tee` gave exit 1. I see no way for it to be green with an invalid run.
+- **Workflow secrets, read:** read-only token, credentials not persisted, no secrets used. In one run's `kept/` I saw no keys.
+- **README's table of commits** matches my runs (T21 not tested).
+
+## Not checked
+- The real GitHub run and its artifacts, `build.sh`, and other kernels.
+- `check_harness.py` at 4ede5de, and `--runs 3` or a loaded machine. Timing flakiness is therefore untested.
+- Whether the binaries really come from the pinned sources.
+
+## Reproduce
+From `/home/user/review-s2/chronos-authority`:
+`PYTHONDONTWRITEBYTECODE=1 python3 -I harness.py /home/user/b/169912a /home/user/rv/x ../attacks/x-NAME.json`
+
+In `/home/user/review-s2/`:
+- `attacks/`: the scenarios, `gen.py` and `unit.py` (the altered runs)
+- `attacks-1.txt`: output of the first batch
+- `nowatch/`: the harness without the watcher's connection
+- `bad/nopace` and `bad/long`: builds with the two changed `steps.c`
+
+`/home/user/rv` is removed and no daemon is left. I changed nothing in `/home/user/sandbox`, `/home/user/b` or `/home/user/chronos`. The modified `EXP-0086-sandbox-fifth-repair-linux.md` in Chronos is not mine.

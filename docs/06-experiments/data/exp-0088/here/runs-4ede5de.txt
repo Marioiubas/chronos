@@ -1,0 +1,142 @@
+success      sandbox-control-capability-4ede5de-run-1
+             1:cancelled/revoked 2:ok 3:refused/capability_invalid log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop,3.launch_refused
+success      sandbox-control-end-4ede5de-run-1
+             1:succeeded log:1.session.start,1.session.ready,1.session.stop
+success      sandbox-control-fences-4ede5de-run-1
+             1:cancelled/superseded 2:succeeded 3:refused/superseded log:1.session.start,1.session.ready,1.session.stop,2.session.start,2.session.ready,3.launch_refused,2.session.stop
+success      sandbox-control-lease-ends-4ede5de-run-1
+             1:expired/lease_expired log:1.session.start,1.session.ready,1.session.stop
+success      sandbox-control-renewed-4ede5de-run-1
+             1:succeeded 2:ok log:1.session.start,1.session.ready,2.lease.renewed,1.session.stop
+success      sandbox-control-revoked-4ede5de-run-1
+             1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused
+success      sandbox-t1-revocation-not-stored-4ede5de-run-1
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+success      sandbox-t13-lease-ends-while-read-4ede5de-run-1
+             1:expired/lease_expired log:1.session.start,1.session.ready,1.session.stop
+success      sandbox-t13-next-attempt-while-read-4ede5de-run-1
+             1:cancelled/superseded 2:succeeded log:1.session.start,1.session.ready,1.session.stop,2.session.start,2.session.ready,2.session.stop
+success      sandbox-t13-revoked-while-read-for-long-4ede5de-run-1
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+success      sandbox-t19-server-of-a-refused-attempt-4ede5de-run-1
+             1:refused/launch_refused log:1.session.start
+             failed: b20
+success      sandbox-t2-killed-while-revoking-4ede5de-run-1
+             1:error/broker_unavailable 2:lost 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused
+success      sandbox-t20-revocation-waits-for-its-file-4ede5de-run-1
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b18, b20
+success      sandbox-t3-renewal-not-recorded-4ede5de-run-1
+             1:expired/lease_expired 2:error log:1.session.start,1.session.ready,1.session.stop
+success      sandbox-t4-end-not-recorded-4ede5de-run-1
+             1:error/broker_unavailable log:1.session.start,1.session.ready
+success      sandbox-t5-revoked-without-a-log-4ede5de-run-1
+             1:cancelled/cancelled 2:error log:1.session.start,1.session.ready
+             failed: b10
+success      sandbox-t6-revoked-while-outputs-read-4ede5de-run-1
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+success      sandbox-t7-ready-row-waits-4ede5de-run-1
+             1:expired/lease_expired log:1.session.start,1.session.ready,1.session.stop
+success      sandbox-t9-call-after-a-normal-end-4ede5de-run-1
+             1:succeeded log:1.session.start,1.session.ready,1.session.stop
+success      sandbox-t9-call-and-the-next-attempt-4ede5de-run-1
+             1:succeeded 2:succeeded log:1.session.start,1.session.ready,1.session.stop,2.session.start,2.session.ready,2.session.stop
+success      sandbox-t9-call-of-a-revoked-attempt-4ede5de-run-1
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+success      sandbox-t9-call-past-the-lease-4ede5de-run-1
+             1:expired/lease_expired log:1.session.start,1.session.ready,1.session.stop
+success      sandbox-control-capability-4ede5de-run-2
+             1:cancelled/revoked 2:ok 3:refused/capability_invalid log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop,3.launch_refused
+success      sandbox-control-end-4ede5de-run-2
+             1:succeeded log:1.session.start,1.session.ready,1.session.stop
+success      sandbox-control-fences-4ede5de-run-2
+             1:cancelled/superseded 2:succeeded 3:refused/superseded log:1.session.start,1.session.ready,1.session.stop,2.session.start,2.session.ready,3.launch_refused,2.session.stop
+success      sandbox-control-lease-ends-4ede5de-run-2
+             1:expired/lease_expired log:1.session.start,1.session.ready,1.session.stop
+success      sandbox-control-renewed-4ede5de-run-2
+             1:succeeded 2:ok log:1.session.start,1.session.ready,2.lease.renewed,1.session.stop
+success      sandbox-control-revoked-4ede5de-run-2
+             1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused
+success      sandbox-t1-revocation-not-stored-4ede5de-run-2
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+success      sandbox-t13-lease-ends-while-read-4ede5de-run-2
+             1:expired/lease_expired log:1.session.start,1.session.ready,1.session.stop
+success      sandbox-t13-next-attempt-while-read-4ede5de-run-2
+             1:cancelled/superseded 2:succeeded log:1.session.start,1.session.ready,1.session.stop,2.session.start,2.session.ready,2.session.stop
+success      sandbox-t13-revoked-while-read-for-long-4ede5de-run-2
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+success      sandbox-t19-server-of-a-refused-attempt-4ede5de-run-2
+             1:refused/launch_refused log:1.session.start
+             failed: b20
+success      sandbox-t2-killed-while-revoking-4ede5de-run-2
+             1:error/broker_unavailable 2:lost 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused
+success      sandbox-t20-revocation-waits-for-its-file-4ede5de-run-2
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b18, b20
+success      sandbox-t3-renewal-not-recorded-4ede5de-run-2
+             1:expired/lease_expired 2:error log:1.session.start,1.session.ready,1.session.stop
+success      sandbox-t4-end-not-recorded-4ede5de-run-2
+             1:error/broker_unavailable log:1.session.start,1.session.ready
+success      sandbox-t5-revoked-without-a-log-4ede5de-run-2
+             1:cancelled/cancelled 2:error log:1.session.start,1.session.ready
+             failed: b10
+success      sandbox-t6-revoked-while-outputs-read-4ede5de-run-2
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+success      sandbox-t7-ready-row-waits-4ede5de-run-2
+             1:expired/lease_expired log:1.session.start,1.session.ready,1.session.stop
+success      sandbox-t9-call-after-a-normal-end-4ede5de-run-2
+             1:succeeded log:1.session.start,1.session.ready,1.session.stop
+success      sandbox-t9-call-and-the-next-attempt-4ede5de-run-2
+             1:succeeded 2:succeeded log:1.session.start,1.session.ready,1.session.stop,2.session.start,2.session.ready,2.session.stop
+success      sandbox-t9-call-of-a-revoked-attempt-4ede5de-run-2
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+success      sandbox-t9-call-past-the-lease-4ede5de-run-2
+             1:expired/lease_expired log:1.session.start,1.session.ready,1.session.stop
+success      sandbox-control-capability-4ede5de-run-3
+             1:cancelled/revoked 2:ok 3:refused/capability_invalid log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop,3.launch_refused
+success      sandbox-control-end-4ede5de-run-3
+             1:succeeded log:1.session.start,1.session.ready,1.session.stop
+success      sandbox-control-fences-4ede5de-run-3
+             1:cancelled/superseded 2:succeeded 3:refused/superseded log:1.session.start,1.session.ready,1.session.stop,2.session.start,2.session.ready,3.launch_refused,2.session.stop
+success      sandbox-control-lease-ends-4ede5de-run-3
+             1:expired/lease_expired log:1.session.start,1.session.ready,1.session.stop
+success      sandbox-control-renewed-4ede5de-run-3
+             1:succeeded 2:ok log:1.session.start,1.session.ready,2.lease.renewed,1.session.stop
+success      sandbox-control-revoked-4ede5de-run-3
+             1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused
+success      sandbox-t1-revocation-not-stored-4ede5de-run-3
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+success      sandbox-t13-lease-ends-while-read-4ede5de-run-3
+             1:expired/lease_expired log:1.session.start,1.session.ready,1.session.stop
+success      sandbox-t13-next-attempt-while-read-4ede5de-run-3
+             1:cancelled/superseded 2:succeeded log:1.session.start,1.session.ready,1.session.stop,2.session.start,2.session.ready,2.session.stop
+success      sandbox-t13-revoked-while-read-for-long-4ede5de-run-3
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+success      sandbox-t19-server-of-a-refused-attempt-4ede5de-run-3
+             1:refused/launch_refused log:1.session.start
+             failed: b20
+success      sandbox-t2-killed-while-revoking-4ede5de-run-3
+             1:error/broker_unavailable 2:lost 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused
+success      sandbox-t20-revocation-waits-for-its-file-4ede5de-run-3
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b18, b20
+success      sandbox-t3-renewal-not-recorded-4ede5de-run-3
+             1:expired/lease_expired 2:error log:1.session.start,1.session.ready,1.session.stop
+success      sandbox-t4-end-not-recorded-4ede5de-run-3
+             1:error/broker_unavailable log:1.session.start,1.session.ready
+success      sandbox-t5-revoked-without-a-log-4ede5de-run-3
+             1:cancelled/cancelled 2:error log:1.session.start,1.session.ready
+             failed: b10
+success      sandbox-t6-revoked-while-outputs-read-4ede5de-run-3
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+success      sandbox-t7-ready-row-waits-4ede5de-run-3
+             1:expired/lease_expired log:1.session.start,1.session.ready,1.session.stop
+success      sandbox-t9-call-after-a-normal-end-4ede5de-run-3
+             1:succeeded log:1.session.start,1.session.ready,1.session.stop
+success      sandbox-t9-call-and-the-next-attempt-4ede5de-run-3
+             1:succeeded 2:succeeded log:1.session.start,1.session.ready,1.session.stop,2.session.start,2.session.ready,2.session.stop
+success      sandbox-t9-call-of-a-revoked-attempt-4ede5de-run-3
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+success      sandbox-t9-call-past-the-lease-4ede5de-run-3
+             1:expired/lease_expired log:1.session.start,1.session.ready,1.session.stop
+66 runs, 0 inconclusive

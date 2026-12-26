@@ -11,7 +11,7 @@ tags: [chronos]
 
 **Status: accepted** 2026-12-24 by the owner, with the recommended answer to each of the
 [questions](#questions-for-the-owner). **S1 is done** ([below](#s1-the-model)), and Sandbox's
-repair has been [tested on Linux](#the-repair-5b294e4). S2 waits for the owner's decision about publishing. This ADR
+repair has been [tested on Linux](#the-repair-5b294e4). **S2 is built** ([below](#s2-the-harness)). This ADR
 covers the second item of Phase 3 in the owner's directive of 2026-12-20: "Sandbox and AegisQ: execution grants, revocation,
 rerouting obligations, audit availability and policy consistency."
 
@@ -210,6 +210,20 @@ Added 2026-12-26. The fourth model, `sandbox-authority-169912a`, is for the draf
 - **Nothing was found.** The moment between the last question and the launch is a limit of Sandbox and of the model.
 - If the branch gets another commit before it is merged, that commit is tested, and gets a model of its own only if these steps change.
 
+### S2: the harness
+
+**Built 2026-12-26,** on the owner's yes, as the draft [Sandbox pull request 34](https://github.com/Marioiubas/sandbox/pull/34) ([EXP-0088](../06-experiments/EXP-0088-sandbox-authority-harness.md)). It changes nothing in `code/crates/`. The owner decides about the merge.
+
+| Asked for | What there is |
+|---|---|
+| T1 to T4 in Linux CI, and T6 | T1 to T6 at `b5bd38c`, T19 and T20 at `4ede5de`. None of them at `169912a`, except that T5 is reported as failed there too, as decided |
+| Every log, record file and exit status is kept | In the workflow's artifacts, for 30 days. The observation files are in Chronos |
+| Wrong if a fault strikes at another step unnoticed | **An [AI review](../06-experiments/ai-review-sandbox-harness.md) could bring that about, twice,** with scenarios that were not committed. Each way is closed or stated as a limit |
+
+T21 is not in it: it happens at a step that is no system call. All scenarios were known, so this tests the harness and not the model.
+
+**What S3 has to respect:** in the model steps take time, in the real program next to none. A scenario has to leave room between its steps, and its prediction should be the same when steps take longer or shorter.
+
 ### What happens to #3 and #5
 
 - They are not merged, and their formats are not adopted.
@@ -254,7 +268,7 @@ reroute gets no permission from the first attempt and keeps the first destinatio
 
 - Chronos gets a third real target, where the state is spread over a log, files and memory.
 - **A container can run it.** Sandbox's own CI already runs its sandbox on Ubuntu, so S2 should need no new kind of machine.
-- S2 needs write access to Sandbox, which this session does not have. It would be asked for then.
+- S2 needed write access to Sandbox. The owner gave it on 2026-12-26.
 - A fault placed by a tool shows that something *can* happen, not how often.
 - If Sandbox repairs T1 to T4 first, the pin stays, and the repaired commit becomes a second model name.
 

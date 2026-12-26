@@ -1,0 +1,110 @@
+**Second review of the Chronos harness in Sandbox, by an AI agent (it wrote none of the code).** 14498e60 against 3962872, only `code/tests/chronos-authority/`. Line numbers are in the new `harness.py` unless another file is named.
+
+## Summary
+- The committed scenarios are not affected by anything below.
+- M1 to M11 no longer reproduce as reported. M3 and M7 remain for state files, and M5 remains for MCP servers.
+- `confirm_margin`, `held_by` and `in_whole_seconds` have new faults. An older false failure of b21 also turned up.
+
+## What I ran
+All scenarios of my own ran at 169912a.
+- **Hashes:** the binaries and `steps.so` of all three builds match `build.json`.
+- **Committed scenarios, twice per pin:** 44, 44 and 24 runs. All were `success`, with 0 discrepancies and 0 not_observable against the models.
+- **`check_harness.py` at 169912a and 4ede5de:** 86 checks each, 0 wrong.
+- **My 31 old scenarios, the 14 in `check/`, and 57 new ones**, compared with predictions where the model accepts them.
+- **Altered:** two `steps.c` variants, and nine changes to data of good runs at each pin (eight at b5bd38c).
+- **Only read:** the L6 and L7 fixes, `build.sh`, the workflow.
+
+## New or remaining mistakes
+
+### High
+**H1. b21 fails for a correct daemon (584, 1106).**
+- `orphaned` requires the first sign of life to come before the kill. With `kill before ready-row` the program is already launched and can write its first sign just after the kill.
+- Seen in 2 of about 160 runs with that fault, status `success`: `z-ready-kill` (start a1 at 1 work 50, start a2 at 60 work 20, kill before ready-row at 1), run 22 of 36, and `y-start-kill-start`. In the first, the sign came 0.13 ms after the strike.
+- The line is old; I missed it last time. `check/server-row-is-no-step` has the same fault, but `check_harness.py` looks only at b15 there.
+
+### Medium: a wrong run counts
+**N1. `confirm_margin` never works for `records-down` (728).**
+- It compares with `"files-down"`, a kind that does not exist.
+- `y-fence-late`: fence 1 at 1 work 20; fence 2 at 48; fence 3 at 80; records-down at 50 for 40. Result: `success`, 2:succeeded. Model: 2:refused/broker_unavailable, 4 discrepancies.
+- With the word corrected in a copy, this run becomes inconclusive and `t1` stays `success`.
+
+**N2. The margin of 10 ticks is too small for fenced attempts (48, 732–737).**
+- By probing the model with `log-down` at every tick, a stop row comes about 11 ticks later there if the attempt has a fence, and about 16 if it first supersedes another.
+- `z-margin-fence`: fence 1, lease 100, work 40 at 1; fence 2 at 70; log-down at 53 for 40. 3/3 `success`, 4 discrepancies.
+- `z-margin-supersede` and its `-kill` variant (fences 1, 2, 3 at 1, 50, 110; fault at 94): 3/3 each `success` with discrepancies. In the kill variant another command is struck.
+
+**N3. The margin looks only at steps before the fault, not at commands sent just after it.**
+- `y-ready-kill-revoke`: start at 20, revoke at 22, kill before ready-row from 10. 4/4 `success`. Model: the kill never strikes; 7 discrepancies.
+- `y-start-kill-start` (second start 3 ticks later): 6 discrepancies.
+- Without any fault, `z-tight-55` (lease 60, work 55): 2/2 `success` here, expired in the model.
+
+**N4. `in_whole_seconds` ignores faults (669) and is skipped if any renewal has no row (659).**
+- `y-whole-seconds-log`: lease 60 renewed by 100 at 30, log-down at 132. The lease ends at 121 here and 130 in the model. `success`, 2 discrepancies.
+- `z-ws-silent`: the same, with a second renewal refused at 80 and work 120. 2/2 `success`, b6 differs from the model.
+
+**N5. `records-down` counts files that a daemon writes while it starts (777; `steps.c:333–340`).**
+- The `revokes` filter is only in `strike()`, not in the refusal.
+- `y-recovery-refused`: revoke at 20, kill before store-book at 20, records-down 50–80, start at 60. 4/4 `success`; the only refusal is the second daemon's own at 60.1.
+- `compare` shows nothing here, as the model does not count windows that refuse nothing. This is what is left of M3 and M7.
+
+**N6. Nothing checks that a strike hit the first step due.**
+- I altered `steps.c` so that the first matching step passes and the second is struck. `z-two-stops` (stops of a1 and a2, kill from 10): `success`, a2 killed instead of a1, outcome discrepancy. `z-two-revokes`: `success`.
+- It needs a faulty library, but that is what ADR-0070 S2 names and what `check_harness.py` is for. A lie "second" is missing. Remedy: no step of that name, by a command, between `f.at` and the strike.
+
+### Medium: a valid run is refused
+**V1. `held_by` for `claim-fence` returns every fenced start that is still running (844).**
+- So a fault at the fence of the attempt that supersedes a running fenced one, the most natural use, is always inconclusive: "struck where 2 commands may have been".
+- `y-claim-kill` (fence 1 at 1 work 100, fence 2 at 30, kill before claim-fence from 20): 4/4. `y-pause-claim`: 4/4. The model accepts both.
+- If the running attempt has no fence, it works (2/2, 0 discrepancies). A start that already has its first row cannot be at that step.
+- Two revocations at the same tick with a fault at `store-book` are refused for the same reason.
+
+**V2. "Was ready and never got its call" (757) also strikes when the attempt was revoked in between.**
+- `z-late-server` (mcp at 1, revoke at 2): 5/5 inconclusive. The daemon ended the server correctly. `y-server-late-revoked`: the same.
+
+### Low
+- **A held MCP server is not noticed (881).** `z-pause-server2`: start with mcp at 20, revoke at 21 paused 40 ticks. The server's ready row waits until 61.1; 2/2 `success`. With `mcp_start`, `confirm_server` catches it.
+- **Pauses up to 1 s too long pass (824).** With 0.8 s added in `steps.c`, T7, T19 and T20 stay `success`.
+- **`slow after ready-row` (read):** the first visible change is the stop row, so it is inconclusive unless the work ends soon after. The model has no such fault.
+- **A renewal that fails while the attempt ends before its lease** gives `not_observable` for b3, b4 and b7; one sent after the end, or for an attempt without a lease, gives it for b4. The model says "holds". Honest, but not under Limits.
+- **A lower fence started after a higher one was taken** fails only b5, and only if the higher one ran (962, 1036). With altered data where it was refused, nothing failed.
+
+## Your first question
+
+| Item | State |
+|---|---|
+| M1, M2, M4 | Gone. The old scenarios are inconclusive, or agree with the model |
+| M3 | Gone for strikes; still there for `records-down` (N5) |
+| M5 | Gone for commands; still there for MCP servers |
+| M6 | Gone beyond the 1 s tolerance |
+| M7 | Gone for the log; still there for files (N5) |
+| M8, M9, M10, M11 | Gone; 0 discrepancies |
+| Missed checks (b1, b3, b6, b7, b8, b9, b24, b25) | Each has an alteration in `check_harness.py` that now fails, or for b9 is `not_observable`. My own variants for b1, b2, b5, b8, b14, b16, b18, b19, b20 and b25 also failed where the pin promises the check. Up to 0.5 s for b24 is now stated |
+| b20, b23, b5 by time | Gone. An idle server is seen until it ends |
+| b14 | Partly. A second process is watched; the rest is stated |
+| b11, b12, b13, b17 | As before: never exercised |
+| L1 | Gone in the folder. The workflow header (outside it) still says "keeps everything it left" |
+| L2, L3 | Gone |
+| L4 | Mostly; see README below |
+| L5 | Gone. SIGTERM left no daemon (tested once) |
+| L6 | Gone by reading. The clock check sees only the net change at the end |
+| L7 | Gone by reading |
+
+`leases()` was right in every run I made. `confirm_alone` refused no run in which nothing had waited.
+
+## README sentences that are not true
+1. "5 ticks after a revocation's or a renewal's, 10 after an attempt's. In the model steps take that much longer": not for fenced attempts (N2).
+2. "The end of a time without a log or files keeps the same distance": not for files (N1).
+3. "A row or file of one of the commands was refused in that time", and that what a daemon writes while it starts is no such step: not for `records-down` (N5).
+4. "If a lease ended earlier than the scenario says, nothing was due in between": faults are left out, and so are runs with a refused renewal (N4).
+5. "No other command waited for the log while a pause held it": a command's MCP server may have.
+6. "Neither shorter nor longer": up to 1 s longer passes.
+
+What it says about the merged version, reading copies of the log, the daemon's log, the log at every strike and the 0.5 s holds.
+
+## Not checked
+- The workflow on GitHub, `build.sh`, macOS.
+- My new fault scenarios at 4ede5de and b5bd38c.
+- Behaviour on a heavily loaded machine (at most 6 runs at once).
+- Clock steps, real disk-full, WAL checkpoints during a copy.
+
+I changed nothing in `/home/user/sandbox`, `/home/user/b` or `/home/user/chronos`, and published nothing. `/home/user/rw` is removed and no daemon of mine runs. Scenarios (`att/`), altered libraries (`bad/`), `lag.py`, `unit2.py`, `cmp.py` and outputs are in `/home/user/review-s2/second/`.

@@ -94,8 +94,24 @@ mishap is out.
 | **New:** a start without a fence, for another workload, while a fence's file is slow by 5 s | 6.14 s in `00c5bc8` and `e0d1d84`, now 1.32 s |
 | The same for the workload that gets the fence | It is let in while the fence is not on file, and ends as `superseded` if it still runs then. That is as if it had come first |
 
-The author read the changes after `e0d1d84`. The [AI review](ai-review-sandbox-fifth-repair.md) was of `e0d1d84`; it was not repeated. Sandbox names a further AI review of these changes. Its public checks cannot be seen from here.
+The author read the changes after `e0d1d84`. The [AI review](ai-review-sandbox-fifth-repair.md) was of `e0d1d84`; it was not repeated. Sandbox names a further AI review of these changes. Its public checks could not be seen from here at that time.
 Output: [trials](data/sandbox-trials-2026-12-26/pull-request-33.txt).
+
+### Four more commits: `eb70709`
+
+At `169912a`, GitHub's tests failed on both versions of macOS. The fault was in the new test, not in the program. Pull request 33 then went on to `eb707098d1a7d7714502325b2ef9e57420c8f993`, and **all of its checks on GitHub are green
+there** (seen on 2026-12-26).
+
+| Read and run here | Result |
+|---|---|
+| The whole difference to `169912a` | The macOS backend of the launcher, two test files and notes. **Nothing in the daemon,** so no model of its own is needed |
+| fmt; a build of the workspace; clippy for the launcher and the conformance tests | clean |
+| Conformance tests `m15_leases`, `m17_ending`, `m17_over` | 3, 4 and 10 passed, 0 failed |
+| All tests of the launcher | 65 passed, 0 failed, 1 ignored |
+
+The whole suite was not repeated here. GitHub ran it. The macOS code was read and not run.
+
+**The owner merged pull request 33 on 2026-12-26:** `main` is at `1252ed7e3210476b10f244002d44d34f72f7ea9c`, whose files are those of `eb70709`.
 
 ## Limits
 

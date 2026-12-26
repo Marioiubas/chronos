@@ -1,0 +1,91 @@
+success      sandbox-control-capability-b5bd38c-run-1
+             1:cancelled/revoked 2:ok 3:refused/capability_invalid log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop,3.launch_refused
+success      sandbox-control-end-b5bd38c-run-1
+             1:succeeded log:1.session.start,1.session.ready,1.session.stop
+success      sandbox-control-fences-b5bd38c-run-1
+             1:cancelled/superseded 2:succeeded 3:refused/superseded log:1.session.start,1.session.ready,1.session.stop,2.session.start,2.session.ready,3.launch_refused,2.session.stop
+success      sandbox-control-lease-ends-b5bd38c-run-1
+             1:expired/lease_expired log:1.session.start,1.session.ready,1.session.stop
+success      sandbox-control-renewed-b5bd38c-run-1
+             1:succeeded 2:ok log:1.session.start,1.session.ready,2.lease.renewed,1.session.stop
+success      sandbox-control-revoked-b5bd38c-run-1
+             1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused
+success      sandbox-t1-revocation-not-stored-b5bd38c-run-1
+             1:succeeded 2:error log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b2
+success      sandbox-t2-killed-while-revoking-b5bd38c-run-1
+             1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,3.session.start,3.session.ready,3.session.stop
+             failed: b2
+success      sandbox-t3-renewal-not-recorded-b5bd38c-run-1
+             1:expired/lease_expired 2:error log:1.session.start,1.session.ready,1.session.stop
+             failed: b3, b4, b7
+success      sandbox-t4-end-not-recorded-b5bd38c-run-1
+             1:succeeded log:1.session.start,1.session.ready
+             failed: b8
+success      sandbox-t5-revoked-without-a-log-b5bd38c-run-1
+             1:succeeded 2:error log:1.session.start,1.session.ready,1.session.stop
+             failed: b10
+success      sandbox-t6-revoked-while-outputs-read-b5bd38c-run-1
+             1:succeeded 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b1, b2
+success      sandbox-control-capability-b5bd38c-run-2
+             1:cancelled/revoked 2:ok 3:refused/capability_invalid log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop,3.launch_refused
+success      sandbox-control-end-b5bd38c-run-2
+             1:succeeded log:1.session.start,1.session.ready,1.session.stop
+success      sandbox-control-fences-b5bd38c-run-2
+             1:cancelled/superseded 2:succeeded 3:refused/superseded log:1.session.start,1.session.ready,1.session.stop,2.session.start,2.session.ready,3.launch_refused,2.session.stop
+success      sandbox-control-lease-ends-b5bd38c-run-2
+             1:expired/lease_expired log:1.session.start,1.session.ready,1.session.stop
+success      sandbox-control-renewed-b5bd38c-run-2
+             1:succeeded 2:ok log:1.session.start,1.session.ready,2.lease.renewed,1.session.stop
+success      sandbox-control-revoked-b5bd38c-run-2
+             1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused
+success      sandbox-t1-revocation-not-stored-b5bd38c-run-2
+             1:succeeded 2:error log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b2
+success      sandbox-t2-killed-while-revoking-b5bd38c-run-2
+             1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,3.session.start,3.session.ready,3.session.stop
+             failed: b2
+success      sandbox-t3-renewal-not-recorded-b5bd38c-run-2
+             1:expired/lease_expired 2:error log:1.session.start,1.session.ready,1.session.stop
+             failed: b3, b4, b7
+success      sandbox-t4-end-not-recorded-b5bd38c-run-2
+             1:succeeded log:1.session.start,1.session.ready
+             failed: b8
+success      sandbox-t5-revoked-without-a-log-b5bd38c-run-2
+             1:succeeded 2:error log:1.session.start,1.session.ready,1.session.stop
+             failed: b10
+success      sandbox-t6-revoked-while-outputs-read-b5bd38c-run-2
+             1:succeeded 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b1, b2
+success      sandbox-control-capability-b5bd38c-run-3
+             1:cancelled/revoked 2:ok 3:refused/capability_invalid log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop,3.launch_refused
+success      sandbox-control-end-b5bd38c-run-3
+             1:succeeded log:1.session.start,1.session.ready,1.session.stop
+success      sandbox-control-fences-b5bd38c-run-3
+             1:cancelled/superseded 2:succeeded 3:refused/superseded log:1.session.start,1.session.ready,1.session.stop,2.session.start,2.session.ready,3.launch_refused,2.session.stop
+success      sandbox-control-lease-ends-b5bd38c-run-3
+             1:expired/lease_expired log:1.session.start,1.session.ready,1.session.stop
+success      sandbox-control-renewed-b5bd38c-run-3
+             1:succeeded 2:ok log:1.session.start,1.session.ready,2.lease.renewed,1.session.stop
+success      sandbox-control-revoked-b5bd38c-run-3
+             1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused
+success      sandbox-t1-revocation-not-stored-b5bd38c-run-3
+             1:succeeded 2:error log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b2
+success      sandbox-t2-killed-while-revoking-b5bd38c-run-3
+             1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,3.session.start,3.session.ready,3.session.stop
+             failed: b2
+success      sandbox-t3-renewal-not-recorded-b5bd38c-run-3
+             1:expired/lease_expired 2:error log:1.session.start,1.session.ready,1.session.stop
+             failed: b3, b4, b7
+success      sandbox-t4-end-not-recorded-b5bd38c-run-3
+             1:succeeded log:1.session.start,1.session.ready
+             failed: b8
+success      sandbox-t5-revoked-without-a-log-b5bd38c-run-3
+             1:succeeded 2:error log:1.session.start,1.session.ready,1.session.stop
+             failed: b10
+success      sandbox-t6-revoked-while-outputs-read-b5bd38c-run-3
+             1:succeeded 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b1, b2
+36 runs, 0 inconclusive

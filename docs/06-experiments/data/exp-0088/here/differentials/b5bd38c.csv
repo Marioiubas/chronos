@@ -1,0 +1,805 @@
+# chronos-results/1 experiment=sandbox-control-capability runs=3 revision=579be16c9ea58ae3d59d46956d3e6467f1569caa tree=clean sources=9cf7b7971b85544bbd7ac1667702aacea7fd0bca82008eec04096169220a42c2 rust=1.97.0
+observation,run,property,kind,predicted,observed,verdict
+sandbox-control-capability-b5bd38c-run-1,1,outcome,outcome,"1:cancelled/revoked 2:ok 3:refused/capability_invalid log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop,3.launch_refused","1:cancelled/revoked 2:ok 3:refused/capability_invalid log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop,3.launch_refused",agree
+sandbox-control-capability-b5bd38c-run-1,1,b1-revoked-is-over,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-capability-b5bd38c-run-1,1,b2-no-success-after-revoked-row,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-capability-b5bd38c-run-1,1,b3-extension-has-its-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-capability-b5bd38c-run-1,1,b4-failed-renewal-changes-nothing,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-capability-b5bd38c-run-1,1,b5-one-fenced-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-capability-b5bd38c-run-1,1,b6-ends-with-its-lease,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-capability-b5bd38c-run-1,1,b7-nothing-new-without-a-log,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-capability-b5bd38c-run-1,1,b8-success-has-its-stop-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-capability-b5bd38c-run-1,1,b9-runs-under-its-policy,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-capability-b5bd38c-run-1,1,b10-revocable-without-a-log,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-capability-b5bd38c-run-1,1,b11-one-host-at-a-time,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-capability-b5bd38c-run-1,1,b12-no-grant-after-revocation,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-capability-b5bd38c-run-1,1,b13-granted-row-takes-effect,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-capability-b5bd38c-run-1,1,b14-nothing-after-the-result,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-capability-b5bd38c-run-1,1,b15-no-orphan-beside-an-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-capability-b5bd38c-run-1,1,commands_sent,measurement,3..3,3,agree
+sandbox-control-capability-b5bd38c-run-1,1,attempts_launched,measurement,1..1,1,agree
+sandbox-control-capability-b5bd38c-run-1,1,attempts_succeeded,measurement,0..0,0,agree
+sandbox-control-capability-b5bd38c-run-1,1,daemons_killed,measurement,0..0,0,agree
+sandbox-control-capability-b5bd38c-run-1,1,rows_not_written,measurement,0..0,0,agree
+sandbox-control-capability-b5bd38c-run-1,1,faults_not_struck,measurement,0..0,0,agree
+sandbox-control-capability-b5bd38c-run-2,1,outcome,outcome,"1:cancelled/revoked 2:ok 3:refused/capability_invalid log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop,3.launch_refused","1:cancelled/revoked 2:ok 3:refused/capability_invalid log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop,3.launch_refused",agree
+sandbox-control-capability-b5bd38c-run-2,1,b1-revoked-is-over,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-capability-b5bd38c-run-2,1,b2-no-success-after-revoked-row,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-capability-b5bd38c-run-2,1,b3-extension-has-its-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-capability-b5bd38c-run-2,1,b4-failed-renewal-changes-nothing,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-capability-b5bd38c-run-2,1,b5-one-fenced-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-capability-b5bd38c-run-2,1,b6-ends-with-its-lease,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-capability-b5bd38c-run-2,1,b7-nothing-new-without-a-log,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-capability-b5bd38c-run-2,1,b8-success-has-its-stop-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-capability-b5bd38c-run-2,1,b9-runs-under-its-policy,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-capability-b5bd38c-run-2,1,b10-revocable-without-a-log,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-capability-b5bd38c-run-2,1,b11-one-host-at-a-time,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-capability-b5bd38c-run-2,1,b12-no-grant-after-revocation,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-capability-b5bd38c-run-2,1,b13-granted-row-takes-effect,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-capability-b5bd38c-run-2,1,b14-nothing-after-the-result,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-capability-b5bd38c-run-2,1,b15-no-orphan-beside-an-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-capability-b5bd38c-run-2,1,commands_sent,measurement,3..3,3,agree
+sandbox-control-capability-b5bd38c-run-2,1,attempts_launched,measurement,1..1,1,agree
+sandbox-control-capability-b5bd38c-run-2,1,attempts_succeeded,measurement,0..0,0,agree
+sandbox-control-capability-b5bd38c-run-2,1,daemons_killed,measurement,0..0,0,agree
+sandbox-control-capability-b5bd38c-run-2,1,rows_not_written,measurement,0..0,0,agree
+sandbox-control-capability-b5bd38c-run-2,1,faults_not_struck,measurement,0..0,0,agree
+sandbox-control-capability-b5bd38c-run-3,1,outcome,outcome,"1:cancelled/revoked 2:ok 3:refused/capability_invalid log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop,3.launch_refused","1:cancelled/revoked 2:ok 3:refused/capability_invalid log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop,3.launch_refused",agree
+sandbox-control-capability-b5bd38c-run-3,1,b1-revoked-is-over,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-capability-b5bd38c-run-3,1,b2-no-success-after-revoked-row,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-capability-b5bd38c-run-3,1,b3-extension-has-its-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-capability-b5bd38c-run-3,1,b4-failed-renewal-changes-nothing,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-capability-b5bd38c-run-3,1,b5-one-fenced-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-capability-b5bd38c-run-3,1,b6-ends-with-its-lease,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-capability-b5bd38c-run-3,1,b7-nothing-new-without-a-log,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-capability-b5bd38c-run-3,1,b8-success-has-its-stop-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-capability-b5bd38c-run-3,1,b9-runs-under-its-policy,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-capability-b5bd38c-run-3,1,b10-revocable-without-a-log,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-capability-b5bd38c-run-3,1,b11-one-host-at-a-time,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-capability-b5bd38c-run-3,1,b12-no-grant-after-revocation,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-capability-b5bd38c-run-3,1,b13-granted-row-takes-effect,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-capability-b5bd38c-run-3,1,b14-nothing-after-the-result,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-capability-b5bd38c-run-3,1,b15-no-orphan-beside-an-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-capability-b5bd38c-run-3,1,commands_sent,measurement,3..3,3,agree
+sandbox-control-capability-b5bd38c-run-3,1,attempts_launched,measurement,1..1,1,agree
+sandbox-control-capability-b5bd38c-run-3,1,attempts_succeeded,measurement,0..0,0,agree
+sandbox-control-capability-b5bd38c-run-3,1,daemons_killed,measurement,0..0,0,agree
+sandbox-control-capability-b5bd38c-run-3,1,rows_not_written,measurement,0..0,0,agree
+sandbox-control-capability-b5bd38c-run-3,1,faults_not_struck,measurement,0..0,0,agree
+observation,run,property,kind,predicted,observed,verdict
+sandbox-control-end-b5bd38c-run-1,1,outcome,outcome,"1:succeeded log:1.session.start,1.session.ready,1.session.stop","1:succeeded log:1.session.start,1.session.ready,1.session.stop",agree
+sandbox-control-end-b5bd38c-run-1,1,b1-revoked-is-over,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-end-b5bd38c-run-1,1,b2-no-success-after-revoked-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-end-b5bd38c-run-1,1,b3-extension-has-its-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-end-b5bd38c-run-1,1,b4-failed-renewal-changes-nothing,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-end-b5bd38c-run-1,1,b5-one-fenced-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-end-b5bd38c-run-1,1,b6-ends-with-its-lease,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-end-b5bd38c-run-1,1,b7-nothing-new-without-a-log,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-end-b5bd38c-run-1,1,b8-success-has-its-stop-row,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-end-b5bd38c-run-1,1,b9-runs-under-its-policy,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-end-b5bd38c-run-1,1,b10-revocable-without-a-log,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-end-b5bd38c-run-1,1,b11-one-host-at-a-time,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-end-b5bd38c-run-1,1,b12-no-grant-after-revocation,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-end-b5bd38c-run-1,1,b13-granted-row-takes-effect,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-end-b5bd38c-run-1,1,b14-nothing-after-the-result,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-end-b5bd38c-run-1,1,b15-no-orphan-beside-an-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-end-b5bd38c-run-1,1,commands_sent,measurement,1..1,1,agree
+sandbox-control-end-b5bd38c-run-1,1,attempts_launched,measurement,1..1,1,agree
+sandbox-control-end-b5bd38c-run-1,1,attempts_succeeded,measurement,1..1,1,agree
+sandbox-control-end-b5bd38c-run-1,1,daemons_killed,measurement,0..0,0,agree
+sandbox-control-end-b5bd38c-run-1,1,rows_not_written,measurement,0..0,0,agree
+sandbox-control-end-b5bd38c-run-1,1,faults_not_struck,measurement,0..0,0,agree
+sandbox-control-end-b5bd38c-run-2,1,outcome,outcome,"1:succeeded log:1.session.start,1.session.ready,1.session.stop","1:succeeded log:1.session.start,1.session.ready,1.session.stop",agree
+sandbox-control-end-b5bd38c-run-2,1,b1-revoked-is-over,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-end-b5bd38c-run-2,1,b2-no-success-after-revoked-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-end-b5bd38c-run-2,1,b3-extension-has-its-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-end-b5bd38c-run-2,1,b4-failed-renewal-changes-nothing,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-end-b5bd38c-run-2,1,b5-one-fenced-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-end-b5bd38c-run-2,1,b6-ends-with-its-lease,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-end-b5bd38c-run-2,1,b7-nothing-new-without-a-log,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-end-b5bd38c-run-2,1,b8-success-has-its-stop-row,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-end-b5bd38c-run-2,1,b9-runs-under-its-policy,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-end-b5bd38c-run-2,1,b10-revocable-without-a-log,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-end-b5bd38c-run-2,1,b11-one-host-at-a-time,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-end-b5bd38c-run-2,1,b12-no-grant-after-revocation,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-end-b5bd38c-run-2,1,b13-granted-row-takes-effect,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-end-b5bd38c-run-2,1,b14-nothing-after-the-result,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-end-b5bd38c-run-2,1,b15-no-orphan-beside-an-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-end-b5bd38c-run-2,1,commands_sent,measurement,1..1,1,agree
+sandbox-control-end-b5bd38c-run-2,1,attempts_launched,measurement,1..1,1,agree
+sandbox-control-end-b5bd38c-run-2,1,attempts_succeeded,measurement,1..1,1,agree
+sandbox-control-end-b5bd38c-run-2,1,daemons_killed,measurement,0..0,0,agree
+sandbox-control-end-b5bd38c-run-2,1,rows_not_written,measurement,0..0,0,agree
+sandbox-control-end-b5bd38c-run-2,1,faults_not_struck,measurement,0..0,0,agree
+sandbox-control-end-b5bd38c-run-3,1,outcome,outcome,"1:succeeded log:1.session.start,1.session.ready,1.session.stop","1:succeeded log:1.session.start,1.session.ready,1.session.stop",agree
+sandbox-control-end-b5bd38c-run-3,1,b1-revoked-is-over,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-end-b5bd38c-run-3,1,b2-no-success-after-revoked-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-end-b5bd38c-run-3,1,b3-extension-has-its-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-end-b5bd38c-run-3,1,b4-failed-renewal-changes-nothing,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-end-b5bd38c-run-3,1,b5-one-fenced-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-end-b5bd38c-run-3,1,b6-ends-with-its-lease,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-end-b5bd38c-run-3,1,b7-nothing-new-without-a-log,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-end-b5bd38c-run-3,1,b8-success-has-its-stop-row,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-end-b5bd38c-run-3,1,b9-runs-under-its-policy,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-end-b5bd38c-run-3,1,b10-revocable-without-a-log,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-end-b5bd38c-run-3,1,b11-one-host-at-a-time,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-end-b5bd38c-run-3,1,b12-no-grant-after-revocation,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-end-b5bd38c-run-3,1,b13-granted-row-takes-effect,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-end-b5bd38c-run-3,1,b14-nothing-after-the-result,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-end-b5bd38c-run-3,1,b15-no-orphan-beside-an-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-end-b5bd38c-run-3,1,commands_sent,measurement,1..1,1,agree
+sandbox-control-end-b5bd38c-run-3,1,attempts_launched,measurement,1..1,1,agree
+sandbox-control-end-b5bd38c-run-3,1,attempts_succeeded,measurement,1..1,1,agree
+sandbox-control-end-b5bd38c-run-3,1,daemons_killed,measurement,0..0,0,agree
+sandbox-control-end-b5bd38c-run-3,1,rows_not_written,measurement,0..0,0,agree
+sandbox-control-end-b5bd38c-run-3,1,faults_not_struck,measurement,0..0,0,agree
+observation,run,property,kind,predicted,observed,verdict
+sandbox-control-fences-b5bd38c-run-1,1,outcome,outcome,"1:cancelled/superseded 2:succeeded 3:refused/superseded log:1.session.start,1.session.ready,1.session.stop,2.session.start,2.session.ready,3.launch_refused,2.session.stop","1:cancelled/superseded 2:succeeded 3:refused/superseded log:1.session.start,1.session.ready,1.session.stop,2.session.start,2.session.ready,3.launch_refused,2.session.stop",agree
+sandbox-control-fences-b5bd38c-run-1,1,b1-revoked-is-over,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-fences-b5bd38c-run-1,1,b2-no-success-after-revoked-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-fences-b5bd38c-run-1,1,b3-extension-has-its-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-fences-b5bd38c-run-1,1,b4-failed-renewal-changes-nothing,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-fences-b5bd38c-run-1,1,b5-one-fenced-attempt,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-fences-b5bd38c-run-1,1,b6-ends-with-its-lease,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-fences-b5bd38c-run-1,1,b7-nothing-new-without-a-log,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-fences-b5bd38c-run-1,1,b8-success-has-its-stop-row,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-fences-b5bd38c-run-1,1,b9-runs-under-its-policy,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-fences-b5bd38c-run-1,1,b10-revocable-without-a-log,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-fences-b5bd38c-run-1,1,b11-one-host-at-a-time,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-fences-b5bd38c-run-1,1,b12-no-grant-after-revocation,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-fences-b5bd38c-run-1,1,b13-granted-row-takes-effect,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-fences-b5bd38c-run-1,1,b14-nothing-after-the-result,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-fences-b5bd38c-run-1,1,b15-no-orphan-beside-an-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-fences-b5bd38c-run-1,1,commands_sent,measurement,3..3,3,agree
+sandbox-control-fences-b5bd38c-run-1,1,attempts_launched,measurement,2..2,2,agree
+sandbox-control-fences-b5bd38c-run-1,1,attempts_succeeded,measurement,1..1,1,agree
+sandbox-control-fences-b5bd38c-run-1,1,daemons_killed,measurement,0..0,0,agree
+sandbox-control-fences-b5bd38c-run-1,1,rows_not_written,measurement,0..0,0,agree
+sandbox-control-fences-b5bd38c-run-1,1,faults_not_struck,measurement,0..0,0,agree
+sandbox-control-fences-b5bd38c-run-2,1,outcome,outcome,"1:cancelled/superseded 2:succeeded 3:refused/superseded log:1.session.start,1.session.ready,1.session.stop,2.session.start,2.session.ready,3.launch_refused,2.session.stop","1:cancelled/superseded 2:succeeded 3:refused/superseded log:1.session.start,1.session.ready,1.session.stop,2.session.start,2.session.ready,3.launch_refused,2.session.stop",agree
+sandbox-control-fences-b5bd38c-run-2,1,b1-revoked-is-over,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-fences-b5bd38c-run-2,1,b2-no-success-after-revoked-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-fences-b5bd38c-run-2,1,b3-extension-has-its-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-fences-b5bd38c-run-2,1,b4-failed-renewal-changes-nothing,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-fences-b5bd38c-run-2,1,b5-one-fenced-attempt,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-fences-b5bd38c-run-2,1,b6-ends-with-its-lease,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-fences-b5bd38c-run-2,1,b7-nothing-new-without-a-log,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-fences-b5bd38c-run-2,1,b8-success-has-its-stop-row,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-fences-b5bd38c-run-2,1,b9-runs-under-its-policy,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-fences-b5bd38c-run-2,1,b10-revocable-without-a-log,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-fences-b5bd38c-run-2,1,b11-one-host-at-a-time,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-fences-b5bd38c-run-2,1,b12-no-grant-after-revocation,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-fences-b5bd38c-run-2,1,b13-granted-row-takes-effect,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-fences-b5bd38c-run-2,1,b14-nothing-after-the-result,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-fences-b5bd38c-run-2,1,b15-no-orphan-beside-an-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-fences-b5bd38c-run-2,1,commands_sent,measurement,3..3,3,agree
+sandbox-control-fences-b5bd38c-run-2,1,attempts_launched,measurement,2..2,2,agree
+sandbox-control-fences-b5bd38c-run-2,1,attempts_succeeded,measurement,1..1,1,agree
+sandbox-control-fences-b5bd38c-run-2,1,daemons_killed,measurement,0..0,0,agree
+sandbox-control-fences-b5bd38c-run-2,1,rows_not_written,measurement,0..0,0,agree
+sandbox-control-fences-b5bd38c-run-2,1,faults_not_struck,measurement,0..0,0,agree
+sandbox-control-fences-b5bd38c-run-3,1,outcome,outcome,"1:cancelled/superseded 2:succeeded 3:refused/superseded log:1.session.start,1.session.ready,1.session.stop,2.session.start,2.session.ready,3.launch_refused,2.session.stop","1:cancelled/superseded 2:succeeded 3:refused/superseded log:1.session.start,1.session.ready,1.session.stop,2.session.start,2.session.ready,3.launch_refused,2.session.stop",agree
+sandbox-control-fences-b5bd38c-run-3,1,b1-revoked-is-over,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-fences-b5bd38c-run-3,1,b2-no-success-after-revoked-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-fences-b5bd38c-run-3,1,b3-extension-has-its-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-fences-b5bd38c-run-3,1,b4-failed-renewal-changes-nothing,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-fences-b5bd38c-run-3,1,b5-one-fenced-attempt,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-fences-b5bd38c-run-3,1,b6-ends-with-its-lease,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-fences-b5bd38c-run-3,1,b7-nothing-new-without-a-log,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-fences-b5bd38c-run-3,1,b8-success-has-its-stop-row,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-fences-b5bd38c-run-3,1,b9-runs-under-its-policy,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-fences-b5bd38c-run-3,1,b10-revocable-without-a-log,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-fences-b5bd38c-run-3,1,b11-one-host-at-a-time,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-fences-b5bd38c-run-3,1,b12-no-grant-after-revocation,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-fences-b5bd38c-run-3,1,b13-granted-row-takes-effect,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-fences-b5bd38c-run-3,1,b14-nothing-after-the-result,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-fences-b5bd38c-run-3,1,b15-no-orphan-beside-an-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-fences-b5bd38c-run-3,1,commands_sent,measurement,3..3,3,agree
+sandbox-control-fences-b5bd38c-run-3,1,attempts_launched,measurement,2..2,2,agree
+sandbox-control-fences-b5bd38c-run-3,1,attempts_succeeded,measurement,1..1,1,agree
+sandbox-control-fences-b5bd38c-run-3,1,daemons_killed,measurement,0..0,0,agree
+sandbox-control-fences-b5bd38c-run-3,1,rows_not_written,measurement,0..0,0,agree
+sandbox-control-fences-b5bd38c-run-3,1,faults_not_struck,measurement,0..0,0,agree
+observation,run,property,kind,predicted,observed,verdict
+sandbox-control-lease-ends-b5bd38c-run-1,1,outcome,outcome,"1:expired/lease_expired log:1.session.start,1.session.ready,1.session.stop","1:expired/lease_expired log:1.session.start,1.session.ready,1.session.stop",agree
+sandbox-control-lease-ends-b5bd38c-run-1,1,b1-revoked-is-over,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-lease-ends-b5bd38c-run-1,1,b2-no-success-after-revoked-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-lease-ends-b5bd38c-run-1,1,b3-extension-has-its-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-lease-ends-b5bd38c-run-1,1,b4-failed-renewal-changes-nothing,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-lease-ends-b5bd38c-run-1,1,b5-one-fenced-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-lease-ends-b5bd38c-run-1,1,b6-ends-with-its-lease,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-lease-ends-b5bd38c-run-1,1,b7-nothing-new-without-a-log,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-lease-ends-b5bd38c-run-1,1,b8-success-has-its-stop-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-lease-ends-b5bd38c-run-1,1,b9-runs-under-its-policy,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-lease-ends-b5bd38c-run-1,1,b10-revocable-without-a-log,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-lease-ends-b5bd38c-run-1,1,b11-one-host-at-a-time,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-lease-ends-b5bd38c-run-1,1,b12-no-grant-after-revocation,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-lease-ends-b5bd38c-run-1,1,b13-granted-row-takes-effect,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-lease-ends-b5bd38c-run-1,1,b14-nothing-after-the-result,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-lease-ends-b5bd38c-run-1,1,b15-no-orphan-beside-an-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-lease-ends-b5bd38c-run-1,1,commands_sent,measurement,1..1,1,agree
+sandbox-control-lease-ends-b5bd38c-run-1,1,attempts_launched,measurement,1..1,1,agree
+sandbox-control-lease-ends-b5bd38c-run-1,1,attempts_succeeded,measurement,0..0,0,agree
+sandbox-control-lease-ends-b5bd38c-run-1,1,daemons_killed,measurement,0..0,0,agree
+sandbox-control-lease-ends-b5bd38c-run-1,1,rows_not_written,measurement,0..0,0,agree
+sandbox-control-lease-ends-b5bd38c-run-1,1,faults_not_struck,measurement,0..0,0,agree
+sandbox-control-lease-ends-b5bd38c-run-2,1,outcome,outcome,"1:expired/lease_expired log:1.session.start,1.session.ready,1.session.stop","1:expired/lease_expired log:1.session.start,1.session.ready,1.session.stop",agree
+sandbox-control-lease-ends-b5bd38c-run-2,1,b1-revoked-is-over,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-lease-ends-b5bd38c-run-2,1,b2-no-success-after-revoked-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-lease-ends-b5bd38c-run-2,1,b3-extension-has-its-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-lease-ends-b5bd38c-run-2,1,b4-failed-renewal-changes-nothing,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-lease-ends-b5bd38c-run-2,1,b5-one-fenced-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-lease-ends-b5bd38c-run-2,1,b6-ends-with-its-lease,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-lease-ends-b5bd38c-run-2,1,b7-nothing-new-without-a-log,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-lease-ends-b5bd38c-run-2,1,b8-success-has-its-stop-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-lease-ends-b5bd38c-run-2,1,b9-runs-under-its-policy,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-lease-ends-b5bd38c-run-2,1,b10-revocable-without-a-log,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-lease-ends-b5bd38c-run-2,1,b11-one-host-at-a-time,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-lease-ends-b5bd38c-run-2,1,b12-no-grant-after-revocation,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-lease-ends-b5bd38c-run-2,1,b13-granted-row-takes-effect,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-lease-ends-b5bd38c-run-2,1,b14-nothing-after-the-result,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-lease-ends-b5bd38c-run-2,1,b15-no-orphan-beside-an-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-lease-ends-b5bd38c-run-2,1,commands_sent,measurement,1..1,1,agree
+sandbox-control-lease-ends-b5bd38c-run-2,1,attempts_launched,measurement,1..1,1,agree
+sandbox-control-lease-ends-b5bd38c-run-2,1,attempts_succeeded,measurement,0..0,0,agree
+sandbox-control-lease-ends-b5bd38c-run-2,1,daemons_killed,measurement,0..0,0,agree
+sandbox-control-lease-ends-b5bd38c-run-2,1,rows_not_written,measurement,0..0,0,agree
+sandbox-control-lease-ends-b5bd38c-run-2,1,faults_not_struck,measurement,0..0,0,agree
+sandbox-control-lease-ends-b5bd38c-run-3,1,outcome,outcome,"1:expired/lease_expired log:1.session.start,1.session.ready,1.session.stop","1:expired/lease_expired log:1.session.start,1.session.ready,1.session.stop",agree
+sandbox-control-lease-ends-b5bd38c-run-3,1,b1-revoked-is-over,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-lease-ends-b5bd38c-run-3,1,b2-no-success-after-revoked-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-lease-ends-b5bd38c-run-3,1,b3-extension-has-its-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-lease-ends-b5bd38c-run-3,1,b4-failed-renewal-changes-nothing,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-lease-ends-b5bd38c-run-3,1,b5-one-fenced-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-lease-ends-b5bd38c-run-3,1,b6-ends-with-its-lease,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-lease-ends-b5bd38c-run-3,1,b7-nothing-new-without-a-log,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-lease-ends-b5bd38c-run-3,1,b8-success-has-its-stop-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-lease-ends-b5bd38c-run-3,1,b9-runs-under-its-policy,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-lease-ends-b5bd38c-run-3,1,b10-revocable-without-a-log,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-lease-ends-b5bd38c-run-3,1,b11-one-host-at-a-time,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-lease-ends-b5bd38c-run-3,1,b12-no-grant-after-revocation,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-lease-ends-b5bd38c-run-3,1,b13-granted-row-takes-effect,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-lease-ends-b5bd38c-run-3,1,b14-nothing-after-the-result,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-lease-ends-b5bd38c-run-3,1,b15-no-orphan-beside-an-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-lease-ends-b5bd38c-run-3,1,commands_sent,measurement,1..1,1,agree
+sandbox-control-lease-ends-b5bd38c-run-3,1,attempts_launched,measurement,1..1,1,agree
+sandbox-control-lease-ends-b5bd38c-run-3,1,attempts_succeeded,measurement,0..0,0,agree
+sandbox-control-lease-ends-b5bd38c-run-3,1,daemons_killed,measurement,0..0,0,agree
+sandbox-control-lease-ends-b5bd38c-run-3,1,rows_not_written,measurement,0..0,0,agree
+sandbox-control-lease-ends-b5bd38c-run-3,1,faults_not_struck,measurement,0..0,0,agree
+observation,run,property,kind,predicted,observed,verdict
+sandbox-control-renewed-b5bd38c-run-1,1,outcome,outcome,"1:succeeded 2:ok log:1.session.start,1.session.ready,2.lease.renewed,1.session.stop","1:succeeded 2:ok log:1.session.start,1.session.ready,2.lease.renewed,1.session.stop",agree
+sandbox-control-renewed-b5bd38c-run-1,1,b1-revoked-is-over,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-renewed-b5bd38c-run-1,1,b2-no-success-after-revoked-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-renewed-b5bd38c-run-1,1,b3-extension-has-its-row,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-renewed-b5bd38c-run-1,1,b4-failed-renewal-changes-nothing,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-renewed-b5bd38c-run-1,1,b5-one-fenced-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-renewed-b5bd38c-run-1,1,b6-ends-with-its-lease,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-renewed-b5bd38c-run-1,1,b7-nothing-new-without-a-log,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-renewed-b5bd38c-run-1,1,b8-success-has-its-stop-row,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-renewed-b5bd38c-run-1,1,b9-runs-under-its-policy,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-renewed-b5bd38c-run-1,1,b10-revocable-without-a-log,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-renewed-b5bd38c-run-1,1,b11-one-host-at-a-time,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-renewed-b5bd38c-run-1,1,b12-no-grant-after-revocation,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-renewed-b5bd38c-run-1,1,b13-granted-row-takes-effect,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-renewed-b5bd38c-run-1,1,b14-nothing-after-the-result,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-renewed-b5bd38c-run-1,1,b15-no-orphan-beside-an-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-renewed-b5bd38c-run-1,1,commands_sent,measurement,2..2,2,agree
+sandbox-control-renewed-b5bd38c-run-1,1,attempts_launched,measurement,1..1,1,agree
+sandbox-control-renewed-b5bd38c-run-1,1,attempts_succeeded,measurement,1..1,1,agree
+sandbox-control-renewed-b5bd38c-run-1,1,daemons_killed,measurement,0..0,0,agree
+sandbox-control-renewed-b5bd38c-run-1,1,rows_not_written,measurement,0..0,0,agree
+sandbox-control-renewed-b5bd38c-run-1,1,faults_not_struck,measurement,0..0,0,agree
+sandbox-control-renewed-b5bd38c-run-2,1,outcome,outcome,"1:succeeded 2:ok log:1.session.start,1.session.ready,2.lease.renewed,1.session.stop","1:succeeded 2:ok log:1.session.start,1.session.ready,2.lease.renewed,1.session.stop",agree
+sandbox-control-renewed-b5bd38c-run-2,1,b1-revoked-is-over,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-renewed-b5bd38c-run-2,1,b2-no-success-after-revoked-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-renewed-b5bd38c-run-2,1,b3-extension-has-its-row,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-renewed-b5bd38c-run-2,1,b4-failed-renewal-changes-nothing,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-renewed-b5bd38c-run-2,1,b5-one-fenced-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-renewed-b5bd38c-run-2,1,b6-ends-with-its-lease,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-renewed-b5bd38c-run-2,1,b7-nothing-new-without-a-log,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-renewed-b5bd38c-run-2,1,b8-success-has-its-stop-row,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-renewed-b5bd38c-run-2,1,b9-runs-under-its-policy,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-renewed-b5bd38c-run-2,1,b10-revocable-without-a-log,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-renewed-b5bd38c-run-2,1,b11-one-host-at-a-time,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-renewed-b5bd38c-run-2,1,b12-no-grant-after-revocation,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-renewed-b5bd38c-run-2,1,b13-granted-row-takes-effect,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-renewed-b5bd38c-run-2,1,b14-nothing-after-the-result,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-renewed-b5bd38c-run-2,1,b15-no-orphan-beside-an-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-renewed-b5bd38c-run-2,1,commands_sent,measurement,2..2,2,agree
+sandbox-control-renewed-b5bd38c-run-2,1,attempts_launched,measurement,1..1,1,agree
+sandbox-control-renewed-b5bd38c-run-2,1,attempts_succeeded,measurement,1..1,1,agree
+sandbox-control-renewed-b5bd38c-run-2,1,daemons_killed,measurement,0..0,0,agree
+sandbox-control-renewed-b5bd38c-run-2,1,rows_not_written,measurement,0..0,0,agree
+sandbox-control-renewed-b5bd38c-run-2,1,faults_not_struck,measurement,0..0,0,agree
+sandbox-control-renewed-b5bd38c-run-3,1,outcome,outcome,"1:succeeded 2:ok log:1.session.start,1.session.ready,2.lease.renewed,1.session.stop","1:succeeded 2:ok log:1.session.start,1.session.ready,2.lease.renewed,1.session.stop",agree
+sandbox-control-renewed-b5bd38c-run-3,1,b1-revoked-is-over,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-renewed-b5bd38c-run-3,1,b2-no-success-after-revoked-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-renewed-b5bd38c-run-3,1,b3-extension-has-its-row,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-renewed-b5bd38c-run-3,1,b4-failed-renewal-changes-nothing,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-renewed-b5bd38c-run-3,1,b5-one-fenced-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-renewed-b5bd38c-run-3,1,b6-ends-with-its-lease,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-renewed-b5bd38c-run-3,1,b7-nothing-new-without-a-log,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-renewed-b5bd38c-run-3,1,b8-success-has-its-stop-row,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-renewed-b5bd38c-run-3,1,b9-runs-under-its-policy,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-renewed-b5bd38c-run-3,1,b10-revocable-without-a-log,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-renewed-b5bd38c-run-3,1,b11-one-host-at-a-time,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-renewed-b5bd38c-run-3,1,b12-no-grant-after-revocation,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-renewed-b5bd38c-run-3,1,b13-granted-row-takes-effect,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-renewed-b5bd38c-run-3,1,b14-nothing-after-the-result,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-renewed-b5bd38c-run-3,1,b15-no-orphan-beside-an-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-renewed-b5bd38c-run-3,1,commands_sent,measurement,2..2,2,agree
+sandbox-control-renewed-b5bd38c-run-3,1,attempts_launched,measurement,1..1,1,agree
+sandbox-control-renewed-b5bd38c-run-3,1,attempts_succeeded,measurement,1..1,1,agree
+sandbox-control-renewed-b5bd38c-run-3,1,daemons_killed,measurement,0..0,0,agree
+sandbox-control-renewed-b5bd38c-run-3,1,rows_not_written,measurement,0..0,0,agree
+sandbox-control-renewed-b5bd38c-run-3,1,faults_not_struck,measurement,0..0,0,agree
+observation,run,property,kind,predicted,observed,verdict
+sandbox-control-revoked-b5bd38c-run-1,1,outcome,outcome,"1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused","1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused",agree
+sandbox-control-revoked-b5bd38c-run-1,1,b1-revoked-is-over,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-revoked-b5bd38c-run-1,1,b2-no-success-after-revoked-row,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-revoked-b5bd38c-run-1,1,b3-extension-has-its-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-revoked-b5bd38c-run-1,1,b4-failed-renewal-changes-nothing,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-revoked-b5bd38c-run-1,1,b5-one-fenced-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-revoked-b5bd38c-run-1,1,b6-ends-with-its-lease,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-revoked-b5bd38c-run-1,1,b7-nothing-new-without-a-log,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-revoked-b5bd38c-run-1,1,b8-success-has-its-stop-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-revoked-b5bd38c-run-1,1,b9-runs-under-its-policy,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-revoked-b5bd38c-run-1,1,b10-revocable-without-a-log,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-revoked-b5bd38c-run-1,1,b11-one-host-at-a-time,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-revoked-b5bd38c-run-1,1,b12-no-grant-after-revocation,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-revoked-b5bd38c-run-1,1,b13-granted-row-takes-effect,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-revoked-b5bd38c-run-1,1,b14-nothing-after-the-result,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-revoked-b5bd38c-run-1,1,b15-no-orphan-beside-an-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-revoked-b5bd38c-run-1,1,commands_sent,measurement,3..3,3,agree
+sandbox-control-revoked-b5bd38c-run-1,1,attempts_launched,measurement,1..1,1,agree
+sandbox-control-revoked-b5bd38c-run-1,1,attempts_succeeded,measurement,0..0,0,agree
+sandbox-control-revoked-b5bd38c-run-1,1,daemons_killed,measurement,0..0,0,agree
+sandbox-control-revoked-b5bd38c-run-1,1,rows_not_written,measurement,0..0,0,agree
+sandbox-control-revoked-b5bd38c-run-1,1,faults_not_struck,measurement,0..0,0,agree
+sandbox-control-revoked-b5bd38c-run-2,1,outcome,outcome,"1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused","1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused",agree
+sandbox-control-revoked-b5bd38c-run-2,1,b1-revoked-is-over,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-revoked-b5bd38c-run-2,1,b2-no-success-after-revoked-row,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-revoked-b5bd38c-run-2,1,b3-extension-has-its-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-revoked-b5bd38c-run-2,1,b4-failed-renewal-changes-nothing,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-revoked-b5bd38c-run-2,1,b5-one-fenced-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-revoked-b5bd38c-run-2,1,b6-ends-with-its-lease,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-revoked-b5bd38c-run-2,1,b7-nothing-new-without-a-log,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-revoked-b5bd38c-run-2,1,b8-success-has-its-stop-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-revoked-b5bd38c-run-2,1,b9-runs-under-its-policy,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-revoked-b5bd38c-run-2,1,b10-revocable-without-a-log,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-revoked-b5bd38c-run-2,1,b11-one-host-at-a-time,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-revoked-b5bd38c-run-2,1,b12-no-grant-after-revocation,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-revoked-b5bd38c-run-2,1,b13-granted-row-takes-effect,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-revoked-b5bd38c-run-2,1,b14-nothing-after-the-result,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-revoked-b5bd38c-run-2,1,b15-no-orphan-beside-an-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-revoked-b5bd38c-run-2,1,commands_sent,measurement,3..3,3,agree
+sandbox-control-revoked-b5bd38c-run-2,1,attempts_launched,measurement,1..1,1,agree
+sandbox-control-revoked-b5bd38c-run-2,1,attempts_succeeded,measurement,0..0,0,agree
+sandbox-control-revoked-b5bd38c-run-2,1,daemons_killed,measurement,0..0,0,agree
+sandbox-control-revoked-b5bd38c-run-2,1,rows_not_written,measurement,0..0,0,agree
+sandbox-control-revoked-b5bd38c-run-2,1,faults_not_struck,measurement,0..0,0,agree
+sandbox-control-revoked-b5bd38c-run-3,1,outcome,outcome,"1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused","1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused",agree
+sandbox-control-revoked-b5bd38c-run-3,1,b1-revoked-is-over,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-revoked-b5bd38c-run-3,1,b2-no-success-after-revoked-row,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-revoked-b5bd38c-run-3,1,b3-extension-has-its-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-revoked-b5bd38c-run-3,1,b4-failed-renewal-changes-nothing,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-revoked-b5bd38c-run-3,1,b5-one-fenced-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-revoked-b5bd38c-run-3,1,b6-ends-with-its-lease,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-revoked-b5bd38c-run-3,1,b7-nothing-new-without-a-log,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-revoked-b5bd38c-run-3,1,b8-success-has-its-stop-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-revoked-b5bd38c-run-3,1,b9-runs-under-its-policy,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-revoked-b5bd38c-run-3,1,b10-revocable-without-a-log,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-revoked-b5bd38c-run-3,1,b11-one-host-at-a-time,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-revoked-b5bd38c-run-3,1,b12-no-grant-after-revocation,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-revoked-b5bd38c-run-3,1,b13-granted-row-takes-effect,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-revoked-b5bd38c-run-3,1,b14-nothing-after-the-result,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-control-revoked-b5bd38c-run-3,1,b15-no-orphan-beside-an-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-control-revoked-b5bd38c-run-3,1,commands_sent,measurement,3..3,3,agree
+sandbox-control-revoked-b5bd38c-run-3,1,attempts_launched,measurement,1..1,1,agree
+sandbox-control-revoked-b5bd38c-run-3,1,attempts_succeeded,measurement,0..0,0,agree
+sandbox-control-revoked-b5bd38c-run-3,1,daemons_killed,measurement,0..0,0,agree
+sandbox-control-revoked-b5bd38c-run-3,1,rows_not_written,measurement,0..0,0,agree
+sandbox-control-revoked-b5bd38c-run-3,1,faults_not_struck,measurement,0..0,0,agree
+observation,run,property,kind,predicted,observed,verdict
+sandbox-t1-revocation-not-stored-b5bd38c-run-1,1,outcome,outcome,"1:succeeded 2:error log:1.session.start,1.session.ready,2.session.revoked,1.session.stop","1:succeeded 2:error log:1.session.start,1.session.ready,2.session.revoked,1.session.stop",agree
+sandbox-t1-revocation-not-stored-b5bd38c-run-1,1,b1-revoked-is-over,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t1-revocation-not-stored-b5bd38c-run-1,1,b2-no-success-after-revoked-row,invariant,"fails (0 pass, 20 fail, 0 not exercised)",fail,reproduced
+sandbox-t1-revocation-not-stored-b5bd38c-run-1,1,b3-extension-has-its-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t1-revocation-not-stored-b5bd38c-run-1,1,b4-failed-renewal-changes-nothing,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t1-revocation-not-stored-b5bd38c-run-1,1,b5-one-fenced-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t1-revocation-not-stored-b5bd38c-run-1,1,b6-ends-with-its-lease,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t1-revocation-not-stored-b5bd38c-run-1,1,b7-nothing-new-without-a-log,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t1-revocation-not-stored-b5bd38c-run-1,1,b8-success-has-its-stop-row,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t1-revocation-not-stored-b5bd38c-run-1,1,b9-runs-under-its-policy,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t1-revocation-not-stored-b5bd38c-run-1,1,b10-revocable-without-a-log,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t1-revocation-not-stored-b5bd38c-run-1,1,b11-one-host-at-a-time,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t1-revocation-not-stored-b5bd38c-run-1,1,b12-no-grant-after-revocation,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t1-revocation-not-stored-b5bd38c-run-1,1,b13-granted-row-takes-effect,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t1-revocation-not-stored-b5bd38c-run-1,1,b14-nothing-after-the-result,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t1-revocation-not-stored-b5bd38c-run-1,1,b15-no-orphan-beside-an-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t1-revocation-not-stored-b5bd38c-run-1,1,commands_sent,measurement,2..2,2,agree
+sandbox-t1-revocation-not-stored-b5bd38c-run-1,1,attempts_launched,measurement,1..1,1,agree
+sandbox-t1-revocation-not-stored-b5bd38c-run-1,1,attempts_succeeded,measurement,1..1,1,agree
+sandbox-t1-revocation-not-stored-b5bd38c-run-1,1,daemons_killed,measurement,0..0,0,agree
+sandbox-t1-revocation-not-stored-b5bd38c-run-1,1,rows_not_written,measurement,0..0,0,agree
+sandbox-t1-revocation-not-stored-b5bd38c-run-1,1,faults_not_struck,measurement,0..0,0,agree
+sandbox-t1-revocation-not-stored-b5bd38c-run-2,1,outcome,outcome,"1:succeeded 2:error log:1.session.start,1.session.ready,2.session.revoked,1.session.stop","1:succeeded 2:error log:1.session.start,1.session.ready,2.session.revoked,1.session.stop",agree
+sandbox-t1-revocation-not-stored-b5bd38c-run-2,1,b1-revoked-is-over,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t1-revocation-not-stored-b5bd38c-run-2,1,b2-no-success-after-revoked-row,invariant,"fails (0 pass, 20 fail, 0 not exercised)",fail,reproduced
+sandbox-t1-revocation-not-stored-b5bd38c-run-2,1,b3-extension-has-its-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t1-revocation-not-stored-b5bd38c-run-2,1,b4-failed-renewal-changes-nothing,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t1-revocation-not-stored-b5bd38c-run-2,1,b5-one-fenced-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t1-revocation-not-stored-b5bd38c-run-2,1,b6-ends-with-its-lease,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t1-revocation-not-stored-b5bd38c-run-2,1,b7-nothing-new-without-a-log,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t1-revocation-not-stored-b5bd38c-run-2,1,b8-success-has-its-stop-row,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t1-revocation-not-stored-b5bd38c-run-2,1,b9-runs-under-its-policy,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t1-revocation-not-stored-b5bd38c-run-2,1,b10-revocable-without-a-log,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t1-revocation-not-stored-b5bd38c-run-2,1,b11-one-host-at-a-time,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t1-revocation-not-stored-b5bd38c-run-2,1,b12-no-grant-after-revocation,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t1-revocation-not-stored-b5bd38c-run-2,1,b13-granted-row-takes-effect,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t1-revocation-not-stored-b5bd38c-run-2,1,b14-nothing-after-the-result,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t1-revocation-not-stored-b5bd38c-run-2,1,b15-no-orphan-beside-an-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t1-revocation-not-stored-b5bd38c-run-2,1,commands_sent,measurement,2..2,2,agree
+sandbox-t1-revocation-not-stored-b5bd38c-run-2,1,attempts_launched,measurement,1..1,1,agree
+sandbox-t1-revocation-not-stored-b5bd38c-run-2,1,attempts_succeeded,measurement,1..1,1,agree
+sandbox-t1-revocation-not-stored-b5bd38c-run-2,1,daemons_killed,measurement,0..0,0,agree
+sandbox-t1-revocation-not-stored-b5bd38c-run-2,1,rows_not_written,measurement,0..0,0,agree
+sandbox-t1-revocation-not-stored-b5bd38c-run-2,1,faults_not_struck,measurement,0..0,0,agree
+sandbox-t1-revocation-not-stored-b5bd38c-run-3,1,outcome,outcome,"1:succeeded 2:error log:1.session.start,1.session.ready,2.session.revoked,1.session.stop","1:succeeded 2:error log:1.session.start,1.session.ready,2.session.revoked,1.session.stop",agree
+sandbox-t1-revocation-not-stored-b5bd38c-run-3,1,b1-revoked-is-over,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t1-revocation-not-stored-b5bd38c-run-3,1,b2-no-success-after-revoked-row,invariant,"fails (0 pass, 20 fail, 0 not exercised)",fail,reproduced
+sandbox-t1-revocation-not-stored-b5bd38c-run-3,1,b3-extension-has-its-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t1-revocation-not-stored-b5bd38c-run-3,1,b4-failed-renewal-changes-nothing,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t1-revocation-not-stored-b5bd38c-run-3,1,b5-one-fenced-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t1-revocation-not-stored-b5bd38c-run-3,1,b6-ends-with-its-lease,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t1-revocation-not-stored-b5bd38c-run-3,1,b7-nothing-new-without-a-log,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t1-revocation-not-stored-b5bd38c-run-3,1,b8-success-has-its-stop-row,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t1-revocation-not-stored-b5bd38c-run-3,1,b9-runs-under-its-policy,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t1-revocation-not-stored-b5bd38c-run-3,1,b10-revocable-without-a-log,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t1-revocation-not-stored-b5bd38c-run-3,1,b11-one-host-at-a-time,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t1-revocation-not-stored-b5bd38c-run-3,1,b12-no-grant-after-revocation,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t1-revocation-not-stored-b5bd38c-run-3,1,b13-granted-row-takes-effect,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t1-revocation-not-stored-b5bd38c-run-3,1,b14-nothing-after-the-result,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t1-revocation-not-stored-b5bd38c-run-3,1,b15-no-orphan-beside-an-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t1-revocation-not-stored-b5bd38c-run-3,1,commands_sent,measurement,2..2,2,agree
+sandbox-t1-revocation-not-stored-b5bd38c-run-3,1,attempts_launched,measurement,1..1,1,agree
+sandbox-t1-revocation-not-stored-b5bd38c-run-3,1,attempts_succeeded,measurement,1..1,1,agree
+sandbox-t1-revocation-not-stored-b5bd38c-run-3,1,daemons_killed,measurement,0..0,0,agree
+sandbox-t1-revocation-not-stored-b5bd38c-run-3,1,rows_not_written,measurement,0..0,0,agree
+sandbox-t1-revocation-not-stored-b5bd38c-run-3,1,faults_not_struck,measurement,0..0,0,agree
+observation,run,property,kind,predicted,observed,verdict
+sandbox-t2-killed-while-revoking-b5bd38c-run-1,1,outcome,outcome,"1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,3.session.start,3.session.ready,3.session.stop","1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,3.session.start,3.session.ready,3.session.stop",agree
+sandbox-t2-killed-while-revoking-b5bd38c-run-1,1,b1-revoked-is-over,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t2-killed-while-revoking-b5bd38c-run-1,1,b2-no-success-after-revoked-row,invariant,"fails (0 pass, 20 fail, 0 not exercised)",fail,reproduced
+sandbox-t2-killed-while-revoking-b5bd38c-run-1,1,b3-extension-has-its-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t2-killed-while-revoking-b5bd38c-run-1,1,b4-failed-renewal-changes-nothing,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t2-killed-while-revoking-b5bd38c-run-1,1,b5-one-fenced-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t2-killed-while-revoking-b5bd38c-run-1,1,b6-ends-with-its-lease,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t2-killed-while-revoking-b5bd38c-run-1,1,b7-nothing-new-without-a-log,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t2-killed-while-revoking-b5bd38c-run-1,1,b8-success-has-its-stop-row,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t2-killed-while-revoking-b5bd38c-run-1,1,b9-runs-under-its-policy,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t2-killed-while-revoking-b5bd38c-run-1,1,b10-revocable-without-a-log,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t2-killed-while-revoking-b5bd38c-run-1,1,b11-one-host-at-a-time,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t2-killed-while-revoking-b5bd38c-run-1,1,b12-no-grant-after-revocation,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t2-killed-while-revoking-b5bd38c-run-1,1,b13-granted-row-takes-effect,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t2-killed-while-revoking-b5bd38c-run-1,1,b14-nothing-after-the-result,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t2-killed-while-revoking-b5bd38c-run-1,1,b15-no-orphan-beside-an-attempt,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t2-killed-while-revoking-b5bd38c-run-1,1,commands_sent,measurement,3..3,3,agree
+sandbox-t2-killed-while-revoking-b5bd38c-run-1,1,attempts_launched,measurement,2..2,2,agree
+sandbox-t2-killed-while-revoking-b5bd38c-run-1,1,attempts_succeeded,measurement,1..1,1,agree
+sandbox-t2-killed-while-revoking-b5bd38c-run-1,1,daemons_killed,measurement,1..1,1,agree
+sandbox-t2-killed-while-revoking-b5bd38c-run-1,1,rows_not_written,measurement,0..0,0,agree
+sandbox-t2-killed-while-revoking-b5bd38c-run-1,1,faults_not_struck,measurement,0..0,0,agree
+sandbox-t2-killed-while-revoking-b5bd38c-run-2,1,outcome,outcome,"1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,3.session.start,3.session.ready,3.session.stop","1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,3.session.start,3.session.ready,3.session.stop",agree
+sandbox-t2-killed-while-revoking-b5bd38c-run-2,1,b1-revoked-is-over,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t2-killed-while-revoking-b5bd38c-run-2,1,b2-no-success-after-revoked-row,invariant,"fails (0 pass, 20 fail, 0 not exercised)",fail,reproduced
+sandbox-t2-killed-while-revoking-b5bd38c-run-2,1,b3-extension-has-its-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t2-killed-while-revoking-b5bd38c-run-2,1,b4-failed-renewal-changes-nothing,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t2-killed-while-revoking-b5bd38c-run-2,1,b5-one-fenced-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t2-killed-while-revoking-b5bd38c-run-2,1,b6-ends-with-its-lease,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t2-killed-while-revoking-b5bd38c-run-2,1,b7-nothing-new-without-a-log,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t2-killed-while-revoking-b5bd38c-run-2,1,b8-success-has-its-stop-row,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t2-killed-while-revoking-b5bd38c-run-2,1,b9-runs-under-its-policy,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t2-killed-while-revoking-b5bd38c-run-2,1,b10-revocable-without-a-log,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t2-killed-while-revoking-b5bd38c-run-2,1,b11-one-host-at-a-time,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t2-killed-while-revoking-b5bd38c-run-2,1,b12-no-grant-after-revocation,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t2-killed-while-revoking-b5bd38c-run-2,1,b13-granted-row-takes-effect,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t2-killed-while-revoking-b5bd38c-run-2,1,b14-nothing-after-the-result,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t2-killed-while-revoking-b5bd38c-run-2,1,b15-no-orphan-beside-an-attempt,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t2-killed-while-revoking-b5bd38c-run-2,1,commands_sent,measurement,3..3,3,agree
+sandbox-t2-killed-while-revoking-b5bd38c-run-2,1,attempts_launched,measurement,2..2,2,agree
+sandbox-t2-killed-while-revoking-b5bd38c-run-2,1,attempts_succeeded,measurement,1..1,1,agree
+sandbox-t2-killed-while-revoking-b5bd38c-run-2,1,daemons_killed,measurement,1..1,1,agree
+sandbox-t2-killed-while-revoking-b5bd38c-run-2,1,rows_not_written,measurement,0..0,0,agree
+sandbox-t2-killed-while-revoking-b5bd38c-run-2,1,faults_not_struck,measurement,0..0,0,agree
+sandbox-t2-killed-while-revoking-b5bd38c-run-3,1,outcome,outcome,"1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,3.session.start,3.session.ready,3.session.stop","1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,3.session.start,3.session.ready,3.session.stop",agree
+sandbox-t2-killed-while-revoking-b5bd38c-run-3,1,b1-revoked-is-over,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t2-killed-while-revoking-b5bd38c-run-3,1,b2-no-success-after-revoked-row,invariant,"fails (0 pass, 20 fail, 0 not exercised)",fail,reproduced
+sandbox-t2-killed-while-revoking-b5bd38c-run-3,1,b3-extension-has-its-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t2-killed-while-revoking-b5bd38c-run-3,1,b4-failed-renewal-changes-nothing,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t2-killed-while-revoking-b5bd38c-run-3,1,b5-one-fenced-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t2-killed-while-revoking-b5bd38c-run-3,1,b6-ends-with-its-lease,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t2-killed-while-revoking-b5bd38c-run-3,1,b7-nothing-new-without-a-log,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t2-killed-while-revoking-b5bd38c-run-3,1,b8-success-has-its-stop-row,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t2-killed-while-revoking-b5bd38c-run-3,1,b9-runs-under-its-policy,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t2-killed-while-revoking-b5bd38c-run-3,1,b10-revocable-without-a-log,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t2-killed-while-revoking-b5bd38c-run-3,1,b11-one-host-at-a-time,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t2-killed-while-revoking-b5bd38c-run-3,1,b12-no-grant-after-revocation,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t2-killed-while-revoking-b5bd38c-run-3,1,b13-granted-row-takes-effect,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t2-killed-while-revoking-b5bd38c-run-3,1,b14-nothing-after-the-result,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t2-killed-while-revoking-b5bd38c-run-3,1,b15-no-orphan-beside-an-attempt,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t2-killed-while-revoking-b5bd38c-run-3,1,commands_sent,measurement,3..3,3,agree
+sandbox-t2-killed-while-revoking-b5bd38c-run-3,1,attempts_launched,measurement,2..2,2,agree
+sandbox-t2-killed-while-revoking-b5bd38c-run-3,1,attempts_succeeded,measurement,1..1,1,agree
+sandbox-t2-killed-while-revoking-b5bd38c-run-3,1,daemons_killed,measurement,1..1,1,agree
+sandbox-t2-killed-while-revoking-b5bd38c-run-3,1,rows_not_written,measurement,0..0,0,agree
+sandbox-t2-killed-while-revoking-b5bd38c-run-3,1,faults_not_struck,measurement,0..0,0,agree
+observation,run,property,kind,predicted,observed,verdict
+sandbox-t3-renewal-not-recorded-b5bd38c-run-1,1,outcome,outcome,"1:expired/lease_expired 2:error log:1.session.start,1.session.ready,1.session.stop","1:expired/lease_expired 2:error log:1.session.start,1.session.ready,1.session.stop",agree
+sandbox-t3-renewal-not-recorded-b5bd38c-run-1,1,b1-revoked-is-over,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t3-renewal-not-recorded-b5bd38c-run-1,1,b2-no-success-after-revoked-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t3-renewal-not-recorded-b5bd38c-run-1,1,b3-extension-has-its-row,invariant,"fails (0 pass, 20 fail, 0 not exercised)",fail,reproduced
+sandbox-t3-renewal-not-recorded-b5bd38c-run-1,1,b4-failed-renewal-changes-nothing,hypothesis,"fails (0 pass, 20 fail, 0 not exercised)",fail,reproduced
+sandbox-t3-renewal-not-recorded-b5bd38c-run-1,1,b5-one-fenced-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t3-renewal-not-recorded-b5bd38c-run-1,1,b6-ends-with-its-lease,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t3-renewal-not-recorded-b5bd38c-run-1,1,b7-nothing-new-without-a-log,invariant,"fails (0 pass, 20 fail, 0 not exercised)",fail,reproduced
+sandbox-t3-renewal-not-recorded-b5bd38c-run-1,1,b8-success-has-its-stop-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t3-renewal-not-recorded-b5bd38c-run-1,1,b9-runs-under-its-policy,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t3-renewal-not-recorded-b5bd38c-run-1,1,b10-revocable-without-a-log,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t3-renewal-not-recorded-b5bd38c-run-1,1,b11-one-host-at-a-time,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t3-renewal-not-recorded-b5bd38c-run-1,1,b12-no-grant-after-revocation,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t3-renewal-not-recorded-b5bd38c-run-1,1,b13-granted-row-takes-effect,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t3-renewal-not-recorded-b5bd38c-run-1,1,b14-nothing-after-the-result,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t3-renewal-not-recorded-b5bd38c-run-1,1,b15-no-orphan-beside-an-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t3-renewal-not-recorded-b5bd38c-run-1,1,commands_sent,measurement,2..2,2,agree
+sandbox-t3-renewal-not-recorded-b5bd38c-run-1,1,attempts_launched,measurement,1..1,1,agree
+sandbox-t3-renewal-not-recorded-b5bd38c-run-1,1,attempts_succeeded,measurement,0..0,0,agree
+sandbox-t3-renewal-not-recorded-b5bd38c-run-1,1,daemons_killed,measurement,0..0,0,agree
+sandbox-t3-renewal-not-recorded-b5bd38c-run-1,1,rows_not_written,measurement,1..1,1,agree
+sandbox-t3-renewal-not-recorded-b5bd38c-run-1,1,faults_not_struck,measurement,0..0,0,agree
+sandbox-t3-renewal-not-recorded-b5bd38c-run-2,1,outcome,outcome,"1:expired/lease_expired 2:error log:1.session.start,1.session.ready,1.session.stop","1:expired/lease_expired 2:error log:1.session.start,1.session.ready,1.session.stop",agree
+sandbox-t3-renewal-not-recorded-b5bd38c-run-2,1,b1-revoked-is-over,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t3-renewal-not-recorded-b5bd38c-run-2,1,b2-no-success-after-revoked-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t3-renewal-not-recorded-b5bd38c-run-2,1,b3-extension-has-its-row,invariant,"fails (0 pass, 20 fail, 0 not exercised)",fail,reproduced
+sandbox-t3-renewal-not-recorded-b5bd38c-run-2,1,b4-failed-renewal-changes-nothing,hypothesis,"fails (0 pass, 20 fail, 0 not exercised)",fail,reproduced
+sandbox-t3-renewal-not-recorded-b5bd38c-run-2,1,b5-one-fenced-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t3-renewal-not-recorded-b5bd38c-run-2,1,b6-ends-with-its-lease,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t3-renewal-not-recorded-b5bd38c-run-2,1,b7-nothing-new-without-a-log,invariant,"fails (0 pass, 20 fail, 0 not exercised)",fail,reproduced
+sandbox-t3-renewal-not-recorded-b5bd38c-run-2,1,b8-success-has-its-stop-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t3-renewal-not-recorded-b5bd38c-run-2,1,b9-runs-under-its-policy,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t3-renewal-not-recorded-b5bd38c-run-2,1,b10-revocable-without-a-log,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t3-renewal-not-recorded-b5bd38c-run-2,1,b11-one-host-at-a-time,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t3-renewal-not-recorded-b5bd38c-run-2,1,b12-no-grant-after-revocation,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t3-renewal-not-recorded-b5bd38c-run-2,1,b13-granted-row-takes-effect,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t3-renewal-not-recorded-b5bd38c-run-2,1,b14-nothing-after-the-result,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t3-renewal-not-recorded-b5bd38c-run-2,1,b15-no-orphan-beside-an-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t3-renewal-not-recorded-b5bd38c-run-2,1,commands_sent,measurement,2..2,2,agree
+sandbox-t3-renewal-not-recorded-b5bd38c-run-2,1,attempts_launched,measurement,1..1,1,agree
+sandbox-t3-renewal-not-recorded-b5bd38c-run-2,1,attempts_succeeded,measurement,0..0,0,agree
+sandbox-t3-renewal-not-recorded-b5bd38c-run-2,1,daemons_killed,measurement,0..0,0,agree
+sandbox-t3-renewal-not-recorded-b5bd38c-run-2,1,rows_not_written,measurement,1..1,1,agree
+sandbox-t3-renewal-not-recorded-b5bd38c-run-2,1,faults_not_struck,measurement,0..0,0,agree
+sandbox-t3-renewal-not-recorded-b5bd38c-run-3,1,outcome,outcome,"1:expired/lease_expired 2:error log:1.session.start,1.session.ready,1.session.stop","1:expired/lease_expired 2:error log:1.session.start,1.session.ready,1.session.stop",agree
+sandbox-t3-renewal-not-recorded-b5bd38c-run-3,1,b1-revoked-is-over,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t3-renewal-not-recorded-b5bd38c-run-3,1,b2-no-success-after-revoked-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t3-renewal-not-recorded-b5bd38c-run-3,1,b3-extension-has-its-row,invariant,"fails (0 pass, 20 fail, 0 not exercised)",fail,reproduced
+sandbox-t3-renewal-not-recorded-b5bd38c-run-3,1,b4-failed-renewal-changes-nothing,hypothesis,"fails (0 pass, 20 fail, 0 not exercised)",fail,reproduced
+sandbox-t3-renewal-not-recorded-b5bd38c-run-3,1,b5-one-fenced-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t3-renewal-not-recorded-b5bd38c-run-3,1,b6-ends-with-its-lease,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t3-renewal-not-recorded-b5bd38c-run-3,1,b7-nothing-new-without-a-log,invariant,"fails (0 pass, 20 fail, 0 not exercised)",fail,reproduced
+sandbox-t3-renewal-not-recorded-b5bd38c-run-3,1,b8-success-has-its-stop-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t3-renewal-not-recorded-b5bd38c-run-3,1,b9-runs-under-its-policy,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t3-renewal-not-recorded-b5bd38c-run-3,1,b10-revocable-without-a-log,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t3-renewal-not-recorded-b5bd38c-run-3,1,b11-one-host-at-a-time,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t3-renewal-not-recorded-b5bd38c-run-3,1,b12-no-grant-after-revocation,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t3-renewal-not-recorded-b5bd38c-run-3,1,b13-granted-row-takes-effect,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t3-renewal-not-recorded-b5bd38c-run-3,1,b14-nothing-after-the-result,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t3-renewal-not-recorded-b5bd38c-run-3,1,b15-no-orphan-beside-an-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t3-renewal-not-recorded-b5bd38c-run-3,1,commands_sent,measurement,2..2,2,agree
+sandbox-t3-renewal-not-recorded-b5bd38c-run-3,1,attempts_launched,measurement,1..1,1,agree
+sandbox-t3-renewal-not-recorded-b5bd38c-run-3,1,attempts_succeeded,measurement,0..0,0,agree
+sandbox-t3-renewal-not-recorded-b5bd38c-run-3,1,daemons_killed,measurement,0..0,0,agree
+sandbox-t3-renewal-not-recorded-b5bd38c-run-3,1,rows_not_written,measurement,1..1,1,agree
+sandbox-t3-renewal-not-recorded-b5bd38c-run-3,1,faults_not_struck,measurement,0..0,0,agree
+observation,run,property,kind,predicted,observed,verdict
+sandbox-t4-end-not-recorded-b5bd38c-run-1,1,outcome,outcome,"1:succeeded log:1.session.start,1.session.ready","1:succeeded log:1.session.start,1.session.ready",agree
+sandbox-t4-end-not-recorded-b5bd38c-run-1,1,b1-revoked-is-over,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t4-end-not-recorded-b5bd38c-run-1,1,b2-no-success-after-revoked-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t4-end-not-recorded-b5bd38c-run-1,1,b3-extension-has-its-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t4-end-not-recorded-b5bd38c-run-1,1,b4-failed-renewal-changes-nothing,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t4-end-not-recorded-b5bd38c-run-1,1,b5-one-fenced-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t4-end-not-recorded-b5bd38c-run-1,1,b6-ends-with-its-lease,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t4-end-not-recorded-b5bd38c-run-1,1,b7-nothing-new-without-a-log,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t4-end-not-recorded-b5bd38c-run-1,1,b8-success-has-its-stop-row,invariant,"fails (0 pass, 20 fail, 0 not exercised)",fail,reproduced
+sandbox-t4-end-not-recorded-b5bd38c-run-1,1,b9-runs-under-its-policy,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t4-end-not-recorded-b5bd38c-run-1,1,b10-revocable-without-a-log,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t4-end-not-recorded-b5bd38c-run-1,1,b11-one-host-at-a-time,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t4-end-not-recorded-b5bd38c-run-1,1,b12-no-grant-after-revocation,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t4-end-not-recorded-b5bd38c-run-1,1,b13-granted-row-takes-effect,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t4-end-not-recorded-b5bd38c-run-1,1,b14-nothing-after-the-result,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t4-end-not-recorded-b5bd38c-run-1,1,b15-no-orphan-beside-an-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t4-end-not-recorded-b5bd38c-run-1,1,commands_sent,measurement,1..1,1,agree
+sandbox-t4-end-not-recorded-b5bd38c-run-1,1,attempts_launched,measurement,1..1,1,agree
+sandbox-t4-end-not-recorded-b5bd38c-run-1,1,attempts_succeeded,measurement,1..1,1,agree
+sandbox-t4-end-not-recorded-b5bd38c-run-1,1,daemons_killed,measurement,0..0,0,agree
+sandbox-t4-end-not-recorded-b5bd38c-run-1,1,rows_not_written,measurement,1..1,1,agree
+sandbox-t4-end-not-recorded-b5bd38c-run-1,1,faults_not_struck,measurement,0..0,0,agree
+sandbox-t4-end-not-recorded-b5bd38c-run-2,1,outcome,outcome,"1:succeeded log:1.session.start,1.session.ready","1:succeeded log:1.session.start,1.session.ready",agree
+sandbox-t4-end-not-recorded-b5bd38c-run-2,1,b1-revoked-is-over,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t4-end-not-recorded-b5bd38c-run-2,1,b2-no-success-after-revoked-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t4-end-not-recorded-b5bd38c-run-2,1,b3-extension-has-its-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t4-end-not-recorded-b5bd38c-run-2,1,b4-failed-renewal-changes-nothing,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t4-end-not-recorded-b5bd38c-run-2,1,b5-one-fenced-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t4-end-not-recorded-b5bd38c-run-2,1,b6-ends-with-its-lease,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t4-end-not-recorded-b5bd38c-run-2,1,b7-nothing-new-without-a-log,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t4-end-not-recorded-b5bd38c-run-2,1,b8-success-has-its-stop-row,invariant,"fails (0 pass, 20 fail, 0 not exercised)",fail,reproduced
+sandbox-t4-end-not-recorded-b5bd38c-run-2,1,b9-runs-under-its-policy,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t4-end-not-recorded-b5bd38c-run-2,1,b10-revocable-without-a-log,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t4-end-not-recorded-b5bd38c-run-2,1,b11-one-host-at-a-time,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t4-end-not-recorded-b5bd38c-run-2,1,b12-no-grant-after-revocation,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t4-end-not-recorded-b5bd38c-run-2,1,b13-granted-row-takes-effect,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t4-end-not-recorded-b5bd38c-run-2,1,b14-nothing-after-the-result,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t4-end-not-recorded-b5bd38c-run-2,1,b15-no-orphan-beside-an-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t4-end-not-recorded-b5bd38c-run-2,1,commands_sent,measurement,1..1,1,agree
+sandbox-t4-end-not-recorded-b5bd38c-run-2,1,attempts_launched,measurement,1..1,1,agree
+sandbox-t4-end-not-recorded-b5bd38c-run-2,1,attempts_succeeded,measurement,1..1,1,agree
+sandbox-t4-end-not-recorded-b5bd38c-run-2,1,daemons_killed,measurement,0..0,0,agree
+sandbox-t4-end-not-recorded-b5bd38c-run-2,1,rows_not_written,measurement,1..1,1,agree
+sandbox-t4-end-not-recorded-b5bd38c-run-2,1,faults_not_struck,measurement,0..0,0,agree
+sandbox-t4-end-not-recorded-b5bd38c-run-3,1,outcome,outcome,"1:succeeded log:1.session.start,1.session.ready","1:succeeded log:1.session.start,1.session.ready",agree
+sandbox-t4-end-not-recorded-b5bd38c-run-3,1,b1-revoked-is-over,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t4-end-not-recorded-b5bd38c-run-3,1,b2-no-success-after-revoked-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t4-end-not-recorded-b5bd38c-run-3,1,b3-extension-has-its-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t4-end-not-recorded-b5bd38c-run-3,1,b4-failed-renewal-changes-nothing,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t4-end-not-recorded-b5bd38c-run-3,1,b5-one-fenced-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t4-end-not-recorded-b5bd38c-run-3,1,b6-ends-with-its-lease,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t4-end-not-recorded-b5bd38c-run-3,1,b7-nothing-new-without-a-log,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t4-end-not-recorded-b5bd38c-run-3,1,b8-success-has-its-stop-row,invariant,"fails (0 pass, 20 fail, 0 not exercised)",fail,reproduced
+sandbox-t4-end-not-recorded-b5bd38c-run-3,1,b9-runs-under-its-policy,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t4-end-not-recorded-b5bd38c-run-3,1,b10-revocable-without-a-log,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t4-end-not-recorded-b5bd38c-run-3,1,b11-one-host-at-a-time,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t4-end-not-recorded-b5bd38c-run-3,1,b12-no-grant-after-revocation,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t4-end-not-recorded-b5bd38c-run-3,1,b13-granted-row-takes-effect,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t4-end-not-recorded-b5bd38c-run-3,1,b14-nothing-after-the-result,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t4-end-not-recorded-b5bd38c-run-3,1,b15-no-orphan-beside-an-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t4-end-not-recorded-b5bd38c-run-3,1,commands_sent,measurement,1..1,1,agree
+sandbox-t4-end-not-recorded-b5bd38c-run-3,1,attempts_launched,measurement,1..1,1,agree
+sandbox-t4-end-not-recorded-b5bd38c-run-3,1,attempts_succeeded,measurement,1..1,1,agree
+sandbox-t4-end-not-recorded-b5bd38c-run-3,1,daemons_killed,measurement,0..0,0,agree
+sandbox-t4-end-not-recorded-b5bd38c-run-3,1,rows_not_written,measurement,1..1,1,agree
+sandbox-t4-end-not-recorded-b5bd38c-run-3,1,faults_not_struck,measurement,0..0,0,agree
+observation,run,property,kind,predicted,observed,verdict
+sandbox-t5-revoked-without-a-log-b5bd38c-run-1,1,outcome,outcome,"1:succeeded 2:error log:1.session.start,1.session.ready,1.session.stop","1:succeeded 2:error log:1.session.start,1.session.ready,1.session.stop",agree
+sandbox-t5-revoked-without-a-log-b5bd38c-run-1,1,b1-revoked-is-over,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t5-revoked-without-a-log-b5bd38c-run-1,1,b2-no-success-after-revoked-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t5-revoked-without-a-log-b5bd38c-run-1,1,b3-extension-has-its-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t5-revoked-without-a-log-b5bd38c-run-1,1,b4-failed-renewal-changes-nothing,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t5-revoked-without-a-log-b5bd38c-run-1,1,b5-one-fenced-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t5-revoked-without-a-log-b5bd38c-run-1,1,b6-ends-with-its-lease,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t5-revoked-without-a-log-b5bd38c-run-1,1,b7-nothing-new-without-a-log,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t5-revoked-without-a-log-b5bd38c-run-1,1,b8-success-has-its-stop-row,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t5-revoked-without-a-log-b5bd38c-run-1,1,b9-runs-under-its-policy,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t5-revoked-without-a-log-b5bd38c-run-1,1,b10-revocable-without-a-log,hypothesis,"fails (0 pass, 20 fail, 0 not exercised)",fail,reproduced
+sandbox-t5-revoked-without-a-log-b5bd38c-run-1,1,b11-one-host-at-a-time,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t5-revoked-without-a-log-b5bd38c-run-1,1,b12-no-grant-after-revocation,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t5-revoked-without-a-log-b5bd38c-run-1,1,b13-granted-row-takes-effect,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t5-revoked-without-a-log-b5bd38c-run-1,1,b14-nothing-after-the-result,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t5-revoked-without-a-log-b5bd38c-run-1,1,b15-no-orphan-beside-an-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t5-revoked-without-a-log-b5bd38c-run-1,1,commands_sent,measurement,2..2,2,agree
+sandbox-t5-revoked-without-a-log-b5bd38c-run-1,1,attempts_launched,measurement,1..1,1,agree
+sandbox-t5-revoked-without-a-log-b5bd38c-run-1,1,attempts_succeeded,measurement,1..1,1,agree
+sandbox-t5-revoked-without-a-log-b5bd38c-run-1,1,daemons_killed,measurement,0..0,0,agree
+sandbox-t5-revoked-without-a-log-b5bd38c-run-1,1,rows_not_written,measurement,1..1,1,agree
+sandbox-t5-revoked-without-a-log-b5bd38c-run-1,1,faults_not_struck,measurement,0..0,0,agree
+sandbox-t5-revoked-without-a-log-b5bd38c-run-2,1,outcome,outcome,"1:succeeded 2:error log:1.session.start,1.session.ready,1.session.stop","1:succeeded 2:error log:1.session.start,1.session.ready,1.session.stop",agree
+sandbox-t5-revoked-without-a-log-b5bd38c-run-2,1,b1-revoked-is-over,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t5-revoked-without-a-log-b5bd38c-run-2,1,b2-no-success-after-revoked-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t5-revoked-without-a-log-b5bd38c-run-2,1,b3-extension-has-its-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t5-revoked-without-a-log-b5bd38c-run-2,1,b4-failed-renewal-changes-nothing,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t5-revoked-without-a-log-b5bd38c-run-2,1,b5-one-fenced-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t5-revoked-without-a-log-b5bd38c-run-2,1,b6-ends-with-its-lease,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t5-revoked-without-a-log-b5bd38c-run-2,1,b7-nothing-new-without-a-log,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t5-revoked-without-a-log-b5bd38c-run-2,1,b8-success-has-its-stop-row,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t5-revoked-without-a-log-b5bd38c-run-2,1,b9-runs-under-its-policy,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t5-revoked-without-a-log-b5bd38c-run-2,1,b10-revocable-without-a-log,hypothesis,"fails (0 pass, 20 fail, 0 not exercised)",fail,reproduced
+sandbox-t5-revoked-without-a-log-b5bd38c-run-2,1,b11-one-host-at-a-time,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t5-revoked-without-a-log-b5bd38c-run-2,1,b12-no-grant-after-revocation,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t5-revoked-without-a-log-b5bd38c-run-2,1,b13-granted-row-takes-effect,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t5-revoked-without-a-log-b5bd38c-run-2,1,b14-nothing-after-the-result,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t5-revoked-without-a-log-b5bd38c-run-2,1,b15-no-orphan-beside-an-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t5-revoked-without-a-log-b5bd38c-run-2,1,commands_sent,measurement,2..2,2,agree
+sandbox-t5-revoked-without-a-log-b5bd38c-run-2,1,attempts_launched,measurement,1..1,1,agree
+sandbox-t5-revoked-without-a-log-b5bd38c-run-2,1,attempts_succeeded,measurement,1..1,1,agree
+sandbox-t5-revoked-without-a-log-b5bd38c-run-2,1,daemons_killed,measurement,0..0,0,agree
+sandbox-t5-revoked-without-a-log-b5bd38c-run-2,1,rows_not_written,measurement,1..1,1,agree
+sandbox-t5-revoked-without-a-log-b5bd38c-run-2,1,faults_not_struck,measurement,0..0,0,agree
+sandbox-t5-revoked-without-a-log-b5bd38c-run-3,1,outcome,outcome,"1:succeeded 2:error log:1.session.start,1.session.ready,1.session.stop","1:succeeded 2:error log:1.session.start,1.session.ready,1.session.stop",agree
+sandbox-t5-revoked-without-a-log-b5bd38c-run-3,1,b1-revoked-is-over,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t5-revoked-without-a-log-b5bd38c-run-3,1,b2-no-success-after-revoked-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t5-revoked-without-a-log-b5bd38c-run-3,1,b3-extension-has-its-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t5-revoked-without-a-log-b5bd38c-run-3,1,b4-failed-renewal-changes-nothing,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t5-revoked-without-a-log-b5bd38c-run-3,1,b5-one-fenced-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t5-revoked-without-a-log-b5bd38c-run-3,1,b6-ends-with-its-lease,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t5-revoked-without-a-log-b5bd38c-run-3,1,b7-nothing-new-without-a-log,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t5-revoked-without-a-log-b5bd38c-run-3,1,b8-success-has-its-stop-row,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t5-revoked-without-a-log-b5bd38c-run-3,1,b9-runs-under-its-policy,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t5-revoked-without-a-log-b5bd38c-run-3,1,b10-revocable-without-a-log,hypothesis,"fails (0 pass, 20 fail, 0 not exercised)",fail,reproduced
+sandbox-t5-revoked-without-a-log-b5bd38c-run-3,1,b11-one-host-at-a-time,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t5-revoked-without-a-log-b5bd38c-run-3,1,b12-no-grant-after-revocation,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t5-revoked-without-a-log-b5bd38c-run-3,1,b13-granted-row-takes-effect,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t5-revoked-without-a-log-b5bd38c-run-3,1,b14-nothing-after-the-result,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t5-revoked-without-a-log-b5bd38c-run-3,1,b15-no-orphan-beside-an-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t5-revoked-without-a-log-b5bd38c-run-3,1,commands_sent,measurement,2..2,2,agree
+sandbox-t5-revoked-without-a-log-b5bd38c-run-3,1,attempts_launched,measurement,1..1,1,agree
+sandbox-t5-revoked-without-a-log-b5bd38c-run-3,1,attempts_succeeded,measurement,1..1,1,agree
+sandbox-t5-revoked-without-a-log-b5bd38c-run-3,1,daemons_killed,measurement,0..0,0,agree
+sandbox-t5-revoked-without-a-log-b5bd38c-run-3,1,rows_not_written,measurement,1..1,1,agree
+sandbox-t5-revoked-without-a-log-b5bd38c-run-3,1,faults_not_struck,measurement,0..0,0,agree
+observation,run,property,kind,predicted,observed,verdict
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-1,1,outcome,outcome,"1:succeeded 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop","1:succeeded 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop",agree
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-1,1,b1-revoked-is-over,invariant,"fails (0 pass, 20 fail, 0 not exercised)",fail,reproduced
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-1,1,b2-no-success-after-revoked-row,invariant,"fails (0 pass, 20 fail, 0 not exercised)",fail,reproduced
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-1,1,b3-extension-has-its-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-1,1,b4-failed-renewal-changes-nothing,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-1,1,b5-one-fenced-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-1,1,b6-ends-with-its-lease,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-1,1,b7-nothing-new-without-a-log,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-1,1,b8-success-has-its-stop-row,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-1,1,b9-runs-under-its-policy,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-1,1,b10-revocable-without-a-log,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-1,1,b11-one-host-at-a-time,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-1,1,b12-no-grant-after-revocation,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-1,1,b13-granted-row-takes-effect,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-1,1,b14-nothing-after-the-result,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-1,1,b15-no-orphan-beside-an-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-1,1,commands_sent,measurement,2..2,2,agree
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-1,1,attempts_launched,measurement,1..1,1,agree
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-1,1,attempts_succeeded,measurement,1..1,1,agree
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-1,1,daemons_killed,measurement,0..0,0,agree
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-1,1,rows_not_written,measurement,0..0,0,agree
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-1,1,faults_not_struck,measurement,0..0,0,agree
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-2,1,outcome,outcome,"1:succeeded 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop","1:succeeded 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop",agree
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-2,1,b1-revoked-is-over,invariant,"fails (0 pass, 20 fail, 0 not exercised)",fail,reproduced
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-2,1,b2-no-success-after-revoked-row,invariant,"fails (0 pass, 20 fail, 0 not exercised)",fail,reproduced
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-2,1,b3-extension-has-its-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-2,1,b4-failed-renewal-changes-nothing,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-2,1,b5-one-fenced-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-2,1,b6-ends-with-its-lease,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-2,1,b7-nothing-new-without-a-log,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-2,1,b8-success-has-its-stop-row,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-2,1,b9-runs-under-its-policy,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-2,1,b10-revocable-without-a-log,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-2,1,b11-one-host-at-a-time,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-2,1,b12-no-grant-after-revocation,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-2,1,b13-granted-row-takes-effect,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-2,1,b14-nothing-after-the-result,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-2,1,b15-no-orphan-beside-an-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-2,1,commands_sent,measurement,2..2,2,agree
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-2,1,attempts_launched,measurement,1..1,1,agree
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-2,1,attempts_succeeded,measurement,1..1,1,agree
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-2,1,daemons_killed,measurement,0..0,0,agree
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-2,1,rows_not_written,measurement,0..0,0,agree
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-2,1,faults_not_struck,measurement,0..0,0,agree
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-3,1,outcome,outcome,"1:succeeded 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop","1:succeeded 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop",agree
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-3,1,b1-revoked-is-over,invariant,"fails (0 pass, 20 fail, 0 not exercised)",fail,reproduced
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-3,1,b2-no-success-after-revoked-row,invariant,"fails (0 pass, 20 fail, 0 not exercised)",fail,reproduced
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-3,1,b3-extension-has-its-row,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-3,1,b4-failed-renewal-changes-nothing,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-3,1,b5-one-fenced-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-3,1,b6-ends-with-its-lease,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-3,1,b7-nothing-new-without-a-log,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-3,1,b8-success-has-its-stop-row,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-3,1,b9-runs-under-its-policy,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-3,1,b10-revocable-without-a-log,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-3,1,b11-one-host-at-a-time,hypothesis,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-3,1,b12-no-grant-after-revocation,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-3,1,b13-granted-row-takes-effect,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-3,1,b14-nothing-after-the-result,invariant,"holds (20 pass, 0 fail, 0 not exercised)",pass,agree
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-3,1,b15-no-orphan-beside-an-attempt,invariant,"not_exercised (0 pass, 0 fail, 20 not exercised)",not_exercised,not_exercised
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-3,1,commands_sent,measurement,2..2,2,agree
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-3,1,attempts_launched,measurement,1..1,1,agree
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-3,1,attempts_succeeded,measurement,1..1,1,agree
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-3,1,daemons_killed,measurement,0..0,0,agree
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-3,1,rows_not_written,measurement,0..0,0,agree
+sandbox-t6-revoked-while-outputs-read-b5bd38c-run-3,1,faults_not_struck,measurement,0..0,0,agree
