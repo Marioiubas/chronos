@@ -573,6 +573,11 @@ plans record.
           - [x] S5: reviewed by another AI agent, three corpus entries `SB-1` to `SB-3`, and a [report](../06-experiments/sandbox-authority-report.md) ([EXP-0091](../06-experiments/EXP-0091-sandbox-campaign-triage.md)).
           - [x] The test that the report suggests: [Sandbox pull request 39](https://github.com/Marioiubas/sandbox/pull/39), merged 2026-12-26 on the owner's word.
           - [x] A model of Sandbox's newest `main`, `5cf2305`, after its pull request 36 ([EXP-0092](../06-experiments/EXP-0092-sandbox-once-model.md)). Nothing was found.
+        - [ ] Third campaign: NeuralSurgeon ([ADR-0073](../05-decisions/0073-neuralsurgeon-run-record-campaign.md)), proposed 2026-12-26.
+          - [ ] The owner's answers to its five questions.
+          - [ ] A report of T1 to T9 for NeuralSurgeon, if the owner says so.
+          - [ ] N1 to N5.
+        - [ ] The owner decides whether the Chronos repository stays public.
         - [ ] CodeProof says that 1.0.0-rc.8 repairs the four log faults of EXP-0077. Not tested here. On the owner's word: a new model, predictions and runs at rc.8 or later. The rc.5 model stays as it is.
         - [ ] After AegisQ passes gate P0a and has gateway or vault code: an ADR for it.
   - [x] #17's description points to ADR-0059, EXP-0061 and the rc.9 record, and states the Windows

@@ -9,12 +9,19 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-26, a model of Sandbox's newest `main`)
+## Latest (2026-12-26, a plan for NeuralSurgeon)
+
+- **[ADR-0073](../05-decisions/0073-neuralsurgeon-run-record-campaign.md) is proposed, and nothing is built.** It waits for the owner's answers to five questions.
+- **The trials found faults that nobody has repaired.** The most serious: a training resumed with a learning-rate scheduler goes on with the old rate. NeuralSurgeon has not been told yet.
+- **The trials were made on NeuralSurgeon's `6f4e202`.** Its branch `claude/friendly-thompson-co74i6` changes only `personalize/` inside the package. Look again before building.
+- **The Chronos repository is public,** although `CLAUDE.md` says to keep GitHub private. It seems to have been so since it was made. Nothing was changed; the owner decides.
+
+## Before (2026-12-26, a model of Sandbox's newest `main`)
 
 - **The fifth model, `sandbox-authority-5cf2305`, is built** ([EXP-0092](../06-experiments/EXP-0092-sandbox-once-model.md), [AI review](../06-experiments/ai-review-sandbox-once-model.md)). Nothing was found, and there is nothing to report to Sandbox.
 - **It describes `80cfd08` too:** `code/crates/` is the same there. Look at that folder first when `main` moves on.
 - **The five models, and the files in `data/exp-0092/`, do not change.** A repaired or changed commit gets a new model.
-- **Next, on the owner's word:** the next campaign of Phase 3, NeuralSurgeon. AegisQ waits for gate P0a and for code.
+- AegisQ waits for gate P0a and for code.
 
 ## Before (2026-12-26, S5: a review, three entries, a report)
 
