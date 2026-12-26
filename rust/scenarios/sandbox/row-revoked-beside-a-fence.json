@@ -1,0 +1,19 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "sandbox-row-revoked-beside-a-fence",
+  "model": "sandbox-authority-169912a",
+  "scenario": "row-revoked-beside-a-fence",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"hosts": 1},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n1", "start": {"attempt": "a1", "work": 300}},
+    {"at": 20, "node": "n1", "start": {"attempt": "a2", "fence": 1, "work": 30}},
+    {"at": 40, "node": "n1", "revoke": {"attempt": "a1", "ticks": 400}}
+  ],
+  "faults": [
+    {"at": 20, "kind": "slow", "node": "n1", "before": "tell-fence", "ticks": 60}
+  ],
+  "description": "A second attempt's fence is in its file, and telling of it takes long. A revocation of the first attempt does not wait for that."
+}

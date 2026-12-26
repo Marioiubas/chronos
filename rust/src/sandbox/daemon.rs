@@ -13,7 +13,7 @@ use super::{
 use crate::core::NodeId;
 use crate::error::{state, Result};
 use crate::network::{Message, NodeBehavior, NodeContext};
-use over::{Made, Terms, CALL, ENFORCE, SERVE};
+use over::{Made, Term, Terms, CALL, ENFORCE, SERVE};
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
@@ -57,6 +57,8 @@ pub struct Setup {
     pub dies_with_daemon: bool,
     /// The commit has what `daemon/over.rs` models.
     pub company: bool,
+    /// The commit tells of a claimed fence in a step of its own.
+    pub tells_fence: bool,
     /// Sandbox's repairs that this run has.
     pub repairs: BTreeSet<Repair>,
     pub commands: Rc<Vec<Command>>,
@@ -112,12 +114,17 @@ struct Task {
     held_until: i64,
     /// When the daemon read its clock for a revocation.
     asked_at: i64,
+    asked_tick: i64,
     /// A revocation's or a renewed lease's end, by the host's clock.
     until: i64,
     reply: Reply,
     run: u64,
     /// How much the daemon had noted when it admitted this start.
     watches_from: usize,
+    /// When that was, in ticks and by the host's clock.
+    began: (i64, i64),
+    /// This revocation is writing its file, since `gate-before-file`.
+    writes: bool,
     /// When its outputs will be read, once that has begun.
     reading_until: Option<i64>,
 }
@@ -152,6 +159,8 @@ struct Memory {
     /// `OneStep`: a revocation or a claimed fence holds the gate alone, results and grants hold it together.
     gate_alone: bool,
     gate_shared: BTreeSet<u64>,
+    /// `FenceFileFirst`: a start has the lock of `fences.json`, from its look at it until its fence is told.
+    claiming: bool,
 }
 
 pub struct Host {
@@ -164,7 +173,7 @@ pub struct Host {
     /// The MCP servers that run, by the attempt they work for, and those with a call under way.
     servers: BTreeSet<u64>,
     calls: BTreeSet<u64>,
-    /// The attempts whose MCP server is being started: the daemon asked whether they are over, and does not ask again.
+    /// The attempts whose MCP server is being started: the daemon asked whether they are over.
     starting: BTreeSet<u64>,
     /// The starts whose caller died, and when.
     gone: BTreeMap<u64, i64>,
@@ -255,7 +264,7 @@ impl Host {
     /// `Watch::saw`: revoked since the attempt was admitted, whether or not that is still in force.
     fn saw(&self, start: &Start, task: &Task) -> bool {
         let made = self.memory.as_ref().map_or(&[][..], |m| &m.made);
-        let revoked = |m: &Made| matches!(m, Made::Revoked(scope) if scope.covers(start));
+        let revoked = |m: &Made| self.revokes(m, start, task.began);
         self.has(Repair::Watch) && made[task.watches_from..].iter().any(revoked)
     }
 
@@ -354,10 +363,13 @@ impl Host {
             waiting_since: None,
             held_until: 0,
             asked_at: 0,
+            asked_tick: 0,
             until: 0,
             reply: Reply::Ok,
             run: 0,
             watches_from: 0,
+            began: (0, 0),
+            writes: false,
             reading_until: None,
         };
         self.memory().tasks.insert(command, task);
@@ -634,9 +646,10 @@ impl Host {
         Ok(match task.next {
             Step::Admit => {
                 task.watches_from = self.memory().made.len();
+                task.began = (now, host_now);
                 let lease_ends = start.lease.map(|lease| task.sent_at + lease);
                 if self.setup.company {
-                    self.watch_from_here(command, lease_ends);
+                    self.watch_from_here(command, lease_ends, task.began);
                 }
                 if lease_ends.is_some_and(|at| at <= host_now || at > host_now + MAX_LEASE) {
                     return refuse(task, REFUSED_EXPIRED);
@@ -653,16 +666,33 @@ impl Host {
                 if self.revoked_capability(start) {
                     return refuse(task, REFUSED_CAPABILITY);
                 }
-                self.memory().slots.insert((command, false));
+                if !self.has(Repair::AsksBeforeFence) {
+                    self.memory().slots.insert((command, false));
+                }
                 Then::Go(Step::ClaimFence)
             }
             Step::ClaimFence => {
-                if start.fence.is_some() && !self.alone() {
-                    return Ok(Then::In(Step::ClaimFence, 1));
+                let own = (command, false);
+                if self.has(Repair::AsksBeforeFence) && !self.memory().slots.contains(&own) {
+                    // Once: not again after it has waited for the file or the gate.
+                    if let Some(end) = self.over_before(command, host_now) {
+                        return refuse(task, end);
+                    }
+                    self.memory().slots.insert(own);
                 }
-                // The claim is one step, so nothing else can want the gate before it is free again.
+                let file_first = self.has(Repair::FenceFileFirst);
                 if start.fence.is_some() {
-                    self.memory().gate_alone = false;
+                    let free = match file_first {
+                        true => !self.memory().claiming,
+                        false => self.alone(),
+                    };
+                    if !free {
+                        return Ok(Then::In(Step::ClaimFence, 1));
+                    }
+                    if !file_first {
+                        // The claim is one step, so nothing else can want the gate before it is free again.
+                        self.memory().gate_alone = false;
+                    }
                 }
                 if !self.may_start(start) {
                     return refuse(task, REFUSED_SUPERSEDED);
@@ -680,8 +710,21 @@ impl Host {
                     return refuse(task, REFUSED_UNAVAILABLE);
                 }
                 self.fence = Some(fence);
-                self.memory().made.push(Made::Fence(fence));
-                self.signal(context)?;
+                if file_first {
+                    self.memory().claiming = true;
+                    return Ok(Then::Go(Step::TellFence));
+                }
+                self.tell_fence(context, command, fence)?;
+                Then::Go(Step::WaitAlone)
+            }
+            Step::TellFence => {
+                if !self.alone() {
+                    return Ok(Then::In(Step::TellFence, 1));
+                }
+                // An older attempt's result is on record by now, or it is superseded.
+                self.memory().gate_alone = false;
+                self.memory().claiming = false;
+                self.tell_fence(context, command, start.fence.expect("it was claimed"))?;
                 Then::Go(Step::WaitAlone)
             }
             Step::WaitAlone => {
@@ -723,6 +766,12 @@ impl Host {
                 Then::Go(Step::Launch)
             }
             Step::Launch => {
+                // Its row may have waited for the log.
+                if self.has(Repair::AsksBeforeLaunch) {
+                    if let Some(end) = self.over_before(command, host_now) {
+                        return refuse(task, end);
+                    }
+                }
                 self.sandboxes.insert(command);
                 // The policy's bytes were read once, at admission.
                 context.observe(Note::Launched {
@@ -927,17 +976,26 @@ impl Host {
         now: i64,
     ) -> Result<Then> {
         let capability = matches!(scope, Scope::Capability(_));
+        // Its file has a lock of its own then, which nobody waits for who has the gate.
+        let gate_first = self.has(Repair::GateBeforeFile);
+        let revoked = |task: &Task| {
+            let (asked, until) = (task.asked_tick, task.until);
+            Made::Revoked(scope.clone(), Term { asked, until })
+        };
         Ok(match task.next {
             Step::ReadBook => {
                 // The daemon reads its clock once, before it waits for the lock.
                 if task.waiting_since.replace(now).is_none() {
+                    task.asked_tick = now;
                     task.asked_at = now + self.clock;
                     task.until = ticks.map_or(i64::MAX, |t| task.asked_at + t);
                 }
-                if *self.book_lock(capability) || !self.alone() {
+                if (!gate_first && *self.book_lock(capability)) || !self.alone() {
                     return Ok(Then::In(Step::ReadBook, 1));
                 }
-                *self.book_lock(capability) = true;
+                if !gate_first {
+                    *self.book_lock(capability) = true;
+                }
                 Then::Go(Step::RevokeRow)
             }
             Step::RevokeRow => {
@@ -954,16 +1012,23 @@ impl Host {
                 }
                 self.recorded.push((scope.clone(), task.until));
                 if !self.setup.company {
-                    self.memory().made.push(Made::Revoked(scope.clone()));
+                    self.memory().made.push(revoked(task));
                 } else if self.has(Repair::NoteFirst) {
                     // In force for whoever is admitted from now on, too.
                     self.unfile(scope.clone(), task.until);
-                    self.memory().made.push(Made::Revoked(scope.clone()));
+                    self.memory().made.push(revoked(task));
                     self.signal(context)?;
+                }
+                if gate_first {
+                    self.memory().gate_alone = false;
+                    self.takes_the_file(capability, task);
                 }
                 Then::Go(Step::StoreBook)
             }
             Step::StoreBook => {
+                if gate_first && !task.writes && !self.takes_the_file(capability, task) {
+                    return Ok(Then::In(Step::StoreBook, 1));
+                }
                 let stored = self.records_writable;
                 context.observe(Note::BookStored { command, stored });
                 if !stored && !self.has(Repair::RowIsEnough) {
@@ -983,19 +1048,41 @@ impl Host {
                 if self.setup.company && !self.has(Repair::NoteFirst) {
                     // `note`, the last thing `revocation::revoke` and `delegation::revoke` do: the thread that ends
                     // sessions knows of the revocation only now.
-                    self.memory().made.push(Made::Revoked(scope.clone()));
+                    self.memory().made.push(revoked(task));
+                }
+                if gate_first {
+                    *self.book_lock(capability) = false;
                 }
                 Then::Go(Step::Wake)
             }
             Step::Wake => {
-                *self.book_lock(capability) = false;
-                self.memory().gate_alone = false;
+                if !gate_first {
+                    *self.book_lock(capability) = false;
+                    self.memory().gate_alone = false;
+                }
                 self.signal(context)?;
                 Then::Go(Step::Answer)
             }
             Step::Answer => self.answer_once(context, command, task),
             other => return state(format!("A revocation has no step {}", other.word())),
         })
+    }
+
+    /// The fence is in its file; now it ends what has a lower one, or none.
+    fn tell_fence(&mut self, context: Context<'_, '_>, command: u64, fence: u64) -> Result<()> {
+        if self.setup.tells_fence {
+            context.observe(Note::FenceTaken { command, fence });
+        }
+        self.memory().made.push(Made::Fence(fence));
+        self.signal(context)
+    }
+
+    /// `GateBeforeFile`: whether this revocation can write its file now. It keeps the lock until it has.
+    fn takes_the_file(&mut self, capability: bool, task: &mut Task) -> bool {
+        let lock = self.book_lock(capability);
+        task.writes = !*lock;
+        *lock = true;
+        task.writes
     }
 
     /// Each of the two files has a lock of its own, from its reading to its writing.
@@ -1008,8 +1095,14 @@ impl Host {
     }
 
     fn revoke_fails(&mut self, capability: bool, task: &mut Task) -> Then {
-        *self.book_lock(capability) = false;
-        self.memory().gate_alone = false;
+        // Before `gate-before-file` it has both, and since then the gate until its row and the lock after it.
+        let gate_first = self.has(Repair::GateBeforeFile);
+        if !gate_first || task.next == Step::StoreBook {
+            *self.book_lock(capability) = false;
+        }
+        if !gate_first || task.next == Step::RevokeRow {
+            self.memory().gate_alone = false;
+        }
         task.reply = Reply::Error;
         Then::Go(Step::Answer)
     }

@@ -64,10 +64,20 @@ const LIMITATIONS_4EDE5DE: [&str; 8] = [
     "What a dead daemon left is judged by its lease, its result and the next start alone. That its MCP server, its outputs or its missing row are left to the next daemon is not reported.",
 ];
 
+/// What takes the place of the third of those since `169912a`, and what comes with it.
+const LIMITATIONS_169912A: [&str; 3] = [
+    "A daemon that is told to stop is not modeled: neither how it ends its sessions, nor the row that a late end still gets, nor the file with its process id.",
+    "A revocation is told to what runs once, right after its row. The source tells it a second time after the file, which can end an attempt that was requested just before the revocation ran out and admitted just after.",
+    "The fleet's list of revocations, tenants and managed governance are not modeled, nor what a start asks of them.",
+];
+
 pub fn limitations(model: Model) -> Vec<&'static str> {
     let mut all = LIMITATIONS.to_vec();
     if model.has_company() {
         all.splice(5..7, LIMITATIONS_4EDE5DE);
+    }
+    if model.counts_by_terms() {
+        all.splice(7..8, LIMITATIONS_169912A);
     }
     all
 }
@@ -701,6 +711,7 @@ pub(super) fn run_with(scenario: &AuthorityScenario, more: &[Repair]) -> Result<
         jitter: scenario.jitter,
         dies_with_daemon: scenario.dies_with_daemon,
         company: scenario.model.has_company(),
+        tells_fence: scenario.model.has_step(Step::TellFence),
         repairs: scenario
             .repairs()
             .into_iter()

@@ -1,0 +1,18 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "sandbox-row-fence-after-the-last-look",
+  "model": "sandbox-authority-169912a",
+  "scenario": "row-fence-after-the-last-look",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"hosts": 1},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n1", "start": {"attempt": "a1", "fence": 1, "work": 20}},
+    {"at": 70, "node": "n1", "start": {"attempt": "a2", "fence": 2, "work": 20}}
+  ],
+  "faults": [
+    {"at": 20, "kind": "slow", "node": "n1", "before": "stop-row", "ticks": 90}
+  ],
+  "description": "The first attempt has its result and waits for its row. The second one's fence is in its file by then, and counts only after the result is on record: the first succeeded, and the second starts after it."
+}

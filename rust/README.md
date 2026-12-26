@@ -124,7 +124,10 @@ model and the trials found, with two more steps, `decide` and `offer-lease`, and
 `main`, where an attempt that is over is over at once: six more repairs, the steps `read-program` and `register`, `mcp` in a `start` (an MCP server
 works for the attempt, for so long), `mcp_start` (how long it takes to start) and the fault `caller-dies`, which only this model takes. Its
 `t19-`, `t20-` and `t21-` files fail, as the real program does
-([EXP-0085](../docs/06-experiments/EXP-0085-sandbox-merged-model.md)). `predict FILE DIR model=NAME` runs a file under another model.
+([EXP-0085](../docs/06-experiments/EXP-0085-sandbox-merged-model.md)). `"model": "sandbox-authority-169912a"` is Sandbox's repair of those
+three, on a draft pull request: a revocation counts from its row on, only for as long as it lasts, and waits for no file. It has the step
+`tell-fence`, eight more repairs and two more checks, and the files `row-*`
+([EXP-0087](../docs/06-experiments/EXP-0087-sandbox-row-on-model.md)). `predict FILE DIR model=NAME` runs a file under another model.
 
 ## The ComputeMesh 1.2.1 model (IntelligenceOS I3)
 

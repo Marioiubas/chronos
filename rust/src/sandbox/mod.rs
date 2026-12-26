@@ -1,7 +1,8 @@
 //! A model of Sandbox's authority records (ADR-0070, S1), read from `code/crates/brokerd` and `code/crates/broker-cli`
-//! at commit `b5bd38c`, at `5b294e4`, which repairs what the first reading found, and at `4ede5de`, `main` with all the
-//! repairs that followed ([`Model`]). It is modeled behavior: a reading of the source, not the Sandbox code, and a run of
-//! it is a simulated result, never a measurement of a real system. Whether the sandbox itself holds is not part of it.
+//! at commit `b5bd38c`, at `5b294e4`, which repairs what the first reading found, at `4ede5de`, `main` with all the
+//! repairs that followed, and at `169912a`, which repairs what was found there ([`Model`]). It is modeled behavior: a
+//! reading of the source, not the Sandbox code, and a run of it is a simulated result, never a measurement of a real
+//! system. Whether the sandbox itself holds is not part of it.
 //!
 //! The parts are one or two hosts, each with one broker daemon, its audit log, its record files and its memory; one
 //! workload with its attempts; a scheduler that starts, renews and hands over; and an operator who revokes and grants.
@@ -25,6 +26,8 @@ mod over_tests;
 #[cfg(test)]
 mod repaired_tests;
 #[cfg(test)]
+mod row_on_tests;
+#[cfg(test)]
 mod tests;
 
 use crate::network::{MessageBody, Protocol};
@@ -39,10 +42,17 @@ pub enum Model {
     R5b294e4,
     /// `main` on 2026-12-25: the repairs of trials T1 to T18 (its ADR-076 to ADR-082).
     M4ede5de,
+    /// The repair of trials T19 to T21 (its ADR-088), on a draft pull request.
+    R169912a,
 }
 
 impl Model {
-    pub const ALL: [Model; 3] = [Model::B5bd38c, Model::R5b294e4, Model::M4ede5de];
+    pub const ALL: [Model; 4] = [
+        Model::B5bd38c,
+        Model::R5b294e4,
+        Model::M4ede5de,
+        Model::R169912a,
+    ];
 
     /// Its name in a `chronos-scenario/1` file.
     pub fn name(self) -> &'static str {
@@ -50,6 +60,7 @@ impl Model {
             Model::B5bd38c => "sandbox-authority-b5bd38c",
             Model::R5b294e4 => "sandbox-authority-5b294e4",
             Model::M4ede5de => "sandbox-authority-4ede5de",
+            Model::R169912a => "sandbox-authority-169912a",
         }
     }
 
@@ -62,6 +73,9 @@ impl Model {
             }
             Model::M4ede5de => {
                 "sandbox@4ede5de73e5de67222cb72b639e5b8c7723c0d80 (main, not tagged)"
+            }
+            Model::R169912a => {
+                "sandbox@169912a132ebc407c009d09f58603424196153e9 (draft pull request 33, not merged)"
             }
         }
     }
@@ -76,18 +90,21 @@ impl Model {
             Model::B5bd38c => &Repair::ALL[..5],
             Model::R5b294e4 => &Repair::ALL[..12],
             Model::M4ede5de => &Repair::ALL[..18],
+            Model::R169912a => Repair::ALL,
         }
     }
 
-    /// What no commit has yet: the repairs that Chronos proposes for what fails at `4ede5de`. No scenario can name them.
+    /// The repairs that Chronos proposed for what fails at `4ede5de`. No scenario of that model can name them; `169912a`
+    /// has them, and more.
     pub fn proposed() -> &'static [Repair] {
-        &Repair::ALL[18..]
+        &Repair::ALL[18..21]
     }
 
     pub fn has_step(self, step: Step) -> bool {
         match step {
             Step::Decide | Step::OfferLease => self != Model::B5bd38c,
-            Step::ReadProgram | Step::Register => self == Model::M4ede5de,
+            Step::ReadProgram | Step::Register => self.has_company(),
+            Step::TellFence => self.counts_by_terms(),
             _ => true,
         }
     }
@@ -95,7 +112,13 @@ impl Model {
     /// Whether its scenarios may have callers that die and attempts that call an MCP server. The earlier models were
     /// written without them and stay as they are.
     pub fn has_company(self) -> bool {
-        self == Model::M4ede5de
+        matches!(self, Model::M4ede5de | Model::R169912a)
+    }
+
+    /// Whether a revocation counts for what began after it was asked for only while it lasts, and a fence for what runs
+    /// only once that is told (ADR-088).
+    pub fn counts_by_terms(self) -> bool {
+        self == Model::R169912a
     }
 }
 
@@ -205,6 +228,9 @@ words! {
         GrantRow => "grant-row",
         /// The approval takes effect in the session's policy.
         Grant => "grant",
+        /// Since `169912a` a step of its own: the claimed fence is in its file, and what runs is told of it, under the
+        /// gate.
+        TellFence => "tell-fence",
     }
 }
 
@@ -225,7 +251,8 @@ words! {
 words! {
     /// One of Sandbox's repairs. A scenario can take one away. The first five followed chronos#3 (its ADR-063), the next
     /// seven trials T1 to T6 (its ADR-076), the
-    /// next six T5 again and T7 to T13 (its ADR-077 to ADR-082). The last three are proposals ([`Model::proposed`]).
+    /// next six T5 again and T7 to T13 (its ADR-077 to ADR-082), the next three T19 to T21, as Chronos had proposed them
+    /// ([`Model::proposed`]), and the last five came with them (its ADR-088, but for `asks-before-fence`).
     Repair {
         /// A CLI that lost its daemon stops what is left of the session before it reports.
         CliSweep => "cli-sweep",
@@ -263,12 +290,23 @@ words! {
         CallerSeen => "caller-seen",
         /// Outputs are read only while the attempt can still succeed (T13).
         StopReading => "stop-reading",
-        /// Proposed: a revocation is in force, and noted for what runs, right after its row and not after its file (T20).
+        /// A revocation is in force, and noted for what runs, right after its row and not after its file (T20).
         NoteFirst => "note-first",
-        /// Proposed: an attempt refused after its launch did not end normally, so its MCP server ends with it (T19).
+        /// An attempt refused after its launch did not end normally, so its MCP server ends with it (T19).
         RefusedEndsServers => "refused-ends-servers",
-        /// Proposed: no approval is granted before the attempt's session is there to take it (T21).
+        /// No approval is granted before the attempt's session is there to take it (T21).
         GrantAsksRegistered => "grant-asks-registered",
+        /// The gate is released before a revocation's file is written, so nothing that ends waits for that file.
+        GateBeforeFile => "gate-before-file",
+        /// Every launch, of an attempt and of an MCP server, asks once more after its first row whether it is over.
+        AsksBeforeLaunch => "asks-before-launch",
+        /// A start asks whether it is over right before it takes its workload's fence. It came with the fleet's list of
+        /// revocations (ADR-086), which is not modeled.
+        AsksBeforeFence => "asks-before-fence",
+        /// A claimed fence waits for the gate only once it is in its file.
+        FenceFileFirst => "fence-file-first",
+        /// A revocation counts for what began after it was asked for only while it lasts.
+        OnlyWhileItLasts => "only-while-it-lasts",
     }
 }
 
@@ -446,6 +484,11 @@ pub enum Note {
         fence: u64,
         stored: bool,
     },
+    /// Since `169912a`: the fence counts from here on, for what runs too.
+    FenceTaken {
+        command: u64,
+        fence: u64,
+    },
     BookStored {
         command: u64,
         stored: bool,
@@ -562,6 +605,9 @@ impl fmt::Display for Note {
                 f,
                 "FenceStored[command={command}, fence={fence}, stored={stored}]"
             ),
+            Note::FenceTaken { command, fence } => {
+                write!(f, "FenceTaken[command={command}, fence={fence}]")
+            }
             Note::BookStored { command, stored } => {
                 write!(f, "BookStored[command={command}, stored={stored}]")
             }

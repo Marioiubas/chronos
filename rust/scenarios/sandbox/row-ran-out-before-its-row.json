@@ -1,0 +1,18 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "sandbox-row-ran-out-before-its-row",
+  "model": "sandbox-authority-169912a",
+  "scenario": "row-ran-out-before-its-row",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"hosts": 1},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n1", "revoke": {"attempt": "a1", "ticks": 10}},
+    {"at": 20, "node": "n1", "start": {"attempt": "a1", "work": 100}}
+  ],
+  "faults": [
+    {"at": 1, "kind": "slow", "node": "n1", "before": "revoke-row", "ticks": 40}
+  ],
+  "description": "ADR-088, 3: the revocation's row waits for longer than the revocation lasts. An attempt requested after its end is neither refused nor stopped, although it was there before the row."
+}

@@ -1,0 +1,19 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "sandbox-row-refused-before-its-fence",
+  "model": "sandbox-authority-169912a",
+  "scenario": "row-refused-before-its-fence",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"hosts": 1},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n1", "start": {"attempt": "a1", "fence": 1, "work": 100}},
+    {"at": 20, "node": "n1", "start": {"attempt": "a2", "fence": 2, "work": 20}},
+    {"at": 25, "node": "n1", "revoke": {"attempt": "a2", "ticks": 400}}
+  ],
+  "faults": [
+    {"at": 20, "kind": "slow", "node": "n1", "before": "claim-fence", "ticks": 30}
+  ],
+  "description": "The second attempt is revoked between its admission and its fence. It is refused without taking the fence, so the first one goes on."
+}

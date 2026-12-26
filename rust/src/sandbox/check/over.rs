@@ -1,8 +1,11 @@
-//! What Sandbox promises since `4ede5de` for an attempt that is over (its ADR-077 to ADR-082): `b17` to `b23`. As in the
-//! rest of the checker, everything comes from the trace.
+//! What Sandbox promises since `4ede5de` for an attempt that is over (its ADR-077 to ADR-082): `b17` to `b23`; and what
+//! it promises since `169912a` (its ADR-088): `b24` and `b25`. As in the rest of the checker, everything comes from the
+//! trace.
 
-use super::{soon, Given, Moment, Revocation, Run, Tally, View, B17, B18, B19, B20, B21, B22, B23};
-use crate::sandbox::{End, Start, AFTER_END, REVOKED, SUCCEEDED};
+use super::{
+    soon, Given, Moment, Revocation, Run, Tally, View, B17, B18, B19, B20, B21, B22, B23, B24, B25,
+};
+use crate::sandbox::{End, Start, Step, AFTER_END, REVOKED, SUCCEEDED};
 
 /// Why an attempt is over, apart from its lease and its caller.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -60,11 +63,11 @@ impl View {
         now: Moment,
         why: Why,
         for_good: bool,
-        covers: impl Fn(&Start) -> bool,
+        covers: impl Fn(&Run) -> bool,
     ) {
         for run in self.runs.values_mut() {
             let there = for_good || run.start_row.is_some();
-            if run.host == now.node && there && covers(&run.start) {
+            if run.host == now.node && there && covers(run) {
                 let fate = &mut run.fate;
                 fate.over = fate.over.or(Some((why, now.tick)));
                 if why != Why::Revoked && !fate.row {
@@ -72,6 +75,14 @@ impl View {
                 }
             }
         }
+    }
+}
+
+impl View {
+    /// This fence was taken: what has a lower one, or none, is superseded.
+    pub(super) fn supersede(&mut self, now: Moment, fence: u64) {
+        let above = |start: &Start| start.fence.is_none_or(|own| fence > own);
+        self.now_over(now, Why::Superseded, true, |run| above(&run.start));
     }
 }
 
@@ -241,6 +252,75 @@ pub(super) fn answered(tally: &mut Tally, run: &Run, command: u64, now: Moment) 
     has_row(tally, run, command, now);
 }
 
+/// `b24`: something of an attempt runs from now on. Since its first row the daemon has asked once more.
+pub(super) fn was_over(tally: &mut Tally, view: &View, command: u64, what: &str, now: Moment) {
+    let run = &view.runs[&command];
+    let offset = view.hosts.get(&run.host).map_or(0, |h| h.offset);
+    let lapsed = run.lease_ends.filter(|ends| *ends <= now.tick + offset);
+    let event = run.fate.over.filter(|(_, since)| *since < now.tick);
+    let why = event.map(|(why, _)| why.word());
+    tally.saw(B24);
+    if let Some(why) = why.or(lapsed.map(|_| "past its lease")) {
+        let says = format!("the {what} of start {command} was launched although that was {why}");
+        tally.fail(B24, now, says);
+    }
+}
+
+/// A revocation without a row.
+#[derive(Clone, Copy)]
+pub(super) struct Waiting {
+    since: i64,
+    /// How long something else than a file held it up, or may have.
+    excused: i64,
+    now: Moment,
+}
+
+/// `b25`: it was asked for.
+pub(super) fn waits(view: &mut View, command: u64, now: Moment) {
+    let held = view.host(now.node).held_until - now.tick;
+    let (since, excused) = (now.tick, held.max(0));
+    let waiting = Waiting {
+        since,
+        excused,
+        now,
+    };
+    view.waiting.insert(command, waiting);
+}
+
+/// A command is held up before a step. Only for these three nobody else has to wait: the daemon has a file's lock there
+/// at most, and not the gate.
+pub(super) fn held_up(view: &mut View, before: Step, ticks: i64, now: Moment) {
+    if matches!(before, Step::StoreBook | Step::ClaimFence | Step::TellFence) {
+        return;
+    }
+    let own = |w: &&mut Waiting| w.now.node == now.node;
+    for waiting in view.waiting.values_mut().filter(own) {
+        waiting.excused += ticks;
+    }
+    let host = view.host(now.node);
+    host.held_until = host.held_until.max(now.tick + ticks);
+}
+
+/// `b25`: it has its row, or the row could not be written, or the trace ends. What decides has the gate for a few steps,
+/// and there are not many commands.
+pub(super) fn waits_no_more(
+    tally: &mut Tally,
+    view: &mut View,
+    command: u64,
+    now: Moment,
+    jitter: i64,
+) {
+    let Some(waiting) = view.waiting.remove(&command) else {
+        return;
+    };
+    tally.saw(B25);
+    let late = now.tick - waiting.since - waiting.excused;
+    if late > 30 * (1 + jitter) {
+        let says = format!("revocation {command} had no row {late} ticks after it was asked for");
+        tally.fail(B25, now, says);
+    }
+}
+
 /// `b23`: a revocation without a row is reported as done.
 pub(super) fn claimed(tally: &mut Tally, command: u64, now: Moment) {
     let says = format!("revocation {command} is reported done and has no row");
@@ -261,8 +341,10 @@ pub(super) fn recorded(
     }
     tally.saw(B23);
     // One that had run out before the attempt was requested, by any time its host has shown since, says nothing of it.
+    // Since `169912a` its row does not count any more if the attempt was requested between the two and after its end.
     let covers = |r: &Revocation| {
-        let could = r.row > run.sent || r.until > run.earliest;
+        let came = if view.by_terms { r.sent } else { r.row };
+        let could = came > run.sent || r.until > run.earliest;
         could && r.host == run.host && r.scope.covers(&run.start)
     };
     if !view.revocations.iter().any(covers) {
@@ -296,10 +378,14 @@ fn going_on(tally: &mut Tally, view: &View, now: Moment, jitter: i64, of: impl F
 }
 
 /// The end of the trace.
-pub(super) fn left(tally: &mut Tally, view: &View, place: usize, given: &Given) {
+pub(super) fn left(tally: &mut Tally, view: &mut View, place: usize, given: &Given) {
     let node = crate::core::NodeId::of(1);
     let tick = given.horizon;
     let now = Moment { place, tick, node };
+    for (command, waiting) in view.waiting.clone() {
+        let node = waiting.now.node;
+        waits_no_more(tally, view, command, Moment { node, ..now }, given.jitter);
+    }
     going_on(tally, view, now, given.jitter, |_| true);
     for (command, run) in &view.runs {
         // Far more than the steps it takes, with all that held commands up.

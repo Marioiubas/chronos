@@ -1,0 +1,20 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "sandbox-row-second-revocation",
+  "model": "sandbox-authority-169912a",
+  "scenario": "row-second-revocation",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"hosts": 1},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n1", "start": {"attempt": "a1", "work": 300}},
+    {"at": 12, "node": "n1", "start": {"attempt": "a2", "work": 300}},
+    {"at": 30, "node": "n1", "revoke": {"attempt": "a1", "ticks": 400}},
+    {"at": 45, "node": "n1", "revoke": {"attempt": "a2", "ticks": 400}}
+  ],
+  "faults": [
+    {"at": 30, "kind": "slow", "node": "n1", "before": "store-book", "ticks": 100}
+  ],
+  "description": "ADR-088, 2: the file of the first revocation takes long. What the second one names ends at once all the same; only its answer waits."
+}

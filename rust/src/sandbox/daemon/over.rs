@@ -17,11 +17,18 @@ pub(super) const CALL: &str = "call-";
 /// What the daemon notes for the sessions that are there, `Made` in the source.
 #[derive(Debug, Clone)]
 pub(super) enum Made {
-    Revoked(Scope),
+    Revoked(Scope, Term),
     /// A revocation that could not be recorded.
     Stopped(Scope),
     /// An attempt took this fence.
     Fence(u64),
+}
+
+/// When a revocation was asked for, and when it runs out, by the host's clock.
+#[derive(Debug, Clone, Copy)]
+pub(super) struct Term {
+    pub(super) asked: i64,
+    pub(super) until: i64,
 }
 
 /// Why a session is over, unless its process just ended by itself.
@@ -62,6 +69,8 @@ impl Cause {
 pub(super) struct Terms {
     /// How much had been noted when it was admitted.
     from: usize,
+    /// When that was, in ticks and by the host's clock.
+    began: (i64, i64),
     /// When its lease ends, as last seen.
     lease_ends: Option<i64>,
     cause: Option<Cause>,
@@ -74,9 +83,15 @@ pub(super) struct Terms {
 
 impl Host {
     /// `Terms::new`, before admission looks at anything.
-    pub(super) fn watch_from_here(&mut self, command: u64, lease_ends: Option<i64>) {
+    pub(super) fn watch_from_here(
+        &mut self,
+        command: u64,
+        lease_ends: Option<i64>,
+        began: (i64, i64),
+    ) {
         let terms = Terms {
             from: self.memory().made.len(),
+            began,
             lease_ends,
             ..Terms::default()
         };
@@ -96,10 +111,10 @@ impl Host {
         {
             terms.lease_ends = Some(lease.until);
         }
-        let (from, lease_ends) = (terms.from, terms.lease_ends);
+        let (from, began, lease_ends) = (terms.from, terms.began, terms.lease_ends);
         let any =
             |is: &dyn Fn(&Made) -> bool| self.memory.iter().any(|m| m.made[from..].iter().any(is));
-        if watch && any(&|m| matches!(m, Made::Revoked(scope) if scope.covers(&start))) {
+        if watch && any(&|m| self.revokes(m, &start, began)) {
             return Some(Cause::Revoked);
         }
         if self.stopped(&start, from) {
@@ -112,6 +127,16 @@ impl Host {
         lease_ends
             .is_some_and(|until| until <= host_now)
             .then_some(Cause::LeaseLapsed)
+    }
+
+    /// Whether this is a revocation of a start that began then, `Watch::within`: always if that was before it was asked
+    /// for, and later only while it lasts.
+    pub(super) fn revokes(&self, made: &Made, start: &Start, began: (i64, i64)) -> bool {
+        let Made::Revoked(scope, term) = made else {
+            return false;
+        };
+        let within = began.0 <= term.asked || began.1 < term.until;
+        scope.covers(start) && (within || !self.has(Repair::OnlyWhileItLasts))
     }
 
     /// `Watch::stopped`.
@@ -317,8 +342,8 @@ impl Host {
     }
 
     /// The attempt connects to its MCP server, which the daemon starts for it: `mcp::serve`. It asks first whether the
-    /// attempt is over. Then it assembles the server's session, hashes its program and writes its rows, and does not ask
-    /// again; the enforcing thread looks as soon as the server runs.
+    /// attempt is over. Then it assembles the server's session, hashes its program and writes its rows, and asks again only
+    /// since `asks-before-launch`; the enforcing thread looks as soon as the server runs.
     pub(super) fn start_server(&mut self, context: Context<'_, '_>, run: u64) -> Result<()> {
         let now = context.now()?.ticks() as i64;
         if self.memory.is_none() {
@@ -345,6 +370,9 @@ impl Host {
         }
         if !self.log_writable {
             // Not without its own rows.
+            return self.end_server(context, run, Ender::Itself);
+        }
+        if self.has(Repair::AsksBeforeLaunch) && self.over(run, now + self.clock).is_some() {
             return self.end_server(context, run, Ender::Itself);
         }
         self.servers.insert(run);

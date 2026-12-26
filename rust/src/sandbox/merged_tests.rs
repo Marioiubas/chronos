@@ -426,7 +426,7 @@ enum Fences {
 /// fences fall, policies change, and sandboxes may outlive their daemon. Two things are left out. A daemon that stands
 /// still as a whole keeps no time at all (`untried-daemon-stands-still`). A scheduler that counts a renewal it only asked
 /// for breaks its own rule.
-fn drawn(seed: i64) -> AuthorityScenario {
+pub(super) fn drawn(model: Model, seed: i64) -> AuthorityScenario {
     let mut stream = SplitMix64::stream(seed, &[71]);
     let mut draw = |bound: i64| stream.next_bounded(bound).unwrap();
     let hosts = 1 + i64::from(draw(4) == 0);
@@ -522,7 +522,8 @@ fn drawn(seed: i64) -> AuthorityScenario {
         let (at, by) = (370, -100);
         faults.push(Fault::Clock { at, node, by });
     }
-    let steps: Vec<Step> = Step::ALL.to_vec();
+    let steps = Step::ALL.iter().copied();
+    let steps: Vec<Step> = steps.filter(|step| model.has_step(*step)).collect();
     for _ in 0..draw(4) {
         let near = workload[draw(workload.len() as i64) as usize].at;
         let at = near + draw(40);
@@ -557,7 +558,7 @@ fn drawn(seed: i64) -> AuthorityScenario {
         });
     }
     AuthorityScenario {
-        model: MERGED,
+        model,
         name: format!("drawn-{seed}"),
         scenario: "drawn".into(),
         seed,
@@ -574,7 +575,7 @@ fn drawn(seed: i64) -> AuthorityScenario {
     }
 }
 
-/// The repairs proposed for T19 to T21, all but one. With all three, nothing else may be left to find.
+/// The repairs that were proposed for T19 to T21, all but one. With all three, nothing else may be left to find.
 fn proposed(but: Option<Repair>) -> Vec<Repair> {
     let all = Model::proposed().iter().copied();
     all.filter(|r| Some(*r) != but).collect()
@@ -583,7 +584,7 @@ fn proposed(but: Option<Repair>) -> Vec<Repair> {
 /// What fails in a drawn run with these repairs: the invariants, `b4`, and `b11` where the scheduler can keep its rule.
 /// Where sandboxes outlive a killed daemon, two are known to fail for what that daemon left, and for that alone: only
 /// the next daemon ends it, so it runs on after its result and past its lease (`over-orphan-past-its-lease`).
-fn broken(scenario: &AuthorityScenario, more: &[Repair]) -> BTreeSet<&'static str> {
+pub(super) fn broken(scenario: &AuthorityScenario, more: &[Repair]) -> BTreeSet<&'static str> {
     let run = run_with(scenario, more).unwrap();
     let (mut running, mut left) = (BTreeMap::new(), BTreeSet::new());
     for event in run.network.trace() {
@@ -645,7 +646,7 @@ fn no_drawn_schedule_breaks_more_than_the_three_that_are_known() {
     let from = set("CHRONOS_FROM", 0);
     let mut as_it_is = BTreeMap::new();
     for seed in from..from + set("CHRONOS_DRAWS", 3000) {
-        let scenario = drawn(seed);
+        let scenario = drawn(MERGED, seed);
         let fails = broken(&scenario, &proposed(None));
         assert_eq!(
             fails,
@@ -668,9 +669,9 @@ fn the_wider_draws_can_find_what_is_wrong() {
         scenario.without.insert(repair);
         scenario
     };
-    for repair in &Repair::ALL[5..] {
+    for repair in &Repair::ALL[5..21] {
         let seed = (0..60_000).find(|seed| {
-            let scenario = drawn(*seed);
+            let scenario = drawn(MERGED, *seed);
             if Model::proposed().contains(repair) {
                 return !broken(&scenario, &proposed(Some(*repair))).is_empty();
             }
