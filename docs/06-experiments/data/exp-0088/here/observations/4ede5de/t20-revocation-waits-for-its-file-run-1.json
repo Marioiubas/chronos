@@ -8,7 +8,7 @@
  },
  "harness": {
   "name": "sandbox code/tests/chronos-authority",
-  "revision": "396287282fa2de16b5d5f255b44b2a592962cde2"
+  "revision": "be1aecfdb9d9b2621fb8b7a00748e77d1e99f3a2"
  },
  "scenario": {
   "file": "t20-revocation-waits-for-its-file.json",
@@ -69,8 +69,8 @@
     "the MCP server of attempt 1 still worked 40 ticks after that was revoked"
    ]
   },
-  "elapsed_ms": 11813,
-  "longest_standstill_ms": 11,
+  "elapsed_ms": 11851,
+  "longest_standstill_ms": 17,
   "exit_statuses": {
    "1": 130,
    "2": 0

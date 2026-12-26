@@ -8,7 +8,7 @@
  },
  "harness": {
   "name": "sandbox code/tests/chronos-authority",
-  "revision": "396287282fa2de16b5d5f255b44b2a592962cde2"
+  "revision": "be1aecfdb9d9b2621fb8b7a00748e77d1e99f3a2"
  },
  "scenario": {
   "file": "t3-renewal-not-recorded.json",
@@ -64,8 +64,8 @@
     "renewal 2 extended the lease while the log is down"
    ]
   },
-  "elapsed_ms": 14079,
-  "longest_standstill_ms": 5,
+  "elapsed_ms": 14573,
+  "longest_standstill_ms": 6,
   "exit_statuses": {
    "1": 124,
    "2": 1

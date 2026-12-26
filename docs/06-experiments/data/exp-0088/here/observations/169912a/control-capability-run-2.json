@@ -8,7 +8,7 @@
  },
  "harness": {
   "name": "sandbox code/tests/chronos-authority",
-  "revision": "396287282fa2de16b5d5f255b44b2a592962cde2"
+  "revision": "be1aecfdb9d9b2621fb8b7a00748e77d1e99f3a2"
  },
  "scenario": {
   "file": "control-capability.json",
@@ -62,8 +62,8 @@
   "inconclusive_because": [],
   "outcome_seen": "1:cancelled/revoked 2:ok 3:refused/capability_invalid log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop,3.launch_refused",
   "violations": {},
-  "elapsed_ms": 5614,
-  "longest_standstill_ms": 7,
+  "elapsed_ms": 5617,
+  "longest_standstill_ms": 8,
   "exit_statuses": {
    "1": 130,
    "2": 0,

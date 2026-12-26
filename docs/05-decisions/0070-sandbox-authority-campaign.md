@@ -216,7 +216,7 @@ Added 2026-12-26. The fourth model, `sandbox-authority-169912a`, is for the draf
 
 | Asked for | What there is |
 |---|---|
-| T1 to T4 in Linux CI, and T6 | T1 to T6 at `b5bd38c`, T19 and T20 at `4ede5de`. None of them at `169912a`, except that T5 is reported as failed there too, as decided |
+| T1 to T4 in Linux CI, and T6 | GitHub's machines and this container show the same: T1 to T6 at `b5bd38c`, T19 and T20 at `4ede5de`. None of them at `169912a`, except that T5 is reported as failed there too, as decided |
 | Every log, record file and exit status is kept | In the workflow's artifacts, for 30 days. The observation files are in Chronos |
 | Wrong if a fault strikes at another step unnoticed | **An [AI review](../06-experiments/ai-review-sandbox-harness.md) could bring that about, twice,** with scenarios that were not committed. Each way is closed or stated as a limit |
 

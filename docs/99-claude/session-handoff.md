@@ -11,8 +11,8 @@ tags: [chronos]
 
 ## Latest (2026-12-26, S2: a harness in Sandbox)
 
-- **S2 is built:** draft [Sandbox pull request 34](https://github.com/Marioiubas/sandbox/pull/34), branch `claude/chronos-authority-harness`, last commit `be1aecf` ([EXP-0088](../06-experiments/EXP-0088-sandbox-authority-harness.md), [AI reviews](../06-experiments/ai-review-sandbox-harness.md)). Never merge it; the owner does.
-- **Still to do for it:** when its workflow is green, download the three artifacts, compare them with the predictions of EXP-0080, 0085 and 0087, and fill in EXP-0088.
+- **S2 is built:** draft [Sandbox pull request 34](https://github.com/Marioiubas/sandbox/pull/34), branch `claude/chronos-authority-harness`, last commit `d563d3e` ([EXP-0088](../06-experiments/EXP-0088-sandbox-authority-harness.md), [AI reviews](../06-experiments/ai-review-sandbox-harness.md)). Never merge it; the owner does.
+- **GitHub's results at `be1aecf` are compared:** no discrepancy. Its job was red because the machine stood still in two runs. `d563d3e` repeats such runs.
 - **Then S3,** on the owner's word. Predictions are committed before any run. Leave room between steps ([ADR-0070](../05-decisions/0070-sandbox-authority-campaign.md)).
 - **Sandbox pull request 33 is merged** (`1252ed7`). On Linux it is the same daemon as `169912a`, so it needs no new model.
 - **CodeProof says that rc.8 repairs the four log faults.** Untested here. [Pull request 63](https://github.com/Marioiubas/codeproof/pull/63) has the newest `main` merged in (`3d9e03e`).

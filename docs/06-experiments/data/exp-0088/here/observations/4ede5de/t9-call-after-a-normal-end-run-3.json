@@ -8,7 +8,7 @@
  },
  "harness": {
   "name": "sandbox code/tests/chronos-authority",
-  "revision": "396287282fa2de16b5d5f255b44b2a592962cde2"
+  "revision": "be1aecfdb9d9b2621fb8b7a00748e77d1e99f3a2"
  },
  "scenario": {
   "file": "t9-call-after-a-normal-end.json",
@@ -60,8 +60,8 @@
   "inconclusive_because": [],
   "outcome_seen": "1:succeeded log:1.session.start,1.session.ready,1.session.stop",
   "violations": {},
-  "elapsed_ms": 25956,
-  "longest_standstill_ms": 6,
+  "elapsed_ms": 26021,
+  "longest_standstill_ms": 7,
   "exit_statuses": {
    "1": 0
   },

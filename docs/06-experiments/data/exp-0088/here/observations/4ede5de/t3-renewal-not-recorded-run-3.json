@@ -8,7 +8,7 @@
  },
  "harness": {
   "name": "sandbox code/tests/chronos-authority",
-  "revision": "396287282fa2de16b5d5f255b44b2a592962cde2"
+  "revision": "be1aecfdb9d9b2621fb8b7a00748e77d1e99f3a2"
  },
  "scenario": {
   "file": "t3-renewal-not-recorded.json",
@@ -62,8 +62,8 @@
   "inconclusive_because": [],
   "outcome_seen": "1:expired/lease_expired 2:error log:1.session.start,1.session.ready,1.session.stop",
   "violations": {},
-  "elapsed_ms": 7864,
-  "longest_standstill_ms": 7,
+  "elapsed_ms": 7803,
+  "longest_standstill_ms": 9,
   "exit_statuses": {
    "1": 124,
    "2": 1

@@ -8,7 +8,7 @@
  },
  "harness": {
   "name": "sandbox code/tests/chronos-authority",
-  "revision": "396287282fa2de16b5d5f255b44b2a592962cde2"
+  "revision": "be1aecfdb9d9b2621fb8b7a00748e77d1e99f3a2"
  },
  "scenario": {
   "file": "t19-server-of-a-refused-attempt.json",
@@ -65,8 +65,8 @@
   "inconclusive_because": [],
   "outcome_seen": "1:refused/launch_refused log:1.session.start",
   "violations": {},
-  "elapsed_ms": 11004,
-  "longest_standstill_ms": 8,
+  "elapsed_ms": 10942,
+  "longest_standstill_ms": 9,
   "exit_statuses": {
    "1": 125
   },

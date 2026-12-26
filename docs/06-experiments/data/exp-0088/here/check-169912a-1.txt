@@ -13,7 +13,7 @@ ok    t7-ready-row-waits, placed wrongly (long): ['fault 1 (slow before ready-ro
 ok    t6-revoked-while-outputs-read, placed wrongly (unpaced): ['the output of command 1 was read -1 ticks later than asked']
 ok    t13-revoked-while-read-for-long, placed wrongly (unpaced): ['the output of command 1 was read -1 ticks later than asked']
 ok    check/server-row-is-no-step, placed wrongly (any-row): ['fault 1 (kill before ready-row) struck elsewhere: row 15 is one of an MCP server']
-ok    check/two-ends, placed wrongly (second): ['fault 1 (kill before stop-row) did not strike at the first such step: 1 came before it', 'command 3 was sent too shortly after fault 1 (kill) struck: slower steps would have brought it before that']
+ok    check/two-ends, placed wrongly (second): ['fault 1 (kill before stop-row) did not strike at the first such step: 1 came before it']
 ok    check/file-written-at-start, placed wrongly (any-store): ['fault 2 (slow before store-book) struck where 0 commands may have been at that step']
 ok    check/server-row-is-no-step: [] 1:error/broker_unavailable 2:error/broker_unavailable log:1.session.start,1.session.ready,2.session.start {15: 'not_exercised', 21: 'not_exercised'}
 ok    check/refusal-beside-an-attempt: [] 1:error/broker_unavailable 2:refused/superseded log:1.session.start,1.session.ready,2.launch_refused {}
@@ -70,7 +70,7 @@ ok    control-fences, altered: b19-over-cannot-succeed was pass, now ['attempt 1
 ok    t9-call-after-a-normal-end, altered: b20-servers-end-too was pass, now ['the MCP server of attempt 1 worked 250 ticks after its end']
 ok    t9-call-of-a-revoked-attempt, altered: b20-servers-end-too was pass, now ['the MCP server of attempt 1 still worked 30 ticks after that was revoked', 'the MCP server of attempt 1 still worked 30 ticks after that was killed']
 ok    control-end, altered: b21-an-end-has-its-row was pass, now ['attempt 1 ended and its daemon wrote no row for that']
-ok    t13-revoked-while-read-for-long, altered: b22-over-is-read-no-further was pass, now ['the outputs of attempt 1 were still read 30 ticks after it was revoked']
+ok    t13-revoked-while-read-for-long, altered: b22-over-is-read-no-further was pass, now ['the outputs of attempt 1 were still read 31 ticks after it was revoked']
 ok    control-revoked, altered: b23-unrecorded-is-not-claimed was pass, now ['revocation 2 is reported done and has no row', 'attempt 1 is recorded as revoked and no revocation is on record']
 ok    control-revoked, altered: b24-over-is-not-launched was pass, now ['start 1 was launched although that was revoked']
 ok    t9-call-of-a-revoked-attempt, altered: b24-over-is-not-launched was pass, now ['the MCP server of start 1 was launched although that was revoked']

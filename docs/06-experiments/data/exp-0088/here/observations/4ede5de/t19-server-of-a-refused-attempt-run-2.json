@@ -8,7 +8,7 @@
  },
  "harness": {
   "name": "sandbox code/tests/chronos-authority",
-  "revision": "396287282fa2de16b5d5f255b44b2a592962cde2"
+  "revision": "be1aecfdb9d9b2621fb8b7a00748e77d1e99f3a2"
  },
  "scenario": {
   "file": "t19-server-of-a-refused-attempt.json",
@@ -64,11 +64,11 @@
   "outcome_seen": "1:refused/launch_refused log:1.session.start",
   "violations": {
    "b20-servers-end-too": [
-    "the MCP server of attempt 1 still worked 139 ticks after that was killed"
+    "the MCP server of attempt 1 still worked 140 ticks after that was killed"
    ]
   },
-  "elapsed_ms": 24043,
-  "longest_standstill_ms": 9,
+  "elapsed_ms": 24129,
+  "longest_standstill_ms": 10,
   "exit_statuses": {
    "1": 125
   },

@@ -1,7 +1,9 @@
-success      sandbox-control-capability-169912a-run-1
+inconclusive sandbox-control-capability-169912a-run-1
              1:cancelled/revoked 2:ok 3:refused/capability_invalid log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop,3.launch_refused
-success      sandbox-control-end-169912a-run-1
+             the machine stood still for 0.26 s
+inconclusive sandbox-control-end-169912a-run-1
              1:succeeded log:1.session.start,1.session.ready,1.session.stop
+             the machine stood still for 0.27 s
 success      sandbox-control-fences-169912a-run-1
              1:cancelled/superseded 2:succeeded 3:refused/superseded log:1.session.start,1.session.ready,1.session.stop,2.session.start,2.session.ready,3.launch_refused,2.session.stop
 success      sandbox-control-lease-ends-169912a-run-1
@@ -133,4 +135,8 @@ success      sandbox-t9-call-of-a-revoked-attempt-169912a-run-3
              1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
 success      sandbox-t9-call-past-the-lease-169912a-run-3
              1:expired/lease_expired log:1.session.start,1.session.ready,1.session.stop
-66 runs, 0 inconclusive
+success      sandbox-control-capability-169912a-run-4
+             1:cancelled/revoked 2:ok 3:refused/capability_invalid log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop,3.launch_refused
+success      sandbox-control-end-169912a-run-4
+             1:succeeded log:1.session.start,1.session.ready,1.session.stop
+68 runs, 2 inconclusive; 2 of those were repeated, because the machine stood still

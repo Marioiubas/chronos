@@ -1,0 +1,78 @@
+{
+ "schema": "chronos-observation/1",
+ "evidence_class": "implementation test (Sandbox, local host)",
+ "name": "sandbox-t9-call-of-a-revoked-attempt-169912a-run-3",
+ "system": {
+  "name": "sandbox",
+  "revision": "169912a132ebc407c009d09f58603424196153e9"
+ },
+ "harness": {
+  "name": "sandbox code/tests/chronos-authority",
+  "revision": "be1aecfdb9d9b2621fb8b7a00748e77d1e99f3a2"
+ },
+ "scenario": {
+  "file": "t9-call-of-a-revoked-attempt.json",
+  "sha256": "0a1df5aa3d87edd8568b6c5276e7d22052ce412c524b0e4318ed0e55e83b8606"
+ },
+ "time_mapping": "1 tick = 100 ms for the start of commands, work, leases, reading and faults; a step takes as long as it takes, and Sandbox counts leases in whole seconds",
+ "injected": [],
+ "runs": [
+  {
+   "run": 1,
+   "outcome": null,
+   "properties": {
+    "b1-revoked-is-over": "not_observable",
+    "b2-no-success-after-revoked-row": "not_observable",
+    "b3-extension-has-its-row": "not_observable",
+    "b4-failed-renewal-changes-nothing": "not_observable",
+    "b5-one-fenced-attempt": "not_observable",
+    "b6-ends-with-its-lease": "not_observable",
+    "b7-nothing-new-without-a-log": "not_observable",
+    "b8-success-has-its-stop-row": "not_observable",
+    "b9-runs-under-its-policy": "not_observable",
+    "b10-revocable-without-a-log": "not_observable",
+    "b11-one-host-at-a-time": "not_observable",
+    "b12-no-grant-after-revocation": "not_observable",
+    "b13-granted-row-takes-effect": "not_observable",
+    "b14-nothing-after-the-result": "not_observable",
+    "b15-no-orphan-beside-an-attempt": "not_observable",
+    "b16-revoked-while-there": "not_observable",
+    "b17-over-is-granted-nothing": "not_observable",
+    "b18-over-is-ended-soon": "not_observable",
+    "b19-over-cannot-succeed": "not_observable",
+    "b20-servers-end-too": "not_observable",
+    "b21-an-end-has-its-row": "not_observable",
+    "b22-over-is-read-no-further": "not_observable",
+    "b23-unrecorded-is-not-claimed": "not_observable",
+    "b24-over-is-not-launched": "not_observable",
+    "b25-no-revocation-waits-for-a-file": "not_observable"
+   },
+   "measurements": {}
+  }
+ ],
+ "volatile": {
+  "run_status": "inconclusive",
+  "inconclusive_because": [
+   "the machine stood still for 0.29 s"
+  ],
+  "outcome_seen": "1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop",
+  "violations": {},
+  "elapsed_ms": 8031,
+  "longest_standstill_ms": 285,
+  "exit_statuses": {
+   "1": 130,
+   "2": 0
+  },
+  "audit_verify": 0,
+  "harness_changed_since": false,
+  "binaries": {
+   "source_sha256": "9779b48ad8f3b25e091190a351d19aecd0fc0d8e39da3253b02b8fcd09ce41bd",
+   "broker_sha256": "62e6529bc8907ce8250ee901f4b3fbd35e4ce0dc116ccd17b971ddfbe6a827d7",
+   "brokerd_sha256": "aac75cba0cf271bd40b13ce26440459dd3925bee827d371dfbc0cc73621807f5",
+   "broker-sandbox-shim_sha256": "4d5889ac482e11afce034f1a0b97d5cde0877933fbca27fbac97b8395317e9fe",
+   "steps_sha256": "a2a2a212ff7aba4e017ef7e7fcf7be7ca492fdcc09201884b7ab1e0d63fc0173",
+   "rustc": "rustc 1.96.0 (ac68faa20 2026-05-25)"
+  },
+  "host": "Linux 7.0.0-1020-azure x86_64"
+ }
+}

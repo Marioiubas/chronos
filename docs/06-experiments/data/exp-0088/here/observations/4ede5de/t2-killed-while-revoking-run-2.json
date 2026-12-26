@@ -8,7 +8,7 @@
  },
  "harness": {
   "name": "sandbox code/tests/chronos-authority",
-  "revision": "396287282fa2de16b5d5f255b44b2a592962cde2"
+  "revision": "be1aecfdb9d9b2621fb8b7a00748e77d1e99f3a2"
  },
  "scenario": {
   "file": "t2-killed-while-revoking.json",
@@ -62,8 +62,8 @@
   "inconclusive_because": [],
   "outcome_seen": "1:error/broker_unavailable 2:lost 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused",
   "violations": {},
-  "elapsed_ms": 5630,
-  "longest_standstill_ms": 8,
+  "elapsed_ms": 5640,
+  "longest_standstill_ms": 7,
   "exit_statuses": {
    "1": 125,
    "2": 125,

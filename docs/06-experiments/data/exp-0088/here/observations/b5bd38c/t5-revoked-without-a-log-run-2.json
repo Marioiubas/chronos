@@ -8,7 +8,7 @@
  },
  "harness": {
   "name": "sandbox code/tests/chronos-authority",
-  "revision": "396287282fa2de16b5d5f255b44b2a592962cde2"
+  "revision": "be1aecfdb9d9b2621fb8b7a00748e77d1e99f3a2"
  },
  "scenario": {
   "file": "t5-revoked-without-a-log.json",
@@ -58,8 +58,8 @@
     "revocation 2 of a running attempt failed because the log is down"
    ]
   },
-  "elapsed_ms": 11829,
-  "longest_standstill_ms": 6,
+  "elapsed_ms": 11864,
+  "longest_standstill_ms": 9,
   "exit_statuses": {
    "1": 0,
    "2": 1
