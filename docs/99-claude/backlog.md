@@ -565,13 +565,13 @@ plans record.
           - [ ] T19 to T21 on macOS.
           - [x] Then the draft pull request in Sandbox, and an AI review by an agent that wrote neither side. It is labelled as an AI review, and the
             owner needs no human one. No merge without the owner.
-          - [x] S2: the harness, draft [Sandbox pull request 34](https://github.com/Marioiubas/sandbox/pull/34) ([EXP-0088](../06-experiments/EXP-0088-sandbox-authority-harness.md)), and two [AI reviews](../06-experiments/ai-review-sandbox-harness.md).
+          - [x] S2: the harness, [Sandbox pull request 34](https://github.com/Marioiubas/sandbox/pull/34), merged 2026-12-26 ([EXP-0088](../06-experiments/EXP-0088-sandbox-authority-harness.md)), and two [AI reviews](../06-experiments/ai-review-sandbox-harness.md).
             - [x] GitHub's runs at `be1aecf` compared: no discrepancy.
             - [ ] CodeProof's own test `a_lock_on_a_file_that_was_replaced_does_not_count` fails now and then, a fault of the test ([comment with a patch](https://github.com/Marioiubas/codeproof/pull/63#issuecomment-8092505894)). CodeProof's to repair.
           - [x] S3: 46 scenarios, 132 predictions, three campaign files ([EXP-0089](../06-experiments/EXP-0089-sandbox-predictions.md)), and two [AI reviews](../06-experiments/ai-review-sandbox-predictions.md). Two of EXP-0079's eight untried predictions are in it; the harness cannot make the other six.
           - [x] S4: ten runs for each on GitHub, 1,320 in all, no discrepancy ([EXP-0090](../06-experiments/EXP-0090-sandbox-campaign-runs.md)).
           - [x] S5: reviewed by another AI agent, three corpus entries `SB-1` to `SB-3`, and a [report](../06-experiments/sandbox-authority-report.md) ([EXP-0091](../06-experiments/EXP-0091-sandbox-campaign-triage.md)).
-          - [x] The test that the report suggests: draft [Sandbox pull request 39](https://github.com/Marioiubas/sandbox/pull/39). Its merge is the owner's.
+          - [x] The test that the report suggests: [Sandbox pull request 39](https://github.com/Marioiubas/sandbox/pull/39), merged 2026-12-26 on the owner's word.
           - [ ] On the owner's word: a model of Sandbox's newest `main`.
           - [ ] A new model for Sandbox's `main` after its pull request 36, on the owner's word.
         - [ ] CodeProof says that 1.0.0-rc.8 repairs the four log faults of EXP-0077. Not tested here. On the owner's word: a new model, predictions and runs at rc.8 or later. The rc.5 model stays as it is.

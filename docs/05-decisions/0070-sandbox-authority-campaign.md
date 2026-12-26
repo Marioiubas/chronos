@@ -212,7 +212,7 @@ Added 2026-12-26. The fourth model, `sandbox-authority-169912a`, is for the draf
 
 ### S2: the harness
 
-**Built 2026-12-26,** on the owner's yes, as the draft [Sandbox pull request 34](https://github.com/Marioiubas/sandbox/pull/34) ([EXP-0088](../06-experiments/EXP-0088-sandbox-authority-harness.md)). It changes nothing in `code/crates/`. The owner decides about the merge.
+**Built 2026-12-26,** on the owner's yes, as the draft [Sandbox pull request 34](https://github.com/Marioiubas/sandbox/pull/34) ([EXP-0088](../06-experiments/EXP-0088-sandbox-authority-harness.md)). It changes nothing in `code/crates/`. Merged on the owner's word on 2026-12-26, as `5cf2305`.
 
 | Asked for | What there is |
 |---|---|
