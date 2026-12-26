@@ -1,0 +1,19 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "sandbox-once-came-in-before-the-row",
+  "model": "sandbox-authority-5cf2305",
+  "scenario": "once-came-in-before-the-row",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"hosts": 1},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n1", "revoke": {"attempt": "a1", "ticks": 40}},
+    {"at": 10, "node": "n1", "start": {"attempt": "a1", "work": 100}}
+  ],
+  "faults": [
+    {"at": 1, "kind": "slow", "node": "n1", "before": "revoke-row", "ticks": 20},
+    {"at": 10, "kind": "slow", "node": "n1", "before": "admit", "ticks": 50}
+  ],
+  "description": "ADR-088, limits: an attempt comes in while the revocation's row is written and is admitted when that has run out. It is told of the revocation all the same and refused."
+}

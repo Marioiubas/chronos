@@ -74,6 +74,11 @@ const LIMITATIONS_169912A: [&str; 6] = [
     "The fleet's list of revocations, tenants and managed governance are not modeled, nor what a start asks of them.",
 ];
 
+/// What takes the place of the fifth of those since `5cf2305`.
+const LIMITATIONS_5CF2305: [&str; 1] = [
+    "An attempt begins to watch once. In the source its connection and the thread that ends sessions each begin to, one right after the other.",
+];
+
 pub fn limitations(model: Model) -> Vec<&'static str> {
     let mut all = LIMITATIONS.to_vec();
     if model.has_company() {
@@ -81,6 +86,9 @@ pub fn limitations(model: Model) -> Vec<&'static str> {
     }
     if model.counts_by_terms() {
         all.splice(7..8, LIMITATIONS_169912A);
+    }
+    if model.has_step(Step::Watch) {
+        all.splice(11..12, LIMITATIONS_5CF2305);
     }
     all
 }
@@ -715,6 +723,7 @@ pub(super) fn run_with(scenario: &AuthorityScenario, more: &[Repair]) -> Result<
         dies_with_daemon: scenario.dies_with_daemon,
         company: scenario.model.has_company(),
         tells_fence: scenario.model.has_step(Step::TellFence),
+        watches_first: scenario.model.has_step(Step::Watch),
         repairs: scenario
             .repairs()
             .into_iter()

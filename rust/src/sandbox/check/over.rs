@@ -1,11 +1,12 @@
 //! What Sandbox promises since `4ede5de` for an attempt that is over (its ADR-077 to ADR-082): `b17` to `b23`; and what
-//! it promises since `169912a` (its ADR-088): `b24` and `b25`. As in the rest of the checker, everything comes from the
-//! trace.
+//! it promises since `169912a` (its ADR-088): `b24` and `b25`, and since `5cf2305` `b26`. As in the rest of the checker,
+//! everything comes from the trace.
 
 use super::{
     soon, Given, Moment, Revocation, Run, Tally, View, B17, B18, B19, B20, B21, B22, B23, B24, B25,
+    B26,
 };
-use crate::sandbox::{End, Start, Step, AFTER_END, REVOKED, SUCCEEDED};
+use crate::sandbox::{End, Start, Step, AFTER_END, REFUSED_REVOKED, REVOKED, SUCCEEDED};
 
 /// Why an attempt is over, apart from its lease and its caller.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -385,6 +386,39 @@ pub(super) fn recorded(
         let says =
             format!("attempt {command} is recorded as revoked and no revocation is on record");
         tally.fail(B23, now, says);
+    }
+}
+
+/// `b26`: how an attempt ended that was admitted, by the row that says so or could not be written. A revocation that was
+/// on record before the attempt came in was for its admission to judge. One that had run out by then, by every time the
+/// host has shown since, is no reason to end it.
+pub(super) fn judged_by_admission(
+    tally: &mut Tally,
+    view: &View,
+    command: u64,
+    end: Option<End>,
+    now: Moment,
+) {
+    let run = &view.runs[&command];
+    let (Some(came), Some(since)) = (run.came, run.since_let_in) else {
+        return;
+    };
+    let covers = |r: &&Revocation| r.host == run.host && r.scope.covers(&run.start);
+    let (over, others): (Vec<&Revocation>, Vec<&Revocation>) = view
+        .revocations
+        .iter()
+        .filter(covers)
+        .partition(|r| r.row < came && r.until <= since);
+    let Some(last) = over.last() else {
+        return;
+    };
+    tally.saw(B26);
+    if matches!(end, Some(REVOKED | REFUSED_REVOKED)) && others.is_empty() {
+        let says = format!(
+            "attempt {command} was ended as revoked, and revocation {} had run out when it was admitted",
+            last.command
+        );
+        tally.fail(B26, now, says);
     }
 }
 

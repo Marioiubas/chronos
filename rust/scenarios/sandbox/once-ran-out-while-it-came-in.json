@@ -1,0 +1,19 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "sandbox-once-ran-out-while-it-came-in",
+  "model": "sandbox-authority-5cf2305",
+  "scenario": "once-ran-out-while-it-came-in",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"hosts": 1},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n1", "revoke": {"attempt": "a1", "ticks": 40}},
+    {"at": 15, "node": "n1", "start": {"attempt": "a1", "work": 120}}
+  ],
+  "faults": [
+    {"at": 1, "kind": "slow", "node": "n1", "before": "store-book", "ticks": 100},
+    {"at": 15, "kind": "slow", "node": "n1", "before": "admit", "ticks": 50}
+  ],
+  "description": "Sandbox pull request 36: a revocation is on record and its file is slow. An attempt comes in while it lasts and is admitted when it has run out. Once the file is there, nobody is told of it again, and the attempt goes on."
+}

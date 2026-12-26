@@ -1,8 +1,8 @@
 //! A model of Sandbox's authority records (ADR-0070, S1), read from `code/crates/brokerd` and `code/crates/broker-cli`
 //! at commit `b5bd38c`, at `5b294e4`, which repairs what the first reading found, at `4ede5de`, `main` with all the
-//! repairs that followed, and at `169912a`, which repairs what was found there ([`Model`]). It is modeled behavior: a
-//! reading of the source, not the Sandbox code, and a run of it is a simulated result, never a measurement of a real
-//! system. Whether the sandbox itself holds is not part of it.
+//! repairs that followed, at `169912a`, which repairs what was found there, and at `5cf2305`, `main` after that
+//! ([`Model`]). It is modeled behavior: a reading of the source, not the Sandbox code, and a run of it is a simulated
+//! result, never a measurement of a real system. Whether the sandbox itself holds is not part of it.
 //!
 //! The parts are one or two hosts, each with one broker daemon, its audit log, its record files and its memory; one
 //! workload with its attempts; a scheduler that starts, renews and hands over; and an operator who revokes and grants.
@@ -21,6 +21,8 @@ pub mod scenario;
 mod control_tests;
 #[cfg(test)]
 mod merged_tests;
+#[cfg(test)]
+mod once_tests;
 #[cfg(test)]
 mod over_tests;
 #[cfg(test)]
@@ -44,14 +46,17 @@ pub enum Model {
     M4ede5de,
     /// The repair of trials T19 to T21 (its ADR-088), on a draft pull request.
     R169912a,
+    /// `main` on 2026-12-26: what runs is told of a revocation once (its ADR-088).
+    M5cf2305,
 }
 
 impl Model {
-    pub const ALL: [Model; 4] = [
+    pub const ALL: [Model; 5] = [
         Model::B5bd38c,
         Model::R5b294e4,
         Model::M4ede5de,
         Model::R169912a,
+        Model::M5cf2305,
     ];
 
     /// Its name in a `chronos-scenario/1` file.
@@ -61,6 +66,7 @@ impl Model {
             Model::R5b294e4 => "sandbox-authority-5b294e4",
             Model::M4ede5de => "sandbox-authority-4ede5de",
             Model::R169912a => "sandbox-authority-169912a",
+            Model::M5cf2305 => "sandbox-authority-5cf2305",
         }
     }
 
@@ -77,6 +83,9 @@ impl Model {
             Model::R169912a => {
                 "sandbox@169912a132ebc407c009d09f58603424196153e9 (draft pull request 33, not merged)"
             }
+            Model::M5cf2305 => {
+                "sandbox@5cf2305a23fe4d47f4186bd23d6fedb1d0e45703 (main, not tagged)"
+            }
         }
     }
 
@@ -90,7 +99,8 @@ impl Model {
             Model::B5bd38c => &Repair::ALL[..5],
             Model::R5b294e4 => &Repair::ALL[..12],
             Model::M4ede5de => &Repair::ALL[..18],
-            Model::R169912a => Repair::ALL,
+            Model::R169912a => &Repair::ALL[..26],
+            Model::M5cf2305 => Repair::ALL,
         }
     }
 
@@ -105,6 +115,7 @@ impl Model {
             Step::Decide | Step::OfferLease => self != Model::B5bd38c,
             Step::ReadProgram | Step::Register => self.has_company(),
             Step::TellFence => self.counts_by_terms(),
+            Step::Watch => self == Model::M5cf2305,
             _ => true,
         }
     }
@@ -112,13 +123,13 @@ impl Model {
     /// Whether its scenarios may have callers that die and attempts that call an MCP server. The earlier models were
     /// written without them and stay as they are.
     pub fn has_company(self) -> bool {
-        matches!(self, Model::M4ede5de | Model::R169912a)
+        matches!(self, Model::M4ede5de | Model::R169912a | Model::M5cf2305)
     }
 
     /// Whether a revocation counts for what began after it was asked for only while it lasts, and a fence for what runs
     /// only once that is told (ADR-088).
     pub fn counts_by_terms(self) -> bool {
-        self == Model::R169912a
+        matches!(self, Model::R169912a | Model::M5cf2305)
     }
 }
 
@@ -231,6 +242,9 @@ words! {
         /// Since `169912a` a step of its own: the claimed fence is in its file, and what runs is told of it, under the
         /// gate.
         TellFence => "tell-fence",
+        /// Since `5cf2305` a step of its own, the first of a start: `revocation::watch`. What is told of from here on
+        /// reaches the attempt. In the source the directory it runs in is resolved between this and its admission.
+        Watch => "watch",
     }
 }
 
@@ -252,7 +266,8 @@ words! {
     /// One of Sandbox's repairs. A scenario can take one away. The first five followed chronos#3 (its ADR-063), the next
     /// seven trials T1 to T6 (its ADR-076), the
     /// next six T5 again and T7 to T13 (its ADR-077 to ADR-082), the next three T19 to T21, as Chronos had proposed them
-    /// ([`Model::proposed`]), and the last five came with them (its ADR-088, but for `asks-before-fence`).
+    /// ([`Model::proposed`]), the next five came with them (its ADR-088, but for `asks-before-fence`), and the last one
+    /// after them.
     Repair {
         /// A CLI that lost its daemon stops what is left of the session before it reports.
         CliSweep => "cli-sweep",
@@ -307,6 +322,8 @@ words! {
         FenceFileFirst => "fence-file-first",
         /// A revocation counts for what began after it was asked for only while it lasts.
         OnlyWhileItLasts => "only-while-it-lasts",
+        /// What runs is told of a revocation once, right after its row, and not again after its file.
+        ToldOnce => "told-once",
     }
 }
 
@@ -493,6 +510,13 @@ pub enum Note {
         command: u64,
         stored: bool,
     },
+    /// Since `5cf2305`: a start has begun to watch, and later it was admitted.
+    Watching {
+        command: u64,
+    },
+    Admitted {
+        command: u64,
+    },
     Launched {
         command: u64,
         policy: u64,
@@ -611,6 +635,8 @@ impl fmt::Display for Note {
             Note::BookStored { command, stored } => {
                 write!(f, "BookStored[command={command}, stored={stored}]")
             }
+            Note::Watching { command } => write!(f, "Watching[command={command}]"),
+            Note::Admitted { command } => write!(f, "Admitted[command={command}]"),
             Note::Launched { command, policy } => {
                 write!(f, "Launched[command={command}, policy={policy}]")
             }

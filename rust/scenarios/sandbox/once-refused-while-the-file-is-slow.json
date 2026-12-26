@@ -1,0 +1,18 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "sandbox-once-refused-while-the-file-is-slow",
+  "model": "sandbox-authority-5cf2305",
+  "scenario": "once-refused-while-the-file-is-slow",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"hosts": 1},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n1", "revoke": {"attempt": "a1", "ticks": 500}},
+    {"at": 15, "node": "n1", "start": {"attempt": "a1", "work": 100}}
+  ],
+  "faults": [
+    {"at": 1, "kind": "slow", "node": "n1", "before": "store-book", "ticks": 60}
+  ],
+  "description": "Sandbox pull request 36: an attempt comes in after the revocation was told of and before its file is there. It is told of nothing, and its admission finds the revocation on record."
+}

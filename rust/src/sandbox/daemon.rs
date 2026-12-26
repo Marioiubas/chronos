@@ -59,6 +59,8 @@ pub struct Setup {
     pub company: bool,
     /// The commit tells of a claimed fence in a step of its own.
     pub tells_fence: bool,
+    /// A start of this commit begins to watch in a step of its own, before it is admitted.
+    pub watches_first: bool,
     /// Sandbox's repairs that this run has.
     pub repairs: BTreeSet<Repair>,
     pub commands: Rc<Vec<Command>>,
@@ -314,7 +316,10 @@ impl Host {
                     let until = now + lease;
                     scheduler.leases.insert((here, command), (fence, until));
                 }
-                Step::Admit
+                match self.setup.watches_first {
+                    true => Step::Watch,
+                    false => Step::Admit,
+                }
             }
             Command::Revoke { .. } => Step::ReadBook,
             Command::Renew { fence, ttl } => {
@@ -644,13 +649,16 @@ impl Host {
             Ok(Then::Go(Step::RefuseRow))
         };
         Ok(match task.next {
+            Step::Watch => {
+                self.watch(command, start, task, (now, host_now));
+                context.observe(Note::Watching { command });
+                Then::Go(Step::Admit)
+            }
             Step::Admit => {
-                task.watches_from = self.memory().made.len();
-                task.began = (now, host_now);
-                let lease_ends = start.lease.map(|lease| task.sent_at + lease);
-                if self.setup.company {
-                    self.watch_from_here(command, lease_ends, task.began);
+                if !self.setup.watches_first {
+                    self.watch(command, start, task, (now, host_now));
                 }
+                let lease_ends = start.lease.map(|lease| task.sent_at + lease);
                 if lease_ends.is_some_and(|at| at <= host_now || at > host_now + MAX_LEASE) {
                     return refuse(task, REFUSED_EXPIRED);
                 }
@@ -665,6 +673,9 @@ impl Host {
                 }
                 if self.revoked_capability(start) {
                     return refuse(task, REFUSED_CAPABILITY);
+                }
+                if self.setup.watches_first {
+                    context.observe(Note::Admitted { command });
                 }
                 if !self.has(Repair::AsksBeforeFence) {
                     self.memory().slots.insert((command, false));
@@ -927,6 +938,16 @@ impl Host {
         })
     }
 
+    /// What the daemon notes from now on reaches this start.
+    fn watch(&mut self, command: u64, start: &Start, task: &mut Task, now: (i64, i64)) {
+        task.watches_from = self.memory().made.len();
+        task.began = now;
+        if self.setup.company {
+            let lease_ends = start.lease.map(|lease| task.sent_at + lease);
+            self.watch_from_here(command, lease_ends, now);
+        }
+    }
+
     /// `exec::settle` and the lease: whether something ended the attempt that its loop did not see.
     fn last_look(&self, command: u64, start: &Start, task: &mut Task, host_now: i64) {
         let ended = matches!(task.end, Some(REVOKED | SUPERSEDED));
@@ -1051,6 +1072,10 @@ impl Host {
                 if self.setup.company && !self.has(Repair::NoteFirst) {
                     // `note`, the last thing `revocation::revoke` and `delegation::revoke` do: the thread that ends
                     // sessions knows of the revocation only now.
+                    self.memory().made.push(revoked(task));
+                } else if self.setup.watches_first && !self.has(Repair::ToldOnce) && !capability {
+                    // As `169912a` does it. Its own model does not: there nothing lies between a watch and an admission,
+                    // so nobody could tell.
                     self.memory().made.push(revoked(task));
                 }
                 if gate_first {

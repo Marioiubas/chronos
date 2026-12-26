@@ -1,5 +1,6 @@
 //! The model of `169912a`, Sandbox's repair of trials T19 to T21 (its ADR-088, "In Force from the Row On"), on the
-//! scenarios of the earlier models and on its own; and the negative controls of what only this commit promises.
+//! scenarios of the earlier models and on its own; and the negative controls of what this commit was the first to
+//! promise. `5cf2305` keeps all of it, so its model is held to the same.
 
 use super::control_tests::{
     answered, change, checks_of, ended, failures, grant, insert, launched, plain, revoke, row,
@@ -7,7 +8,7 @@ use super::control_tests::{
 };
 use super::merged_tests::{broken, drawn};
 use super::scenario::{limitations, run, AuthorityScenario};
-use super::tests::{as_expected, failed};
+use super::tests::{as_expected, failed, Expected};
 use super::{
     Command, End, Ender, Model, Note, Repair, Reply, Row, Scope, Step, LEASE_EXPIRED, REVOKED,
     SUCCEEDED, SUPERSEDED,
@@ -17,6 +18,8 @@ use crate::network::TraceEvent;
 use std::collections::{BTreeMap, BTreeSet};
 
 const NEW: Model = Model::R169912a;
+/// The commits that have its repairs.
+const BOTH: [Model; 2] = [NEW, Model::M5cf2305];
 const B10: &str = "b10-revocable-without-a-log";
 const B16: &str = "b16-revoked-while-there";
 const B18: &str = "b18-over-is-ended-soon";
@@ -30,15 +33,15 @@ macro_rules! committed {
     };
 }
 
-fn read(text: &str) -> AuthorityScenario {
-    AuthorityScenario::read_as(&Json::parse(text).unwrap(), NEW).unwrap()
+fn read(text: &str, model: Model) -> AuthorityScenario {
+    AuthorityScenario::read_as(&Json::parse(text).unwrap(), model).unwrap()
 }
 
 /// What was seen on the real program at this commit, on Linux (EXP-0086): the same three trials, a later attempt that is
 /// left alone, and a refusal that leaves nothing on record.
 #[test]
 fn what_failed_before_holds() {
-    as_expected(NEW, &[
+    let cases: [Expected; 5] = [
         (
             committed!("t19-server-of-a-refused-attempt"),
             "1:refused/launch_refused log:1.session.start",
@@ -64,13 +67,16 @@ fn what_failed_before_holds() {
             "1:succeeded 2:done 3:error log:1.session.start,1.session.ready,1.session.stop",
             &[],
         ),
-    ]);
+    ];
+    for model in BOTH {
+        as_expected(model, &cases);
+    }
 }
 
 /// What came with the repairs.
 #[test]
 fn its_own_scenarios_come_out_as_written() {
-    as_expected(NEW, &[
+    let cases: [Expected; 8] = [
         (
             committed!("row-second-revocation"),
             "1:cancelled/revoked 2:cancelled/revoked 3:ok 4:ok log:1.session.start,1.session.ready,2.session.start,2.session.ready,3.session.revoked,1.session.stop,4.session.revoked,2.session.stop",
@@ -112,7 +118,10 @@ fn its_own_scenarios_come_out_as_written() {
             "1:refused/revoked 2:ok log:2.session.revoked,1.session.start,1.launch_refused",
             &[],
         ),
-    ]);
+    ];
+    for model in BOTH {
+        as_expected(model, &cases);
+    }
 }
 
 /// Every other scenario of the earlier models: what failed there still does, and nothing else.
@@ -159,8 +168,9 @@ fn what_was_left_is_still_left() {
         (committed!("fix-capability-after-restart"), &[]),
     ];
     for (text, fails) in left {
-        let scenario = read(text);
-        assert_eq!(failed(&run(&scenario).unwrap()), fails, "{}", scenario.name);
+        for scenario in BOTH.map(|model| read(text, model)) {
+            assert_eq!(failed(&run(&scenario).unwrap()), fails, "{}", scenario.name);
+        }
     }
 }
 
@@ -174,10 +184,10 @@ fn notes(scenario: &AuthorityScenario) -> Vec<String> {
     notes.collect()
 }
 
-fn without(text: &str, repair: Repair) -> AuthorityScenario {
+fn without(text: &str, repair: Repair, model: Model) -> AuthorityScenario {
     AuthorityScenario {
         without: BTreeSet::from([repair]),
-        ..read(text)
+        ..read(text, model)
     }
 }
 
@@ -222,8 +232,9 @@ fn each_of_its_repairs_is_needed() {
         ),
     ];
     for (repair, text, fails) in needed {
-        let scenario = without(text, repair);
-        assert_eq!(failed(&run(&scenario).unwrap()), fails, "{}", repair.word());
+        for scenario in BOTH.map(|model| without(text, repair, model)) {
+            assert_eq!(failed(&run(&scenario).unwrap()), fails, "{}", repair.word());
+        }
     }
 }
 
@@ -231,18 +242,25 @@ fn each_of_its_repairs_is_needed() {
 /// The other only moves the wait for the gate behind the file.
 #[test]
 fn two_changes_break_no_promise_when_they_are_taken_away() {
+    BOTH.into_iter().for_each(two_changes_break_no_promise);
+}
+
+fn two_changes_break_no_promise(model: Model) {
     let says = |notes: &[String], what: &str| notes.iter().any(|n| n.contains(what));
     let text = committed!("row-refused-before-its-fence");
-    let other = without(text, Repair::AsksBeforeFence);
+    let other = without(text, Repair::AsksBeforeFence, model);
     assert_eq!(failed(&run(&other).unwrap()), Vec::<&str>::new());
-    assert!(says(&notes(&read(text)), "command=1, reply=succeeded"));
+    assert!(says(
+        &notes(&read(text, model)),
+        "command=1, reply=succeeded"
+    ));
     assert!(says(
         &notes(&other),
         "command=1, reply=cancelled/superseded"
     ));
 
     let text = committed!("row-fence-after-the-last-look");
-    let other = without(text, Repair::FenceFileFirst);
+    let other = without(text, Repair::FenceFileFirst, model);
     assert_eq!(failed(&run(&other).unwrap()), Vec::<&str>::new());
     let place = |notes: &[String], what: &str| notes.iter().position(|n| n.contains(what));
     let stored_first = |notes: &[String]| {
@@ -252,7 +270,7 @@ fn two_changes_break_no_promise_when_they_are_taken_away() {
         assert!(result < taken && taken.is_some());
         stored < result
     };
-    assert!(stored_first(&notes(&read(text))));
+    assert!(stored_first(&notes(&read(text, model))));
     assert!(!stored_first(&notes(&other)));
 }
 
@@ -612,7 +630,7 @@ fn a_revocation_before_the_first_row_counts_while_it_lasts() {
 /// A revocation is woken for after its file. Until then the thread looks at its usual time (ADR-088, limits).
 #[test]
 fn nobody_is_woken_before_the_file_is_there() {
-    let run = run(&read(committed!("t20-revocation-waits-for-its-file"))).unwrap();
+    let run = run(&read(committed!("t20-revocation-waits-for-its-file"), NEW)).unwrap();
     let mut row_at = None;
     let mut ended_at = None;
     for event in run.network.trace() {
@@ -632,12 +650,11 @@ fn nobody_is_woken_before_the_file_is_there() {
 
 /// A search for a schedule that breaks what this commit promises. `CHRONOS_DRAWS` and `CHRONOS_FROM` make it a longer or
 /// another one.
-#[test]
-fn no_drawn_schedule_breaks_a_promise() {
+pub(super) fn no_drawn_schedule_breaks_a_promise_of(model: Model) {
     let set = |name: &str, usual: i64| std::env::var(name).map_or(usual, |n| n.parse().unwrap());
     let from = set("CHRONOS_FROM", 0);
     for seed in from..from + set("CHRONOS_DRAWS", 3000) {
-        let scenario = drawn(NEW, seed);
+        let scenario = drawn(model, seed);
         let fails = broken(&scenario, &[]);
         assert_eq!(
             fails,
@@ -648,30 +665,40 @@ fn no_drawn_schedule_breaks_a_promise() {
     }
 }
 
+#[test]
+fn no_drawn_schedule_breaks_a_promise() {
+    no_drawn_schedule_breaks_a_promise_of(NEW);
+}
+
 /// The same draws notice each repair since `b5bd38c` when it is taken away, but for the two that break no promise and one
 /// that has nothing left to do: a revocation is in force from memory now before anybody knows whether its file can be
 /// replaced.
-#[test]
-fn the_draws_can_find_each_repair_that_is_gone() {
+pub(super) fn the_draws_find_each_repair_of(model: Model, from: impl Fn(Repair) -> i64) {
     let silent = [
         Repair::RowIsEnough,
         Repair::AsksBeforeFence,
         Repair::FenceFileFirst,
     ];
-    for repair in Repair::ALL[5..].iter().filter(|r| !silent.contains(r)) {
-        // Two take a coincidence: about one draw in 150,000 grants an approval in the few steps before its session is
-        // registered, and one in 230,000 requests an attempt between a revocation's end and its late row.
-        let from = match repair {
-            Repair::GrantAsksRegistered => 120_000,
-            Repair::OnlyWhileItLasts => 150_000,
-            _ => 0,
-        };
+    let since_the_first = model.repairs()[5..].iter();
+    for repair in since_the_first.filter(|r| !silent.contains(r)) {
+        let from = from(*repair);
         let seed = (from..from + 60_000).find(|seed| {
-            let mut scenario = drawn(NEW, *seed);
+            let mut scenario = drawn(model, *seed);
             scenario.without.insert(*repair);
             !broken(&scenario, &[]).is_empty()
         });
         println!("without {}: {seed:?}", repair.word());
         assert!(seed.is_some(), "{}", repair.word());
     }
+}
+
+/// Two take a coincidence: about one draw in 150,000 grants an approval in the few steps before its session is
+/// registered, and one in 230,000 requests an attempt between a revocation's end and its late row.
+#[test]
+fn the_draws_can_find_each_repair_that_is_gone() {
+    the_draws_find_each_repair_of(NEW, |repair| match repair {
+        Repair::GrantAsksRegistered => 120_000,
+        Repair::OnlyWhileItLasts => 150_000,
+        _ => 0,
+    });
 }

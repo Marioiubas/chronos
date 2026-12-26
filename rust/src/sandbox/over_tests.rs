@@ -220,8 +220,9 @@ fn no_later_check_and_no_reporting_place_is_without_a_control() {
     let reported: BTreeSet<&str> = later(valid()).iter().map(|c| c.id).collect();
     assert_eq!(covered, reported);
     let source: String = include_str!("check/over.rs").split_whitespace().collect();
-    // `row_on_tests` has the controls of the two places that belong to what `169912a` promises.
-    let places = CONTROLS.len() + super::row_on_tests::NEW_PLACES;
+    // `row_on_tests` has the controls of the two places that belong to what `169912a` promises, and `once_tests` that of
+    // the one that `5cf2305` does.
+    let places = CONTROLS.len() + super::row_on_tests::NEW_PLACES + 1;
     assert_eq!(source.matches("tally.fail(").count(), places);
 }
 
