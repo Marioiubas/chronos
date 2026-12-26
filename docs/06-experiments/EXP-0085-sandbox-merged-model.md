@@ -18,7 +18,7 @@ Sandbox's repairs of T1 to T18 are merged. Is there an order of steps in which t
 **A correction.** The first version of this model did not find them. Its author suspected T19, tried it on the real program without seeing it, and told the owner that it "never happened". **That was wrong.** The trial's
 client asked its server in an order that hides the fault. An [independent AI review](ai-review-sandbox-merged-model.md) showed T19 and T20 and suspected T21.
 
-**T19 to T21 are private** until the owner decides otherwise.
+**T19 to T21 are public since 2026-12-26,** with their repair in the draft [Sandbox pull request 33](https://github.com/Marioiubas/sandbox/pull/33), by the owner's decision.
 
 ## The three faults
 

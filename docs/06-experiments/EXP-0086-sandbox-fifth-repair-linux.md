@@ -9,7 +9,7 @@ tags: [chronos]
 
 # EXP-0086 — Does Sandbox's repair of T19 to T21 hold on Linux? (ADR-0070)
 
-**Private** until the owner publishes the repair. It names faults that are in Sandbox's public `main`.
+**Public since 2026-12-26**, as the draft [Sandbox pull request 33](https://github.com/Marioiubas/sandbox/pull/33), by the owner's decision. Its last commit is tested [below](#the-published-commit).
 
 ## Question
 
@@ -78,10 +78,29 @@ before. No test stops there. The code's order is right.
 
 The [ninth request](sandbox-authority-ninth-request.md) says this to Sandbox's session.
 
+## The published commit
+
+[Pull request 33](https://github.com/Marioiubas/sandbox/pull/33) ends at `169912af`. It is `e0d1d84` with three changes to the code, merged with `main` at `126c2ca`. The three corrections above are in it, and the note about the
+mishap is out.
+
+**It holds on Linux too. From this side nothing speaks against merging it.**
+
+| | Result |
+|---|---|
+| The whole suite, in two halves at once | 856 passed, **1 failed**, 4 ignored. The one is the same as before and passes three times when it is not run as root |
+| clippy, also with the gVisor feature; fmt; `brokerd`'s 209 library tests three times | clean; 3 of 3 pass |
+| T19 | Refused, and the server never started, in two runs. In a first run the trial's lock came 24 ms too late, so it showed nothing |
+| T20, T21, the second revocation, the capability, the fence's slow file, all four ways to end | As in `e0d1d84` |
+| **New:** a start without a fence, for another workload, while a fence's file is slow by 5 s | 6.14 s in `00c5bc8` and `e0d1d84`, now 1.32 s |
+| The same for the workload that gets the fence | It is let in while the fence is not on file, and ends as `superseded` if it still runs then. That is as if it had come first |
+
+The author read the changes after `e0d1d84`. The [AI review](ai-review-sandbox-fifth-repair.md) was of `e0d1d84`; it was not repeated. Sandbox names a further AI review of these changes. Its public checks cannot be seen from here.
+Output: [trials](data/sandbox-trials-2026-12-26/pull-request-33.txt).
+
 ## Limits
 
 - **Not run here:** macOS, KVM, a real gVisor guest, cvc5, real cgroup controllers. Sandbox reports macOS results; Chronos did not repeat them.
 - Delays were placed. How often the faults happen by themselves is not known.
 - T1 to T18 were not repeated by hand. The suite covers them.
 - A trial of `brokerd.pid` with a locked log showed no difference, because the lock used does not hold a starting daemon. Sandbox's test with an exclusive lock does, and it fails without the repair.
-- One machine and one kernel, debug builds. The commit that is published will be another one, so it is tested again.
+- One machine and one kernel, debug builds.

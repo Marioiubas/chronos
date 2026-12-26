@@ -559,10 +559,11 @@ plans record.
           - [x] The owner decided on 2026-12-25: T19 to T21 are repaired before S2.
           - [x] The owner pasted the [eighth request](../06-experiments/sandbox-authority-eighth-request.md): `e0d1d84`, private. It holds on Linux ([EXP-0086](../06-experiments/EXP-0086-sandbox-fifth-repair-linux.md)); [AI review](../06-experiments/ai-review-sandbox-fifth-repair.md): nothing blocks it.
           - [x] The owner decided on 2026-12-26: publish it as a draft pull request.
-          - [ ] The owner pastes the [ninth request](../06-experiments/sandbox-authority-ninth-request.md). Then: test the last commit of that pull request on Linux, and a new model name for it.
+          - [x] The owner pasted the [ninth request](../06-experiments/sandbox-authority-ninth-request.md): draft Sandbox pull request 33, last commit `169912a`. It holds on Linux (EXP-0086). The owner decides about the merge.
+          - [ ] Fourth model, of `169912a`.
           - [x] T20 for a capability on the real program (EXP-0086).
           - [ ] T19 to T21 on macOS.
-          - [ ] Then the draft pull request in Sandbox, and an AI review by an agent that wrote neither side. It is labelled as an AI review, and the
+          - [x] Then the draft pull request in Sandbox, and an AI review by an agent that wrote neither side. It is labelled as an AI review, and the
             owner needs no human one. No merge without the owner.
           - [ ] S2, after that: the harness as a draft pull request in Sandbox. It needs write access there. T6 belongs in it too.
           - [ ] S3: predictions, generated schedules and the campaign file. The untried predictions of EXP-0079 go in.

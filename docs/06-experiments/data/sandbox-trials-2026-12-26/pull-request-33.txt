@@ -1,0 +1,140 @@
+# Sandbox pull request 33 at 169912a. In the first t19 run the lock came 24 ms after the row that it was to block; q1 and q2 are the repeats.
+## t19-p
+manifest succeeded/None outputs=0
+  rows when locked: ['session.start']
+a1 succeeded/None outputs=0 None the agent ran: True
+
+## t19-q1
+manifest succeeded/None outputs=0
+  rows when locked: ['session.start']
+a1 refused/launch_refused outputs=0 audit log unavailable the agent ran: True
+  the server's last write: none
+   session.start KVNK {}
+   kernel.denied KVNK {}
+   session.start VYG8 {}
+   launch_refused KVNK {}
+   launch_refused VYG8 {}
+   request.decision KVNK {'error': 'over before it started: its launch was refused'}
+   request.decision KVNK {}
+
+## t19-q2
+manifest succeeded/None outputs=0
+  rows when locked: ['session.start']
+a1 refused/launch_refused outputs=0 audit log unavailable the agent ran: True
+  the server's last write: none
+   session.start 9C6T {}
+   kernel.denied 9C6T {}
+   session.start 4W28 {}
+   launch_refused 9C6T {}
+   launch_refused 4W28 {}
+   request.decision 9C6T {'error': 'over before it started: its launch was refused'}
+   request.decision 9C6T {}
+
+## t20-p
+manifest succeeded/None outputs=0
+  row on record 0.01s after the command; command answered 4.00s after the row: revoked {"kind":"workload","workspace_id":"ws","workload_id":"wl","attempt_id":null} until 1798343998 (unix); running sessions in scope are ending
+  attempt cancelled/revoked outputs=0
+  after the row: the agent's last write +0.19s, the MCP server's last write +0.20s
+  rows ['session.start', 'session.ready', 'kernel.denied', 'session.start', 'session.ready', 'kernel.denied', 'request.decision', 'request.decision', 'session.revoked', 'session.stop']
+
+## t20b-p
+warm-up succeeded/None outputs=0
+  a1 requested 3.50s after the row
+  revoke answered +4.00s: revoked {"kind":"workload","workspace_id":"ws","workload_id":"wl","attempt_id":null} until 1798257599 (unix); running sessions in scope are ending
+  a1 answered +10.84s succeeded/None outputs=0
+  rows ['session.revoked', 'session.start', 'session.ready', 'kernel.denied', 'session.stop']
+9619  04:00:0
+
+## t21-p
+manifest succeeded/None outputs=0
+  rows when it is pending: ['session.start', 'session.ready', 'kernel.denied', 'session.start', 'kernel.denied', 'session.ready', 'request.decision', 'approval.requested', 'request.decision', 'session.stop']
+  approve: exit 1  arguments (as the agent sent them):
+    {}
+  scope: the next matching request only
+broker: the session of apr-6giesu6xkp is not ready yet, or no longer running
+  still pending: True
+  attempt succeeded/None outputs=0
+  rows ['session.start', 'session.ready', 'kernel.denied', 'session.start', 'kernel.denied', 'session.ready', 'request.decision', 'approval.requested', 'request.decision', 'session.stop', 'session.stop']
+
+## second-p
+warm-up succeeded/None outputs=0
+  second row 0.51s after the first
+  x cancelled/revoked outputs=0 last write +0.22s after its row
+  y cancelled/revoked outputs=0 last write +0.22s after its row
+  new y attempt meanwhile: refused/revoked outputs=0
+  in the file: ['wx', 'wy']
+  chain: audit chain OK: 15 events (/srv/out/h/mn-22p/b/state/audit.db)
+
+## cap-p
+warm-up succeeded/None outputs=0
+  delegate 0 
+  child's attempt cancelled/revoked outputs=0 last write +0.19s after the row
+  new attempt under the child meanwhile: refused/capability_invalid outputs=0
+  daemon killed before the file was replaced; answer: broker: lost brokerd before it answered: whether capability.revoke took effect is unknown
+  under the child, next daemon: refused/capability_invalid outputs=0
+  under the parent: refused/capability_invalid outputs=0
+  chain: audit chain OK: 14 events (/srv/out/h/mn-23p/b/state/audit.db)
+
+## fence-p
+warm-up succeeded/None outputs=0
+  the revoke's row 0.71s after the fence was asked for
+  y, revoked meanwhile cancelled/revoked outputs=0 last write +0.02s after its row, 0.78s after the fence was asked for
+  old attempt cancelled/superseded outputs=0 last write +4.99s after the fence was asked for
+  new attempt succeeded/None outputs=0
+  chain: audit chain OK: 17 events (/srv/out/h/mn-24p/b/state/audit.db)
+
+## ends-normal-p
+manifest succeeded/None outputs=0
+  answer 0 succeeded/None outputs=0
+  the server's last write +19.91s after the answer; daemon there: True, brokerd.pid there: True
+   session.stop {'exit_signal': None, 'exit_code': 0}
+   session.stop {'exit_signal': 9, 'exit_code': None}
+
+## ends-run-p
+manifest succeeded/None outputs=0
+  answer 0 
+  the server's last write +19.95s after the answer; daemon there: True, brokerd.pid there: True
+   session.stop {'exit_signal': None, 'exit_code': 0}
+   session.stop {'exit_signal': 9, 'exit_code': None}
+
+## ends-kill-p
+manifest succeeded/None outputs=0
+  answer -9 
+  the server's last write -0.00s after the answer; daemon there: True, brokerd.pid there: True
+   session.stop {'exit_signal': 9, 'exit_code': None}
+   session.stop {'ended': 'cancelled by its caller, or its caller is gone', 'exit_signal': 9, 'exit_code': None}
+
+## ends-term-p
+manifest succeeded/None outputs=0
+  answer 137 failed/signalled outputs=0
+  the server's last write -0.02s after the answer; daemon there: False, brokerd.pid there: False
+   session.stop {'exit_signal': 9, 'exit_code': None}
+   session.stop {'exit_signal': 9, 'exit_code': None}
+
+## nofence, 00c5bc8
+warm-up succeeded/None outputs=0
+  start of another workload without a fence succeeded/None outputs=0 answered after 6.14s
+  start of the fenced workload without a fence, while the file is slow refused/superseded outputs=0 after 0.02s
+  fenced one succeeded/None outputs=0 7.47s after it was asked for
+  the same once the file is there: refused/superseded outputs=0
+  one without a fence that runs when a fence comes: cancelled/superseded outputs=0 then succeeded/None outputs=0
+  chain: audit chain OK: 22 events (/srv/out/h/mn-nf-before/b/state/audit.db)
+
+## nofence, e0d1d84
+warm-up succeeded/None outputs=0
+  start of another workload without a fence succeeded/None outputs=0 answered after 6.14s
+  start of the fenced workload without a fence, while the file is slow refused/superseded outputs=0 after 0.02s
+  fenced one succeeded/None outputs=0 7.42s after it was asked for
+  the same once the file is there: refused/superseded outputs=0
+  one without a fence that runs when a fence comes: cancelled/superseded outputs=0 then succeeded/None outputs=0
+  chain: audit chain OK: 22 events (/srv/out/h/mn-nf-after/b/state/audit.db)
+
+## nofence, 169912a
+warm-up succeeded/None outputs=0
+  start of another workload without a fence succeeded/None outputs=0 answered after 1.32s
+  start of the fenced workload without a fence, while the file is slow succeeded/None outputs=0 after 1.32s
+  fenced one succeeded/None outputs=0 7.17s after it was asked for
+  the same once the file is there: refused/superseded outputs=0
+  one without a fence that runs when a fence comes: cancelled/superseded outputs=0 then succeeded/None outputs=0
+  chain: audit chain OK: 25 events (/srv/out/h/mn-nf-final/b/state/audit.db)
+

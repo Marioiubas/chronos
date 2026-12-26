@@ -10,7 +10,7 @@ tags: [chronos]
 # AI review of Sandbox's repair of T19 to T21, and the answers
 
 The reviewer was a new AI agent that wrote neither Sandbox, nor the repair, nor the model ([ADR-0071](../05-decisions/0071-ai-review-counts.md)). It got the code before and after, the programs and the request, and not the author's
-results. Its [report](data/ai-reviews-2026-12-26/sandbox-fifth-repair.txt) is kept as it was written. No person has reviewed this. **Private**, like [EXP-0086](EXP-0086-sandbox-fifth-repair-linux.md).
+results. Its [report](data/ai-reviews-2026-12-26/sandbox-fifth-repair.txt) is kept as it was written. No person has reviewed this. Public since 2026-12-26, like [EXP-0086](EXP-0086-sandbox-fifth-repair-linux.md).
 
 **Its verdict: the change may be published as it is, from the side of the code.** It saw T19, T20, T21 and two of the small points fail before and hold after, on the real programs. Under a load of revocations, delegations, failing writes and kills it
 found no lost entry, no deadlock and no daemon that stays.
