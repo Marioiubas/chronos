@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-t10-granted-after-it-ran-out",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "t10-granted-after-it-ran-out.json",
+      "bytes": 779,
+      "sha256": "2514dfea988a5f981eb55477210640f604f51704fbd96d7c459d29942f70987e",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-t10-granted-after-it-ran-out\",\n  \"model\": \"sandbox-authority-4ede5de\",\n  \"scenario\": \"t10-granted-after-it-ran-out\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 300}},\n    {\"at\": 30, \"node\": \"n1\", \"ask\": {\"attempt\": \"a1\"}},\n    {\"at\": 40, \"node\": \"n1\", \"revoke\": {\"attempt\": \"a1\", \"ticks\": 20}},\n    {\"at\": 80, \"node\": \"n1\", \"grant\": {\"attempt\": \"a1\"}}\n  ],\n  \"faults\": [\n    {\"at\": 40, \"kind\": \"slow\", \"node\": \"n1\", \"before\": \"settle\", \"ticks\": 80}\n  ],\n  \"description\": \"Trial T10: the revocation has run out while the attempt it ended is torn down, and then an approval is granted.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed",
+    "model": "sandbox-authority-169912a"
+  },
+  "identity_sha256": "efad8db6cca188e783fb06b9cee2d46324254e828864f733223146f1f6de2102",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-t10-granted-after-it-ran-out-prediction.json",
+        "kind": "prediction",
+        "sha256": "7f4673d96edd7b5a51f23e0c07cb1e6a3bf1996567d887cb4bfa31015e8eb7c2",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "69e5a94505b22bc7a5ca04fc334a9373c7cf107d4133fa03c3b6bb9890c6c925",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "579be16c9ea58ae3d59d46956d3e6467f1569caa",
+    "tree": "clean",
+    "sources": "9cf7b7971b85544bbd7ac1667702aacea7fd0bca82008eec04096169220a42c2",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-t10-granted-after-it-ran-out-prediction.json",
+      "bytes": 6111,
+      "sha256": "7f4673d96edd7b5a51f23e0c07cb1e6a3bf1996567d887cb4bfa31015e8eb7c2"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "03bf94621b0196ed25702b9d00c2a86a3ae5ee1c9680b29b5b31289b0a4e5abc",
+    "execution_sha256": "ec627b8b0ab89905c8d3e5240dbb1f511142b4465eaa6ab2d512d4fc68cf943d",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

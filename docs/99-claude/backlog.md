@@ -560,7 +560,7 @@ plans record.
           - [x] The owner pasted the [eighth request](../06-experiments/sandbox-authority-eighth-request.md): `e0d1d84`, private. It holds on Linux ([EXP-0086](../06-experiments/EXP-0086-sandbox-fifth-repair-linux.md)); [AI review](../06-experiments/ai-review-sandbox-fifth-repair.md): nothing blocks it.
           - [x] The owner decided on 2026-12-26: publish it as a draft pull request.
           - [x] The owner pasted the [ninth request](../06-experiments/sandbox-authority-ninth-request.md): draft Sandbox pull request 33, last commit `169912a`. It holds on Linux (EXP-0086). The owner decides about the merge.
-          - [ ] Fourth model, of `169912a`.
+          - [x] **Fourth model,** of `169912a` ([EXP-0087](../06-experiments/EXP-0087-sandbox-row-on-model.md)), and its [AI review](../06-experiments/ai-review-sandbox-row-on-model.md): nothing found.
           - [x] T20 for a capability on the real program (EXP-0086).
           - [ ] T19 to T21 on macOS.
           - [x] Then the draft pull request in Sandbox, and an AI review by an agent that wrote neither side. It is labelled as an AI review, and the

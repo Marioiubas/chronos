@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-control-capability",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "control-capability.json",
+      "bytes": 636,
+      "sha256": "e0b229bba234d4b584e66ede8294c9a29dc2cb88de62083e2d2410baff2cd9e8",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-control-capability\",\n  \"model\": \"sandbox-authority-b5bd38c\",\n  \"scenario\": \"control-capability\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"capability\": \"c1\", \"work\": 100}},\n    {\"at\": 20, \"node\": \"n1\", \"revoke\": {\"capability\": \"c1\"}},\n    {\"at\": 40, \"node\": \"n1\", \"start\": {\"attempt\": \"a2\", \"capability\": \"c1\", \"work\": 100}}\n  ],\n  \"description\": \"No fault: a capability is revoked, the attempt under it ends, and another one under it is refused.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed",
+    "model": "sandbox-authority-169912a"
+  },
+  "identity_sha256": "cc3cec29cb514b07285ec495d2b933d2c4a1db3b2d96369f7eaa395e6b12a801",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-control-capability-prediction.json",
+        "kind": "prediction",
+        "sha256": "72efdac7340440c4f568822206a78530079110fc308c8227d725d3f0076a47dd",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "b0218fa9d885cc014b5161c0f5722f81ac0d474b39f68754b55ba41b7dd1cd4d",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "579be16c9ea58ae3d59d46956d3e6467f1569caa",
+    "tree": "clean",
+    "sources": "9cf7b7971b85544bbd7ac1667702aacea7fd0bca82008eec04096169220a42c2",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-control-capability-prediction.json",
+      "bytes": 6117,
+      "sha256": "72efdac7340440c4f568822206a78530079110fc308c8227d725d3f0076a47dd"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "03bf94621b0196ed25702b9d00c2a86a3ae5ee1c9680b29b5b31289b0a4e5abc",
+    "execution_sha256": "54987da92982425d6438b079cc083b02636abbb5d4b4205cffad841372078c99",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

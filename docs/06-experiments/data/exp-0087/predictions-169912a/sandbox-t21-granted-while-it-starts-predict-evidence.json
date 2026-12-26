@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-t21-granted-while-it-starts",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "t21-granted-while-it-starts.json",
+      "bytes": 728,
+      "sha256": "76449fcf65b8045a974dd21d74d8e4f1418a0170303a730e7eb33249dabba322",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-t21-granted-while-it-starts\",\n  \"model\": \"sandbox-authority-4ede5de\",\n  \"scenario\": \"t21-granted-while-it-starts\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 300}},\n    {\"at\": 40, \"node\": \"n1\", \"ask\": {\"attempt\": \"a1\"}},\n    {\"at\": 50, \"node\": \"n1\", \"grant\": {\"attempt\": \"a1\"}}\n  ],\n  \"faults\": [\n    {\"at\": 1, \"kind\": \"slow\", \"node\": \"n1\", \"before\": \"register\", \"ticks\": 100}\n  ],\n  \"description\": \"Trial T21: the attempt runs and asks for an approval before its session is registered. The grant is put on record and has no effect.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed",
+    "model": "sandbox-authority-169912a"
+  },
+  "identity_sha256": "82c3a9e72c8240ffa931603b59b8a4e5f110f9c2284f86b29678a0c3f3093480",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-t21-granted-while-it-starts-prediction.json",
+        "kind": "prediction",
+        "sha256": "179c2c6dd59459aeedf0b1e03c6bcabb73bca154b237e321995f5f5824442692",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "1990d3df27e7ea5a0fa2acc2d1010e4eb102a20bba194644da9cd7d0256566a9",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "579be16c9ea58ae3d59d46956d3e6467f1569caa",
+    "tree": "clean",
+    "sources": "9cf7b7971b85544bbd7ac1667702aacea7fd0bca82008eec04096169220a42c2",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-t21-granted-while-it-starts-prediction.json",
+      "bytes": 6110,
+      "sha256": "179c2c6dd59459aeedf0b1e03c6bcabb73bca154b237e321995f5f5824442692"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "03bf94621b0196ed25702b9d00c2a86a3ae5ee1c9680b29b5b31289b0a4e5abc",
+    "execution_sha256": "1e24c72bc365a9943b0adf3a0f5e1dcf77827f39c81158824e928d5f12b11fa3",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

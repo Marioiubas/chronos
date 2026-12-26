@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-t6-revoked-while-outputs-read",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "t6-revoked-while-outputs-read.json",
+      "bytes": 597,
+      "sha256": "891f09709e34d27925cb3d20332bc8beee9f338296a5826e90ce856e22b7f361",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-t6-revoked-while-outputs-read\",\n  \"model\": \"sandbox-authority-b5bd38c\",\n  \"scenario\": \"t6-revoked-while-outputs-read\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 30, \"outputs\": 60}},\n    {\"at\": 60, \"node\": \"n1\", \"revoke\": {\"attempt\": \"a1\"}}\n  ],\n  \"description\": \"Trial T6, no fault, predicted by the model before it was tried: the attempt has exited and its outputs are being read when it is revoked.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed",
+    "model": "sandbox-authority-169912a"
+  },
+  "identity_sha256": "ef335de2260df96717e59850c03e214ad899d2456beb267d0beb686a8705d2fc",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-t6-revoked-while-outputs-read-prediction.json",
+        "kind": "prediction",
+        "sha256": "d5890aeb1aff8ba225e8723017dc282b8d6a406348c3baf6dcf8fe1712cca235",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "0e606ccf86a9ab498d6ecc5fd95312c9f71d03ada8dc9aafa32945d44634a400",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "579be16c9ea58ae3d59d46956d3e6467f1569caa",
+    "tree": "clean",
+    "sources": "9cf7b7971b85544bbd7ac1667702aacea7fd0bca82008eec04096169220a42c2",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-t6-revoked-while-outputs-read-prediction.json",
+      "bytes": 6090,
+      "sha256": "d5890aeb1aff8ba225e8723017dc282b8d6a406348c3baf6dcf8fe1712cca235"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "03bf94621b0196ed25702b9d00c2a86a3ae5ee1c9680b29b5b31289b0a4e5abc",
+    "execution_sha256": "c1ec066033277c49a2cb2a83ec5806d3cd15ce5870e2ca53a8d77f937672832b",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

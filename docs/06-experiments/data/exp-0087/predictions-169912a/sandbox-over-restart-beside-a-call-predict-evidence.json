@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-over-restart-beside-a-call",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "over-restart-beside-a-call.json",
+      "bytes": 703,
+      "sha256": "00470830fdbb6d3c66ecd9cb0fbc6c8892edc356bf6c9fe8a499ac9d2968ef3b",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-over-restart-beside-a-call\",\n  \"model\": \"sandbox-authority-4ede5de\",\n  \"scenario\": \"over-restart-beside-a-call\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1, \"sandbox\": \"outlives-daemon\"},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 300, \"mcp\": 300}},\n    {\"at\": 100, \"node\": \"n1\", \"start\": {\"attempt\": \"a2\", \"work\": 30}}\n  ],\n  \"faults\": [\n    {\"at\": 60, \"kind\": \"kill\", \"node\": \"n1\", \"before\": \"supervise\"}\n  ],\n  \"description\": \"On macOS sandboxes outlive a killed daemon. The next one ends what is left, the MCP server too, before it starts anything.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed",
+    "model": "sandbox-authority-169912a"
+  },
+  "identity_sha256": "f60382457be9b376fcf71d293a551dab76e5a51cc080101025c80bcb29ad4a12",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-over-restart-beside-a-call-prediction.json",
+        "kind": "prediction",
+        "sha256": "e13f39069caddb277b7937ab9515e101004b092adc3134ddfe8c2710a325e048",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "ad2cbc530b23ae17ebf33a9c26fc86e7c5122da55776681cc41e870addad6bae",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "579be16c9ea58ae3d59d46956d3e6467f1569caa",
+    "tree": "clean",
+    "sources": "9cf7b7971b85544bbd7ac1667702aacea7fd0bca82008eec04096169220a42c2",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-over-restart-beside-a-call-prediction.json",
+      "bytes": 6136,
+      "sha256": "e13f39069caddb277b7937ab9515e101004b092adc3134ddfe8c2710a325e048"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "03bf94621b0196ed25702b9d00c2a86a3ae5ee1c9680b29b5b31289b0a4e5abc",
+    "execution_sha256": "6cd0a7f50350efa9879777bd815351bfb7da9ec1c95d61b84632a48153ac4b8d",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

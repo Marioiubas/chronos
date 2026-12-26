@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-t20-revocation-waits-for-its-file",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "t20-revocation-waits-for-its-file.json",
+      "bytes": 698,
+      "sha256": "1aec4c7b541bf298689540b4be76a8f9260acfc76b65fbde193288789736dea9",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-t20-revocation-waits-for-its-file\",\n  \"model\": \"sandbox-authority-4ede5de\",\n  \"scenario\": \"t20-revocation-waits-for-its-file\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 300, \"mcp\": 300}},\n    {\"at\": 60, \"node\": \"n1\", \"revoke\": {\"attempt\": \"a1\"}}\n  ],\n  \"faults\": [\n    {\"at\": 60, \"kind\": \"slow\", \"node\": \"n1\", \"before\": \"store-book\", \"ticks\": 40}\n  ],\n  \"description\": \"Trial T20: the revocation is on record, and replacing its file takes long. Until that is done the attempt and its MCP server go on.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed",
+    "model": "sandbox-authority-169912a"
+  },
+  "identity_sha256": "922f183dca3c39784820219c13173b5651531224b44d62d47218276c66384b70",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-t20-revocation-waits-for-its-file-prediction.json",
+        "kind": "prediction",
+        "sha256": "da3a84b1030542a109ff90e9aea39d11acd7c92fb0f64fc35e41e8ac6c88ecb1",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "c6c2b86748a621976d045d209a134ef9a7449863172bec5d293cf652697672f9",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "579be16c9ea58ae3d59d46956d3e6467f1569caa",
+    "tree": "clean",
+    "sources": "9cf7b7971b85544bbd7ac1667702aacea7fd0bca82008eec04096169220a42c2",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-t20-revocation-waits-for-its-file-prediction.json",
+      "bytes": 6098,
+      "sha256": "da3a84b1030542a109ff90e9aea39d11acd7c92fb0f64fc35e41e8ac6c88ecb1"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "03bf94621b0196ed25702b9d00c2a86a3ae5ee1c9680b29b5b31289b0a4e5abc",
+    "execution_sha256": "e0ad3f8d6fd90db286ff31b0e1f037c20d4a88541577c0cedf31220e19b80cfc",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

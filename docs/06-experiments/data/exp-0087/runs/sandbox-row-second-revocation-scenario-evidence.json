@@ -1,0 +1,155 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "sandbox-row-second-revocation",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "row-second-revocation.json",
+      "bytes": 822,
+      "sha256": "575a0d631462dfbc614c79cf5c555a33a6298cd0aaab5c9b4d959434c0e9398e",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-row-second-revocation\",\n  \"model\": \"sandbox-authority-169912a\",\n  \"scenario\": \"row-second-revocation\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 300}},\n    {\"at\": 12, \"node\": \"n1\", \"start\": {\"attempt\": \"a2\", \"work\": 300}},\n    {\"at\": 30, \"node\": \"n1\", \"revoke\": {\"attempt\": \"a1\", \"ticks\": 400}},\n    {\"at\": 45, \"node\": \"n1\", \"revoke\": {\"attempt\": \"a2\", \"ticks\": 400}}\n  ],\n  \"faults\": [\n    {\"at\": 30, \"kind\": \"slow\", \"node\": \"n1\", \"before\": \"store-book\", \"ticks\": 100}\n  ],\n  \"description\": \"ADR-088, 2: the file of the first revocation takes long. What the second one names ends at once all the same; only its answer waits.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "sandbox-row-second-revocation",
+      "model": "sandbox-authority-169912a",
+      "scenario": "row-second-revocation",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "hosts": 1,
+        "margin": 20,
+        "sandbox": "dies-with-daemon",
+        "scheduler": "heard",
+        "without": []
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "start": {
+            "attempt": "a1",
+            "work": 300,
+            "policy": 1
+          }
+        },
+        {
+          "at": 12,
+          "node": "n1",
+          "start": {
+            "attempt": "a2",
+            "work": 300,
+            "policy": 1
+          }
+        },
+        {
+          "at": 30,
+          "node": "n1",
+          "revoke": {
+            "attempt": "a1",
+            "ticks": 400
+          }
+        },
+        {
+          "at": 45,
+          "node": "n1",
+          "revoke": {
+            "attempt": "a2",
+            "ticks": 400
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 30,
+          "kind": "slow",
+          "node": "n1",
+          "before": "store-book",
+          "ticks": 100
+        }
+      ],
+      "description": "ADR-088, 2: the file of the first revocation takes long. What the second one names ends at once all the same; only its answer waits."
+    },
+    "model_source": "sandbox@169912a132ebc407c009d09f58603424196153e9 (draft pull request 33, not merged)",
+    "randomness": "SplitMix64 keyed streams, one per host, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a command and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0070)"
+  },
+  "identity_sha256": "f7200f853bba1b7fa2c67a990f0a240539c1a580623c150157f3d6de93358211",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "sandbox-row-second-revocation-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 25,
+        "passed": 9,
+        "failed": 0,
+        "not_exercised": 16,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-row-second-revocation-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "4070d54c5cacce460a08c363ce5b35888c4310647003a8e5e0f3d670356903f7",
+        "events": 189
+      },
+      {
+        "path": "sandbox-row-second-revocation-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "79b606d4d9a71ae82e0ee3308419adf8e59c488f4372e61fa6241bc008678992",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "37e1f66f6f88291d2011381ea87e77fb87a1c8b0eef89956b4db76341d6b0733",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "579be16c9ea58ae3d59d46956d3e6467f1569caa",
+    "tree": "clean",
+    "sources": "9cf7b7971b85544bbd7ac1667702aacea7fd0bca82008eec04096169220a42c2",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-row-second-revocation-trace.jsonl",
+      "bytes": 20952,
+      "sha256": "4070d54c5cacce460a08c363ce5b35888c4310647003a8e5e0f3d670356903f7"
+    },
+    {
+      "path": "sandbox-row-second-revocation-invariants.json",
+      "bytes": 12851,
+      "sha256": "79b606d4d9a71ae82e0ee3308419adf8e59c488f4372e61fa6241bc008678992"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "03bf94621b0196ed25702b9d00c2a86a3ae5ee1c9680b29b5b31289b0a4e5abc",
+    "execution_sha256": "04d327cfbf202782d3f4c0019be261f3586b942128a730c80249d6494c048f29",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-fix-fence-while-read",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "fix-fence-while-read.json",
+      "bytes": 562,
+      "sha256": "d43dcaa893b17abb1b371f7958ddac0b6f62f545df510a8c07d9742dd09dfba2",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-fix-fence-while-read\",\n  \"model\": \"sandbox-authority-5b294e4\",\n  \"scenario\": \"fix-fence-while-read\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"fence\": 1, \"work\": 30, \"outputs\": 60}},\n    {\"at\": 50, \"node\": \"n1\", \"start\": {\"attempt\": \"a2\", \"fence\": 2, \"work\": 30}}\n  ],\n  \"description\": \"ADR-076: a newer attempt takes the fence while the outputs of the older one are read.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed",
+    "model": "sandbox-authority-169912a"
+  },
+  "identity_sha256": "3a92fa30239b82bf025c08e162b0b37d7e298e6a57ea5df6b4ee6485d20bf0d3",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-fix-fence-while-read-prediction.json",
+        "kind": "prediction",
+        "sha256": "8ac2ec68e4c29e1cb37f7e1dfe0e56cada8de6ab5804c78ee63b06b13ef876bf",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "7bfca6e2fd2018f88b24e6e072cd8a87391708e41f92bbad263fb9ee3756357a",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "579be16c9ea58ae3d59d46956d3e6467f1569caa",
+    "tree": "clean",
+    "sources": "9cf7b7971b85544bbd7ac1667702aacea7fd0bca82008eec04096169220a42c2",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-fix-fence-while-read-prediction.json",
+      "bytes": 6127,
+      "sha256": "8ac2ec68e4c29e1cb37f7e1dfe0e56cada8de6ab5804c78ee63b06b13ef876bf"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "03bf94621b0196ed25702b9d00c2a86a3ae5ee1c9680b29b5b31289b0a4e5abc",
+    "execution_sha256": "09505c17104c9e87f6cf97175724561a271149da9bf4a2de2542f8566db33df8",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

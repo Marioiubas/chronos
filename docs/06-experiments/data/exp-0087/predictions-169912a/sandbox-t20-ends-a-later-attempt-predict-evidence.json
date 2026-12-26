@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-t20-ends-a-later-attempt",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "t20-ends-a-later-attempt.json",
+      "bytes": 737,
+      "sha256": "b5f8cf129fc29e7b307002a6221d8b53f92d4f6e0ad930d870ae2456f2cdfee9",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-t20-ends-a-later-attempt\",\n  \"model\": \"sandbox-authority-4ede5de\",\n  \"scenario\": \"t20-ends-a-later-attempt\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"revoke\": {\"attempt\": \"a1\", \"ticks\": 10}},\n    {\"at\": 20, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 100}}\n  ],\n  \"faults\": [\n    {\"at\": 1, \"kind\": \"slow\", \"node\": \"n1\", \"before\": \"store-book\", \"ticks\": 60}\n  ],\n  \"description\": \"Trial T20, found by the search first and then on the real program: the revocation runs out while its file is being replaced. An attempt that was requested after that is stopped as revoked.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed",
+    "model": "sandbox-authority-169912a"
+  },
+  "identity_sha256": "5de70380054502c89b9991eb26022c28da84075347873dad81df71f7f7332150",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-t20-ends-a-later-attempt-prediction.json",
+        "kind": "prediction",
+        "sha256": "5be195eb35af4f3c07a6aa3aec3d0a6b1a9df2e739efa2426dbb4faaa0cab3d0",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "298f330a94b14567f9aa84d05229f93f13e0f93487bbea852e8bade2eecaa41e",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "579be16c9ea58ae3d59d46956d3e6467f1569caa",
+    "tree": "clean",
+    "sources": "9cf7b7971b85544bbd7ac1667702aacea7fd0bca82008eec04096169220a42c2",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-t20-ends-a-later-attempt-prediction.json",
+      "bytes": 6104,
+      "sha256": "5be195eb35af4f3c07a6aa3aec3d0a6b1a9df2e739efa2426dbb4faaa0cab3d0"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "03bf94621b0196ed25702b9d00c2a86a3ae5ee1c9680b29b5b31289b0a4e5abc",
+    "execution_sha256": "d84b80d305b4436e5f9910ac668f729ddda099ce9afb5f610d175937a38e69a1",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

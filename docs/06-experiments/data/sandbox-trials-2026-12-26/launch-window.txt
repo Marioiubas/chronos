@@ -1,0 +1,37 @@
+Sandbox 169912a, debug build, Linux container, 2026-12-26. The reviewer's trial, repeated by the author: bwrap is held for 3 s each of the two times it is called, and the attempt is revoked during the first.
+t0 = the revocation is asked for. 'started: True' = the command created its first file. A negative 'first write' means that a second file was created and is still empty.
+
+Run 1:
+started: True attempt cancelled/revoked outputs=0 | t0 = revocation asked for; bwrap goes on at [-0.011, 2.999, 6.014] | command's first write -1798260731.73 last write None
+  row session.revoked {'ts': '2026-12-26T04:52:11.734Z'}
+  row session.ready {'ts': '2026-12-26T04:52:17.755Z'}
+  row session.stop {'ts': '2026-12-26T04:52:17.762Z'}
+
+Runs 2 to 7:
+started: False attempt cancelled/revoked outputs=0 | t0 = revocation asked for; bwrap goes on at [-0.006, 3.004, 6.021] | command's first write None last write None
+  row session.revoked {'ts': '2026-12-26T04:53:29.537Z'}
+  row session.ready {'ts': '2026-12-26T04:53:35.564Z'}
+  row session.stop {'ts': '2026-12-26T04:53:35.571Z'}
+started: False attempt cancelled/revoked outputs=0 | t0 = revocation asked for; bwrap goes on at [-0.008, 3.003, 6.018] | command's first write None last write None
+  row session.revoked {'ts': '2026-12-26T04:53:39.910Z'}
+  row session.ready {'ts': '2026-12-26T04:53:45.933Z'}
+  row session.stop {'ts': '2026-12-26T04:53:45.939Z'}
+started: True attempt cancelled/revoked outputs=0 | t0 = revocation asked for; bwrap goes on at [-0.008, 3.003, 6.02] | command's first write -1798260830.272 last write None
+  row session.revoked {'ts': '2026-12-26T04:53:50.276Z'}
+  row session.ready {'ts': '2026-12-26T04:53:56.302Z'}
+  row session.stop {'ts': '2026-12-26T04:53:56.308Z'}
+started: False attempt cancelled/revoked outputs=0 | t0 = revocation asked for; bwrap goes on at [-0.008, 3.002, 6.02] | command's first write None last write None
+  row session.revoked {'ts': '2026-12-26T04:54:00.657Z'}
+  row session.ready {'ts': '2026-12-26T04:54:06.683Z'}
+  row session.stop {'ts': '2026-12-26T04:54:06.689Z'}
+started: False attempt cancelled/revoked outputs=0 | t0 = revocation asked for; bwrap goes on at [-0.01, 3.001, 6.017] | command's first write None last write None
+  row session.revoked {'ts': '2026-12-26T04:54:11.033Z'}
+  row session.ready {'ts': '2026-12-26T04:54:17.057Z'}
+  row session.stop {'ts': '2026-12-26T04:54:17.064Z'}
+started: False attempt cancelled/revoked outputs=0 | t0 = revocation asked for; bwrap goes on at [-0.008, 3.005, 6.024] | command's first write None last write None
+  row session.revoked {'ts': '2026-12-26T04:54:21.410Z'}
+  row session.ready {'ts': '2026-12-26T04:54:27.442Z'}
+  row session.stop {'ts': '2026-12-26T04:54:27.448Z'}
+
+Control, no revocation:
+attempt succeeded/None | bwrap goes on at [-0.011, 3.001, 6.018] | command's first write 6.03

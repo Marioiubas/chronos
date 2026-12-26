@@ -1,0 +1,141 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "sandbox-row-fence-after-the-last-look",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "row-fence-after-the-last-look.json",
+      "bytes": 781,
+      "sha256": "80d0f72a48f206e18683450ed3feffd1e6474279990c1808478c1a41c79ee3a7",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-row-fence-after-the-last-look\",\n  \"model\": \"sandbox-authority-169912a\",\n  \"scenario\": \"row-fence-after-the-last-look\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"fence\": 1, \"work\": 20}},\n    {\"at\": 70, \"node\": \"n1\", \"start\": {\"attempt\": \"a2\", \"fence\": 2, \"work\": 20}}\n  ],\n  \"faults\": [\n    {\"at\": 20, \"kind\": \"slow\", \"node\": \"n1\", \"before\": \"stop-row\", \"ticks\": 90}\n  ],\n  \"description\": \"The first attempt has its result and waits for its row. The second one's fence is in its file by then, and counts only after the result is on record: the first succeeded, and the second starts after it.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "sandbox-row-fence-after-the-last-look",
+      "model": "sandbox-authority-169912a",
+      "scenario": "row-fence-after-the-last-look",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "hosts": 1,
+        "margin": 20,
+        "sandbox": "dies-with-daemon",
+        "scheduler": "heard",
+        "without": []
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "start": {
+            "attempt": "a1",
+            "fence": 1,
+            "work": 20,
+            "policy": 1
+          }
+        },
+        {
+          "at": 70,
+          "node": "n1",
+          "start": {
+            "attempt": "a2",
+            "fence": 2,
+            "work": 20,
+            "policy": 1
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 20,
+          "kind": "slow",
+          "node": "n1",
+          "before": "stop-row",
+          "ticks": 90
+        }
+      ],
+      "description": "The first attempt has its result and waits for its row. The second one's fence is in its file by then, and counts only after the result is on record: the first succeeded, and the second starts after it."
+    },
+    "model_source": "sandbox@169912a132ebc407c009d09f58603424196153e9 (draft pull request 33, not merged)",
+    "randomness": "SplitMix64 keyed streams, one per host, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a command and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0070)"
+  },
+  "identity_sha256": "5aba59d711f12d25bb147a99c6dc0bf48294a045fa28ec1aa0e3abaa7d317bc1",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "sandbox-row-fence-after-the-last-look-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 25,
+        "passed": 6,
+        "failed": 0,
+        "not_exercised": 19,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-row-fence-after-the-last-look-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "38131a643a59518965fb707bea7f0a6a27902e60ea80d3f5ceb069815421aead",
+        "events": 173
+      },
+      {
+        "path": "sandbox-row-fence-after-the-last-look-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "7b8c5723cf17741855e0a0a594a8d9fbdd4adf91c5e6edd148535bfa414b6e1f",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "c6c005ee0d1fc0c4a69411216ceb753b1b5c6a289807fa1e21a2d9e3aa5b495b",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "579be16c9ea58ae3d59d46956d3e6467f1569caa",
+    "tree": "clean",
+    "sources": "9cf7b7971b85544bbd7ac1667702aacea7fd0bca82008eec04096169220a42c2",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-row-fence-after-the-last-look-trace.jsonl",
+      "bytes": 19028,
+      "sha256": "38131a643a59518965fb707bea7f0a6a27902e60ea80d3f5ceb069815421aead"
+    },
+    {
+      "path": "sandbox-row-fence-after-the-last-look-invariants.json",
+      "bytes": 12894,
+      "sha256": "7b8c5723cf17741855e0a0a594a8d9fbdd4adf91c5e6edd148535bfa414b6e1f"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "03bf94621b0196ed25702b9d00c2a86a3ae5ee1c9680b29b5b31289b0a4e5abc",
+    "execution_sha256": "186f149da57c300876a0ce0afe884a505b442b7bdb29246c155ef5d166ccd983",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

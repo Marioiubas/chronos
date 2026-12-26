@@ -11,7 +11,8 @@ tags: [chronos]
 
 ## Latest (2026-12-26, T19 to T21 are repaired)
 
-- **`e0d1d84` holds on Linux** ([EXP-0086](../06-experiments/EXP-0086-sandbox-fifth-repair-linux.md), [AI review](../06-experiments/ai-review-sandbox-fifth-repair.md)). **The owner decided on 2026-12-26 that it is published as a draft pull request,** by Sandbox's session and not from here. That is the draft [Sandbox pull request 33](https://github.com/Marioiubas/sandbox/pull/33). **Its last commit `169912a` holds on Linux too.** The owner decides about the merge. If the branch gets another commit, test that one. The next model is of `169912a`.
+- **`e0d1d84` holds on Linux** ([EXP-0086](../06-experiments/EXP-0086-sandbox-fifth-repair-linux.md), [AI review](../06-experiments/ai-review-sandbox-fifth-repair.md)). **The owner decided on 2026-12-26 that it is published as a draft pull request,** by Sandbox's session and not from here. That is the draft [Sandbox pull request 33](https://github.com/Marioiubas/sandbox/pull/33). **Its last commit `169912a` holds on Linux too.** The owner decides about the merge. If the branch gets another commit, test that one.
+- **The fourth model, of `169912a`, is built** ([EXP-0087](../06-experiments/EXP-0087-sandbox-row-on-model.md), [AI review](../06-experiments/ai-review-sandbox-row-on-model.md)). Nothing was found. **S2 is next:** it needs the owner's yes and write access to Sandbox. The four models stay as they are.
 - **GitHub's checks run again,** and pass on pull request 6 (`abeb677`) and on this branch (`1591b2d`). Red is a real failure from now on.
 - **Pull requests 2 and 4 are closed,** by the owner's decision. Their branches stay.
 - **A copy of Sandbox must not lie under `/tmp` for its tests:** the sandbox hides that folder.

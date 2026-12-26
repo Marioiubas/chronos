@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-t19-server-of-a-refused-attempt",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "t19-server-of-a-refused-attempt.json",
+      "bytes": 793,
+      "sha256": "9d9902778fb83373e3865cbcd31969d35c5a055bf4d3042834c9d5e092727838",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-t19-server-of-a-refused-attempt\",\n  \"model\": \"sandbox-authority-4ede5de\",\n  \"scenario\": \"t19-server-of-a-refused-attempt\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 300, \"mcp\": 300, \"mcp_start\": 80}}\n  ],\n  \"faults\": [\n    {\"at\": 1, \"kind\": \"slow\", \"node\": \"n1\", \"before\": \"ready-row\", \"ticks\": 20},\n    {\"at\": 18, \"kind\": \"log-down\", \"node\": \"n1\", \"ticks\": 40}\n  ],\n  \"description\": \"Trial T19: the command has started and called its MCP server, and then its own row cannot be written. It is refused, and the server, whose rows come when the log is back, works for as long as after a normal end.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed",
+    "model": "sandbox-authority-169912a"
+  },
+  "identity_sha256": "5fa53ac3ebc3487aec554e5b2028e53387c49d958bf357bbd3b9a5760f2ca9b3",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-t19-server-of-a-refused-attempt-prediction.json",
+        "kind": "prediction",
+        "sha256": "4603da5ddddb63a20a7e7385e643969a275e43dadcaeb2c9c4679381557032ff",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "c9b072ca21862391eb256b69aa8586437e911b49bbb27afb3fb726d9b23b94f1",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "579be16c9ea58ae3d59d46956d3e6467f1569caa",
+    "tree": "clean",
+    "sources": "9cf7b7971b85544bbd7ac1667702aacea7fd0bca82008eec04096169220a42c2",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-t19-server-of-a-refused-attempt-prediction.json",
+      "bytes": 6085,
+      "sha256": "4603da5ddddb63a20a7e7385e643969a275e43dadcaeb2c9c4679381557032ff"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "03bf94621b0196ed25702b9d00c2a86a3ae5ee1c9680b29b5b31289b0a4e5abc",
+    "execution_sha256": "1be5785e681379854167ea3cfaac00e838a253fb1be1bd7021620b991db55cb2",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

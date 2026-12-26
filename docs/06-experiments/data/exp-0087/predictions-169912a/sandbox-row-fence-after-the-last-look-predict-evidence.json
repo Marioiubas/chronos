@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-row-fence-after-the-last-look",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "row-fence-after-the-last-look.json",
+      "bytes": 781,
+      "sha256": "80d0f72a48f206e18683450ed3feffd1e6474279990c1808478c1a41c79ee3a7",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-row-fence-after-the-last-look\",\n  \"model\": \"sandbox-authority-169912a\",\n  \"scenario\": \"row-fence-after-the-last-look\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"fence\": 1, \"work\": 20}},\n    {\"at\": 70, \"node\": \"n1\", \"start\": {\"attempt\": \"a2\", \"fence\": 2, \"work\": 20}}\n  ],\n  \"faults\": [\n    {\"at\": 20, \"kind\": \"slow\", \"node\": \"n1\", \"before\": \"stop-row\", \"ticks\": 90}\n  ],\n  \"description\": \"The first attempt has its result and waits for its row. The second one's fence is in its file by then, and counts only after the result is on record: the first succeeded, and the second starts after it.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed"
+  },
+  "identity_sha256": "60de422bf533e5ed59f7acca1c8fa2361a78035e8790e16c86b39a683c375e32",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-row-fence-after-the-last-look-prediction.json",
+        "kind": "prediction",
+        "sha256": "a3ee5401b6b8da4a706ea92b6c57a68ab4981f733fbc6e3ef6bf4acf958f733b",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "d2aa3768eed145ac24788ade4e044511863231071dd9918192e1c027d34d8bfe",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "579be16c9ea58ae3d59d46956d3e6467f1569caa",
+    "tree": "clean",
+    "sources": "9cf7b7971b85544bbd7ac1667702aacea7fd0bca82008eec04096169220a42c2",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-row-fence-after-the-last-look-prediction.json",
+      "bytes": 6150,
+      "sha256": "a3ee5401b6b8da4a706ea92b6c57a68ab4981f733fbc6e3ef6bf4acf958f733b"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "03bf94621b0196ed25702b9d00c2a86a3ae5ee1c9680b29b5b31289b0a4e5abc",
+    "execution_sha256": "4213440966d5dcda2fa4d27b458b65879ad8152d5e168225b0fba69fd719019c",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

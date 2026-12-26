@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-old-l2-success-after-revocation",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "old-l2-success-after-revocation.json",
+      "bytes": 717,
+      "sha256": "24f832ca691b5897741f2fcd3ffaf61a99c1eeda90727c71bc21ab41db1e2862",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-old-l2-success-after-revocation\",\n  \"model\": \"sandbox-authority-b5bd38c\",\n  \"scenario\": \"old-l2-success-after-revocation\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1, \"without\": [\"result-recheck\"]},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 30}},\n    {\"at\": 33, \"node\": \"n1\", \"revoke\": {\"attempt\": \"a1\"}}\n  ],\n  \"faults\": [\n    {\"at\": 33, \"kind\": \"slow\", \"node\": \"n1\", \"before\": \"settle\", \"ticks\": 20}\n  ],\n  \"description\": \"chronos#3's L2, with Sandbox's repair taken away: the attempt exits, the revocation is done, and the result is written without another look.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed",
+    "model": "sandbox-authority-169912a"
+  },
+  "identity_sha256": "a9a41fba959cb4c14f843cce9323966a5695962ff0c2d4bd7b5d2c1297bf5000",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 20
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-old-l2-success-after-revocation-prediction.json",
+        "kind": "prediction",
+        "sha256": "d2c04de5357e7804e868407df8f4d2b2e1335dd4cb8520c2923397bef62e0858",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "a2b5092b966542810032d921fd7b3bb24937e6d02192aaf2ce9e90e30f7f5381",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "579be16c9ea58ae3d59d46956d3e6467f1569caa",
+    "tree": "clean",
+    "sources": "9cf7b7971b85544bbd7ac1667702aacea7fd0bca82008eec04096169220a42c2",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-old-l2-success-after-revocation-prediction.json",
+      "bytes": 6086,
+      "sha256": "d2c04de5357e7804e868407df8f4d2b2e1335dd4cb8520c2923397bef62e0858"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "03bf94621b0196ed25702b9d00c2a86a3ae5ee1c9680b29b5b31289b0a4e5abc",
+    "execution_sha256": "3b51175a7bc73f18e1cce48548ede3f60fa5dd346fff64788c94ac8cb119660c",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

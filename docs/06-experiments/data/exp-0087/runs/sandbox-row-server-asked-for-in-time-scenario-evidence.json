@@ -1,0 +1,126 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "sandbox-row-server-asked-for-in-time",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "row-server-asked-for-in-time.json",
+      "bytes": 577,
+      "sha256": "02c2bf2a237a8964e1ff7d104b2726b6ca1d87f219fa0fa0f969fb71c5bcd15c",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-row-server-asked-for-in-time\",\n  \"model\": \"sandbox-authority-169912a\",\n  \"scenario\": \"row-server-asked-for-in-time\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"fence\": 1, \"lease\": 60, \"work\": 30, \"mcp\": 100, \"mcp_start\": 80}}\n  ],\n  \"faults\": [\n\n  ],\n  \"description\": \"The attempt ends normally while its MCP server is being started, and then its lease lapses. The server is not launched.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "sandbox-row-server-asked-for-in-time",
+      "model": "sandbox-authority-169912a",
+      "scenario": "row-server-asked-for-in-time",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "hosts": 1,
+        "margin": 20,
+        "sandbox": "dies-with-daemon",
+        "scheduler": "heard",
+        "without": []
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "start": {
+            "attempt": "a1",
+            "fence": 1,
+            "lease": 60,
+            "work": 30,
+            "policy": 1,
+            "mcp": 100,
+            "mcp_start": 80
+          }
+        }
+      ],
+      "faults": [],
+      "description": "The attempt ends normally while its MCP server is being started, and then its lease lapses. The server is not launched."
+    },
+    "model_source": "sandbox@169912a132ebc407c009d09f58603424196153e9 (draft pull request 33, not merged)",
+    "randomness": "SplitMix64 keyed streams, one per host, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a command and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0070)"
+  },
+  "identity_sha256": "d9d3b751a3d3d706f245c1cc8c25543e60e4e6c22f236d76dcb70ca09113ee60",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "sandbox-row-server-asked-for-in-time-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 25,
+        "passed": 5,
+        "failed": 0,
+        "not_exercised": 20,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-row-server-asked-for-in-time-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "bee3e706132161118ab3eef83e831cdf1845d943b2bf0f9f5ad074a3e9053e36",
+        "events": 70
+      },
+      {
+        "path": "sandbox-row-server-asked-for-in-time-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "beaff6633f47499e180b89da91936897c166ff6882835cdf69398c2464329a6b",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "6969be14201c73d6553dd4089bace433334edc7791f6830d798b74ccaf1ebb3b",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "579be16c9ea58ae3d59d46956d3e6467f1569caa",
+    "tree": "clean",
+    "sources": "9cf7b7971b85544bbd7ac1667702aacea7fd0bca82008eec04096169220a42c2",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-row-server-asked-for-in-time-trace.jsonl",
+      "bytes": 8028,
+      "sha256": "bee3e706132161118ab3eef83e831cdf1845d943b2bf0f9f5ad074a3e9053e36"
+    },
+    {
+      "path": "sandbox-row-server-asked-for-in-time-invariants.json",
+      "bytes": 12901,
+      "sha256": "beaff6633f47499e180b89da91936897c166ff6882835cdf69398c2464329a6b"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "03bf94621b0196ed25702b9d00c2a86a3ae5ee1c9680b29b5b31289b0a4e5abc",
+    "execution_sha256": "17509a8de462c5171e35840d98c0ab2ce7def007bfb1920a8e2f46fd94731d24",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

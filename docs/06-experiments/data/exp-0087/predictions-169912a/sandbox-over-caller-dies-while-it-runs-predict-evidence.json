@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-over-caller-dies-while-it-runs",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "over-caller-dies-while-it-runs.json",
+      "bytes": 573,
+      "sha256": "b6d65a68a21986adbccc9341ef8e44fba0b83fa8d56f03e71d55919fd3ad47b1",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-over-caller-dies-while-it-runs\",\n  \"model\": \"sandbox-authority-4ede5de\",\n  \"scenario\": \"over-caller-dies-while-it-runs\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 300, \"mcp\": 300}}\n  ],\n  \"faults\": [\n    {\"at\": 60, \"kind\": \"caller-dies\", \"node\": \"n1\", \"before\": \"supervise\"}\n  ],\n  \"description\": \"ADR-080, 2: the caller dies while its attempt and an MCP server run. Both end.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed",
+    "model": "sandbox-authority-169912a"
+  },
+  "identity_sha256": "d61f60b0800ba2ccac46651d2015bf3ebe92ec26cf060b31822d5415c9beaf2e",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-over-caller-dies-while-it-runs-prediction.json",
+        "kind": "prediction",
+        "sha256": "860346b25ea01a9b279ca2b5cf392f9b31d95bd35a2f9894d825769546c4117d",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "432bd0caa2ad46c70fdaec8c72c74da663886e493cc8d6e4425dca0e0f8d6d62",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "579be16c9ea58ae3d59d46956d3e6467f1569caa",
+    "tree": "clean",
+    "sources": "9cf7b7971b85544bbd7ac1667702aacea7fd0bca82008eec04096169220a42c2",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-over-caller-dies-while-it-runs-prediction.json",
+      "bytes": 6088,
+      "sha256": "860346b25ea01a9b279ca2b5cf392f9b31d95bd35a2f9894d825769546c4117d"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "03bf94621b0196ed25702b9d00c2a86a3ae5ee1c9680b29b5b31289b0a4e5abc",
+    "execution_sha256": "6c908443cedb7c3d0d9dda1654750c51ad41c0d6f7f199fbdfd1f74ca0e6ddfa",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

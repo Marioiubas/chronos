@@ -1,0 +1,132 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "sandbox-row-over-before-its-launch",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "row-over-before-its-launch.json",
+      "bytes": 598,
+      "sha256": "4991a4d2f924b26fc2d14103d5ee2655d21661003f8ac404d8715ec8a20cf220",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-row-over-before-its-launch\",\n  \"model\": \"sandbox-authority-169912a\",\n  \"scenario\": \"row-over-before-its-launch\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"fence\": 1, \"lease\": 30, \"work\": 100}}\n  ],\n  \"faults\": [\n    {\"at\": 1, \"kind\": \"slow\", \"node\": \"n1\", \"before\": \"launch\", \"ticks\": 60}\n  ],\n  \"description\": \"ADR-088, 1: the lease lapses between the attempt's first row and its launch. Nothing of it runs.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "sandbox-row-over-before-its-launch",
+      "model": "sandbox-authority-169912a",
+      "scenario": "row-over-before-its-launch",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "hosts": 1,
+        "margin": 20,
+        "sandbox": "dies-with-daemon",
+        "scheduler": "heard",
+        "without": []
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "start": {
+            "attempt": "a1",
+            "fence": 1,
+            "lease": 30,
+            "work": 100,
+            "policy": 1
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 1,
+          "kind": "slow",
+          "node": "n1",
+          "before": "launch",
+          "ticks": 60
+        }
+      ],
+      "description": "ADR-088, 1: the lease lapses between the attempt's first row and its launch. Nothing of it runs."
+    },
+    "model_source": "sandbox@169912a132ebc407c009d09f58603424196153e9 (draft pull request 33, not merged)",
+    "randomness": "SplitMix64 keyed streams, one per host, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a command and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0070)"
+  },
+  "identity_sha256": "c5c855f7020dd4ac00f6c54f6b4b389a49d515041b93818284ec2ba1d2642186",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "sandbox-row-over-before-its-launch-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 25,
+        "passed": 0,
+        "failed": 0,
+        "not_exercised": 25,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-row-over-before-its-launch-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "4b4bfd478fd1ce410f3f362d29ca500db87c79bc4536603b252a0b0bac4c36f9",
+        "events": 42
+      },
+      {
+        "path": "sandbox-row-over-before-its-launch-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "4ec074105cd30529cd47f9629fc1b316b0f8de2588eadff9f0795f3847c4af5b",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "58f9fc46577d23f4cef627302dbe8c1caac1adcdfe8cfced3172905d79afc820",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "579be16c9ea58ae3d59d46956d3e6467f1569caa",
+    "tree": "clean",
+    "sources": "9cf7b7971b85544bbd7ac1667702aacea7fd0bca82008eec04096169220a42c2",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-row-over-before-its-launch-trace.jsonl",
+      "bytes": 5116,
+      "sha256": "4b4bfd478fd1ce410f3f362d29ca500db87c79bc4536603b252a0b0bac4c36f9"
+    },
+    {
+      "path": "sandbox-row-over-before-its-launch-invariants.json",
+      "bytes": 12942,
+      "sha256": "4ec074105cd30529cd47f9629fc1b316b0f8de2588eadff9f0795f3847c4af5b"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "03bf94621b0196ed25702b9d00c2a86a3ae5ee1c9680b29b5b31289b0a4e5abc",
+    "execution_sha256": "502de9b4243bf4fae4e4cfcf3a11f42c0368f0b8f8f91fdd5ff13790e23402f2",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

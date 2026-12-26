@@ -1,0 +1,84 @@
+Independent review by an AI agent (Claude), not a person, 2026-12-26. Object: `sandbox-authority-169912a` (Chronos d380f7a) against Sandbox 169912a. I wrote neither.
+
+**Overall: stands with corrections.** Nothing blocks. The new checks b24 and b25 have holes that can hide a broken promise, and one real window is missing from the limits.
+
+## Verdicts
+
+**Q1. Does it follow the source? Yes in order, with two places where it is safer.** Source files are in `/home/user/marioiubas/sandbox-repair2/code/crates/brokerd/src/`. These match:
+- Revocation: gate, row, memory, note, gate released, file (`revocation.rs:235-270`; capabilities `delegation.rs:274-293`).
+- Fence: lock, file, then gate and note (`fence.rs:100-126`).
+- Asks before slot and fence (`session.rs:297-308`), and before each launch (`session/launch.rs:307`).
+- Counting rule (`revocation/watch.rs:122`).
+- Grant asks before its row (`approvals.rs:337-376`).
+
+The model is safer at findings 1 and 5.
+
+**Q2. Faults in the real source: none found that Sandbox does not already document.** The launch window (finding 1) is real, and is named in ADR-088, line 62. I read the lock order for deadlocks and found none.
+
+**Q3. Checks: partly right.** They can pass while the promise is broken (findings 2 to 4). No false report in 900,000 fresh draws.
+
+**Q4. Limits: not complete** (findings 1, 5, 7).
+
+**Q5. Older models: unchanged in everything I compared.**
+
+## Findings
+
+Model paths are under `/home/user/chronos/rust/src/sandbox/`.
+
+**1. Should fix. SHOWN on the real program. The launch window is missing.**
+- The model asks and launches in one step (`daemon.rs:768-771`; servers `daemon/over.rs:375-380`). The source asks, then starts a thread, sets up bwrap, and only then arms the kill (`launch.rs:307-320`).
+- I held `bwrap` with a wrapper for 3 s; it is called twice. In 6 of 6 runs the revocation was accepted during that time and bwrap still went on about 6 s after it. In the run whose rows I printed, `session.ready` was written 6 s after `session.revoked`.
+- The command itself was never seen to run: no first write in any of the 6. A control without revocation did write.
+- So b24's title ("Neither … is launched for an attempt that is over by then") is stronger than the program. `limitations(NEW)` does not say so.
+- Fix: add the limit, or split the step and let b24 allow the window.
+
+**2. Should fix. SHOWN. b24, b18 and b20 miss a revocation by scope that is on record before the attempt's first row.**
+- Cause: `check/over.rs:69` (`for_good || run.start_row.is_some()`).
+- Hand trace: request 1, `session.revoked` row 4 (valid to 900), start row 6, launched 7, server started 9, all killed at 207. **No check fails.** The same trace with a revoked capability, or with the start row first, fails all three.
+- Mutation: the start no longer asks about scope revocations at its first row, and later looks ignore those already made. In 60,000 draws, 348 launched an attempt that such a revocation covered; **all 348 were silent**. The search also passed 300,000 draws. Only the fixed outcome of `over-revoked-after-its-program-was-read` noticed.
+- Fix: also count it if it is still in force, by any clock shown, at the start row.
+
+**3. Should fix. SHOWN. b25's excuse is too generous.**
+- `held_up` (`check/over.rs:292-298`) excuses a delay before every step but three. My trace had one 400-tick delay at another command. 24 steps excused it, including `supervise`, `launch`, `ready-row` and `read-outputs`, where nobody has the gate.
+- Overlapping delays are added: four 40-tick delays at the same moment excused a 170-tick wait.
+- Mutation: a start keeps the gate from its launch until it is registered. b25 stayed silent in 120,000 draws. Two fixed-outcome tests noticed, only because the order of rows moved.
+- Fix: list the steps that hold the gate, and take the union of the delays.
+
+**4. Should fix. SHOWN. b25 never judges a revocation that is answered without a row.**
+- `check.rs:738` drops it. One that waited 500 ticks and then got an error, or whose daemon then died, passes. The title says "or has failed" soon.
+- The control, a failed row after 500 ticks, is reported.
+
+**5. Note. SHOWN in the model, read in the source. The wake comes after the file, not after the row.**
+- The model signals at the row (`daemon.rs`, `RevokeRow`). The source only notes there; `tell` wakes the thread after `revoke` returns, so after the file (`revocation.rs:265-267, 339-342`). Until then only the 250 ms tick ends anything (`enforcer.rs:28`). ADR-088 says this.
+- The limit "told to what runs once, right after its row" should say it too.
+- With that signal removed, the `row_on` tests I ran (all but the slow repair search) and 120,000 draws still pass. So nothing depends on it, and nothing would notice a change.
+
+**6. Note. SHOWN. b25's bound is loose.** It is 30 × (1 + jitter). The longest wait left after excuses in 200,000 draws was 7 × (1 + jitter). A 30-tick wait for a file passes. About 12 would still leave room.
+
+**7. Note. Read only. State files are read under the gate** (`revocation.rs:237`, `delegation.rs:275`), so a slow read holds up other revocations. ADR-088 names this. The model's limit says only that a file "can always be read", and b25's title says "whatever file is being written". One sentence would do.
+
+**8. Note. SHOWN. A blind spot for revocations that ran out before the first row.** A revocation asked for after the request, but run out before the start row, always counts in the source. `Run::counts` (`check.rs:287-291`) leaves it out, so b16 passes when the attempt succeeds. The code comment says "surely counts", which is honest. It belongs in the limits.
+
+**9. Dropped suspicion.** Putting microVM outputs in place under the gate is only renames (`microvm/src/copy.rs:220-226`).
+
+## What I ran
+
+- `cargo test --release --lib sandbox` on the unchanged copy: 49 passed, 0 failed.
+- **Older models, against my own build of 496a5f4:**
+  - 69 committed scenarios: all 69 traces and 69 reports byte-identical. Evidence manifests differ only in source, executable and execution hashes.
+  - 15,000 drawn runs for each of the three models: equal digests over traces and checks, equal failure counts (146, 117, 1722).
+- `no_drawn_schedule_breaks_a_promise` from seeds 1,000,000, 5,000,000 and 9,000,000, 300,000 each: no failure.
+- 11 hand traces, one more for each step, and 3 mutations.
+- 8 real runs with the 169912a debug binaries: 1 launch without revocation, 7 with one. The first of those 7 used a slower first write, so it is not among the 6 above.
+
+My tests, wrapper and scripts are in `/tmp/claude-0/s/881417319849/scratchpad/review87/` (`rust/src/sandbox/review_tests.rs`, `same_tests.rs`, `mut.py`, `sb/out/t/window.py`, `w.sh`). `rust/` there now holds the mutated model; `src-clean-copy/` is the unmutated source plus my tests. I removed my build directories. Chronos and Sandbox are unchanged. No process of mine is left.
+
+## Not checked
+
+- macOS, KVM, gVisor, release builds, power loss.
+- An MCP server in the launch window on the real program; I showed only the attempt.
+- Sandbox's own test suite, and T19 to T21 on the real program. I did not repeat them.
+- Whether a command could run briefly in the window on a busy machine. I saw none, in one container only.
+- Fleet revocation, tenants, governance and stopping the daemon: read in part, not compared, because the model leaves them out.
+- ADR-063, 068 and 080 were not read; 076, 078 and 082 only searched.
+- Whether my proposed fixes cause false reports. I did not build them.

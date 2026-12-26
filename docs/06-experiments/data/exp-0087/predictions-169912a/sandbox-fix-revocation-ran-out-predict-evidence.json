@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-fix-revocation-ran-out",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "fix-revocation-ran-out.json",
+      "bytes": 553,
+      "sha256": "d6da3d5686635e18dfafb91a9c37ee5b554b1a630a4b9f827ba43f07d41b3ed1",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-fix-revocation-ran-out\",\n  \"model\": \"sandbox-authority-5b294e4\",\n  \"scenario\": \"fix-revocation-ran-out\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 30, \"outputs\": 60}},\n    {\"at\": 50, \"node\": \"n1\", \"revoke\": {\"attempt\": \"a1\", \"ticks\": 10}}\n  ],\n  \"description\": \"Sandbox's ADR-076, 3: a revocation made while the outputs are read runs out before the result.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed",
+    "model": "sandbox-authority-169912a"
+  },
+  "identity_sha256": "a9edbfde8c0648f18736e6d827686b6eaf3b9fadac6332b1b99a0ece2ee77652",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-fix-revocation-ran-out-prediction.json",
+        "kind": "prediction",
+        "sha256": "30380398e1729333529acb6a94becc85c6b8c57313a8d6e90ee72f8e81d6cb99",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "06e0c7c506c333840996a1d4961d75228155313645106a788f9c9286eb38e256",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "579be16c9ea58ae3d59d46956d3e6467f1569caa",
+    "tree": "clean",
+    "sources": "9cf7b7971b85544bbd7ac1667702aacea7fd0bca82008eec04096169220a42c2",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-fix-revocation-ran-out-prediction.json",
+      "bytes": 6076,
+      "sha256": "30380398e1729333529acb6a94becc85c6b8c57313a8d6e90ee72f8e81d6cb99"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "03bf94621b0196ed25702b9d00c2a86a3ae5ee1c9680b29b5b31289b0a4e5abc",
+    "execution_sha256": "a959e2fa375da7d757a308c5702b4950ebc4413bac0cdf3b2f6cffd8c2a9e540",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

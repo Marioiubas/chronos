@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-control-policy",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "control-policy.json",
+      "bytes": 784,
+      "sha256": "4bc5c09b4afff771d0bf9c524be7bf9a7fafb370745cce100b5a3e7f54a69d77",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-control-policy\",\n  \"model\": \"sandbox-authority-b5bd38c\",\n  \"scenario\": \"control-policy\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 100}},\n    {\"at\": 12, \"node\": \"n1\", \"policy\": {\"version\": 2}},\n    {\"at\": 40, \"node\": \"n1\", \"start\": {\"attempt\": \"a2\", \"work\": 100}},\n    {\"at\": 60, \"node\": \"n1\", \"start\": {\"attempt\": \"a3\", \"policy\": 2, \"work\": 100}}\n  ],\n  \"faults\": [\n    {\"at\": 1, \"kind\": \"slow\", \"node\": \"n1\", \"before\": \"start-row\", \"ticks\": 20}\n  ],\n  \"description\": \"No fault, one slow step: the host's policy changes while an attempt starts, and a request for the old one is refused.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed",
+    "model": "sandbox-authority-169912a"
+  },
+  "identity_sha256": "eebdf74bbef3f65839f3210d636c1306ee8c0caebcb9fd6624dcc903c6c8ec8d",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-control-policy-prediction.json",
+        "kind": "prediction",
+        "sha256": "25149af043d29c83e8a4c3c963fa3f26a08bf9144aa28a51a1a395db5c90cfd6",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "48f060cb41abb78cc6afdb712ad05b3bc03f8f955351789873a3d5e5e76a86d4",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "579be16c9ea58ae3d59d46956d3e6467f1569caa",
+    "tree": "clean",
+    "sources": "9cf7b7971b85544bbd7ac1667702aacea7fd0bca82008eec04096169220a42c2",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-control-policy-prediction.json",
+      "bytes": 6178,
+      "sha256": "25149af043d29c83e8a4c3c963fa3f26a08bf9144aa28a51a1a395db5c90cfd6"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "03bf94621b0196ed25702b9d00c2a86a3ae5ee1c9680b29b5b31289b0a4e5abc",
+    "execution_sha256": "1f17ed90fc6876ad3d0918ee352f75efefa0b58a8780a08fc5be671bee2db008",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

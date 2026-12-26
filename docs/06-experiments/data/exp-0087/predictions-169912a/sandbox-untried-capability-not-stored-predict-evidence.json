@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-untried-capability-not-stored",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "untried-capability-not-stored.json",
+      "bytes": 587,
+      "sha256": "bb740961d7701f37cd9c25b4083dd3db7e34b0dbb3b42dd4e729a25d03366415",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-untried-capability-not-stored\",\n  \"model\": \"sandbox-authority-b5bd38c\",\n  \"scenario\": \"untried-capability-not-stored\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"capability\": \"c1\", \"work\": 100}},\n    {\"at\": 20, \"node\": \"n1\", \"revoke\": {\"capability\": \"c1\"}}\n  ],\n  \"faults\": [\n    {\"at\": 20, \"kind\": \"records-down\", \"node\": \"n1\", \"ticks\": 20}\n  ],\n  \"description\": \"Untried: as T1, for a capability.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed",
+    "model": "sandbox-authority-169912a"
+  },
+  "identity_sha256": "2350821914245a1cc136478eae82b86f096c92f0460486ce5f27fa78f26ea695",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-untried-capability-not-stored-prediction.json",
+        "kind": "prediction",
+        "sha256": "314fb2b773949d3eb1cd0851039c30b6395f08fa09b0b12e178b7d6542801750",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "e68d7827596013aa688ad1c739d0cba989a5579419339d506e2ab9bea876ef85",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "579be16c9ea58ae3d59d46956d3e6467f1569caa",
+    "tree": "clean",
+    "sources": "9cf7b7971b85544bbd7ac1667702aacea7fd0bca82008eec04096169220a42c2",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-untried-capability-not-stored-prediction.json",
+      "bytes": 6093,
+      "sha256": "314fb2b773949d3eb1cd0851039c30b6395f08fa09b0b12e178b7d6542801750"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "03bf94621b0196ed25702b9d00c2a86a3ae5ee1c9680b29b5b31289b0a4e5abc",
+    "execution_sha256": "102ebddb277c4667b576c9bbd738a11ab94bcb6cef716a11a6f5f76c65da8ba1",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

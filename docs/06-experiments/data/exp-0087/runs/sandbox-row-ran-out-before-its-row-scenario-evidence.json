@@ -1,0 +1,138 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "sandbox-row-ran-out-before-its-row",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "row-ran-out-before-its-row.json",
+      "bytes": 734,
+      "sha256": "14827a88a0b683a93dfc66d5f41e0235f0927e9b32517a3792b8fa09554262cd",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-row-ran-out-before-its-row\",\n  \"model\": \"sandbox-authority-169912a\",\n  \"scenario\": \"row-ran-out-before-its-row\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"revoke\": {\"attempt\": \"a1\", \"ticks\": 10}},\n    {\"at\": 20, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 100}}\n  ],\n  \"faults\": [\n    {\"at\": 1, \"kind\": \"slow\", \"node\": \"n1\", \"before\": \"revoke-row\", \"ticks\": 40}\n  ],\n  \"description\": \"ADR-088, 3: the revocation's row waits for longer than the revocation lasts. An attempt requested after its end is neither refused nor stopped, although it was there before the row.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "sandbox-row-ran-out-before-its-row",
+      "model": "sandbox-authority-169912a",
+      "scenario": "row-ran-out-before-its-row",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "hosts": 1,
+        "margin": 20,
+        "sandbox": "dies-with-daemon",
+        "scheduler": "heard",
+        "without": []
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "revoke": {
+            "attempt": "a1",
+            "ticks": 10
+          }
+        },
+        {
+          "at": 20,
+          "node": "n1",
+          "start": {
+            "attempt": "a1",
+            "work": 100,
+            "policy": 1
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 1,
+          "kind": "slow",
+          "node": "n1",
+          "before": "revoke-row",
+          "ticks": 40
+        }
+      ],
+      "description": "ADR-088, 3: the revocation's row waits for longer than the revocation lasts. An attempt requested after its end is neither refused nor stopped, although it was there before the row."
+    },
+    "model_source": "sandbox@169912a132ebc407c009d09f58603424196153e9 (draft pull request 33, not merged)",
+    "randomness": "SplitMix64 keyed streams, one per host, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a command and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0070)"
+  },
+  "identity_sha256": "cef4c22ea2376dde399ec9383099aa1b5a866aa1381a2d6bb9fe5c609e9d2f5b",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "sandbox-row-ran-out-before-its-row-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 25,
+        "passed": 6,
+        "failed": 0,
+        "not_exercised": 19,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-row-ran-out-before-its-row-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "6e92ff0909d73ef3906b333a73f4232c997114ec94fa5d62d6da5a2008d73df7",
+        "events": 106
+      },
+      {
+        "path": "sandbox-row-ran-out-before-its-row-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "deee61d26f58db044b85cba29697d8c1f820a215ff87acff6c7db4f093ccc6f2",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "73b85f5c35acee7129dd9931d4d2e12a7fce6c8d7d3d08773c60c664099e0335",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "579be16c9ea58ae3d59d46956d3e6467f1569caa",
+    "tree": "clean",
+    "sources": "9cf7b7971b85544bbd7ac1667702aacea7fd0bca82008eec04096169220a42c2",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-row-ran-out-before-its-row-trace.jsonl",
+      "bytes": 11782,
+      "sha256": "6e92ff0909d73ef3906b333a73f4232c997114ec94fa5d62d6da5a2008d73df7"
+    },
+    {
+      "path": "sandbox-row-ran-out-before-its-row-invariants.json",
+      "bytes": 12888,
+      "sha256": "deee61d26f58db044b85cba29697d8c1f820a215ff87acff6c7db4f093ccc6f2"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "03bf94621b0196ed25702b9d00c2a86a3ae5ee1c9680b29b5b31289b0a4e5abc",
+    "execution_sha256": "b16f964ccacd62886ca4b8be186a49ab99c3fe5ffd36e0b7745c5fdb20955c9e",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

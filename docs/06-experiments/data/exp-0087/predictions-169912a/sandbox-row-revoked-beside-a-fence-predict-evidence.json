@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-row-revoked-beside-a-fence",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "row-revoked-beside-a-fence.json",
+      "bytes": 765,
+      "sha256": "9cb40f384ebee7f89dfeda6c0d4becfd3dec9f5a0ac7406d28a0fa578d85c998",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-row-revoked-beside-a-fence\",\n  \"model\": \"sandbox-authority-169912a\",\n  \"scenario\": \"row-revoked-beside-a-fence\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 300}},\n    {\"at\": 20, \"node\": \"n1\", \"start\": {\"attempt\": \"a2\", \"fence\": 1, \"work\": 30}},\n    {\"at\": 40, \"node\": \"n1\", \"revoke\": {\"attempt\": \"a1\", \"ticks\": 400}}\n  ],\n  \"faults\": [\n    {\"at\": 20, \"kind\": \"slow\", \"node\": \"n1\", \"before\": \"tell-fence\", \"ticks\": 60}\n  ],\n  \"description\": \"A second attempt's fence is in its file, and telling of it takes long. A revocation of the first attempt does not wait for that.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed"
+  },
+  "identity_sha256": "621e5dc8663abf60844cd8c8c656361a7254f697b48eebb8dad80db065264c3e",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-row-revoked-beside-a-fence-prediction.json",
+        "kind": "prediction",
+        "sha256": "ce6439171e7b2c009424d52c5e79ce7644d077fc1df6cb8eb00dadf751c97b06",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "52e4c05cb82775445be906d7748479a52ac01aef84c9e3b980514913585eb469",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "579be16c9ea58ae3d59d46956d3e6467f1569caa",
+    "tree": "clean",
+    "sources": "9cf7b7971b85544bbd7ac1667702aacea7fd0bca82008eec04096169220a42c2",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-row-revoked-beside-a-fence-prediction.json",
+      "bytes": 6146,
+      "sha256": "ce6439171e7b2c009424d52c5e79ce7644d077fc1df6cb8eb00dadf751c97b06"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "03bf94621b0196ed25702b9d00c2a86a3ae5ee1c9680b29b5b31289b0a4e5abc",
+    "execution_sha256": "4e6304ced93d4b670812946a21e252bf5193df487366bd260cc206014244a027",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

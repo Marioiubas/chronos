@@ -163,7 +163,8 @@ tags: [chronos]
     but it can report finished work as timed out ([EXP-0082](../06-experiments/EXP-0082-sandbox-third-repair-linux.md)). A fourth repairs that too,
     and all eighteen faults are gone on Linux ([EXP-0083](../06-experiments/EXP-0083-sandbox-fourth-repair-linux.md)). The repairs are public and merged into Sandbox's `main`, `4ede5de` ([EXP-0084](../06-experiments/EXP-0084-sandbox-draft-pull-request-linux.md)). The model of the merged version
     shows three more faults, T19 to T21, which the real program has too ([EXP-0085](../06-experiments/EXP-0085-sandbox-merged-model.md)). The draft Sandbox pull request 33
-    repairs them, and it holds on Linux ([EXP-0086](../06-experiments/EXP-0086-sandbox-fifth-repair-linux.md)). The owner decides whether it is merged. S2, the harness, comes after that. AegisQ has nothing to model yet.
+    repairs them, and it holds on Linux ([EXP-0086](../06-experiments/EXP-0086-sandbox-fifth-repair-linux.md)). A model of it breaks no promise
+    in four million drawn schedules ([EXP-0087](../06-experiments/EXP-0087-sandbox-row-on-model.md)). The owner decides whether it is merged. S2, the harness, comes after that. AegisQ has nothing to model yet.
   - I4 ([ADR-0048](../05-decisions/0048-codeproof-acceptance-reports.md),
     [EXP-0045](../06-experiments/EXP-0045-codeproof-acceptance.md)): `accept`
     turns verified scenario bundles into CodeProof acceptance reports `1.0.0`,

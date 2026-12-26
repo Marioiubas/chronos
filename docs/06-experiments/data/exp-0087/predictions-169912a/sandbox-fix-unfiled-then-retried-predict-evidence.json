@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-fix-unfiled-then-retried",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "fix-unfiled-then-retried.json",
+      "bytes": 680,
+      "sha256": "3309362c8832b410b85d3a8305cede75c71992d0886f3aa38eb221bad9fd3610",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-fix-unfiled-then-retried\",\n  \"model\": \"sandbox-authority-5b294e4\",\n  \"scenario\": \"fix-unfiled-then-retried\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 100}},\n    {\"at\": 20, \"node\": \"n1\", \"revoke\": {\"attempt\": \"a1\"}},\n    {\"at\": 60, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 20}}\n  ],\n  \"faults\": [\n    {\"at\": 20, \"kind\": \"records-down\", \"node\": \"n1\"}\n  ],\n  \"description\": \"ADR-076, 1: as T1, and the revoked attempt is requested again while its file still cannot be replaced.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed",
+    "model": "sandbox-authority-169912a"
+  },
+  "identity_sha256": "8e9e39b1ffe888abbe6d210845a2052884572fc206ad337b08ce867c68e5db03",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-fix-unfiled-then-retried-prediction.json",
+        "kind": "prediction",
+        "sha256": "15140bf79a06c13aa74c3502aaa1ad0a7a70643360ac968e660671a40f81c8c0",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "b5b67ddc919d3a2ca5dd597ac98a1790d00e3154a7ef36bb598b878972628055",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "579be16c9ea58ae3d59d46956d3e6467f1569caa",
+    "tree": "clean",
+    "sources": "9cf7b7971b85544bbd7ac1667702aacea7fd0bca82008eec04096169220a42c2",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-fix-unfiled-then-retried-prediction.json",
+      "bytes": 6115,
+      "sha256": "15140bf79a06c13aa74c3502aaa1ad0a7a70643360ac968e660671a40f81c8c0"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "03bf94621b0196ed25702b9d00c2a86a3ae5ee1c9680b29b5b31289b0a4e5abc",
+    "execution_sha256": "fabb61def3c37fcb071551fb6ff55a6b2c1c64f144d7230102be5b80a75d3279",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

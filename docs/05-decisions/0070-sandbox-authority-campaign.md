@@ -201,6 +201,15 @@ Added 2026-12-25. The third model, `sandbox-authority-4ede5de`, is for Sandbox's
 - **Proposed repairs are in the model as a third group.** No commit has them and no scenario can name them. They serve the search: with them, nothing else may fail.
 - **The first version was wrong** in two orders of steps, and an [AI review](../06-experiments/ai-review-sandbox-merged-model.md) found it. A trial that does not show a fault says little until it is known that it could.
 
+### The repair of T19 to T21, `169912a`
+
+Added 2026-12-26. The fourth model, `sandbox-authority-169912a`, is for the draft Sandbox pull request 33 ([EXP-0087](../06-experiments/EXP-0087-sandbox-row-on-model.md)). The three earlier ones stay.
+
+- **A revocation counts by its term, and a fence once it is told.** The checks judge this model by that, and the older ones as before.
+- **`b24` and `b25` were added for it only.** Nothing that is over is launched, and no revocation waits for a file.
+- **Nothing was found.** The moment between the last question and the launch is a limit of Sandbox and of the model.
+- If the branch gets another commit before it is merged, that commit is tested, and gets a model of its own only if these steps change.
+
 ### What happens to #3 and #5
 
 - They are not merged, and their formats are not adopted.

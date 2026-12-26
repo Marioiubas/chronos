@@ -1,0 +1,265 @@
+{
+  "schema": "chronos-prediction/1",
+  "evidence_class": "simulated result",
+  "name": "sandbox-t20-capability-waits-for-its-file",
+  "model": "sandbox-authority-169912a",
+  "model_source": "sandbox@169912a132ebc407c009d09f58603424196153e9 (draft pull request 33, not merged)",
+  "system_revision": "169912a132ebc407c009d09f58603424196153e9",
+  "scenario": {
+    "file": "t20-capability-waits-for-its-file.json",
+    "sha256": "921575421950aa6e5a0a2f80cd3627c7363ab28847a56c919b4de09256aebb6d"
+  },
+  "sweep": {
+    "seed_from": 1,
+    "seed_to": 20,
+    "runs": 20,
+    "varied": "seed"
+  },
+  "outcomes": [
+    {
+      "outcome": "1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop",
+      "runs": 20
+    }
+  ],
+  "properties": [
+    {
+      "id": "b1-revoked-is-over",
+      "kind": "invariant",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 20
+    },
+    {
+      "id": "b2-no-success-after-revoked-row",
+      "kind": "invariant",
+      "predicted": "holds",
+      "pass": 20,
+      "fail": 0,
+      "not_exercised": 0
+    },
+    {
+      "id": "b3-extension-has-its-row",
+      "kind": "invariant",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 20
+    },
+    {
+      "id": "b4-failed-renewal-changes-nothing",
+      "kind": "hypothesis",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 20
+    },
+    {
+      "id": "b5-one-fenced-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 20
+    },
+    {
+      "id": "b6-ends-with-its-lease",
+      "kind": "invariant",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 20
+    },
+    {
+      "id": "b7-nothing-new-without-a-log",
+      "kind": "invariant",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 20
+    },
+    {
+      "id": "b8-success-has-its-stop-row",
+      "kind": "invariant",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 20
+    },
+    {
+      "id": "b9-runs-under-its-policy",
+      "kind": "invariant",
+      "predicted": "holds",
+      "pass": 20,
+      "fail": 0,
+      "not_exercised": 0
+    },
+    {
+      "id": "b10-revocable-without-a-log",
+      "kind": "hypothesis",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 20
+    },
+    {
+      "id": "b11-one-host-at-a-time",
+      "kind": "hypothesis",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 20
+    },
+    {
+      "id": "b12-no-grant-after-revocation",
+      "kind": "invariant",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 20
+    },
+    {
+      "id": "b13-granted-row-takes-effect",
+      "kind": "invariant",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 20
+    },
+    {
+      "id": "b14-nothing-after-the-result",
+      "kind": "invariant",
+      "predicted": "holds",
+      "pass": 20,
+      "fail": 0,
+      "not_exercised": 0
+    },
+    {
+      "id": "b15-no-orphan-beside-an-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 20
+    },
+    {
+      "id": "b16-revoked-while-there",
+      "kind": "invariant",
+      "predicted": "holds",
+      "pass": 20,
+      "fail": 0,
+      "not_exercised": 0
+    },
+    {
+      "id": "b17-over-is-granted-nothing",
+      "kind": "invariant",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 20
+    },
+    {
+      "id": "b18-over-is-ended-soon",
+      "kind": "invariant",
+      "predicted": "holds",
+      "pass": 20,
+      "fail": 0,
+      "not_exercised": 0
+    },
+    {
+      "id": "b19-over-cannot-succeed",
+      "kind": "invariant",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 20
+    },
+    {
+      "id": "b20-servers-end-too",
+      "kind": "invariant",
+      "predicted": "holds",
+      "pass": 20,
+      "fail": 0,
+      "not_exercised": 0
+    },
+    {
+      "id": "b21-an-end-has-its-row",
+      "kind": "invariant",
+      "predicted": "holds",
+      "pass": 20,
+      "fail": 0,
+      "not_exercised": 0
+    },
+    {
+      "id": "b22-over-is-read-no-further",
+      "kind": "invariant",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 20
+    },
+    {
+      "id": "b23-unrecorded-is-not-claimed",
+      "kind": "invariant",
+      "predicted": "holds",
+      "pass": 20,
+      "fail": 0,
+      "not_exercised": 0
+    },
+    {
+      "id": "b24-over-is-not-launched",
+      "kind": "invariant",
+      "predicted": "holds",
+      "pass": 20,
+      "fail": 0,
+      "not_exercised": 0
+    },
+    {
+      "id": "b25-no-revocation-waits-for-a-file",
+      "kind": "invariant",
+      "predicted": "holds",
+      "pass": 20,
+      "fail": 0,
+      "not_exercised": 0
+    }
+  ],
+  "measurements": [
+    {
+      "name": "commands_sent",
+      "min": 2,
+      "max": 2
+    },
+    {
+      "name": "attempts_launched",
+      "min": 1,
+      "max": 1
+    },
+    {
+      "name": "attempts_succeeded",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "name": "daemons_killed",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "name": "rows_not_written",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "name": "faults_not_struck",
+      "min": 0,
+      "max": 0
+    }
+  ],
+  "limitations": [
+    "A prediction is the set of what finite seeded runs of a model produced: simulated results, not a proof and not a measurement.",
+    "The sweep varies the seed only; the scenario's own jitter and loss apply to every run.",
+    "The outcome is each command's answer and the audit log's rows in order, rebuilt from the trace's notes.",
+    "The model is a reading of Sandbox's source at the named revision, not its code (ADR-0047)."
+  ]
+}
+

@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-over-stopped-by-its-capability",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "over-stopped-by-its-capability.json",
+      "bytes": 694,
+      "sha256": "43ba110975158c0acced1c9b1f5340dadc02e0e5773955e8e540a6aecbf32192",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-over-stopped-by-its-capability\",\n  \"model\": \"sandbox-authority-4ede5de\",\n  \"scenario\": \"over-stopped-by-its-capability\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 300, \"capability\": \"c1\"}},\n    {\"at\": 20, \"node\": \"n1\", \"start\": {\"attempt\": \"a2\", \"work\": 100}},\n    {\"at\": 60, \"node\": \"n1\", \"revoke\": {\"capability\": \"c1\"}}\n  ],\n  \"faults\": [\n    {\"at\": 55, \"kind\": \"log-down\", \"node\": \"n1\", \"ticks\": 50}\n  ],\n  \"description\": \"ADR-077, 5: the same for a capability, and only for what runs under it.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed",
+    "model": "sandbox-authority-169912a"
+  },
+  "identity_sha256": "c2a7176513369f23b2402e34329fc0eca6f37172d4770ef16a9253a9a71463a0",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-over-stopped-by-its-capability-prediction.json",
+        "kind": "prediction",
+        "sha256": "c7d603d5246c83f94395928d77f2774573beb79119dd11676e3b09dee5838a79",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "a4963d68139ddeef35d9342f25b3e01505abd2935c0281570c02c87a435c7eb5",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "579be16c9ea58ae3d59d46956d3e6467f1569caa",
+    "tree": "clean",
+    "sources": "9cf7b7971b85544bbd7ac1667702aacea7fd0bca82008eec04096169220a42c2",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-over-stopped-by-its-capability-prediction.json",
+      "bytes": 6115,
+      "sha256": "c7d603d5246c83f94395928d77f2774573beb79119dd11676e3b09dee5838a79"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "03bf94621b0196ed25702b9d00c2a86a3ae5ee1c9680b29b5b31289b0a4e5abc",
+    "execution_sha256": "b4a9fce82f3c2c77db13751cdf5f712e8924bf682f2fef297c238d59ecfbe149",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

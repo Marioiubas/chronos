@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-old-l4-orphan-beside-retry",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "old-l4-orphan-beside-retry.json",
+      "bytes": 702,
+      "sha256": "8ceb727399fde01f0b1d5b905ae4a26974aaf17677838df63058bcb6e1bb1063",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-old-l4-orphan-beside-retry\",\n  \"model\": \"sandbox-authority-b5bd38c\",\n  \"scenario\": \"old-l4-orphan-beside-retry\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1, \"sandbox\": \"outlives-daemon\", \"without\": [\"cli-sweep\", \"start-sweep\"]},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 100}},\n    {\"at\": 40, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 100}}\n  ],\n  \"faults\": [\n    {\"at\": 20, \"kind\": \"kill\", \"node\": \"n1\", \"before\": \"supervise\"}\n  ],\n  \"description\": \"chronos#3's L4 on macOS, without both sweeps: a retry runs beside what the dead daemon left.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed",
+    "model": "sandbox-authority-169912a"
+  },
+  "identity_sha256": "32bd0b81e863c73940a281102aff011bcbf326a805b0c780265d292e292d83be",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 20
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-old-l4-orphan-beside-retry-prediction.json",
+        "kind": "prediction",
+        "sha256": "94b7b09cacb7213c6c89a5f91e2e6304d76fe89582b3597a90dc9ab785d25763",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "8c593f11391ee9afd2c2c4b9e6c6c5d00b998a308e4258b13126310ddb3f1e08",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "579be16c9ea58ae3d59d46956d3e6467f1569caa",
+    "tree": "clean",
+    "sources": "9cf7b7971b85544bbd7ac1667702aacea7fd0bca82008eec04096169220a42c2",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-old-l4-orphan-beside-retry-prediction.json",
+      "bytes": 6144,
+      "sha256": "94b7b09cacb7213c6c89a5f91e2e6304d76fe89582b3597a90dc9ab785d25763"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "03bf94621b0196ed25702b9d00c2a86a3ae5ee1c9680b29b5b31289b0a4e5abc",
+    "execution_sha256": "d74e311d4db6a3ae57f0f0a99ea4b6fb75333c20c880e114896b240d6dc4aff2",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

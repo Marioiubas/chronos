@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-over-server-starts-late",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "over-server-starts-late.json",
+      "bytes": 516,
+      "sha256": "9c9492cc76bb423d2452e1e9400780adf5750125a4f240664b92b34f0d5937f0",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-over-server-starts-late\",\n  \"model\": \"sandbox-authority-4ede5de\",\n  \"scenario\": \"over-server-starts-late\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 30, \"mcp\": 400, \"mcp_start\": 70}}\n  ],\n  \"description\": \"Starting an MCP server takes longer than the attempt runs. It works for the rest of the while after a normal end.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed",
+    "model": "sandbox-authority-169912a"
+  },
+  "identity_sha256": "c15374632d376cbe08caa74770f6293c05742087a7c58c52d448a0e2e4c291c1",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-over-server-starts-late-prediction.json",
+        "kind": "prediction",
+        "sha256": "16fae9c9c52081337f3e672e58052a57cec71f122ba9cd62c1d36b505c82f878",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "c24105468a2e7741477f701cefa1e85b08c82e0847c9d892076a4323e86189fa",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "579be16c9ea58ae3d59d46956d3e6467f1569caa",
+    "tree": "clean",
+    "sources": "9cf7b7971b85544bbd7ac1667702aacea7fd0bca82008eec04096169220a42c2",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-over-server-starts-late-prediction.json",
+      "bytes": 6079,
+      "sha256": "16fae9c9c52081337f3e672e58052a57cec71f122ba9cd62c1d36b505c82f878"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "03bf94621b0196ed25702b9d00c2a86a3ae5ee1c9680b29b5b31289b0a4e5abc",
+    "execution_sha256": "1fbdc3a6868a0a4c41afa5251702e0a0306de1a1b90116fd71923d6486593069",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

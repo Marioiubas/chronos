@@ -1,0 +1,148 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "sandbox-row-revoked-beside-a-fence",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "row-revoked-beside-a-fence.json",
+      "bytes": 765,
+      "sha256": "9cb40f384ebee7f89dfeda6c0d4becfd3dec9f5a0ac7406d28a0fa578d85c998",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-row-revoked-beside-a-fence\",\n  \"model\": \"sandbox-authority-169912a\",\n  \"scenario\": \"row-revoked-beside-a-fence\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 300}},\n    {\"at\": 20, \"node\": \"n1\", \"start\": {\"attempt\": \"a2\", \"fence\": 1, \"work\": 30}},\n    {\"at\": 40, \"node\": \"n1\", \"revoke\": {\"attempt\": \"a1\", \"ticks\": 400}}\n  ],\n  \"faults\": [\n    {\"at\": 20, \"kind\": \"slow\", \"node\": \"n1\", \"before\": \"tell-fence\", \"ticks\": 60}\n  ],\n  \"description\": \"A second attempt's fence is in its file, and telling of it takes long. A revocation of the first attempt does not wait for that.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "sandbox-row-revoked-beside-a-fence",
+      "model": "sandbox-authority-169912a",
+      "scenario": "row-revoked-beside-a-fence",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "hosts": 1,
+        "margin": 20,
+        "sandbox": "dies-with-daemon",
+        "scheduler": "heard",
+        "without": []
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "start": {
+            "attempt": "a1",
+            "work": 300,
+            "policy": 1
+          }
+        },
+        {
+          "at": 20,
+          "node": "n1",
+          "start": {
+            "attempt": "a2",
+            "fence": 1,
+            "work": 30,
+            "policy": 1
+          }
+        },
+        {
+          "at": 40,
+          "node": "n1",
+          "revoke": {
+            "attempt": "a1",
+            "ticks": 400
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 20,
+          "kind": "slow",
+          "node": "n1",
+          "before": "tell-fence",
+          "ticks": 60
+        }
+      ],
+      "description": "A second attempt's fence is in its file, and telling of it takes long. A revocation of the first attempt does not wait for that."
+    },
+    "model_source": "sandbox@169912a132ebc407c009d09f58603424196153e9 (draft pull request 33, not merged)",
+    "randomness": "SplitMix64 keyed streams, one per host, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a command and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0070)"
+  },
+  "identity_sha256": "40e1565afbff675f7be318999134c048691f1820ed61042f82e88003c6e69eea",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "sandbox-row-revoked-beside-a-fence-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 25,
+        "passed": 10,
+        "failed": 0,
+        "not_exercised": 15,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-row-revoked-beside-a-fence-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "2c9972a576e3f0af54c5037548f8561d83bfc2a74219afd5a3287b7c434f8467",
+        "events": 124
+      },
+      {
+        "path": "sandbox-row-revoked-beside-a-fence-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "b1894d8488d7096943d8014212321357e058c1fba3fc887a70d0d4546e48d659",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "ae1977554978104eb06f5715940adfc7bf0ee3c8d5f8a94f5aaa39446674adbc",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "579be16c9ea58ae3d59d46956d3e6467f1569caa",
+    "tree": "clean",
+    "sources": "9cf7b7971b85544bbd7ac1667702aacea7fd0bca82008eec04096169220a42c2",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-row-revoked-beside-a-fence-trace.jsonl",
+      "bytes": 14427,
+      "sha256": "2c9972a576e3f0af54c5037548f8561d83bfc2a74219afd5a3287b7c434f8467"
+    },
+    {
+      "path": "sandbox-row-revoked-beside-a-fence-invariants.json",
+      "bytes": 12853,
+      "sha256": "b1894d8488d7096943d8014212321357e058c1fba3fc887a70d0d4546e48d659"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "03bf94621b0196ed25702b9d00c2a86a3ae5ee1c9680b29b5b31289b0a4e5abc",
+    "execution_sha256": "4509e3f03597b600b66778e0f4e5cf48cd06997338bd0f842406e8fda77d2e53",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}
