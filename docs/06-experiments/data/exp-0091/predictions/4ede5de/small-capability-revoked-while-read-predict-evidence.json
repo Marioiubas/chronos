@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "small-capability-revoked-while-read",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "small-capability-revoked-while-read.json",
+      "bytes": 727,
+      "sha256": "e78fe7a010e9f7f19ed9cccbf508ad662834b15a7b6994245ad7783f68e8afbf",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"small-capability-revoked-while-read\",\n  \"model\": \"sandbox-authority-169912a\",\n  \"scenario\": \"small-capability-revoked-while-read\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 3, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\":5,\"node\":\"n1\",\"start\":{\"attempt\":\"a1\",\"capability\":\"c1\",\"work\":25,\"outputs\":80}},\n    {\"at\":65,\"node\":\"n1\",\"revoke\":{\"capability\":\"c1\"}}\n  ],\n  \"faults\": [],\n  \"description\": \"Not tried. The campaign's outputs-capability-revoked without what it does not need: a capability is revoked while the outputs of its attempt are read, and no fault is placed. b1 and b2 should fail at b5bd38c, and nothing at the later commits.\"\n}\n"
+    },
+    "runs": 1000,
+    "varied": "seed",
+    "model": "sandbox-authority-4ede5de"
+  },
+  "identity_sha256": "5310c3ec03b2f79c0475cc2ccf2bf9b8a87229bc156ab15ca382ba46bae3023c",
+  "results": {
+    "runs": {
+      "expected": 1000,
+      "completed": 1000,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "small-capability-revoked-while-read-prediction.json",
+        "kind": "prediction",
+        "sha256": "ffa5a3ed745e368960ec93a0e0702e23261cd9d589a0cdd57180efd9e91b67c1",
+        "runs": 1000
+      }
+    ]
+  },
+  "results_sha256": "8f42d7d21851ef17f84ff5f068e12507e0c3c9bfc36cced2be7d81ec4c244698",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "814ff868c8413c4b5f1400ad8ae6983542f3ad05",
+    "tree": "clean",
+    "sources": "2f8a4601ff14c9f766fad5dc28febdccea6333c036044cd273bd2aaf12cd37bc",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "small-capability-revoked-while-read-prediction.json",
+      "bytes": 5785,
+      "sha256": "ffa5a3ed745e368960ec93a0e0702e23261cd9d589a0cdd57180efd9e91b67c1"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "a599db060ad5ea82b040b6ed9d38fc62024722c006f930e8e30d09d21000c8af",
+    "execution_sha256": "07f1999da8d5d12eeebb625fe7832b12bcdbe1872bf1027ede45d03aaf8454d2",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}
