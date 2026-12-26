@@ -3,7 +3,7 @@ title: "Experiment register"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-12-21
+updated: 2026-12-26
 tags: [chronos]
 ---
 
@@ -101,6 +101,8 @@ Raft correctness, real distributed performance, or a production reliability clai
 | [EXP-0079](EXP-0079-sandbox-authority-model.md) | Does a model of Sandbox's authority records give what the trials showed (ADR-0070 S1)? | Verified (simulated results, private): T1 to T5 and the old races as expected; it predicted a success after a finished revocation without a fault, and the real program then did it in 3 of 3 trials |
 | [EXP-0080](EXP-0080-sandbox-repair-linux.md) | Does Sandbox's repair of T1 to T6 hold on Linux, and in the model (ADR-0070)? | Verified (trials by hand and simulated results, private): five repairs hold, T5 is unchanged; four million drawn schedules break no promise; a lease can still be overrun while the daemon is busy (T7) |
 | [EXP-0081](EXP-0081-sandbox-second-repair-linux.md) | Does Sandbox's second repair hold on Linux (ADR-0070)? | Verified (trials by hand, private): T1 to T11 end as they should; one case is left on Linux: an attempt that cannot die at once delays the end of others by up to 2 s each (T12) |
+| [EXP-0086](EXP-0086-sandbox-fifth-repair-linux.md) | Does Sandbox's repair of T19 to T21 hold on Linux (ADR-0070)? | Verified (trials by hand, private): yes, and a trial merge with today's `main` too; fit to publish after small corrections of notes |
+| [AI review, fifth Sandbox repair](ai-review-sandbox-fifth-repair.md) | Is the repair of T19 to T21 good (ADR-0071)? | Nothing blocks it; four small findings, all right |
 | [EXP-0085](EXP-0085-sandbox-merged-model.md) | Does a model of Sandbox's merged version keep its promises (ADR-0070)? | Verified (simulated results and trials by hand, private): no, three faults, T19 to T21, all shown on the real program; nothing else in four million drawn schedules |
 | [AI review, third Sandbox model](ai-review-sandbox-merged-model.md) | Does the model of `4ede5de` stand (ADR-0071)? | Stands with corrections: two assumed orders hid two real faults; all corrected |
 | [EXP-0084](EXP-0084-sandbox-draft-pull-request-linux.md) | Is Sandbox's draft pull request 27 good on Linux (ADR-0070)? | Verified (trials by hand): the corrections hold, and so does the last one, `a207ee2`; merged on 2026-12-25 |

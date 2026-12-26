@@ -3,17 +3,24 @@ title: "Current session handoff"
 type: reference
 status: verified
 created: 2026-10-17
-updated: 2026-12-25
+updated: 2026-12-26
 tags: [chronos]
 ---
 
 # Current session handoff
 
-## Latest (2026-12-25, the first part for `main`)
+## Latest (2026-12-26, T19 to T21 are repaired)
+
+- **`e0d1d84` holds on Linux** ([EXP-0086](../06-experiments/EXP-0086-sandbox-fifth-repair-linux.md), [AI review](../06-experiments/ai-review-sandbox-fifth-repair.md)). It is private and local on the owner's Mac: **publish nothing and push nothing until the owner decides.** If they do,
+  they paste the [ninth request](../06-experiments/sandbox-authority-ninth-request.md) into Sandbox's session. Then test the last commit of that pull request on Linux; that commit gets the new model name.
+- **GitHub's checks run again,** and pass on pull request 6 (`abeb677`) and on this branch (`1591b2d`). Red is a real failure from now on.
+- **Pull requests 2 and 4 are closed,** by the owner's decision. Their branches stay.
+- **A copy of Sandbox must not lie under `/tmp` for its tests:** the sandbox hides that folder.
+
+## Before (2026-12-25, the first part for `main`)
 
 - **[ADR-0072](../05-decisions/0072-landing-the-work-branch.md) is proposed:** this branch lands on `main` in parts. **Part 1 is the draft [pull request 6](https://github.com/Marioiubas/chronos/pull/6)**,
-  branch `claude/envelope-first`. Never merge it; the owner does. Pull requests 2 and 4 are contained in this branch, and whether to close them is the owner's decision.
-- **GitHub runs no check for Chronos:** no job starts because of the account's billing. Only the owner can fix that. Red there is not a failed test.
+  branch `claude/envelope-first`. Never merge it; the owner does.
 - **Part 2a is next, after part 1 is merged.** Each part that brings a reader (charts, scenario files, predictions, campaigns) takes its kind out of `unread` in `rust/src/evidence/verify.rs`, and out of the case for it in `rust/tests/refusals.rs`,
   which is only on part 1's branch.
 - **IntelligenceOS pull request 17** says what the first reader of a campaign result must do: no result is a pass, and `gaps` alone says whether a campaign is complete. It stays a draft until something reads the format.

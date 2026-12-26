@@ -1,0 +1,259 @@
+## t19, 00c5bc8
+manifest succeeded/None outputs=0
+  rows when locked: ['session.start']
+a1 refused/launch_refused outputs=0 audit log unavailable the agent ran: True
+  the server's last write: +17.98 s after the answer
+   session.start 62ES {}
+   kernel.denied 62ES {}
+   session.start TVKN {}
+   launch_refused 62ES {}
+   session.ready TVKN {}
+   kernel.denied TVKN {}
+   request.decision 62ES {}
+   request.decision 62ES {}
+   session.stop TVKN {'ended': 'the session it worked for has ended'}
+
+## t19, e0d1d84
+manifest succeeded/None outputs=0
+  rows when locked: ['session.start']
+a1 refused/launch_refused outputs=0 audit log unavailable the agent ran: True
+  the server's last write: none
+   session.start G8N3 {}
+   kernel.denied G8N3 {}
+   session.start QSE1 {}
+   launch_refused G8N3 {}
+   launch_refused QSE1 {}
+   request.decision G8N3 {'error': 'over before it started: its launch was refused'}
+   request.decision G8N3 {}
+
+## t19, merged with 5db559e
+manifest succeeded/None outputs=0
+  rows when locked: ['session.stop', 'session.start']
+a1 refused/launch_refused outputs=0 audit log unavailable the agent ran: True
+  the server's last write: none
+   session.stop 6MMS {}
+   session.start TGD2 {}
+   kernel.denied TGD2 {}
+   session.start JCCM {}
+   launch_refused TGD2 {}
+   launch_refused JCCM {}
+   request.decision TGD2 {'error': 'over before it started: its launch was refused'}
+   request.decision TGD2 {}
+
+## t20, 00c5bc8
+manifest succeeded/None outputs=0
+  row on record 0.01s after the command; command answered 4.00s after the row: revoked {"kind":"workload","workspace_id":"ws","workload_id":"wl","attempt_id":null} until 1798340658 (unix); running sessions in scope are ending
+  attempt cancelled/revoked outputs=0
+  after the row: the agent's last write +3.97s, the MCP server's last write +3.99s
+  rows ['session.start', 'session.ready', 'kernel.denied', 'session.start', 'session.ready', 'kernel.denied', 'request.decision', 'request.decision', 'session.revoked', 'session.stop']
+
+## t20, e0d1d84
+manifest succeeded/None outputs=0
+  row on record 0.01s after the command; command answered 4.00s after the row: revoked {"kind":"workload","workspace_id":"ws","workload_id":"wl","attempt_id":null} until 1798340658 (unix); running sessions in scope are ending
+  attempt cancelled/revoked outputs=0
+  after the row: the agent's last write +0.20s, the MCP server's last write +0.21s
+  rows ['session.start', 'session.ready', 'kernel.denied', 'session.start', 'session.ready', 'kernel.denied', 'request.decision', 'request.decision', 'session.revoked', 'session.stop']
+
+## t20, merged with 5db559e
+manifest succeeded/None outputs=0
+  row on record 0.02s after the command; command answered 4.00s after the row: revoked {"kind":"workload","workspace_id":"ws","workload_id":"wl","attempt_id":null} until 1798342271 (unix); running sessions in scope are ending
+  attempt cancelled/revoked outputs=0
+  after the row: the agent's last write +0.14s, the MCP server's last write +0.17s
+  rows ['session.start', 'session.ready', 'kernel.denied', 'session.start', 'session.ready', 'kernel.denied', 'request.decision', 'request.decision', 'session.revoked', 'session.stop']
+
+## t20b, 00c5bc8
+warm-up succeeded/None outputs=0
+  a1 requested 3.50s after the row
+  revoke answered +6.00s: revoked {"kind":"workload","workspace_id":"ws","workload_id":"wl","attempt_id":null} until 1798254259 (unix); running sessions in scope are ending
+  a1 answered +6.03s cancelled/revoked outputs=0
+  rows ['session.revoked', 'session.start', 'session.ready', 'kernel.denied', 'session.stop']
+
+## t20b, e0d1d84
+warm-up succeeded/None outputs=0
+  a1 requested 3.50s after the row
+  revoke answered +6.00s: revoked {"kind":"workload","workspace_id":"ws","workload_id":"wl","attempt_id":null} until 1798254258 (unix); running sessions in scope are ending
+  a1 answered +10.53s succeeded/None outputs=0
+  rows ['session.revoked', 'session.start', 'session.ready', 'kernel.denied', 'session.stop']
+
+## t20b, merged with 5db559e
+warm-up succeeded/None outputs=0
+  a1 requested 3.50s after the row
+  revoke answered +6.00s: revoked {"kind":"workload","workspace_id":"ws","workload_id":"wl","attempt_id":null} until 1798255872 (unix); running sessions in scope are ending
+  a1 answered +11.08s succeeded/None outputs=0
+  rows ['session.revoked', 'session.start', 'session.ready', 'kernel.denied', 'session.stop']
+
+## t21, 00c5bc8
+manifest succeeded/None outputs=0
+  rows when it is pending: ['session.start', 'kernel.denied', 'session.ready', 'session.start', 'kernel.denied', 'session.ready', 'request.decision', 'approval.requested', 'request.decision', 'session.stop']
+  approve: exit 1 
+  with these tool arguments (as the agent sent them):
+    {}
+  scope: the next matching request only
+broker: the session of apr-rhx8hzk5zs is no longer running
+  still pending: True
+  attempt succeeded/None outputs=0
+  rows ['session.start', 'kernel.denied', 'session.ready', 'session.start', 'kernel.denied', 'session.ready', 'request.decision', 'approval.requested', 'request.decision', 'session.stop', 'approval.granted', 'session.stop']
+
+## t21, e0d1d84
+manifest succeeded/None outputs=0
+  rows when it is pending: ['session.start', 'kernel.denied', 'session.ready', 'session.start', 'kernel.denied', 'session.ready', 'request.decision', 'approval.requested', 'request.decision', 'session.stop']
+  approve: exit 1  arguments (as the agent sent them):
+    {}
+  scope: the next matching request only
+broker: the session of apr-2f3tkecr6c is not ready yet, or no longer running
+  still pending: True
+  attempt succeeded/None outputs=0
+  rows ['session.start', 'kernel.denied', 'session.ready', 'session.start', 'kernel.denied', 'session.ready', 'request.decision', 'approval.requested', 'request.decision', 'session.stop', 'session.stop']
+
+## t21, merged with 5db559e
+manifest succeeded/None outputs=0
+  rows when it is pending: ['session.start', 'session.ready', 'kernel.denied', 'session.start', 'kernel.denied', 'session.ready', 'request.decision', 'approval.requested', 'request.decision', 'session.stop']
+  approve: exit 1  arguments (as the agent sent them):
+    {}
+  scope: the next matching request only
+broker: the session of apr-5bkhzm8pss is not ready yet, or no longer running
+  still pending: True
+  attempt succeeded/None outputs=0
+  rows ['session.start', 'session.ready', 'kernel.denied', 'session.start', 'kernel.denied', 'session.ready', 'request.decision', 'approval.requested', 'request.decision', 'session.stop', 'session.stop']
+
+## second, 00c5bc8
+warm-up succeeded/None outputs=0
+  second row 5.00s after the first
+  x cancelled/revoked outputs=0 last write +4.99s after its row
+  y cancelled/revoked outputs=0 last write +4.96s after its row
+  new y attempt meanwhile: refused/revoked outputs=0
+  in the file: ['wx', 'wy']
+  chain: audit chain OK: 15 events (/srv/out/h/mn-second-before/b/state/audit.db)
+
+## second, e0d1d84
+warm-up succeeded/None outputs=0
+  second row 0.51s after the first
+  x cancelled/revoked outputs=0 last write +0.22s after its row
+  y cancelled/revoked outputs=0 last write +0.20s after its row
+  new y attempt meanwhile: refused/revoked outputs=0
+  in the file: ['wx', 'wy']
+  chain: audit chain OK: 15 events (/srv/out/h/mn-second-after/b/state/audit.db)
+
+## cap, 00c5bc8
+warm-up succeeded/None outputs=0
+  delegate 0 
+  child's attempt cancelled/revoked outputs=0 last write +4.95s after the row
+  new attempt under the child meanwhile: refused/capability_invalid outputs=0
+  daemon killed before the file was replaced; answer: revoked cap-9m72h4rgv9prdpvbgcucepjv9z
+revoked cap-4stgby3aeezqfikmpuyg3e4smt
+  under the child, next daemon: refused/capability_invalid outputs=0
+  under the parent: refused/capability_invalid outputs=0
+  chain: audit chain OK: 14 events (/srv/out/h/mn-cap-before/b/state/audit.db)
+
+## cap, e0d1d84
+warm-up succeeded/None outputs=0
+  delegate 0 
+  child's attempt cancelled/revoked outputs=0 last write +0.18s after the row
+  new attempt under the child meanwhile: refused/capability_invalid outputs=0
+  daemon killed before the file was replaced; answer: broker: lost brokerd before it answered: whether capability.revoke took effect is unknown
+  under the child, next daemon: refused/capability_invalid outputs=0
+  under the parent: refused/capability_invalid outputs=0
+  chain: audit chain OK: 14 events (/srv/out/h/mn-cap-after/b/state/audit.db)
+
+## cap, merged with 5db559e
+warm-up succeeded/None outputs=0
+  delegate 0 
+  child's attempt cancelled/revoked outputs=0 last write +0.22s after the row
+  new attempt under the child meanwhile: refused/capability_invalid outputs=0
+  daemon killed before the file was replaced; answer: broker: lost brokerd before it answered: whether capability.revoke took effect is unknown
+  under the child, next daemon: refused/capability_invalid outputs=0
+  under the parent: refused/capability_invalid outputs=0
+  chain: audit chain OK: 14 events (/srv/out/h/mn-capm/b/state/audit.db)
+
+## fence, 00c5bc8
+warm-up succeeded/None outputs=0
+  the revoke's row 5.02s after the fence was asked for
+  y, revoked meanwhile cancelled/revoked outputs=0 last write +4.95s after its row, 10.10s after the fence was asked for
+  old attempt cancelled/superseded outputs=0 last write +5.00s after the fence was asked for
+  new attempt succeeded/None outputs=0
+  chain: audit chain OK: 17 events (/srv/out/h/mn-fence-before/b/state/audit.db)
+
+## fence, e0d1d84
+warm-up succeeded/None outputs=0
+  the revoke's row 0.71s after the fence was asked for
+  y, revoked meanwhile cancelled/revoked outputs=0 last write +-0.01s after its row, 0.78s after the fence was asked for
+  old attempt cancelled/superseded outputs=0 last write +4.99s after the fence was asked for
+  new attempt succeeded/None outputs=0
+  chain: audit chain OK: 17 events (/srv/out/h/mn-fence-after/b/state/audit.db)
+
+## ends-normal, 00c5bc8
+manifest succeeded/None outputs=0
+  answer 0 succeeded/None outputs=0
+  the server's last write +19.96s after the answer; daemon there: True, brokerd.pid there: True
+   session.stop {'exit_signal': None, 'exit_code': 0}
+   session.stop {'exit_signal': 9, 'exit_code': None}
+
+## ends-normal, e0d1d84
+manifest succeeded/None outputs=0
+  answer 0 succeeded/None outputs=0
+  the server's last write +19.93s after the answer; daemon there: True, brokerd.pid there: True
+   session.stop {'exit_signal': None, 'exit_code': 0}
+   session.stop {'exit_signal': 9, 'exit_code': None}
+
+## ends-run, 00c5bc8
+manifest succeeded/None outputs=0
+  answer 0 
+  the server's last write +19.97s after the answer; daemon there: True, brokerd.pid there: True
+   session.stop {'exit_signal': None, 'exit_code': 0}
+   session.stop {'exit_signal': 9, 'exit_code': None}
+
+## ends-run, e0d1d84
+manifest succeeded/None outputs=0
+  answer 0 
+  the server's last write +19.93s after the answer; daemon there: True, brokerd.pid there: True
+   session.stop {'exit_signal': None, 'exit_code': 0}
+   session.stop {'exit_signal': 9, 'exit_code': None}
+
+## ends-kill, 00c5bc8
+manifest succeeded/None outputs=0
+  answer -9 
+  the server's last write -0.02s after the answer; daemon there: True, brokerd.pid there: True
+   session.stop {'exit_signal': 9, 'exit_code': None}
+   session.stop {'ended': 'cancelled by its caller, or its caller is gone', 'exit_signal': 9, 'exit_code': None}
+
+## ends-kill, e0d1d84
+manifest succeeded/None outputs=0
+  answer -9 
+  the server's last write -0.02s after the answer; daemon there: True, brokerd.pid there: True
+   session.stop {'exit_signal': 9, 'exit_code': None}
+   session.stop {'ended': 'cancelled by its caller, or its caller is gone', 'exit_signal': 9, 'exit_code': None}
+
+## ends-term, 00c5bc8
+manifest succeeded/None outputs=0
+  answer 137 failed/signalled outputs=0
+  the server's last write -0.03s after the answer; daemon there: False, brokerd.pid there: False
+   session.stop {'exit_signal': 9, 'exit_code': None}
+   session.stop {'exit_signal': 9, 'exit_code': None}
+
+## ends-term, e0d1d84
+manifest succeeded/None outputs=0
+  answer 137 failed/signalled outputs=0
+  the server's last write -0.02s after the answer; daemon there: False, brokerd.pid there: False
+   session.stop {'exit_signal': 9, 'exit_code': None}
+   session.stop {'exit_signal': 9, 'exit_code': None}
+
+## held, 00c5bc8
+warm-up succeeded/None outputs=0
+  after the stop, brokerd.pid there: False
+  log locked, 2 s after its start: daemon 3606 alive True ; brokerd.pid says 3606
+  serving: True True
+  second daemon: exit 1 brokerd: another brokerd is already listening on /srv/out/h/hd-bbefore/b/run/ctl.sock
+  brokerd.pid still the first's: True
+  still works: succeeded/None outputs=0
+  ended 0 brokerd.pid there: False
+
+## held, e0d1d84
+warm-up succeeded/None outputs=0
+  after the stop, brokerd.pid there: False
+  log locked, 2 s after its start: daemon 3607 alive True ; brokerd.pid says 3607
+  serving: True True
+  second daemon: exit 1 brokerd: another brokerd is already listening on /srv/out/h/hd-bafter/b/run/ctl.sock
+  brokerd.pid still the first's: True
+  still works: succeeded/None outputs=0
+  ended 0 brokerd.pid there: False
+

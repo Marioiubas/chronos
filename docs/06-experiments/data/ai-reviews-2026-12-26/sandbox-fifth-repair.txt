@@ -1,0 +1,72 @@
+This review was made by an AI agent, not by a person.
+
+# Review of 00c5bc8 -> e0d1d84 (T19, T20, T21, part B)
+
+## Verdict
+
+Yes, from the code side this change may be published as it is. I found nothing that blocks it.
+T19, T20 (both effects), T21 and points B1 and B2 are repaired on the real programs on Linux. I saw each of them fail before the change and work after it.
+I found no lost entry, no deadlock and no daemon that never ends.
+Two conditions are not about the code. The owner has to agree, because the text names faults that are not public. And the full suite has not been run on Linux: the ADR says macOS only, and I ran only the library tests of `brokerd` there (206 passed).
+
+## Findings
+
+**1. Small. The second `note` in `revoke` does no good and can do a little harm.**
+- Where: `code/crates/brokerd/src/revocation.rs`, line 287 (the first one is line 282).
+- An attempt that begins to watch after the first note is already refused at admission, because `UNFILED` holds the entry. So the second note adds nothing for it.
+- The only attempt it can reach is this one: (1) row, hold, first note; (2) the file is slow; (3) an attempt begins to watch in the last second before `not_after`; (4) admission looks just after `not_after` and lets it in; (5) the file is done, the second note comes, and the attempt is ended as revoked.
+- That is the limit "A revocation that runs out while a request comes in" in ADR-088. As far as I can see, removing line 287 removes that limit too.
+- How I know: only read. The window is milliseconds and I did not hit it. With the line removed, all library tests passed but one: `a_watch_taken_before_the_file_is_replaced_sees_the_revocation`, which asserts the second note itself.
+- Public version: it has one note, after the file. There the same window is as wide as the file is slow (that is T20's second effect).
+
+**2. Small. ADR-088 names too few commands that wait for a slow fence file.**
+- Where: ADR-088, Limits, "Commands that write the same file" ("starts with a fence"); `code/crates/brokerd/src/fence.rs`, line 96.
+- `claim` takes `LOCK` before it looks whether the request has a fence. So every `broker exec` start waits, also one without a fence and of another workload.
+- Order: (1) a start with a fence is writing `fences.json`, delayed by 5 s; (2) one second later another workload starts without a fence; (3) it waits.
+- How I know: seen on the real program. The second start took 4.7 s after the change and 5.1 s before it.
+- Public version: the same. Correct the sentence, or do the check for a missing fence without the lock.
+
+**3. Small. One order that matters has no test.**
+- Where: `revocation.rs`, lines 281 to 283: hold, note, release the gate.
+- I moved `UNFILED.hold` behind the release of the gate. All 206 library tests still passed. With that break, an attempt that begins between the note and the hold would be admitted and not ended.
+- The code as it is has the right order. This is only about a later change.
+- Public version: does not apply, the order is new.
+
+**4. Small. The Build Log tells of a mishap and of "local only".**
+- Where: `00-meta/Build Log.md`, the entry of 2026-12-26.
+- It says that the branch is not published, and that a script started the real `brokerd` with the user's own directory. The first will be wrong once this is published. The owner should decide whether the second is to be public.
+- How I know: read.
+
+## What I tried and found right
+
+All with the real programs on Linux, unless it says otherwise. "Slow" means a delay that strace placed on the rename.
+
+| What | Before | After |
+|---|---|---|
+| T19: log locked for 7 s after `session.start`, the agent sends only `tools/call` | server worked until 25.1 s, 20 s after its agent died | server never started, and has a `launch_refused` row |
+| T20: workload revoked, file slow by 5 s | attempt ran on for 5.00 s | 0.24 s |
+| T20: capability revoked, file slow by 5 s | 4.97 s | 0.22 s; a new start under it is refused at once |
+| T20, second effect: ttl 2, file slow by 6 s, start 3.5 s after the revocation | cancelled/revoked at 6.1 s (two runs) | succeeded (two runs) |
+| Start 1 s after that revocation, while it is in force | admitted, then cancelled | refused at admission |
+| A revocation while another workload's fence file is slow (6 s) | 10.5 s | 0.21 s |
+| T21: launching thread held before `approvals.register` with gdb, then `broker approve --yes` | exit 1, one `approval.granted` row, still pending; two rows after the second try | exit 1, no row, still pending; granted with one row once the session is ready |
+| B1: audit log locked, two daemons started | no `brokerd.pid` | the number of the one with the lock; the other one does not touch it |
+| B2: `broker exec` and `broker run` whose processes stay for 13 s after SIGTERM (`brokerd-held`) | one stop row, without an exit signal; the caller got `error/broker_unavailable` | two stop rows with signal 9; the caller got `failed/signalled` |
+
+- **Entries in the state files.** 12 revocations, 12 delegations and 5 capability revocations at once, with slow renames, with failing renames (EIO), and with SIGKILL in the middle. Every revocation of something in the store was in its file, once, after the next write or the next start. (A capability that could not be stored is only in the log, as revoked. That is meant so.) The audit chain was intact.
+- **Deadlocks.** The same load, and 30 mixed operations with fences, short ttls and capabilities, four runs with two seeds. No command hung. I also read the lock order: file lock, then gate, never the other way round.
+- **A daemon that never ends.** SIGTERM while an MCP server works, while the client is frozen with SIGSTOP, while a server floods an agent that does not read, and in the 20 s after a normal end. It was gone after 0.06 to 0.08 s each time, with all stop rows. Under the mixed load it took 1.3 s at most.
+- **`disarm` after a normal end.** `ended` is always set before `disarm` is called, so a server keeps its 20 s. The unit test covers both cases. Read, and seen in that test.
+- **Two daemons and `brokerd.pid`.** A next daemon that waited for an ending one had its own number in the file afterwards.
+- **The new library tests.** I broke the code in 14 places. 12 breaks made a test fail, and each new library test failed for at least one of them. One that passed is finding 3. The other: sessions not counted as supervised. No library test notices it. `m17_ending` should, but I did not run it.
+- **Clocks and `Term`.** Read only. What began before the revocation was asked for is always ended. For what began later the wall clock decides, as at admission.
+
+## What I did not look at
+
+- macOS, the microVM tier, gVisor, KVM. B4 (`log stream`): this change does not touch it; a wrapper that ends it with `brokerd` is in both versions. I did not test it.
+- B3 (the stand-in of a failed `m17_ending` test): read only. The new loop ends when the directory is gone.
+- The conformance tests (`m17_over`, `m17_ending`), clippy, fmt and the rest of the suite. I did not build them.
+- Clocks set back or forward on the real program, and a disk that is really slow. All delays were placed.
+- The fleet's list (ADR-086): read only. It tells sessions right after its row and has no T20.
+
+Two stopped `brokerd` processes (7067 and 7068, homes `early-21after` and `early-21before`) were on the machine. They were started before this review, so I left them. My copy of the code and its build are deleted.

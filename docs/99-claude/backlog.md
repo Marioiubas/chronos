@@ -3,7 +3,7 @@ title: "Scoped development backlog"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-12-25
+updated: 2026-12-26
 tags: [chronos]
 ---
 
@@ -557,8 +557,10 @@ plans record.
           - [x] AI review of `a207ee2`, after the merge ([answers](../06-experiments/ai-review-sandbox-last-commit.md)): good with corrections.
           - [x] **Third model,** of the merged commit `4ede5de` ([EXP-0085](../06-experiments/EXP-0085-sandbox-merged-model.md)), and its [AI review](../06-experiments/ai-review-sandbox-merged-model.md). It shows T19 to T21, private.
           - [x] The owner decided on 2026-12-25: T19 to T21 are repaired before S2.
-          - [ ] The owner pastes the [eighth request](../06-experiments/sandbox-authority-eighth-request.md), which contains the seventh. Then: test the commit on Linux, AI review, a new model name.
-          - [ ] T20 for a capability on the real program; T19 to T21 on macOS.
+          - [x] The owner pasted the [eighth request](../06-experiments/sandbox-authority-eighth-request.md): `e0d1d84`, private. It holds on Linux ([EXP-0086](../06-experiments/EXP-0086-sandbox-fifth-repair-linux.md)); [AI review](../06-experiments/ai-review-sandbox-fifth-repair.md): nothing blocks it.
+          - [ ] The owner decides about publishing. If yes, they paste the [ninth request](../06-experiments/sandbox-authority-ninth-request.md). Then: test the last commit of that pull request on Linux, and a new model name for it.
+          - [x] T20 for a capability on the real program (EXP-0086).
+          - [ ] T19 to T21 on macOS.
           - [ ] Then the draft pull request in Sandbox, and an AI review by an agent that wrote neither side. It is labelled as an AI review, and the
             owner needs no human one. No merge without the owner.
           - [ ] S2, after that: the harness as a draft pull request in Sandbox. It needs write access there. T6 belongs in it too.
@@ -628,12 +630,12 @@ plans record.
 ## This branch lands on `main` ([ADR-0072](../05-decisions/0072-landing-the-work-branch.md), proposed)
 
 - [ ] Part 1, the envelope: draft [pull request 6](https://github.com/Marioiubas/chronos/pull/6), waiting for the owner.
-- [ ] Owner: the account's billing (no check starts), and whether pull requests 2 and 4 are closed as contained in this branch.
+- [x] The billing is solved, and GitHub's checks pass on part 1 and on this branch. Pull requests 2 and 4 are closed, by the owner's decision (2026-12-26); their branches stay.
 - [ ] Parts 2a to 8, in the order of the decision.
 
 ## Open owner and course items
 
-- [ ] Hosted CI: resolve the GitHub account's Actions spending-limit/payment block.
+- [x] Hosted CI: the payment block is gone since 2026-12-26.
 - [ ] Student explain-back: [study plan](../03-java-oop/study-plan.md) items 1–120.
 - [ ] Rewrite and rehearse the [presentation draft](../10-presentation/presentation-outline.md),
   including the AI-assistance slide, using the [rehearsal checklist](../10-presentation/rehearsal-checklist.md).

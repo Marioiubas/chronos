@@ -1,0 +1,19 @@
+# Repairs removed one at a time from e0d1d84. CAUGHT: the tests that failed follow.
+CAUGHT | T19 disarm says nothing | enforcer::tests::only_a_session_that_ended_by_itself_leaves_time_to_what_works_for_it 
+CAUGHT | T19 no last question before a launch | server::agreement_tests::starts::nothing_launches_that_was_over_when_its_first_row_was_written 
+CAUGHT | T20 told only after the file | server::agreement_tests::on_time::a_revocation_on_record_ends_its_attempt_before_its_file_is_there, server::agreement_tests::on_time::a_revocation_waits_for_no_other_ones_file 
+CAUGHT | T20 gate kept until the file is there | server::agreement_tests::on_time::a_revocation_waits_for_no_other_ones_file, server::agreement_tests::over::a_session_whose_caller_died_while_its_row_waited_ends 
+NOT NOTICED | T20 not held in memory first |  []
+CAUGHT | T20b a note counts for ever | revocation::tests::a_revocation_that_ran_out_before_its_file_was_there_ends_nobody_later 
+CAUGHT | T20b only the clock counts | revocation::tests::revocations_persist_expire_and_fail_closed 
+CAUGHT | T20 capability told after its file | server::agreement_tests::on_time::a_revocation_on_record_ends_its_attempt_before_its_file_is_there, server::agreement_tests::on_time::a_revocation_waits_for_no_other_ones_file 
+CAUGHT | T20 delegating takes no gate | delegation::tests::nothing_is_delegated_inside_a_revocation 
+CAUGHT | T20 a fence holds the gate over its file | server::agreement_tests::slow_kills::a_teardown_waits_for_what_is_killed, server::agreement_tests::starts::nobody_waits_for_the_file_of_a_fence, server::agreement_tests::starts::nothing_launches_that_was_over_when_its_first_row_was_written 
+CAUGHT | settle drops everything held | server::agreement_tests::on_time::a_revocation_waits_for_no_other_ones_file 
+CAUGHT | T21 not asked before the row | approvals::tests::nothing_is_on_record_as_granted_before_its_session_is_ready 
+CAUGHT | T21 looked up again after the row | approvals::tests::a_grant_on_record_takes_effect_though_its_approval_ran_out_meanwhile 
+CAUGHT | B1 a second daemon does not look | single::tests::a_daemon_does_not_start_where_another_one_serves_without_this_lock 
+CAUGHT | B2 a client that does not read | server::agreement_tests::starts::a_client_that_does_not_read_its_answer_keeps_no_daemon 
+CAUGHT | conf T19 disarm says nothing | an_attempt_refused_for_want_of_its_ready_row_leaves_no_server 
+CAUGHT | conf B1 pid file written later | a_daemon_that_does_not_serve_yet_can_be_found 
+CAUGHT | conf B2 no wait for supervised | a_daemon_that_is_ending_can_be_found, a_daemon_that_leaves_a_session_behind_can_still_be_found 
