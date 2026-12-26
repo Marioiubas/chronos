@@ -1,0 +1,62 @@
+success      small-capability-revoked-while-read-169912a-run-1
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop
+success      small-read-on-while-the-file-is-slow-169912a-run-1
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+success      small-capability-revoked-while-read-169912a-run-2
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop
+success      small-read-on-while-the-file-is-slow-169912a-run-2
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+success      small-capability-revoked-while-read-169912a-run-3
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop
+success      small-read-on-while-the-file-is-slow-169912a-run-3
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+success      small-capability-revoked-while-read-169912a-run-4
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop
+success      small-read-on-while-the-file-is-slow-169912a-run-4
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+success      small-capability-revoked-while-read-169912a-run-5
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop
+success      small-read-on-while-the-file-is-slow-169912a-run-5
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+success      small-capability-revoked-while-read-169912a-run-6
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop
+success      small-read-on-while-the-file-is-slow-169912a-run-6
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+success      small-capability-revoked-while-read-169912a-run-7
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop
+success      small-read-on-while-the-file-is-slow-169912a-run-7
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+success      small-capability-revoked-while-read-169912a-run-8
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop
+success      small-read-on-while-the-file-is-slow-169912a-run-8
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+success      small-capability-revoked-while-read-169912a-run-9
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop
+success      small-read-on-while-the-file-is-slow-169912a-run-9
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+success      small-capability-revoked-while-read-169912a-run-10
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop
+success      small-read-on-while-the-file-is-slow-169912a-run-10
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+20 runs, 0 inconclusive
+success      small-revoked-while-another-file-is-slow-169912a-run-1
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.session.revoked,3.session.revoked,1.session.stop
+success      small-revoked-while-another-file-is-slow-169912a-run-2
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.session.revoked,3.session.revoked,1.session.stop
+success      small-revoked-while-another-file-is-slow-169912a-run-3
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.session.revoked,3.session.revoked,1.session.stop
+success      small-revoked-while-another-file-is-slow-169912a-run-4
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.session.revoked,3.session.revoked,1.session.stop
+success      small-revoked-while-another-file-is-slow-169912a-run-5
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.session.revoked,3.session.revoked,1.session.stop
+success      small-revoked-while-another-file-is-slow-169912a-run-6
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.session.revoked,3.session.revoked,1.session.stop
+success      small-revoked-while-another-file-is-slow-169912a-run-7
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.session.revoked,3.session.revoked,1.session.stop
+success      small-revoked-while-another-file-is-slow-169912a-run-8
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.session.revoked,3.session.revoked,1.session.stop
+success      small-revoked-while-another-file-is-slow-169912a-run-9
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.session.revoked,3.session.revoked,1.session.stop
+success      small-revoked-while-another-file-is-slow-169912a-run-10
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.session.revoked,3.session.revoked,1.session.stop
+10 runs, 0 inconclusive

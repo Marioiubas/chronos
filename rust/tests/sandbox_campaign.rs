@@ -945,3 +945,34 @@ fn the_small_counterexamples_fit_the_harness() {
         }
     }
 }
+
+/// The runs of the small scenarios, compared again (EXP-0091).
+#[test]
+fn the_small_runs_agree_with_their_predictions() {
+    let data = root().join("docs/06-experiments/data/exp-0091");
+    let out = std::env::temp_dir().join(format!("chronos-small-{}", std::process::id()));
+    for pin in PINS.map(|model| model.rsplit('-').next().unwrap()) {
+        for name in SMALL {
+            let prediction = data.join(format!("predictions/{pin}/{name}-prediction.json"));
+            // In the order in which they were compared.
+            let mut runs: Vec<_> = (1..=10).map(|i| format!("run-{i}.json")).collect();
+            runs.sort();
+            let runs = runs.iter().map(|run| {
+                let file = data.join(format!("observations-{pin}/{name}/{run}"));
+                file.to_str().unwrap().to_string()
+            });
+            let mut args = vec!["compare".to_string(), prediction.to_str().unwrap().into()];
+            args.extend(runs);
+            args.push(out.to_str().unwrap().into());
+            let args: Vec<&str> = args.iter().map(String::as_str).collect();
+            let done = chronos(&args);
+            let said = String::from_utf8_lossy(&done.stdout).to_string();
+            assert!(done.status.success(), "{name} {pin}: {said}");
+            let file = format!("{name}-differential.json");
+            let made = std::fs::read_to_string(out.join(&file)).unwrap();
+            let kept = data.join(format!("differentials/container/{pin}/{file}"));
+            assert_eq!(made, std::fs::read_to_string(kept).unwrap(), "{name} {pin}");
+        }
+    }
+    std::fs::remove_dir_all(out).unwrap();
+}

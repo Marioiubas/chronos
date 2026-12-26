@@ -570,7 +570,8 @@ plans record.
             - [ ] CodeProof's own test `a_lock_on_a_file_that_was_replaced_does_not_count` fails now and then, a fault of the test ([comment with a patch](https://github.com/Marioiubas/codeproof/pull/63#issuecomment-8092505894)). CodeProof's to repair.
           - [x] S3: 46 scenarios, 132 predictions, three campaign files ([EXP-0089](../06-experiments/EXP-0089-sandbox-predictions.md)), and two [AI reviews](../06-experiments/ai-review-sandbox-predictions.md). Two of EXP-0079's eight untried predictions are in it; the harness cannot make the other six.
           - [x] S4: ten runs for each on GitHub, 1,320 in all, no discrepancy ([EXP-0090](../06-experiments/EXP-0090-sandbox-campaign-runs.md)).
-          - [ ] S5, on the owner's word: an independent AI review of the evidence, small counterexamples of the three new failures for the corpus, and a report to the maintainer.
+          - [x] S5: reviewed by another AI agent, three corpus entries `SB-1` to `SB-3`, and a [report](../06-experiments/sandbox-authority-report.md) ([EXP-0091](../06-experiments/EXP-0091-sandbox-campaign-triage.md)).
+          - [ ] On the owner's word: a draft pull request in Sandbox with the test that the report suggests, and a model of Sandbox's newest `main`.
           - [ ] A new model for Sandbox's `main` after its pull request 36, on the owner's word.
         - [ ] CodeProof says that 1.0.0-rc.8 repairs the four log faults of EXP-0077. Not tested here. On the owner's word: a new model, predictions and runs at rc.8 or later. The rc.5 model stays as it is.
         - [ ] After AegisQ passes gate P0a and has gateway or vault code: an ADR for it.

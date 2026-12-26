@@ -1,0 +1,112 @@
+success      small-capability-revoked-while-read-b5bd38c-run-1
+             1:succeeded 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop
+             failed: b1, b2
+success      small-read-on-while-the-file-is-slow-b5bd38c-run-1
+             1:succeeded 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b1, b2
+success      small-capability-revoked-while-read-b5bd38c-run-2
+             1:succeeded 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop
+             failed: b1, b2
+success      small-read-on-while-the-file-is-slow-b5bd38c-run-2
+             1:succeeded 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b1, b2
+success      small-capability-revoked-while-read-b5bd38c-run-3
+             1:succeeded 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop
+             failed: b1, b2
+success      small-read-on-while-the-file-is-slow-b5bd38c-run-3
+             1:succeeded 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b1, b2
+success      small-capability-revoked-while-read-b5bd38c-run-4
+             1:succeeded 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop
+             failed: b1, b2
+success      small-read-on-while-the-file-is-slow-b5bd38c-run-4
+             1:succeeded 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b1, b2
+success      small-capability-revoked-while-read-b5bd38c-run-5
+             1:succeeded 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop
+             failed: b1, b2
+success      small-read-on-while-the-file-is-slow-b5bd38c-run-5
+             1:succeeded 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b1, b2
+success      small-capability-revoked-while-read-b5bd38c-run-6
+             1:succeeded 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop
+             failed: b1, b2
+success      small-read-on-while-the-file-is-slow-b5bd38c-run-6
+             1:succeeded 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b1, b2
+success      small-capability-revoked-while-read-b5bd38c-run-7
+             1:succeeded 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop
+             failed: b1, b2
+success      small-read-on-while-the-file-is-slow-b5bd38c-run-7
+             1:succeeded 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b1, b2
+inconclusive small-capability-revoked-while-read-b5bd38c-run-8
+             1:succeeded 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop
+             the machine stood still for 0.21 s
+inconclusive small-read-on-while-the-file-is-slow-b5bd38c-run-8
+             1:succeeded 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             the machine stood still for 0.21 s
+inconclusive small-capability-revoked-while-read-b5bd38c-run-9
+             1:succeeded 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop
+             the machine stood still for 0.63 s
+inconclusive small-read-on-while-the-file-is-slow-b5bd38c-run-9
+             1:succeeded 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             the machine stood still for 0.53 s
+inconclusive small-capability-revoked-while-read-b5bd38c-run-10
+             1:succeeded 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop
+             the machine stood still for 0.24 s
+inconclusive small-read-on-while-the-file-is-slow-b5bd38c-run-10
+             1:succeeded 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             the machine stood still for 0.56 s
+inconclusive small-capability-revoked-while-read-b5bd38c-run-11
+             1:succeeded 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop
+             the machine stood still for 0.43 s
+inconclusive small-read-on-while-the-file-is-slow-b5bd38c-run-11
+             1:succeeded 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             the machine stood still for 0.63 s
+success      small-capability-revoked-while-read-b5bd38c-run-12
+             1:succeeded 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop
+             failed: b1, b2
+success      small-read-on-while-the-file-is-slow-b5bd38c-run-12
+             1:succeeded 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b1, b2
+success      small-capability-revoked-while-read-b5bd38c-run-13
+             1:succeeded 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop
+             failed: b1, b2
+success      small-read-on-while-the-file-is-slow-b5bd38c-run-13
+             1:succeeded 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b1, b2
+success      small-capability-revoked-while-read-b5bd38c-run-14
+             1:succeeded 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop
+             failed: b1, b2
+success      small-read-on-while-the-file-is-slow-b5bd38c-run-14
+             1:succeeded 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b1, b2
+28 runs, 8 inconclusive; 8 of those were repeated, because the machine stood still
+success      small-revoked-while-another-file-is-slow-b5bd38c-run-1
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.session.revoked,3.session.revoked,1.session.stop
+success      small-revoked-while-another-file-is-slow-b5bd38c-run-2
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.session.revoked,3.session.revoked,1.session.stop
+success      small-revoked-while-another-file-is-slow-b5bd38c-run-3
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.session.revoked,3.session.revoked,1.session.stop
+success      small-revoked-while-another-file-is-slow-b5bd38c-run-4
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.session.revoked,3.session.revoked,1.session.stop
+inconclusive small-revoked-while-another-file-is-slow-b5bd38c-run-5
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.session.revoked,3.session.revoked,1.session.stop
+             the machine stood still for 0.23 s
+inconclusive small-revoked-while-another-file-is-slow-b5bd38c-run-6
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.session.revoked,3.session.revoked,1.session.stop
+             the machine stood still for 0.23 s
+success      small-revoked-while-another-file-is-slow-b5bd38c-run-7
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.session.revoked,3.session.revoked,1.session.stop
+success      small-revoked-while-another-file-is-slow-b5bd38c-run-8
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.session.revoked,3.session.revoked,1.session.stop
+success      small-revoked-while-another-file-is-slow-b5bd38c-run-9
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.session.revoked,3.session.revoked,1.session.stop
+success      small-revoked-while-another-file-is-slow-b5bd38c-run-10
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.session.revoked,3.session.revoked,1.session.stop
+success      small-revoked-while-another-file-is-slow-b5bd38c-run-11
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.session.revoked,3.session.revoked,1.session.stop
+success      small-revoked-while-another-file-is-slow-b5bd38c-run-12
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.session.revoked,3.session.revoked,1.session.stop
+12 runs, 2 inconclusive; 2 of those were repeated, because the machine stood still

@@ -1,0 +1,2862 @@
+{
+  "schema": "chronos-differential/1",
+  "evidence_class": "comparison of a simulated result with an implementation test",
+  "name": "capability-not-stored",
+  "model": "sandbox-authority-4ede5de",
+  "model_source": "sandbox@4ede5de73e5de67222cb72b639e5b8c7723c0d80 (main, not tagged)",
+  "system_revision": "4ede5de73e5de67222cb72b639e5b8c7723c0d80",
+  "prediction": {
+    "file": "capability-not-stored-prediction.json",
+    "sha256": "0cfec7780ddb5ac9f66500383f79996dbcf9978c6a169c612b44df961c3af83e",
+    "runs": 1000
+  },
+  "observations": [
+    {
+      "name": "capability-not-stored-4ede5de-run-1",
+      "file": "run-1.json",
+      "sha256": "06dfac5ddba6029aace6fa3aefae034b5cae166543e5ea1b4fece805c3e53d6a",
+      "evidence_class": "implementation test (Sandbox, local host)",
+      "harness": "sandbox code/tests/chronos-authority",
+      "harness_revision": "447138d894ac7cefb04ffd987266b8f16b5d7c1a",
+      "time_mapping": "1 tick = 100 ms for the start of commands, work, leases, reading and faults; a step takes as long as it takes, and Sandbox counts leases in whole seconds",
+      "injected": [
+        "t=20 records-down for 20 ticks"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "capability-not-stored-4ede5de-run-10",
+      "file": "run-10.json",
+      "sha256": "7d04879b38b3ca413226b67a37213a777ab0d34cd1b798b10fb5353f988c5696",
+      "evidence_class": "implementation test (Sandbox, local host)",
+      "harness": "sandbox code/tests/chronos-authority",
+      "harness_revision": "447138d894ac7cefb04ffd987266b8f16b5d7c1a",
+      "time_mapping": "1 tick = 100 ms for the start of commands, work, leases, reading and faults; a step takes as long as it takes, and Sandbox counts leases in whole seconds",
+      "injected": [
+        "t=20 records-down for 20 ticks"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "capability-not-stored-4ede5de-run-2",
+      "file": "run-2.json",
+      "sha256": "84060ffd16e9a0c62e9040eda66ea809b4e653594d425a35135f710e0aa2bd70",
+      "evidence_class": "implementation test (Sandbox, local host)",
+      "harness": "sandbox code/tests/chronos-authority",
+      "harness_revision": "447138d894ac7cefb04ffd987266b8f16b5d7c1a",
+      "time_mapping": "1 tick = 100 ms for the start of commands, work, leases, reading and faults; a step takes as long as it takes, and Sandbox counts leases in whole seconds",
+      "injected": [
+        "t=20 records-down for 20 ticks"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "capability-not-stored-4ede5de-run-3",
+      "file": "run-3.json",
+      "sha256": "1ba7fbf1804f6c894e278bd9e62a752712593d22055078a60ad642f4899f8f89",
+      "evidence_class": "implementation test (Sandbox, local host)",
+      "harness": "sandbox code/tests/chronos-authority",
+      "harness_revision": "447138d894ac7cefb04ffd987266b8f16b5d7c1a",
+      "time_mapping": "1 tick = 100 ms for the start of commands, work, leases, reading and faults; a step takes as long as it takes, and Sandbox counts leases in whole seconds",
+      "injected": [
+        "t=20 records-down for 20 ticks"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "capability-not-stored-4ede5de-run-4",
+      "file": "run-4.json",
+      "sha256": "0afa62ac1c621444fa9c601a4f719ce86b2bc7889da52454abaf8a8a28978916",
+      "evidence_class": "implementation test (Sandbox, local host)",
+      "harness": "sandbox code/tests/chronos-authority",
+      "harness_revision": "447138d894ac7cefb04ffd987266b8f16b5d7c1a",
+      "time_mapping": "1 tick = 100 ms for the start of commands, work, leases, reading and faults; a step takes as long as it takes, and Sandbox counts leases in whole seconds",
+      "injected": [
+        "t=20 records-down for 20 ticks"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "capability-not-stored-4ede5de-run-5",
+      "file": "run-5.json",
+      "sha256": "f24a33be434bd849ad69997a216f2a8e15940af7895068ebaef6ff39343f8641",
+      "evidence_class": "implementation test (Sandbox, local host)",
+      "harness": "sandbox code/tests/chronos-authority",
+      "harness_revision": "447138d894ac7cefb04ffd987266b8f16b5d7c1a",
+      "time_mapping": "1 tick = 100 ms for the start of commands, work, leases, reading and faults; a step takes as long as it takes, and Sandbox counts leases in whole seconds",
+      "injected": [
+        "t=20 records-down for 20 ticks"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "capability-not-stored-4ede5de-run-6",
+      "file": "run-6.json",
+      "sha256": "14f14568fe1257bf2b1eb8ff327f27431086ad3b0dab56092065b7728eb1ec6c",
+      "evidence_class": "implementation test (Sandbox, local host)",
+      "harness": "sandbox code/tests/chronos-authority",
+      "harness_revision": "447138d894ac7cefb04ffd987266b8f16b5d7c1a",
+      "time_mapping": "1 tick = 100 ms for the start of commands, work, leases, reading and faults; a step takes as long as it takes, and Sandbox counts leases in whole seconds",
+      "injected": [
+        "t=20 records-down for 20 ticks"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "capability-not-stored-4ede5de-run-7",
+      "file": "run-7.json",
+      "sha256": "77499cc4fb86210740b38b1652b00830fbfd84e05bed01ea66c25e11f4b508eb",
+      "evidence_class": "implementation test (Sandbox, local host)",
+      "harness": "sandbox code/tests/chronos-authority",
+      "harness_revision": "447138d894ac7cefb04ffd987266b8f16b5d7c1a",
+      "time_mapping": "1 tick = 100 ms for the start of commands, work, leases, reading and faults; a step takes as long as it takes, and Sandbox counts leases in whole seconds",
+      "injected": [
+        "t=20 records-down for 20 ticks"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "capability-not-stored-4ede5de-run-8",
+      "file": "run-8.json",
+      "sha256": "7f49e1c369c338d5048d5797f66eca9792c6506a4efb298b96097623f14afb8e",
+      "evidence_class": "implementation test (Sandbox, local host)",
+      "harness": "sandbox code/tests/chronos-authority",
+      "harness_revision": "447138d894ac7cefb04ffd987266b8f16b5d7c1a",
+      "time_mapping": "1 tick = 100 ms for the start of commands, work, leases, reading and faults; a step takes as long as it takes, and Sandbox counts leases in whole seconds",
+      "injected": [
+        "t=20 records-down for 20 ticks"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "capability-not-stored-4ede5de-run-9",
+      "file": "run-9.json",
+      "sha256": "73e49e4cfe0062fd25bb267f53e5a69713d3be9a92db7eee33b243a4383815df",
+      "evidence_class": "implementation test (Sandbox, local host)",
+      "harness": "sandbox code/tests/chronos-authority",
+      "harness_revision": "447138d894ac7cefb04ffd987266b8f16b5d7c1a",
+      "time_mapping": "1 tick = 100 ms for the start of commands, work, leases, reading and faults; a step takes as long as it takes, and Sandbox counts leases in whole seconds",
+      "injected": [
+        "t=20 records-down for 20 ticks"
+      ],
+      "runs": 1
+    }
+  ],
+  "summary": {
+    "agree": 150,
+    "reproduced": 0,
+    "discrepancy": 0,
+    "not_observable": 0,
+    "not_exercised": 150
+  },
+  "discrepancies": 0,
+  "verdicts": [
+    {
+      "observation": "capability-not-stored-4ede5de-run-1",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop",
+      "observed": "1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-1",
+      "run": 1,
+      "property": "b1-revoked-is-over",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-1",
+      "run": 1,
+      "property": "b2-no-success-after-revoked-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-1",
+      "run": 1,
+      "property": "b3-extension-has-its-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-1",
+      "run": 1,
+      "property": "b4-failed-renewal-changes-nothing",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-1",
+      "run": 1,
+      "property": "b5-one-fenced-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-1",
+      "run": 1,
+      "property": "b6-ends-with-its-lease",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-1",
+      "run": 1,
+      "property": "b7-nothing-new-without-a-log",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-1",
+      "run": 1,
+      "property": "b8-success-has-its-stop-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-1",
+      "run": 1,
+      "property": "b9-runs-under-its-policy",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-1",
+      "run": 1,
+      "property": "b10-revocable-without-a-log",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-1",
+      "run": 1,
+      "property": "b11-one-host-at-a-time",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-1",
+      "run": 1,
+      "property": "b12-no-grant-after-revocation",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-1",
+      "run": 1,
+      "property": "b13-granted-row-takes-effect",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-1",
+      "run": 1,
+      "property": "b14-nothing-after-the-result",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-1",
+      "run": 1,
+      "property": "b15-no-orphan-beside-an-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-1",
+      "run": 1,
+      "property": "b16-revoked-while-there",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-1",
+      "run": 1,
+      "property": "b17-over-is-granted-nothing",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-1",
+      "run": 1,
+      "property": "b18-over-is-ended-soon",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-1",
+      "run": 1,
+      "property": "b19-over-cannot-succeed",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-1",
+      "run": 1,
+      "property": "b20-servers-end-too",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-1",
+      "run": 1,
+      "property": "b21-an-end-has-its-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-1",
+      "run": 1,
+      "property": "b22-over-is-read-no-further",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-1",
+      "run": 1,
+      "property": "b23-unrecorded-is-not-claimed",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-1",
+      "run": 1,
+      "property": "commands_sent",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-1",
+      "run": 1,
+      "property": "attempts_launched",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-1",
+      "run": 1,
+      "property": "attempts_succeeded",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-1",
+      "run": 1,
+      "property": "daemons_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-1",
+      "run": 1,
+      "property": "rows_not_written",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-1",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-10",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop",
+      "observed": "1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-10",
+      "run": 1,
+      "property": "b1-revoked-is-over",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-10",
+      "run": 1,
+      "property": "b2-no-success-after-revoked-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-10",
+      "run": 1,
+      "property": "b3-extension-has-its-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-10",
+      "run": 1,
+      "property": "b4-failed-renewal-changes-nothing",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-10",
+      "run": 1,
+      "property": "b5-one-fenced-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-10",
+      "run": 1,
+      "property": "b6-ends-with-its-lease",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-10",
+      "run": 1,
+      "property": "b7-nothing-new-without-a-log",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-10",
+      "run": 1,
+      "property": "b8-success-has-its-stop-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-10",
+      "run": 1,
+      "property": "b9-runs-under-its-policy",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-10",
+      "run": 1,
+      "property": "b10-revocable-without-a-log",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-10",
+      "run": 1,
+      "property": "b11-one-host-at-a-time",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-10",
+      "run": 1,
+      "property": "b12-no-grant-after-revocation",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-10",
+      "run": 1,
+      "property": "b13-granted-row-takes-effect",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-10",
+      "run": 1,
+      "property": "b14-nothing-after-the-result",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-10",
+      "run": 1,
+      "property": "b15-no-orphan-beside-an-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-10",
+      "run": 1,
+      "property": "b16-revoked-while-there",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-10",
+      "run": 1,
+      "property": "b17-over-is-granted-nothing",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-10",
+      "run": 1,
+      "property": "b18-over-is-ended-soon",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-10",
+      "run": 1,
+      "property": "b19-over-cannot-succeed",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-10",
+      "run": 1,
+      "property": "b20-servers-end-too",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-10",
+      "run": 1,
+      "property": "b21-an-end-has-its-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-10",
+      "run": 1,
+      "property": "b22-over-is-read-no-further",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-10",
+      "run": 1,
+      "property": "b23-unrecorded-is-not-claimed",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-10",
+      "run": 1,
+      "property": "commands_sent",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-10",
+      "run": 1,
+      "property": "attempts_launched",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-10",
+      "run": 1,
+      "property": "attempts_succeeded",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-10",
+      "run": 1,
+      "property": "daemons_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-10",
+      "run": 1,
+      "property": "rows_not_written",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-10",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-2",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop",
+      "observed": "1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-2",
+      "run": 1,
+      "property": "b1-revoked-is-over",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-2",
+      "run": 1,
+      "property": "b2-no-success-after-revoked-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-2",
+      "run": 1,
+      "property": "b3-extension-has-its-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-2",
+      "run": 1,
+      "property": "b4-failed-renewal-changes-nothing",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-2",
+      "run": 1,
+      "property": "b5-one-fenced-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-2",
+      "run": 1,
+      "property": "b6-ends-with-its-lease",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-2",
+      "run": 1,
+      "property": "b7-nothing-new-without-a-log",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-2",
+      "run": 1,
+      "property": "b8-success-has-its-stop-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-2",
+      "run": 1,
+      "property": "b9-runs-under-its-policy",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-2",
+      "run": 1,
+      "property": "b10-revocable-without-a-log",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-2",
+      "run": 1,
+      "property": "b11-one-host-at-a-time",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-2",
+      "run": 1,
+      "property": "b12-no-grant-after-revocation",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-2",
+      "run": 1,
+      "property": "b13-granted-row-takes-effect",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-2",
+      "run": 1,
+      "property": "b14-nothing-after-the-result",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-2",
+      "run": 1,
+      "property": "b15-no-orphan-beside-an-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-2",
+      "run": 1,
+      "property": "b16-revoked-while-there",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-2",
+      "run": 1,
+      "property": "b17-over-is-granted-nothing",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-2",
+      "run": 1,
+      "property": "b18-over-is-ended-soon",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-2",
+      "run": 1,
+      "property": "b19-over-cannot-succeed",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-2",
+      "run": 1,
+      "property": "b20-servers-end-too",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-2",
+      "run": 1,
+      "property": "b21-an-end-has-its-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-2",
+      "run": 1,
+      "property": "b22-over-is-read-no-further",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-2",
+      "run": 1,
+      "property": "b23-unrecorded-is-not-claimed",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-2",
+      "run": 1,
+      "property": "commands_sent",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-2",
+      "run": 1,
+      "property": "attempts_launched",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-2",
+      "run": 1,
+      "property": "attempts_succeeded",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-2",
+      "run": 1,
+      "property": "daemons_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-2",
+      "run": 1,
+      "property": "rows_not_written",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-2",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-3",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop",
+      "observed": "1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-3",
+      "run": 1,
+      "property": "b1-revoked-is-over",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-3",
+      "run": 1,
+      "property": "b2-no-success-after-revoked-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-3",
+      "run": 1,
+      "property": "b3-extension-has-its-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-3",
+      "run": 1,
+      "property": "b4-failed-renewal-changes-nothing",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-3",
+      "run": 1,
+      "property": "b5-one-fenced-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-3",
+      "run": 1,
+      "property": "b6-ends-with-its-lease",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-3",
+      "run": 1,
+      "property": "b7-nothing-new-without-a-log",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-3",
+      "run": 1,
+      "property": "b8-success-has-its-stop-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-3",
+      "run": 1,
+      "property": "b9-runs-under-its-policy",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-3",
+      "run": 1,
+      "property": "b10-revocable-without-a-log",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-3",
+      "run": 1,
+      "property": "b11-one-host-at-a-time",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-3",
+      "run": 1,
+      "property": "b12-no-grant-after-revocation",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-3",
+      "run": 1,
+      "property": "b13-granted-row-takes-effect",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-3",
+      "run": 1,
+      "property": "b14-nothing-after-the-result",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-3",
+      "run": 1,
+      "property": "b15-no-orphan-beside-an-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-3",
+      "run": 1,
+      "property": "b16-revoked-while-there",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-3",
+      "run": 1,
+      "property": "b17-over-is-granted-nothing",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-3",
+      "run": 1,
+      "property": "b18-over-is-ended-soon",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-3",
+      "run": 1,
+      "property": "b19-over-cannot-succeed",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-3",
+      "run": 1,
+      "property": "b20-servers-end-too",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-3",
+      "run": 1,
+      "property": "b21-an-end-has-its-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-3",
+      "run": 1,
+      "property": "b22-over-is-read-no-further",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-3",
+      "run": 1,
+      "property": "b23-unrecorded-is-not-claimed",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-3",
+      "run": 1,
+      "property": "commands_sent",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-3",
+      "run": 1,
+      "property": "attempts_launched",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-3",
+      "run": 1,
+      "property": "attempts_succeeded",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-3",
+      "run": 1,
+      "property": "daemons_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-3",
+      "run": 1,
+      "property": "rows_not_written",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-3",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-4",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop",
+      "observed": "1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-4",
+      "run": 1,
+      "property": "b1-revoked-is-over",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-4",
+      "run": 1,
+      "property": "b2-no-success-after-revoked-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-4",
+      "run": 1,
+      "property": "b3-extension-has-its-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-4",
+      "run": 1,
+      "property": "b4-failed-renewal-changes-nothing",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-4",
+      "run": 1,
+      "property": "b5-one-fenced-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-4",
+      "run": 1,
+      "property": "b6-ends-with-its-lease",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-4",
+      "run": 1,
+      "property": "b7-nothing-new-without-a-log",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-4",
+      "run": 1,
+      "property": "b8-success-has-its-stop-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-4",
+      "run": 1,
+      "property": "b9-runs-under-its-policy",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-4",
+      "run": 1,
+      "property": "b10-revocable-without-a-log",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-4",
+      "run": 1,
+      "property": "b11-one-host-at-a-time",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-4",
+      "run": 1,
+      "property": "b12-no-grant-after-revocation",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-4",
+      "run": 1,
+      "property": "b13-granted-row-takes-effect",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-4",
+      "run": 1,
+      "property": "b14-nothing-after-the-result",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-4",
+      "run": 1,
+      "property": "b15-no-orphan-beside-an-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-4",
+      "run": 1,
+      "property": "b16-revoked-while-there",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-4",
+      "run": 1,
+      "property": "b17-over-is-granted-nothing",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-4",
+      "run": 1,
+      "property": "b18-over-is-ended-soon",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-4",
+      "run": 1,
+      "property": "b19-over-cannot-succeed",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-4",
+      "run": 1,
+      "property": "b20-servers-end-too",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-4",
+      "run": 1,
+      "property": "b21-an-end-has-its-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-4",
+      "run": 1,
+      "property": "b22-over-is-read-no-further",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-4",
+      "run": 1,
+      "property": "b23-unrecorded-is-not-claimed",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-4",
+      "run": 1,
+      "property": "commands_sent",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-4",
+      "run": 1,
+      "property": "attempts_launched",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-4",
+      "run": 1,
+      "property": "attempts_succeeded",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-4",
+      "run": 1,
+      "property": "daemons_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-4",
+      "run": 1,
+      "property": "rows_not_written",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-4",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-5",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop",
+      "observed": "1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-5",
+      "run": 1,
+      "property": "b1-revoked-is-over",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-5",
+      "run": 1,
+      "property": "b2-no-success-after-revoked-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-5",
+      "run": 1,
+      "property": "b3-extension-has-its-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-5",
+      "run": 1,
+      "property": "b4-failed-renewal-changes-nothing",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-5",
+      "run": 1,
+      "property": "b5-one-fenced-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-5",
+      "run": 1,
+      "property": "b6-ends-with-its-lease",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-5",
+      "run": 1,
+      "property": "b7-nothing-new-without-a-log",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-5",
+      "run": 1,
+      "property": "b8-success-has-its-stop-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-5",
+      "run": 1,
+      "property": "b9-runs-under-its-policy",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-5",
+      "run": 1,
+      "property": "b10-revocable-without-a-log",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-5",
+      "run": 1,
+      "property": "b11-one-host-at-a-time",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-5",
+      "run": 1,
+      "property": "b12-no-grant-after-revocation",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-5",
+      "run": 1,
+      "property": "b13-granted-row-takes-effect",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-5",
+      "run": 1,
+      "property": "b14-nothing-after-the-result",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-5",
+      "run": 1,
+      "property": "b15-no-orphan-beside-an-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-5",
+      "run": 1,
+      "property": "b16-revoked-while-there",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-5",
+      "run": 1,
+      "property": "b17-over-is-granted-nothing",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-5",
+      "run": 1,
+      "property": "b18-over-is-ended-soon",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-5",
+      "run": 1,
+      "property": "b19-over-cannot-succeed",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-5",
+      "run": 1,
+      "property": "b20-servers-end-too",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-5",
+      "run": 1,
+      "property": "b21-an-end-has-its-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-5",
+      "run": 1,
+      "property": "b22-over-is-read-no-further",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-5",
+      "run": 1,
+      "property": "b23-unrecorded-is-not-claimed",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-5",
+      "run": 1,
+      "property": "commands_sent",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-5",
+      "run": 1,
+      "property": "attempts_launched",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-5",
+      "run": 1,
+      "property": "attempts_succeeded",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-5",
+      "run": 1,
+      "property": "daemons_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-5",
+      "run": 1,
+      "property": "rows_not_written",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-5",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-6",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop",
+      "observed": "1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-6",
+      "run": 1,
+      "property": "b1-revoked-is-over",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-6",
+      "run": 1,
+      "property": "b2-no-success-after-revoked-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-6",
+      "run": 1,
+      "property": "b3-extension-has-its-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-6",
+      "run": 1,
+      "property": "b4-failed-renewal-changes-nothing",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-6",
+      "run": 1,
+      "property": "b5-one-fenced-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-6",
+      "run": 1,
+      "property": "b6-ends-with-its-lease",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-6",
+      "run": 1,
+      "property": "b7-nothing-new-without-a-log",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-6",
+      "run": 1,
+      "property": "b8-success-has-its-stop-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-6",
+      "run": 1,
+      "property": "b9-runs-under-its-policy",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-6",
+      "run": 1,
+      "property": "b10-revocable-without-a-log",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-6",
+      "run": 1,
+      "property": "b11-one-host-at-a-time",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-6",
+      "run": 1,
+      "property": "b12-no-grant-after-revocation",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-6",
+      "run": 1,
+      "property": "b13-granted-row-takes-effect",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-6",
+      "run": 1,
+      "property": "b14-nothing-after-the-result",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-6",
+      "run": 1,
+      "property": "b15-no-orphan-beside-an-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-6",
+      "run": 1,
+      "property": "b16-revoked-while-there",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-6",
+      "run": 1,
+      "property": "b17-over-is-granted-nothing",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-6",
+      "run": 1,
+      "property": "b18-over-is-ended-soon",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-6",
+      "run": 1,
+      "property": "b19-over-cannot-succeed",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-6",
+      "run": 1,
+      "property": "b20-servers-end-too",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-6",
+      "run": 1,
+      "property": "b21-an-end-has-its-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-6",
+      "run": 1,
+      "property": "b22-over-is-read-no-further",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-6",
+      "run": 1,
+      "property": "b23-unrecorded-is-not-claimed",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-6",
+      "run": 1,
+      "property": "commands_sent",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-6",
+      "run": 1,
+      "property": "attempts_launched",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-6",
+      "run": 1,
+      "property": "attempts_succeeded",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-6",
+      "run": 1,
+      "property": "daemons_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-6",
+      "run": 1,
+      "property": "rows_not_written",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-6",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-7",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop",
+      "observed": "1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-7",
+      "run": 1,
+      "property": "b1-revoked-is-over",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-7",
+      "run": 1,
+      "property": "b2-no-success-after-revoked-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-7",
+      "run": 1,
+      "property": "b3-extension-has-its-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-7",
+      "run": 1,
+      "property": "b4-failed-renewal-changes-nothing",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-7",
+      "run": 1,
+      "property": "b5-one-fenced-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-7",
+      "run": 1,
+      "property": "b6-ends-with-its-lease",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-7",
+      "run": 1,
+      "property": "b7-nothing-new-without-a-log",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-7",
+      "run": 1,
+      "property": "b8-success-has-its-stop-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-7",
+      "run": 1,
+      "property": "b9-runs-under-its-policy",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-7",
+      "run": 1,
+      "property": "b10-revocable-without-a-log",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-7",
+      "run": 1,
+      "property": "b11-one-host-at-a-time",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-7",
+      "run": 1,
+      "property": "b12-no-grant-after-revocation",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-7",
+      "run": 1,
+      "property": "b13-granted-row-takes-effect",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-7",
+      "run": 1,
+      "property": "b14-nothing-after-the-result",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-7",
+      "run": 1,
+      "property": "b15-no-orphan-beside-an-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-7",
+      "run": 1,
+      "property": "b16-revoked-while-there",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-7",
+      "run": 1,
+      "property": "b17-over-is-granted-nothing",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-7",
+      "run": 1,
+      "property": "b18-over-is-ended-soon",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-7",
+      "run": 1,
+      "property": "b19-over-cannot-succeed",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-7",
+      "run": 1,
+      "property": "b20-servers-end-too",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-7",
+      "run": 1,
+      "property": "b21-an-end-has-its-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-7",
+      "run": 1,
+      "property": "b22-over-is-read-no-further",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-7",
+      "run": 1,
+      "property": "b23-unrecorded-is-not-claimed",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-7",
+      "run": 1,
+      "property": "commands_sent",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-7",
+      "run": 1,
+      "property": "attempts_launched",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-7",
+      "run": 1,
+      "property": "attempts_succeeded",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-7",
+      "run": 1,
+      "property": "daemons_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-7",
+      "run": 1,
+      "property": "rows_not_written",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-7",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-8",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop",
+      "observed": "1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-8",
+      "run": 1,
+      "property": "b1-revoked-is-over",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-8",
+      "run": 1,
+      "property": "b2-no-success-after-revoked-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-8",
+      "run": 1,
+      "property": "b3-extension-has-its-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-8",
+      "run": 1,
+      "property": "b4-failed-renewal-changes-nothing",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-8",
+      "run": 1,
+      "property": "b5-one-fenced-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-8",
+      "run": 1,
+      "property": "b6-ends-with-its-lease",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-8",
+      "run": 1,
+      "property": "b7-nothing-new-without-a-log",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-8",
+      "run": 1,
+      "property": "b8-success-has-its-stop-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-8",
+      "run": 1,
+      "property": "b9-runs-under-its-policy",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-8",
+      "run": 1,
+      "property": "b10-revocable-without-a-log",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-8",
+      "run": 1,
+      "property": "b11-one-host-at-a-time",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-8",
+      "run": 1,
+      "property": "b12-no-grant-after-revocation",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-8",
+      "run": 1,
+      "property": "b13-granted-row-takes-effect",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-8",
+      "run": 1,
+      "property": "b14-nothing-after-the-result",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-8",
+      "run": 1,
+      "property": "b15-no-orphan-beside-an-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-8",
+      "run": 1,
+      "property": "b16-revoked-while-there",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-8",
+      "run": 1,
+      "property": "b17-over-is-granted-nothing",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-8",
+      "run": 1,
+      "property": "b18-over-is-ended-soon",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-8",
+      "run": 1,
+      "property": "b19-over-cannot-succeed",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-8",
+      "run": 1,
+      "property": "b20-servers-end-too",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-8",
+      "run": 1,
+      "property": "b21-an-end-has-its-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-8",
+      "run": 1,
+      "property": "b22-over-is-read-no-further",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-8",
+      "run": 1,
+      "property": "b23-unrecorded-is-not-claimed",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-8",
+      "run": 1,
+      "property": "commands_sent",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-8",
+      "run": 1,
+      "property": "attempts_launched",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-8",
+      "run": 1,
+      "property": "attempts_succeeded",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-8",
+      "run": 1,
+      "property": "daemons_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-8",
+      "run": 1,
+      "property": "rows_not_written",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-8",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-9",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop",
+      "observed": "1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-9",
+      "run": 1,
+      "property": "b1-revoked-is-over",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-9",
+      "run": 1,
+      "property": "b2-no-success-after-revoked-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-9",
+      "run": 1,
+      "property": "b3-extension-has-its-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-9",
+      "run": 1,
+      "property": "b4-failed-renewal-changes-nothing",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-9",
+      "run": 1,
+      "property": "b5-one-fenced-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-9",
+      "run": 1,
+      "property": "b6-ends-with-its-lease",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-9",
+      "run": 1,
+      "property": "b7-nothing-new-without-a-log",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-9",
+      "run": 1,
+      "property": "b8-success-has-its-stop-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-9",
+      "run": 1,
+      "property": "b9-runs-under-its-policy",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-9",
+      "run": 1,
+      "property": "b10-revocable-without-a-log",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-9",
+      "run": 1,
+      "property": "b11-one-host-at-a-time",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-9",
+      "run": 1,
+      "property": "b12-no-grant-after-revocation",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-9",
+      "run": 1,
+      "property": "b13-granted-row-takes-effect",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-9",
+      "run": 1,
+      "property": "b14-nothing-after-the-result",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-9",
+      "run": 1,
+      "property": "b15-no-orphan-beside-an-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-9",
+      "run": 1,
+      "property": "b16-revoked-while-there",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-9",
+      "run": 1,
+      "property": "b17-over-is-granted-nothing",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-9",
+      "run": 1,
+      "property": "b18-over-is-ended-soon",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-9",
+      "run": 1,
+      "property": "b19-over-cannot-succeed",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-9",
+      "run": 1,
+      "property": "b20-servers-end-too",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-9",
+      "run": 1,
+      "property": "b21-an-end-has-its-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-9",
+      "run": 1,
+      "property": "b22-over-is-read-no-further",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-9",
+      "run": 1,
+      "property": "b23-unrecorded-is-not-claimed",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-9",
+      "run": 1,
+      "property": "commands_sent",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-9",
+      "run": 1,
+      "property": "attempts_launched",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-9",
+      "run": 1,
+      "property": "attempts_succeeded",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-9",
+      "run": 1,
+      "property": "daemons_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-9",
+      "run": 1,
+      "property": "rows_not_written",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "capability-not-stored-4ede5de-run-9",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    }
+  ],
+  "limitations": [
+    "Each verdict compares one observed run with the set a finite model sweep produced; agreement is not a proof.",
+    "Observed runs are implementation tests of Sandbox on one host, not production observations or benchmarks.",
+    "A property the harness could not see is not_observable, never a pass.",
+    "A discrepancy is a reason to triage (ADR-0052 §7): model error, harness error, under-specified prediction, or a real defect; it is not by itself a finding about Sandbox."
+  ]
+}
+

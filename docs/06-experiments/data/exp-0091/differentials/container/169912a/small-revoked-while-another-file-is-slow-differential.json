@@ -1,0 +1,3042 @@
+{
+  "schema": "chronos-differential/1",
+  "evidence_class": "comparison of a simulated result with an implementation test",
+  "name": "small-revoked-while-another-file-is-slow",
+  "model": "sandbox-authority-169912a",
+  "model_source": "sandbox@169912a132ebc407c009d09f58603424196153e9 (draft pull request 33, not merged)",
+  "system_revision": "169912a132ebc407c009d09f58603424196153e9",
+  "prediction": {
+    "file": "small-revoked-while-another-file-is-slow-prediction.json",
+    "sha256": "553e2c7d082318d26325e0500fdd998690c3e3ab4bae57e094f599b4aefa6de4",
+    "runs": 1000
+  },
+  "observations": [
+    {
+      "name": "small-revoked-while-another-file-is-slow-169912a-run-1",
+      "file": "run-1.json",
+      "sha256": "db06f607314359454819e91db9feece70d3183515b93a41606eedd3f67fff3ef",
+      "evidence_class": "implementation test (Sandbox, local host)",
+      "harness": "sandbox code/tests/chronos-authority",
+      "harness_revision": "447138d894ac7cefb04ffd987266b8f16b5d7c1a",
+      "time_mapping": "1 tick = 100 ms for the start of commands, work, leases, reading and faults; a step takes as long as it takes, and Sandbox counts leases in whole seconds",
+      "injected": [
+        "t=45 slow before store-book for 50 ticks"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "small-revoked-while-another-file-is-slow-169912a-run-10",
+      "file": "run-10.json",
+      "sha256": "ebdf085790c544c94fdcca163ba009b292b7c73e2069b84c1ddc64863b225d23",
+      "evidence_class": "implementation test (Sandbox, local host)",
+      "harness": "sandbox code/tests/chronos-authority",
+      "harness_revision": "447138d894ac7cefb04ffd987266b8f16b5d7c1a",
+      "time_mapping": "1 tick = 100 ms for the start of commands, work, leases, reading and faults; a step takes as long as it takes, and Sandbox counts leases in whole seconds",
+      "injected": [
+        "t=45 slow before store-book for 50 ticks"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "small-revoked-while-another-file-is-slow-169912a-run-2",
+      "file": "run-2.json",
+      "sha256": "5c6dc2d6b60da8d0042659a4f9d39f64cf8a543c1e90f2df538501e0e9e0d429",
+      "evidence_class": "implementation test (Sandbox, local host)",
+      "harness": "sandbox code/tests/chronos-authority",
+      "harness_revision": "447138d894ac7cefb04ffd987266b8f16b5d7c1a",
+      "time_mapping": "1 tick = 100 ms for the start of commands, work, leases, reading and faults; a step takes as long as it takes, and Sandbox counts leases in whole seconds",
+      "injected": [
+        "t=45 slow before store-book for 50 ticks"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "small-revoked-while-another-file-is-slow-169912a-run-3",
+      "file": "run-3.json",
+      "sha256": "b132f1a7d5484c49195f3a61dff9f073fd72e76c3dcab7276ddff813ba65e172",
+      "evidence_class": "implementation test (Sandbox, local host)",
+      "harness": "sandbox code/tests/chronos-authority",
+      "harness_revision": "447138d894ac7cefb04ffd987266b8f16b5d7c1a",
+      "time_mapping": "1 tick = 100 ms for the start of commands, work, leases, reading and faults; a step takes as long as it takes, and Sandbox counts leases in whole seconds",
+      "injected": [
+        "t=45 slow before store-book for 50 ticks"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "small-revoked-while-another-file-is-slow-169912a-run-4",
+      "file": "run-4.json",
+      "sha256": "727a3c61433d13f58d35a8cecdbc598fb3092c047313e421303ef130deaa4d33",
+      "evidence_class": "implementation test (Sandbox, local host)",
+      "harness": "sandbox code/tests/chronos-authority",
+      "harness_revision": "447138d894ac7cefb04ffd987266b8f16b5d7c1a",
+      "time_mapping": "1 tick = 100 ms for the start of commands, work, leases, reading and faults; a step takes as long as it takes, and Sandbox counts leases in whole seconds",
+      "injected": [
+        "t=45 slow before store-book for 50 ticks"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "small-revoked-while-another-file-is-slow-169912a-run-5",
+      "file": "run-5.json",
+      "sha256": "98e6b029d5d0a9bf029b7907fe17c1219bba39266e9834549fc516b5738dede0",
+      "evidence_class": "implementation test (Sandbox, local host)",
+      "harness": "sandbox code/tests/chronos-authority",
+      "harness_revision": "447138d894ac7cefb04ffd987266b8f16b5d7c1a",
+      "time_mapping": "1 tick = 100 ms for the start of commands, work, leases, reading and faults; a step takes as long as it takes, and Sandbox counts leases in whole seconds",
+      "injected": [
+        "t=45 slow before store-book for 50 ticks"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "small-revoked-while-another-file-is-slow-169912a-run-6",
+      "file": "run-6.json",
+      "sha256": "5bfdc23f49e4f5a6017e0400efa2b54a3d0d19d70c1e85bf854c26fecdb53902",
+      "evidence_class": "implementation test (Sandbox, local host)",
+      "harness": "sandbox code/tests/chronos-authority",
+      "harness_revision": "447138d894ac7cefb04ffd987266b8f16b5d7c1a",
+      "time_mapping": "1 tick = 100 ms for the start of commands, work, leases, reading and faults; a step takes as long as it takes, and Sandbox counts leases in whole seconds",
+      "injected": [
+        "t=45 slow before store-book for 50 ticks"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "small-revoked-while-another-file-is-slow-169912a-run-7",
+      "file": "run-7.json",
+      "sha256": "6dce52e7b38eaec3777864055a76eb66733a812a2c2b11ad493bdf5cd7781da6",
+      "evidence_class": "implementation test (Sandbox, local host)",
+      "harness": "sandbox code/tests/chronos-authority",
+      "harness_revision": "447138d894ac7cefb04ffd987266b8f16b5d7c1a",
+      "time_mapping": "1 tick = 100 ms for the start of commands, work, leases, reading and faults; a step takes as long as it takes, and Sandbox counts leases in whole seconds",
+      "injected": [
+        "t=45 slow before store-book for 50 ticks"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "small-revoked-while-another-file-is-slow-169912a-run-8",
+      "file": "run-8.json",
+      "sha256": "7ae4f11313984bab49702a01de7646ff753bb1bbab887fdbdfd0179adec11f59",
+      "evidence_class": "implementation test (Sandbox, local host)",
+      "harness": "sandbox code/tests/chronos-authority",
+      "harness_revision": "447138d894ac7cefb04ffd987266b8f16b5d7c1a",
+      "time_mapping": "1 tick = 100 ms for the start of commands, work, leases, reading and faults; a step takes as long as it takes, and Sandbox counts leases in whole seconds",
+      "injected": [
+        "t=45 slow before store-book for 50 ticks"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "small-revoked-while-another-file-is-slow-169912a-run-9",
+      "file": "run-9.json",
+      "sha256": "b293d6bdb9537956681dbd6f78f5b3d121f8e147fbb0943c9bb88ab197a8fa7d",
+      "evidence_class": "implementation test (Sandbox, local host)",
+      "harness": "sandbox code/tests/chronos-authority",
+      "harness_revision": "447138d894ac7cefb04ffd987266b8f16b5d7c1a",
+      "time_mapping": "1 tick = 100 ms for the start of commands, work, leases, reading and faults; a step takes as long as it takes, and Sandbox counts leases in whole seconds",
+      "injected": [
+        "t=45 slow before store-book for 50 ticks"
+      ],
+      "runs": 1
+    }
+  ],
+  "summary": {
+    "agree": 160,
+    "reproduced": 0,
+    "discrepancy": 0,
+    "not_observable": 0,
+    "not_exercised": 160
+  },
+  "discrepancies": 0,
+  "verdicts": [
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-1",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.session.revoked,3.session.revoked,1.session.stop",
+      "observed": "1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.session.revoked,3.session.revoked,1.session.stop",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-1",
+      "run": 1,
+      "property": "b1-revoked-is-over",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-1",
+      "run": 1,
+      "property": "b2-no-success-after-revoked-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-1",
+      "run": 1,
+      "property": "b3-extension-has-its-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-1",
+      "run": 1,
+      "property": "b4-failed-renewal-changes-nothing",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-1",
+      "run": 1,
+      "property": "b5-one-fenced-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-1",
+      "run": 1,
+      "property": "b6-ends-with-its-lease",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-1",
+      "run": 1,
+      "property": "b7-nothing-new-without-a-log",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-1",
+      "run": 1,
+      "property": "b8-success-has-its-stop-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-1",
+      "run": 1,
+      "property": "b9-runs-under-its-policy",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-1",
+      "run": 1,
+      "property": "b10-revocable-without-a-log",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-1",
+      "run": 1,
+      "property": "b11-one-host-at-a-time",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-1",
+      "run": 1,
+      "property": "b12-no-grant-after-revocation",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-1",
+      "run": 1,
+      "property": "b13-granted-row-takes-effect",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-1",
+      "run": 1,
+      "property": "b14-nothing-after-the-result",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-1",
+      "run": 1,
+      "property": "b15-no-orphan-beside-an-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-1",
+      "run": 1,
+      "property": "b16-revoked-while-there",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-1",
+      "run": 1,
+      "property": "b17-over-is-granted-nothing",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-1",
+      "run": 1,
+      "property": "b18-over-is-ended-soon",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-1",
+      "run": 1,
+      "property": "b19-over-cannot-succeed",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-1",
+      "run": 1,
+      "property": "b20-servers-end-too",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-1",
+      "run": 1,
+      "property": "b21-an-end-has-its-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-1",
+      "run": 1,
+      "property": "b22-over-is-read-no-further",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-1",
+      "run": 1,
+      "property": "b23-unrecorded-is-not-claimed",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-1",
+      "run": 1,
+      "property": "b24-over-is-not-launched",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-1",
+      "run": 1,
+      "property": "b25-no-revocation-waits-for-a-file",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-1",
+      "run": 1,
+      "property": "commands_sent",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-1",
+      "run": 1,
+      "property": "attempts_launched",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-1",
+      "run": 1,
+      "property": "attempts_succeeded",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-1",
+      "run": 1,
+      "property": "daemons_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-1",
+      "run": 1,
+      "property": "rows_not_written",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-1",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-10",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.session.revoked,3.session.revoked,1.session.stop",
+      "observed": "1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.session.revoked,3.session.revoked,1.session.stop",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-10",
+      "run": 1,
+      "property": "b1-revoked-is-over",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-10",
+      "run": 1,
+      "property": "b2-no-success-after-revoked-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-10",
+      "run": 1,
+      "property": "b3-extension-has-its-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-10",
+      "run": 1,
+      "property": "b4-failed-renewal-changes-nothing",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-10",
+      "run": 1,
+      "property": "b5-one-fenced-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-10",
+      "run": 1,
+      "property": "b6-ends-with-its-lease",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-10",
+      "run": 1,
+      "property": "b7-nothing-new-without-a-log",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-10",
+      "run": 1,
+      "property": "b8-success-has-its-stop-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-10",
+      "run": 1,
+      "property": "b9-runs-under-its-policy",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-10",
+      "run": 1,
+      "property": "b10-revocable-without-a-log",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-10",
+      "run": 1,
+      "property": "b11-one-host-at-a-time",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-10",
+      "run": 1,
+      "property": "b12-no-grant-after-revocation",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-10",
+      "run": 1,
+      "property": "b13-granted-row-takes-effect",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-10",
+      "run": 1,
+      "property": "b14-nothing-after-the-result",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-10",
+      "run": 1,
+      "property": "b15-no-orphan-beside-an-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-10",
+      "run": 1,
+      "property": "b16-revoked-while-there",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-10",
+      "run": 1,
+      "property": "b17-over-is-granted-nothing",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-10",
+      "run": 1,
+      "property": "b18-over-is-ended-soon",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-10",
+      "run": 1,
+      "property": "b19-over-cannot-succeed",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-10",
+      "run": 1,
+      "property": "b20-servers-end-too",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-10",
+      "run": 1,
+      "property": "b21-an-end-has-its-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-10",
+      "run": 1,
+      "property": "b22-over-is-read-no-further",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-10",
+      "run": 1,
+      "property": "b23-unrecorded-is-not-claimed",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-10",
+      "run": 1,
+      "property": "b24-over-is-not-launched",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-10",
+      "run": 1,
+      "property": "b25-no-revocation-waits-for-a-file",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-10",
+      "run": 1,
+      "property": "commands_sent",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-10",
+      "run": 1,
+      "property": "attempts_launched",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-10",
+      "run": 1,
+      "property": "attempts_succeeded",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-10",
+      "run": 1,
+      "property": "daemons_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-10",
+      "run": 1,
+      "property": "rows_not_written",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-10",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-2",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.session.revoked,3.session.revoked,1.session.stop",
+      "observed": "1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.session.revoked,3.session.revoked,1.session.stop",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-2",
+      "run": 1,
+      "property": "b1-revoked-is-over",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-2",
+      "run": 1,
+      "property": "b2-no-success-after-revoked-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-2",
+      "run": 1,
+      "property": "b3-extension-has-its-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-2",
+      "run": 1,
+      "property": "b4-failed-renewal-changes-nothing",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-2",
+      "run": 1,
+      "property": "b5-one-fenced-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-2",
+      "run": 1,
+      "property": "b6-ends-with-its-lease",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-2",
+      "run": 1,
+      "property": "b7-nothing-new-without-a-log",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-2",
+      "run": 1,
+      "property": "b8-success-has-its-stop-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-2",
+      "run": 1,
+      "property": "b9-runs-under-its-policy",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-2",
+      "run": 1,
+      "property": "b10-revocable-without-a-log",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-2",
+      "run": 1,
+      "property": "b11-one-host-at-a-time",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-2",
+      "run": 1,
+      "property": "b12-no-grant-after-revocation",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-2",
+      "run": 1,
+      "property": "b13-granted-row-takes-effect",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-2",
+      "run": 1,
+      "property": "b14-nothing-after-the-result",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-2",
+      "run": 1,
+      "property": "b15-no-orphan-beside-an-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-2",
+      "run": 1,
+      "property": "b16-revoked-while-there",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-2",
+      "run": 1,
+      "property": "b17-over-is-granted-nothing",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-2",
+      "run": 1,
+      "property": "b18-over-is-ended-soon",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-2",
+      "run": 1,
+      "property": "b19-over-cannot-succeed",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-2",
+      "run": 1,
+      "property": "b20-servers-end-too",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-2",
+      "run": 1,
+      "property": "b21-an-end-has-its-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-2",
+      "run": 1,
+      "property": "b22-over-is-read-no-further",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-2",
+      "run": 1,
+      "property": "b23-unrecorded-is-not-claimed",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-2",
+      "run": 1,
+      "property": "b24-over-is-not-launched",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-2",
+      "run": 1,
+      "property": "b25-no-revocation-waits-for-a-file",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-2",
+      "run": 1,
+      "property": "commands_sent",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-2",
+      "run": 1,
+      "property": "attempts_launched",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-2",
+      "run": 1,
+      "property": "attempts_succeeded",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-2",
+      "run": 1,
+      "property": "daemons_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-2",
+      "run": 1,
+      "property": "rows_not_written",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-2",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-3",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.session.revoked,3.session.revoked,1.session.stop",
+      "observed": "1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.session.revoked,3.session.revoked,1.session.stop",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-3",
+      "run": 1,
+      "property": "b1-revoked-is-over",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-3",
+      "run": 1,
+      "property": "b2-no-success-after-revoked-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-3",
+      "run": 1,
+      "property": "b3-extension-has-its-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-3",
+      "run": 1,
+      "property": "b4-failed-renewal-changes-nothing",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-3",
+      "run": 1,
+      "property": "b5-one-fenced-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-3",
+      "run": 1,
+      "property": "b6-ends-with-its-lease",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-3",
+      "run": 1,
+      "property": "b7-nothing-new-without-a-log",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-3",
+      "run": 1,
+      "property": "b8-success-has-its-stop-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-3",
+      "run": 1,
+      "property": "b9-runs-under-its-policy",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-3",
+      "run": 1,
+      "property": "b10-revocable-without-a-log",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-3",
+      "run": 1,
+      "property": "b11-one-host-at-a-time",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-3",
+      "run": 1,
+      "property": "b12-no-grant-after-revocation",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-3",
+      "run": 1,
+      "property": "b13-granted-row-takes-effect",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-3",
+      "run": 1,
+      "property": "b14-nothing-after-the-result",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-3",
+      "run": 1,
+      "property": "b15-no-orphan-beside-an-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-3",
+      "run": 1,
+      "property": "b16-revoked-while-there",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-3",
+      "run": 1,
+      "property": "b17-over-is-granted-nothing",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-3",
+      "run": 1,
+      "property": "b18-over-is-ended-soon",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-3",
+      "run": 1,
+      "property": "b19-over-cannot-succeed",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-3",
+      "run": 1,
+      "property": "b20-servers-end-too",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-3",
+      "run": 1,
+      "property": "b21-an-end-has-its-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-3",
+      "run": 1,
+      "property": "b22-over-is-read-no-further",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-3",
+      "run": 1,
+      "property": "b23-unrecorded-is-not-claimed",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-3",
+      "run": 1,
+      "property": "b24-over-is-not-launched",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-3",
+      "run": 1,
+      "property": "b25-no-revocation-waits-for-a-file",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-3",
+      "run": 1,
+      "property": "commands_sent",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-3",
+      "run": 1,
+      "property": "attempts_launched",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-3",
+      "run": 1,
+      "property": "attempts_succeeded",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-3",
+      "run": 1,
+      "property": "daemons_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-3",
+      "run": 1,
+      "property": "rows_not_written",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-3",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-4",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.session.revoked,3.session.revoked,1.session.stop",
+      "observed": "1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.session.revoked,3.session.revoked,1.session.stop",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-4",
+      "run": 1,
+      "property": "b1-revoked-is-over",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-4",
+      "run": 1,
+      "property": "b2-no-success-after-revoked-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-4",
+      "run": 1,
+      "property": "b3-extension-has-its-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-4",
+      "run": 1,
+      "property": "b4-failed-renewal-changes-nothing",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-4",
+      "run": 1,
+      "property": "b5-one-fenced-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-4",
+      "run": 1,
+      "property": "b6-ends-with-its-lease",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-4",
+      "run": 1,
+      "property": "b7-nothing-new-without-a-log",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-4",
+      "run": 1,
+      "property": "b8-success-has-its-stop-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-4",
+      "run": 1,
+      "property": "b9-runs-under-its-policy",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-4",
+      "run": 1,
+      "property": "b10-revocable-without-a-log",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-4",
+      "run": 1,
+      "property": "b11-one-host-at-a-time",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-4",
+      "run": 1,
+      "property": "b12-no-grant-after-revocation",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-4",
+      "run": 1,
+      "property": "b13-granted-row-takes-effect",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-4",
+      "run": 1,
+      "property": "b14-nothing-after-the-result",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-4",
+      "run": 1,
+      "property": "b15-no-orphan-beside-an-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-4",
+      "run": 1,
+      "property": "b16-revoked-while-there",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-4",
+      "run": 1,
+      "property": "b17-over-is-granted-nothing",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-4",
+      "run": 1,
+      "property": "b18-over-is-ended-soon",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-4",
+      "run": 1,
+      "property": "b19-over-cannot-succeed",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-4",
+      "run": 1,
+      "property": "b20-servers-end-too",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-4",
+      "run": 1,
+      "property": "b21-an-end-has-its-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-4",
+      "run": 1,
+      "property": "b22-over-is-read-no-further",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-4",
+      "run": 1,
+      "property": "b23-unrecorded-is-not-claimed",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-4",
+      "run": 1,
+      "property": "b24-over-is-not-launched",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-4",
+      "run": 1,
+      "property": "b25-no-revocation-waits-for-a-file",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-4",
+      "run": 1,
+      "property": "commands_sent",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-4",
+      "run": 1,
+      "property": "attempts_launched",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-4",
+      "run": 1,
+      "property": "attempts_succeeded",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-4",
+      "run": 1,
+      "property": "daemons_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-4",
+      "run": 1,
+      "property": "rows_not_written",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-4",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-5",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.session.revoked,3.session.revoked,1.session.stop",
+      "observed": "1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.session.revoked,3.session.revoked,1.session.stop",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-5",
+      "run": 1,
+      "property": "b1-revoked-is-over",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-5",
+      "run": 1,
+      "property": "b2-no-success-after-revoked-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-5",
+      "run": 1,
+      "property": "b3-extension-has-its-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-5",
+      "run": 1,
+      "property": "b4-failed-renewal-changes-nothing",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-5",
+      "run": 1,
+      "property": "b5-one-fenced-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-5",
+      "run": 1,
+      "property": "b6-ends-with-its-lease",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-5",
+      "run": 1,
+      "property": "b7-nothing-new-without-a-log",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-5",
+      "run": 1,
+      "property": "b8-success-has-its-stop-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-5",
+      "run": 1,
+      "property": "b9-runs-under-its-policy",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-5",
+      "run": 1,
+      "property": "b10-revocable-without-a-log",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-5",
+      "run": 1,
+      "property": "b11-one-host-at-a-time",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-5",
+      "run": 1,
+      "property": "b12-no-grant-after-revocation",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-5",
+      "run": 1,
+      "property": "b13-granted-row-takes-effect",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-5",
+      "run": 1,
+      "property": "b14-nothing-after-the-result",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-5",
+      "run": 1,
+      "property": "b15-no-orphan-beside-an-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-5",
+      "run": 1,
+      "property": "b16-revoked-while-there",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-5",
+      "run": 1,
+      "property": "b17-over-is-granted-nothing",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-5",
+      "run": 1,
+      "property": "b18-over-is-ended-soon",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-5",
+      "run": 1,
+      "property": "b19-over-cannot-succeed",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-5",
+      "run": 1,
+      "property": "b20-servers-end-too",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-5",
+      "run": 1,
+      "property": "b21-an-end-has-its-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-5",
+      "run": 1,
+      "property": "b22-over-is-read-no-further",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-5",
+      "run": 1,
+      "property": "b23-unrecorded-is-not-claimed",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-5",
+      "run": 1,
+      "property": "b24-over-is-not-launched",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-5",
+      "run": 1,
+      "property": "b25-no-revocation-waits-for-a-file",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-5",
+      "run": 1,
+      "property": "commands_sent",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-5",
+      "run": 1,
+      "property": "attempts_launched",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-5",
+      "run": 1,
+      "property": "attempts_succeeded",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-5",
+      "run": 1,
+      "property": "daemons_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-5",
+      "run": 1,
+      "property": "rows_not_written",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-5",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-6",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.session.revoked,3.session.revoked,1.session.stop",
+      "observed": "1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.session.revoked,3.session.revoked,1.session.stop",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-6",
+      "run": 1,
+      "property": "b1-revoked-is-over",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-6",
+      "run": 1,
+      "property": "b2-no-success-after-revoked-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-6",
+      "run": 1,
+      "property": "b3-extension-has-its-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-6",
+      "run": 1,
+      "property": "b4-failed-renewal-changes-nothing",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-6",
+      "run": 1,
+      "property": "b5-one-fenced-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-6",
+      "run": 1,
+      "property": "b6-ends-with-its-lease",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-6",
+      "run": 1,
+      "property": "b7-nothing-new-without-a-log",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-6",
+      "run": 1,
+      "property": "b8-success-has-its-stop-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-6",
+      "run": 1,
+      "property": "b9-runs-under-its-policy",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-6",
+      "run": 1,
+      "property": "b10-revocable-without-a-log",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-6",
+      "run": 1,
+      "property": "b11-one-host-at-a-time",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-6",
+      "run": 1,
+      "property": "b12-no-grant-after-revocation",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-6",
+      "run": 1,
+      "property": "b13-granted-row-takes-effect",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-6",
+      "run": 1,
+      "property": "b14-nothing-after-the-result",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-6",
+      "run": 1,
+      "property": "b15-no-orphan-beside-an-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-6",
+      "run": 1,
+      "property": "b16-revoked-while-there",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-6",
+      "run": 1,
+      "property": "b17-over-is-granted-nothing",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-6",
+      "run": 1,
+      "property": "b18-over-is-ended-soon",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-6",
+      "run": 1,
+      "property": "b19-over-cannot-succeed",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-6",
+      "run": 1,
+      "property": "b20-servers-end-too",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-6",
+      "run": 1,
+      "property": "b21-an-end-has-its-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-6",
+      "run": 1,
+      "property": "b22-over-is-read-no-further",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-6",
+      "run": 1,
+      "property": "b23-unrecorded-is-not-claimed",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-6",
+      "run": 1,
+      "property": "b24-over-is-not-launched",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-6",
+      "run": 1,
+      "property": "b25-no-revocation-waits-for-a-file",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-6",
+      "run": 1,
+      "property": "commands_sent",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-6",
+      "run": 1,
+      "property": "attempts_launched",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-6",
+      "run": 1,
+      "property": "attempts_succeeded",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-6",
+      "run": 1,
+      "property": "daemons_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-6",
+      "run": 1,
+      "property": "rows_not_written",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-6",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-7",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.session.revoked,3.session.revoked,1.session.stop",
+      "observed": "1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.session.revoked,3.session.revoked,1.session.stop",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-7",
+      "run": 1,
+      "property": "b1-revoked-is-over",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-7",
+      "run": 1,
+      "property": "b2-no-success-after-revoked-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-7",
+      "run": 1,
+      "property": "b3-extension-has-its-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-7",
+      "run": 1,
+      "property": "b4-failed-renewal-changes-nothing",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-7",
+      "run": 1,
+      "property": "b5-one-fenced-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-7",
+      "run": 1,
+      "property": "b6-ends-with-its-lease",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-7",
+      "run": 1,
+      "property": "b7-nothing-new-without-a-log",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-7",
+      "run": 1,
+      "property": "b8-success-has-its-stop-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-7",
+      "run": 1,
+      "property": "b9-runs-under-its-policy",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-7",
+      "run": 1,
+      "property": "b10-revocable-without-a-log",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-7",
+      "run": 1,
+      "property": "b11-one-host-at-a-time",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-7",
+      "run": 1,
+      "property": "b12-no-grant-after-revocation",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-7",
+      "run": 1,
+      "property": "b13-granted-row-takes-effect",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-7",
+      "run": 1,
+      "property": "b14-nothing-after-the-result",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-7",
+      "run": 1,
+      "property": "b15-no-orphan-beside-an-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-7",
+      "run": 1,
+      "property": "b16-revoked-while-there",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-7",
+      "run": 1,
+      "property": "b17-over-is-granted-nothing",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-7",
+      "run": 1,
+      "property": "b18-over-is-ended-soon",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-7",
+      "run": 1,
+      "property": "b19-over-cannot-succeed",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-7",
+      "run": 1,
+      "property": "b20-servers-end-too",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-7",
+      "run": 1,
+      "property": "b21-an-end-has-its-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-7",
+      "run": 1,
+      "property": "b22-over-is-read-no-further",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-7",
+      "run": 1,
+      "property": "b23-unrecorded-is-not-claimed",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-7",
+      "run": 1,
+      "property": "b24-over-is-not-launched",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-7",
+      "run": 1,
+      "property": "b25-no-revocation-waits-for-a-file",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-7",
+      "run": 1,
+      "property": "commands_sent",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-7",
+      "run": 1,
+      "property": "attempts_launched",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-7",
+      "run": 1,
+      "property": "attempts_succeeded",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-7",
+      "run": 1,
+      "property": "daemons_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-7",
+      "run": 1,
+      "property": "rows_not_written",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-7",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-8",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.session.revoked,3.session.revoked,1.session.stop",
+      "observed": "1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.session.revoked,3.session.revoked,1.session.stop",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-8",
+      "run": 1,
+      "property": "b1-revoked-is-over",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-8",
+      "run": 1,
+      "property": "b2-no-success-after-revoked-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-8",
+      "run": 1,
+      "property": "b3-extension-has-its-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-8",
+      "run": 1,
+      "property": "b4-failed-renewal-changes-nothing",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-8",
+      "run": 1,
+      "property": "b5-one-fenced-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-8",
+      "run": 1,
+      "property": "b6-ends-with-its-lease",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-8",
+      "run": 1,
+      "property": "b7-nothing-new-without-a-log",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-8",
+      "run": 1,
+      "property": "b8-success-has-its-stop-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-8",
+      "run": 1,
+      "property": "b9-runs-under-its-policy",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-8",
+      "run": 1,
+      "property": "b10-revocable-without-a-log",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-8",
+      "run": 1,
+      "property": "b11-one-host-at-a-time",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-8",
+      "run": 1,
+      "property": "b12-no-grant-after-revocation",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-8",
+      "run": 1,
+      "property": "b13-granted-row-takes-effect",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-8",
+      "run": 1,
+      "property": "b14-nothing-after-the-result",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-8",
+      "run": 1,
+      "property": "b15-no-orphan-beside-an-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-8",
+      "run": 1,
+      "property": "b16-revoked-while-there",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-8",
+      "run": 1,
+      "property": "b17-over-is-granted-nothing",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-8",
+      "run": 1,
+      "property": "b18-over-is-ended-soon",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-8",
+      "run": 1,
+      "property": "b19-over-cannot-succeed",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-8",
+      "run": 1,
+      "property": "b20-servers-end-too",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-8",
+      "run": 1,
+      "property": "b21-an-end-has-its-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-8",
+      "run": 1,
+      "property": "b22-over-is-read-no-further",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-8",
+      "run": 1,
+      "property": "b23-unrecorded-is-not-claimed",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-8",
+      "run": 1,
+      "property": "b24-over-is-not-launched",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-8",
+      "run": 1,
+      "property": "b25-no-revocation-waits-for-a-file",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-8",
+      "run": 1,
+      "property": "commands_sent",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-8",
+      "run": 1,
+      "property": "attempts_launched",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-8",
+      "run": 1,
+      "property": "attempts_succeeded",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-8",
+      "run": 1,
+      "property": "daemons_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-8",
+      "run": 1,
+      "property": "rows_not_written",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-8",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-9",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.session.revoked,3.session.revoked,1.session.stop",
+      "observed": "1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.session.revoked,3.session.revoked,1.session.stop",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-9",
+      "run": 1,
+      "property": "b1-revoked-is-over",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-9",
+      "run": 1,
+      "property": "b2-no-success-after-revoked-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-9",
+      "run": 1,
+      "property": "b3-extension-has-its-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-9",
+      "run": 1,
+      "property": "b4-failed-renewal-changes-nothing",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-9",
+      "run": 1,
+      "property": "b5-one-fenced-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-9",
+      "run": 1,
+      "property": "b6-ends-with-its-lease",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-9",
+      "run": 1,
+      "property": "b7-nothing-new-without-a-log",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-9",
+      "run": 1,
+      "property": "b8-success-has-its-stop-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-9",
+      "run": 1,
+      "property": "b9-runs-under-its-policy",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-9",
+      "run": 1,
+      "property": "b10-revocable-without-a-log",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-9",
+      "run": 1,
+      "property": "b11-one-host-at-a-time",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-9",
+      "run": 1,
+      "property": "b12-no-grant-after-revocation",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-9",
+      "run": 1,
+      "property": "b13-granted-row-takes-effect",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-9",
+      "run": 1,
+      "property": "b14-nothing-after-the-result",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-9",
+      "run": 1,
+      "property": "b15-no-orphan-beside-an-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-9",
+      "run": 1,
+      "property": "b16-revoked-while-there",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-9",
+      "run": 1,
+      "property": "b17-over-is-granted-nothing",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-9",
+      "run": 1,
+      "property": "b18-over-is-ended-soon",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-9",
+      "run": 1,
+      "property": "b19-over-cannot-succeed",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-9",
+      "run": 1,
+      "property": "b20-servers-end-too",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-9",
+      "run": 1,
+      "property": "b21-an-end-has-its-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-9",
+      "run": 1,
+      "property": "b22-over-is-read-no-further",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-9",
+      "run": 1,
+      "property": "b23-unrecorded-is-not-claimed",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-9",
+      "run": 1,
+      "property": "b24-over-is-not-launched",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-9",
+      "run": 1,
+      "property": "b25-no-revocation-waits-for-a-file",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-9",
+      "run": 1,
+      "property": "commands_sent",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-9",
+      "run": 1,
+      "property": "attempts_launched",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-9",
+      "run": 1,
+      "property": "attempts_succeeded",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-9",
+      "run": 1,
+      "property": "daemons_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-9",
+      "run": 1,
+      "property": "rows_not_written",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-revoked-while-another-file-is-slow-169912a-run-9",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    }
+  ],
+  "limitations": [
+    "Each verdict compares one observed run with the set a finite model sweep produced; agreement is not a proof.",
+    "Observed runs are implementation tests of Sandbox on one host, not production observations or benchmarks.",
+    "A property the harness could not see is not_observable, never a pass.",
+    "A discrepancy is a reason to triage (ADR-0052 §7): model error, harness error, under-specified prediction, or a real defect; it is not by itself a finding about Sandbox."
+  ]
+}
+

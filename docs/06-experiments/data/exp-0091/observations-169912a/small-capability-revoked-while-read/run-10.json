@@ -1,0 +1,87 @@
+{
+ "schema": "chronos-observation/1",
+ "evidence_class": "implementation test (Sandbox, local host)",
+ "name": "small-capability-revoked-while-read-169912a-run-10",
+ "system": {
+  "name": "sandbox",
+  "revision": "169912a132ebc407c009d09f58603424196153e9"
+ },
+ "harness": {
+  "name": "sandbox code/tests/chronos-authority",
+  "revision": "447138d894ac7cefb04ffd987266b8f16b5d7c1a"
+ },
+ "scenario": {
+  "file": "small-capability-revoked-while-read.json",
+  "sha256": "e78fe7a010e9f7f19ed9cccbf508ad662834b15a7b6994245ad7783f68e8afbf"
+ },
+ "time_mapping": "1 tick = 100 ms for the start of commands, work, leases, reading and faults; a step takes as long as it takes, and Sandbox counts leases in whole seconds",
+ "injected": [],
+ "runs": [
+  {
+   "run": 1,
+   "outcome": "1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop",
+   "properties": {
+    "b1-revoked-is-over": "pass",
+    "b2-no-success-after-revoked-row": "pass",
+    "b3-extension-has-its-row": "not_exercised",
+    "b4-failed-renewal-changes-nothing": "not_exercised",
+    "b5-one-fenced-attempt": "not_exercised",
+    "b6-ends-with-its-lease": "not_exercised",
+    "b7-nothing-new-without-a-log": "not_exercised",
+    "b8-success-has-its-stop-row": "not_exercised",
+    "b9-runs-under-its-policy": "pass",
+    "b10-revocable-without-a-log": "not_exercised",
+    "b11-one-host-at-a-time": "not_exercised",
+    "b12-no-grant-after-revocation": "not_exercised",
+    "b13-granted-row-takes-effect": "not_exercised",
+    "b14-nothing-after-the-result": "pass",
+    "b15-no-orphan-beside-an-attempt": "not_exercised",
+    "b16-revoked-while-there": "pass",
+    "b17-over-is-granted-nothing": "not_exercised",
+    "b18-over-is-ended-soon": "not_exercised",
+    "b19-over-cannot-succeed": "not_exercised",
+    "b20-servers-end-too": "not_exercised",
+    "b21-an-end-has-its-row": "pass",
+    "b22-over-is-read-no-further": "pass",
+    "b23-unrecorded-is-not-claimed": "pass",
+    "b24-over-is-not-launched": "pass",
+    "b25-no-revocation-waits-for-a-file": "pass"
+   },
+   "measurements": {
+    "commands_sent": 2,
+    "attempts_launched": 1,
+    "attempts_succeeded": 0,
+    "daemons_killed": 0,
+    "rows_not_written": 0,
+    "faults_not_struck": 0
+   }
+  }
+ ],
+ "volatile": {
+  "run_status": "success",
+  "inconclusive_because": [],
+  "outcome_seen": "1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop",
+  "violations": {},
+  "elapsed_ms": 8206,
+  "longest_standstill_ms": 5,
+  "exit_statuses": {
+   "1": 130,
+   "2": 0
+  },
+  "audit_verify": 0,
+  "harness_changed_since": false,
+  "binary": {
+   "binary_sha256": "ac92114393d874bb89be94c60a856c995266b2377250a4414194756177e9d1f3",
+   "archive_sha256": "9779b48ad8f3b25e091190a351d19aecd0fc0d8e39da3253b02b8fcd09ce41bd"
+  },
+  "binaries": {
+   "source_sha256": "9779b48ad8f3b25e091190a351d19aecd0fc0d8e39da3253b02b8fcd09ce41bd",
+   "broker_sha256": "b80ed7dc6941a3b567e8ea1692c1543b93a4d85a86afee338b7f405d7c5fb4be",
+   "brokerd_sha256": "ac92114393d874bb89be94c60a856c995266b2377250a4414194756177e9d1f3",
+   "broker-sandbox-shim_sha256": "641e0bb1cc45df7dd914ef2f857bff77cfdb643a861aa0d520288c536c9dc49c",
+   "steps_sha256": "5ef32dbc49e581d565dec4032bf651f319fc24a7e7986a7756e40aaa274e5a9b",
+   "rustc": "rustc 1.96.0 (ac68faa20 2026-05-25)"
+  },
+  "host": "Linux 6.18.44-fc-v5705 x86_64"
+ }
+}

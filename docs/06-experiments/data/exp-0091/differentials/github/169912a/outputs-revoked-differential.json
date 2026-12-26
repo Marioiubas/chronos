@@ -1,0 +1,3052 @@
+{
+  "schema": "chronos-differential/1",
+  "evidence_class": "comparison of a simulated result with an implementation test",
+  "name": "outputs-revoked",
+  "model": "sandbox-authority-169912a",
+  "model_source": "sandbox@169912a132ebc407c009d09f58603424196153e9 (draft pull request 33, not merged)",
+  "system_revision": "169912a132ebc407c009d09f58603424196153e9",
+  "prediction": {
+    "file": "outputs-revoked-prediction.json",
+    "sha256": "87d879df1ce1cff742532701c4113843a1ac2d3e6e67473a46f7885292e19ac2",
+    "runs": 1000
+  },
+  "observations": [
+    {
+      "name": "outputs-revoked-169912a-run-1",
+      "file": "run-1.json",
+      "sha256": "96e6f469fed9f299863d913805e1a2992ca316d28e1a9cd3fe36dfbb33d52ded",
+      "evidence_class": "implementation test (Sandbox, local host)",
+      "harness": "sandbox code/tests/chronos-authority",
+      "harness_revision": "447138d894ac7cefb04ffd987266b8f16b5d7c1a",
+      "time_mapping": "1 tick = 100 ms for the start of commands, work, leases, reading and faults; a step takes as long as it takes, and Sandbox counts leases in whole seconds",
+      "injected": [
+        "t=35 slow before store-book for 15 ticks",
+        "t=65 records-down for 45 ticks"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "outputs-revoked-169912a-run-10",
+      "file": "run-10.json",
+      "sha256": "dceae5d366f5da7d89bc36bb03ea8bfa20418df04844d91d275467875358d569",
+      "evidence_class": "implementation test (Sandbox, local host)",
+      "harness": "sandbox code/tests/chronos-authority",
+      "harness_revision": "447138d894ac7cefb04ffd987266b8f16b5d7c1a",
+      "time_mapping": "1 tick = 100 ms for the start of commands, work, leases, reading and faults; a step takes as long as it takes, and Sandbox counts leases in whole seconds",
+      "injected": [
+        "t=35 slow before store-book for 15 ticks",
+        "t=65 records-down for 45 ticks"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "outputs-revoked-169912a-run-2",
+      "file": "run-2.json",
+      "sha256": "13eda2191efe3575a314c88d9eb1e7d2cf89e9ce84ed3c2ef302444cfd044806",
+      "evidence_class": "implementation test (Sandbox, local host)",
+      "harness": "sandbox code/tests/chronos-authority",
+      "harness_revision": "447138d894ac7cefb04ffd987266b8f16b5d7c1a",
+      "time_mapping": "1 tick = 100 ms for the start of commands, work, leases, reading and faults; a step takes as long as it takes, and Sandbox counts leases in whole seconds",
+      "injected": [
+        "t=35 slow before store-book for 15 ticks",
+        "t=65 records-down for 45 ticks"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "outputs-revoked-169912a-run-3",
+      "file": "run-3.json",
+      "sha256": "1b3cb6daa455764696b3fb1953f749170a21acbc294041b134a44c95216d1bb2",
+      "evidence_class": "implementation test (Sandbox, local host)",
+      "harness": "sandbox code/tests/chronos-authority",
+      "harness_revision": "447138d894ac7cefb04ffd987266b8f16b5d7c1a",
+      "time_mapping": "1 tick = 100 ms for the start of commands, work, leases, reading and faults; a step takes as long as it takes, and Sandbox counts leases in whole seconds",
+      "injected": [
+        "t=35 slow before store-book for 15 ticks",
+        "t=65 records-down for 45 ticks"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "outputs-revoked-169912a-run-4",
+      "file": "run-4.json",
+      "sha256": "c387725f2d49ae74be64ea18d43a17007f31f248f7d4114a2b2ba4e449d2fff0",
+      "evidence_class": "implementation test (Sandbox, local host)",
+      "harness": "sandbox code/tests/chronos-authority",
+      "harness_revision": "447138d894ac7cefb04ffd987266b8f16b5d7c1a",
+      "time_mapping": "1 tick = 100 ms for the start of commands, work, leases, reading and faults; a step takes as long as it takes, and Sandbox counts leases in whole seconds",
+      "injected": [
+        "t=35 slow before store-book for 15 ticks",
+        "t=65 records-down for 45 ticks"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "outputs-revoked-169912a-run-5",
+      "file": "run-5.json",
+      "sha256": "1c72437f82891e18215230bb173eabad92307df1af0ccb722cda86b07fab859a",
+      "evidence_class": "implementation test (Sandbox, local host)",
+      "harness": "sandbox code/tests/chronos-authority",
+      "harness_revision": "447138d894ac7cefb04ffd987266b8f16b5d7c1a",
+      "time_mapping": "1 tick = 100 ms for the start of commands, work, leases, reading and faults; a step takes as long as it takes, and Sandbox counts leases in whole seconds",
+      "injected": [
+        "t=35 slow before store-book for 15 ticks",
+        "t=65 records-down for 45 ticks"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "outputs-revoked-169912a-run-6",
+      "file": "run-6.json",
+      "sha256": "328b298db59d035985c6319d9a489b1fe52aa068a22137aa39bbcac78190fe0e",
+      "evidence_class": "implementation test (Sandbox, local host)",
+      "harness": "sandbox code/tests/chronos-authority",
+      "harness_revision": "447138d894ac7cefb04ffd987266b8f16b5d7c1a",
+      "time_mapping": "1 tick = 100 ms for the start of commands, work, leases, reading and faults; a step takes as long as it takes, and Sandbox counts leases in whole seconds",
+      "injected": [
+        "t=35 slow before store-book for 15 ticks",
+        "t=65 records-down for 45 ticks"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "outputs-revoked-169912a-run-7",
+      "file": "run-7.json",
+      "sha256": "afcaa34cc20ef376e72bbe1ad7b74fc46f812d0c8654ae2bd34b9b48d926194f",
+      "evidence_class": "implementation test (Sandbox, local host)",
+      "harness": "sandbox code/tests/chronos-authority",
+      "harness_revision": "447138d894ac7cefb04ffd987266b8f16b5d7c1a",
+      "time_mapping": "1 tick = 100 ms for the start of commands, work, leases, reading and faults; a step takes as long as it takes, and Sandbox counts leases in whole seconds",
+      "injected": [
+        "t=35 slow before store-book for 15 ticks",
+        "t=65 records-down for 45 ticks"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "outputs-revoked-169912a-run-8",
+      "file": "run-8.json",
+      "sha256": "e9a80b6a364eeb6b0090b34cba7550b3c34fdc0c45db7e5dc16accd3b4296ec0",
+      "evidence_class": "implementation test (Sandbox, local host)",
+      "harness": "sandbox code/tests/chronos-authority",
+      "harness_revision": "447138d894ac7cefb04ffd987266b8f16b5d7c1a",
+      "time_mapping": "1 tick = 100 ms for the start of commands, work, leases, reading and faults; a step takes as long as it takes, and Sandbox counts leases in whole seconds",
+      "injected": [
+        "t=35 slow before store-book for 15 ticks",
+        "t=65 records-down for 45 ticks"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "outputs-revoked-169912a-run-9",
+      "file": "run-9.json",
+      "sha256": "c3cc9397ef896edbbfc0351a81a23906d0d1673a5c1a5e80f9aeac309be5a782",
+      "evidence_class": "implementation test (Sandbox, local host)",
+      "harness": "sandbox code/tests/chronos-authority",
+      "harness_revision": "447138d894ac7cefb04ffd987266b8f16b5d7c1a",
+      "time_mapping": "1 tick = 100 ms for the start of commands, work, leases, reading and faults; a step takes as long as it takes, and Sandbox counts leases in whole seconds",
+      "injected": [
+        "t=35 slow before store-book for 15 ticks",
+        "t=65 records-down for 45 ticks"
+      ],
+      "runs": 1
+    }
+  ],
+  "summary": {
+    "agree": 170,
+    "reproduced": 0,
+    "discrepancy": 0,
+    "not_observable": 0,
+    "not_exercised": 150
+  },
+  "discrepancies": 0,
+  "verdicts": [
+    {
+      "observation": "outputs-revoked-169912a-run-1",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused",
+      "observed": "1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-1",
+      "run": 1,
+      "property": "b1-revoked-is-over",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-1",
+      "run": 1,
+      "property": "b2-no-success-after-revoked-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-1",
+      "run": 1,
+      "property": "b3-extension-has-its-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-1",
+      "run": 1,
+      "property": "b4-failed-renewal-changes-nothing",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-1",
+      "run": 1,
+      "property": "b5-one-fenced-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-1",
+      "run": 1,
+      "property": "b6-ends-with-its-lease",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-1",
+      "run": 1,
+      "property": "b7-nothing-new-without-a-log",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-1",
+      "run": 1,
+      "property": "b8-success-has-its-stop-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-1",
+      "run": 1,
+      "property": "b9-runs-under-its-policy",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-1",
+      "run": 1,
+      "property": "b10-revocable-without-a-log",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-1",
+      "run": 1,
+      "property": "b11-one-host-at-a-time",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-1",
+      "run": 1,
+      "property": "b12-no-grant-after-revocation",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-1",
+      "run": 1,
+      "property": "b13-granted-row-takes-effect",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-1",
+      "run": 1,
+      "property": "b14-nothing-after-the-result",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-1",
+      "run": 1,
+      "property": "b15-no-orphan-beside-an-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-1",
+      "run": 1,
+      "property": "b16-revoked-while-there",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-1",
+      "run": 1,
+      "property": "b17-over-is-granted-nothing",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-1",
+      "run": 1,
+      "property": "b18-over-is-ended-soon",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-1",
+      "run": 1,
+      "property": "b19-over-cannot-succeed",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-1",
+      "run": 1,
+      "property": "b20-servers-end-too",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-1",
+      "run": 1,
+      "property": "b21-an-end-has-its-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-1",
+      "run": 1,
+      "property": "b22-over-is-read-no-further",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-1",
+      "run": 1,
+      "property": "b23-unrecorded-is-not-claimed",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-1",
+      "run": 1,
+      "property": "b24-over-is-not-launched",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-1",
+      "run": 1,
+      "property": "b25-no-revocation-waits-for-a-file",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-1",
+      "run": 1,
+      "property": "commands_sent",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-1",
+      "run": 1,
+      "property": "attempts_launched",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-1",
+      "run": 1,
+      "property": "attempts_succeeded",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-1",
+      "run": 1,
+      "property": "daemons_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-1",
+      "run": 1,
+      "property": "rows_not_written",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-1",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-10",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused",
+      "observed": "1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-10",
+      "run": 1,
+      "property": "b1-revoked-is-over",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-10",
+      "run": 1,
+      "property": "b2-no-success-after-revoked-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-10",
+      "run": 1,
+      "property": "b3-extension-has-its-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-10",
+      "run": 1,
+      "property": "b4-failed-renewal-changes-nothing",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-10",
+      "run": 1,
+      "property": "b5-one-fenced-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-10",
+      "run": 1,
+      "property": "b6-ends-with-its-lease",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-10",
+      "run": 1,
+      "property": "b7-nothing-new-without-a-log",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-10",
+      "run": 1,
+      "property": "b8-success-has-its-stop-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-10",
+      "run": 1,
+      "property": "b9-runs-under-its-policy",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-10",
+      "run": 1,
+      "property": "b10-revocable-without-a-log",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-10",
+      "run": 1,
+      "property": "b11-one-host-at-a-time",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-10",
+      "run": 1,
+      "property": "b12-no-grant-after-revocation",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-10",
+      "run": 1,
+      "property": "b13-granted-row-takes-effect",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-10",
+      "run": 1,
+      "property": "b14-nothing-after-the-result",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-10",
+      "run": 1,
+      "property": "b15-no-orphan-beside-an-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-10",
+      "run": 1,
+      "property": "b16-revoked-while-there",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-10",
+      "run": 1,
+      "property": "b17-over-is-granted-nothing",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-10",
+      "run": 1,
+      "property": "b18-over-is-ended-soon",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-10",
+      "run": 1,
+      "property": "b19-over-cannot-succeed",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-10",
+      "run": 1,
+      "property": "b20-servers-end-too",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-10",
+      "run": 1,
+      "property": "b21-an-end-has-its-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-10",
+      "run": 1,
+      "property": "b22-over-is-read-no-further",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-10",
+      "run": 1,
+      "property": "b23-unrecorded-is-not-claimed",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-10",
+      "run": 1,
+      "property": "b24-over-is-not-launched",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-10",
+      "run": 1,
+      "property": "b25-no-revocation-waits-for-a-file",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-10",
+      "run": 1,
+      "property": "commands_sent",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-10",
+      "run": 1,
+      "property": "attempts_launched",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-10",
+      "run": 1,
+      "property": "attempts_succeeded",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-10",
+      "run": 1,
+      "property": "daemons_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-10",
+      "run": 1,
+      "property": "rows_not_written",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-10",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-2",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused",
+      "observed": "1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-2",
+      "run": 1,
+      "property": "b1-revoked-is-over",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-2",
+      "run": 1,
+      "property": "b2-no-success-after-revoked-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-2",
+      "run": 1,
+      "property": "b3-extension-has-its-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-2",
+      "run": 1,
+      "property": "b4-failed-renewal-changes-nothing",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-2",
+      "run": 1,
+      "property": "b5-one-fenced-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-2",
+      "run": 1,
+      "property": "b6-ends-with-its-lease",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-2",
+      "run": 1,
+      "property": "b7-nothing-new-without-a-log",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-2",
+      "run": 1,
+      "property": "b8-success-has-its-stop-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-2",
+      "run": 1,
+      "property": "b9-runs-under-its-policy",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-2",
+      "run": 1,
+      "property": "b10-revocable-without-a-log",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-2",
+      "run": 1,
+      "property": "b11-one-host-at-a-time",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-2",
+      "run": 1,
+      "property": "b12-no-grant-after-revocation",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-2",
+      "run": 1,
+      "property": "b13-granted-row-takes-effect",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-2",
+      "run": 1,
+      "property": "b14-nothing-after-the-result",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-2",
+      "run": 1,
+      "property": "b15-no-orphan-beside-an-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-2",
+      "run": 1,
+      "property": "b16-revoked-while-there",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-2",
+      "run": 1,
+      "property": "b17-over-is-granted-nothing",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-2",
+      "run": 1,
+      "property": "b18-over-is-ended-soon",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-2",
+      "run": 1,
+      "property": "b19-over-cannot-succeed",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-2",
+      "run": 1,
+      "property": "b20-servers-end-too",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-2",
+      "run": 1,
+      "property": "b21-an-end-has-its-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-2",
+      "run": 1,
+      "property": "b22-over-is-read-no-further",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-2",
+      "run": 1,
+      "property": "b23-unrecorded-is-not-claimed",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-2",
+      "run": 1,
+      "property": "b24-over-is-not-launched",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-2",
+      "run": 1,
+      "property": "b25-no-revocation-waits-for-a-file",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-2",
+      "run": 1,
+      "property": "commands_sent",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-2",
+      "run": 1,
+      "property": "attempts_launched",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-2",
+      "run": 1,
+      "property": "attempts_succeeded",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-2",
+      "run": 1,
+      "property": "daemons_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-2",
+      "run": 1,
+      "property": "rows_not_written",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-2",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-3",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused",
+      "observed": "1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-3",
+      "run": 1,
+      "property": "b1-revoked-is-over",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-3",
+      "run": 1,
+      "property": "b2-no-success-after-revoked-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-3",
+      "run": 1,
+      "property": "b3-extension-has-its-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-3",
+      "run": 1,
+      "property": "b4-failed-renewal-changes-nothing",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-3",
+      "run": 1,
+      "property": "b5-one-fenced-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-3",
+      "run": 1,
+      "property": "b6-ends-with-its-lease",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-3",
+      "run": 1,
+      "property": "b7-nothing-new-without-a-log",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-3",
+      "run": 1,
+      "property": "b8-success-has-its-stop-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-3",
+      "run": 1,
+      "property": "b9-runs-under-its-policy",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-3",
+      "run": 1,
+      "property": "b10-revocable-without-a-log",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-3",
+      "run": 1,
+      "property": "b11-one-host-at-a-time",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-3",
+      "run": 1,
+      "property": "b12-no-grant-after-revocation",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-3",
+      "run": 1,
+      "property": "b13-granted-row-takes-effect",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-3",
+      "run": 1,
+      "property": "b14-nothing-after-the-result",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-3",
+      "run": 1,
+      "property": "b15-no-orphan-beside-an-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-3",
+      "run": 1,
+      "property": "b16-revoked-while-there",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-3",
+      "run": 1,
+      "property": "b17-over-is-granted-nothing",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-3",
+      "run": 1,
+      "property": "b18-over-is-ended-soon",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-3",
+      "run": 1,
+      "property": "b19-over-cannot-succeed",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-3",
+      "run": 1,
+      "property": "b20-servers-end-too",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-3",
+      "run": 1,
+      "property": "b21-an-end-has-its-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-3",
+      "run": 1,
+      "property": "b22-over-is-read-no-further",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-3",
+      "run": 1,
+      "property": "b23-unrecorded-is-not-claimed",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-3",
+      "run": 1,
+      "property": "b24-over-is-not-launched",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-3",
+      "run": 1,
+      "property": "b25-no-revocation-waits-for-a-file",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-3",
+      "run": 1,
+      "property": "commands_sent",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-3",
+      "run": 1,
+      "property": "attempts_launched",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-3",
+      "run": 1,
+      "property": "attempts_succeeded",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-3",
+      "run": 1,
+      "property": "daemons_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-3",
+      "run": 1,
+      "property": "rows_not_written",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-3",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-4",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused",
+      "observed": "1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-4",
+      "run": 1,
+      "property": "b1-revoked-is-over",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-4",
+      "run": 1,
+      "property": "b2-no-success-after-revoked-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-4",
+      "run": 1,
+      "property": "b3-extension-has-its-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-4",
+      "run": 1,
+      "property": "b4-failed-renewal-changes-nothing",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-4",
+      "run": 1,
+      "property": "b5-one-fenced-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-4",
+      "run": 1,
+      "property": "b6-ends-with-its-lease",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-4",
+      "run": 1,
+      "property": "b7-nothing-new-without-a-log",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-4",
+      "run": 1,
+      "property": "b8-success-has-its-stop-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-4",
+      "run": 1,
+      "property": "b9-runs-under-its-policy",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-4",
+      "run": 1,
+      "property": "b10-revocable-without-a-log",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-4",
+      "run": 1,
+      "property": "b11-one-host-at-a-time",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-4",
+      "run": 1,
+      "property": "b12-no-grant-after-revocation",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-4",
+      "run": 1,
+      "property": "b13-granted-row-takes-effect",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-4",
+      "run": 1,
+      "property": "b14-nothing-after-the-result",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-4",
+      "run": 1,
+      "property": "b15-no-orphan-beside-an-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-4",
+      "run": 1,
+      "property": "b16-revoked-while-there",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-4",
+      "run": 1,
+      "property": "b17-over-is-granted-nothing",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-4",
+      "run": 1,
+      "property": "b18-over-is-ended-soon",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-4",
+      "run": 1,
+      "property": "b19-over-cannot-succeed",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-4",
+      "run": 1,
+      "property": "b20-servers-end-too",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-4",
+      "run": 1,
+      "property": "b21-an-end-has-its-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-4",
+      "run": 1,
+      "property": "b22-over-is-read-no-further",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-4",
+      "run": 1,
+      "property": "b23-unrecorded-is-not-claimed",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-4",
+      "run": 1,
+      "property": "b24-over-is-not-launched",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-4",
+      "run": 1,
+      "property": "b25-no-revocation-waits-for-a-file",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-4",
+      "run": 1,
+      "property": "commands_sent",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-4",
+      "run": 1,
+      "property": "attempts_launched",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-4",
+      "run": 1,
+      "property": "attempts_succeeded",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-4",
+      "run": 1,
+      "property": "daemons_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-4",
+      "run": 1,
+      "property": "rows_not_written",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-4",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-5",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused",
+      "observed": "1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-5",
+      "run": 1,
+      "property": "b1-revoked-is-over",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-5",
+      "run": 1,
+      "property": "b2-no-success-after-revoked-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-5",
+      "run": 1,
+      "property": "b3-extension-has-its-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-5",
+      "run": 1,
+      "property": "b4-failed-renewal-changes-nothing",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-5",
+      "run": 1,
+      "property": "b5-one-fenced-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-5",
+      "run": 1,
+      "property": "b6-ends-with-its-lease",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-5",
+      "run": 1,
+      "property": "b7-nothing-new-without-a-log",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-5",
+      "run": 1,
+      "property": "b8-success-has-its-stop-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-5",
+      "run": 1,
+      "property": "b9-runs-under-its-policy",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-5",
+      "run": 1,
+      "property": "b10-revocable-without-a-log",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-5",
+      "run": 1,
+      "property": "b11-one-host-at-a-time",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-5",
+      "run": 1,
+      "property": "b12-no-grant-after-revocation",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-5",
+      "run": 1,
+      "property": "b13-granted-row-takes-effect",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-5",
+      "run": 1,
+      "property": "b14-nothing-after-the-result",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-5",
+      "run": 1,
+      "property": "b15-no-orphan-beside-an-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-5",
+      "run": 1,
+      "property": "b16-revoked-while-there",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-5",
+      "run": 1,
+      "property": "b17-over-is-granted-nothing",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-5",
+      "run": 1,
+      "property": "b18-over-is-ended-soon",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-5",
+      "run": 1,
+      "property": "b19-over-cannot-succeed",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-5",
+      "run": 1,
+      "property": "b20-servers-end-too",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-5",
+      "run": 1,
+      "property": "b21-an-end-has-its-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-5",
+      "run": 1,
+      "property": "b22-over-is-read-no-further",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-5",
+      "run": 1,
+      "property": "b23-unrecorded-is-not-claimed",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-5",
+      "run": 1,
+      "property": "b24-over-is-not-launched",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-5",
+      "run": 1,
+      "property": "b25-no-revocation-waits-for-a-file",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-5",
+      "run": 1,
+      "property": "commands_sent",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-5",
+      "run": 1,
+      "property": "attempts_launched",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-5",
+      "run": 1,
+      "property": "attempts_succeeded",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-5",
+      "run": 1,
+      "property": "daemons_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-5",
+      "run": 1,
+      "property": "rows_not_written",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-5",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-6",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused",
+      "observed": "1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-6",
+      "run": 1,
+      "property": "b1-revoked-is-over",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-6",
+      "run": 1,
+      "property": "b2-no-success-after-revoked-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-6",
+      "run": 1,
+      "property": "b3-extension-has-its-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-6",
+      "run": 1,
+      "property": "b4-failed-renewal-changes-nothing",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-6",
+      "run": 1,
+      "property": "b5-one-fenced-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-6",
+      "run": 1,
+      "property": "b6-ends-with-its-lease",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-6",
+      "run": 1,
+      "property": "b7-nothing-new-without-a-log",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-6",
+      "run": 1,
+      "property": "b8-success-has-its-stop-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-6",
+      "run": 1,
+      "property": "b9-runs-under-its-policy",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-6",
+      "run": 1,
+      "property": "b10-revocable-without-a-log",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-6",
+      "run": 1,
+      "property": "b11-one-host-at-a-time",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-6",
+      "run": 1,
+      "property": "b12-no-grant-after-revocation",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-6",
+      "run": 1,
+      "property": "b13-granted-row-takes-effect",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-6",
+      "run": 1,
+      "property": "b14-nothing-after-the-result",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-6",
+      "run": 1,
+      "property": "b15-no-orphan-beside-an-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-6",
+      "run": 1,
+      "property": "b16-revoked-while-there",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-6",
+      "run": 1,
+      "property": "b17-over-is-granted-nothing",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-6",
+      "run": 1,
+      "property": "b18-over-is-ended-soon",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-6",
+      "run": 1,
+      "property": "b19-over-cannot-succeed",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-6",
+      "run": 1,
+      "property": "b20-servers-end-too",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-6",
+      "run": 1,
+      "property": "b21-an-end-has-its-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-6",
+      "run": 1,
+      "property": "b22-over-is-read-no-further",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-6",
+      "run": 1,
+      "property": "b23-unrecorded-is-not-claimed",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-6",
+      "run": 1,
+      "property": "b24-over-is-not-launched",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-6",
+      "run": 1,
+      "property": "b25-no-revocation-waits-for-a-file",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-6",
+      "run": 1,
+      "property": "commands_sent",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-6",
+      "run": 1,
+      "property": "attempts_launched",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-6",
+      "run": 1,
+      "property": "attempts_succeeded",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-6",
+      "run": 1,
+      "property": "daemons_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-6",
+      "run": 1,
+      "property": "rows_not_written",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-6",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-7",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused",
+      "observed": "1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-7",
+      "run": 1,
+      "property": "b1-revoked-is-over",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-7",
+      "run": 1,
+      "property": "b2-no-success-after-revoked-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-7",
+      "run": 1,
+      "property": "b3-extension-has-its-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-7",
+      "run": 1,
+      "property": "b4-failed-renewal-changes-nothing",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-7",
+      "run": 1,
+      "property": "b5-one-fenced-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-7",
+      "run": 1,
+      "property": "b6-ends-with-its-lease",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-7",
+      "run": 1,
+      "property": "b7-nothing-new-without-a-log",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-7",
+      "run": 1,
+      "property": "b8-success-has-its-stop-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-7",
+      "run": 1,
+      "property": "b9-runs-under-its-policy",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-7",
+      "run": 1,
+      "property": "b10-revocable-without-a-log",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-7",
+      "run": 1,
+      "property": "b11-one-host-at-a-time",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-7",
+      "run": 1,
+      "property": "b12-no-grant-after-revocation",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-7",
+      "run": 1,
+      "property": "b13-granted-row-takes-effect",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-7",
+      "run": 1,
+      "property": "b14-nothing-after-the-result",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-7",
+      "run": 1,
+      "property": "b15-no-orphan-beside-an-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-7",
+      "run": 1,
+      "property": "b16-revoked-while-there",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-7",
+      "run": 1,
+      "property": "b17-over-is-granted-nothing",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-7",
+      "run": 1,
+      "property": "b18-over-is-ended-soon",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-7",
+      "run": 1,
+      "property": "b19-over-cannot-succeed",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-7",
+      "run": 1,
+      "property": "b20-servers-end-too",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-7",
+      "run": 1,
+      "property": "b21-an-end-has-its-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-7",
+      "run": 1,
+      "property": "b22-over-is-read-no-further",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-7",
+      "run": 1,
+      "property": "b23-unrecorded-is-not-claimed",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-7",
+      "run": 1,
+      "property": "b24-over-is-not-launched",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-7",
+      "run": 1,
+      "property": "b25-no-revocation-waits-for-a-file",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-7",
+      "run": 1,
+      "property": "commands_sent",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-7",
+      "run": 1,
+      "property": "attempts_launched",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-7",
+      "run": 1,
+      "property": "attempts_succeeded",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-7",
+      "run": 1,
+      "property": "daemons_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-7",
+      "run": 1,
+      "property": "rows_not_written",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-7",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-8",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused",
+      "observed": "1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-8",
+      "run": 1,
+      "property": "b1-revoked-is-over",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-8",
+      "run": 1,
+      "property": "b2-no-success-after-revoked-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-8",
+      "run": 1,
+      "property": "b3-extension-has-its-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-8",
+      "run": 1,
+      "property": "b4-failed-renewal-changes-nothing",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-8",
+      "run": 1,
+      "property": "b5-one-fenced-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-8",
+      "run": 1,
+      "property": "b6-ends-with-its-lease",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-8",
+      "run": 1,
+      "property": "b7-nothing-new-without-a-log",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-8",
+      "run": 1,
+      "property": "b8-success-has-its-stop-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-8",
+      "run": 1,
+      "property": "b9-runs-under-its-policy",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-8",
+      "run": 1,
+      "property": "b10-revocable-without-a-log",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-8",
+      "run": 1,
+      "property": "b11-one-host-at-a-time",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-8",
+      "run": 1,
+      "property": "b12-no-grant-after-revocation",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-8",
+      "run": 1,
+      "property": "b13-granted-row-takes-effect",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-8",
+      "run": 1,
+      "property": "b14-nothing-after-the-result",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-8",
+      "run": 1,
+      "property": "b15-no-orphan-beside-an-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-8",
+      "run": 1,
+      "property": "b16-revoked-while-there",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-8",
+      "run": 1,
+      "property": "b17-over-is-granted-nothing",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-8",
+      "run": 1,
+      "property": "b18-over-is-ended-soon",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-8",
+      "run": 1,
+      "property": "b19-over-cannot-succeed",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-8",
+      "run": 1,
+      "property": "b20-servers-end-too",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-8",
+      "run": 1,
+      "property": "b21-an-end-has-its-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-8",
+      "run": 1,
+      "property": "b22-over-is-read-no-further",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-8",
+      "run": 1,
+      "property": "b23-unrecorded-is-not-claimed",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-8",
+      "run": 1,
+      "property": "b24-over-is-not-launched",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-8",
+      "run": 1,
+      "property": "b25-no-revocation-waits-for-a-file",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-8",
+      "run": 1,
+      "property": "commands_sent",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-8",
+      "run": 1,
+      "property": "attempts_launched",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-8",
+      "run": 1,
+      "property": "attempts_succeeded",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-8",
+      "run": 1,
+      "property": "daemons_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-8",
+      "run": 1,
+      "property": "rows_not_written",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-8",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-9",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused",
+      "observed": "1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-9",
+      "run": 1,
+      "property": "b1-revoked-is-over",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-9",
+      "run": 1,
+      "property": "b2-no-success-after-revoked-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-9",
+      "run": 1,
+      "property": "b3-extension-has-its-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-9",
+      "run": 1,
+      "property": "b4-failed-renewal-changes-nothing",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-9",
+      "run": 1,
+      "property": "b5-one-fenced-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-9",
+      "run": 1,
+      "property": "b6-ends-with-its-lease",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-9",
+      "run": 1,
+      "property": "b7-nothing-new-without-a-log",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-9",
+      "run": 1,
+      "property": "b8-success-has-its-stop-row",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-9",
+      "run": 1,
+      "property": "b9-runs-under-its-policy",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-9",
+      "run": 1,
+      "property": "b10-revocable-without-a-log",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-9",
+      "run": 1,
+      "property": "b11-one-host-at-a-time",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-9",
+      "run": 1,
+      "property": "b12-no-grant-after-revocation",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-9",
+      "run": 1,
+      "property": "b13-granted-row-takes-effect",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-9",
+      "run": 1,
+      "property": "b14-nothing-after-the-result",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-9",
+      "run": 1,
+      "property": "b15-no-orphan-beside-an-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-9",
+      "run": 1,
+      "property": "b16-revoked-while-there",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-9",
+      "run": 1,
+      "property": "b17-over-is-granted-nothing",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-9",
+      "run": 1,
+      "property": "b18-over-is-ended-soon",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-9",
+      "run": 1,
+      "property": "b19-over-cannot-succeed",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-9",
+      "run": 1,
+      "property": "b20-servers-end-too",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-9",
+      "run": 1,
+      "property": "b21-an-end-has-its-row",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-9",
+      "run": 1,
+      "property": "b22-over-is-read-no-further",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-9",
+      "run": 1,
+      "property": "b23-unrecorded-is-not-claimed",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-9",
+      "run": 1,
+      "property": "b24-over-is-not-launched",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-9",
+      "run": 1,
+      "property": "b25-no-revocation-waits-for-a-file",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-9",
+      "run": 1,
+      "property": "commands_sent",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-9",
+      "run": 1,
+      "property": "attempts_launched",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-9",
+      "run": 1,
+      "property": "attempts_succeeded",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-9",
+      "run": 1,
+      "property": "daemons_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-9",
+      "run": 1,
+      "property": "rows_not_written",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "outputs-revoked-169912a-run-9",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    }
+  ],
+  "limitations": [
+    "Each verdict compares one observed run with the set a finite model sweep produced; agreement is not a proof.",
+    "Observed runs are implementation tests of Sandbox on one host, not production observations or benchmarks.",
+    "A property the harness could not see is not_observable, never a pass.",
+    "A discrepancy is a reason to triage (ADR-0052 §7): model error, harness error, under-specified prediction, or a real defect; it is not by itself a finding about Sandbox."
+  ]
+}
+

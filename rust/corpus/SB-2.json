@@ -1,0 +1,114 @@
+{
+  "schema": "chronos-corpus/1",
+  "finding": "SB-2",
+  "title": "An attempt succeeds although the capability it runs under was revoked while its outputs were read",
+  "kind": 4,
+  "scenario": {
+    "file": "../differential/sandbox-authority/outputs-capability-revoked.json",
+    "sha256": "74726d723ab19326077b7a9fc700d20ef3335fb77e7c9d0e51cdf79465c60af7"
+  },
+  "affected": {
+    "model": "sandbox-authority-b5bd38c",
+    "revision": "b5bd38c9d4ff192a63aa691b94394acd7ed85af7",
+    "fix_commit": "none",
+    "check": "b2-no-success-after-revoked-row"
+  },
+  "fixed": {
+    "model": "sandbox-authority-4ede5de",
+    "revision": "4ede5de73e5de67222cb72b639e5b8c7723c0d80",
+    "fix_commit": "5b294e4d905a3ffe57aa4fe83411f9487b05aa31",
+    "check": "b2-no-success-after-revoked-row"
+  },
+  "real_runs": [
+    {
+      "version": "not released",
+      "revision": "b5bd38c9d4ff192a63aa691b94394acd7ed85af7",
+      "check": "b2-no-success-after-revoked-row",
+      "result": "fail",
+      "runs": 10,
+      "evidence_class": "implementation test (Sandbox, local host)",
+      "host": "Linux 7.0.0-1020-azure x86_64",
+      "binary_sha256": "a037f0598bb1e1b3a2fbc3207c6f95e28238b6692f61fcc27a4e26ab14259337",
+      "archive_sha256": "27b7e00f1bca72964d8cef590bb05831c11657abc5b85f2ef24866b71fc90016",
+      "harness_revision": "447138d894ac7cefb04ffd987266b8f16b5d7c1a",
+      "scenario_sha256": "74726d723ab19326077b7a9fc700d20ef3335fb77e7c9d0e51cdf79465c60af7",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0091/differentials/github/b5bd38c/outputs-capability-revoked-differential.json",
+        "sha256": "108c2184e9ca84c8b4e5beb6c177507353a0ae8a330fef17b0523a260ad4443d"
+      }
+    },
+    {
+      "version": "not released",
+      "revision": "b5bd38c9d4ff192a63aa691b94394acd7ed85af7",
+      "check": "b2-no-success-after-revoked-row",
+      "result": "fail",
+      "runs": 10,
+      "evidence_class": "implementation test (Sandbox, local host)",
+      "host": "Linux 6.18.44-fc-v5705 x86_64",
+      "binary_sha256": "e97331820c2d65dc9d658bd583ea002e786c8fa70e04441229c51cf3bc941e45",
+      "archive_sha256": "27b7e00f1bca72964d8cef590bb05831c11657abc5b85f2ef24866b71fc90016",
+      "harness_revision": "447138d894ac7cefb04ffd987266b8f16b5d7c1a",
+      "scenario_sha256": "e78fe7a010e9f7f19ed9cccbf508ad662834b15a7b6994245ad7783f68e8afbf",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0091/differentials/container/b5bd38c/small-capability-revoked-while-read-differential.json",
+        "sha256": "5f3012f291e2d0e0960748e66fb47e43f086005772fce558df60561b5d63dcf8"
+      }
+    },
+    {
+      "version": "not released",
+      "revision": "4ede5de73e5de67222cb72b639e5b8c7723c0d80",
+      "check": "b2-no-success-after-revoked-row",
+      "result": "pass",
+      "runs": 10,
+      "evidence_class": "implementation test (Sandbox, local host)",
+      "host": "Linux 7.0.0-1020-azure x86_64",
+      "binary_sha256": "8fe820436660d1203d1ed0f8b5e2baedeb22214ff1fab5617b068e49c6d6914a",
+      "archive_sha256": "4fb060b599ff1cfc54e56d979149bb872fec48555659f9bf376495225a7cac9b",
+      "harness_revision": "447138d894ac7cefb04ffd987266b8f16b5d7c1a",
+      "scenario_sha256": "74726d723ab19326077b7a9fc700d20ef3335fb77e7c9d0e51cdf79465c60af7",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0091/differentials/github/4ede5de/outputs-capability-revoked-differential.json",
+        "sha256": "5ba030382bfd92bcc0a847d3280e46d44f74116455dfd2912bb7dc1f998321f2"
+      }
+    },
+    {
+      "version": "not released",
+      "revision": "4ede5de73e5de67222cb72b639e5b8c7723c0d80",
+      "check": "b2-no-success-after-revoked-row",
+      "result": "pass",
+      "runs": 10,
+      "evidence_class": "implementation test (Sandbox, local host)",
+      "host": "Linux 6.18.44-fc-v5705 x86_64",
+      "binary_sha256": "f22a3ea3acb1381391eedcbca170dcf4a3112299c311d7043451bd0606a09a7f",
+      "archive_sha256": "4fb060b599ff1cfc54e56d979149bb872fec48555659f9bf376495225a7cac9b",
+      "harness_revision": "447138d894ac7cefb04ffd987266b8f16b5d7c1a",
+      "scenario_sha256": "e78fe7a010e9f7f19ed9cccbf508ad662834b15a7b6994245ad7783f68e8afbf",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0091/differentials/container/4ede5de/small-capability-revoked-while-read-differential.json",
+        "sha256": "839fbc7410d0a44a13be4acd3d11a4730e21b9f0d0c72c91650dfb7f6671f48b"
+      }
+    }
+  ],
+  "upstream_tests": [
+    {
+      "revision": "66a9616bb3631d0db2a6fe9d1e333a1884c36c62",
+      "file": "code/tests/chronos-campaign/scenarios/outputs-capability-revoked.json",
+      "test": "outputs-capability-revoked"
+    }
+  ],
+  "records": [
+    "../../docs/05-decisions/0070-sandbox-authority-campaign.md",
+    "../../docs/06-experiments/EXP-0090-sandbox-campaign-runs.md",
+    "../../docs/06-experiments/EXP-0091-sandbox-campaign-triage.md"
+  ],
+  "limitations": [
+    "The same cause as trial T6, which revoked an attempt (EXP-0079). Only the model had shown it for a capability",
+    "The scenario kills the daemon after the revocation's row. That is not needed: small-capability-revoked-while-read has no fault, and fails b1 as well as b2. An entry names one failing check, so the campaign's scenario stands here",
+    "The revisions are commits of the main branch and carry no release",
+    "The upstream scenario files run only when somebody starts the campaign, and the harness records a failure without failing on it"
+  ]
+}

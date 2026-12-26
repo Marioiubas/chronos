@@ -9,10 +9,16 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-26, S4: the runs)
+## Latest (2026-12-26, S5: a review, three entries, a report)
+
+- **The Sandbox campaign is finished** ([EXP-0091](../06-experiments/EXP-0091-sandbox-campaign-triage.md), [report](../06-experiments/sandbox-authority-report.md)). Nothing is left to repair at `169912a`.
+- **An [AI review](../06-experiments/ai-review-sandbox-campaign-runs.md) corrected what S4 had claimed.** Read it before you quote a number of the campaign.
+- **Next, on the owner's word:** a test for Sandbox, a model of its newest `main`, or the next campaign of Phase 3. AegisQ waits for gate P0a and for code.
+- **The files in `rust/differential/sandbox-authority-small/` and `data/exp-0091/` do not change.**
+
+## Before (2026-12-26, S4: the runs)
 
 - **S4 is done:** 1,320 runs on GitHub, no discrepancy ([EXP-0090](../06-experiments/EXP-0090-sandbox-campaign-runs.md)). The runs in `docs/06-experiments/data/exp-0090/` do not change either.
-- **Next is S5,** on the owner's word: an independent AI review of the evidence, small counterexamples of the three new failures for the corpus, a report to the maintainer.
 - **Do not put the label `chronos-campaign` on Sandbox's pull request 34 again.** It would start a second campaign. The first one is run 51958886783.
 
 ## Before (2026-12-26, S3: predictions before any run)

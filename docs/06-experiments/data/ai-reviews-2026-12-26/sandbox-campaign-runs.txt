@@ -1,0 +1,66 @@
+**Verdict: the campaign holds.** The evidence is intact, the predictions came first, and my own reading of the raw files supports the recorded failures in all 1,320 runs. I found no wrong observation and no unnoticed Sandbox fault. The weakness is how much the agreement proves: several "confirmed" checks were never put at risk, and EXP-0090 has one wrong number and some overstatements.
+
+My scripts are in `/tmp/claude-0/s/881417319849/scratchpad/review-s4/`, my local runs in `/home/user/r6/`.
+
+## Findings
+
+**1. `b24` and `b25` were never tested at `169912a` (medium; missing from EXP-0090).** They are the two checks only that commit promises.
+- `b25` (no revocation waits for a file) counts 270 agreeing passes. In none of the 290 revocations there was another command's file write being held when it was asked for.
+- `b24` (over is not launched) counts 440. No launched attempt was over before its launch.
+- Shown by `blind.py`. check_harness.py shows both checks can fail on altered data, but no campaign scenario creates the condition.
+
+**2. Some passes come from the kill, not from Sandbox (medium).** At `4ede5de` and `169912a`:
+- `outputs-capability-revoked`: the daemon dies 0–1 ms after the revocation's row, so `b22` passes because the reader is dead.
+- `fences-revoked-then-newer-2`: the same for `b18`.
+- `b16` for attempt 1 is equally empty in both.
+- So `b22` at `169912a` rests on one scenario, `outputs-revoked` (reading stopped after 0.04–0.09 s).
+
+**3. The scenarios discriminate weakly between the later commits (medium; missing).** I compared each commit's predictions with the other commits' observations.
+- `4ede5de` and `169912a` predictions are interchangeable in 39 of 46 scenarios.
+- `b5bd38c` against a later commit differs in 13–15 of 40.
+- 102 of 132 predictions say "nothing fails".
+- The ten repeats gave identical check results in every scenario but one. This is about 132 observations, not 1,320 independent ones.
+
+**4. The "agree" totals are inflated (low to medium).** Of 16,689 agreeing results:
+- 7,840 are measurements. Several, such as commands sent and faults not struck, can hardly differ in a run that counts.
+- 1,270 are `b9`, which cannot fail here because the policy never changes. EXP-0089 says so, EXP-0090 does not.
+
+**5. `b8` is not what confirms its repair (low).** In the two scenarios where the end's row is refused (`fences-older-after-newer`, `revocations-revoked-for-a-while`), `b8` is `not_exercised` at the later commits. The confirmation is the outcome: `error/broker_unavailable` instead of `succeeded`.
+
+**6. `b6` depends on an inference (low).** At `b5bd38c`, `leases-renewed` and `leases-revoked-then-renewed` outlive their recorded lease by 4.1 s and 7.0–7.1 s, yet `b6` passes. The harness infers an unrecorded extension from the survival itself. That matches the model's definition, but a real overrun after a refused renewal would be filed under `b3`/`b4`/`b7`.
+
+## EXP-0090, read last
+
+- **Wrong:** "the answer came before the kill each time, by about 10 to 20 ms". Raw `events` put the *refusal*, which precedes the answer, only 5–15 ms before the kill, mostly 5–8. The real margin is smaller. `record.json` rounds to 10 ms.
+- **Overstated:** "A second reading agrees." That script (`s4/check.py`) reads the harness's own verdicts in the observations, not the raw logs, so it could not catch a harness error. My reading now fills that gap.
+- **Overstated:** "the machine never stood still". The longest standstill was 130 ms, under the 200 ms limit.
+- **Missing:** findings 1–4; `b17` was never exercised either; `b1` in `ends-between-row-and-file` at `4ede5de` was exercised in 9 of 10 runs; the harness's self-check does not run on `b5bd38c`.
+- **Too cautious:** `leases-renewed` at the later commits. In the runs I printed, the attempt's last sign of life is 0.06–0.10 s after its *original* lease end, before the kill. That suggests the refused renewal changed nothing.
+- **Right:** its table, the 360 failures, 180/40/60/61 unseen results, 19,971 not exercised, 25 of 52 classes, and its explanation of why agreement is so high.
+
+## Checked and right
+
+**Integrity**
+- Final predictions were pushed at 13:18:39Z (GitHub's activity log); the campaign started at 14:08:04Z. Campaign files, scenarios and predictions are unchanged since `6eac2e4`.
+- The label was set once. Of the workflow's 10 runs only this one had campaign jobs, at attempt 1. I found no earlier local run of these scenarios.
+- All three zips match GitHub's digests. All 1,320 committed observations equal the raw ones byte for byte, ten per scenario, none inconclusive. Program, source, harness and scenario digests match.
+- `chronos campaign` gives the same results again. One result I falsified was reported and failed the command. 21 of 21 predictions I recomputed match.
+
+**Truth, all 1,320 runs, without harness.py's analysis**
+- Outcomes rebuilt from the logs and result files match in every run. Row links are unbroken, and `events` equals the log.
+- Failing checks match in 1,300 runs. The other 20 are finding 6.
+- All 1,800 faults are accounted for. For those the library placed, I confirmed step, side, pause length, dead daemon and refusals. For the 30 kills "before supervise" I only counted the harness's record.
+- At `169912a` attempts ended at most 0.11 s after being over, and servers at most 0.10 s after a revocation. The failing cases at `4ede5de` took 1.45–4.49 s.
+
+**Reproduction**
+- 14 scenario–commit pairs, three valid local runs each: 42 of 42 have the same outcome and checks as CI. They include all three "new" failures and their absence at `169912a`. One further run stood still for 0.40 s and was repeated.
+
+**Harness**
+- Its self-check in CI passed 99 of 99 at both later commits, with the same daemon and fault library digests.
+
+## Could not check
+
+- Answers and exit codes of revocations and renewals exist only in `record.json`; no raw output was kept.
+- The daemon's digest is CI's own statement, as the binaries are not in the artifacts.
+- `b11`–`b13`, `b17`, near-simultaneous steps, other hosts and macOS remain untested.
+- Whether each behaviour is intended is for the Sandbox maintainer.

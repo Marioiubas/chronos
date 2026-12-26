@@ -1,0 +1,114 @@
+{
+  "schema": "chronos-corpus/1",
+  "finding": "SB-3",
+  "title": "The outputs of a revoked attempt are read on while the revocation waits for its file",
+  "kind": 4,
+  "scenario": {
+    "file": "../differential/sandbox-authority-small/small-read-on-while-the-file-is-slow.json",
+    "sha256": "c053a1a2142e271a4835ef26fced741c81745965a81170851ba3853631a5bc9d"
+  },
+  "affected": {
+    "model": "sandbox-authority-4ede5de",
+    "revision": "4ede5de73e5de67222cb72b639e5b8c7723c0d80",
+    "fix_commit": "none",
+    "check": "b22-over-is-read-no-further"
+  },
+  "fixed": {
+    "model": "sandbox-authority-169912a",
+    "revision": "169912a132ebc407c009d09f58603424196153e9",
+    "fix_commit": "b61e2c40a8355ea49002ee2bd41fa2aa2a67b2d3",
+    "check": "b22-over-is-read-no-further"
+  },
+  "real_runs": [
+    {
+      "version": "not released",
+      "revision": "4ede5de73e5de67222cb72b639e5b8c7723c0d80",
+      "check": "b22-over-is-read-no-further",
+      "result": "fail",
+      "runs": 10,
+      "evidence_class": "implementation test (Sandbox, local host)",
+      "host": "Linux 6.18.44-fc-v5705 x86_64",
+      "binary_sha256": "f22a3ea3acb1381391eedcbca170dcf4a3112299c311d7043451bd0606a09a7f",
+      "archive_sha256": "4fb060b599ff1cfc54e56d979149bb872fec48555659f9bf376495225a7cac9b",
+      "harness_revision": "447138d894ac7cefb04ffd987266b8f16b5d7c1a",
+      "scenario_sha256": "c053a1a2142e271a4835ef26fced741c81745965a81170851ba3853631a5bc9d",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0091/differentials/container/4ede5de/small-read-on-while-the-file-is-slow-differential.json",
+        "sha256": "315b6b28070a7b6cd791d70a5f999fb42ba10e522b5877ef3eb753e9eb90bc13"
+      }
+    },
+    {
+      "version": "not released",
+      "revision": "4ede5de73e5de67222cb72b639e5b8c7723c0d80",
+      "check": "b22-over-is-read-no-further",
+      "result": "fail",
+      "runs": 10,
+      "evidence_class": "implementation test (Sandbox, local host)",
+      "host": "Linux 7.0.0-1020-azure x86_64",
+      "binary_sha256": "8fe820436660d1203d1ed0f8b5e2baedeb22214ff1fab5617b068e49c6d6914a",
+      "archive_sha256": "4fb060b599ff1cfc54e56d979149bb872fec48555659f9bf376495225a7cac9b",
+      "harness_revision": "447138d894ac7cefb04ffd987266b8f16b5d7c1a",
+      "scenario_sha256": "c6914a205ccc6f198d91a747e7f1034a290c91f43aa532383b2b4f131c5fa6c9",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0091/differentials/github/4ede5de/outputs-revoked-differential.json",
+        "sha256": "daa2a06e2f4d8f3084defa2a473327a49b0e0aafe478c40d62f4e1517b1bbe0d"
+      }
+    },
+    {
+      "version": "not released",
+      "revision": "169912a132ebc407c009d09f58603424196153e9",
+      "check": "b22-over-is-read-no-further",
+      "result": "pass",
+      "runs": 10,
+      "evidence_class": "implementation test (Sandbox, local host)",
+      "host": "Linux 6.18.44-fc-v5705 x86_64",
+      "binary_sha256": "ac92114393d874bb89be94c60a856c995266b2377250a4414194756177e9d1f3",
+      "archive_sha256": "9779b48ad8f3b25e091190a351d19aecd0fc0d8e39da3253b02b8fcd09ce41bd",
+      "harness_revision": "447138d894ac7cefb04ffd987266b8f16b5d7c1a",
+      "scenario_sha256": "c053a1a2142e271a4835ef26fced741c81745965a81170851ba3853631a5bc9d",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0091/differentials/container/169912a/small-read-on-while-the-file-is-slow-differential.json",
+        "sha256": "356cbf60ff071d90a4152f8fd3e6a9db88426ddff9bb98a43fae7fde48eeba05"
+      }
+    },
+    {
+      "version": "not released",
+      "revision": "169912a132ebc407c009d09f58603424196153e9",
+      "check": "b22-over-is-read-no-further",
+      "result": "pass",
+      "runs": 10,
+      "evidence_class": "implementation test (Sandbox, local host)",
+      "host": "Linux 7.0.0-1020-azure x86_64",
+      "binary_sha256": "aac75cba0cf271bd40b13ce26440459dd3925bee827d371dfbc0cc73621807f5",
+      "archive_sha256": "9779b48ad8f3b25e091190a351d19aecd0fc0d8e39da3253b02b8fcd09ce41bd",
+      "harness_revision": "447138d894ac7cefb04ffd987266b8f16b5d7c1a",
+      "scenario_sha256": "c6914a205ccc6f198d91a747e7f1034a290c91f43aa532383b2b4f131c5fa6c9",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0091/differentials/github/169912a/outputs-revoked-differential.json",
+        "sha256": "908f9432259fe066fabb0d56cbac7f2aa998c1672926255eed19de3664e1ee3b"
+      }
+    }
+  ],
+  "upstream_tests": [
+    {
+      "revision": "66a9616bb3631d0db2a6fe9d1e333a1884c36c62",
+      "file": "code/tests/chronos-campaign/scenarios/outputs-revoked.json",
+      "test": "outputs-revoked"
+    }
+  ],
+  "records": [
+    "../../docs/05-decisions/0070-sandbox-authority-campaign.md",
+    "../../docs/06-experiments/EXP-0090-sandbox-campaign-runs.md",
+    "../../docs/06-experiments/EXP-0091-sandbox-campaign-triage.md"
+  ],
+  "limitations": [
+    "The same cause as trial T20, in which the command and its MCP server ran on (EXP-0086). Only the model had shown it for the reading of outputs",
+    "The attempt is reported as cancelled. What goes on is the reading, for as long as the file is slow; the file is slowed on purpose",
+    "The revisions are commits of the main branch and carry no release",
+    "The upstream scenario files run only when somebody starts the campaign, and the harness records a failure without failing on it"
+  ]
+}

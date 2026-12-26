@@ -11,7 +11,7 @@ tags: [chronos]
 
 **Status: accepted** 2026-12-24 by the owner, with the recommended answer to each of the
 [questions](#questions-for-the-owner). **S1 is done** ([below](#s1-the-model)), and Sandbox's
-repair has been [tested on Linux](#the-repair-5b294e4). **S2 is built** ([below](#s2-the-harness)), **S3 is done** ([below](#s3-the-predictions)), and so is **S4** ([below](#s4-the-runs)). This ADR
+repair has been [tested on Linux](#the-repair-5b294e4). **S2 is built** ([below](#s2-the-harness)), **S3 is done** ([below](#s3-the-predictions)), and so are **S4** ([below](#s4-the-runs)) and **S5** ([below](#s5-what-came-of-it)). This ADR
 covers the second item of Phase 3 in the owner's directive of 2026-12-20: "Sandbox and AegisQ: execution grants, revocation,
 rerouting obligations, audit availability and policy consistency."
 
@@ -251,7 +251,20 @@ T21 is not in it: it happens at a step that is no system call. All scenarios wer
 | Wrong if a discrepancy is explained by widening a prediction | There was none, and no prediction changed. A test compares all runs with all predictions again |
 
 - **The three new predicted failures came true** at the older commits, and are gone at `169912a`.
-- **S5 has no discrepancy to sort.** Left for it: an independent AI review of the evidence, small counterexamples of the three new failures for the corpus, and the report to the maintainer.
+
+### S5: what came of it
+
+**Done 2026-12-26,** on the owner's yes ([EXP-0091](../06-experiments/EXP-0091-sandbox-campaign-triage.md)).
+
+| Asked for | What there is |
+|---|---|
+| Every discrepancy has one of the four kinds | There was no discrepancy. The three new failures are kind 4, real defects, and repaired |
+| Minimal counterexamples, corpus entries | `SB-1` to `SB-3`, each with a version that fails and one that does not |
+| A report to the maintainer | [Here](../06-experiments/sandbox-authority-report.md), and in short in Sandbox pull request 34 |
+| Wrong if an agent's own review is counted as acceptance | Another agent reviewed the runs ([record](../06-experiments/ai-review-sandbox-campaign-runs.md)). The maintainer has not, and nothing here is an acceptance |
+
+- **The review corrected S4's record:** the agreement is real and proves less than it said. Two checks had never been at risk. One of them, `b25`, has been tested since.
+- **The Sandbox half of this ADR is finished.** AegisQ still waits for what is named below.
 
 ### What happens to #3 and #5
 
