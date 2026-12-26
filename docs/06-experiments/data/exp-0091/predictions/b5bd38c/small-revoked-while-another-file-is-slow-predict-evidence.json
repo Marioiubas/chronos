@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "small-revoked-while-another-file-is-slow",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "small-revoked-while-another-file-is-slow.json",
+      "bytes": 887,
+      "sha256": "e435fd5c9a9378c80e1ff926ac852e0367f40842b58922b63e1a93dad1867081",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"small-revoked-while-another-file-is-slow\",\n  \"model\": \"sandbox-authority-169912a\",\n  \"scenario\": \"small-revoked-while-another-file-is-slow\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 3, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\":5,\"node\":\"n1\",\"start\":{\"attempt\":\"a1\",\"work\":150}},\n    {\"at\":45,\"node\":\"n1\",\"revoke\":{\"attempt\":\"a2\"}},\n    {\"at\":65,\"node\":\"n1\",\"revoke\":{\"attempt\":\"a1\"}}\n  ],\n  \"faults\": [\n    {\"at\":45,\"kind\":\"slow\",\"node\":\"n1\",\"before\":\"store-book\",\"ticks\":50}\n  ],\n  \"description\": \"Not tried. A revocation is asked for while the file of another one is slow, which no scenario of the campaign does. The other one names an attempt that does not exist. No check should fail. b25 is at risk at 169912a; at 4ede5de, which does not promise it, the revocation should wait for the file.\"\n}\n"
+    },
+    "runs": 1000,
+    "varied": "seed",
+    "model": "sandbox-authority-b5bd38c"
+  },
+  "identity_sha256": "aa6eadabd7cd1697cb4e8e55ab0f3e577323a43512292861e9c4af3ce8c92893",
+  "results": {
+    "runs": {
+      "expected": 1000,
+      "completed": 1000,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "small-revoked-while-another-file-is-slow-prediction.json",
+        "kind": "prediction",
+        "sha256": "20356f2d4bd33f6f0bc47c3818bab90301f63693aa8ec706d05314f8cb3461f5",
+        "runs": 1000
+      }
+    ]
+  },
+  "results_sha256": "6c86e2c3c70ff5f67015af189115a24e2243c5692dae529785c993b74b6eb5fa",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "58c6fce6f2395a54d74080c9b186a33256b4bc9e",
+    "tree": "clean",
+    "sources": "3f84edf53e8cff024553f0c7652de8c4426f97566632ed1bb63b32b1b5e7cb4e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "small-revoked-while-another-file-is-slow-prediction.json",
+      "bytes": 4424,
+      "sha256": "20356f2d4bd33f6f0bc47c3818bab90301f63693aa8ec706d05314f8cb3461f5"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "25c29b20a6e3845fac8e00ea6b416c9b3b010558b8a6d4425eddf6fdf7e39023",
+    "execution_sha256": "b0775d046d9798b816000ffee6c259ae722ca042bef4d48672745cebc759d2d0",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}
