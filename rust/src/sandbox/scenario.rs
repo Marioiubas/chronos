@@ -65,9 +65,12 @@ const LIMITATIONS_4EDE5DE: [&str; 8] = [
 ];
 
 /// What takes the place of the third of those since `169912a`, and what comes with it.
-const LIMITATIONS_169912A: [&str; 3] = [
+const LIMITATIONS_169912A: [&str; 6] = [
     "A daemon that is told to stop is not modeled: neither how it ends its sessions, nor the row that a late end still gets, nor the file with its process id.",
-    "A revocation is told to what runs once, right after its row. The source tells it a second time after the file, which can end an attempt that was requested just before the revocation ran out and admitted just after.",
+    "Asking whether an attempt is over and launching it, or its MCP server, are one step. In the source something can come between them: what is launched then ends with the first look after its launch, however long that takes.",
+    "A revocation reads its file before its row, and that reading takes no time here. In the source a disk that does not answer holds up every other revocation meanwhile.",
+    "What was revoked or stopped before an attempt's first row is held against the attempt only if the trace shows that it must count. A revocation that ran out by then, and one that could not be recorded, are passed over.",
+    "A revocation is noted for what runs once, right after its row. The source notes it a second time after the file, which can end an attempt that was requested just before the revocation ran out and admitted just after.",
     "The fleet's list of revocations, tenants and managed governance are not modeled, nor what a start asks of them.",
 ];
 

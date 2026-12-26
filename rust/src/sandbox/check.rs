@@ -8,8 +8,8 @@
 mod over;
 
 use super::{
-    Command, End, Ender, Model, Note, Reply, Row, SandboxAuthority, Scope, Start, Step,
-    LEASE_CHECK, SUCCEEDED,
+    Command, End, Ender, Model, Note, Reply, Row, SandboxAuthority, Scope, Start, LEASE_CHECK,
+    SUCCEEDED,
 };
 use crate::core::NodeId;
 use crate::evidence::Json;
@@ -75,8 +75,8 @@ const SPECS: [Spec; 25] = [
     Spec { id: "b21-an-end-has-its-row", kind: INVARIANT, title: "A daemon that lives on writes a row for the end of every attempt it launched, or tries to", observed_from: &["Launched", "Row", "Answered"] },
     Spec { id: "b22-over-is-read-no-further", kind: INVARIANT, title: "The outputs of an attempt that is over are soon read no further", observed_from: &["ReadingBegan", "ReadingEnded"] },
     Spec { id: "b23-unrecorded-is-not-claimed", kind: INVARIANT, title: "A revocation without its row is not reported as done, and no attempt is recorded as revoked without a revocation on record", observed_from: &["Row", "Answered"] },
-    Spec { id: "b24-over-is-not-launched", kind: INVARIANT, title: "Neither an attempt nor an MCP server is launched for an attempt that is over by then", observed_from: &["Row", "FenceStored", "Extended", "Launched", "ServerStarted"] },
-    Spec { id: "b25-no-revocation-waits-for-a-file", kind: INVARIANT, title: "A revocation is on record soon after it was asked for, or has failed, whatever file is being written", observed_from: &["Sent", "Row"] },
+    Spec { id: "b24-over-is-not-launched", kind: INVARIANT, title: "Neither an attempt nor an MCP server is launched for an attempt that is over when the daemon asks for the last time", observed_from: &["Row", "FenceStored", "Extended", "Launched", "ServerStarted"] },
+    Spec { id: "b25-no-revocation-waits-for-a-file", kind: INVARIANT, title: "A revocation is on record or refused soon after it was asked for, whatever file is being written", observed_from: &["Sent", "Row", "Answered"] },
 ];
 
 /// The checks of a model's reports. Only the repaired commits promise `b16` (Sandbox's ADR-076). What follows it was
@@ -277,9 +277,10 @@ impl View {
 }
 
 impl Run {
-    /// Whether a revocation came on record after its `session.start` row.
+    /// Whether a revocation came on record after its `session.start` row. By its term it may also have come before, if
+    /// it was still in force then.
     fn there_for(&self, r: &Revocation, by_terms: bool) -> bool {
-        let since = self.start_row.is_some_and(|row| row < r.row);
+        let since = self.start_row.is_some_and(|row| by_terms || row < r.row);
         let counts = !by_terms || self.counts(r.sent, r.until);
         since && counts && r.host == self.host && r.scope.covers(&self.start)
     }
@@ -521,6 +522,9 @@ fn row(
             let run = view.runs.get_mut(&command).expect("it was sent");
             run.start_row = written.then_some(now.place);
             run.latest = run.latest.max(now.tick + offset);
+            if view.by_terms && written {
+                over::started(view, command, now);
+            }
         }
         Row::Stop if written => {
             let run = view.runs.get_mut(&command).expect("it was sent");
@@ -734,8 +738,8 @@ pub fn check(trace: &[TraceEvent<SandboxAuthority>], given: &Given) -> Checked {
             }
             Note::Answered { command, reply } => {
                 succeeded += u64::from(*reply == Reply::End(SUCCEEDED));
-                // A daemon that died has no row for it any more.
-                view.waiting.remove(command);
+                // Without a row it was refused, or its daemon died.
+                over::waits_no_more(&mut tally, &mut view, *command, now, given.jitter);
                 answered(&mut tally, &mut view, *command, *reply, now);
                 if let Some(run) = view.runs.get_mut(command) {
                     run.answered = true;
@@ -752,7 +756,7 @@ pub fn check(trace: &[TraceEvent<SandboxAuthority>], given: &Given) -> Checked {
                 before,
             } => {
                 struck += 1;
-                over::held_up(&mut view, *before, *ticks, now);
+                over::held_up(&mut view, *command, *before, *ticks, now);
                 let run = view.runs.get_mut(command);
                 if let Some(run) = run.filter(|r| r.fate.caller_died.is_some()) {
                     run.fate.held_since += ticks;
@@ -762,7 +766,7 @@ pub fn check(trace: &[TraceEvent<SandboxAuthority>], given: &Given) -> Checked {
             Note::Paused { ticks, .. } => {
                 struck += 1;
                 // The whole daemon stands still, whatever it was about to do.
-                over::held_up(&mut view, Step::Admit, *ticks, now);
+                over::stands_still(&mut view, *ticks, now);
             }
             Note::AnswerLost { .. } => struck += 1,
             Note::LogWritable(yes) => view.host(*node).log_down = !yes,

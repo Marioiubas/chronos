@@ -1017,7 +1017,10 @@ impl Host {
                     // In force for whoever is admitted from now on, too.
                     self.unfile(scope.clone(), task.until);
                     self.memory().made.push(revoked(task));
-                    self.signal(context)?;
+                    if !gate_first {
+                        self.signal(context)?;
+                    }
+                    // Otherwise nobody is woken before the file is there. Until then a look at the usual time has to do.
                 }
                 if gate_first {
                     self.memory().gate_alone = false;

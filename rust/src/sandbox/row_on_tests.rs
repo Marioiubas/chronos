@@ -9,7 +9,7 @@ use super::merged_tests::{broken, drawn};
 use super::scenario::{limitations, run, AuthorityScenario};
 use super::tests::{as_expected, failed};
 use super::{
-    Command, Ender, Model, Note, Repair, Reply, Row, Scope, Step, LEASE_EXPIRED, REVOKED,
+    Command, End, Ender, Model, Note, Repair, Reply, Row, Scope, Step, LEASE_EXPIRED, REVOKED,
     SUCCEEDED, SUPERSEDED,
 };
 use crate::evidence::Json;
@@ -260,13 +260,25 @@ fn two_changes_break_no_promise_when_they_are_taken_away() {
 #[test]
 fn its_limits_are_its_own() {
     let (old, new) = (limitations(Model::M4ede5de), limitations(NEW));
-    assert_eq!(new.len(), old.len() + 2);
+    assert_eq!(new.len(), old.len() + 5);
     let gone: Vec<&&str> = old.iter().filter(|limit| !new.contains(limit)).collect();
     assert_eq!(gone.len(), 1);
     assert!(gone[0].contains("gets no row for its end"));
     let text = committed!("row-revoked-beside-a-fence").replace("169912a", "4ede5de");
     let error = AuthorityScenario::from_json(&Json::parse(&text).unwrap()).unwrap_err();
     assert!(error.to_string().contains("tell-fence"), "{error}");
+}
+
+fn slowed(command: u64, before: Step, ticks: i64) -> Note {
+    Note::Slowed {
+        command,
+        before,
+        ticks,
+    }
+}
+
+fn settled(command: u64, end: End) -> Note {
+    Note::Settled { command, end }
 }
 
 /// Attempt 1 loses its fence to 2 while its result is being written, and 2 its lease between its row and its launch.
@@ -282,7 +294,6 @@ fn valid() -> Trace {
         stored: true,
     };
     let taken = |command: u64, fence: u64| Note::FenceTaken { command, fence };
-    let settled = |command: u64, end| Note::Settled { command, end };
     let events = vec![
         (1, sent(1, start("a1", Some(1), None, false))),
         (2, Note::DaemonStarted),
@@ -302,6 +313,7 @@ fn valid() -> Trace {
         (53, plain(2, Row::Refused)),
         (54, answered(2, Reply::End(super::REFUSED_LEASE))),
         (60, sent(3, short)),
+        (61, slowed(3, Step::RevokeRow, 18)),
         (75, sent(4, start("a3", None, None, false))),
         (76, plain(4, Row::Start)),
         (80, row(3, Row::Revoked, true, None, Some(71))),
@@ -350,7 +362,7 @@ type Control = (&'static str, &'static str, fn(&mut Trace));
 pub(super) const NEW_PLACES: usize = 2;
 
 /// One change of the valid trace for each way in which this commit is judged otherwise than the one before.
-const CONTROLS: [Control; 9] = [
+const CONTROLS: [Control; 10] = [
     (
         B24,
         "the attempt of start 2 was launched although that was past its lease",
@@ -380,6 +392,17 @@ const CONTROLS: [Control; 9] = [
         B25,
         "revocation 7 had no row 900 ticks after it was asked for",
         |t| t.push((100, 1, sent(7, revoke(Scope::Attempt("a9".into()))))),
+    ),
+    (
+        B25,
+        "revocation 7 had no row 100 ticks after it was asked for",
+        |t| {
+            let refused = [
+                (100, sent(7, revoke(Scope::Attempt("a9".into())))),
+                (200, answered(7, Reply::Error)),
+            ];
+            t.extend(refused.map(|(tick, note)| (tick, 1, note)));
+        },
     ),
     (
         "b19-over-cannot-succeed",
@@ -515,31 +538,96 @@ fn every_change_is_reported_once() {
     }
 }
 
-/// A revocation may wait for what has the gate, for its own steps and for a daemon that stands still, but not for a file.
-#[test]
-fn only_a_file_is_no_excuse_for_a_late_row() {
-    let late = |before: Step, at: i64, node: u32| {
-        let mut trace = valid();
-        later(&mut trace, 91, 40);
-        let ticks = 40;
-        let slowed = Note::Slowed {
-            command: 4,
-            before,
-            ticks,
-        };
+/// The valid trace with revocation 6 on record 40 ticks later, and these delays: tick, host, command, step, ticks.
+fn held(delays: &[(i64, u32, u64, Step, i64)]) -> bool {
+    let mut trace = valid();
+    later(&mut trace, 91, 40);
+    for (at, node, command, before, ticks) in delays.iter().copied() {
         let place = trace.iter().position(|e| e.0 > at).unwrap();
-        trace.insert(place, (at, node, slowed));
-        fails(trace).contains_key(B25)
+        trace.insert(place, (at, node, slowed(command, before, ticks)));
+    }
+    fails(trace).contains_key(B25)
+}
+
+/// A revocation may wait for what has the gate, for its own steps and for a daemon that stands still, and for nothing
+/// else. The independent review found the first version too generous (EXP-0087).
+#[test]
+fn only_the_gate_is_an_excuse_for_a_late_row() {
+    let gate = [Step::StopRow, Step::GrantRow, Step::Grant, Step::RevokeRow];
+    for step in gate {
+        assert!(!held(&[(90, 1, 4, step, 40)]), "{}", step.word());
+        assert!(!held(&[(89, 1, 4, step, 40)]), "{}", step.word());
+        assert!(held(&[(90, 2, 4, step, 40)]), "another host's");
+        assert!(held(&[(20, 1, 4, step, 40)]), "over by then");
+    }
+    // A result keeps the gate until it is answered, and a revocation does not.
+    assert!(!held(&[(90, 1, 4, Step::Answer, 40)]));
+    assert!(held(&[(90, 1, 3, Step::Answer, 40)]));
+    let others = Step::ALL.iter().copied();
+    for step in others.filter(|step| !gate.contains(step) && *step != Step::Answer) {
+        assert!(held(&[(90, 1, 4, step, 40)]), "{}", step.word());
+        assert!(!held(&[(90, 1, 6, step, 40)]), "its own {}", step.word());
+    }
+    // Two delays at once are no longer than one.
+    assert!(held(&[
+        (89, 1, 1, Step::StopRow, 20),
+        (90, 1, 4, Step::StopRow, 20)
+    ]));
+}
+
+/// What else the independent review got past the first version of these checks.
+#[test]
+fn a_revocation_before_the_first_row_counts_while_it_lasts() {
+    // Revocation 3 lasts until long after attempt 4's first row, and comes before it.
+    let mut trace = valid();
+    trace.retain(|(tick, _, _)| *tick != 80 && *tick != 81 && *tick < 90);
+    let place = trace.iter().position(|e| e.0 == 60).unwrap();
+    let lasting = Command::Revoke {
+        scope: Scope::Workload,
+        ticks: Some(900),
     };
-    for step in [Step::StopRow, Step::GrantRow, Step::RevokeRow] {
-        assert!(!late(step, 90, 1), "{}", step.word());
-        assert!(!late(step, 89, 1), "{}", step.word());
-        assert!(late(step, 90, 2), "another host's {}", step.word());
-        assert!(late(step, 20, 1), "over by then: {}", step.word());
+    trace[place].2 = sent(3, lasting);
+    insert(
+        &mut trace,
+        75,
+        vec![
+            row(3, Row::Revoked, true, None, Some(960)),
+            answered(3, Reply::Ok),
+        ],
+    );
+    let failed = fails(trace.clone());
+    for id in [B18, "b20-servers-end-too", B24] {
+        assert!(failed.contains_key(id), "{id}: {failed:?}");
     }
-    for step in [Step::StoreBook, Step::ClaimFence, Step::TellFence] {
-        assert!(late(step, 90, 1), "{}", step.word());
+    let after = [
+        ended(4, Ender::Itself),
+        settled(4, SUCCEEDED),
+        stop(4, SUCCEEDED),
+        answered(4, Reply::End(SUCCEEDED)),
+    ];
+    trace.extend((90..).zip(after).map(|(tick, note)| (tick, 1, note)));
+    assert!(fails(trace).contains_key(B16));
+}
+
+/// A revocation is woken for after its file. Until then the thread looks at its usual time (ADR-088, limits).
+#[test]
+fn nobody_is_woken_before_the_file_is_there() {
+    let run = run(&read(committed!("t20-revocation-waits-for-its-file"))).unwrap();
+    let mut row_at = None;
+    let mut ended_at = None;
+    for event in run.network.trace() {
+        if let TraceEvent::Observed(tick, _, note) = event {
+            match note {
+                Note::Row {
+                    row: Row::Revoked, ..
+                } => row_at = Some(tick.ticks()),
+                Note::Ended { .. } => ended_at = Some(tick.ticks()),
+                _ => {}
+            }
+        }
     }
+    let waited = ended_at.unwrap() - row_at.unwrap();
+    assert!((1..=3).contains(&waited), "{waited}");
 }
 
 /// A search for a schedule that breaks what this commit promises. `CHRONOS_DRAWS` and `CHRONOS_FROM` make it a longer or

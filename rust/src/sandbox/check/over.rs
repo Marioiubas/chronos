@@ -266,42 +266,76 @@ pub(super) fn was_over(tally: &mut Tally, view: &View, command: u64, what: &str,
     }
 }
 
+/// `b18`, `b20`, `b24`: the attempt has its first row, and a revocation that is on record is still in force.
+pub(super) fn started(view: &mut View, command: u64, now: Moment) {
+    let run = &view.runs[&command];
+    let counts = |r: &Revocation| run.there_for(r, true);
+    if view.revocations.iter().any(counts) {
+        let run = view.runs.get_mut(&command).expect("it has a row");
+        run.fate.over = run.fate.over.or(Some((Why::Revoked, now.tick)));
+    }
+}
+
 /// A revocation without a row.
 #[derive(Clone, Copy)]
 pub(super) struct Waiting {
     since: i64,
-    /// How long something else than a file held it up, or may have.
+    /// How long something else than a file held it up, or may have, and up to when that is counted.
     excused: i64,
+    counted: i64,
     now: Moment,
+}
+
+impl Waiting {
+    /// Two delays at the same time excuse no more than one.
+    fn excuse(&mut self, from: i64, until: i64) {
+        self.excused += (until - from.max(self.counted)).max(0);
+        self.counted = self.counted.max(until);
+    }
 }
 
 /// `b25`: it was asked for.
 pub(super) fn waits(view: &mut View, command: u64, now: Moment) {
-    let held = view.host(now.node).held_until - now.tick;
-    let (since, excused) = (now.tick, held.max(0));
-    let waiting = Waiting {
-        since,
-        excused,
+    let held = view.host(now.node).held_until;
+    let mut waiting = Waiting {
+        since: now.tick,
+        excused: 0,
+        counted: now.tick,
         now,
     };
+    waiting.excuse(now.tick, held);
     view.waiting.insert(command, waiting);
 }
 
-/// A command is held up before a step. Only for these three nobody else has to wait: the daemon has a file's lock there
-/// at most, and not the gate.
-pub(super) fn held_up(view: &mut View, before: Step, ticks: i64, now: Moment) {
-    if matches!(before, Step::StoreBook | Step::ClaimFence | Step::TellFence) {
-        return;
+/// A command is held up before a step. Others have to wait only where it has the gate by then: a revocation before its
+/// row, a result until it is answered, and a grant from its look on. A revocation's own delay excuses it too.
+pub(super) fn held_up(view: &mut View, command: u64, before: Step, ticks: i64, now: Moment) {
+    let start = matches!(view.lines.get(&command), Some(super::Command::Start(_)));
+    let gate = match before {
+        Step::RevokeRow | Step::StopRow | Step::GrantRow | Step::Grant => true,
+        Step::Answer => start,
+        _ => false,
+    };
+    if gate {
+        return stands_still(view, ticks, now);
     }
-    let own = |w: &&mut Waiting| w.now.node == now.node;
-    for waiting in view.waiting.values_mut().filter(own) {
-        waiting.excused += ticks;
+    if let Some(waiting) = view.waiting.get_mut(&command) {
+        waiting.excuse(now.tick, now.tick + ticks);
     }
-    let host = view.host(now.node);
-    host.held_until = host.held_until.max(now.tick + ticks);
 }
 
-/// `b25`: it has its row, or the row could not be written, or the trace ends. What decides has the gate for a few steps,
+/// Nobody on this host has the gate for so long.
+pub(super) fn stands_still(view: &mut View, ticks: i64, now: Moment) {
+    let until = now.tick + ticks;
+    let own = |w: &&mut Waiting| w.now.node == now.node;
+    for waiting in view.waiting.values_mut().filter(own) {
+        waiting.excuse(now.tick, until);
+    }
+    let host = view.host(now.node);
+    host.held_until = host.held_until.max(until);
+}
+
+/// `b25`: it has its row, or the row could not be written, or it is answered without one, or the trace ends. What decides has the gate for a few steps,
 /// and there are not many commands.
 pub(super) fn waits_no_more(
     tally: &mut Tally,
@@ -315,7 +349,7 @@ pub(super) fn waits_no_more(
     };
     tally.saw(B25);
     let late = now.tick - waiting.since - waiting.excused;
-    if late > 30 * (1 + jitter) {
+    if late > 12 * (1 + jitter) {
         let says = format!("revocation {command} had no row {late} ticks after it was asked for");
         tally.fail(B25, now, says);
     }
