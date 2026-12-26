@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-once-ran-out-while-it-came-in",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "once-ran-out-while-it-came-in.json",
+      "bytes": 859,
+      "sha256": "109c605a9d8510970aec014c91d3b3ab50c2e0fefba5dbfa3e7c6c2f8d5f48be",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-once-ran-out-while-it-came-in\",\n  \"model\": \"sandbox-authority-5cf2305\",\n  \"scenario\": \"once-ran-out-while-it-came-in\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"revoke\": {\"attempt\": \"a1\", \"ticks\": 40}},\n    {\"at\": 15, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 120}}\n  ],\n  \"faults\": [\n    {\"at\": 1, \"kind\": \"slow\", \"node\": \"n1\", \"before\": \"store-book\", \"ticks\": 100},\n    {\"at\": 15, \"kind\": \"slow\", \"node\": \"n1\", \"before\": \"admit\", \"ticks\": 50}\n  ],\n  \"description\": \"Sandbox pull request 36: a revocation is on record and its file is slow. An attempt comes in while it lasts and is admitted when it has run out. Once the file is there, nobody is told of it again, and the attempt goes on.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed"
+  },
+  "identity_sha256": "e82befa6144e0b200381a1cc1db062f9e38901e96f26225b9ad32a22aa3977a1",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-once-ran-out-while-it-came-in-prediction.json",
+        "kind": "prediction",
+        "sha256": "149ffb63be9083c92cd1f36c413946b1c416512fd84e5eba6d7ca3b0229e02b0",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "22998fcd4992dcdee2c605c92f3dbe24bcbf101b096608b4aee0fd9f0ff0eb7c",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "10b89849d16c95a72c01c8e31d7161e592ce786f",
+    "tree": "clean",
+    "sources": "4d4a8e8222b1ddfd4716758314d69cc1691d4c1762352930802ecec2a983314c",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-once-ran-out-while-it-came-in-prediction.json",
+      "bytes": 6268,
+      "sha256": "149ffb63be9083c92cd1f36c413946b1c416512fd84e5eba6d7ca3b0229e02b0"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "a1f03834498b25816293504c66ea829224292382ca2f63d5d177a263e389ef14",
+    "execution_sha256": "ddccc8f81e300c2afa0fd32cbcf91d62b99f40c237d7663ab64aa19167e4a1c3",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

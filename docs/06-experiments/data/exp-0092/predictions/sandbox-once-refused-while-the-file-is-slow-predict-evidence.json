@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-once-refused-while-the-file-is-slow",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "once-refused-while-the-file-is-slow.json",
+      "bytes": 752,
+      "sha256": "4c95e9bb68b50cba08776a11b3ebdf38395b8da6261c9cf20d7e54cf132ea004",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-once-refused-while-the-file-is-slow\",\n  \"model\": \"sandbox-authority-5cf2305\",\n  \"scenario\": \"once-refused-while-the-file-is-slow\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"revoke\": {\"attempt\": \"a1\", \"ticks\": 500}},\n    {\"at\": 15, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 100}}\n  ],\n  \"faults\": [\n    {\"at\": 1, \"kind\": \"slow\", \"node\": \"n1\", \"before\": \"store-book\", \"ticks\": 60}\n  ],\n  \"description\": \"Sandbox pull request 36: an attempt comes in after the revocation was told of and before its file is there. It is told of nothing, and its admission finds the revocation on record.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed"
+  },
+  "identity_sha256": "776de866a087e1da9251d923745d185622028766b3775275f7801e9311f13f14",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-once-refused-while-the-file-is-slow-prediction.json",
+        "kind": "prediction",
+        "sha256": "159b8b83c00d74df50fecfe5f2193bd365db8ba883d1ea73bb924f9ceaa36a83",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "94bccea7887aa2dd794b450becbc7adaf103519cc8df1db59978506dc4934e26",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "10b89849d16c95a72c01c8e31d7161e592ce786f",
+    "tree": "clean",
+    "sources": "4d4a8e8222b1ddfd4716758314d69cc1691d4c1762352930802ecec2a983314c",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-once-refused-while-the-file-is-slow-prediction.json",
+      "bytes": 6288,
+      "sha256": "159b8b83c00d74df50fecfe5f2193bd365db8ba883d1ea73bb924f9ceaa36a83"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "a1f03834498b25816293504c66ea829224292382ca2f63d5d177a263e389ef14",
+    "execution_sha256": "8c10d9eeae2a08398a4a31ac2d55764a86513a051b43339a11aa7778220ff18a",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

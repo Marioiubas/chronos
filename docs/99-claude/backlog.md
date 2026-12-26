@@ -572,8 +572,7 @@ plans record.
           - [x] S4: ten runs for each on GitHub, 1,320 in all, no discrepancy ([EXP-0090](../06-experiments/EXP-0090-sandbox-campaign-runs.md)).
           - [x] S5: reviewed by another AI agent, three corpus entries `SB-1` to `SB-3`, and a [report](../06-experiments/sandbox-authority-report.md) ([EXP-0091](../06-experiments/EXP-0091-sandbox-campaign-triage.md)).
           - [x] The test that the report suggests: [Sandbox pull request 39](https://github.com/Marioiubas/sandbox/pull/39), merged 2026-12-26 on the owner's word.
-          - [ ] On the owner's word: a model of Sandbox's newest `main`.
-          - [ ] A new model for Sandbox's `main` after its pull request 36, on the owner's word.
+          - [x] A model of Sandbox's newest `main`, `5cf2305`, after its pull request 36 ([EXP-0092](../06-experiments/EXP-0092-sandbox-once-model.md)). Nothing was found.
         - [ ] CodeProof says that 1.0.0-rc.8 repairs the four log faults of EXP-0077. Not tested here. On the owner's word: a new model, predictions and runs at rc.8 or later. The rc.5 model stays as it is.
         - [ ] After AegisQ passes gate P0a and has gateway or vault code: an ADR for it.
   - [x] #17's description points to ADR-0059, EXP-0061 and the rc.9 record, and states the Windows

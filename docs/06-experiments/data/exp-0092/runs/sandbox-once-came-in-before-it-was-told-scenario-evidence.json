@@ -1,0 +1,145 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "sandbox-once-came-in-before-it-was-told",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "once-came-in-before-it-was-told.json",
+      "bytes": 906,
+      "sha256": "fc0455ee8dd16d1a5fbfe796811575250ee7eeac2e4c3f189d3bd3c3f3eabc75",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-once-came-in-before-it-was-told\",\n  \"model\": \"sandbox-authority-5cf2305\",\n  \"scenario\": \"once-came-in-before-it-was-told\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"revoke\": {\"attempt\": \"a1\", \"ticks\": 40}},\n    {\"at\": 15, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 120}}\n  ],\n  \"faults\": [\n    {\"at\": 1, \"kind\": \"slow\", \"node\": \"n1\", \"before\": \"tell-revoked\", \"ticks\": 30},\n    {\"at\": 15, \"kind\": \"slow\", \"node\": \"n1\", \"before\": \"admit\", \"ticks\": 50}\n  ],\n  \"description\": \"A limit that Sandbox names (its ADR-088): an attempt comes in when the row is on disk and nobody has been told of the revocation yet. It is told, and refused for that, although the revocation has run out by its admission. In the source the two are a moment apart.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "sandbox-once-came-in-before-it-was-told",
+      "model": "sandbox-authority-5cf2305",
+      "scenario": "once-came-in-before-it-was-told",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "hosts": 1,
+        "margin": 20,
+        "sandbox": "dies-with-daemon",
+        "scheduler": "heard",
+        "without": []
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "revoke": {
+            "attempt": "a1",
+            "ticks": 40
+          }
+        },
+        {
+          "at": 15,
+          "node": "n1",
+          "start": {
+            "attempt": "a1",
+            "work": 120,
+            "policy": 1
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 1,
+          "kind": "slow",
+          "node": "n1",
+          "before": "tell-revoked",
+          "ticks": 30
+        },
+        {
+          "at": 15,
+          "kind": "slow",
+          "node": "n1",
+          "before": "admit",
+          "ticks": 50
+        }
+      ],
+      "description": "A limit that Sandbox names (its ADR-088): an attempt comes in when the row is on disk and nobody has been told of the revocation yet. It is told, and refused for that, although the revocation has run out by its admission. In the source the two are a moment apart."
+    },
+    "model_source": "sandbox@5cf2305a23fe4d47f4186bd23d6fedb1d0e45703 (main, not tagged)",
+    "randomness": "SplitMix64 keyed streams, one per host, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a command and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0070)"
+  },
+  "identity_sha256": "f1f15135c4d8daede78cb459f1d9b0d6b16fbb605641167870b80946b1134344",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "sandbox-once-came-in-before-it-was-told-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 26,
+        "passed": 1,
+        "failed": 0,
+        "not_exercised": 25,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-once-came-in-before-it-was-told-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "47aead9fb8ef618be16df72af002a598bd914f3e12f33eae93d9a30e3a46c350",
+        "events": 41
+      },
+      {
+        "path": "sandbox-once-came-in-before-it-was-told-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "5cfe980f47bf244364d924b551a633035f4c282a00dd2dfd5b83ebb40cb92480",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "cfaa2d027f731c40c4783ec69efa11e6bc1fd5a3a585ab8df84d98ee49740349",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "10b89849d16c95a72c01c8e31d7161e592ce786f",
+    "tree": "clean",
+    "sources": "4d4a8e8222b1ddfd4716758314d69cc1691d4c1762352930802ecec2a983314c",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-once-came-in-before-it-was-told-trace.jsonl",
+      "bytes": 5290,
+      "sha256": "47aead9fb8ef618be16df72af002a598bd914f3e12f33eae93d9a30e3a46c350"
+    },
+    {
+      "path": "sandbox-once-came-in-before-it-was-told-invariants.json",
+      "bytes": 13494,
+      "sha256": "5cfe980f47bf244364d924b551a633035f4c282a00dd2dfd5b83ebb40cb92480"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "a1f03834498b25816293504c66ea829224292382ca2f63d5d177a263e389ef14",
+    "execution_sha256": "e19bc93b1a99cb7a07b16164d90785b2a3f0787746100f95f96114a04b9bb745",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

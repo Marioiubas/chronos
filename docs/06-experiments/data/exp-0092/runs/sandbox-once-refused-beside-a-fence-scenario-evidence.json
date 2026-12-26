@@ -1,0 +1,141 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "sandbox-once-refused-beside-a-fence",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "once-refused-beside-a-fence.json",
+      "bytes": 793,
+      "sha256": "439b4408e5e7f4da8fb9b230041a451b594ef7edc04e486bbcfef83811a31f1a",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-once-refused-beside-a-fence\",\n  \"model\": \"sandbox-authority-5cf2305\",\n  \"scenario\": \"once-refused-beside-a-fence\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"start\": {\"attempt\": \"a2\", \"fence\": 1, \"work\": 100}},\n    {\"at\": 25, \"node\": \"n1\", \"revoke\": {\"attempt\": \"a1\", \"ticks\": 500}},\n    {\"at\": 45, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"fence\": 2, \"work\": 20}}\n  ],\n  \"description\": \"A revoked attempt with a higher fence comes in while another one runs. Its admission refuses it, so it takes no fence, and the other one goes on. The independent review asked for it: without that look the running attempt would have been ended.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "sandbox-once-refused-beside-a-fence",
+      "model": "sandbox-authority-5cf2305",
+      "scenario": "once-refused-beside-a-fence",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "hosts": 1,
+        "margin": 20,
+        "sandbox": "dies-with-daemon",
+        "scheduler": "heard",
+        "without": []
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "start": {
+            "attempt": "a2",
+            "fence": 1,
+            "work": 100,
+            "policy": 1
+          }
+        },
+        {
+          "at": 25,
+          "node": "n1",
+          "revoke": {
+            "attempt": "a1",
+            "ticks": 500
+          }
+        },
+        {
+          "at": 45,
+          "node": "n1",
+          "start": {
+            "attempt": "a1",
+            "fence": 2,
+            "work": 20,
+            "policy": 1
+          }
+        }
+      ],
+      "faults": [],
+      "description": "A revoked attempt with a higher fence comes in while another one runs. Its admission refuses it, so it takes no fence, and the other one goes on. The independent review asked for it: without that look the running attempt would have been ended."
+    },
+    "model_source": "sandbox@5cf2305a23fe4d47f4186bd23d6fedb1d0e45703 (main, not tagged)",
+    "randomness": "SplitMix64 keyed streams, one per host, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a command and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0070)"
+  },
+  "identity_sha256": "52e5ae272cd586d3f03860dd81f0a3c87000c5ab5bd656bd7b4c64979b5b7a18",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "sandbox-once-refused-beside-a-fence-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 26,
+        "passed": 9,
+        "failed": 0,
+        "not_exercised": 17,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-once-refused-beside-a-fence-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "f213a366eaa560456101023520917e283c0463c6a5f52b9c1434bc9172b05bbd",
+        "events": 124
+      },
+      {
+        "path": "sandbox-once-refused-beside-a-fence-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "7341138bb3d402a89e5f9a84bcbb1af0b7a196d915f09c9aaa292d2ea3b80a77",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "4cd2d36349ccb60f614122c6e682380244e6b669e62f079d2eaabbba1968d937",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "10b89849d16c95a72c01c8e31d7161e592ce786f",
+    "tree": "clean",
+    "sources": "4d4a8e8222b1ddfd4716758314d69cc1691d4c1762352930802ecec2a983314c",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-once-refused-beside-a-fence-trace.jsonl",
+      "bytes": 14082,
+      "sha256": "f213a366eaa560456101023520917e283c0463c6a5f52b9c1434bc9172b05bbd"
+    },
+    {
+      "path": "sandbox-once-refused-beside-a-fence-invariants.json",
+      "bytes": 13414,
+      "sha256": "7341138bb3d402a89e5f9a84bcbb1af0b7a196d915f09c9aaa292d2ea3b80a77"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "a1f03834498b25816293504c66ea829224292382ca2f63d5d177a263e389ef14",
+    "execution_sha256": "3e5b23f32c48e4db169f68c6e5db7a59a49aaad4da0e338346f0b8fc2f6d0ddf",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

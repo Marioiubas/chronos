@@ -1,0 +1,55 @@
+Reviewed: Chronos 4e7512f (against 4e7512f^), and Sandbox 5cf2305 (against 169912a). I am an AI reviewer and wrote neither side.
+
+**Verdict:** the model is faithful for the change it covers. The four older models are unchanged. One source window is missing from both model and limits, and some descriptions and checks promise more than they show.
+
+FINDINGS
+
+1. **Medium: row and telling are one step in the model, but not in the source, and no limit says so.**
+   - Source: `rec.append` is at revocation.rs:251, `UNFILED.hold` at :264, `note` at :265. `watch()` takes no gate.
+   - An attempt that begins to watch after the row commits but before `note` is told. It counts because `began.1 < not_after` (watch.rs:123), even if it is admitted after the end. So by my reading b26, and ADR-088's "a request that comes in after the row is only judged by admission", are false in that short window.
+   - Sandbox's `BETWEEN_ROW_AND_FILE` test covers only the late arrival.
+   - Model: daemon.rs:1034-1040 does both in one step. Shown by running: with the note moved to the next step, `once-ran-out-while-it-came-in` fails b26.
+   - Fix: add a limit to `LIMITATIONS_5CF2305` (scenario.rs:78), or a step of its own. Tell Sandbox its ADR sentence is slightly too strong.
+
+2. **Medium: nothing notices if this model's admission stops asking for revocations by scope.**
+   - Two mutations of `Step::Admit` survived: no look at all, and a look at the file only (not `unfiled`). All `once_tests`, the fixed `row_on` scenario tests I ran, and 60,000 draws passed. Only tests of older models failed.
+   - The look at `StartRow` hides it, with the same outcome text.
+   - `once-refused-while-the-file-is-slow` says "its admission finds the revocation on record", but still passes with `Admitted[command=2]` in the trace.
+   - It matters: with no look, a revoked attempt with fence 2 took the fence and ended a running attempt with fence 1 (`cancelled/superseded`) before being refused. No check failed. Unmutated, the running attempt succeeds.
+   - Fix: assert that no `Admitted` note appears in that scenario, and add the fence scenario. Possibly add a check that nothing is admitted while a revocation on record covers it.
+
+3. **Low to medium: b26 has false passes (check/over.rs:395-416).** It reads only the attempt's final row, and only `REVOKED`/`REFUSED_REVOKED`.
+   - *MCP server:* without `told-once`, an attempt that had already succeeded had its server killed by the second telling at tick 89 instead of 282. b26 reported pass.
+   - *Second telling as "stopped":* the attempt ends `cancelled`. Fixed scenarios notice, 60,000 draws do not.
+   - *Admission refusing for a revocation that has run out:* only fixed scenarios notice. b26 skips attempts that were never admitted.
+   - *By reading:* any other covering revocation excuses the ending, even one that had itself run out before the attempt came in. A daemon killed before the stop row leaves nothing to judge.
+   - Fix: extend the check to `ServerEnded` by the enforcer, or name these gaps.
+
+4. **Low: comments and text.**
+   - once_tests.rs:199: the "one draw in N" figures for two repairs are first hits, not rates. Over 800,000 draws I measured told-once 17 (1 in 47,000, right), grant 12 (1 in 67,000, not 45,000), only-while-it-lasts 5 (1 in 160,000, not 270,000).
+   - The default 3,000 draws will therefore almost never exercise the new promise.
+   - mod.rs:47 and :84 still call 169912a a draft, "not merged". It is an ancestor of main (PR 33). If :84 is a pinned description, say "at the time".
+   - once_tests.rs:1 says "pull requests 33 to 39". I found no #38 in the history.
+   - daemon.rs:124, :266 and daemon/over.rs:70 still say "when it was admitted"; for this model it is when it began to watch.
+   - The commit changes no docs. rust/README.md stops at 169912a, and there is no experiment, status or ADR entry.
+
+CHECKED AND RIGHT
+
+- **Source diff:** in `brokerd` only revocation.rs and revocation/watch.rs changed behaviour; the rest is tests. Other crate changes are Seatbelt, the microVM jail and a gVisor test, which the limits exclude. I found no unmodelled behaviour change in leases, fences, grants, sessions, stop, tenants or fleet.
+- **Order:** watch, then admission; hold, then tell; the wake comes after the file. Capabilities were already told once at 169912a (delegation.rs:286), so `!capability` is right. Two watches in a row is true (server.rs:254, session.rs:227).
+- **b26 false failures:** none in 860,000 draws. By reading, clocks set back, equal ticks, capabilities, endless revocations, restarts and failed rows are handled.
+- **Mutations noticed by draws:** telling from the log's start, a second telling with a fresh time, watching only at the fence, late looks ignoring expiry, `unfiled` ignored everywhere. Watching again at admission is caught only by fixed scenarios.
+- **Other survivors:**
+  - Older fences told to newcomers, and no look at `StartRow`: they look redundant.
+  - `<=` instead of `<` in `within`: an untested boundary.
+  - Failed revocations reaching later attempts: caught only through the 4ede5de tests.
+- **Older models:** 20,000 draws for each of the four gave identical trace hashes, observations and violations before and after.
+- **Tests:** on the clean tree, lib 860 passed and 1 ignored; `sandbox_campaign` 8 passed and 1 ignored.
+
+NOT CHECKED
+
+- No Sandbox code was run, so the window in finding 1 is read, not observed.
+- Other integration tests, Java `verify`, and mutations of b26's own conditions were not run.
+- Whether the limits kept from 169912a are complete beyond this diff.
+
+The review worktree is clean again. Scratch files are in /tmp/claude-0/s/881417319849/scratchpad/m5/review (`mut.py` holds the mutations; `fence.json` and `server.json` the extra scenarios).

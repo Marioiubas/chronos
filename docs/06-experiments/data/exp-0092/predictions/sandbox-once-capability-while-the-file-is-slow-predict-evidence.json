@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "sandbox-once-capability-while-the-file-is-slow",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "once-capability-while-the-file-is-slow.json",
+      "bytes": 765,
+      "sha256": "80df402d24a4009b566cce38c57ee7435181030c876f11f7b35820c5f2d0037e",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-once-capability-while-the-file-is-slow\",\n  \"model\": \"sandbox-authority-5cf2305\",\n  \"scenario\": \"once-capability-while-the-file-is-slow\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"revoke\": {\"capability\": \"c1\"}},\n    {\"at\": 15, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 100, \"capability\": \"c1\"}}\n  ],\n  \"faults\": [\n    {\"at\": 1, \"kind\": \"slow\", \"node\": \"n1\", \"before\": \"store-book\", \"ticks\": 60},\n    {\"at\": 15, \"kind\": \"slow\", \"node\": \"n1\", \"before\": \"admit\", \"ticks\": 20}\n  ],\n  \"description\": \"The same for a capability, which stays revoked. Sandbox has told of one only once since its ADR-088.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed"
+  },
+  "identity_sha256": "5768b17713d022b2cd3f6d39879acaf34d2d0bfd1fcf9b3161033e7fc04c7c51",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-once-capability-while-the-file-is-slow-prediction.json",
+        "kind": "prediction",
+        "sha256": "6231b7912e2781cc3e9eac2982211ac3ab53d23b8372280ebc9033874a6a415b",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "92faeba8ea241069690a4f28de0c0694925657608b55c089ea9c3b8e2b2d02da",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "10b89849d16c95a72c01c8e31d7161e592ce786f",
+    "tree": "clean",
+    "sources": "4d4a8e8222b1ddfd4716758314d69cc1691d4c1762352930802ecec2a983314c",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-once-capability-while-the-file-is-slow-prediction.json",
+      "bytes": 6308,
+      "sha256": "6231b7912e2781cc3e9eac2982211ac3ab53d23b8372280ebc9033874a6a415b"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "a1f03834498b25816293504c66ea829224292382ca2f63d5d177a263e389ef14",
+    "execution_sha256": "feb42d633ce4dd2ca8ca3e50ffd52d4ff1dc305f6447effb18fe13c0b19f90bd",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

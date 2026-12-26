@@ -1,0 +1,145 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "sandbox-once-ran-out-while-it-came-in",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "once-ran-out-while-it-came-in.json",
+      "bytes": 859,
+      "sha256": "109c605a9d8510970aec014c91d3b3ab50c2e0fefba5dbfa3e7c6c2f8d5f48be",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-once-ran-out-while-it-came-in\",\n  \"model\": \"sandbox-authority-5cf2305\",\n  \"scenario\": \"once-ran-out-while-it-came-in\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"revoke\": {\"attempt\": \"a1\", \"ticks\": 40}},\n    {\"at\": 15, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 120}}\n  ],\n  \"faults\": [\n    {\"at\": 1, \"kind\": \"slow\", \"node\": \"n1\", \"before\": \"store-book\", \"ticks\": 100},\n    {\"at\": 15, \"kind\": \"slow\", \"node\": \"n1\", \"before\": \"admit\", \"ticks\": 50}\n  ],\n  \"description\": \"Sandbox pull request 36: a revocation is on record and its file is slow. An attempt comes in while it lasts and is admitted when it has run out. Once the file is there, nobody is told of it again, and the attempt goes on.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "sandbox-once-ran-out-while-it-came-in",
+      "model": "sandbox-authority-5cf2305",
+      "scenario": "once-ran-out-while-it-came-in",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "hosts": 1,
+        "margin": 20,
+        "sandbox": "dies-with-daemon",
+        "scheduler": "heard",
+        "without": []
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "revoke": {
+            "attempt": "a1",
+            "ticks": 40
+          }
+        },
+        {
+          "at": 15,
+          "node": "n1",
+          "start": {
+            "attempt": "a1",
+            "work": 120,
+            "policy": 1
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 1,
+          "kind": "slow",
+          "node": "n1",
+          "before": "store-book",
+          "ticks": 100
+        },
+        {
+          "at": 15,
+          "kind": "slow",
+          "node": "n1",
+          "before": "admit",
+          "ticks": 50
+        }
+      ],
+      "description": "Sandbox pull request 36: a revocation is on record and its file is slow. An attempt comes in while it lasts and is admitted when it has run out. Once the file is there, nobody is told of it again, and the attempt goes on."
+    },
+    "model_source": "sandbox@5cf2305a23fe4d47f4186bd23d6fedb1d0e45703 (main, not tagged)",
+    "randomness": "SplitMix64 keyed streams, one per host, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a command and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0070)"
+  },
+  "identity_sha256": "c02ba5e721952e90164ef02a1aec43d0742e4fd7cd2e75fa2d03610fd6e0ad84",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "sandbox-once-ran-out-while-it-came-in-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 26,
+        "passed": 7,
+        "failed": 0,
+        "not_exercised": 19,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-once-ran-out-while-it-came-in-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "7141caf1a814149533b7bce197b509f3e5b687905d9c25556f8b58d9100e7fce",
+        "events": 126
+      },
+      {
+        "path": "sandbox-once-ran-out-while-it-came-in-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "b038418398998a123eccac8d7f6ad30fac70db8c194a6a1951495b3420380ce5",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "833eb4dfd0feae3e15c24d2c5b10234ffc500bbef98b999267fc931f0173a74e",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "10b89849d16c95a72c01c8e31d7161e592ce786f",
+    "tree": "clean",
+    "sources": "4d4a8e8222b1ddfd4716758314d69cc1691d4c1762352930802ecec2a983314c",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-once-ran-out-while-it-came-in-trace.jsonl",
+      "bytes": 14023,
+      "sha256": "7141caf1a814149533b7bce197b509f3e5b687905d9c25556f8b58d9100e7fce"
+    },
+    {
+      "path": "sandbox-once-ran-out-while-it-came-in-invariants.json",
+      "bytes": 13436,
+      "sha256": "b038418398998a123eccac8d7f6ad30fac70db8c194a6a1951495b3420380ce5"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "a1f03834498b25816293504c66ea829224292382ca2f63d5d177a263e389ef14",
+    "execution_sha256": "6ffede21116865b92dde85ff7994303315de17a91c3da531752156f049599598",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

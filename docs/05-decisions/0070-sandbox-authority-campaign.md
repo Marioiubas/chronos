@@ -210,6 +210,14 @@ Added 2026-12-26. The fourth model, `sandbox-authority-169912a`, is for the draf
 - **Nothing was found.** The moment between the last question and the launch is a limit of Sandbox and of the model.
 - If the branch gets another commit before it is merged, that commit is tested, and gets a model of its own only if these steps change.
 
+### A revocation is told of once, `5cf2305`
+
+Added 2026-12-26. The fifth model, `sandbox-authority-5cf2305`, is for Sandbox's `main` after the campaign ([EXP-0092](../06-experiments/EXP-0092-sandbox-once-model.md)). The four earlier ones stay.
+
+- **Two more steps:** a start watches before it is admitted, and a revocation is told of right after its row.
+- **`b26` was added for it only:** admission alone decides about an attempt that comes in after the telling.
+- **Nothing was found,** and the change does on the real program what the model says.
+
 ### S2: the harness
 
 **Built 2026-12-26,** on the owner's yes, as the draft [Sandbox pull request 34](https://github.com/Marioiubas/sandbox/pull/34) ([EXP-0088](../06-experiments/EXP-0088-sandbox-authority-harness.md)). It changes nothing in `code/crates/`. Merged on the owner's word on 2026-12-26, as `5cf2305`.

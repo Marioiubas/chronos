@@ -1,0 +1,145 @@
+success      sandbox-once-came-in-before-it-was-told-5cf2305-run-1
+             1:ok 2:refused/revoked log:1.session.revoked,2.launch_refused
+             predicted for 5cf2305: the same
+             row's pause: struck 90 after revoke-row 1 -
+             row's pause: went-on 90
+             pause before admission: struck, 5.00 s, in start_inner
+success      sandbox-once-came-in-before-the-row-5cf2305-run-1
+             1:ok 2:refused/revoked log:1.session.revoked,2.launch_refused
+             failed: b25
+             predicted for 5cf2305: the same
+             row's pause: struck 90 before revoke-row 1 -
+             row's pause: went-on 90
+             pause before admission: struck, 5.00 s, in start_inner
+success      sandbox-once-capability-while-the-file-is-slow-5cf2305-run-1
+             1:ok 2:refused/capability_invalid log:1.capability.revoked,2.launch_refused
+             predicted for 5cf2305: the same
+             pause before admission: struck, 2.00 s, in start_inner
+success      sandbox-once-ran-out-while-it-came-in-5cf2305-run-1
+             1:ok 2:succeeded log:1.session.revoked,2.session.start,2.session.ready,2.session.stop
+             predicted for 5cf2305: the same
+             pause before admission: struck, 5.00 s, in start_inner
+success      sandbox-once-refused-beside-a-fence-5cf2305-run-1
+             1:succeeded 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused,1.session.stop
+             predicted for 5cf2305: the same
+             pause before admission: none asked for
+success      sandbox-once-refused-while-the-file-is-slow-5cf2305-run-1
+             1:ok 2:refused/revoked log:1.session.revoked,2.launch_refused
+             predicted for 5cf2305: the same
+             pause before admission: none asked for
+success      sandbox-once-came-in-before-it-was-told-5cf2305-run-2
+             1:ok 2:refused/revoked log:1.session.revoked,2.launch_refused
+             predicted for 5cf2305: the same
+             row's pause: struck 90 after revoke-row 1 -
+             row's pause: went-on 90
+             pause before admission: struck, 5.00 s, in start_inner
+success      sandbox-once-came-in-before-the-row-5cf2305-run-2
+             1:ok 2:refused/revoked log:1.session.revoked,2.launch_refused
+             failed: b25
+             predicted for 5cf2305: the same
+             row's pause: struck 90 before revoke-row 1 -
+             row's pause: went-on 90
+             pause before admission: struck, 5.00 s, in start_inner
+success      sandbox-once-capability-while-the-file-is-slow-5cf2305-run-2
+             1:ok 2:refused/capability_invalid log:1.capability.revoked,2.launch_refused
+             predicted for 5cf2305: the same
+             pause before admission: struck, 2.00 s, in start_inner
+success      sandbox-once-ran-out-while-it-came-in-5cf2305-run-2
+             1:ok 2:succeeded log:1.session.revoked,2.session.start,2.session.ready,2.session.stop
+             predicted for 5cf2305: the same
+             pause before admission: struck, 5.00 s, in start_inner
+success      sandbox-once-refused-beside-a-fence-5cf2305-run-2
+             1:succeeded 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused,1.session.stop
+             predicted for 5cf2305: the same
+             pause before admission: none asked for
+success      sandbox-once-refused-while-the-file-is-slow-5cf2305-run-2
+             1:ok 2:refused/revoked log:1.session.revoked,2.launch_refused
+             predicted for 5cf2305: the same
+             pause before admission: none asked for
+success      sandbox-once-came-in-before-it-was-told-5cf2305-run-3
+             1:ok 2:refused/revoked log:1.session.revoked,2.launch_refused
+             predicted for 5cf2305: the same
+             row's pause: struck 90 after revoke-row 1 -
+             row's pause: went-on 90
+             pause before admission: struck, 5.00 s, in start_inner
+success      sandbox-once-came-in-before-the-row-5cf2305-run-3
+             1:ok 2:refused/revoked log:1.session.revoked,2.launch_refused
+             failed: b25
+             predicted for 5cf2305: the same
+             row's pause: struck 90 before revoke-row 1 -
+             row's pause: went-on 90
+             pause before admission: struck, 5.00 s, in start_inner
+success      sandbox-once-capability-while-the-file-is-slow-5cf2305-run-3
+             1:ok 2:refused/capability_invalid log:1.capability.revoked,2.launch_refused
+             predicted for 5cf2305: the same
+             pause before admission: struck, 2.00 s, in start_inner
+success      sandbox-once-ran-out-while-it-came-in-5cf2305-run-3
+             1:ok 2:succeeded log:1.session.revoked,2.session.start,2.session.ready,2.session.stop
+             predicted for 5cf2305: the same
+             pause before admission: struck, 5.00 s, in start_inner
+success      sandbox-once-refused-beside-a-fence-5cf2305-run-3
+             1:succeeded 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused,1.session.stop
+             predicted for 5cf2305: the same
+             pause before admission: none asked for
+success      sandbox-once-refused-while-the-file-is-slow-5cf2305-run-3
+             1:ok 2:refused/revoked log:1.session.revoked,2.launch_refused
+             predicted for 5cf2305: the same
+             pause before admission: none asked for
+success      sandbox-once-came-in-before-it-was-told-5cf2305-run-4
+             1:ok 2:refused/revoked log:1.session.revoked,2.launch_refused
+             predicted for 5cf2305: the same
+             row's pause: struck 90 after revoke-row 1 -
+             row's pause: went-on 90
+             pause before admission: struck, 5.00 s, in start_inner
+success      sandbox-once-came-in-before-the-row-5cf2305-run-4
+             1:ok 2:refused/revoked log:1.session.revoked,2.launch_refused
+             failed: b25
+             predicted for 5cf2305: the same
+             row's pause: struck 90 before revoke-row 1 -
+             row's pause: went-on 90
+             pause before admission: struck, 5.00 s, in start_inner
+success      sandbox-once-capability-while-the-file-is-slow-5cf2305-run-4
+             1:ok 2:refused/capability_invalid log:1.capability.revoked,2.launch_refused
+             predicted for 5cf2305: the same
+             pause before admission: struck, 2.00 s, in start_inner
+success      sandbox-once-ran-out-while-it-came-in-5cf2305-run-4
+             1:ok 2:succeeded log:1.session.revoked,2.session.start,2.session.ready,2.session.stop
+             predicted for 5cf2305: the same
+             pause before admission: struck, 5.00 s, in start_inner
+success      sandbox-once-refused-beside-a-fence-5cf2305-run-4
+             1:succeeded 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused,1.session.stop
+             predicted for 5cf2305: the same
+             pause before admission: none asked for
+success      sandbox-once-refused-while-the-file-is-slow-5cf2305-run-4
+             1:ok 2:refused/revoked log:1.session.revoked,2.launch_refused
+             predicted for 5cf2305: the same
+             pause before admission: none asked for
+success      sandbox-once-came-in-before-it-was-told-5cf2305-run-5
+             1:ok 2:refused/revoked log:1.session.revoked,2.launch_refused
+             predicted for 5cf2305: the same
+             row's pause: struck 90 after revoke-row 1 -
+             row's pause: went-on 90
+             pause before admission: struck, 5.00 s, in start_inner
+success      sandbox-once-came-in-before-the-row-5cf2305-run-5
+             1:ok 2:refused/revoked log:1.session.revoked,2.launch_refused
+             failed: b25
+             predicted for 5cf2305: the same
+             row's pause: struck 90 before revoke-row 1 -
+             row's pause: went-on 90
+             pause before admission: struck, 5.00 s, in start_inner
+success      sandbox-once-capability-while-the-file-is-slow-5cf2305-run-5
+             1:ok 2:refused/capability_invalid log:1.capability.revoked,2.launch_refused
+             predicted for 5cf2305: the same
+             pause before admission: struck, 2.00 s, in start_inner
+success      sandbox-once-ran-out-while-it-came-in-5cf2305-run-5
+             1:ok 2:succeeded log:1.session.revoked,2.session.start,2.session.ready,2.session.stop
+             predicted for 5cf2305: the same
+             pause before admission: struck, 5.00 s, in start_inner
+success      sandbox-once-refused-beside-a-fence-5cf2305-run-5
+             1:succeeded 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused,1.session.stop
+             predicted for 5cf2305: the same
+             pause before admission: none asked for
+success      sandbox-once-refused-while-the-file-is-slow-5cf2305-run-5
+             1:ok 2:refused/revoked log:1.session.revoked,2.launch_refused
+             predicted for 5cf2305: the same
+             pause before admission: none asked for

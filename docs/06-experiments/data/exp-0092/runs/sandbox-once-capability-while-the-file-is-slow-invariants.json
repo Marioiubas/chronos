@@ -1,0 +1,386 @@
+{
+  "schema": "chronos-invariants/1",
+  "evidence_class": "simulated result",
+  "name": "sandbox-once-capability-while-the-file-is-slow",
+  "model": "sandbox-authority-5cf2305",
+  "model_source": "sandbox@5cf2305a23fe4d47f4186bd23d6fedb1d0e45703 (main, not tagged)",
+  "scenario": "once-capability-while-the-file-is-slow",
+  "seed": 1,
+  "trace_sha256": "28ba571554aaa8b54879299ccba9e9e694a56ea9f08f0e1bd4fb6d684dc90550",
+  "verdict": "pass",
+  "summary": {
+    "checks": 26,
+    "passed": 3,
+    "failed": 0,
+    "not_exercised": 23,
+    "violations": 0,
+    "hypothesis_violations": 0
+  },
+  "checks": [
+    {
+      "id": "b1-revoked-is-over",
+      "kind": "invariant",
+      "title": "After a revocation reported as done, no attempt it covers succeeds, and none requested later starts, until it expires",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Answered",
+        "Sent",
+        "Launched",
+        "Row"
+      ],
+      "violations": []
+    },
+    {
+      "id": "b2-no-success-after-revoked-row",
+      "kind": "invariant",
+      "title": "No success of an attempt follows a revocation's row that covers it, until the revocation expires",
+      "status": "pass",
+      "observations": 1,
+      "observed_from": [
+        "Row",
+        "Answered"
+      ],
+      "violations": []
+    },
+    {
+      "id": "b3-extension-has-its-row",
+      "kind": "invariant",
+      "title": "Every extension of a lease has its lease.renewed row",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Extended",
+        "Row"
+      ],
+      "violations": []
+    },
+    {
+      "id": "b4-failed-renewal-changes-nothing",
+      "kind": "hypothesis",
+      "title": "A renewal reported as failed has not extended the lease",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Extended",
+        "Answered"
+      ],
+      "violations": []
+    },
+    {
+      "id": "b5-one-fenced-attempt",
+      "kind": "invariant",
+      "title": "On one host two fenced attempts never run at once, and none starts with a fence that is not above every earlier one",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Launched",
+        "Ended"
+      ],
+      "violations": []
+    },
+    {
+      "id": "b6-ends-with-its-lease",
+      "kind": "invariant",
+      "title": "A leased attempt has ended soon after its lease, by its host's clock",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Launched",
+        "Extended",
+        "Ended"
+      ],
+      "violations": []
+    },
+    {
+      "id": "b7-nothing-new-without-a-log",
+      "kind": "invariant",
+      "title": "While the audit log cannot be written, nothing starts and no authority is added without its row",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "LogWritable",
+        "Row",
+        "Launched",
+        "Extended",
+        "Granted"
+      ],
+      "violations": []
+    },
+    {
+      "id": "b8-success-has-its-stop-row",
+      "kind": "invariant",
+      "title": "Every attempt reported as succeeded has its session.stop row with that result",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Row",
+        "Answered"
+      ],
+      "violations": []
+    },
+    {
+      "id": "b9-runs-under-its-policy",
+      "kind": "invariant",
+      "title": "An attempt runs only under the policy it was authorised against",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Sent",
+        "Launched"
+      ],
+      "violations": []
+    },
+    {
+      "id": "b10-revocable-without-a-log",
+      "kind": "hypothesis",
+      "title": "A running attempt can be revoked while the audit log cannot be written",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Row",
+        "Answered"
+      ],
+      "violations": []
+    },
+    {
+      "id": "b11-one-host-at-a-time",
+      "kind": "hypothesis",
+      "title": "A scheduler that follows the lease rule never has attempts running on two hosts",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Launched",
+        "Ended"
+      ],
+      "violations": []
+    },
+    {
+      "id": "b12-no-grant-after-revocation",
+      "kind": "invariant",
+      "title": "After a revocation reported as done, no approval is granted to an attempt it covers, until it expires",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Answered",
+        "Row"
+      ],
+      "violations": []
+    },
+    {
+      "id": "b13-granted-row-takes-effect",
+      "kind": "invariant",
+      "title": "Every approval.granted row takes effect in its session, unless the daemon dies",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Row",
+        "Granted",
+        "Answered"
+      ],
+      "violations": []
+    },
+    {
+      "id": "b14-nothing-after-the-result",
+      "kind": "invariant",
+      "title": "When an attempt's result is reported, nothing of it runs any more",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Launched",
+        "Ended",
+        "Answered"
+      ],
+      "violations": []
+    },
+    {
+      "id": "b15-no-orphan-beside-an-attempt",
+      "kind": "invariant",
+      "title": "No attempt starts while something an earlier daemon left still runs",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "DaemonStarted",
+        "Launched",
+        "Ended"
+      ],
+      "violations": []
+    },
+    {
+      "id": "b16-revoked-while-there",
+      "kind": "invariant",
+      "title": "No attempt succeeds that was revoked, on record, between its session.start row and its result, even if the revocation ran out before",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Row",
+        "Answered"
+      ],
+      "violations": []
+    },
+    {
+      "id": "b17-over-is-granted-nothing",
+      "kind": "invariant",
+      "title": "No approval is granted to an attempt that is over: revoked since its session.start row, stopped, superseded, or past its lease",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Row",
+        "FenceTaken",
+        "Extended"
+      ],
+      "violations": []
+    },
+    {
+      "id": "b18-over-is-ended-soon",
+      "kind": "invariant",
+      "title": "What runs of an attempt has ended soon after it was revoked, stopped or superseded, or after its caller died",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Row",
+        "FenceTaken",
+        "CallerDied",
+        "Ended"
+      ],
+      "violations": []
+    },
+    {
+      "id": "b19-over-cannot-succeed",
+      "kind": "invariant",
+      "title": "No attempt succeeds that was stopped or superseded before its result, or whose lease was over when it was decided",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Row",
+        "FenceTaken",
+        "Settled",
+        "Answered"
+      ],
+      "violations": []
+    },
+    {
+      "id": "b20-servers-end-too",
+      "kind": "invariant",
+      "title": "An attempt's MCP server has ended soon after the attempt was over or killed, a while after its normal end, and before another fenced attempt starts, and none is started for an attempt that is over",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "ServerAsked",
+        "ServerStarted",
+        "ServerEnded",
+        "Launched"
+      ],
+      "violations": []
+    },
+    {
+      "id": "b21-an-end-has-its-row",
+      "kind": "invariant",
+      "title": "A daemon that lives on writes a row for the end of every attempt it launched, or tries to",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Launched",
+        "Row",
+        "Answered"
+      ],
+      "violations": []
+    },
+    {
+      "id": "b22-over-is-read-no-further",
+      "kind": "invariant",
+      "title": "The outputs of an attempt that is over are soon read no further",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "ReadingBegan",
+        "ReadingEnded"
+      ],
+      "violations": []
+    },
+    {
+      "id": "b23-unrecorded-is-not-claimed",
+      "kind": "invariant",
+      "title": "A revocation without its row is not reported as done, and no attempt is recorded as revoked without a revocation on record",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Row",
+        "Answered"
+      ],
+      "violations": []
+    },
+    {
+      "id": "b24-over-is-not-launched",
+      "kind": "invariant",
+      "title": "Neither an attempt nor an MCP server is launched for an attempt that is over when the daemon asks for the last time",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Row",
+        "FenceTaken",
+        "Extended",
+        "Launched",
+        "ServerStarted"
+      ],
+      "violations": []
+    },
+    {
+      "id": "b25-no-revocation-waits-for-a-file",
+      "kind": "invariant",
+      "title": "A revocation is on record or refused soon after it was asked for, whatever file is being written",
+      "status": "pass",
+      "observations": 2,
+      "observed_from": [
+        "Sent",
+        "Row",
+        "Answered"
+      ],
+      "violations": []
+    },
+    {
+      "id": "b26-admission-alone-decides",
+      "kind": "invariant",
+      "title": "An attempt that came in after a revocation was told of is not admitted while that is in force, and not ended for it once it has run out",
+      "status": "pass",
+      "observations": 1,
+      "observed_from": [
+        "Told",
+        "Watching",
+        "Admitted",
+        "Row"
+      ],
+      "violations": []
+    }
+  ],
+  "measurements": {
+    "commands_sent": 2,
+    "attempts_launched": 0,
+    "attempts_succeeded": 0,
+    "daemons_killed": 0,
+    "rows_not_written": 0,
+    "faults_not_struck": 0
+  },
+  "limitations": [
+    "One finite seeded run of a simulation: evidence about this run, not a proof for all runs.",
+    "The model is a reading of Sandbox's source at one commit, not its code; a failure here is a reason to read and test the real code, not a finding about it.",
+    "A tick is one step. Leases and work are given in ticks only to place their ends among the steps; they are no lengths of time, and nothing here says how likely an order is.",
+    "Whether anything can leave the sandbox, the network proxy, credentials and cryptography are not modeled. No run says anything about them.",
+    "Whether a policy allows a request is an input. The model knows only which policy version was asked for, checked and used.",
+    "A record file is replaced whole or not at all, and it can always be read. Losing power and a changed audit log are not modeled.",
+    "A request's own deadline and its time limit are not modeled, and a fence is held longer than any run, as its 7 days are.",
+    "A daemon that is told to stop is not modeled: neither how it ends its sessions, nor the row that a late end still gets, nor the file with its process id.",
+    "Asking whether an attempt is over and launching it, or its MCP server, are one step. In the source something can come between them: what is launched then ends with the first look after its launch, however long that takes.",
+    "A revocation reads its file before its row, and that reading takes no time here. In the source a disk that does not answer holds up every other revocation meanwhile.",
+    "What was revoked or stopped before an attempt's first row is held against the attempt only if the trace shows that it must count. A revocation that ran out by then, and one that could not be recorded, are passed over.",
+    "An attempt begins to watch once. In the source its connection and the thread that ends sessions each begin to, one right after the other.",
+    "That nobody is ended for a revocation that had run out at their admission is judged by how the attempt ended. If only its MCP server were ended for one, or its end were recorded as stopped, that would not be reported.",
+    "The fleet's list of revocations, tenants and managed governance are not modeled, nor what a start asks of them.",
+    "Killing always works at once. A process that does not go, and the waits for it, are not modeled.",
+    "A host has one daemon, which starts when a command needs it. Two daemons and the wait for an old one's lock are not modeled.",
+    "An attempt has at most one MCP server with one call. Its rows are not modeled, only that it does not start while the log is down. Nor is its handshake, or that a server's own session can be revoked.",
+    "Revoking by a session's id, capabilities derived from others, a caller that ends its session or sends it a signal, and a command that fails by itself are not modeled.",
+    "What a dead daemon left is judged by its lease, its result and the next start alone. That its MCP server, its outputs or its missing row are left to the next daemon is not reported.",
+    "A not_exercised check had nothing to examine in this run; it is not a pass. A hypothesis is reported but does not decide the verdict."
+  ]
+}

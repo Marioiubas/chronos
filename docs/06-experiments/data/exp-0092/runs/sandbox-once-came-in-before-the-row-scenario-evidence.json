@@ -1,0 +1,145 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "sandbox-once-came-in-before-the-row",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "once-came-in-before-the-row.json",
+      "bytes": 801,
+      "sha256": "e4716f70452b1f0a8c1f7814a8c08950a1c44608ab651415d0ad0d66843b51aa",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"sandbox-once-came-in-before-the-row\",\n  \"model\": \"sandbox-authority-5cf2305\",\n  \"scenario\": \"once-came-in-before-the-row\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"revoke\": {\"attempt\": \"a1\", \"ticks\": 40}},\n    {\"at\": 10, \"node\": \"n1\", \"start\": {\"attempt\": \"a1\", \"work\": 100}}\n  ],\n  \"faults\": [\n    {\"at\": 1, \"kind\": \"slow\", \"node\": \"n1\", \"before\": \"revoke-row\", \"ticks\": 20},\n    {\"at\": 10, \"kind\": \"slow\", \"node\": \"n1\", \"before\": \"admit\", \"ticks\": 50}\n  ],\n  \"description\": \"ADR-088, limits: an attempt comes in while the revocation's row is written and is admitted when that has run out. It is told of the revocation all the same and refused.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "sandbox-once-came-in-before-the-row",
+      "model": "sandbox-authority-5cf2305",
+      "scenario": "once-came-in-before-the-row",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "hosts": 1,
+        "margin": 20,
+        "sandbox": "dies-with-daemon",
+        "scheduler": "heard",
+        "without": []
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "revoke": {
+            "attempt": "a1",
+            "ticks": 40
+          }
+        },
+        {
+          "at": 10,
+          "node": "n1",
+          "start": {
+            "attempt": "a1",
+            "work": 100,
+            "policy": 1
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 1,
+          "kind": "slow",
+          "node": "n1",
+          "before": "revoke-row",
+          "ticks": 20
+        },
+        {
+          "at": 10,
+          "kind": "slow",
+          "node": "n1",
+          "before": "admit",
+          "ticks": 50
+        }
+      ],
+      "description": "ADR-088, limits: an attempt comes in while the revocation's row is written and is admitted when that has run out. It is told of the revocation all the same and refused."
+    },
+    "model_source": "sandbox@5cf2305a23fe4d47f4186bd23d6fedb1d0e45703 (main, not tagged)",
+    "randomness": "SplitMix64 keyed streams, one per host, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a command and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0070)"
+  },
+  "identity_sha256": "47fec49fa5330c2956745021a729fad5675c6e675670fe1252a5bf820bea8fdb",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "sandbox-once-came-in-before-the-row-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 26,
+        "passed": 1,
+        "failed": 0,
+        "not_exercised": 25,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "sandbox-once-came-in-before-the-row-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "83a2649fe075211ee0b8c344748ce9cb43e2948b63425b2a03079e2b3bc0ff00",
+        "events": 42
+      },
+      {
+        "path": "sandbox-once-came-in-before-the-row-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "e104f2698313b94eeebd384479695f5de7501da57a72c80f5b806eed5e8bc57f",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "e124f812f2b2728c3342daae64511c7e290baef169209a53aa0d453d7e4ac31a",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "10b89849d16c95a72c01c8e31d7161e592ce786f",
+    "tree": "clean",
+    "sources": "4d4a8e8222b1ddfd4716758314d69cc1691d4c1762352930802ecec2a983314c",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "sandbox-once-came-in-before-the-row-trace.jsonl",
+      "bytes": 5384,
+      "sha256": "83a2649fe075211ee0b8c344748ce9cb43e2948b63425b2a03079e2b3bc0ff00"
+    },
+    {
+      "path": "sandbox-once-came-in-before-the-row-invariants.json",
+      "bytes": 13486,
+      "sha256": "e104f2698313b94eeebd384479695f5de7501da57a72c80f5b806eed5e8bc57f"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "a1f03834498b25816293504c66ea829224292382ca2f63d5d177a263e389ef14",
+    "execution_sha256": "78c09cab3db2b14d5220d5cc0c8086d3f449d7809e778ffeba9417102ec746a7",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

@@ -9,13 +9,19 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-26, S5: a review, three entries, a report)
+## Latest (2026-12-26, a model of Sandbox's newest `main`)
+
+- **The fifth model, `sandbox-authority-5cf2305`, is built** ([EXP-0092](../06-experiments/EXP-0092-sandbox-once-model.md), [AI review](../06-experiments/ai-review-sandbox-once-model.md)). Nothing was found, and there is nothing to report to Sandbox.
+- **It describes `80cfd08` too:** `code/crates/` is the same there. Look at that folder first when `main` moves on.
+- **The five models, and the files in `data/exp-0092/`, do not change.** A repaired or changed commit gets a new model.
+- **Next, on the owner's word:** the next campaign of Phase 3, NeuralSurgeon. AegisQ waits for gate P0a and for code.
+
+## Before (2026-12-26, S5: a review, three entries, a report)
 
 - **The Sandbox campaign is finished** ([EXP-0091](../06-experiments/EXP-0091-sandbox-campaign-triage.md), [report](../06-experiments/sandbox-authority-report.md)). Nothing is left to repair at `169912a`.
 - **An [AI review](../06-experiments/ai-review-sandbox-campaign-runs.md) corrected what S4 had claimed.** Read it before you quote a number of the campaign.
 - **Merged on 2026-12-26, on the owner's word:** [Sandbox pull request 39](https://github.com/Marioiubas/sandbox/pull/39), the test that the report suggests (`11383af`), and then [34](https://github.com/Marioiubas/sandbox/pull/34), the harness and the campaign (`5cf2305`). What is said below about 34 as a draft is history.
 - **Sandbox's CI at `11383af` failed in two jobs,** and neither points at the test. On macOS 26 `on_time::a_lease_ends_on_time_while_the_attempts_own_row_waits_for_the_log` gave up with "this machine is too slow for the test"; that run took 77 s instead of 64 to 67. In `real-mcp`, `api.github.com` was resolved to a loopback address, which the broker refuses. Both jobs passed at `5cf2305`, as did all the others. The timing test can fail again on a slow machine.
-- **Next, on the owner's word:** a model of Sandbox's newest `main`, or the next campaign of Phase 3. AegisQ waits for gate P0a and for code.
 - **The files in `rust/differential/sandbox-authority-small/` and `data/exp-0091/` do not change.**
 
 ## Before (2026-12-26, S4: the runs)

@@ -1,0 +1,125 @@
+{"schema":"chronos-trace-json/1","trace_schema":"chronos-trace/4","evidence_class":"simulated result","name":"sandbox-once-refused-beside-a-fence","model":"sandbox-authority-5cf2305","seed":1,"events":124,"trace_lines":126,"trace_sha256":"903b952fbe224382c5cbfbd7e2058902ea1e8ffcb89cf1c97f7394ecae1a56da"}
+{"seq":0,"tick":1,"event":"INPUT","node":"n1","kind":"Run","body":"Run[command=1]","delivered":true,"line":"t=1 INPUT n1 Run[command=1]"}
+{"seq":1,"tick":1,"event":"NOTE","node":"n1","kind":"Sent","note":"Sent[command=1, line=start a2 fence 1 policy 1]","line":"t=1 NOTE n1 Sent[command=1, line=start a2 fence 1 policy 1]"}
+{"seq":2,"tick":1,"event":"NOTE","node":"n1","kind":"DaemonStarted","note":"DaemonStarted[]","line":"t=1 NOTE n1 DaemonStarted[]"}
+{"seq":3,"tick":2,"event":"TIMER","node":"n1","timer":"task-1","line":"t=2 TIMER n1 task-1"}
+{"seq":4,"tick":2,"event":"NOTE","node":"n1","kind":"Watching","note":"Watching[command=1]","line":"t=2 NOTE n1 Watching[command=1]"}
+{"seq":5,"tick":3,"event":"TIMER","node":"n1","timer":"task-1","line":"t=3 TIMER n1 task-1"}
+{"seq":6,"tick":3,"event":"NOTE","node":"n1","kind":"Admitted","note":"Admitted[command=1]","line":"t=3 NOTE n1 Admitted[command=1]"}
+{"seq":7,"tick":4,"event":"TIMER","node":"n1","timer":"task-1","line":"t=4 TIMER n1 task-1"}
+{"seq":8,"tick":4,"event":"NOTE","node":"n1","kind":"FenceStored","note":"FenceStored[command=1, fence=1, stored=true]","line":"t=4 NOTE n1 FenceStored[command=1, fence=1, stored=true]"}
+{"seq":9,"tick":5,"event":"TIMER","node":"n1","timer":"task-1","line":"t=5 TIMER n1 task-1"}
+{"seq":10,"tick":5,"event":"NOTE","node":"n1","kind":"FenceTaken","note":"FenceTaken[command=1, fence=1]","line":"t=5 NOTE n1 FenceTaken[command=1, fence=1]"}
+{"seq":11,"tick":6,"event":"TIMER","node":"n1","timer":"enforce","line":"t=6 TIMER n1 enforce"}
+{"seq":12,"tick":6,"event":"TIMER","node":"n1","timer":"task-1","line":"t=6 TIMER n1 task-1"}
+{"seq":13,"tick":7,"event":"TIMER","node":"n1","timer":"task-1","line":"t=7 TIMER n1 task-1"}
+{"seq":14,"tick":8,"event":"TIMER","node":"n1","timer":"task-1","line":"t=8 TIMER n1 task-1"}
+{"seq":15,"tick":8,"event":"NOTE","node":"n1","kind":"Row","note":"Row[command=1, row=session.start, written=true]","line":"t=8 NOTE n1 Row[command=1, row=session.start, written=true]"}
+{"seq":16,"tick":9,"event":"TIMER","node":"n1","timer":"enforce","line":"t=9 TIMER n1 enforce"}
+{"seq":17,"tick":9,"event":"TIMER","node":"n1","timer":"task-1","line":"t=9 TIMER n1 task-1"}
+{"seq":18,"tick":9,"event":"NOTE","node":"n1","kind":"Launched","note":"Launched[command=1, policy=1]","line":"t=9 NOTE n1 Launched[command=1, policy=1]"}
+{"seq":19,"tick":10,"event":"TIMER","node":"n1","timer":"enforce","line":"t=10 TIMER n1 enforce"}
+{"seq":20,"tick":10,"event":"TIMER","node":"n1","timer":"task-1","line":"t=10 TIMER n1 task-1"}
+{"seq":21,"tick":10,"event":"NOTE","node":"n1","kind":"Row","note":"Row[command=1, row=session.ready, written=true]","line":"t=10 NOTE n1 Row[command=1, row=session.ready, written=true]"}
+{"seq":22,"tick":11,"event":"TIMER","node":"n1","timer":"task-1","line":"t=11 TIMER n1 task-1"}
+{"seq":23,"tick":12,"event":"TIMER","node":"n1","timer":"task-1","line":"t=12 TIMER n1 task-1"}
+{"seq":24,"tick":13,"event":"TIMER","node":"n1","timer":"enforce","line":"t=13 TIMER n1 enforce"}
+{"seq":25,"tick":15,"event":"TIMER","node":"n1","timer":"task-1","line":"t=15 TIMER n1 task-1"}
+{"seq":26,"tick":16,"event":"TIMER","node":"n1","timer":"enforce","line":"t=16 TIMER n1 enforce"}
+{"seq":27,"tick":18,"event":"TIMER","node":"n1","timer":"task-1","line":"t=18 TIMER n1 task-1"}
+{"seq":28,"tick":19,"event":"TIMER","node":"n1","timer":"enforce","line":"t=19 TIMER n1 enforce"}
+{"seq":29,"tick":21,"event":"TIMER","node":"n1","timer":"task-1","line":"t=21 TIMER n1 task-1"}
+{"seq":30,"tick":22,"event":"TIMER","node":"n1","timer":"enforce","line":"t=22 TIMER n1 enforce"}
+{"seq":31,"tick":24,"event":"TIMER","node":"n1","timer":"task-1","line":"t=24 TIMER n1 task-1"}
+{"seq":32,"tick":25,"event":"INPUT","node":"n1","kind":"Run","body":"Run[command=2]","delivered":true,"line":"t=25 INPUT n1 Run[command=2]"}
+{"seq":33,"tick":25,"event":"NOTE","node":"n1","kind":"Sent","note":"Sent[command=2, line=revoke attempt a1]","line":"t=25 NOTE n1 Sent[command=2, line=revoke attempt a1]"}
+{"seq":34,"tick":25,"event":"TIMER","node":"n1","timer":"enforce","line":"t=25 TIMER n1 enforce"}
+{"seq":35,"tick":26,"event":"TIMER","node":"n1","timer":"task-2","line":"t=26 TIMER n1 task-2"}
+{"seq":36,"tick":27,"event":"TIMER","node":"n1","timer":"task-1","line":"t=27 TIMER n1 task-1"}
+{"seq":37,"tick":27,"event":"TIMER","node":"n1","timer":"task-2","line":"t=27 TIMER n1 task-2"}
+{"seq":38,"tick":27,"event":"NOTE","node":"n1","kind":"Row","note":"Row[command=2, row=session.revoked, written=true, until=526]","line":"t=27 NOTE n1 Row[command=2, row=session.revoked, written=true, until=526]"}
+{"seq":39,"tick":28,"event":"TIMER","node":"n1","timer":"enforce","line":"t=28 TIMER n1 enforce"}
+{"seq":40,"tick":28,"event":"TIMER","node":"n1","timer":"task-2","line":"t=28 TIMER n1 task-2"}
+{"seq":41,"tick":28,"event":"NOTE","node":"n1","kind":"Told","note":"Told[command=2]","line":"t=28 NOTE n1 Told[command=2]"}
+{"seq":42,"tick":29,"event":"TIMER","node":"n1","timer":"task-2","line":"t=29 TIMER n1 task-2"}
+{"seq":43,"tick":29,"event":"NOTE","node":"n1","kind":"BookStored","note":"BookStored[command=2, stored=true]","line":"t=29 NOTE n1 BookStored[command=2, stored=true]"}
+{"seq":44,"tick":30,"event":"TIMER","node":"n1","timer":"task-1","line":"t=30 TIMER n1 task-1"}
+{"seq":45,"tick":30,"event":"TIMER","node":"n1","timer":"task-2","line":"t=30 TIMER n1 task-2"}
+{"seq":46,"tick":31,"event":"TIMER","node":"n1","timer":"task-1","line":"t=31 TIMER n1 task-1"}
+{"seq":47,"tick":31,"event":"TIMER","node":"n1","timer":"enforce","line":"t=31 TIMER n1 enforce"}
+{"seq":48,"tick":31,"event":"TIMER","node":"n1","timer":"task-2","line":"t=31 TIMER n1 task-2"}
+{"seq":49,"tick":31,"event":"NOTE","node":"n1","kind":"Answered","note":"Answered[command=2, reply=ok]","line":"t=31 NOTE n1 Answered[command=2, reply=ok]"}
+{"seq":50,"tick":34,"event":"TIMER","node":"n1","timer":"task-1","line":"t=34 TIMER n1 task-1"}
+{"seq":51,"tick":34,"event":"TIMER","node":"n1","timer":"enforce","line":"t=34 TIMER n1 enforce"}
+{"seq":52,"tick":37,"event":"TIMER","node":"n1","timer":"task-1","line":"t=37 TIMER n1 task-1"}
+{"seq":53,"tick":37,"event":"TIMER","node":"n1","timer":"enforce","line":"t=37 TIMER n1 enforce"}
+{"seq":54,"tick":40,"event":"TIMER","node":"n1","timer":"task-1","line":"t=40 TIMER n1 task-1"}
+{"seq":55,"tick":40,"event":"TIMER","node":"n1","timer":"enforce","line":"t=40 TIMER n1 enforce"}
+{"seq":56,"tick":43,"event":"TIMER","node":"n1","timer":"task-1","line":"t=43 TIMER n1 task-1"}
+{"seq":57,"tick":43,"event":"TIMER","node":"n1","timer":"enforce","line":"t=43 TIMER n1 enforce"}
+{"seq":58,"tick":45,"event":"INPUT","node":"n1","kind":"Run","body":"Run[command=3]","delivered":true,"line":"t=45 INPUT n1 Run[command=3]"}
+{"seq":59,"tick":45,"event":"NOTE","node":"n1","kind":"Sent","note":"Sent[command=3, line=start a1 fence 2 policy 1]","line":"t=45 NOTE n1 Sent[command=3, line=start a1 fence 2 policy 1]"}
+{"seq":60,"tick":46,"event":"TIMER","node":"n1","timer":"task-1","line":"t=46 TIMER n1 task-1"}
+{"seq":61,"tick":46,"event":"TIMER","node":"n1","timer":"enforce","line":"t=46 TIMER n1 enforce"}
+{"seq":62,"tick":46,"event":"TIMER","node":"n1","timer":"task-3","line":"t=46 TIMER n1 task-3"}
+{"seq":63,"tick":46,"event":"NOTE","node":"n1","kind":"Watching","note":"Watching[command=3]","line":"t=46 NOTE n1 Watching[command=3]"}
+{"seq":64,"tick":47,"event":"TIMER","node":"n1","timer":"task-3","line":"t=47 TIMER n1 task-3"}
+{"seq":65,"tick":48,"event":"TIMER","node":"n1","timer":"task-3","line":"t=48 TIMER n1 task-3"}
+{"seq":66,"tick":48,"event":"NOTE","node":"n1","kind":"Row","note":"Row[command=3, row=launch_refused, written=true, end=refused/revoked]","line":"t=48 NOTE n1 Row[command=3, row=launch_refused, written=true, end=refused/revoked]"}
+{"seq":67,"tick":49,"event":"TIMER","node":"n1","timer":"task-1","line":"t=49 TIMER n1 task-1"}
+{"seq":68,"tick":49,"event":"TIMER","node":"n1","timer":"enforce","line":"t=49 TIMER n1 enforce"}
+{"seq":69,"tick":49,"event":"TIMER","node":"n1","timer":"task-3","line":"t=49 TIMER n1 task-3"}
+{"seq":70,"tick":49,"event":"NOTE","node":"n1","kind":"Answered","note":"Answered[command=3, reply=refused/revoked]","line":"t=49 NOTE n1 Answered[command=3, reply=refused/revoked]"}
+{"seq":71,"tick":52,"event":"TIMER","node":"n1","timer":"task-1","line":"t=52 TIMER n1 task-1"}
+{"seq":72,"tick":52,"event":"TIMER","node":"n1","timer":"enforce","line":"t=52 TIMER n1 enforce"}
+{"seq":73,"tick":55,"event":"TIMER","node":"n1","timer":"task-1","line":"t=55 TIMER n1 task-1"}
+{"seq":74,"tick":55,"event":"TIMER","node":"n1","timer":"enforce","line":"t=55 TIMER n1 enforce"}
+{"seq":75,"tick":58,"event":"TIMER","node":"n1","timer":"task-1","line":"t=58 TIMER n1 task-1"}
+{"seq":76,"tick":58,"event":"TIMER","node":"n1","timer":"enforce","line":"t=58 TIMER n1 enforce"}
+{"seq":77,"tick":61,"event":"TIMER","node":"n1","timer":"task-1","line":"t=61 TIMER n1 task-1"}
+{"seq":78,"tick":61,"event":"TIMER","node":"n1","timer":"enforce","line":"t=61 TIMER n1 enforce"}
+{"seq":79,"tick":64,"event":"TIMER","node":"n1","timer":"task-1","line":"t=64 TIMER n1 task-1"}
+{"seq":80,"tick":64,"event":"TIMER","node":"n1","timer":"enforce","line":"t=64 TIMER n1 enforce"}
+{"seq":81,"tick":67,"event":"TIMER","node":"n1","timer":"task-1","line":"t=67 TIMER n1 task-1"}
+{"seq":82,"tick":67,"event":"TIMER","node":"n1","timer":"enforce","line":"t=67 TIMER n1 enforce"}
+{"seq":83,"tick":70,"event":"TIMER","node":"n1","timer":"task-1","line":"t=70 TIMER n1 task-1"}
+{"seq":84,"tick":70,"event":"TIMER","node":"n1","timer":"enforce","line":"t=70 TIMER n1 enforce"}
+{"seq":85,"tick":73,"event":"TIMER","node":"n1","timer":"task-1","line":"t=73 TIMER n1 task-1"}
+{"seq":86,"tick":73,"event":"TIMER","node":"n1","timer":"enforce","line":"t=73 TIMER n1 enforce"}
+{"seq":87,"tick":76,"event":"TIMER","node":"n1","timer":"task-1","line":"t=76 TIMER n1 task-1"}
+{"seq":88,"tick":76,"event":"TIMER","node":"n1","timer":"enforce","line":"t=76 TIMER n1 enforce"}
+{"seq":89,"tick":79,"event":"TIMER","node":"n1","timer":"task-1","line":"t=79 TIMER n1 task-1"}
+{"seq":90,"tick":79,"event":"TIMER","node":"n1","timer":"enforce","line":"t=79 TIMER n1 enforce"}
+{"seq":91,"tick":82,"event":"TIMER","node":"n1","timer":"task-1","line":"t=82 TIMER n1 task-1"}
+{"seq":92,"tick":82,"event":"TIMER","node":"n1","timer":"enforce","line":"t=82 TIMER n1 enforce"}
+{"seq":93,"tick":85,"event":"TIMER","node":"n1","timer":"task-1","line":"t=85 TIMER n1 task-1"}
+{"seq":94,"tick":85,"event":"TIMER","node":"n1","timer":"enforce","line":"t=85 TIMER n1 enforce"}
+{"seq":95,"tick":88,"event":"TIMER","node":"n1","timer":"task-1","line":"t=88 TIMER n1 task-1"}
+{"seq":96,"tick":88,"event":"TIMER","node":"n1","timer":"enforce","line":"t=88 TIMER n1 enforce"}
+{"seq":97,"tick":91,"event":"TIMER","node":"n1","timer":"task-1","line":"t=91 TIMER n1 task-1"}
+{"seq":98,"tick":91,"event":"TIMER","node":"n1","timer":"enforce","line":"t=91 TIMER n1 enforce"}
+{"seq":99,"tick":94,"event":"TIMER","node":"n1","timer":"task-1","line":"t=94 TIMER n1 task-1"}
+{"seq":100,"tick":94,"event":"TIMER","node":"n1","timer":"enforce","line":"t=94 TIMER n1 enforce"}
+{"seq":101,"tick":97,"event":"TIMER","node":"n1","timer":"task-1","line":"t=97 TIMER n1 task-1"}
+{"seq":102,"tick":97,"event":"TIMER","node":"n1","timer":"enforce","line":"t=97 TIMER n1 enforce"}
+{"seq":103,"tick":100,"event":"TIMER","node":"n1","timer":"task-1","line":"t=100 TIMER n1 task-1"}
+{"seq":104,"tick":100,"event":"TIMER","node":"n1","timer":"enforce","line":"t=100 TIMER n1 enforce"}
+{"seq":105,"tick":103,"event":"TIMER","node":"n1","timer":"task-1","line":"t=103 TIMER n1 task-1"}
+{"seq":106,"tick":103,"event":"TIMER","node":"n1","timer":"enforce","line":"t=103 TIMER n1 enforce"}
+{"seq":107,"tick":106,"event":"TIMER","node":"n1","timer":"task-1","line":"t=106 TIMER n1 task-1"}
+{"seq":108,"tick":106,"event":"TIMER","node":"n1","timer":"enforce","line":"t=106 TIMER n1 enforce"}
+{"seq":109,"tick":109,"event":"TIMER","node":"n1","timer":"work-1","line":"t=109 TIMER n1 work-1"}
+{"seq":110,"tick":109,"event":"NOTE","node":"n1","kind":"Ended","note":"Ended[run=1, by=itself]","line":"t=109 NOTE n1 Ended[run=1, by=itself]"}
+{"seq":111,"tick":109,"event":"TIMER","node":"n1","timer":"enforce","line":"t=109 TIMER n1 enforce"}
+{"seq":112,"tick":110,"event":"TIMER","node":"n1","timer":"task-1","line":"t=110 TIMER n1 task-1"}
+{"seq":113,"tick":111,"event":"TIMER","node":"n1","timer":"task-1","line":"t=111 TIMER n1 task-1"}
+{"seq":114,"tick":112,"event":"TIMER","node":"n1","timer":"enforce","line":"t=112 TIMER n1 enforce"}
+{"seq":115,"tick":112,"event":"TIMER","node":"n1","timer":"task-1","line":"t=112 TIMER n1 task-1"}
+{"seq":116,"tick":113,"event":"TIMER","node":"n1","timer":"task-1","line":"t=113 TIMER n1 task-1"}
+{"seq":117,"tick":113,"event":"NOTE","node":"n1","kind":"Settled","note":"Settled[command=1, end=succeeded]","line":"t=113 NOTE n1 Settled[command=1, end=succeeded]"}
+{"seq":118,"tick":114,"event":"TIMER","node":"n1","timer":"task-1","line":"t=114 TIMER n1 task-1"}
+{"seq":119,"tick":114,"event":"NOTE","node":"n1","kind":"Row","note":"Row[command=1, row=session.stop, written=true, end=succeeded]","line":"t=114 NOTE n1 Row[command=1, row=session.stop, written=true, end=succeeded]"}
+{"seq":120,"tick":115,"event":"TIMER","node":"n1","timer":"enforce","line":"t=115 TIMER n1 enforce"}
+{"seq":121,"tick":115,"event":"TIMER","node":"n1","timer":"task-1","line":"t=115 TIMER n1 task-1"}
+{"seq":122,"tick":115,"event":"NOTE","node":"n1","kind":"Answered","note":"Answered[command=1, reply=succeeded]","line":"t=115 NOTE n1 Answered[command=1, reply=succeeded]"}
+{"seq":123,"tick":118,"event":"TIMER","node":"n1","timer":"enforce","line":"t=118 TIMER n1 enforce"}
