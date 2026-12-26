@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "servers-revoked-before-it-starts",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "servers-revoked-before-it-starts.json",
+      "bytes": 904,
+      "sha256": "a4619eb17263404dc4e75175c57ac90e20d34548906bef6d883678b4d6b9e1f6",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"servers-revoked-before-it-starts\",\n  \"model\": \"sandbox-authority-169912a\",\n  \"scenario\": \"servers-revoked-before-it-starts\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 3, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\":5,\"node\":\"n1\",\"start\":{\"attempt\":\"a1\",\"work\":200,\"mcp\":60,\"mcp_start\":80}},\n    {\"at\":65,\"node\":\"n1\",\"revoke\":{\"attempt\":\"a1\"}}\n  ],\n  \"faults\": [\n    {\"at\":5,\"kind\":\"slow\",\"node\":\"n1\",\"before\":\"store-book\",\"ticks\":15},\n    {\"at\":65,\"kind\":\"records-down\",\"node\":\"n1\",\"ticks\":45}\n  ],\n  \"description\": \"Not tried. Generated from the space sandbox-servers: revoked-before-it-starts, events slow:n1/store-book@5+15 records-down:n1@65+45. Checks predicted to fail, and the trial that showed such a failure before, or new: b18 (T20) at 4ede5de; none at 169912a. Not for b5bd38c, whose model has no servers.\"\n}\n"
+    },
+    "runs": 1000,
+    "varied": "seed",
+    "model": "sandbox-authority-169912a"
+  },
+  "identity_sha256": "5c51a108079f89085d8bb37d51be360713c876e7c38941209e54090e9b6bf087",
+  "results": {
+    "runs": {
+      "expected": 1000,
+      "completed": 1000,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "servers-revoked-before-it-starts-prediction.json",
+        "kind": "prediction",
+        "sha256": "cbb7caef1725567d29d7c612965f2ccc55d0ff424fc2a9032138273abd813fae",
+        "runs": 1000
+      }
+    ]
+  },
+  "results_sha256": "d8df5ef26be3dfa064c917fcdc292f1c239ac0f97573b05b4530ecd5524b2ad0",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "bc6bb33e50c9f7e5ef7b975bf1ce65a059d690f5",
+    "tree": "clean",
+    "sources": "948563f086ccade6f04b7140fc96c34ed9f01ad2ea9887304f9e0012f447088e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "servers-revoked-before-it-starts-prediction.json",
+      "bytes": 6143,
+      "sha256": "cbb7caef1725567d29d7c612965f2ccc55d0ff424fc2a9032138273abd813fae"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "c56ba10b8a725878f38a7c7f9ed987aa55f3a531bdbf63a32986afb01c9284c7",
+    "execution_sha256": "bb2b2e120099b8b0dfbb1b311d8a5bee9abd4c9de588fc9ace4f0eb620f0e1ee",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

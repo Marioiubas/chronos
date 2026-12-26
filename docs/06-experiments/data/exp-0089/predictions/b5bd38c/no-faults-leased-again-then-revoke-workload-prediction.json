@@ -1,0 +1,185 @@
+{
+  "schema": "chronos-prediction/1",
+  "evidence_class": "simulated result",
+  "name": "no-faults-leased-again-then-revoke-workload",
+  "model": "sandbox-authority-b5bd38c",
+  "model_source": "sandbox@b5bd38c9d4ff192a63aa691b94394acd7ed85af7 (main, not tagged)",
+  "system_revision": "b5bd38c9d4ff192a63aa691b94394acd7ed85af7",
+  "scenario": {
+    "file": "no-faults-leased-again-then-revoke-workload.json",
+    "sha256": "522e2e870cce5266a7c5a253531e60c0aafcca5af6b830d7f53094469b9c1658"
+  },
+  "sweep": {
+    "seed_from": 1,
+    "seed_to": 1000,
+    "runs": 1000,
+    "varied": "seed"
+  },
+  "outcomes": [
+    {
+      "outcome": "1:expired/lease_expired 2:refused/superseded 3:ok log:1.session.start,1.session.ready,2.launch_refused,1.session.stop,3.session.revoked",
+      "runs": 1000
+    }
+  ],
+  "properties": [
+    {
+      "id": "b1-revoked-is-over",
+      "kind": "invariant",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 1000
+    },
+    {
+      "id": "b2-no-success-after-revoked-row",
+      "kind": "invariant",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 1000
+    },
+    {
+      "id": "b3-extension-has-its-row",
+      "kind": "invariant",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 1000
+    },
+    {
+      "id": "b4-failed-renewal-changes-nothing",
+      "kind": "hypothesis",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 1000
+    },
+    {
+      "id": "b5-one-fenced-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 1000
+    },
+    {
+      "id": "b6-ends-with-its-lease",
+      "kind": "invariant",
+      "predicted": "holds",
+      "pass": 1000,
+      "fail": 0,
+      "not_exercised": 0
+    },
+    {
+      "id": "b7-nothing-new-without-a-log",
+      "kind": "invariant",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 1000
+    },
+    {
+      "id": "b8-success-has-its-stop-row",
+      "kind": "invariant",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 1000
+    },
+    {
+      "id": "b9-runs-under-its-policy",
+      "kind": "invariant",
+      "predicted": "holds",
+      "pass": 1000,
+      "fail": 0,
+      "not_exercised": 0
+    },
+    {
+      "id": "b10-revocable-without-a-log",
+      "kind": "hypothesis",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 1000
+    },
+    {
+      "id": "b11-one-host-at-a-time",
+      "kind": "hypothesis",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 1000
+    },
+    {
+      "id": "b12-no-grant-after-revocation",
+      "kind": "invariant",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 1000
+    },
+    {
+      "id": "b13-granted-row-takes-effect",
+      "kind": "invariant",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 1000
+    },
+    {
+      "id": "b14-nothing-after-the-result",
+      "kind": "invariant",
+      "predicted": "holds",
+      "pass": 1000,
+      "fail": 0,
+      "not_exercised": 0
+    },
+    {
+      "id": "b15-no-orphan-beside-an-attempt",
+      "kind": "invariant",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 1000
+    }
+  ],
+  "measurements": [
+    {
+      "name": "commands_sent",
+      "min": 3,
+      "max": 3
+    },
+    {
+      "name": "attempts_launched",
+      "min": 1,
+      "max": 1
+    },
+    {
+      "name": "attempts_succeeded",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "name": "daemons_killed",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "name": "rows_not_written",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "name": "faults_not_struck",
+      "min": 0,
+      "max": 0
+    }
+  ],
+  "limitations": [
+    "A prediction is the set of what finite seeded runs of a model produced: simulated results, not a proof and not a measurement.",
+    "The sweep varies the seed only; the scenario's own jitter and loss apply to every run.",
+    "The outcome is each command's answer and the audit log's rows in order, rebuilt from the trace's notes.",
+    "The model is a reading of Sandbox's source at the named revision, not its code (ADR-0047)."
+  ]
+}
+

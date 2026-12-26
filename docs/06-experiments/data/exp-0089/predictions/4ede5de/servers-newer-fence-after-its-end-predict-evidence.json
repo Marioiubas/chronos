@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "servers-newer-fence-after-its-end",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "servers-newer-fence-after-its-end.json",
+      "bytes": 922,
+      "sha256": "a3d9d3dacfb131adfe5d88edd48c3e75dabf6351149d356c42b06af9d29f46ee",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"servers-newer-fence-after-its-end\",\n  \"model\": \"sandbox-authority-169912a\",\n  \"scenario\": \"servers-newer-fence-after-its-end\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 3, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\":5,\"node\":\"n1\",\"start\":{\"attempt\":\"a1\",\"fence\":1,\"work\":25,\"mcp\":300}},\n    {\"at\":65,\"node\":\"n1\",\"start\":{\"attempt\":\"a2\",\"fence\":2,\"work\":25}}\n  ],\n  \"faults\": [\n    {\"at\":95,\"kind\":\"kill\",\"node\":\"n1\",\"before\":\"stop-row\"},\n    {\"at\":65,\"kind\":\"slow\",\"node\":\"n1\",\"before\":\"ready-row\",\"ticks\":45}\n  ],\n  \"description\": \"Not tried. Generated from the space sandbox-servers: newer-fence-after-its-end, events kill:n1/before/stop-row@95 slow:n1/ready-row@65+45. Checks predicted to fail, and the trial that showed such a failure before, or new: none at 4ede5de; none at 169912a. Not for b5bd38c, whose model has no servers.\"\n}\n"
+    },
+    "runs": 1000,
+    "varied": "seed",
+    "model": "sandbox-authority-4ede5de"
+  },
+  "identity_sha256": "1d9a8d36e54aac55b9554f75ff7393b980e9a22731781a735ac5e34c815964c4",
+  "results": {
+    "runs": {
+      "expected": 1000,
+      "completed": 1000,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "servers-newer-fence-after-its-end-prediction.json",
+        "kind": "prediction",
+        "sha256": "91eaf76bdcedee3132f2b2e5e15f28af23c7362220c74f861dc2accc1d310eb8",
+        "runs": 1000
+      }
+    ]
+  },
+  "results_sha256": "9904154546f839c24092bff1d96ea828d1af4ea755a896b5a3ff7dee4643e039",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "bc6bb33e50c9f7e5ef7b975bf1ce65a059d690f5",
+    "tree": "clean",
+    "sources": "948563f086ccade6f04b7140fc96c34ed9f01ad2ea9887304f9e0012f447088e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "servers-newer-fence-after-its-end-prediction.json",
+      "bytes": 5823,
+      "sha256": "91eaf76bdcedee3132f2b2e5e15f28af23c7362220c74f861dc2accc1d310eb8"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "c56ba10b8a725878f38a7c7f9ed987aa55f3a531bdbf63a32986afb01c9284c7",
+    "execution_sha256": "5fa0d51c4edd786d07dd4386b80a6f231a1119955812665718a7101e79ca8e00",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

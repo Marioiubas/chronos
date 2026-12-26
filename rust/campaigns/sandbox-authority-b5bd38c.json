@@ -1,0 +1,500 @@
+{
+  "schema": "chronos-campaign/1",
+  "name": "sandbox-authority-b5bd38c",
+  "title": "Sandbox's revocations, leases and fences under kills, pauses and refused writes, before the repairs (ADR-0070)",
+  "evidence_class": "implementation test (Sandbox, local host)",
+  "accepts": "nothing",
+  "pins": "research",
+  "written": {
+    "when": "before any run",
+    "note": "Written on 2026-12-26, before any run of these scenarios on the real program (EXP-0089). The harness had run 22 other scenarios and 24 made to test the harness itself, here and in CI (EXP-0088). Those runs are not part of the campaign. A first version of this file was replaced after an independent AI review, before any run: eight of its scenarios could not give a fair result."
+  },
+  "target": {
+    "system": "sandbox",
+    "repository": "Marioiubas/sandbox",
+    "version": "0.1.0",
+    "revision": "b5bd38c9d4ff192a63aa691b94394acd7ed85af7"
+  },
+  "harness": {
+    "repository": "Marioiubas/sandbox",
+    "name": "sandbox code/tests/chronos-authority",
+    "revision": "447138d894ac7cefb04ffd987266b8f16b5d7c1a"
+  },
+  "platforms": [
+    {
+      "name": "linux-x86_64",
+      "observations": "linux/observations",
+      "binary_sha256": "a037f0598bb1e1b3a2fbc3207c6f95e28238b6692f61fcc27a4e26ab14259337",
+      "archive_sha256": "27b7e00f1bca72964d8cef590bb05831c11657abc5b85f2ef24866b71fc90016"
+    }
+  ],
+  "runs_per_scenario": 10,
+  "scenarios": [
+    {
+      "name": "capability-not-stored",
+      "scenario": {
+        "file": "../differential/sandbox-authority/capability-not-stored.json",
+        "sha256": "f52f79e1d3f354ce7a8afe324a877bcc2a078ff77e2e16829fe8bfa869eaa27f"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0089/predictions/b5bd38c/capability-not-stored-prediction.json",
+        "sha256": "be52150bde22e9e33db4bfa161818425c70ccd7b602bd30eb46324528be6a0df"
+      }
+    },
+    {
+      "name": "ends-between-row-and-file",
+      "scenario": {
+        "file": "../differential/sandbox-authority/ends-between-row-and-file.json",
+        "sha256": "9a132a42485e95da7bc3b3c1f8db992663407c7f4077bc13184ceec8212e3bc3"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0089/predictions/b5bd38c/ends-between-row-and-file-prediction.json",
+        "sha256": "5392e747382f6787595e044e689925e5efedeaac7164702ae3993d6e69d43cf2"
+      }
+    },
+    {
+      "name": "fences-fenced-and-not",
+      "scenario": {
+        "file": "../differential/sandbox-authority/fences-fenced-and-not.json",
+        "sha256": "1013ebd312916f528cda6067d1b37c005a0f93c474c94c5f987b615b24d33114"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0089/predictions/b5bd38c/fences-fenced-and-not-prediction.json",
+        "sha256": "f4341028e14b95b1571ce2ec5f84b5ff98f830e48eb0b4043f85f4a5d8979ec1"
+      }
+    },
+    {
+      "name": "fences-newer-while-it-runs",
+      "scenario": {
+        "file": "../differential/sandbox-authority/fences-newer-while-it-runs.json",
+        "sha256": "6dca71b92807fd10325c1262ce4a377c128ade709e7d18f8ab637b46657e5952"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0089/predictions/b5bd38c/fences-newer-while-it-runs-prediction.json",
+        "sha256": "f022c356aacadaad28c581bc70a4679c33b33105d3c61a11d2694ba609dc5425"
+      }
+    },
+    {
+      "name": "fences-older-after-newer",
+      "scenario": {
+        "file": "../differential/sandbox-authority/fences-older-after-newer.json",
+        "sha256": "2e3cbd95c47812a1bd2ece2363889e3899cbd9706e3909d6f4c6d5cf046041ce"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0089/predictions/b5bd38c/fences-older-after-newer-prediction.json",
+        "sha256": "c1953dbdbe8f98b0694bfc1a3237a9f9d0ab129618ef5e76244cc0744c0883f6"
+      }
+    },
+    {
+      "name": "fences-revoked-then-newer-2",
+      "scenario": {
+        "file": "../differential/sandbox-authority/fences-revoked-then-newer-2.json",
+        "sha256": "e8665e492e565d75cbbc98dafbd9732a8e15acac082b43ee9d3d7e4b90fd857d"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0089/predictions/b5bd38c/fences-revoked-then-newer-2-prediction.json",
+        "sha256": "4b7f0a550c2cde0290f1a17ed8df70ff69cb2b890ba50d02eb2defe0ac8e20c4"
+      }
+    },
+    {
+      "name": "fences-revoked-then-newer-3",
+      "scenario": {
+        "file": "../differential/sandbox-authority/fences-revoked-then-newer-3.json",
+        "sha256": "8fb936fd4a79196ba48cf488dda5088f8c11685b18387f0d1341ecb0220add60"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0089/predictions/b5bd38c/fences-revoked-then-newer-3-prediction.json",
+        "sha256": "ee0d3043b85e6e8b2af4fc934c23efecbe721fde09cabcf86e9de3a58eec1310"
+      }
+    },
+    {
+      "name": "fences-revoked-then-newer",
+      "scenario": {
+        "file": "../differential/sandbox-authority/fences-revoked-then-newer.json",
+        "sha256": "b075870ec9438bd61ee0b2fae01d350ed0923381e091298ae40c6234d8c0b92b"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0089/predictions/b5bd38c/fences-revoked-then-newer-prediction.json",
+        "sha256": "9d1dd7184f4b76dd82ad2140bb4f85fb1ea89aa9164cb2870805dd3cc42bb033"
+      }
+    },
+    {
+      "name": "fences-three-in-order",
+      "scenario": {
+        "file": "../differential/sandbox-authority/fences-three-in-order.json",
+        "sha256": "882b89f89f32e89068f5a3dc2e03bcf37fdcec618370a7cb832ea06f7d7af8c9"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0089/predictions/b5bd38c/fences-three-in-order-prediction.json",
+        "sha256": "17706d980cb43d313c3eb9319888bbea3fc1424e0de25e01efdbb007a32952a4"
+      }
+    },
+    {
+      "name": "leases-lease-ends",
+      "scenario": {
+        "file": "../differential/sandbox-authority/leases-lease-ends.json",
+        "sha256": "d2dc2f12abce595ecf823145918a8df3782cbc22a7192355fb83fab8f9926e03"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0089/predictions/b5bd38c/leases-lease-ends-prediction.json",
+        "sha256": "002a1074e2eacd1fea8dc12f94f4e6247e71850bb2148fb2b9b6cf9e020799cd"
+      }
+    },
+    {
+      "name": "leases-renewed-by-another-fence",
+      "scenario": {
+        "file": "../differential/sandbox-authority/leases-renewed-by-another-fence.json",
+        "sha256": "aae6051e2a252726c1841f84c05292ad33f364517709e1ffcc51ff5da93e5255"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0089/predictions/b5bd38c/leases-renewed-by-another-fence-prediction.json",
+        "sha256": "8d5ea4821656257a2f25f6c2721bdc888092e26860611eb33d011d8d715177bf"
+      }
+    },
+    {
+      "name": "leases-renewed",
+      "scenario": {
+        "file": "../differential/sandbox-authority/leases-renewed.json",
+        "sha256": "d3bee362912c9cfcb5e8640e1a8c58d7d3242226d6e145c8bc064f96fbe7ec1e"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0089/predictions/b5bd38c/leases-renewed-prediction.json",
+        "sha256": "3409ba6adc8d06e9a5832b9c6d5ff584ed1a1a233b494a07c93151e28e9e2942"
+      }
+    },
+    {
+      "name": "leases-renewed-then-revoked",
+      "scenario": {
+        "file": "../differential/sandbox-authority/leases-renewed-then-revoked.json",
+        "sha256": "140e016076e1b268fa0e03308cb4d4092673d542d988c8cbe3c3178cff38480b"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0089/predictions/b5bd38c/leases-renewed-then-revoked-prediction.json",
+        "sha256": "d0619cae57eb4ae1ef4381b8abe931f298a8db7d0ed3a15b6fd51cd870f2f904"
+      }
+    },
+    {
+      "name": "leases-renewed-too-late",
+      "scenario": {
+        "file": "../differential/sandbox-authority/leases-renewed-too-late.json",
+        "sha256": "cbc17bef3da2ce743f387fd49d81e8e493b34a1847001fb0ccfe89c1a4bf9cb2"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0089/predictions/b5bd38c/leases-renewed-too-late-prediction.json",
+        "sha256": "02ffb3ffb281573df6ff87da08b93d1ceb587ed80c88fc7e00ae8ba402d12d65"
+      }
+    },
+    {
+      "name": "leases-revoked-then-renewed-2",
+      "scenario": {
+        "file": "../differential/sandbox-authority/leases-revoked-then-renewed-2.json",
+        "sha256": "fdb91e8d076c23834e5a9ede735796e5df526b9f4abe37df581374171f82f017"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0089/predictions/b5bd38c/leases-revoked-then-renewed-2-prediction.json",
+        "sha256": "42ea3c3b5c9adc75b9b607a824bb162517635c1b533caae4aeece2b6ddc8566a"
+      }
+    },
+    {
+      "name": "leases-revoked-then-renewed",
+      "scenario": {
+        "file": "../differential/sandbox-authority/leases-revoked-then-renewed.json",
+        "sha256": "05b1da59f062d1d669bce4c350b0b27d38fed73eb5107aaa956d36be1e33b70e"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0089/predictions/b5bd38c/leases-revoked-then-renewed-prediction.json",
+        "sha256": "3d5ab4e999db2e180e9e969bea4136dfba9b4964197465fa3cdedc45c6c1eca3"
+      }
+    },
+    {
+      "name": "no-faults-capability-again-then-revoke-workload",
+      "scenario": {
+        "file": "../differential/sandbox-authority/no-faults-capability-again-then-revoke-workload.json",
+        "sha256": "50eb1c7b88847a7ee2e0d65a6808a9969a2f57d247df3b9b95e93533d8fe4a0d"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0089/predictions/b5bd38c/no-faults-capability-again-then-revoke-workload-prediction.json",
+        "sha256": "be7c91ece3a15beaf9de8e09606b7fbb13b79663f5222f0ff43f600ca4b816a0"
+      }
+    },
+    {
+      "name": "no-faults-capability-revoke-capability-then-revoke-for-a-while",
+      "scenario": {
+        "file": "../differential/sandbox-authority/no-faults-capability-revoke-capability-then-revoke-for-a-while.json",
+        "sha256": "8898755bcf279d5337ceaa501059a66739e5eac7abcb2541878685269d992183"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0089/predictions/b5bd38c/no-faults-capability-revoke-capability-then-revoke-for-a-while-prediction.json",
+        "sha256": "fb3f29cf610e680090a8ccbe6b814a73b50890318bfe5ba8b3d328e3550884ba"
+      }
+    },
+    {
+      "name": "no-faults-fenced-renew-then-renew",
+      "scenario": {
+        "file": "../differential/sandbox-authority/no-faults-fenced-renew-then-renew.json",
+        "sha256": "bd3445b1238b046f0629d9fd3cab33698f653f924c34c9854ad2a695e5ea2dcc"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0089/predictions/b5bd38c/no-faults-fenced-renew-then-renew-prediction.json",
+        "sha256": "e03c2eecc44fe937c4de0f3285a25376140fab34eb14d80af2a1ac1b70e16318"
+      }
+    },
+    {
+      "name": "no-faults-fenced-revoke-workload-then-older",
+      "scenario": {
+        "file": "../differential/sandbox-authority/no-faults-fenced-revoke-workload-then-older.json",
+        "sha256": "e9889f7382746e765664ccbf9a153250a9e45a659fa49159c61ec3bf9e5fb849"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0089/predictions/b5bd38c/no-faults-fenced-revoke-workload-then-older-prediction.json",
+        "sha256": "6f54f6066bc1eb8c02da175d484c4573cf2e20e4ef200ef05eae5d396974abc2"
+      }
+    },
+    {
+      "name": "no-faults-leased-again-then-revoke-workload",
+      "scenario": {
+        "file": "../differential/sandbox-authority/no-faults-leased-again-then-revoke-workload.json",
+        "sha256": "522e2e870cce5266a7c5a253531e60c0aafcca5af6b830d7f53094469b9c1658"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0089/predictions/b5bd38c/no-faults-leased-again-then-revoke-workload-prediction.json",
+        "sha256": "1ad5b8ef2abaaeb6292da39eaf8e6922da9b841b074220f51539fba5f36cabf8"
+      }
+    },
+    {
+      "name": "no-faults-leased-older-then-revoke-workload",
+      "scenario": {
+        "file": "../differential/sandbox-authority/no-faults-leased-older-then-revoke-workload.json",
+        "sha256": "432ccf313886716554da99ffe7ae239572f3f831553e994b290c7e17c3c9b07b"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0089/predictions/b5bd38c/no-faults-leased-older-then-revoke-workload-prediction.json",
+        "sha256": "43363003ee76627e6f85f96f4a3cfe51189595b365bef3ab6b50c104817cfe98"
+      }
+    },
+    {
+      "name": "no-faults-plain-again-then-revoke-workload",
+      "scenario": {
+        "file": "../differential/sandbox-authority/no-faults-plain-again-then-revoke-workload.json",
+        "sha256": "ddb7375a24c7d7ae65b4bc224d8f8c0abe065a9588e2bc77f1e3bca735aa7053"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0089/predictions/b5bd38c/no-faults-plain-again-then-revoke-workload-prediction.json",
+        "sha256": "16cacfc5487d116fa526f0685561791af50853835c3de27ca9fb7df8289fb5fb"
+      }
+    },
+    {
+      "name": "no-faults-plain-renew-then-renew",
+      "scenario": {
+        "file": "../differential/sandbox-authority/no-faults-plain-renew-then-renew.json",
+        "sha256": "9a4d473b857e9bbc1070238bce157822abbfc06cb1d6f861177f7d23851cc1be"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0089/predictions/b5bd38c/no-faults-plain-renew-then-renew-prediction.json",
+        "sha256": "e65d480e16543034d73a2b4066b28b8471cdb176651944d8f8f3d03c93d89956"
+      }
+    },
+    {
+      "name": "no-faults-with-outputs-again-then-renew",
+      "scenario": {
+        "file": "../differential/sandbox-authority/no-faults-with-outputs-again-then-renew.json",
+        "sha256": "a8878bedaaa34c2d05d8b944e070144c9910353306a75a65b04be0921020801a"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0089/predictions/b5bd38c/no-faults-with-outputs-again-then-renew-prediction.json",
+        "sha256": "1e9c2314b82aa299489766832330d84bc0caae5746d8f7874753ba91a2dc45a9"
+      }
+    },
+    {
+      "name": "no-faults-with-outputs-renew-then-renew",
+      "scenario": {
+        "file": "../differential/sandbox-authority/no-faults-with-outputs-renew-then-renew.json",
+        "sha256": "f120e61b9c3040c44c661190703a40965e3245cef23c14b4e399d2a0c29ba0a9"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0089/predictions/b5bd38c/no-faults-with-outputs-renew-then-renew-prediction.json",
+        "sha256": "41677c6a7774df7e6eae2655a346dbe7141ae53589765e89c443bd97d618013c"
+      }
+    },
+    {
+      "name": "outputs-capability-revoked",
+      "scenario": {
+        "file": "../differential/sandbox-authority/outputs-capability-revoked.json",
+        "sha256": "02b41ae7b73278ee87c5d1255a590c06e3f0b39bdca0ea276e4ecf735723fc38"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0089/predictions/b5bd38c/outputs-capability-revoked-prediction.json",
+        "sha256": "83206d69eabcf0ba5048ce3b5f542b29d1f53680887f114c1c3d44770a094c57"
+      }
+    },
+    {
+      "name": "outputs-lease-ends",
+      "scenario": {
+        "file": "../differential/sandbox-authority/outputs-lease-ends.json",
+        "sha256": "cc0e5eca5d0d3268aa5f12455a8f8662180b412632f0eb9d24523c6df6314adb"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0089/predictions/b5bd38c/outputs-lease-ends-prediction.json",
+        "sha256": "b03f19ae2624e6090ef80af304f13055b0aaf636b978cefcd27ddc6ffa055362"
+      }
+    },
+    {
+      "name": "outputs-read-to-the-end",
+      "scenario": {
+        "file": "../differential/sandbox-authority/outputs-read-to-the-end.json",
+        "sha256": "11651b71a3a41bc618e5e91630b119a6f87b0c430ee2f547bb5ba6b4e6347db9"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0089/predictions/b5bd38c/outputs-read-to-the-end-prediction.json",
+        "sha256": "a7b384889e4d33093e400abcd7d623941e9274fabf87d09d1772dbfbcbbb069d"
+      }
+    },
+    {
+      "name": "outputs-renewed",
+      "scenario": {
+        "file": "../differential/sandbox-authority/outputs-renewed.json",
+        "sha256": "fc9a6100d887a3d05e6d33ba5119336c0451236892a09cadedccf52bef4b6a8e"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0089/predictions/b5bd38c/outputs-renewed-prediction.json",
+        "sha256": "464c11382f2367db26569977463d8fe02415a24ac932d6271e592b54c6efa475"
+      }
+    },
+    {
+      "name": "outputs-renewed-then-newer",
+      "scenario": {
+        "file": "../differential/sandbox-authority/outputs-renewed-then-newer.json",
+        "sha256": "0d033fa9bd652b652f95d56d5d0d55ce243de19b5ef963d3171e67f7ca0b8644"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0089/predictions/b5bd38c/outputs-renewed-then-newer-prediction.json",
+        "sha256": "2dc4307ae1f654b6d370c3def2af4126d0b8f9088e49e6e3ed38343637e0eed5"
+      }
+    },
+    {
+      "name": "outputs-revoked-after-reading",
+      "scenario": {
+        "file": "../differential/sandbox-authority/outputs-revoked-after-reading.json",
+        "sha256": "71d66c9b0d97d94401e2d39abc118bc02df39d5419b74f667f3e32ad13d74170"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0089/predictions/b5bd38c/outputs-revoked-after-reading-prediction.json",
+        "sha256": "e5fecb7f77d71290fce3356a24272abf11b3caeb25d60d5508150b0d0475c05a"
+      }
+    },
+    {
+      "name": "outputs-revoked",
+      "scenario": {
+        "file": "../differential/sandbox-authority/outputs-revoked.json",
+        "sha256": "c6914a205ccc6f198d91a747e7f1034a290c91f43aa532383b2b4f131c5fa6c9"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0089/predictions/b5bd38c/outputs-revoked-prediction.json",
+        "sha256": "af56372b9e6146965d594596725fd9ebf0332c0c614ddd9cde2c3c8b125e6546"
+      }
+    },
+    {
+      "name": "revocations-revoked-for-a-while-2",
+      "scenario": {
+        "file": "../differential/sandbox-authority/revocations-revoked-for-a-while-2.json",
+        "sha256": "c67069ead80e82ef52aff4043083cf08e9abdab465057d83b9da67f9c8118c5e"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0089/predictions/b5bd38c/revocations-revoked-for-a-while-2-prediction.json",
+        "sha256": "937c529b5273349da008da11b16793ad20487b6fe1eb2588335e7131cbc77b00"
+      }
+    },
+    {
+      "name": "revocations-revoked-for-a-while-3",
+      "scenario": {
+        "file": "../differential/sandbox-authority/revocations-revoked-for-a-while-3.json",
+        "sha256": "6183095b166e44f8832dfb7940396812c4bcc6dacfde180adbd2f9d9a30a389c"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0089/predictions/b5bd38c/revocations-revoked-for-a-while-3-prediction.json",
+        "sha256": "daa6fcb81e36f66861e03a1cb00251d76be63877d43e7c820611148e5f742162"
+      }
+    },
+    {
+      "name": "revocations-revoked-for-a-while",
+      "scenario": {
+        "file": "../differential/sandbox-authority/revocations-revoked-for-a-while.json",
+        "sha256": "e34aea3f201302f4f71830f0eac0aa5735bdce509e413c1875407122ae49c61c"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0089/predictions/b5bd38c/revocations-revoked-for-a-while-prediction.json",
+        "sha256": "57930464d3a675d2b939bfeb2e77e2c23f3ad5730d9f26ba3742a46a804dbd17"
+      }
+    },
+    {
+      "name": "revocations-revoked-then-again",
+      "scenario": {
+        "file": "../differential/sandbox-authority/revocations-revoked-then-again.json",
+        "sha256": "8c6a8b39a290a9b0b1095b06d85e3f904a751900a8ca3000445117d046b9490e"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0089/predictions/b5bd38c/revocations-revoked-then-again-prediction.json",
+        "sha256": "56ed487db8aa7a0577432f42ac38edaf9d9a4462b232f38b5fc2131ec28f3df4"
+      }
+    },
+    {
+      "name": "revocations-revoked-twice",
+      "scenario": {
+        "file": "../differential/sandbox-authority/revocations-revoked-twice.json",
+        "sha256": "bf4388cd4d05ef5c27e8c3a140f166d3ecd57fdf94c0b27884392ae1fa6d70d7"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0089/predictions/b5bd38c/revocations-revoked-twice-prediction.json",
+        "sha256": "45901ab4d277fabd84b36c2d4100e8be985832a34e78a4317684a56b16175b20"
+      }
+    },
+    {
+      "name": "revocations-two-attempts-one-revoked",
+      "scenario": {
+        "file": "../differential/sandbox-authority/revocations-two-attempts-one-revoked.json",
+        "sha256": "2234200b45d3c16f3cd0a209d32831ee0cc2ededded0ccf02e4c800118a4b7bf"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0089/predictions/b5bd38c/revocations-two-attempts-one-revoked-prediction.json",
+        "sha256": "16e9005b537d2b731c5b56a8e6c5801ab5e42f1661bc1c81601f38b48968543a"
+      }
+    },
+    {
+      "name": "revocations-workload-revoked",
+      "scenario": {
+        "file": "../differential/sandbox-authority/revocations-workload-revoked.json",
+        "sha256": "a9cc8a68428fc9a483ba7eca3493443b580505bf21db498085c93eeda6d90510"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0089/predictions/b5bd38c/revocations-workload-revoked-prediction.json",
+        "sha256": "d278bb1d7fe1a847f866b02cfa37fc83e85c892f80436915a63e51d44461e38b"
+      }
+    }
+  ],
+  "evidence": {
+    "retention_days": 90,
+    "kept_in": "Every log, trace and exit status is to be an artifact of the Sandbox workflow \"chronos authority harness\". The observations are to be committed in docs/06-experiments/data."
+  },
+  "review": [
+    {
+      "who": "the Sandbox maintainer",
+      "what": "whether each predicted behaviour is the intended one, above all where a check is predicted to fail"
+    },
+    {
+      "who": "an AI agent that wrote neither the model nor the harness nor Sandbox (ADR-0071)",
+      "what": "that the runs can be reproduced, that the evidence is intact, and that the harness detects the faults it claims to"
+    }
+  ],
+  "limitations": [
+    "None of these scenarios ran on the real program before. But a check that is predicted to fail has failed there before, in another scenario, unless the description calls it new: that is b22 at 4ede5de alone. Any other failure that agrees is no discovery.",
+    "Linux x86-64 on one host, as root in a container. macOS, two hosts, power loss and other file systems are not tested.",
+    "The harness cannot stop the daemon for a while, change a clock, lose an answer, or place an approval. So b9 and b11 to b13 are not tested here, and six results that EXP-0079 predicted stay untried.",
+    "The six scenarios with an MCP server are left out here, because this version's model has none.",
+    "Every scenario leaves room between its steps, because the model's steps take longer than the real ones. What happens when two steps nearly coincide is not tested.",
+    "Runs in which the machine stood still are repeated at the end. The repeat takes the place of the spoiled run, which is kept and counted apart. A run that is inconclusive for any other reason stays, and makes the campaign incomplete.",
+    "Whether a renewal that is reported as failed extended a lease (b4) cannot be seen when the attempt has no lease or has ended. Those results will be not observable.",
+    "Only the programs that GitHub builds have these digests. A build elsewhere differs, and its runs are refused.",
+    "The faults are placed by a library loaded into the daemon. How often such faults happen by themselves is not known.",
+    "The pin is b5bd38c, before the repairs. The campaign says nothing about a later version. Sandbox's main has changed since (pull request 36)."
+  ]
+}

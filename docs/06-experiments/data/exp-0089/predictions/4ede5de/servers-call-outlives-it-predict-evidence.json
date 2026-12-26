@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "servers-call-outlives-it",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "servers-call-outlives-it.json",
+      "bytes": 880,
+      "sha256": "b1e05b375a355c6e45468c56bb80c1788717e5d78ea0bac0bba9c25696f630c9",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"servers-call-outlives-it\",\n  \"model\": \"sandbox-authority-169912a\",\n  \"scenario\": \"servers-call-outlives-it\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 3, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\":5,\"node\":\"n1\",\"start\":{\"attempt\":\"a1\",\"work\":65,\"mcp\":120}},\n    {\"at\":125,\"node\":\"n1\",\"start\":{\"attempt\":\"a2\",\"work\":25}}\n  ],\n  \"faults\": [\n    {\"at\":155,\"kind\":\"kill\",\"node\":\"n1\",\"after\":\"start-row\"},\n    {\"at\":125,\"kind\":\"slow\",\"node\":\"n1\",\"before\":\"start-row\",\"ticks\":45}\n  ],\n  \"description\": \"Not tried. Generated from the space sandbox-servers: call-outlives-it, events kill:n1/after/start-row@155 slow:n1/start-row@125+45. Checks predicted to fail, and the trial that showed such a failure before, or new: none at 4ede5de; none at 169912a. Not for b5bd38c, whose model has no servers.\"\n}\n"
+    },
+    "runs": 1000,
+    "varied": "seed",
+    "model": "sandbox-authority-4ede5de"
+  },
+  "identity_sha256": "4c38009c95b7fa6214ca208761636320184c10237e2c3bc5f69f764785e5cca7",
+  "results": {
+    "runs": {
+      "expected": 1000,
+      "completed": 1000,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "servers-call-outlives-it-prediction.json",
+        "kind": "prediction",
+        "sha256": "60138c01b398140164dbedd6d7c5893174a6dc134f4fae537303905b82425403",
+        "runs": 1000
+      }
+    ]
+  },
+  "results_sha256": "028f90a3df9d0a958dde1d6580d6d7c6d12cb8dea06238832b0bcb799f4bf400",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "bc6bb33e50c9f7e5ef7b975bf1ce65a059d690f5",
+    "tree": "clean",
+    "sources": "948563f086ccade6f04b7140fc96c34ed9f01ad2ea9887304f9e0012f447088e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "servers-call-outlives-it-prediction.json",
+      "bytes": 5797,
+      "sha256": "60138c01b398140164dbedd6d7c5893174a6dc134f4fae537303905b82425403"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "c56ba10b8a725878f38a7c7f9ed987aa55f3a531bdbf63a32986afb01c9284c7",
+    "execution_sha256": "725b68b8fa54a3ccff1ab993dd94a16c87cf05443d3876ac8f1ec09eea44c6bc",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

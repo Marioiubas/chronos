@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "revocations-revoked-twice",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "revocations-revoked-twice.json",
+      "bytes": 941,
+      "sha256": "bf4388cd4d05ef5c27e8c3a140f166d3ecd57fdf94c0b27884392ae1fa6d70d7",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"revocations-revoked-twice\",\n  \"model\": \"sandbox-authority-169912a\",\n  \"scenario\": \"revocations-revoked-twice\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 3, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\":5,\"node\":\"n1\",\"start\":{\"attempt\":\"a1\",\"work\":200}},\n    {\"at\":65,\"node\":\"n1\",\"revoke\":{\"attempt\":\"a1\",\"ticks\":50}},\n    {\"at\":95,\"node\":\"n1\",\"revoke\":{\"attempt\":\"a1\"}},\n    {\"at\":155,\"node\":\"n1\",\"start\":{\"attempt\":\"a1\",\"work\":25}}\n  ],\n  \"faults\": [\n    {\"at\":5,\"kind\":\"log-down\",\"node\":\"n1\",\"ticks\":45},\n    {\"at\":65,\"kind\":\"records-down\",\"node\":\"n1\",\"ticks\":45}\n  ],\n  \"description\": \"Not tried. Generated from the space sandbox-revocations: revoked-twice, events log-down:n1@5+45 records-down:n1@65+45. Checks predicted to fail, and the trial that showed such a failure before, or new: b2 (T1, T2 or T6) at b5bd38c; none at 4ede5de; none at 169912a.\"\n}\n"
+    },
+    "runs": 1000,
+    "varied": "seed",
+    "model": "sandbox-authority-b5bd38c"
+  },
+  "identity_sha256": "30c369c77186e697896718efda8a8d6fcafccadea502953ec28adb62c13d6017",
+  "results": {
+    "runs": {
+      "expected": 1000,
+      "completed": 1000,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 1000
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "revocations-revoked-twice-prediction.json",
+        "kind": "prediction",
+        "sha256": "45901ab4d277fabd84b36c2d4100e8be985832a34e78a4317684a56b16175b20",
+        "runs": 1000
+      }
+    ]
+  },
+  "results_sha256": "4b51bbf04f99453fecd76e7e4bb94fba76b8e9ad684f0331a258ba5c003fe01d",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "bc6bb33e50c9f7e5ef7b975bf1ce65a059d690f5",
+    "tree": "clean",
+    "sources": "948563f086ccade6f04b7140fc96c34ed9f01ad2ea9887304f9e0012f447088e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "revocations-revoked-twice-prediction.json",
+      "bytes": 4409,
+      "sha256": "45901ab4d277fabd84b36c2d4100e8be985832a34e78a4317684a56b16175b20"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "c56ba10b8a725878f38a7c7f9ed987aa55f3a531bdbf63a32986afb01c9284c7",
+    "execution_sha256": "c6164cd7ac5d8eb481a838bc12e5434149d20f588e1e0dcf586a0e2bed4383df",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

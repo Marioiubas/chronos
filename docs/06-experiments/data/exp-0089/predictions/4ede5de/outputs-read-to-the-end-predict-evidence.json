@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "outputs-read-to-the-end",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "outputs-read-to-the-end.json",
+      "bytes": 846,
+      "sha256": "11651b71a3a41bc618e5e91630b119a6f87b0c430ee2f547bb5ba6b4e6347db9",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"outputs-read-to-the-end\",\n  \"model\": \"sandbox-authority-169912a\",\n  \"scenario\": \"outputs-read-to-the-end\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 3, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\":5,\"node\":\"n1\",\"start\":{\"attempt\":\"a1\",\"work\":25,\"outputs\":80}},\n    {\"at\":155,\"node\":\"n1\",\"start\":{\"attempt\":\"a2\",\"work\":25}}\n  ],\n  \"faults\": [\n    {\"at\":95,\"kind\":\"kill\",\"node\":\"n1\",\"before\":\"stop-row\"},\n    {\"at\":95,\"kind\":\"slow\",\"node\":\"n1\",\"before\":\"stop-row\",\"ticks\":45}\n  ],\n  \"description\": \"Not tried. Generated from the space sandbox-outputs: read-to-the-end, events kill:n1/before/stop-row@95 slow:n1/stop-row@95+45. Checks predicted to fail, and the trial that showed such a failure before, or new: none at b5bd38c; none at 4ede5de; none at 169912a.\"\n}\n"
+    },
+    "runs": 1000,
+    "varied": "seed",
+    "model": "sandbox-authority-4ede5de"
+  },
+  "identity_sha256": "7d7bb2949899caa904fb66ca1a611cf7e300baa2f53acce8432fbabfacdcb24a",
+  "results": {
+    "runs": {
+      "expected": 1000,
+      "completed": 1000,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "outputs-read-to-the-end-prediction.json",
+        "kind": "prediction",
+        "sha256": "3bc1964b090bdeb061662fe4db351cd9577c0a06b2b542877ccf2e41f3d30de8",
+        "runs": 1000
+      }
+    ]
+  },
+  "results_sha256": "5701279c656a86d9e821e5323a82fa00bd12b72eb2be881a510391caeba836a7",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "bc6bb33e50c9f7e5ef7b975bf1ce65a059d690f5",
+    "tree": "clean",
+    "sources": "948563f086ccade6f04b7140fc96c34ed9f01ad2ea9887304f9e0012f447088e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "outputs-read-to-the-end-prediction.json",
+      "bytes": 5811,
+      "sha256": "3bc1964b090bdeb061662fe4db351cd9577c0a06b2b542877ccf2e41f3d30de8"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "c56ba10b8a725878f38a7c7f9ed987aa55f3a531bdbf63a32986afb01c9284c7",
+    "execution_sha256": "c2f463fbbc1c46820220b7a1929f4e6d61a2e02020bc9b4af065b10e6a52d62a",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

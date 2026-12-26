@@ -1,0 +1,53 @@
+space,runs,fails_at_b5bd38c,fails_at_4ede5de,fails_at_169912a,a_run_fits_the_harness
+sandbox-fences,8965,none,none,none,yes
+sandbox-fences,332,b8,none,none,yes
+sandbox-fences,174,none,b18,none,yes
+sandbox-fences,157,b10,b10,b10,yes
+sandbox-fences,157,b2,none,none,yes
+sandbox-fences,5,b2+b8,none,none,no
+sandbox-fences,3,b2,b18,none,no
+sandbox-leases,9077,none,none,none,yes
+sandbox-leases,157,b3+b4+b7,none,none,yes
+sandbox-leases,135,b8,none,none,no
+sandbox-leases,109,none,b18,none,yes
+sandbox-leases,65,b10,b10,b10,yes
+sandbox-leases,30,b3+b4+b7+b10,b10,b10,yes
+sandbox-leases,11,b7,none,none,no
+sandbox-leases,5,b3+b7,none,none,no
+sandbox-leases,4,b3+b4+b7,b18,none,no
+sandbox-leases,4,b7+b10,b10,b10,no
+sandbox-leases,2,b3+b4,none,none,no
+sandbox-leases,1,b3+b4+b7+b10,none,none,no
+sandbox-no-faults-capability,64,none,none,none,yes
+sandbox-no-faults-fenced,64,none,none,none,yes
+sandbox-no-faults-leased,64,none,none,none,yes
+sandbox-no-faults-plain,64,none,none,none,yes
+sandbox-no-faults-with-outputs,48,none,none,none,yes
+sandbox-no-faults-with-outputs,16,b1+b2,none,none,no
+sandbox-outputs,7310,none,none,none,yes
+sandbox-outputs,1473,b1+b2,none,none,no
+sandbox-outputs,372,b2,none,none,yes
+sandbox-outputs,208,b8,none,none,no
+sandbox-outputs,106,b1+b2,b22,none,no
+sandbox-outputs,68,b3+b4+b7,none,none,no
+sandbox-outputs,46,b1+b2+b8,none,none,no
+sandbox-outputs,6,b2,b22,none,yes
+sandbox-outputs,6,none,b22,none,no
+sandbox-outputs,2,b10,b10,b10,no
+sandbox-outputs,2,b7,none,none,no
+sandbox-outputs,1,b8+b10,b10,b10,no
+sandbox-revocations,7925,none,none,none,yes
+sandbox-revocations,683,b2,none,none,yes
+sandbox-revocations,442,none,b18,none,yes
+sandbox-revocations,401,b10,b10,b10,yes
+sandbox-revocations,81,b8,none,none,yes
+sandbox-revocations,29,b1+b2,none,none,no
+sandbox-revocations,13,b2+b8,none,none,no
+sandbox-revocations,6,b2,b18,none,no
+sandbox-revocations,5,b8,b18,none,no
+sandbox-revocations,4,b2+b10,b10,b10,no
+sandbox-revocations,3,b8+b10,b10,b10,no
+sandbox-servers,9308,not modelled,none,none,yes
+sandbox-servers,132,not modelled,b10,b10,yes
+sandbox-servers,116,not modelled,b18+b20,none,yes
+sandbox-servers,36,not modelled,b18,none,yes

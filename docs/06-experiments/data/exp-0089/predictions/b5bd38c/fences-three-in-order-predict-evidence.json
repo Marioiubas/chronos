@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "fences-three-in-order",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "fences-three-in-order.json",
+      "bytes": 818,
+      "sha256": "882b89f89f32e89068f5a3dc2e03bcf37fdcec618370a7cb832ea06f7d7af8c9",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"fences-three-in-order\",\n  \"model\": \"sandbox-authority-169912a\",\n  \"scenario\": \"fences-three-in-order\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 3, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\":5,\"node\":\"n1\",\"start\":{\"attempt\":\"a1\",\"fence\":1,\"work\":200}},\n    {\"at\":65,\"node\":\"n1\",\"start\":{\"attempt\":\"a2\",\"fence\":2,\"work\":200}},\n    {\"at\":125,\"node\":\"n1\",\"start\":{\"attempt\":\"a3\",\"fence\":3,\"work\":25}}\n  ],\n  \"faults\": [\n    {\"at\":5,\"kind\":\"records-down\",\"node\":\"n1\",\"ticks\":45}\n  ],\n  \"description\": \"Not tried. Generated from the space sandbox-fences: three-in-order, events records-down:n1@5+45. Checks predicted to fail, and the trial that showed such a failure before, or new: none at b5bd38c; none at 4ede5de; none at 169912a.\"\n}\n"
+    },
+    "runs": 1000,
+    "varied": "seed",
+    "model": "sandbox-authority-b5bd38c"
+  },
+  "identity_sha256": "81f594c6ab09f4f4acfe39e1f03e2bf63388d2760c46ecaf7a1972c6cdc1a375",
+  "results": {
+    "runs": {
+      "expected": 1000,
+      "completed": 1000,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "fences-three-in-order-prediction.json",
+        "kind": "prediction",
+        "sha256": "17706d980cb43d313c3eb9319888bbea3fc1424e0de25e01efdbb007a32952a4",
+        "runs": 1000
+      }
+    ]
+  },
+  "results_sha256": "a07595b09fe9a79f29b3b46c1ae6c590556693e5ae2f1eaa505933b006eb80dd",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "bc6bb33e50c9f7e5ef7b975bf1ce65a059d690f5",
+    "tree": "clean",
+    "sources": "948563f086ccade6f04b7140fc96c34ed9f01ad2ea9887304f9e0012f447088e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "fences-three-in-order-prediction.json",
+      "bytes": 4448,
+      "sha256": "17706d980cb43d313c3eb9319888bbea3fc1424e0de25e01efdbb007a32952a4"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "c56ba10b8a725878f38a7c7f9ed987aa55f3a531bdbf63a32986afb01c9284c7",
+    "execution_sha256": "4d527ba090793a4ef94e93881e5bf798b6918f74c6910304731f11095ea87e7a",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}
