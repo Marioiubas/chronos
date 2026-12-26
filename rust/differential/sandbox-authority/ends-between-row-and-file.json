@@ -14,5 +14,5 @@
   "faults": [
     {"at":25,"kind":"slow","node":"n1","before":"store-book","ticks":50}
   ],
-  "description": "Not tried. From EXP-0079, with more time between the steps: the attempt ends between the row of its revocation and the file. Checks predicted to fail, and the trial that showed such a failure before: b2 (T1, T2 or T6) at b5bd38c; b18 (T20) at 4ede5de; none at 169912a."
+  "description": "Not tried. From EXP-0079, with more time between the steps: the attempt ends between the row of its revocation and the file. Checks predicted to fail, and the trial that showed such a failure before, or new: b2 (T1, T2 or T6) at b5bd38c; b18 (T20) at 4ede5de; none at 169912a."
 }

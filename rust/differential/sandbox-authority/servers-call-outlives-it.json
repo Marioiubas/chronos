@@ -15,5 +15,5 @@
     {"at":155,"kind":"kill","node":"n1","after":"start-row"},
     {"at":125,"kind":"slow","node":"n1","before":"start-row","ticks":45}
   ],
-  "description": "Not tried. Generated from the space sandbox-servers: call-outlives-it, events kill:n1/after/start-row@155 slow:n1/start-row@125+45. Checks predicted to fail, and the trial that showed such a failure before: none at 4ede5de; none at 169912a. Not for b5bd38c, whose model has no servers."
+  "description": "Not tried. Generated from the space sandbox-servers: call-outlives-it, events kill:n1/after/start-row@155 slow:n1/start-row@125+45. Checks predicted to fail, and the trial that showed such a failure before, or new: none at 4ede5de; none at 169912a. Not for b5bd38c, whose model has no servers."
 }

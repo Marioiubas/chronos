@@ -15,5 +15,5 @@
     {"at":5,"kind":"slow","node":"n1","before":"store-book","ticks":15},
     {"at":65,"kind":"records-down","node":"n1","ticks":45}
   ],
-  "description": "Not tried. Generated from the space sandbox-servers: revoked-before-it-starts, events slow:n1/store-book@5+15 records-down:n1@65+45. Checks predicted to fail, and the trial that showed such a failure before: b18 (T20) at 4ede5de; none at 169912a. Not for b5bd38c, whose model has no servers."
+  "description": "Not tried. Generated from the space sandbox-servers: revoked-before-it-starts, events slow:n1/store-book@5+15 records-down:n1@65+45. Checks predicted to fail, and the trial that showed such a failure before, or new: b18 (T20) at 4ede5de; none at 169912a. Not for b5bd38c, whose model has no servers."
 }

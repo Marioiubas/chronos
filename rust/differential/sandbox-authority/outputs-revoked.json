@@ -16,5 +16,5 @@
     {"at":35,"kind":"slow","node":"n1","before":"store-book","ticks":15},
     {"at":65,"kind":"records-down","node":"n1","ticks":45}
   ],
-  "description": "Not tried. Generated from the space sandbox-outputs: revoked, events slow:n1/store-book@35+15 records-down:n1@65+45. Checks predicted to fail, and the trial that showed such a failure before: b2 (T1, T2 or T6) at b5bd38c; b22 (T20) at 4ede5de; none at 169912a."
+  "description": "Not tried. Generated from the space sandbox-outputs: revoked, events slow:n1/store-book@35+15 records-down:n1@65+45. Checks predicted to fail, and the trial that showed such a failure before, or new: b2 (T1, T2 or T6) at b5bd38c; b22 (new) at 4ede5de; none at 169912a."
 }

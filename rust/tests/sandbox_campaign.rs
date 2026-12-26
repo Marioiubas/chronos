@@ -8,7 +8,7 @@ use chronos::network::TraceEvent;
 use chronos::sandbox::daemon::{Blow, Strike};
 use chronos::sandbox::outcome::outcome;
 use chronos::sandbox::scenario::{run, AuthorityRun, AuthorityScenario, Fault};
-use chronos::sandbox::{Command, Model, Note, Step, MAX_LEASE};
+use chronos::sandbox::{Command, Model, Note, Scope, Step, MAX_LEASE};
 use chronos::simulation::SplitMix64;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -151,6 +151,12 @@ fn moved(s: &AuthorityScenario) -> Vec<AuthorityScenario> {
             all.push(other);
         }
     }
+    // A fault and a command of the same tick also happen one after the other, the fault first.
+    for i in 0..s.faults.len() {
+        let mut other = s.clone();
+        *fault_at(&mut other.faults[i]) -= MOVED;
+        all.push(other);
+    }
     all
 }
 
@@ -260,6 +266,95 @@ fn margin(s: &AuthorityScenario, t: &Taken) -> i64 {
     }
 }
 
+/// What an independent review found missing here, before any run: four ways in which the model has a run that the harness cannot make
+/// or cannot see.
+fn can_be_shown(s: &AuthorityScenario, run: &AuthorityRun) -> bool {
+    let lines = || s.workload.iter().map(|w| &w.line);
+    // Only a capability that an attempt uses exists. The model takes every name for one.
+    let exists = lines().all(|line| match line {
+        Command::Revoke {
+            scope: Scope::Capability(name),
+            ..
+        } => {
+            let starts = lines().filter_map(|l| l.start());
+            starts
+                .into_iter()
+                .any(|s| s.capability.as_ref() == Some(name))
+        }
+        _ => true,
+    });
+    // After a step means after it was done. The model also strikes after a refused one.
+    let steps = taken(run);
+    let done = run.network.trace().iter().all(|e| match e {
+        TraceEvent::Observed(
+            at,
+            _,
+            Note::Killed {
+                step, after: true, ..
+            },
+        ) => {
+            let before = |t: &&Taken| t.step == *step && t.at <= at.ticks() as i64;
+            steps.iter().rfind(before).is_some_and(|t| t.done)
+        }
+        _ => true,
+    });
+    // The kill while an attempt runs is sent at its tick, so nothing else may happen then.
+    let alone = s.faults.iter().all(|f| match f {
+        Fault::Strike { strike, .. } if strike.step == Step::Supervise => {
+            s.workload.iter().all(|w| w.at != strike.at)
+        }
+        _ => true,
+    });
+    exists && done && alone && lasts(s, run, &steps)
+}
+
+/// A lease that was extended without a row shows only in an attempt that outlives the end it had before. The harness can tell for the
+/// last renewal alone.
+fn lasts(s: &AuthorityScenario, run: &AuthorityRun, steps: &[Taken]) -> bool {
+    let trace = || run.network.trace().iter();
+    let recorded = |command: u64| {
+        let row = |t: &Taken| t.command == command && t.step == Step::RenewRow && t.done;
+        steps.iter().any(row)
+    };
+    let extended = trace().filter_map(|e| match e {
+        TraceEvent::Observed(at, _, Note::Extended { command, run, .. }) => {
+            Some((at.ticks() as i64, *command, *run))
+        }
+        _ => None,
+    });
+    let extended: Vec<(i64, u64, u64)> = extended.collect();
+    extended.iter().all(|&(at, command, attempt)| {
+        if recorded(command) {
+            return true;
+        }
+        let ended = trace().find_map(|e| match e {
+            TraceEvent::Observed(t, _, Note::Ended { run, .. }) if *run == attempt => {
+                Some(t.ticks() as i64)
+            }
+            _ => None,
+        });
+        let Command::Renew { fence, .. } = s.workload[command as usize - 1].line else {
+            unreachable!("only a renewal extends a lease")
+        };
+        // Until when its lease was, by the start and by every renewal before.
+        let ends = s
+            .workload
+            .iter()
+            .enumerate()
+            .filter_map(|(i, w)| match &w.line {
+                Command::Start(start) if start.fence == Some(fence) && w.at < at => {
+                    start.lease.map(|l| w.at + l)
+                }
+                Command::Renew { fence: f, ttl } if *f == fence && recorded(i as u64 + 1) => {
+                    Some(w.at + ttl)
+                }
+                _ => None,
+            });
+        let last = extended.iter().all(|e| e.2 != attempt || e.0 <= at);
+        last && ended.is_none_or(|t| t > ends.max().unwrap_or(0) + A_FENCED_END)
+    })
+}
+
 /// Whether the harness can place every fault, each strikes or refuses something of the scenario's own, and each keeps the distance
 /// that the harness asks for. This is a reading of its rules (its `Scenario` and `confirm_*`), not its code.
 fn has_room(s: &AuthorityScenario) -> bool {
@@ -296,7 +391,7 @@ fn has_room(s: &AuthorityScenario) -> bool {
         }
         _ => false,
     });
-    if twice {
+    if twice || !can_be_shown(s, &run) {
         return false;
     }
     let steps = at_once(s);
@@ -488,14 +583,16 @@ fn spaced(name: &str, text: String) -> String {
     })
 }
 
-/// The trial in which a check failed on the real program before this campaign.
+/// The trial in which a check failed on the real program before this campaign, or `new`.
 fn known(pin: &str, check: &str) -> &'static str {
     match (pin, check) {
         ("b5bd38c", "b1") => "T6",
         ("b5bd38c", "b2") => "T1, T2 or T6",
         ("b5bd38c", "b3" | "b4" | "b7") => "T3",
         ("b5bd38c", "b8") => "T4",
-        ("4ede5de", "b18" | "b22") => "T20",
+        ("4ede5de", "b18") => "T20",
+        // T20's cause, but only the model has shown it for outputs.
+        ("4ede5de", "b22") => "new",
         ("4ede5de", "b20") => "T19 or T20",
         (_, "b10") => "T5",
         _ => panic!("{check} never failed at {pin} on the real program"),
@@ -521,7 +618,7 @@ fn description(text: &str, made: &str) -> String {
         ""
     };
     format!(
-        "Not tried. {made} Checks predicted to fail, and the trial that showed such a failure before: {}.{without}",
+        "Not tried. {made} Checks predicted to fail, and the trial that showed such a failure before, or new: {}.{without}",
         fails.join("; ")
     )
 }

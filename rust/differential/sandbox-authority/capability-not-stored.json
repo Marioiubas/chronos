@@ -14,5 +14,5 @@
   "faults": [
     {"at":20,"kind":"records-down","node":"n1","ticks":20}
   ],
-  "description": "Not tried. From EXP-0079: a capability's revocation cannot be stored. Checks predicted to fail, and the trial that showed such a failure before: b2 (T1, T2 or T6) at b5bd38c; none at 4ede5de; none at 169912a."
+  "description": "Not tried. From EXP-0079: a capability's revocation cannot be stored. Checks predicted to fail, and the trial that showed such a failure before, or new: b2 (T1, T2 or T6) at b5bd38c; none at 4ede5de; none at 169912a."
 }

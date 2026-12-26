@@ -16,5 +16,5 @@
     {"at":35,"kind":"kill","node":"n1","after":"store-book"},
     {"at":5,"kind":"slow","node":"n1","before":"store-book","ticks":45}
   ],
-  "description": "Not tried. Generated from the space sandbox-servers: revoked, events kill:n1/after/store-book@35 slow:n1/store-book@5+45. Checks predicted to fail, and the trial that showed such a failure before: b18 (T20), b20 (T19 or T20) at 4ede5de; none at 169912a. Not for b5bd38c, whose model has no servers."
+  "description": "Not tried. Generated from the space sandbox-servers: revoked, events kill:n1/after/store-book@35 slow:n1/store-book@5+45. Checks predicted to fail, and the trial that showed such a failure before, or new: b18 (T20), b20 (T19 or T20) at 4ede5de; none at 169912a. Not for b5bd38c, whose model has no servers."
 }
