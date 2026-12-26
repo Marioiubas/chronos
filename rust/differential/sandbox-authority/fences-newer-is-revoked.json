@@ -1,0 +1,20 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "fences-newer-is-revoked",
+  "model": "sandbox-authority-169912a",
+  "scenario": "fences-newer-is-revoked",
+  "seed": 1,
+  "conditions": {"jitter": 3, "loss": 0},
+  "cluster": {"hosts": 1},
+  "horizon": 1000,
+  "workload": [
+    {"at":5,"node":"n1","start":{"attempt":"a1","fence":1,"work":200}},
+    {"at":65,"node":"n1","start":{"attempt":"a2","fence":2,"work":200}},
+    {"at":125,"node":"n1","revoke":{"attempt":"a2"}}
+  ],
+  "faults": [
+    {"at":125,"kind":"kill","node":"n1","after":"stop-row"},
+    {"at":5,"kind":"slow","node":"n1","before":"store-book","ticks":45}
+  ],
+  "description": "Not tried. Generated from the space sandbox-fences: newer-is-revoked, events kill:n1/after/stop-row@125 slow:n1/store-book@5+45. Checks predicted to fail, and the trial that showed such a failure before: none at b5bd38c; b18 (T20) at 4ede5de; none at 169912a."
+}
