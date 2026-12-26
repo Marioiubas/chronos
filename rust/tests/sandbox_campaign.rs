@@ -350,7 +350,18 @@ fn lasts(s: &AuthorityScenario, run: &AuthorityRun, steps: &[Taken]) -> bool {
                 }
                 _ => None,
             });
-        let last = extended.iter().all(|e| e.2 != attempt || e.0 <= at);
+        // The harness can tell for one renewal without a row, and only if none comes after it.
+        let own = s
+            .workload
+            .iter()
+            .enumerate()
+            .filter_map(|(i, w)| match &w.line {
+                Command::Renew { fence: f, .. } if *f == fence => Some(i as u64 + 1),
+                _ => None,
+            });
+        let own: Vec<u64> = own.collect();
+        let silent = own.iter().filter(|c| !recorded(**c)).count();
+        let last = silent == 1 && own.last() == Some(&command);
         last && ended.is_none_or(|t| t > ends.max().unwrap_or(0) + A_FENCED_END)
     })
 }
@@ -584,8 +595,14 @@ fn spaced(name: &str, text: String) -> String {
 }
 
 /// The trial in which a check failed on the real program before this campaign, or `new`.
-fn known(pin: &str, check: &str) -> &'static str {
+fn known(s: &AuthorityScenario, pin: &str, check: &str) -> &'static str {
+    let mut revoked = s.workload.iter().filter_map(|w| match &w.line {
+        Command::Revoke { scope, .. } => Some(scope),
+        _ => None,
+    });
     match (pin, check) {
+        // T1, T2 and T6 revoked an attempt or its workload. A capability has code of its own.
+        ("b5bd38c", "b2") if revoked.all(|r| matches!(r, Scope::Capability(_))) => "new",
         ("b5bd38c", "b1") => "T6",
         ("b5bd38c", "b2") => "T1, T2 or T6",
         ("b5bd38c", "b3" | "b4" | "b7") => "T3",
@@ -604,9 +621,12 @@ fn description(text: &str, made: &str) -> String {
     let mut fails = Vec::new();
     for model in pins(text) {
         let pin = model.rsplit('-').next().unwrap();
-        let class = failing(&run(&read(text, model)).unwrap());
+        let scenario = read(text, model);
+        let class = failing(&run(&scenario).unwrap());
         let checks = class.split('+').filter(|c| !c.is_empty());
-        let checks: Vec<String> = checks.map(|c| format!("{c} ({})", known(pin, c))).collect();
+        let checks: Vec<String> = checks
+            .map(|c| format!("{c} ({})", known(&scenario, pin, c)))
+            .collect();
         fails.push(match checks.is_empty() {
             true => format!("none at {pin}"),
             false => format!("{} at {pin}", checks.join(", ")),
@@ -763,6 +783,7 @@ fn the_132_committed_predictions() {
 /// One result each, whatever the small delays, and every fault strikes. The description says which checks fail and where.
 #[test]
 fn a_prediction_has_one_result_and_its_scenario_says_what_was_known() {
+    let mut new = Vec::new();
     for model in PINS {
         let pin = model.rsplit('-').next().unwrap();
         for (name, text) in committed(model) {
@@ -770,19 +791,23 @@ fn a_prediction_has_one_result_and_its_scenario_says_what_was_known() {
             assert_eq!(p.outcomes.len(), 1, "{model} {name}");
             let missed = p.measurements.iter().find(|m| m.0 == "faults_not_struck");
             assert_eq!(missed.map(|m| (m.1, m.2)), Some((0, 0)), "{model} {name}");
+            let scenario = root().join(format!("{SCENARIOS}/{name}.json"));
+            let scenario = std::fs::read_to_string(scenario).unwrap();
             let mut fails = Vec::new();
             for property in &p.properties {
                 assert_ne!(property.predicted(), "varies", "{model} {name}");
                 if property.predicted() == "fails" {
                     let id = property.id.split('-').next().unwrap();
-                    fails.push(format!("{id} ({})", known(pin, id)));
+                    let trial = known(&read(&scenario, model), pin, id);
+                    if trial == "new" {
+                        new.push(format!("{name} {pin} {id}"));
+                    }
+                    fails.push(format!("{id} ({trial})"));
                 }
             }
             if fails.is_empty() {
                 fails.push("none".into());
             }
-            let scenario = root().join(format!("{SCENARIOS}/{name}.json"));
-            let scenario = std::fs::read_to_string(scenario).unwrap();
             assert!(
                 scenario.contains("\"description\": \"Not tried. "),
                 "{name}"
@@ -790,6 +815,48 @@ fn a_prediction_has_one_result_and_its_scenario_says_what_was_known() {
             let said = format!("{} at {pin}", fails.join(", "));
             assert!(scenario.contains(&said), "{name} does not say {said}");
         }
+    }
+    // Written by hand from the records of the trials, so that `known` does not only agree with itself.
+    let by_hand = [
+        "capability-not-stored b5bd38c b2",
+        "outputs-capability-revoked b5bd38c b2",
+        "outputs-revoked 4ede5de b22",
+    ];
+    assert_eq!(new, by_hand);
+}
+
+/// The scenarios that an independent review showed to be unfit are refused, each by the rule made for it.
+#[test]
+fn what_the_harness_cannot_show_is_refused() {
+    let dir = root().join("docs/06-experiments/data/exp-0089/withdrawn");
+    let mut seen = 0;
+    for entry in std::fs::read_dir(dir).unwrap() {
+        let path = entry.unwrap().path();
+        let text = std::fs::read_to_string(&path).unwrap();
+        let shown = |model: &&str| {
+            let s = read(&text, model);
+            can_be_shown(&s, &run(&s).unwrap())
+        };
+        let refused: Vec<&str> = PINS.into_iter().filter(|m| !shown(m)).collect();
+        match path.file_stem().unwrap().to_str().unwrap() {
+            // The lease was extended without a row at this commit only.
+            "leases-renewed-twice" => assert_eq!(refused, [PINS[0]]),
+            name => assert_eq!(refused, PINS, "{name}"),
+        }
+        assert!(!fits(&text), "{path:?}");
+        seen += 1;
+    }
+    assert_eq!(seen, 9);
+
+    // A second renewal without a row hides whether the first extended the lease.
+    let text = root().join(format!("{SCENARIOS}/leases-renewed.json"));
+    let text = std::fs::read_to_string(text).unwrap();
+    let one = "{\"at\":65,\"node\":\"n1\",\"renew\":{\"fence\":1,\"ttl\":80}}";
+    let two = text.replace(one, &format!("{one},{}", one.replace(":65", ":72")));
+    assert_ne!(two, text);
+    for (text, expected) in [(text, true), (two, false)] {
+        let s = read(&text, PINS[0]);
+        assert_eq!(can_be_shown(&s, &run(&s).unwrap()), expected);
     }
 }
 

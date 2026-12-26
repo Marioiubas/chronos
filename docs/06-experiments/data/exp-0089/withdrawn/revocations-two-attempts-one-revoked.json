@@ -1,0 +1,20 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "revocations-two-attempts-one-revoked",
+  "model": "sandbox-authority-169912a",
+  "scenario": "revocations-two-attempts-one-revoked",
+  "seed": 1,
+  "conditions": {"jitter": 3, "loss": 0},
+  "cluster": {"hosts": 1},
+  "horizon": 1000,
+  "workload": [
+    {"at":5,"node":"n1","start":{"attempt":"a1","work":130}},
+    {"at":35,"node":"n1","start":{"attempt":"a2","work":130}},
+    {"at":95,"node":"n1","revoke":{"attempt":"a2"}}
+  ],
+  "faults": [
+    {"at":35,"kind":"kill","node":"n1","after":"revoke-row"},
+    {"at":95,"kind":"log-down","node":"n1","ticks":15}
+  ],
+  "description": "Not tried. Generated from the space sandbox-revocations: two-attempts-one-revoked, events kill:n1/after/revoke-row@35 log-down:n1@95+15. Checks predicted to fail, and the trial that showed such a failure before: b10 (T5) at b5bd38c; b10 (T5) at 4ede5de; b10 (T5) at 169912a."
+}
