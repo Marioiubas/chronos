@@ -165,7 +165,22 @@ fn steady(s: &AuthorityScenario) -> bool {
             })
         })
     };
-    same(s) && same(&faster(s, speed(s))) && moved(s).iter().all(same)
+    // As many seeds as a prediction has, and what makes a real run differ from it: another outcome, or another check that fails.
+    // Whether a check had anything to look at may vary.
+    let told = |s: &AuthorityScenario| {
+        let run = run(s).unwrap();
+        let outcome = outcome(run.network.trace(), s.workload.len());
+        (outcome, failing(&run))
+    };
+    let first = told(s);
+    let always = || {
+        (1..=1000).all(|seed| {
+            let mut s = s.clone();
+            (s.jitter, s.seed) = (3, seed);
+            told(&s) == first
+        })
+    };
+    same(s) && same(&faster(s, speed(s))) && moved(s).iter().all(same) && always()
 }
 
 /// A step of a command, as the harness sees it: its name, whether it was done or refused, and its time.

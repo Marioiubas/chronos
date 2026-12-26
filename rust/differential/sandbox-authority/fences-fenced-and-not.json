@@ -13,8 +13,8 @@
     {"at":95,"node":"n1","start":{"attempt":"a3","fence":2,"work":25}}
   ],
   "faults": [
-    {"at":125,"kind":"log-down","node":"n1","ticks":45},
-    {"at":95,"kind":"records-down","node":"n1","ticks":45}
+    {"at":35,"kind":"slow","node":"n1","before":"claim-fence","ticks":15},
+    {"at":35,"kind":"log-down","node":"n1","ticks":45}
   ],
-  "description": "Not tried. Generated from the space sandbox-fences: fenced-and-not, events log-down:n1@125+45 records-down:n1@95+45. Checks predicted to fail, and the trial that showed such a failure before: b8 (T4) at b5bd38c; none at 4ede5de; none at 169912a."
+  "description": "Not tried. Generated from the space sandbox-fences: fenced-and-not, events slow:n1/claim-fence@35+15 log-down:n1@35+45. Checks predicted to fail, and the trial that showed such a failure before: none at b5bd38c; none at 4ede5de; none at 169912a."
 }

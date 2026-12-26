@@ -13,8 +13,8 @@
     {"at":125,"node":"n1","start":{"attempt":"a1","work":25}}
   ],
   "faults": [
-    {"at":35,"kind":"kill","node":"n1","before":"start-row"},
-    {"at":65,"kind":"slow","node":"n1","before":"store-book","ticks":15}
+    {"at":125,"kind":"slow","node":"n1","before":"stop-row","ticks":15},
+    {"at":155,"kind":"log-down","node":"n1","ticks":45}
   ],
-  "description": "Not tried. Generated from the space sandbox-revocations: revoked-for-a-while, events kill:n1/before/start-row@35 slow:n1/store-book@65+15. Checks predicted to fail, and the trial that showed such a failure before: none at b5bd38c; b18 (T20) at 4ede5de; none at 169912a."
+  "description": "Not tried. Generated from the space sandbox-revocations: revoked-for-a-while, events slow:n1/stop-row@125+15 log-down:n1@155+45. Checks predicted to fail, and the trial that showed such a failure before: b8 (T4) at b5bd38c; none at 4ede5de; none at 169912a."
 }
