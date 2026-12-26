@@ -5,6 +5,7 @@
 //! observations, predictions and reports are the shared ones, and a target that needs more proposes a new version of
 //! them. A harness for a real system stays in that system's repository; Chronos starts no process.
 
+mod authority_strikes;
 mod codeproof;
 mod components;
 mod computemesh;

@@ -1,0 +1,312 @@
+{
+ "schema": "chronos-space/2",
+ "name": "sandbox-revocations",
+ "base": {
+  "model": "sandbox-authority-169912a",
+  "scenario": "generated",
+  "conditions": {
+   "jitter": 0,
+   "loss": 0
+  },
+  "horizon": 1000,
+  "workload": []
+ },
+ "seeds": {
+  "from": 1,
+  "to": 1
+ },
+ "axes": [
+  {
+   "name": "commands",
+   "path": "workload",
+   "labels": [
+    "revoked-then-again",
+    "revoked-for-a-while",
+    "revoked-after-its-end",
+    "revoked-before-its-start",
+    "workload-revoked",
+    "capability-revoked",
+    "revoked-twice",
+    "two-attempts-one-revoked"
+   ],
+   "values": [
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 200
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "revoke": {
+       "attempt": "a1"
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 25
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 200
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "revoke": {
+       "attempt": "a1",
+       "ticks": 50
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 25
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 25
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "revoke": {
+       "attempt": "a1"
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 25
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 200
+      }
+     },
+     {
+      "at": 35,
+      "node": "n1",
+      "revoke": {
+       "attempt": "a2"
+      }
+     },
+     {
+      "at": 95,
+      "node": "n1",
+      "start": {
+       "attempt": "a2",
+       "work": 25
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 200
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "revoke": {}
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "start": {
+       "attempt": "a2",
+       "work": 25
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "capability": "c1",
+       "work": 200
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "revoke": {
+       "capability": "c1"
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "start": {
+       "attempt": "a2",
+       "capability": "c1",
+       "work": 25
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 200
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "revoke": {
+       "attempt": "a1",
+       "ticks": 50
+      }
+     },
+     {
+      "at": 95,
+      "node": "n1",
+      "revoke": {
+       "attempt": "a1"
+      }
+     },
+     {
+      "at": 155,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 25
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 35,
+      "node": "n1",
+      "start": {
+       "attempt": "a2",
+       "work": 130
+      }
+     },
+     {
+      "at": 95,
+      "node": "n1",
+      "revoke": {
+       "attempt": "a2"
+      }
+     }
+    ]
+   ]
+  }
+ ],
+ "generate": {
+  "events": [
+   {
+    "event": "kill",
+    "on": [
+     "n1/before/start-row",
+     "n1/after/start-row",
+     "n1/before/ready-row",
+     "n1/after/ready-row",
+     "n1/before/stop-row",
+     "n1/after/stop-row",
+     "n1/before/revoke-row",
+     "n1/after/revoke-row",
+     "n1/before/store-book",
+     "n1/after/store-book",
+     "n1/before/supervise"
+    ]
+   },
+   {
+    "event": "slow",
+    "on": [
+     "n1/start-row",
+     "n1/ready-row",
+     "n1/stop-row",
+     "n1/revoke-row",
+     "n1/store-book"
+    ],
+    "for": [
+     15,
+     45
+    ]
+   },
+   {
+    "event": "log-down",
+    "on": [
+     "n1"
+    ],
+    "for": [
+     15,
+     45
+    ]
+   },
+   {
+    "event": "records-down",
+    "on": [
+     "n1"
+    ],
+    "for": [
+     15,
+     45
+    ]
+   }
+  ],
+  "ticks": {
+   "from": 5,
+   "to": 155,
+   "step": 30
+  },
+  "at_most": 2,
+  "sample": {
+   "schedules": 1200,
+   "seed": 1
+  }
+ },
+ "target": "invariants",
+ "keep": 0,
+ "description": "An attempt, a revocation that covers it or not, and a later attempt, with up to two faults at any step."
+}

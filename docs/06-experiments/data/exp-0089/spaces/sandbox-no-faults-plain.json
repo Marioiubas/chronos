@@ -1,0 +1,1711 @@
+{
+ "schema": "chronos-space/1",
+ "name": "sandbox-no-faults-plain",
+ "base": {
+  "model": "sandbox-authority-169912a",
+  "scenario": "generated",
+  "conditions": {
+   "jitter": 0,
+   "loss": 0
+  },
+  "horizon": 1000,
+  "workload": []
+ },
+ "seeds": {
+  "from": 1,
+  "to": 1
+ },
+ "axes": [
+  {
+   "name": "commands",
+   "path": "workload",
+   "labels": [
+    "revoke-then-revoke",
+    "revoke-then-revoke-for-a-while",
+    "revoke-then-revoke-workload",
+    "revoke-then-revoke-capability",
+    "revoke-then-renew",
+    "revoke-then-again",
+    "revoke-then-newer",
+    "revoke-then-older",
+    "revoke-for-a-while-then-revoke",
+    "revoke-for-a-while-then-revoke-for-a-while",
+    "revoke-for-a-while-then-revoke-workload",
+    "revoke-for-a-while-then-revoke-capability",
+    "revoke-for-a-while-then-renew",
+    "revoke-for-a-while-then-again",
+    "revoke-for-a-while-then-newer",
+    "revoke-for-a-while-then-older",
+    "revoke-workload-then-revoke",
+    "revoke-workload-then-revoke-for-a-while",
+    "revoke-workload-then-revoke-workload",
+    "revoke-workload-then-revoke-capability",
+    "revoke-workload-then-renew",
+    "revoke-workload-then-again",
+    "revoke-workload-then-newer",
+    "revoke-workload-then-older",
+    "revoke-capability-then-revoke",
+    "revoke-capability-then-revoke-for-a-while",
+    "revoke-capability-then-revoke-workload",
+    "revoke-capability-then-revoke-capability",
+    "revoke-capability-then-renew",
+    "revoke-capability-then-again",
+    "revoke-capability-then-newer",
+    "revoke-capability-then-older",
+    "renew-then-revoke",
+    "renew-then-revoke-for-a-while",
+    "renew-then-revoke-workload",
+    "renew-then-revoke-capability",
+    "renew-then-renew",
+    "renew-then-again",
+    "renew-then-newer",
+    "renew-then-older",
+    "again-then-revoke",
+    "again-then-revoke-for-a-while",
+    "again-then-revoke-workload",
+    "again-then-revoke-capability",
+    "again-then-renew",
+    "again-then-again",
+    "again-then-newer",
+    "again-then-older",
+    "newer-then-revoke",
+    "newer-then-revoke-for-a-while",
+    "newer-then-revoke-workload",
+    "newer-then-revoke-capability",
+    "newer-then-renew",
+    "newer-then-again",
+    "newer-then-newer",
+    "newer-then-older",
+    "older-then-revoke",
+    "older-then-revoke-for-a-while",
+    "older-then-revoke-workload",
+    "older-then-revoke-capability",
+    "older-then-renew",
+    "older-then-again",
+    "older-then-newer",
+    "older-then-older"
+   ],
+   "values": [
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "revoke": {
+       "attempt": "a1"
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "revoke": {
+       "attempt": "a1"
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "revoke": {
+       "attempt": "a1"
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "revoke": {
+       "attempt": "a1",
+       "ticks": 30
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "revoke": {
+       "attempt": "a1"
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "revoke": {}
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "revoke": {
+       "attempt": "a1"
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "revoke": {
+       "capability": "c1"
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "revoke": {
+       "attempt": "a1"
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "renew": {
+       "fence": 1,
+       "ttl": 80
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "revoke": {
+       "attempt": "a1"
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 25
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "revoke": {
+       "attempt": "a1"
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "start": {
+       "attempt": "a2",
+       "fence": 2,
+       "work": 25
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "revoke": {
+       "attempt": "a1"
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "start": {
+       "attempt": "a0",
+       "fence": 1,
+       "work": 25
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "revoke": {
+       "attempt": "a1",
+       "ticks": 30
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "revoke": {
+       "attempt": "a1"
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "revoke": {
+       "attempt": "a1",
+       "ticks": 30
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "revoke": {
+       "attempt": "a1",
+       "ticks": 30
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "revoke": {
+       "attempt": "a1",
+       "ticks": 30
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "revoke": {}
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "revoke": {
+       "attempt": "a1",
+       "ticks": 30
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "revoke": {
+       "capability": "c1"
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "revoke": {
+       "attempt": "a1",
+       "ticks": 30
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "renew": {
+       "fence": 1,
+       "ttl": 80
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "revoke": {
+       "attempt": "a1",
+       "ticks": 30
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 25
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "revoke": {
+       "attempt": "a1",
+       "ticks": 30
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "start": {
+       "attempt": "a2",
+       "fence": 2,
+       "work": 25
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "revoke": {
+       "attempt": "a1",
+       "ticks": 30
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "start": {
+       "attempt": "a0",
+       "fence": 1,
+       "work": 25
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "revoke": {}
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "revoke": {
+       "attempt": "a1"
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "revoke": {}
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "revoke": {
+       "attempt": "a1",
+       "ticks": 30
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "revoke": {}
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "revoke": {}
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "revoke": {}
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "revoke": {
+       "capability": "c1"
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "revoke": {}
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "renew": {
+       "fence": 1,
+       "ttl": 80
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "revoke": {}
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 25
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "revoke": {}
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "start": {
+       "attempt": "a2",
+       "fence": 2,
+       "work": 25
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "revoke": {}
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "start": {
+       "attempt": "a0",
+       "fence": 1,
+       "work": 25
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "revoke": {
+       "capability": "c1"
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "revoke": {
+       "attempt": "a1"
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "revoke": {
+       "capability": "c1"
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "revoke": {
+       "attempt": "a1",
+       "ticks": 30
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "revoke": {
+       "capability": "c1"
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "revoke": {}
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "revoke": {
+       "capability": "c1"
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "revoke": {
+       "capability": "c1"
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "revoke": {
+       "capability": "c1"
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "renew": {
+       "fence": 1,
+       "ttl": 80
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "revoke": {
+       "capability": "c1"
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 25
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "revoke": {
+       "capability": "c1"
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "start": {
+       "attempt": "a2",
+       "fence": 2,
+       "work": 25
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "revoke": {
+       "capability": "c1"
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "start": {
+       "attempt": "a0",
+       "fence": 1,
+       "work": 25
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "renew": {
+       "fence": 1,
+       "ttl": 80
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "revoke": {
+       "attempt": "a1"
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "renew": {
+       "fence": 1,
+       "ttl": 80
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "revoke": {
+       "attempt": "a1",
+       "ticks": 30
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "renew": {
+       "fence": 1,
+       "ttl": 80
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "revoke": {}
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "renew": {
+       "fence": 1,
+       "ttl": 80
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "revoke": {
+       "capability": "c1"
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "renew": {
+       "fence": 1,
+       "ttl": 80
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "renew": {
+       "fence": 1,
+       "ttl": 80
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "renew": {
+       "fence": 1,
+       "ttl": 80
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 25
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "renew": {
+       "fence": 1,
+       "ttl": 80
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "start": {
+       "attempt": "a2",
+       "fence": 2,
+       "work": 25
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "renew": {
+       "fence": 1,
+       "ttl": 80
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "start": {
+       "attempt": "a0",
+       "fence": 1,
+       "work": 25
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 25
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "revoke": {
+       "attempt": "a1"
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 25
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "revoke": {
+       "attempt": "a1",
+       "ticks": 30
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 25
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "revoke": {}
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 25
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "revoke": {
+       "capability": "c1"
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 25
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "renew": {
+       "fence": 1,
+       "ttl": 80
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 25
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 25
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 25
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "start": {
+       "attempt": "a2",
+       "fence": 2,
+       "work": 25
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 25
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "start": {
+       "attempt": "a0",
+       "fence": 1,
+       "work": 25
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "start": {
+       "attempt": "a2",
+       "fence": 2,
+       "work": 25
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "revoke": {
+       "attempt": "a1"
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "start": {
+       "attempt": "a2",
+       "fence": 2,
+       "work": 25
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "revoke": {
+       "attempt": "a1",
+       "ticks": 30
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "start": {
+       "attempt": "a2",
+       "fence": 2,
+       "work": 25
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "revoke": {}
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "start": {
+       "attempt": "a2",
+       "fence": 2,
+       "work": 25
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "revoke": {
+       "capability": "c1"
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "start": {
+       "attempt": "a2",
+       "fence": 2,
+       "work": 25
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "renew": {
+       "fence": 1,
+       "ttl": 80
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "start": {
+       "attempt": "a2",
+       "fence": 2,
+       "work": 25
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 25
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "start": {
+       "attempt": "a2",
+       "fence": 2,
+       "work": 25
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "start": {
+       "attempt": "a2",
+       "fence": 2,
+       "work": 25
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "start": {
+       "attempt": "a2",
+       "fence": 2,
+       "work": 25
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "start": {
+       "attempt": "a0",
+       "fence": 1,
+       "work": 25
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "start": {
+       "attempt": "a0",
+       "fence": 1,
+       "work": 25
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "revoke": {
+       "attempt": "a1"
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "start": {
+       "attempt": "a0",
+       "fence": 1,
+       "work": 25
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "revoke": {
+       "attempt": "a1",
+       "ticks": 30
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "start": {
+       "attempt": "a0",
+       "fence": 1,
+       "work": 25
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "revoke": {}
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "start": {
+       "attempt": "a0",
+       "fence": 1,
+       "work": 25
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "revoke": {
+       "capability": "c1"
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "start": {
+       "attempt": "a0",
+       "fence": 1,
+       "work": 25
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "renew": {
+       "fence": 1,
+       "ttl": 80
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "start": {
+       "attempt": "a0",
+       "fence": 1,
+       "work": 25
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 25
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "start": {
+       "attempt": "a0",
+       "fence": 1,
+       "work": 25
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "start": {
+       "attempt": "a2",
+       "fence": 2,
+       "work": 25
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 130
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "start": {
+       "attempt": "a0",
+       "fence": 1,
+       "work": 25
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "start": {
+       "attempt": "a0",
+       "fence": 1,
+       "work": 25
+      }
+     }
+    ]
+   ]
+  }
+ ],
+ "target": "invariants",
+ "keep": 0,
+ "description": "No fault: every pair of later commands after an attempt that is plain."
+}

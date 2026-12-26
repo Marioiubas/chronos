@@ -1,0 +1,299 @@
+{
+ "schema": "chronos-space/2",
+ "name": "sandbox-outputs",
+ "base": {
+  "model": "sandbox-authority-169912a",
+  "scenario": "generated",
+  "conditions": {
+   "jitter": 0,
+   "loss": 0
+  },
+  "horizon": 1000,
+  "workload": []
+ },
+ "seeds": {
+  "from": 1,
+  "to": 1
+ },
+ "axes": [
+  {
+   "name": "commands",
+   "path": "workload",
+   "labels": [
+    "read-to-the-end",
+    "revoked",
+    "revoked-after-reading",
+    "newer-fence",
+    "lease-ends",
+    "renewed",
+    "renewed-then-newer",
+    "capability-revoked"
+   ],
+   "values": [
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 25,
+       "outputs": 80
+      }
+     },
+     {
+      "at": 155,
+      "node": "n1",
+      "start": {
+       "attempt": "a2",
+       "work": 25
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 25,
+       "outputs": 80
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "revoke": {
+       "attempt": "a1"
+      }
+     },
+     {
+      "at": 155,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 25
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 25,
+       "outputs": 20
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "revoke": {
+       "attempt": "a1"
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "work": 25
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "fence": 1,
+       "work": 25,
+       "outputs": 80
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "start": {
+       "attempt": "a2",
+       "fence": 2,
+       "work": 25
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "fence": 1,
+       "lease": 70,
+       "work": 25,
+       "outputs": 80
+      }
+     },
+     {
+      "at": 125,
+      "node": "n1",
+      "start": {
+       "attempt": "a2",
+       "fence": 2,
+       "work": 25
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "fence": 1,
+       "lease": 70,
+       "work": 25,
+       "outputs": 80
+      }
+     },
+     {
+      "at": 35,
+      "node": "n1",
+      "renew": {
+       "fence": 1,
+       "ttl": 120
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "fence": 1,
+       "lease": 70,
+       "work": 25,
+       "outputs": 80
+      }
+     },
+     {
+      "at": 35,
+      "node": "n1",
+      "renew": {
+       "fence": 1,
+       "ttl": 120
+      }
+     },
+     {
+      "at": 95,
+      "node": "n1",
+      "start": {
+       "attempt": "a2",
+       "fence": 2,
+       "work": 25
+      }
+     }
+    ],
+    [
+     {
+      "at": 5,
+      "node": "n1",
+      "start": {
+       "attempt": "a1",
+       "capability": "c1",
+       "work": 25,
+       "outputs": 80
+      }
+     },
+     {
+      "at": 65,
+      "node": "n1",
+      "revoke": {
+       "capability": "c1"
+      }
+     },
+     {
+      "at": 155,
+      "node": "n1",
+      "start": {
+       "attempt": "a2",
+       "capability": "c1",
+       "work": 25
+      }
+     }
+    ]
+   ]
+  }
+ ],
+ "generate": {
+  "events": [
+   {
+    "event": "kill",
+    "on": [
+     "n1/before/start-row",
+     "n1/after/start-row",
+     "n1/before/ready-row",
+     "n1/after/ready-row",
+     "n1/before/stop-row",
+     "n1/after/stop-row",
+     "n1/before/revoke-row",
+     "n1/after/revoke-row",
+     "n1/before/renew-row",
+     "n1/after/renew-row",
+     "n1/before/store-book",
+     "n1/after/store-book",
+     "n1/before/supervise"
+    ]
+   },
+   {
+    "event": "slow",
+    "on": [
+     "n1/start-row",
+     "n1/ready-row",
+     "n1/stop-row",
+     "n1/revoke-row",
+     "n1/renew-row",
+     "n1/store-book"
+    ],
+    "for": [
+     15,
+     45
+    ]
+   },
+   {
+    "event": "log-down",
+    "on": [
+     "n1"
+    ],
+    "for": [
+     15,
+     45
+    ]
+   },
+   {
+    "event": "records-down",
+    "on": [
+     "n1"
+    ],
+    "for": [
+     15,
+     45
+    ]
+   }
+  ],
+  "ticks": {
+   "from": 5,
+   "to": 155,
+   "step": 30
+  },
+  "at_most": 2,
+  "sample": {
+   "schedules": 1200,
+   "seed": 4
+  }
+ },
+ "target": "invariants",
+ "keep": 0,
+ "description": "An attempt whose outputs take long to read, and what may end it meanwhile, with up to two faults at any step."
+}

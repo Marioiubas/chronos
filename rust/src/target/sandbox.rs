@@ -1,11 +1,13 @@
 //! Sandbox's authority records, as read from its source at the commits in `sandbox::Model` (ADR-0070). A real
-//! system stands beside the model, but no harness has run it yet.
+//! system stands beside the model, and a harness in Sandbox's repository runs it (EXP-0088).
 
+use super::authority_strikes::{strikes, EVENTS};
 use super::{Outputs, Predictable, Round, Scenario, Target, Widened};
 use crate::app::run_file::Provenance;
 use crate::differential::ModelRun;
 use crate::error::{argument, Error, Result};
 use crate::evidence::Json;
+use crate::exploration::generate::EventKind;
 use crate::exploration::minimize::{k, last_event, len, set, Key, Search};
 use crate::sandbox::outcome::outcome;
 use crate::sandbox::scenario::{
@@ -63,6 +65,10 @@ impl Target for Authority {
     fn reductions(&self) -> &'static [Round] {
         &[one_by_one]
     }
+
+    fn events(&self) -> &'static [EventKind] {
+        &EVENTS
+    }
 }
 
 /// `passes=1`: faults, commands and values one at a time. The margin stays: a smaller one is another scheduler.
@@ -111,7 +117,7 @@ impl Scenario for AuthorityScenario {
             trace_lines: run.trace_lines,
             trace_json,
             events: trace.len(),
-            strikes: Vec::new(),
+            strikes: strikes(trace),
             trace_sha256: run.trace_sha256,
             report: run.report,
         })
