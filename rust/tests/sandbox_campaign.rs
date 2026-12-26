@@ -14,6 +14,11 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 const SPACES: &str = "docs/06-experiments/data/exp-0089/spaces";
+/// Smaller forms of `outputs-capability-revoked` and `outputs-revoked`.
+const SMALL: [&str; 2] = [
+    "small-capability-revoked-while-read",
+    "small-read-on-while-the-file-is-slow",
+];
 const SCENARIOS: &str = "rust/differential/sandbox-authority";
 const PINS: [&str; 3] = [
     "sandbox-authority-b5bd38c",
@@ -908,5 +913,34 @@ fn the_runs_agree_with_the_predictions() {
         let kept = root().join(format!("{data}/results/{pin}.json"));
         assert_eq!(made, std::fs::read_to_string(kept).unwrap(), "{model}");
         std::fs::remove_dir_all(out).unwrap();
+    }
+}
+
+/// Two failures that the campaign saw, without what they do not need. They are ruled by the same distances (EXP-0091).
+#[test]
+fn the_small_counterexamples_fit_the_harness() {
+    for name in SMALL {
+        let file = format!("rust/differential/sandbox-authority-small/{name}.json");
+        let text = std::fs::read_to_string(root().join(file)).unwrap();
+        for model in PINS {
+            let s = read(&text, model);
+            assert!(has_room(&s), "{name} {model}");
+            // Whether a check had anything to look at may vary here, but no outcome and no failing check.
+            let told = |s: &AuthorityScenario| {
+                let run = run(s).unwrap();
+                let outcome = outcome(run.network.trace(), s.workload.len());
+                (outcome, failing(&run))
+            };
+            let first = told(&s);
+            let quick = faster(&s, speed(&s));
+            for mut other in moved(&s).into_iter().chain([quick, s]) {
+                for (jitter, seeds) in [(0, 1), (1, 100), (3, 1000)] {
+                    for seed in 1..=seeds {
+                        (other.jitter, other.seed) = (jitter, seed);
+                        assert_eq!(told(&other), first, "{name} {model} {other:?}");
+                    }
+                }
+            }
+        }
     }
 }
