@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "no-faults-capability-again-then-revoke-workload",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "no-faults-capability-again-then-revoke-workload.json",
+      "bytes": 775,
+      "sha256": "8e868c50111a41b0222b5def7f06e9e8a41521ddb5aafacc50e208e6f06f6ff7",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"no-faults-capability-again-then-revoke-workload\",\n  \"model\": \"sandbox-authority-169912a\",\n  \"scenario\": \"no-faults-capability-again-then-revoke-workload\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 3, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\":5,\"node\":\"n1\",\"start\":{\"attempt\":\"a1\",\"capability\":\"c1\",\"work\":130}},\n    {\"at\":65,\"node\":\"n1\",\"start\":{\"attempt\":\"a1\",\"work\":25}},\n    {\"at\":125,\"node\":\"n1\",\"revoke\":{}}\n  ],\n  \"faults\": [],\n  \"description\": \"Not tried. Generated from the space sandbox-no-faults-capability: again-then-revoke-workload, events none. Checks predicted to fail, and the trial that showed such a failure before: none at b5bd38c; none at 4ede5de; none at 169912a.\"\n}\n"
+    },
+    "runs": 1000,
+    "varied": "seed",
+    "model": "sandbox-authority-169912a"
+  },
+  "identity_sha256": "eb6643128b5bc0c2fedb83a64ba72edcf761db73d9ae9f6937f0d01b657d0b36",
+  "results": {
+    "runs": {
+      "expected": 1000,
+      "completed": 1000,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "no-faults-capability-again-then-revoke-workload-prediction.json",
+        "kind": "prediction",
+        "sha256": "6a2e638ebf887475d6aadbbe95fba820682242398ed5ad49e285f46b5f1e3057",
+        "runs": 1000
+      }
+    ]
+  },
+  "results_sha256": "6cec89ec28c5db56e1cbba43b624623dc5e7bf61c9a47bcb79b5048dfcd89c6b",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "5ca11c3c57309bddeda4186d9c1095043a6fcc3e",
+    "tree": "clean",
+    "sources": "565953e1f12d2d95a1a76e6fa9168d2b7c9f446dbcc0e84859463cebae496b93",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "no-faults-capability-again-then-revoke-workload-prediction.json",
+      "bytes": 6224,
+      "sha256": "6a2e638ebf887475d6aadbbe95fba820682242398ed5ad49e285f46b5f1e3057"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "11d6c739402504d1ed54d9031b17aa1d01a63927891e4a9d72ce2cfd27a45f49",
+    "execution_sha256": "167654e88d47e8bd8e9db9d96531e3703a3639e5ecda6ab7ae46d01f5608d6ed",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

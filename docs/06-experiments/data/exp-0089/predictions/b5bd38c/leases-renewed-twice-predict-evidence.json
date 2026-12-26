@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "leases-renewed-twice",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "leases-renewed-twice.json",
+      "bytes": 893,
+      "sha256": "141bf544728bbddd4d9d4b38ec0f3ab20e49918d80d5f07485e0cee2feaceca4",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"leases-renewed-twice\",\n  \"model\": \"sandbox-authority-169912a\",\n  \"scenario\": \"leases-renewed-twice\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 3, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\":5,\"node\":\"n1\",\"start\":{\"attempt\":\"a1\",\"fence\":1,\"lease\":100,\"work\":200}},\n    {\"at\":35,\"node\":\"n1\",\"renew\":{\"fence\":1,\"ttl\":100}},\n    {\"at\":95,\"node\":\"n1\",\"renew\":{\"fence\":1,\"ttl\":80}}\n  ],\n  \"faults\": [\n    {\"at\":125,\"kind\":\"kill\",\"node\":\"n1\",\"before\":\"supervise\"},\n    {\"at\":65,\"kind\":\"log-down\",\"node\":\"n1\",\"ticks\":45}\n  ],\n  \"description\": \"Not tried. Generated from the space sandbox-leases: renewed-twice, events kill:n1/before/supervise@125 log-down:n1@65+45. Checks predicted to fail, and the trial that showed such a failure before: b3 (T3), b4 (T3), b7 (T3) at b5bd38c; none at 4ede5de; none at 169912a.\"\n}\n"
+    },
+    "runs": 1000,
+    "varied": "seed",
+    "model": "sandbox-authority-b5bd38c"
+  },
+  "identity_sha256": "94bf3826d6680ae3e9f3bd8863374e4c62d91c93b77a0531ba26e98009f8a09b",
+  "results": {
+    "runs": {
+      "expected": 1000,
+      "completed": 1000,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 1000
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "leases-renewed-twice-prediction.json",
+        "kind": "prediction",
+        "sha256": "cdffde2188fa17014e5ba176c4574321ef316fc3df2dbdf54b4dc66699fd5edf",
+        "runs": 1000
+      }
+    ]
+  },
+  "results_sha256": "e7c11430ae9aeffc907690fd710965d1404bb1d552643cac773a70a41203d0be",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "5ca11c3c57309bddeda4186d9c1095043a6fcc3e",
+    "tree": "clean",
+    "sources": "565953e1f12d2d95a1a76e6fa9168d2b7c9f446dbcc0e84859463cebae496b93",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "leases-renewed-twice-prediction.json",
+      "bytes": 4351,
+      "sha256": "cdffde2188fa17014e5ba176c4574321ef316fc3df2dbdf54b4dc66699fd5edf"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "11d6c739402504d1ed54d9031b17aa1d01a63927891e4a9d72ce2cfd27a45f49",
+    "execution_sha256": "da8924fb3e81092503f3591cbf3de4cbeaa9dec63f324d6ffcf9244b65a67f3a",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

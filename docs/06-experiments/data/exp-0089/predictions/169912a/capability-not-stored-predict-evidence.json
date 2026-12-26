@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "capability-not-stored",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "capability-not-stored.json",
+      "bytes": 715,
+      "sha256": "c88ca155ea5799d53db638ab16ae9cdc919ef149efad27e8f9c2919de64df367",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"capability-not-stored\",\n  \"model\": \"sandbox-authority-169912a\",\n  \"scenario\": \"capability-not-stored\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 3, \"loss\": 0},\n  \"cluster\": {\"hosts\": 1},\n  \"horizon\": 1000,\n  \"workload\": [\n    {\"at\":1,\"node\":\"n1\",\"start\":{\"attempt\":\"a1\",\"capability\":\"c1\",\"work\":100}},\n    {\"at\":20,\"node\":\"n1\",\"revoke\":{\"capability\":\"c1\"}}\n  ],\n  \"faults\": [\n    {\"at\":20,\"kind\":\"records-down\",\"node\":\"n1\",\"ticks\":20}\n  ],\n  \"description\": \"Not tried. From EXP-0079: a capability's revocation cannot be stored. Checks predicted to fail, and the trial that showed such a failure before: b2 (T1, T2 or T6) at b5bd38c; none at 4ede5de; none at 169912a.\"\n}\n"
+    },
+    "runs": 1000,
+    "varied": "seed",
+    "model": "sandbox-authority-169912a"
+  },
+  "identity_sha256": "5cc9fdb8875fcb1411631eb2c0b91dc5d002677cf1e8f9c0135345e81c1fae7d",
+  "results": {
+    "runs": {
+      "expected": 1000,
+      "completed": 1000,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "capability-not-stored-prediction.json",
+        "kind": "prediction",
+        "sha256": "e525932ab6b43f27353eb10654c4e96f9209ee6950192b653102bd69376a0127",
+        "runs": 1000
+      }
+    ]
+  },
+  "results_sha256": "1132ec3063dd6ef3a7b17f0869396e19468a6301f181d1196988fcf74006ba83",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "5ca11c3c57309bddeda4186d9c1095043a6fcc3e",
+    "tree": "clean",
+    "sources": "565953e1f12d2d95a1a76e6fa9168d2b7c9f446dbcc0e84859463cebae496b93",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "capability-not-stored-prediction.json",
+      "bytes": 6125,
+      "sha256": "e525932ab6b43f27353eb10654c4e96f9209ee6950192b653102bd69376a0127"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "11d6c739402504d1ed54d9031b17aa1d01a63927891e4a9d72ce2cfd27a45f49",
+    "execution_sha256": "500870b2d10c42ab7d5cb7913a3bc275a7cc31d952a97f292204ee048923947a",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

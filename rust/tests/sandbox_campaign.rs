@@ -1,6 +1,7 @@
 //! ADR-0070 S3: the scenarios of the Sandbox campaign, and the rule that chose them. They were committed with their
 //! predictions before any of them ran on the real program, so neither may change afterwards.
 
+use chronos::differential::Prediction;
 use chronos::evidence::Json;
 use chronos::exploration::Space;
 use chronos::network::TraceEvent;
@@ -605,5 +606,120 @@ fn write_the_scenarios() {
         let path = root().join(format!("{SCENARIOS}/{name}.json"));
         assert!(!path.exists(), "{name} is there already");
         std::fs::write(path, text).unwrap();
+    }
+}
+
+const PREDICTIONS: &str = "docs/06-experiments/data/exp-0089/predictions";
+
+fn committed(model: &str) -> Vec<(String, String)> {
+    let pin = model.rsplit('-').next().unwrap();
+    let folder = root().join(format!("{PREDICTIONS}/{pin}"));
+    let files = std::fs::read_dir(&folder).unwrap();
+    let names = files.map(|e| e.unwrap().file_name().into_string().unwrap());
+    let end = "-prediction.json";
+    let names = names.filter_map(|n| n.strip_suffix(end).map(String::from));
+    let read = |n: String| {
+        let text = std::fs::read_to_string(folder.join(format!("{n}{end}"))).unwrap();
+        (n, text)
+    };
+    let mut all: Vec<(String, String)> = names.map(read).collect();
+    all.sort();
+    all
+}
+
+fn chronos(args: &[&str]) -> std::process::Output {
+    let mut program = std::process::Command::new(env!("CARGO_BIN_EXE_chronos"));
+    program.args(args).current_dir(root()).output().unwrap()
+}
+
+/// They were committed before any run of these scenarios on the real program, so a change here would move a prediction after the
+/// fact: a new model name is needed instead.
+#[test]
+fn the_132_committed_predictions() {
+    std::thread::scope(|scope| {
+        for (model, count) in PINS.into_iter().zip([40, 46, 46]) {
+            scope.spawn(move || {
+                let out = Path::new(env!("CARGO_TARGET_TMPDIR")).join(model);
+                std::fs::create_dir_all(&out).unwrap();
+                let all = committed(model);
+                assert_eq!(all.len(), count, "{model}");
+                for (name, committed) in all {
+                    let scenario = format!("{SCENARIOS}/{name}.json");
+                    let model = format!("model={model}");
+                    let run = chronos(&[
+                        "predict",
+                        &scenario,
+                        out.to_str().unwrap(),
+                        "runs=1000",
+                        &model,
+                    ]);
+                    assert!(run.status.success(), "{name}: {run:?}");
+                    let now = out.join(format!("{name}-prediction.json"));
+                    let now = std::fs::read_to_string(now).unwrap();
+                    assert!(committed == now, "{model} {name} is not what was committed");
+                }
+            });
+        }
+    });
+}
+
+/// One result each, whatever the small delays, and every fault strikes. The description says which checks fail and where.
+#[test]
+fn a_prediction_has_one_result_and_its_scenario_says_what_was_known() {
+    for model in PINS {
+        let pin = model.rsplit('-').next().unwrap();
+        for (name, text) in committed(model) {
+            let p = Prediction::parse(&text).unwrap();
+            assert_eq!(p.outcomes.len(), 1, "{model} {name}");
+            let missed = p.measurements.iter().find(|m| m.0 == "faults_not_struck");
+            assert_eq!(missed.map(|m| (m.1, m.2)), Some((0, 0)), "{model} {name}");
+            let mut fails = Vec::new();
+            for property in &p.properties {
+                assert_ne!(property.predicted(), "varies", "{model} {name}");
+                if property.predicted() == "fails" {
+                    let id = property.id.split('-').next().unwrap();
+                    fails.push(format!("{id} ({})", known(pin, id)));
+                }
+            }
+            if fails.is_empty() {
+                fails.push("none".into());
+            }
+            let scenario = root().join(format!("{SCENARIOS}/{name}.json"));
+            let scenario = std::fs::read_to_string(scenario).unwrap();
+            assert!(
+                scenario.contains("\"description\": \"Not tried. "),
+                "{name}"
+            );
+            let said = format!("{} at {pin}", fails.join(", "));
+            assert!(scenario.contains(&said), "{name} does not say {said}");
+        }
+    }
+}
+
+/// Each campaign file is read, with every scenario and prediction it names, and has no run yet to compare.
+#[test]
+fn the_three_campaigns_are_whole() {
+    let out = Path::new(env!("CARGO_TARGET_TMPDIR")).join("sandbox-campaigns");
+    let nothing = out.join("nothing");
+    std::fs::create_dir_all(nothing.join("linux/observations")).unwrap();
+    for (model, runs) in PINS.into_iter().zip([400, 460, 460]) {
+        let file = format!("rust/campaigns/{model}.json");
+        let folder = out.join(model);
+        let run = chronos(&[
+            "campaign",
+            &file,
+            nothing.to_str().unwrap(),
+            folder.to_str().unwrap(),
+        ]);
+        let said = String::from_utf8(run.stdout).unwrap();
+        let wanted = format!("incomplete: 0 of {runs} runs compared, {runs} gaps, 0 discrepancies");
+        assert!(said.contains(&wanted), "{model}: {said}");
+        let text = std::fs::read_to_string(root().join(file)).unwrap();
+        for (name, _) in committed(model) {
+            assert!(
+                text.contains(&format!("\"name\": \"{name}\"")),
+                "{model} {name}"
+            );
+        }
     }
 }
