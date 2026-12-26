@@ -14,10 +14,11 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 const SPACES: &str = "docs/06-experiments/data/exp-0089/spaces";
-/// Smaller forms of `outputs-capability-revoked` and `outputs-revoked`.
-const SMALL: [&str; 2] = [
+/// Smaller forms of `outputs-capability-revoked` and `outputs-revoked`, and one thing that the review of the runs found untested.
+const SMALL: [&str; 3] = [
     "small-capability-revoked-while-read",
     "small-read-on-while-the-file-is-slow",
+    "small-revoked-while-another-file-is-slow",
 ];
 const SCENARIOS: &str = "rust/differential/sandbox-authority";
 const PINS: [&str; 3] = [
@@ -916,7 +917,7 @@ fn the_runs_agree_with_the_predictions() {
     }
 }
 
-/// Two failures that the campaign saw, without what they do not need. They are ruled by the same distances (EXP-0091).
+/// Two failures that the campaign saw, without what they do not need, and one gap. They are ruled by the same distances (EXP-0091).
 #[test]
 fn the_small_counterexamples_fit_the_harness() {
     for name in SMALL {

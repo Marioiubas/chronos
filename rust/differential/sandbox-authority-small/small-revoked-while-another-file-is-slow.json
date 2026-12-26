@@ -1,0 +1,19 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "small-revoked-while-another-file-is-slow",
+  "model": "sandbox-authority-169912a",
+  "scenario": "small-revoked-while-another-file-is-slow",
+  "seed": 1,
+  "conditions": {"jitter": 3, "loss": 0},
+  "cluster": {"hosts": 1},
+  "horizon": 1000,
+  "workload": [
+    {"at":5,"node":"n1","start":{"attempt":"a1","work":150}},
+    {"at":45,"node":"n1","revoke":{"attempt":"a2"}},
+    {"at":65,"node":"n1","revoke":{"attempt":"a1"}}
+  ],
+  "faults": [
+    {"at":45,"kind":"slow","node":"n1","before":"store-book","ticks":50}
+  ],
+  "description": "Not tried. A revocation is asked for while the file of another one is slow, which no scenario of the campaign does. The other one names an attempt that does not exist. No check should fail. b25 is at risk at 169912a; at 4ede5de, which does not promise it, the revocation should wait for the file."
+}
