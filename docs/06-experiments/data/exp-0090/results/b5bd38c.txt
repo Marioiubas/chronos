@@ -1,0 +1,25 @@
+# campaign sandbox-authority-b5bd38c: Sandbox b5bd38c9d4ff192a63aa691b94394acd7ed85af7, 1 platforms, 40 scenarios, 10 runs of each: 400 runs expected
+# linux-x86_64: 400 of 400 runs compared, 8780 verdicts: 4240 agree, 180 reproduced, 0 discrepancy, 40 not_observable, 4320 not_exercised
+# linux-x86_64 capability-not-stored: b2-no-success-after-revoked-row reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 ends-between-row-and-file: b2-no-success-after-revoked-row reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 fences-older-after-newer: b8-success-has-its-stop-row reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 fences-revoked-then-newer-2: b2-no-success-after-revoked-row reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 fences-revoked-then-newer: b10-revocable-without-a-log reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 leases-renewed: b3-extension-has-its-row reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 leases-renewed: b4-failed-renewal-changes-nothing reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 leases-renewed: b7-nothing-new-without-a-log reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 leases-revoked-then-renewed-2: b10-revocable-without-a-log reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 leases-revoked-then-renewed: b10-revocable-without-a-log reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 leases-revoked-then-renewed: b3-extension-has-its-row reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 leases-revoked-then-renewed: b4-failed-renewal-changes-nothing reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 leases-revoked-then-renewed: b7-nothing-new-without-a-log reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 outputs-capability-revoked: b2-no-success-after-revoked-row reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 outputs-revoked: b2-no-success-after-revoked-row reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 revocations-revoked-for-a-while: b8-success-has-its-stop-row reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 revocations-revoked-twice: b2-no-success-after-revoked-row reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 revocations-workload-revoked: b10-revocable-without-a-log reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+wrote OUT/final/b5bd38c/sandbox-authority-b5bd38c-campaign.json
+wrote OUT/final/b5bd38c/sandbox-authority-b5bd38c-verdicts.csv
+wrote OUT/final/b5bd38c/sandbox-authority-b5bd38c-campaign-evidence.json (evidence manifest)
+# this accepts nothing; still to be reviewed by: the Sandbox maintainer; an AI agent that wrote neither the model nor the harness nor Sandbox (ADR-0071)
+agrees: 400 of 400 runs compared, 0 gaps, 0 discrepancies

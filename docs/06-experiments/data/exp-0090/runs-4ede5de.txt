@@ -1,0 +1,1041 @@
+success      capability-not-stored-4ede5de-run-1
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop
+success      ends-between-row-and-file-4ede5de-run-1
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b18
+success      fences-fenced-and-not-4ede5de-run-1
+             1:cancelled/superseded 2:refused/superseded 3:succeeded log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+success      fences-newer-while-it-runs-4ede5de-run-1
+             1:error/broker_unavailable 2:error/broker_unavailable 3:refused/superseded log:1.session.start,1.session.ready,3.launch_refused
+success      fences-older-after-newer-4ede5de-run-1
+             1:error/broker_unavailable 2:refused/superseded 3:error/broker_unavailable log:1.session.start,1.session.ready,2.launch_refused,3.session.start,3.session.ready
+success      fences-revoked-then-newer-2-4ede5de-run-1
+             1:error/broker_unavailable 2:lost 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused
+success      fences-revoked-then-newer-3-4ede5de-run-1
+             1:error/broker_unavailable 2:lost 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused
+             failed: b18
+success      fences-revoked-then-newer-4ede5de-run-1
+             1:cancelled/cancelled 2:error 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+             failed: b10
+success      fences-three-in-order-4ede5de-run-1
+             1:refused/broker_unavailable 2:cancelled/superseded 3:succeeded log:1.launch_refused,2.session.start,2.session.ready,2.session.stop,3.session.start,3.session.ready,3.session.stop
+success      leases-lease-ends-4ede5de-run-1
+             1:refused/broker_unavailable 2:error/broker_unavailable log:1.launch_refused,2.session.start
+success      leases-renewed-by-another-fence-4ede5de-run-1
+             1:expired/lease_expired 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop
+success      leases-renewed-then-revoked-4ede5de-run-1
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.lease.renewed,3.session.revoked,1.session.stop
+             failed: b18
+success      leases-renewed-too-late-4ede5de-run-1
+             1:expired/lease_expired 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+success      leases-renewed-4ede5de-run-1
+             1:error/broker_unavailable 2:error log:1.session.start,1.session.ready
+success      leases-revoked-then-renewed-2-4ede5de-run-1
+             1:error/broker_unavailable 2:error 3:error log:1.session.start,1.session.ready
+             failed: b10
+success      leases-revoked-then-renewed-4ede5de-run-1
+             1:cancelled/cancelled 2:error 3:error log:1.session.start,1.session.ready
+             failed: b10
+success      no-faults-capability-again-then-revoke-workload-4ede5de-run-1
+             1:cancelled/revoked 2:succeeded 3:ok log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop,3.session.revoked,1.session.stop
+success      no-faults-capability-revoke-capability-then-revoke-for-a-while-4ede5de-run-1
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop,3.session.revoked
+success      no-faults-fenced-renew-then-renew-4ede5de-run-1
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      no-faults-fenced-revoke-workload-then-older-4ede5de-run-1
+             1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused
+success      no-faults-leased-again-then-revoke-workload-4ede5de-run-1
+             1:expired/lease_expired 2:refused/superseded 3:ok log:1.session.start,1.session.ready,2.launch_refused,1.session.stop,3.session.revoked
+success      no-faults-leased-older-then-revoke-workload-4ede5de-run-1
+             1:expired/lease_expired 2:refused/superseded 3:ok log:1.session.start,1.session.ready,2.launch_refused,1.session.stop,3.session.revoked
+success      no-faults-plain-again-then-revoke-workload-4ede5de-run-1
+             1:cancelled/revoked 2:succeeded 3:ok log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop,3.session.revoked,1.session.stop
+success      no-faults-plain-renew-then-renew-4ede5de-run-1
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      no-faults-with-outputs-again-then-renew-4ede5de-run-1
+             1:succeeded 2:refused/superseded 3:error log:1.session.start,1.session.ready,2.launch_refused,1.session.stop
+success      no-faults-with-outputs-renew-then-renew-4ede5de-run-1
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      outputs-capability-revoked-4ede5de-run-1
+             1:error/broker_unavailable 2:lost 3:refused/capability_invalid log:1.session.start,1.session.ready,2.capability.revoked,3.launch_refused
+success      outputs-lease-ends-4ede5de-run-1
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop
+success      outputs-read-to-the-end-4ede5de-run-1
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop
+success      outputs-renewed-then-newer-4ede5de-run-1
+             1:refused/launch_refused 2:error 3:error/broker_unavailable log:3.session.start,3.session.ready
+success      outputs-renewed-4ede5de-run-1
+             1:error/broker_unavailable 2:ok log:1.session.start,1.session.ready,2.lease.renewed
+success      outputs-revoked-after-reading-4ede5de-run-1
+             1:error/broker_unavailable 2:ok 3:refused/revoked log:1.session.start,2.session.revoked,3.launch_refused
+success      outputs-revoked-4ede5de-run-1
+             1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused
+             failed: b22
+success      revocations-revoked-for-a-while-2-4ede5de-run-1
+             1:cancelled/revoked 2:ok 3:error/broker_unavailable log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b18
+success      revocations-revoked-for-a-while-3-4ede5de-run-1
+             1:error/broker_unavailable 2:ok 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,3.session.start,3.session.ready,3.session.stop
+success      revocations-revoked-for-a-while-4ede5de-run-1
+             1:cancelled/revoked 2:ok 3:error/broker_unavailable log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.session.start,3.session.ready
+success      revocations-revoked-then-again-4ede5de-run-1
+             1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+success      revocations-revoked-twice-4ede5de-run-1
+             1:refused/launch_refused 2:ok 3:ok 4:refused/revoked log:2.session.revoked,3.session.revoked,4.launch_refused
+success      revocations-two-attempts-one-revoked-4ede5de-run-1
+             1:error/broker_unavailable 2:error/broker_unavailable 3:ok log:1.session.start,1.session.ready,2.session.start,3.session.revoked
+success      revocations-workload-revoked-4ede5de-run-1
+             1:error/broker_unavailable 2:error 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+             failed: b10
+success      servers-call-ends-first-4ede5de-run-1
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,1.session.stop,2.session.start,2.session.ready,2.session.stop
+success      servers-call-outlives-it-4ede5de-run-1
+             1:succeeded 2:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop,2.session.start
+success      servers-newer-fence-after-its-end-4ede5de-run-1
+             1:succeeded 2:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop,2.session.start,2.session.ready
+success      servers-revoked-2-4ede5de-run-1
+             1:error/broker_unavailable 2:error 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+             failed: b10
+success      servers-revoked-before-it-starts-4ede5de-run-1
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b18
+success      servers-revoked-4ede5de-run-1
+             1:error/broker_unavailable 2:lost 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused
+             failed: b18, b20
+success      capability-not-stored-4ede5de-run-2
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop
+success      ends-between-row-and-file-4ede5de-run-2
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b18
+success      fences-fenced-and-not-4ede5de-run-2
+             1:cancelled/superseded 2:refused/superseded 3:succeeded log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+success      fences-newer-while-it-runs-4ede5de-run-2
+             1:error/broker_unavailable 2:error/broker_unavailable 3:refused/superseded log:1.session.start,1.session.ready,3.launch_refused
+success      fences-older-after-newer-4ede5de-run-2
+             1:error/broker_unavailable 2:refused/superseded 3:error/broker_unavailable log:1.session.start,1.session.ready,2.launch_refused,3.session.start,3.session.ready
+success      fences-revoked-then-newer-2-4ede5de-run-2
+             1:error/broker_unavailable 2:lost 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused
+success      fences-revoked-then-newer-3-4ede5de-run-2
+             1:error/broker_unavailable 2:lost 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused
+             failed: b18
+success      fences-revoked-then-newer-4ede5de-run-2
+             1:cancelled/cancelled 2:error 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+             failed: b10
+success      fences-three-in-order-4ede5de-run-2
+             1:refused/broker_unavailable 2:cancelled/superseded 3:succeeded log:1.launch_refused,2.session.start,2.session.ready,2.session.stop,3.session.start,3.session.ready,3.session.stop
+success      leases-lease-ends-4ede5de-run-2
+             1:refused/broker_unavailable 2:error/broker_unavailable log:1.launch_refused,2.session.start
+success      leases-renewed-by-another-fence-4ede5de-run-2
+             1:expired/lease_expired 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop
+success      leases-renewed-then-revoked-4ede5de-run-2
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.lease.renewed,3.session.revoked,1.session.stop
+             failed: b18
+success      leases-renewed-too-late-4ede5de-run-2
+             1:expired/lease_expired 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+success      leases-renewed-4ede5de-run-2
+             1:error/broker_unavailable 2:error log:1.session.start,1.session.ready
+success      leases-revoked-then-renewed-2-4ede5de-run-2
+             1:error/broker_unavailable 2:error 3:error log:1.session.start,1.session.ready
+             failed: b10
+success      leases-revoked-then-renewed-4ede5de-run-2
+             1:cancelled/cancelled 2:error 3:error log:1.session.start,1.session.ready
+             failed: b10
+success      no-faults-capability-again-then-revoke-workload-4ede5de-run-2
+             1:cancelled/revoked 2:succeeded 3:ok log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop,3.session.revoked,1.session.stop
+success      no-faults-capability-revoke-capability-then-revoke-for-a-while-4ede5de-run-2
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop,3.session.revoked
+success      no-faults-fenced-renew-then-renew-4ede5de-run-2
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      no-faults-fenced-revoke-workload-then-older-4ede5de-run-2
+             1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused
+success      no-faults-leased-again-then-revoke-workload-4ede5de-run-2
+             1:expired/lease_expired 2:refused/superseded 3:ok log:1.session.start,1.session.ready,2.launch_refused,1.session.stop,3.session.revoked
+success      no-faults-leased-older-then-revoke-workload-4ede5de-run-2
+             1:expired/lease_expired 2:refused/superseded 3:ok log:1.session.start,1.session.ready,2.launch_refused,1.session.stop,3.session.revoked
+success      no-faults-plain-again-then-revoke-workload-4ede5de-run-2
+             1:cancelled/revoked 2:succeeded 3:ok log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop,3.session.revoked,1.session.stop
+success      no-faults-plain-renew-then-renew-4ede5de-run-2
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      no-faults-with-outputs-again-then-renew-4ede5de-run-2
+             1:succeeded 2:refused/superseded 3:error log:1.session.start,1.session.ready,2.launch_refused,1.session.stop
+success      no-faults-with-outputs-renew-then-renew-4ede5de-run-2
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      outputs-capability-revoked-4ede5de-run-2
+             1:error/broker_unavailable 2:lost 3:refused/capability_invalid log:1.session.start,1.session.ready,2.capability.revoked,3.launch_refused
+success      outputs-lease-ends-4ede5de-run-2
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop
+success      outputs-read-to-the-end-4ede5de-run-2
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop
+success      outputs-renewed-then-newer-4ede5de-run-2
+             1:refused/launch_refused 2:error 3:error/broker_unavailable log:3.session.start,3.session.ready
+success      outputs-renewed-4ede5de-run-2
+             1:error/broker_unavailable 2:ok log:1.session.start,1.session.ready,2.lease.renewed
+success      outputs-revoked-after-reading-4ede5de-run-2
+             1:error/broker_unavailable 2:ok 3:refused/revoked log:1.session.start,2.session.revoked,3.launch_refused
+success      outputs-revoked-4ede5de-run-2
+             1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused
+             failed: b22
+success      revocations-revoked-for-a-while-2-4ede5de-run-2
+             1:cancelled/revoked 2:ok 3:error/broker_unavailable log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b18
+success      revocations-revoked-for-a-while-3-4ede5de-run-2
+             1:error/broker_unavailable 2:ok 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,3.session.start,3.session.ready,3.session.stop
+success      revocations-revoked-for-a-while-4ede5de-run-2
+             1:cancelled/revoked 2:ok 3:error/broker_unavailable log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.session.start,3.session.ready
+success      revocations-revoked-then-again-4ede5de-run-2
+             1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+success      revocations-revoked-twice-4ede5de-run-2
+             1:refused/launch_refused 2:ok 3:ok 4:refused/revoked log:2.session.revoked,3.session.revoked,4.launch_refused
+success      revocations-two-attempts-one-revoked-4ede5de-run-2
+             1:error/broker_unavailable 2:error/broker_unavailable 3:ok log:1.session.start,1.session.ready,2.session.start,3.session.revoked
+success      revocations-workload-revoked-4ede5de-run-2
+             1:error/broker_unavailable 2:error 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+             failed: b10
+success      servers-call-ends-first-4ede5de-run-2
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,1.session.stop,2.session.start,2.session.ready,2.session.stop
+success      servers-call-outlives-it-4ede5de-run-2
+             1:succeeded 2:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop,2.session.start
+success      servers-newer-fence-after-its-end-4ede5de-run-2
+             1:succeeded 2:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop,2.session.start,2.session.ready
+success      servers-revoked-2-4ede5de-run-2
+             1:error/broker_unavailable 2:error 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+             failed: b10
+success      servers-revoked-before-it-starts-4ede5de-run-2
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b18
+success      servers-revoked-4ede5de-run-2
+             1:error/broker_unavailable 2:lost 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused
+             failed: b18, b20
+success      capability-not-stored-4ede5de-run-3
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop
+success      ends-between-row-and-file-4ede5de-run-3
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b18
+success      fences-fenced-and-not-4ede5de-run-3
+             1:cancelled/superseded 2:refused/superseded 3:succeeded log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+success      fences-newer-while-it-runs-4ede5de-run-3
+             1:error/broker_unavailable 2:error/broker_unavailable 3:refused/superseded log:1.session.start,1.session.ready,3.launch_refused
+success      fences-older-after-newer-4ede5de-run-3
+             1:error/broker_unavailable 2:refused/superseded 3:error/broker_unavailable log:1.session.start,1.session.ready,2.launch_refused,3.session.start,3.session.ready
+success      fences-revoked-then-newer-2-4ede5de-run-3
+             1:error/broker_unavailable 2:lost 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused
+success      fences-revoked-then-newer-3-4ede5de-run-3
+             1:error/broker_unavailable 2:lost 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused
+             failed: b18
+success      fences-revoked-then-newer-4ede5de-run-3
+             1:cancelled/cancelled 2:error 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+             failed: b10
+success      fences-three-in-order-4ede5de-run-3
+             1:refused/broker_unavailable 2:cancelled/superseded 3:succeeded log:1.launch_refused,2.session.start,2.session.ready,2.session.stop,3.session.start,3.session.ready,3.session.stop
+success      leases-lease-ends-4ede5de-run-3
+             1:refused/broker_unavailable 2:error/broker_unavailable log:1.launch_refused,2.session.start
+success      leases-renewed-by-another-fence-4ede5de-run-3
+             1:expired/lease_expired 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop
+success      leases-renewed-then-revoked-4ede5de-run-3
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.lease.renewed,3.session.revoked,1.session.stop
+             failed: b18
+success      leases-renewed-too-late-4ede5de-run-3
+             1:expired/lease_expired 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+success      leases-renewed-4ede5de-run-3
+             1:error/broker_unavailable 2:error log:1.session.start,1.session.ready
+success      leases-revoked-then-renewed-2-4ede5de-run-3
+             1:error/broker_unavailable 2:error 3:error log:1.session.start,1.session.ready
+             failed: b10
+success      leases-revoked-then-renewed-4ede5de-run-3
+             1:cancelled/cancelled 2:error 3:error log:1.session.start,1.session.ready
+             failed: b10
+success      no-faults-capability-again-then-revoke-workload-4ede5de-run-3
+             1:cancelled/revoked 2:succeeded 3:ok log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop,3.session.revoked,1.session.stop
+success      no-faults-capability-revoke-capability-then-revoke-for-a-while-4ede5de-run-3
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop,3.session.revoked
+success      no-faults-fenced-renew-then-renew-4ede5de-run-3
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      no-faults-fenced-revoke-workload-then-older-4ede5de-run-3
+             1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused
+success      no-faults-leased-again-then-revoke-workload-4ede5de-run-3
+             1:expired/lease_expired 2:refused/superseded 3:ok log:1.session.start,1.session.ready,2.launch_refused,1.session.stop,3.session.revoked
+success      no-faults-leased-older-then-revoke-workload-4ede5de-run-3
+             1:expired/lease_expired 2:refused/superseded 3:ok log:1.session.start,1.session.ready,2.launch_refused,1.session.stop,3.session.revoked
+success      no-faults-plain-again-then-revoke-workload-4ede5de-run-3
+             1:cancelled/revoked 2:succeeded 3:ok log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop,3.session.revoked,1.session.stop
+success      no-faults-plain-renew-then-renew-4ede5de-run-3
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      no-faults-with-outputs-again-then-renew-4ede5de-run-3
+             1:succeeded 2:refused/superseded 3:error log:1.session.start,1.session.ready,2.launch_refused,1.session.stop
+success      no-faults-with-outputs-renew-then-renew-4ede5de-run-3
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      outputs-capability-revoked-4ede5de-run-3
+             1:error/broker_unavailable 2:lost 3:refused/capability_invalid log:1.session.start,1.session.ready,2.capability.revoked,3.launch_refused
+success      outputs-lease-ends-4ede5de-run-3
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop
+success      outputs-read-to-the-end-4ede5de-run-3
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop
+success      outputs-renewed-then-newer-4ede5de-run-3
+             1:refused/launch_refused 2:error 3:error/broker_unavailable log:3.session.start,3.session.ready
+success      outputs-renewed-4ede5de-run-3
+             1:error/broker_unavailable 2:ok log:1.session.start,1.session.ready,2.lease.renewed
+success      outputs-revoked-after-reading-4ede5de-run-3
+             1:error/broker_unavailable 2:ok 3:refused/revoked log:1.session.start,2.session.revoked,3.launch_refused
+success      outputs-revoked-4ede5de-run-3
+             1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused
+             failed: b22
+success      revocations-revoked-for-a-while-2-4ede5de-run-3
+             1:cancelled/revoked 2:ok 3:error/broker_unavailable log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b18
+success      revocations-revoked-for-a-while-3-4ede5de-run-3
+             1:error/broker_unavailable 2:ok 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,3.session.start,3.session.ready,3.session.stop
+success      revocations-revoked-for-a-while-4ede5de-run-3
+             1:cancelled/revoked 2:ok 3:error/broker_unavailable log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.session.start,3.session.ready
+success      revocations-revoked-then-again-4ede5de-run-3
+             1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+success      revocations-revoked-twice-4ede5de-run-3
+             1:refused/launch_refused 2:ok 3:ok 4:refused/revoked log:2.session.revoked,3.session.revoked,4.launch_refused
+success      revocations-two-attempts-one-revoked-4ede5de-run-3
+             1:error/broker_unavailable 2:error/broker_unavailable 3:ok log:1.session.start,1.session.ready,2.session.start,3.session.revoked
+success      revocations-workload-revoked-4ede5de-run-3
+             1:error/broker_unavailable 2:error 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+             failed: b10
+success      servers-call-ends-first-4ede5de-run-3
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,1.session.stop,2.session.start,2.session.ready,2.session.stop
+success      servers-call-outlives-it-4ede5de-run-3
+             1:succeeded 2:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop,2.session.start
+success      servers-newer-fence-after-its-end-4ede5de-run-3
+             1:succeeded 2:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop,2.session.start,2.session.ready
+success      servers-revoked-2-4ede5de-run-3
+             1:error/broker_unavailable 2:error 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+             failed: b10
+success      servers-revoked-before-it-starts-4ede5de-run-3
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b18
+success      servers-revoked-4ede5de-run-3
+             1:error/broker_unavailable 2:lost 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused
+             failed: b18, b20
+success      capability-not-stored-4ede5de-run-4
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop
+success      ends-between-row-and-file-4ede5de-run-4
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b18
+success      fences-fenced-and-not-4ede5de-run-4
+             1:cancelled/superseded 2:refused/superseded 3:succeeded log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+success      fences-newer-while-it-runs-4ede5de-run-4
+             1:error/broker_unavailable 2:error/broker_unavailable 3:refused/superseded log:1.session.start,1.session.ready,3.launch_refused
+success      fences-older-after-newer-4ede5de-run-4
+             1:error/broker_unavailable 2:refused/superseded 3:error/broker_unavailable log:1.session.start,1.session.ready,2.launch_refused,3.session.start,3.session.ready
+success      fences-revoked-then-newer-2-4ede5de-run-4
+             1:error/broker_unavailable 2:lost 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused
+success      fences-revoked-then-newer-3-4ede5de-run-4
+             1:error/broker_unavailable 2:lost 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused
+             failed: b18
+success      fences-revoked-then-newer-4ede5de-run-4
+             1:cancelled/cancelled 2:error 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+             failed: b10
+success      fences-three-in-order-4ede5de-run-4
+             1:refused/broker_unavailable 2:cancelled/superseded 3:succeeded log:1.launch_refused,2.session.start,2.session.ready,2.session.stop,3.session.start,3.session.ready,3.session.stop
+success      leases-lease-ends-4ede5de-run-4
+             1:refused/broker_unavailable 2:error/broker_unavailable log:1.launch_refused,2.session.start
+success      leases-renewed-by-another-fence-4ede5de-run-4
+             1:expired/lease_expired 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop
+success      leases-renewed-then-revoked-4ede5de-run-4
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.lease.renewed,3.session.revoked,1.session.stop
+             failed: b18
+success      leases-renewed-too-late-4ede5de-run-4
+             1:expired/lease_expired 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+success      leases-renewed-4ede5de-run-4
+             1:error/broker_unavailable 2:error log:1.session.start,1.session.ready
+success      leases-revoked-then-renewed-2-4ede5de-run-4
+             1:error/broker_unavailable 2:error 3:error log:1.session.start,1.session.ready
+             failed: b10
+success      leases-revoked-then-renewed-4ede5de-run-4
+             1:cancelled/cancelled 2:error 3:error log:1.session.start,1.session.ready
+             failed: b10
+success      no-faults-capability-again-then-revoke-workload-4ede5de-run-4
+             1:cancelled/revoked 2:succeeded 3:ok log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop,3.session.revoked,1.session.stop
+success      no-faults-capability-revoke-capability-then-revoke-for-a-while-4ede5de-run-4
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop,3.session.revoked
+success      no-faults-fenced-renew-then-renew-4ede5de-run-4
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      no-faults-fenced-revoke-workload-then-older-4ede5de-run-4
+             1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused
+success      no-faults-leased-again-then-revoke-workload-4ede5de-run-4
+             1:expired/lease_expired 2:refused/superseded 3:ok log:1.session.start,1.session.ready,2.launch_refused,1.session.stop,3.session.revoked
+success      no-faults-leased-older-then-revoke-workload-4ede5de-run-4
+             1:expired/lease_expired 2:refused/superseded 3:ok log:1.session.start,1.session.ready,2.launch_refused,1.session.stop,3.session.revoked
+success      no-faults-plain-again-then-revoke-workload-4ede5de-run-4
+             1:cancelled/revoked 2:succeeded 3:ok log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop,3.session.revoked,1.session.stop
+success      no-faults-plain-renew-then-renew-4ede5de-run-4
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      no-faults-with-outputs-again-then-renew-4ede5de-run-4
+             1:succeeded 2:refused/superseded 3:error log:1.session.start,1.session.ready,2.launch_refused,1.session.stop
+success      no-faults-with-outputs-renew-then-renew-4ede5de-run-4
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      outputs-capability-revoked-4ede5de-run-4
+             1:error/broker_unavailable 2:lost 3:refused/capability_invalid log:1.session.start,1.session.ready,2.capability.revoked,3.launch_refused
+success      outputs-lease-ends-4ede5de-run-4
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop
+success      outputs-read-to-the-end-4ede5de-run-4
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop
+success      outputs-renewed-then-newer-4ede5de-run-4
+             1:refused/launch_refused 2:error 3:error/broker_unavailable log:3.session.start,3.session.ready
+success      outputs-renewed-4ede5de-run-4
+             1:error/broker_unavailable 2:ok log:1.session.start,1.session.ready,2.lease.renewed
+success      outputs-revoked-after-reading-4ede5de-run-4
+             1:error/broker_unavailable 2:ok 3:refused/revoked log:1.session.start,2.session.revoked,3.launch_refused
+success      outputs-revoked-4ede5de-run-4
+             1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused
+             failed: b22
+success      revocations-revoked-for-a-while-2-4ede5de-run-4
+             1:cancelled/revoked 2:ok 3:error/broker_unavailable log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b18
+success      revocations-revoked-for-a-while-3-4ede5de-run-4
+             1:error/broker_unavailable 2:ok 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,3.session.start,3.session.ready,3.session.stop
+success      revocations-revoked-for-a-while-4ede5de-run-4
+             1:cancelled/revoked 2:ok 3:error/broker_unavailable log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.session.start,3.session.ready
+success      revocations-revoked-then-again-4ede5de-run-4
+             1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+success      revocations-revoked-twice-4ede5de-run-4
+             1:refused/launch_refused 2:ok 3:ok 4:refused/revoked log:2.session.revoked,3.session.revoked,4.launch_refused
+success      revocations-two-attempts-one-revoked-4ede5de-run-4
+             1:error/broker_unavailable 2:error/broker_unavailable 3:ok log:1.session.start,1.session.ready,2.session.start,3.session.revoked
+success      revocations-workload-revoked-4ede5de-run-4
+             1:error/broker_unavailable 2:error 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+             failed: b10
+success      servers-call-ends-first-4ede5de-run-4
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,1.session.stop,2.session.start,2.session.ready,2.session.stop
+success      servers-call-outlives-it-4ede5de-run-4
+             1:succeeded 2:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop,2.session.start
+success      servers-newer-fence-after-its-end-4ede5de-run-4
+             1:succeeded 2:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop,2.session.start,2.session.ready
+success      servers-revoked-2-4ede5de-run-4
+             1:error/broker_unavailable 2:error 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+             failed: b10
+success      servers-revoked-before-it-starts-4ede5de-run-4
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b18
+success      servers-revoked-4ede5de-run-4
+             1:error/broker_unavailable 2:lost 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused
+             failed: b18, b20
+success      capability-not-stored-4ede5de-run-5
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop
+success      ends-between-row-and-file-4ede5de-run-5
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b18
+success      fences-fenced-and-not-4ede5de-run-5
+             1:cancelled/superseded 2:refused/superseded 3:succeeded log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+success      fences-newer-while-it-runs-4ede5de-run-5
+             1:error/broker_unavailable 2:error/broker_unavailable 3:refused/superseded log:1.session.start,1.session.ready,3.launch_refused
+success      fences-older-after-newer-4ede5de-run-5
+             1:error/broker_unavailable 2:refused/superseded 3:error/broker_unavailable log:1.session.start,1.session.ready,2.launch_refused,3.session.start,3.session.ready
+success      fences-revoked-then-newer-2-4ede5de-run-5
+             1:error/broker_unavailable 2:lost 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused
+success      fences-revoked-then-newer-3-4ede5de-run-5
+             1:error/broker_unavailable 2:lost 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused
+             failed: b18
+success      fences-revoked-then-newer-4ede5de-run-5
+             1:cancelled/cancelled 2:error 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+             failed: b10
+success      fences-three-in-order-4ede5de-run-5
+             1:refused/broker_unavailable 2:cancelled/superseded 3:succeeded log:1.launch_refused,2.session.start,2.session.ready,2.session.stop,3.session.start,3.session.ready,3.session.stop
+success      leases-lease-ends-4ede5de-run-5
+             1:refused/broker_unavailable 2:error/broker_unavailable log:1.launch_refused,2.session.start
+success      leases-renewed-by-another-fence-4ede5de-run-5
+             1:expired/lease_expired 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop
+success      leases-renewed-then-revoked-4ede5de-run-5
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.lease.renewed,3.session.revoked,1.session.stop
+             failed: b18
+success      leases-renewed-too-late-4ede5de-run-5
+             1:expired/lease_expired 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+success      leases-renewed-4ede5de-run-5
+             1:error/broker_unavailable 2:error log:1.session.start,1.session.ready
+success      leases-revoked-then-renewed-2-4ede5de-run-5
+             1:error/broker_unavailable 2:error 3:error log:1.session.start,1.session.ready
+             failed: b10
+success      leases-revoked-then-renewed-4ede5de-run-5
+             1:cancelled/cancelled 2:error 3:error log:1.session.start,1.session.ready
+             failed: b10
+success      no-faults-capability-again-then-revoke-workload-4ede5de-run-5
+             1:cancelled/revoked 2:succeeded 3:ok log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop,3.session.revoked,1.session.stop
+success      no-faults-capability-revoke-capability-then-revoke-for-a-while-4ede5de-run-5
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop,3.session.revoked
+success      no-faults-fenced-renew-then-renew-4ede5de-run-5
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      no-faults-fenced-revoke-workload-then-older-4ede5de-run-5
+             1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused
+success      no-faults-leased-again-then-revoke-workload-4ede5de-run-5
+             1:expired/lease_expired 2:refused/superseded 3:ok log:1.session.start,1.session.ready,2.launch_refused,1.session.stop,3.session.revoked
+success      no-faults-leased-older-then-revoke-workload-4ede5de-run-5
+             1:expired/lease_expired 2:refused/superseded 3:ok log:1.session.start,1.session.ready,2.launch_refused,1.session.stop,3.session.revoked
+success      no-faults-plain-again-then-revoke-workload-4ede5de-run-5
+             1:cancelled/revoked 2:succeeded 3:ok log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop,3.session.revoked,1.session.stop
+success      no-faults-plain-renew-then-renew-4ede5de-run-5
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      no-faults-with-outputs-again-then-renew-4ede5de-run-5
+             1:succeeded 2:refused/superseded 3:error log:1.session.start,1.session.ready,2.launch_refused,1.session.stop
+success      no-faults-with-outputs-renew-then-renew-4ede5de-run-5
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      outputs-capability-revoked-4ede5de-run-5
+             1:error/broker_unavailable 2:lost 3:refused/capability_invalid log:1.session.start,1.session.ready,2.capability.revoked,3.launch_refused
+success      outputs-lease-ends-4ede5de-run-5
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop
+success      outputs-read-to-the-end-4ede5de-run-5
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop
+success      outputs-renewed-then-newer-4ede5de-run-5
+             1:refused/launch_refused 2:error 3:error/broker_unavailable log:3.session.start,3.session.ready
+success      outputs-renewed-4ede5de-run-5
+             1:error/broker_unavailable 2:ok log:1.session.start,1.session.ready,2.lease.renewed
+success      outputs-revoked-after-reading-4ede5de-run-5
+             1:error/broker_unavailable 2:ok 3:refused/revoked log:1.session.start,2.session.revoked,3.launch_refused
+success      outputs-revoked-4ede5de-run-5
+             1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused
+             failed: b22
+success      revocations-revoked-for-a-while-2-4ede5de-run-5
+             1:cancelled/revoked 2:ok 3:error/broker_unavailable log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b18
+success      revocations-revoked-for-a-while-3-4ede5de-run-5
+             1:error/broker_unavailable 2:ok 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,3.session.start,3.session.ready,3.session.stop
+success      revocations-revoked-for-a-while-4ede5de-run-5
+             1:cancelled/revoked 2:ok 3:error/broker_unavailable log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.session.start,3.session.ready
+success      revocations-revoked-then-again-4ede5de-run-5
+             1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+success      revocations-revoked-twice-4ede5de-run-5
+             1:refused/launch_refused 2:ok 3:ok 4:refused/revoked log:2.session.revoked,3.session.revoked,4.launch_refused
+success      revocations-two-attempts-one-revoked-4ede5de-run-5
+             1:error/broker_unavailable 2:error/broker_unavailable 3:ok log:1.session.start,1.session.ready,2.session.start,3.session.revoked
+success      revocations-workload-revoked-4ede5de-run-5
+             1:error/broker_unavailable 2:error 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+             failed: b10
+success      servers-call-ends-first-4ede5de-run-5
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,1.session.stop,2.session.start,2.session.ready,2.session.stop
+success      servers-call-outlives-it-4ede5de-run-5
+             1:succeeded 2:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop,2.session.start
+success      servers-newer-fence-after-its-end-4ede5de-run-5
+             1:succeeded 2:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop,2.session.start,2.session.ready
+success      servers-revoked-2-4ede5de-run-5
+             1:error/broker_unavailable 2:error 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+             failed: b10
+success      servers-revoked-before-it-starts-4ede5de-run-5
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b18
+success      servers-revoked-4ede5de-run-5
+             1:error/broker_unavailable 2:lost 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused
+             failed: b18, b20
+success      capability-not-stored-4ede5de-run-6
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop
+success      ends-between-row-and-file-4ede5de-run-6
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b18
+success      fences-fenced-and-not-4ede5de-run-6
+             1:cancelled/superseded 2:refused/superseded 3:succeeded log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+success      fences-newer-while-it-runs-4ede5de-run-6
+             1:error/broker_unavailable 2:error/broker_unavailable 3:refused/superseded log:1.session.start,1.session.ready,3.launch_refused
+success      fences-older-after-newer-4ede5de-run-6
+             1:error/broker_unavailable 2:refused/superseded 3:error/broker_unavailable log:1.session.start,1.session.ready,2.launch_refused,3.session.start,3.session.ready
+success      fences-revoked-then-newer-2-4ede5de-run-6
+             1:error/broker_unavailable 2:lost 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused
+success      fences-revoked-then-newer-3-4ede5de-run-6
+             1:error/broker_unavailable 2:lost 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused
+             failed: b18
+success      fences-revoked-then-newer-4ede5de-run-6
+             1:cancelled/cancelled 2:error 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+             failed: b10
+success      fences-three-in-order-4ede5de-run-6
+             1:refused/broker_unavailable 2:cancelled/superseded 3:succeeded log:1.launch_refused,2.session.start,2.session.ready,2.session.stop,3.session.start,3.session.ready,3.session.stop
+success      leases-lease-ends-4ede5de-run-6
+             1:refused/broker_unavailable 2:error/broker_unavailable log:1.launch_refused,2.session.start
+success      leases-renewed-by-another-fence-4ede5de-run-6
+             1:expired/lease_expired 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop
+success      leases-renewed-then-revoked-4ede5de-run-6
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.lease.renewed,3.session.revoked,1.session.stop
+             failed: b18
+success      leases-renewed-too-late-4ede5de-run-6
+             1:expired/lease_expired 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+success      leases-renewed-4ede5de-run-6
+             1:error/broker_unavailable 2:error log:1.session.start,1.session.ready
+success      leases-revoked-then-renewed-2-4ede5de-run-6
+             1:error/broker_unavailable 2:error 3:error log:1.session.start,1.session.ready
+             failed: b10
+success      leases-revoked-then-renewed-4ede5de-run-6
+             1:cancelled/cancelled 2:error 3:error log:1.session.start,1.session.ready
+             failed: b10
+success      no-faults-capability-again-then-revoke-workload-4ede5de-run-6
+             1:cancelled/revoked 2:succeeded 3:ok log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop,3.session.revoked,1.session.stop
+success      no-faults-capability-revoke-capability-then-revoke-for-a-while-4ede5de-run-6
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop,3.session.revoked
+success      no-faults-fenced-renew-then-renew-4ede5de-run-6
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      no-faults-fenced-revoke-workload-then-older-4ede5de-run-6
+             1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused
+success      no-faults-leased-again-then-revoke-workload-4ede5de-run-6
+             1:expired/lease_expired 2:refused/superseded 3:ok log:1.session.start,1.session.ready,2.launch_refused,1.session.stop,3.session.revoked
+success      no-faults-leased-older-then-revoke-workload-4ede5de-run-6
+             1:expired/lease_expired 2:refused/superseded 3:ok log:1.session.start,1.session.ready,2.launch_refused,1.session.stop,3.session.revoked
+success      no-faults-plain-again-then-revoke-workload-4ede5de-run-6
+             1:cancelled/revoked 2:succeeded 3:ok log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop,3.session.revoked,1.session.stop
+success      no-faults-plain-renew-then-renew-4ede5de-run-6
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      no-faults-with-outputs-again-then-renew-4ede5de-run-6
+             1:succeeded 2:refused/superseded 3:error log:1.session.start,1.session.ready,2.launch_refused,1.session.stop
+success      no-faults-with-outputs-renew-then-renew-4ede5de-run-6
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      outputs-capability-revoked-4ede5de-run-6
+             1:error/broker_unavailable 2:lost 3:refused/capability_invalid log:1.session.start,1.session.ready,2.capability.revoked,3.launch_refused
+success      outputs-lease-ends-4ede5de-run-6
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop
+success      outputs-read-to-the-end-4ede5de-run-6
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop
+success      outputs-renewed-then-newer-4ede5de-run-6
+             1:refused/launch_refused 2:error 3:error/broker_unavailable log:3.session.start,3.session.ready
+success      outputs-renewed-4ede5de-run-6
+             1:error/broker_unavailable 2:ok log:1.session.start,1.session.ready,2.lease.renewed
+success      outputs-revoked-after-reading-4ede5de-run-6
+             1:error/broker_unavailable 2:ok 3:refused/revoked log:1.session.start,2.session.revoked,3.launch_refused
+success      outputs-revoked-4ede5de-run-6
+             1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused
+             failed: b22
+success      revocations-revoked-for-a-while-2-4ede5de-run-6
+             1:cancelled/revoked 2:ok 3:error/broker_unavailable log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b18
+success      revocations-revoked-for-a-while-3-4ede5de-run-6
+             1:error/broker_unavailable 2:ok 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,3.session.start,3.session.ready,3.session.stop
+success      revocations-revoked-for-a-while-4ede5de-run-6
+             1:cancelled/revoked 2:ok 3:error/broker_unavailable log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.session.start,3.session.ready
+success      revocations-revoked-then-again-4ede5de-run-6
+             1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+success      revocations-revoked-twice-4ede5de-run-6
+             1:refused/launch_refused 2:ok 3:ok 4:refused/revoked log:2.session.revoked,3.session.revoked,4.launch_refused
+success      revocations-two-attempts-one-revoked-4ede5de-run-6
+             1:error/broker_unavailable 2:error/broker_unavailable 3:ok log:1.session.start,1.session.ready,2.session.start,3.session.revoked
+success      revocations-workload-revoked-4ede5de-run-6
+             1:error/broker_unavailable 2:error 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+             failed: b10
+success      servers-call-ends-first-4ede5de-run-6
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,1.session.stop,2.session.start,2.session.ready,2.session.stop
+success      servers-call-outlives-it-4ede5de-run-6
+             1:succeeded 2:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop,2.session.start
+success      servers-newer-fence-after-its-end-4ede5de-run-6
+             1:succeeded 2:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop,2.session.start,2.session.ready
+success      servers-revoked-2-4ede5de-run-6
+             1:error/broker_unavailable 2:error 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+             failed: b10
+success      servers-revoked-before-it-starts-4ede5de-run-6
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b18
+success      servers-revoked-4ede5de-run-6
+             1:error/broker_unavailable 2:lost 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused
+             failed: b18, b20
+success      capability-not-stored-4ede5de-run-7
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop
+success      ends-between-row-and-file-4ede5de-run-7
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b18
+success      fences-fenced-and-not-4ede5de-run-7
+             1:cancelled/superseded 2:refused/superseded 3:succeeded log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+success      fences-newer-while-it-runs-4ede5de-run-7
+             1:error/broker_unavailable 2:error/broker_unavailable 3:refused/superseded log:1.session.start,1.session.ready,3.launch_refused
+success      fences-older-after-newer-4ede5de-run-7
+             1:error/broker_unavailable 2:refused/superseded 3:error/broker_unavailable log:1.session.start,1.session.ready,2.launch_refused,3.session.start,3.session.ready
+success      fences-revoked-then-newer-2-4ede5de-run-7
+             1:error/broker_unavailable 2:lost 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused
+success      fences-revoked-then-newer-3-4ede5de-run-7
+             1:error/broker_unavailable 2:lost 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused
+             failed: b18
+success      fences-revoked-then-newer-4ede5de-run-7
+             1:cancelled/cancelled 2:error 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+             failed: b10
+success      fences-three-in-order-4ede5de-run-7
+             1:refused/broker_unavailable 2:cancelled/superseded 3:succeeded log:1.launch_refused,2.session.start,2.session.ready,2.session.stop,3.session.start,3.session.ready,3.session.stop
+success      leases-lease-ends-4ede5de-run-7
+             1:refused/broker_unavailable 2:error/broker_unavailable log:1.launch_refused,2.session.start
+success      leases-renewed-by-another-fence-4ede5de-run-7
+             1:expired/lease_expired 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop
+success      leases-renewed-then-revoked-4ede5de-run-7
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.lease.renewed,3.session.revoked,1.session.stop
+             failed: b18
+success      leases-renewed-too-late-4ede5de-run-7
+             1:expired/lease_expired 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+success      leases-renewed-4ede5de-run-7
+             1:error/broker_unavailable 2:error log:1.session.start,1.session.ready
+success      leases-revoked-then-renewed-2-4ede5de-run-7
+             1:error/broker_unavailable 2:error 3:error log:1.session.start,1.session.ready
+             failed: b10
+success      leases-revoked-then-renewed-4ede5de-run-7
+             1:cancelled/cancelled 2:error 3:error log:1.session.start,1.session.ready
+             failed: b10
+success      no-faults-capability-again-then-revoke-workload-4ede5de-run-7
+             1:cancelled/revoked 2:succeeded 3:ok log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop,3.session.revoked,1.session.stop
+success      no-faults-capability-revoke-capability-then-revoke-for-a-while-4ede5de-run-7
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop,3.session.revoked
+success      no-faults-fenced-renew-then-renew-4ede5de-run-7
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      no-faults-fenced-revoke-workload-then-older-4ede5de-run-7
+             1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused
+success      no-faults-leased-again-then-revoke-workload-4ede5de-run-7
+             1:expired/lease_expired 2:refused/superseded 3:ok log:1.session.start,1.session.ready,2.launch_refused,1.session.stop,3.session.revoked
+success      no-faults-leased-older-then-revoke-workload-4ede5de-run-7
+             1:expired/lease_expired 2:refused/superseded 3:ok log:1.session.start,1.session.ready,2.launch_refused,1.session.stop,3.session.revoked
+success      no-faults-plain-again-then-revoke-workload-4ede5de-run-7
+             1:cancelled/revoked 2:succeeded 3:ok log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop,3.session.revoked,1.session.stop
+success      no-faults-plain-renew-then-renew-4ede5de-run-7
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      no-faults-with-outputs-again-then-renew-4ede5de-run-7
+             1:succeeded 2:refused/superseded 3:error log:1.session.start,1.session.ready,2.launch_refused,1.session.stop
+success      no-faults-with-outputs-renew-then-renew-4ede5de-run-7
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      outputs-capability-revoked-4ede5de-run-7
+             1:error/broker_unavailable 2:lost 3:refused/capability_invalid log:1.session.start,1.session.ready,2.capability.revoked,3.launch_refused
+success      outputs-lease-ends-4ede5de-run-7
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop
+success      outputs-read-to-the-end-4ede5de-run-7
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop
+success      outputs-renewed-then-newer-4ede5de-run-7
+             1:refused/launch_refused 2:error 3:error/broker_unavailable log:3.session.start,3.session.ready
+success      outputs-renewed-4ede5de-run-7
+             1:error/broker_unavailable 2:ok log:1.session.start,1.session.ready,2.lease.renewed
+success      outputs-revoked-after-reading-4ede5de-run-7
+             1:error/broker_unavailable 2:ok 3:refused/revoked log:1.session.start,2.session.revoked,3.launch_refused
+success      outputs-revoked-4ede5de-run-7
+             1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused
+             failed: b22
+success      revocations-revoked-for-a-while-2-4ede5de-run-7
+             1:cancelled/revoked 2:ok 3:error/broker_unavailable log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b18
+success      revocations-revoked-for-a-while-3-4ede5de-run-7
+             1:error/broker_unavailable 2:ok 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,3.session.start,3.session.ready,3.session.stop
+success      revocations-revoked-for-a-while-4ede5de-run-7
+             1:cancelled/revoked 2:ok 3:error/broker_unavailable log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.session.start,3.session.ready
+success      revocations-revoked-then-again-4ede5de-run-7
+             1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+success      revocations-revoked-twice-4ede5de-run-7
+             1:refused/launch_refused 2:ok 3:ok 4:refused/revoked log:2.session.revoked,3.session.revoked,4.launch_refused
+success      revocations-two-attempts-one-revoked-4ede5de-run-7
+             1:error/broker_unavailable 2:error/broker_unavailable 3:ok log:1.session.start,1.session.ready,2.session.start,3.session.revoked
+success      revocations-workload-revoked-4ede5de-run-7
+             1:error/broker_unavailable 2:error 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+             failed: b10
+success      servers-call-ends-first-4ede5de-run-7
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,1.session.stop,2.session.start,2.session.ready,2.session.stop
+success      servers-call-outlives-it-4ede5de-run-7
+             1:succeeded 2:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop,2.session.start
+success      servers-newer-fence-after-its-end-4ede5de-run-7
+             1:succeeded 2:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop,2.session.start,2.session.ready
+success      servers-revoked-2-4ede5de-run-7
+             1:error/broker_unavailable 2:error 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+             failed: b10
+success      servers-revoked-before-it-starts-4ede5de-run-7
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b18
+success      servers-revoked-4ede5de-run-7
+             1:error/broker_unavailable 2:lost 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused
+             failed: b18, b20
+success      capability-not-stored-4ede5de-run-8
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop
+success      ends-between-row-and-file-4ede5de-run-8
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b18
+success      fences-fenced-and-not-4ede5de-run-8
+             1:cancelled/superseded 2:refused/superseded 3:succeeded log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+success      fences-newer-while-it-runs-4ede5de-run-8
+             1:error/broker_unavailable 2:error/broker_unavailable 3:refused/superseded log:1.session.start,1.session.ready,3.launch_refused
+success      fences-older-after-newer-4ede5de-run-8
+             1:error/broker_unavailable 2:refused/superseded 3:error/broker_unavailable log:1.session.start,1.session.ready,2.launch_refused,3.session.start,3.session.ready
+success      fences-revoked-then-newer-2-4ede5de-run-8
+             1:error/broker_unavailable 2:lost 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused
+success      fences-revoked-then-newer-3-4ede5de-run-8
+             1:error/broker_unavailable 2:lost 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused
+             failed: b18
+success      fences-revoked-then-newer-4ede5de-run-8
+             1:cancelled/cancelled 2:error 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+             failed: b10
+success      fences-three-in-order-4ede5de-run-8
+             1:refused/broker_unavailable 2:cancelled/superseded 3:succeeded log:1.launch_refused,2.session.start,2.session.ready,2.session.stop,3.session.start,3.session.ready,3.session.stop
+success      leases-lease-ends-4ede5de-run-8
+             1:refused/broker_unavailable 2:error/broker_unavailable log:1.launch_refused,2.session.start
+success      leases-renewed-by-another-fence-4ede5de-run-8
+             1:expired/lease_expired 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop
+success      leases-renewed-then-revoked-4ede5de-run-8
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.lease.renewed,3.session.revoked,1.session.stop
+             failed: b18
+success      leases-renewed-too-late-4ede5de-run-8
+             1:expired/lease_expired 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+success      leases-renewed-4ede5de-run-8
+             1:error/broker_unavailable 2:error log:1.session.start,1.session.ready
+success      leases-revoked-then-renewed-2-4ede5de-run-8
+             1:error/broker_unavailable 2:error 3:error log:1.session.start,1.session.ready
+             failed: b10
+success      leases-revoked-then-renewed-4ede5de-run-8
+             1:cancelled/cancelled 2:error 3:error log:1.session.start,1.session.ready
+             failed: b10
+success      no-faults-capability-again-then-revoke-workload-4ede5de-run-8
+             1:cancelled/revoked 2:succeeded 3:ok log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop,3.session.revoked,1.session.stop
+success      no-faults-capability-revoke-capability-then-revoke-for-a-while-4ede5de-run-8
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop,3.session.revoked
+success      no-faults-fenced-renew-then-renew-4ede5de-run-8
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      no-faults-fenced-revoke-workload-then-older-4ede5de-run-8
+             1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused
+success      no-faults-leased-again-then-revoke-workload-4ede5de-run-8
+             1:expired/lease_expired 2:refused/superseded 3:ok log:1.session.start,1.session.ready,2.launch_refused,1.session.stop,3.session.revoked
+success      no-faults-leased-older-then-revoke-workload-4ede5de-run-8
+             1:expired/lease_expired 2:refused/superseded 3:ok log:1.session.start,1.session.ready,2.launch_refused,1.session.stop,3.session.revoked
+success      no-faults-plain-again-then-revoke-workload-4ede5de-run-8
+             1:cancelled/revoked 2:succeeded 3:ok log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop,3.session.revoked,1.session.stop
+success      no-faults-plain-renew-then-renew-4ede5de-run-8
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      no-faults-with-outputs-again-then-renew-4ede5de-run-8
+             1:succeeded 2:refused/superseded 3:error log:1.session.start,1.session.ready,2.launch_refused,1.session.stop
+success      no-faults-with-outputs-renew-then-renew-4ede5de-run-8
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      outputs-capability-revoked-4ede5de-run-8
+             1:error/broker_unavailable 2:lost 3:refused/capability_invalid log:1.session.start,1.session.ready,2.capability.revoked,3.launch_refused
+success      outputs-lease-ends-4ede5de-run-8
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop
+success      outputs-read-to-the-end-4ede5de-run-8
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop
+success      outputs-renewed-then-newer-4ede5de-run-8
+             1:refused/launch_refused 2:error 3:error/broker_unavailable log:3.session.start,3.session.ready
+success      outputs-renewed-4ede5de-run-8
+             1:error/broker_unavailable 2:ok log:1.session.start,1.session.ready,2.lease.renewed
+success      outputs-revoked-after-reading-4ede5de-run-8
+             1:error/broker_unavailable 2:ok 3:refused/revoked log:1.session.start,2.session.revoked,3.launch_refused
+success      outputs-revoked-4ede5de-run-8
+             1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused
+             failed: b22
+success      revocations-revoked-for-a-while-2-4ede5de-run-8
+             1:cancelled/revoked 2:ok 3:error/broker_unavailable log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b18
+success      revocations-revoked-for-a-while-3-4ede5de-run-8
+             1:error/broker_unavailable 2:ok 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,3.session.start,3.session.ready,3.session.stop
+success      revocations-revoked-for-a-while-4ede5de-run-8
+             1:cancelled/revoked 2:ok 3:error/broker_unavailable log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.session.start,3.session.ready
+success      revocations-revoked-then-again-4ede5de-run-8
+             1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+success      revocations-revoked-twice-4ede5de-run-8
+             1:refused/launch_refused 2:ok 3:ok 4:refused/revoked log:2.session.revoked,3.session.revoked,4.launch_refused
+success      revocations-two-attempts-one-revoked-4ede5de-run-8
+             1:error/broker_unavailable 2:error/broker_unavailable 3:ok log:1.session.start,1.session.ready,2.session.start,3.session.revoked
+success      revocations-workload-revoked-4ede5de-run-8
+             1:error/broker_unavailable 2:error 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+             failed: b10
+success      servers-call-ends-first-4ede5de-run-8
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,1.session.stop,2.session.start,2.session.ready,2.session.stop
+success      servers-call-outlives-it-4ede5de-run-8
+             1:succeeded 2:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop,2.session.start
+success      servers-newer-fence-after-its-end-4ede5de-run-8
+             1:succeeded 2:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop,2.session.start,2.session.ready
+success      servers-revoked-2-4ede5de-run-8
+             1:error/broker_unavailable 2:error 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+             failed: b10
+success      servers-revoked-before-it-starts-4ede5de-run-8
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b18
+success      servers-revoked-4ede5de-run-8
+             1:error/broker_unavailable 2:lost 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused
+             failed: b18, b20
+success      capability-not-stored-4ede5de-run-9
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop
+success      ends-between-row-and-file-4ede5de-run-9
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b18
+success      fences-fenced-and-not-4ede5de-run-9
+             1:cancelled/superseded 2:refused/superseded 3:succeeded log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+success      fences-newer-while-it-runs-4ede5de-run-9
+             1:error/broker_unavailable 2:error/broker_unavailable 3:refused/superseded log:1.session.start,1.session.ready,3.launch_refused
+success      fences-older-after-newer-4ede5de-run-9
+             1:error/broker_unavailable 2:refused/superseded 3:error/broker_unavailable log:1.session.start,1.session.ready,2.launch_refused,3.session.start,3.session.ready
+success      fences-revoked-then-newer-2-4ede5de-run-9
+             1:error/broker_unavailable 2:lost 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused
+success      fences-revoked-then-newer-3-4ede5de-run-9
+             1:error/broker_unavailable 2:lost 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused
+             failed: b18
+success      fences-revoked-then-newer-4ede5de-run-9
+             1:cancelled/cancelled 2:error 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+             failed: b10
+success      fences-three-in-order-4ede5de-run-9
+             1:refused/broker_unavailable 2:cancelled/superseded 3:succeeded log:1.launch_refused,2.session.start,2.session.ready,2.session.stop,3.session.start,3.session.ready,3.session.stop
+success      leases-lease-ends-4ede5de-run-9
+             1:refused/broker_unavailable 2:error/broker_unavailable log:1.launch_refused,2.session.start
+success      leases-renewed-by-another-fence-4ede5de-run-9
+             1:expired/lease_expired 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop
+success      leases-renewed-then-revoked-4ede5de-run-9
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.lease.renewed,3.session.revoked,1.session.stop
+             failed: b18
+success      leases-renewed-too-late-4ede5de-run-9
+             1:expired/lease_expired 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+success      leases-renewed-4ede5de-run-9
+             1:error/broker_unavailable 2:error log:1.session.start,1.session.ready
+success      leases-revoked-then-renewed-2-4ede5de-run-9
+             1:error/broker_unavailable 2:error 3:error log:1.session.start,1.session.ready
+             failed: b10
+success      leases-revoked-then-renewed-4ede5de-run-9
+             1:cancelled/cancelled 2:error 3:error log:1.session.start,1.session.ready
+             failed: b10
+success      no-faults-capability-again-then-revoke-workload-4ede5de-run-9
+             1:cancelled/revoked 2:succeeded 3:ok log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop,3.session.revoked,1.session.stop
+success      no-faults-capability-revoke-capability-then-revoke-for-a-while-4ede5de-run-9
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop,3.session.revoked
+success      no-faults-fenced-renew-then-renew-4ede5de-run-9
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      no-faults-fenced-revoke-workload-then-older-4ede5de-run-9
+             1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused
+success      no-faults-leased-again-then-revoke-workload-4ede5de-run-9
+             1:expired/lease_expired 2:refused/superseded 3:ok log:1.session.start,1.session.ready,2.launch_refused,1.session.stop,3.session.revoked
+success      no-faults-leased-older-then-revoke-workload-4ede5de-run-9
+             1:expired/lease_expired 2:refused/superseded 3:ok log:1.session.start,1.session.ready,2.launch_refused,1.session.stop,3.session.revoked
+success      no-faults-plain-again-then-revoke-workload-4ede5de-run-9
+             1:cancelled/revoked 2:succeeded 3:ok log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop,3.session.revoked,1.session.stop
+success      no-faults-plain-renew-then-renew-4ede5de-run-9
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      no-faults-with-outputs-again-then-renew-4ede5de-run-9
+             1:succeeded 2:refused/superseded 3:error log:1.session.start,1.session.ready,2.launch_refused,1.session.stop
+success      no-faults-with-outputs-renew-then-renew-4ede5de-run-9
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      outputs-capability-revoked-4ede5de-run-9
+             1:error/broker_unavailable 2:lost 3:refused/capability_invalid log:1.session.start,1.session.ready,2.capability.revoked,3.launch_refused
+success      outputs-lease-ends-4ede5de-run-9
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop
+success      outputs-read-to-the-end-4ede5de-run-9
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop
+success      outputs-renewed-then-newer-4ede5de-run-9
+             1:refused/launch_refused 2:error 3:error/broker_unavailable log:3.session.start,3.session.ready
+success      outputs-renewed-4ede5de-run-9
+             1:error/broker_unavailable 2:ok log:1.session.start,1.session.ready,2.lease.renewed
+success      outputs-revoked-after-reading-4ede5de-run-9
+             1:error/broker_unavailable 2:ok 3:refused/revoked log:1.session.start,2.session.revoked,3.launch_refused
+success      outputs-revoked-4ede5de-run-9
+             1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused
+             failed: b22
+success      revocations-revoked-for-a-while-2-4ede5de-run-9
+             1:cancelled/revoked 2:ok 3:error/broker_unavailable log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b18
+success      revocations-revoked-for-a-while-3-4ede5de-run-9
+             1:error/broker_unavailable 2:ok 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,3.session.start,3.session.ready,3.session.stop
+success      revocations-revoked-for-a-while-4ede5de-run-9
+             1:cancelled/revoked 2:ok 3:error/broker_unavailable log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.session.start,3.session.ready
+success      revocations-revoked-then-again-4ede5de-run-9
+             1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+success      revocations-revoked-twice-4ede5de-run-9
+             1:refused/launch_refused 2:ok 3:ok 4:refused/revoked log:2.session.revoked,3.session.revoked,4.launch_refused
+success      revocations-two-attempts-one-revoked-4ede5de-run-9
+             1:error/broker_unavailable 2:error/broker_unavailable 3:ok log:1.session.start,1.session.ready,2.session.start,3.session.revoked
+success      revocations-workload-revoked-4ede5de-run-9
+             1:error/broker_unavailable 2:error 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+             failed: b10
+success      servers-call-ends-first-4ede5de-run-9
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,1.session.stop,2.session.start,2.session.ready,2.session.stop
+success      servers-call-outlives-it-4ede5de-run-9
+             1:succeeded 2:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop,2.session.start
+success      servers-newer-fence-after-its-end-4ede5de-run-9
+             1:succeeded 2:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop,2.session.start,2.session.ready
+success      servers-revoked-2-4ede5de-run-9
+             1:error/broker_unavailable 2:error 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+             failed: b10
+success      servers-revoked-before-it-starts-4ede5de-run-9
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b18
+success      servers-revoked-4ede5de-run-9
+             1:error/broker_unavailable 2:lost 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused
+             failed: b18, b20
+success      capability-not-stored-4ede5de-run-10
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop
+success      ends-between-row-and-file-4ede5de-run-10
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b18
+success      fences-fenced-and-not-4ede5de-run-10
+             1:cancelled/superseded 2:refused/superseded 3:succeeded log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+success      fences-newer-while-it-runs-4ede5de-run-10
+             1:error/broker_unavailable 2:error/broker_unavailable 3:refused/superseded log:1.session.start,1.session.ready,3.launch_refused
+success      fences-older-after-newer-4ede5de-run-10
+             1:error/broker_unavailable 2:refused/superseded 3:error/broker_unavailable log:1.session.start,1.session.ready,2.launch_refused,3.session.start,3.session.ready
+success      fences-revoked-then-newer-2-4ede5de-run-10
+             1:error/broker_unavailable 2:lost 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused
+success      fences-revoked-then-newer-3-4ede5de-run-10
+             1:error/broker_unavailable 2:lost 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused
+             failed: b18
+success      fences-revoked-then-newer-4ede5de-run-10
+             1:cancelled/cancelled 2:error 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+             failed: b10
+success      fences-three-in-order-4ede5de-run-10
+             1:refused/broker_unavailable 2:cancelled/superseded 3:succeeded log:1.launch_refused,2.session.start,2.session.ready,2.session.stop,3.session.start,3.session.ready,3.session.stop
+success      leases-lease-ends-4ede5de-run-10
+             1:refused/broker_unavailable 2:error/broker_unavailable log:1.launch_refused,2.session.start
+success      leases-renewed-by-another-fence-4ede5de-run-10
+             1:expired/lease_expired 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop
+success      leases-renewed-then-revoked-4ede5de-run-10
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.lease.renewed,3.session.revoked,1.session.stop
+             failed: b18
+success      leases-renewed-too-late-4ede5de-run-10
+             1:expired/lease_expired 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+success      leases-renewed-4ede5de-run-10
+             1:error/broker_unavailable 2:error log:1.session.start,1.session.ready
+success      leases-revoked-then-renewed-2-4ede5de-run-10
+             1:error/broker_unavailable 2:error 3:error log:1.session.start,1.session.ready
+             failed: b10
+success      leases-revoked-then-renewed-4ede5de-run-10
+             1:cancelled/cancelled 2:error 3:error log:1.session.start,1.session.ready
+             failed: b10
+success      no-faults-capability-again-then-revoke-workload-4ede5de-run-10
+             1:cancelled/revoked 2:succeeded 3:ok log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop,3.session.revoked,1.session.stop
+success      no-faults-capability-revoke-capability-then-revoke-for-a-while-4ede5de-run-10
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop,3.session.revoked
+success      no-faults-fenced-renew-then-renew-4ede5de-run-10
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      no-faults-fenced-revoke-workload-then-older-4ede5de-run-10
+             1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused
+success      no-faults-leased-again-then-revoke-workload-4ede5de-run-10
+             1:expired/lease_expired 2:refused/superseded 3:ok log:1.session.start,1.session.ready,2.launch_refused,1.session.stop,3.session.revoked
+success      no-faults-leased-older-then-revoke-workload-4ede5de-run-10
+             1:expired/lease_expired 2:refused/superseded 3:ok log:1.session.start,1.session.ready,2.launch_refused,1.session.stop,3.session.revoked
+success      no-faults-plain-again-then-revoke-workload-4ede5de-run-10
+             1:cancelled/revoked 2:succeeded 3:ok log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop,3.session.revoked,1.session.stop
+success      no-faults-plain-renew-then-renew-4ede5de-run-10
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      no-faults-with-outputs-again-then-renew-4ede5de-run-10
+             1:succeeded 2:refused/superseded 3:error log:1.session.start,1.session.ready,2.launch_refused,1.session.stop
+success      no-faults-with-outputs-renew-then-renew-4ede5de-run-10
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      outputs-capability-revoked-4ede5de-run-10
+             1:error/broker_unavailable 2:lost 3:refused/capability_invalid log:1.session.start,1.session.ready,2.capability.revoked,3.launch_refused
+success      outputs-lease-ends-4ede5de-run-10
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop
+success      outputs-read-to-the-end-4ede5de-run-10
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop
+success      outputs-renewed-then-newer-4ede5de-run-10
+             1:refused/launch_refused 2:error 3:error/broker_unavailable log:3.session.start,3.session.ready
+success      outputs-renewed-4ede5de-run-10
+             1:error/broker_unavailable 2:ok log:1.session.start,1.session.ready,2.lease.renewed
+success      outputs-revoked-after-reading-4ede5de-run-10
+             1:error/broker_unavailable 2:ok 3:refused/revoked log:1.session.start,2.session.revoked,3.launch_refused
+success      outputs-revoked-4ede5de-run-10
+             1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused
+             failed: b22
+success      revocations-revoked-for-a-while-2-4ede5de-run-10
+             1:cancelled/revoked 2:ok 3:error/broker_unavailable log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b18
+success      revocations-revoked-for-a-while-3-4ede5de-run-10
+             1:error/broker_unavailable 2:ok 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,3.session.start,3.session.ready,3.session.stop
+success      revocations-revoked-for-a-while-4ede5de-run-10
+             1:cancelled/revoked 2:ok 3:error/broker_unavailable log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.session.start,3.session.ready
+success      revocations-revoked-then-again-4ede5de-run-10
+             1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+success      revocations-revoked-twice-4ede5de-run-10
+             1:refused/launch_refused 2:ok 3:ok 4:refused/revoked log:2.session.revoked,3.session.revoked,4.launch_refused
+success      revocations-two-attempts-one-revoked-4ede5de-run-10
+             1:error/broker_unavailable 2:error/broker_unavailable 3:ok log:1.session.start,1.session.ready,2.session.start,3.session.revoked
+success      revocations-workload-revoked-4ede5de-run-10
+             1:error/broker_unavailable 2:error 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+             failed: b10
+success      servers-call-ends-first-4ede5de-run-10
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,1.session.stop,2.session.start,2.session.ready,2.session.stop
+success      servers-call-outlives-it-4ede5de-run-10
+             1:succeeded 2:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop,2.session.start
+success      servers-newer-fence-after-its-end-4ede5de-run-10
+             1:succeeded 2:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop,2.session.start,2.session.ready
+success      servers-revoked-2-4ede5de-run-10
+             1:error/broker_unavailable 2:error 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+             failed: b10
+success      servers-revoked-before-it-starts-4ede5de-run-10
+             1:cancelled/revoked 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b18
+success      servers-revoked-4ede5de-run-10
+             1:error/broker_unavailable 2:lost 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused
+             failed: b18, b20
+460 runs, 0 inconclusive

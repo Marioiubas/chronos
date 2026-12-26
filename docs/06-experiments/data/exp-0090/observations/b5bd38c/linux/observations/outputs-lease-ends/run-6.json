@@ -1,0 +1,80 @@
+{
+ "schema": "chronos-observation/1",
+ "evidence_class": "implementation test (Sandbox, local host)",
+ "name": "outputs-lease-ends-b5bd38c-run-6",
+ "system": {
+  "name": "sandbox",
+  "revision": "b5bd38c9d4ff192a63aa691b94394acd7ed85af7"
+ },
+ "harness": {
+  "name": "sandbox code/tests/chronos-authority",
+  "revision": "447138d894ac7cefb04ffd987266b8f16b5d7c1a"
+ },
+ "scenario": {
+  "file": "outputs-lease-ends.json",
+  "sha256": "cc0e5eca5d0d3268aa5f12455a8f8662180b412632f0eb9d24523c6df6314adb"
+ },
+ "time_mapping": "1 tick = 100 ms for the start of commands, work, leases, reading and faults; a step takes as long as it takes, and Sandbox counts leases in whole seconds",
+ "injected": [
+  "t=5 kill after ready-row",
+  "t=5 slow before ready-row for 15 ticks"
+ ],
+ "runs": [
+  {
+   "run": 1,
+   "outcome": "1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop",
+   "properties": {
+    "b1-revoked-is-over": "not_exercised",
+    "b2-no-success-after-revoked-row": "not_exercised",
+    "b3-extension-has-its-row": "not_exercised",
+    "b4-failed-renewal-changes-nothing": "not_exercised",
+    "b5-one-fenced-attempt": "pass",
+    "b6-ends-with-its-lease": "not_exercised",
+    "b7-nothing-new-without-a-log": "not_exercised",
+    "b8-success-has-its-stop-row": "pass",
+    "b9-runs-under-its-policy": "pass",
+    "b10-revocable-without-a-log": "not_exercised",
+    "b11-one-host-at-a-time": "not_exercised",
+    "b12-no-grant-after-revocation": "not_exercised",
+    "b13-granted-row-takes-effect": "not_exercised",
+    "b14-nothing-after-the-result": "pass",
+    "b15-no-orphan-beside-an-attempt": "pass"
+   },
+   "measurements": {
+    "commands_sent": 2,
+    "attempts_launched": 2,
+    "attempts_succeeded": 1,
+    "daemons_killed": 1,
+    "rows_not_written": 0,
+    "faults_not_struck": 0
+   }
+  }
+ ],
+ "volatile": {
+  "run_status": "success",
+  "inconclusive_because": [],
+  "outcome_seen": "1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop",
+  "violations": {},
+  "elapsed_ms": 17597,
+  "longest_standstill_ms": 7,
+  "exit_statuses": {
+   "1": 125,
+   "2": 0
+  },
+  "audit_verify": 0,
+  "harness_changed_since": false,
+  "binary": {
+   "binary_sha256": "a037f0598bb1e1b3a2fbc3207c6f95e28238b6692f61fcc27a4e26ab14259337",
+   "archive_sha256": "27b7e00f1bca72964d8cef590bb05831c11657abc5b85f2ef24866b71fc90016"
+  },
+  "binaries": {
+   "source_sha256": "27b7e00f1bca72964d8cef590bb05831c11657abc5b85f2ef24866b71fc90016",
+   "broker_sha256": "c164cc409e6cc3d5bfb93c234693f4a07fa3972b04a486073d5cd64259e1f89d",
+   "brokerd_sha256": "a037f0598bb1e1b3a2fbc3207c6f95e28238b6692f61fcc27a4e26ab14259337",
+   "broker-sandbox-shim_sha256": "33f186e5408fb64d60561f03c0c6e2a8e8d485027a79c10887300952701d6dd7",
+   "steps_sha256": "a2a2a212ff7aba4e017ef7e7fcf7be7ca492fdcc09201884b7ab1e0d63fc0173",
+   "rustc": "rustc 1.96.0 (ac68faa20 2026-05-25)"
+  },
+  "host": "Linux 7.0.0-1020-azure x86_64"
+ }
+}

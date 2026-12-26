@@ -1,0 +1,718 @@
+{
+  "schema": "chronos-campaign-report/1",
+  "evidence_class": "comparison of a simulated result with an implementation test",
+  "name": "sandbox-authority-169912a",
+  "campaign": {
+    "file": "sandbox-authority-169912a.json",
+    "sha256": "dbf2d9f651f8e9b22339112d4ed8f99f096e0934050edec66d73c911ca2d0436"
+  },
+  "written": {
+    "when": "before any run",
+    "note": "Written on 2026-12-26, before any run of these scenarios on the real program (EXP-0089). The harness had run 22 other scenarios and 24 made to test the harness itself, here and in CI (EXP-0088). Those runs are not part of the campaign. A first version of this file was replaced after an independent AI review, before any run: eight of its scenarios could not give a fair result. A second look at the new scenarios led to corrections of this text and of two descriptions, also before any run."
+  },
+  "accepts": "nothing",
+  "system": "sandbox",
+  "system_revision": "169912a132ebc407c009d09f58603424196153e9",
+  "harness": "sandbox code/tests/chronos-authority",
+  "harness_revision": "447138d894ac7cefb04ffd987266b8f16b5d7c1a",
+  "status": "agrees",
+  "runs_expected": 460,
+  "runs_compared": 460,
+  "gaps": [],
+  "verdicts": {
+    "agree": 6620,
+    "reproduced": 50,
+    "discrepancy": 0,
+    "not_observable": 90,
+    "not_exercised": 7930
+  },
+  "discrepancies": 0,
+  "notable": [
+    {
+      "platform": "linux-x86_64",
+      "scenario": "fences-revoked-then-newer",
+      "property": "b10-revocable-without-a-log",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "fences-revoked-then-newer-169912a-run-1",
+        "fences-revoked-then-newer-169912a-run-2",
+        "fences-revoked-then-newer-169912a-run-3",
+        "fences-revoked-then-newer-169912a-run-4",
+        "fences-revoked-then-newer-169912a-run-5",
+        "fences-revoked-then-newer-169912a-run-6",
+        "fences-revoked-then-newer-169912a-run-7",
+        "fences-revoked-then-newer-169912a-run-8",
+        "fences-revoked-then-newer-169912a-run-9",
+        "fences-revoked-then-newer-169912a-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "leases-revoked-then-renewed-2",
+      "property": "b10-revocable-without-a-log",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "leases-revoked-then-renewed-2-169912a-run-1",
+        "leases-revoked-then-renewed-2-169912a-run-2",
+        "leases-revoked-then-renewed-2-169912a-run-3",
+        "leases-revoked-then-renewed-2-169912a-run-4",
+        "leases-revoked-then-renewed-2-169912a-run-5",
+        "leases-revoked-then-renewed-2-169912a-run-6",
+        "leases-revoked-then-renewed-2-169912a-run-7",
+        "leases-revoked-then-renewed-2-169912a-run-8",
+        "leases-revoked-then-renewed-2-169912a-run-9",
+        "leases-revoked-then-renewed-2-169912a-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "leases-revoked-then-renewed",
+      "property": "b10-revocable-without-a-log",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "leases-revoked-then-renewed-169912a-run-1",
+        "leases-revoked-then-renewed-169912a-run-2",
+        "leases-revoked-then-renewed-169912a-run-3",
+        "leases-revoked-then-renewed-169912a-run-4",
+        "leases-revoked-then-renewed-169912a-run-5",
+        "leases-revoked-then-renewed-169912a-run-6",
+        "leases-revoked-then-renewed-169912a-run-7",
+        "leases-revoked-then-renewed-169912a-run-8",
+        "leases-revoked-then-renewed-169912a-run-9",
+        "leases-revoked-then-renewed-169912a-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "revocations-workload-revoked",
+      "property": "b10-revocable-without-a-log",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "revocations-workload-revoked-169912a-run-1",
+        "revocations-workload-revoked-169912a-run-2",
+        "revocations-workload-revoked-169912a-run-3",
+        "revocations-workload-revoked-169912a-run-4",
+        "revocations-workload-revoked-169912a-run-5",
+        "revocations-workload-revoked-169912a-run-6",
+        "revocations-workload-revoked-169912a-run-7",
+        "revocations-workload-revoked-169912a-run-8",
+        "revocations-workload-revoked-169912a-run-9",
+        "revocations-workload-revoked-169912a-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "servers-revoked-2",
+      "property": "b10-revocable-without-a-log",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "servers-revoked-2-169912a-run-1",
+        "servers-revoked-2-169912a-run-2",
+        "servers-revoked-2-169912a-run-3",
+        "servers-revoked-2-169912a-run-4",
+        "servers-revoked-2-169912a-run-5",
+        "servers-revoked-2-169912a-run-6",
+        "servers-revoked-2-169912a-run-7",
+        "servers-revoked-2-169912a-run-8",
+        "servers-revoked-2-169912a-run-9",
+        "servers-revoked-2-169912a-run-10"
+      ]
+    }
+  ],
+  "platforms": [
+    {
+      "platform": "linux-x86_64",
+      "binary_sha256": "aac75cba0cf271bd40b13ce26440459dd3925bee827d371dfbc0cc73621807f5",
+      "archive_sha256": "9779b48ad8f3b25e091190a351d19aecd0fc0d8e39da3253b02b8fcd09ce41bd",
+      "runs_expected": 460,
+      "runs_compared": 460,
+      "verdicts": {
+        "agree": 6620,
+        "reproduced": 50,
+        "discrepancy": 0,
+        "not_observable": 90,
+        "not_exercised": 7930
+      },
+      "scenarios": [
+        {
+          "scenario": "capability-not-stored",
+          "model": "sandbox-authority-169912a",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 150
+          }
+        },
+        {
+          "scenario": "ends-between-row-and-file",
+          "model": "sandbox-authority-169912a",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 160
+          }
+        },
+        {
+          "scenario": "fences-fenced-and-not",
+          "model": "sandbox-authority-169912a",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 160
+          }
+        },
+        {
+          "scenario": "fences-newer-while-it-runs",
+          "model": "sandbox-authority-169912a",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 200
+          }
+        },
+        {
+          "scenario": "fences-older-after-newer",
+          "model": "sandbox-authority-169912a",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 190
+          }
+        },
+        {
+          "scenario": "fences-revoked-then-newer-2",
+          "model": "sandbox-authority-169912a",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 180
+          }
+        },
+        {
+          "scenario": "fences-revoked-then-newer-3",
+          "model": "sandbox-authority-169912a",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 160
+          }
+        },
+        {
+          "scenario": "fences-revoked-then-newer",
+          "model": "sandbox-authority-169912a",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 180,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 130
+          }
+        },
+        {
+          "scenario": "fences-three-in-order",
+          "model": "sandbox-authority-169912a",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 170
+          }
+        },
+        {
+          "scenario": "leases-lease-ends",
+          "model": "sandbox-authority-169912a",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 60,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 250
+          }
+        },
+        {
+          "scenario": "leases-renewed-by-another-fence",
+          "model": "sandbox-authority-169912a",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 190
+          }
+        },
+        {
+          "scenario": "leases-renewed",
+          "model": "sandbox-authority-169912a",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 110,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 180
+          }
+        },
+        {
+          "scenario": "leases-renewed-then-revoked",
+          "model": "sandbox-authority-169912a",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 150
+          }
+        },
+        {
+          "scenario": "leases-renewed-too-late",
+          "model": "sandbox-authority-169912a",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 170
+          }
+        },
+        {
+          "scenario": "leases-revoked-then-renewed-2",
+          "model": "sandbox-authority-169912a",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 10,
+            "not_exercised": 150
+          }
+        },
+        {
+          "scenario": "leases-revoked-then-renewed",
+          "model": "sandbox-authority-169912a",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 10,
+            "not_exercised": 140
+          }
+        },
+        {
+          "scenario": "no-faults-capability-again-then-revoke-workload",
+          "model": "sandbox-authority-169912a",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 180,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 140
+          }
+        },
+        {
+          "scenario": "no-faults-capability-revoke-capability-then-revoke-for-a-while",
+          "model": "sandbox-authority-169912a",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 150
+          }
+        },
+        {
+          "scenario": "no-faults-fenced-renew-then-renew",
+          "model": "sandbox-authority-169912a",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 10,
+            "not_exercised": 190
+          }
+        },
+        {
+          "scenario": "no-faults-fenced-revoke-workload-then-older",
+          "model": "sandbox-authority-169912a",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 150
+          }
+        },
+        {
+          "scenario": "no-faults-leased-again-then-revoke-workload",
+          "model": "sandbox-authority-169912a",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 180
+          }
+        },
+        {
+          "scenario": "no-faults-leased-older-then-revoke-workload",
+          "model": "sandbox-authority-169912a",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 180
+          }
+        },
+        {
+          "scenario": "no-faults-plain-again-then-revoke-workload",
+          "model": "sandbox-authority-169912a",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 180,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 140
+          }
+        },
+        {
+          "scenario": "no-faults-plain-renew-then-renew",
+          "model": "sandbox-authority-169912a",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 200
+          }
+        },
+        {
+          "scenario": "no-faults-with-outputs-again-then-renew",
+          "model": "sandbox-authority-169912a",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 10,
+            "not_exercised": 190
+          }
+        },
+        {
+          "scenario": "no-faults-with-outputs-renew-then-renew",
+          "model": "sandbox-authority-169912a",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 10,
+            "not_exercised": 190
+          }
+        },
+        {
+          "scenario": "outputs-capability-revoked",
+          "model": "sandbox-authority-169912a",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 180
+          }
+        },
+        {
+          "scenario": "outputs-lease-ends",
+          "model": "sandbox-authority-169912a",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 180
+          }
+        },
+        {
+          "scenario": "outputs-read-to-the-end",
+          "model": "sandbox-authority-169912a",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 190
+          }
+        },
+        {
+          "scenario": "outputs-renewed",
+          "model": "sandbox-authority-169912a",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 110,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 210
+          }
+        },
+        {
+          "scenario": "outputs-renewed-then-newer",
+          "model": "sandbox-authority-169912a",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 110,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 10,
+            "not_exercised": 200
+          }
+        },
+        {
+          "scenario": "outputs-revoked-after-reading",
+          "model": "sandbox-authority-169912a",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 190
+          }
+        },
+        {
+          "scenario": "outputs-revoked",
+          "model": "sandbox-authority-169912a",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 150
+          }
+        },
+        {
+          "scenario": "revocations-revoked-for-a-while-2",
+          "model": "sandbox-authority-169912a",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 160
+          }
+        },
+        {
+          "scenario": "revocations-revoked-for-a-while-3",
+          "model": "sandbox-authority-169912a",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 180
+          }
+        },
+        {
+          "scenario": "revocations-revoked-for-a-while",
+          "model": "sandbox-authority-169912a",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 180,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 140
+          }
+        },
+        {
+          "scenario": "revocations-revoked-then-again",
+          "model": "sandbox-authority-169912a",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 180
+          }
+        },
+        {
+          "scenario": "revocations-revoked-twice",
+          "model": "sandbox-authority-169912a",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 110,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 210
+          }
+        },
+        {
+          "scenario": "revocations-two-attempts-one-revoked",
+          "model": "sandbox-authority-169912a",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 100,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 210
+          }
+        },
+        {
+          "scenario": "revocations-workload-revoked",
+          "model": "sandbox-authority-169912a",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 180,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 130
+          }
+        },
+        {
+          "scenario": "servers-call-ends-first",
+          "model": "sandbox-authority-169912a",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 180
+          }
+        },
+        {
+          "scenario": "servers-call-outlives-it",
+          "model": "sandbox-authority-169912a",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 190
+          }
+        },
+        {
+          "scenario": "servers-newer-fence-after-its-end",
+          "model": "sandbox-authority-169912a",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 180
+          }
+        },
+        {
+          "scenario": "servers-revoked-2",
+          "model": "sandbox-authority-169912a",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 190,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 120
+          }
+        },
+        {
+          "scenario": "servers-revoked-before-it-starts",
+          "model": "sandbox-authority-169912a",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 160
+          }
+        },
+        {
+          "scenario": "servers-revoked",
+          "model": "sandbox-authority-169912a",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 150
+          }
+        }
+      ]
+    }
+  ],
+  "review_required": [
+    {
+      "who": "the Sandbox maintainer",
+      "what": "whether each predicted behaviour is the intended one, above all where a check is predicted to fail"
+    },
+    {
+      "who": "an AI agent that wrote neither the model nor the harness nor Sandbox (ADR-0071)",
+      "what": "that the runs can be reproduced, that the evidence is intact, and that the harness detects the faults it claims to"
+    }
+  ],
+  "limitations": [
+    "No status accepts a release or replaces a review. The reviews the campaign requires are not recorded here.",
+    "agrees means that every stated run is there and none differs from its prediction. It is not a proof.",
+    "A binary's digest is what the harness wrote in the observation. Nothing here ran or hashed a binary.",
+    "Observed runs are implementation tests on the stated platforms, not production observations or benchmarks."
+  ]
+}

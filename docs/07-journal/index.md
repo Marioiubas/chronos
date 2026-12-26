@@ -127,6 +127,7 @@ explain-back observations separately from generated code explanations.
 - [2026-12-25 — The first part for main](2026-12-25-first-part-for-main.md)
 - [2026-12-26 — T19 to T21 are repaired](2026-12-26-sandbox-fifth-repair.md)
 - [2026-12-26 — A model of the repair of T19 to T21](2026-12-26-sandbox-row-on-model.md)
+- [2026-12-26 — 1,320 runs and no surprise](2026-12-26-sandbox-campaign-runs.md)
 - [2026-12-26 — Predictions before any run](2026-12-26-sandbox-predictions.md)
 - [2026-12-26 — A harness on the real Sandbox](2026-12-26-sandbox-authority-harness.md)
 

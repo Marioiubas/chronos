@@ -1,0 +1,87 @@
+{
+ "schema": "chronos-observation/1",
+ "evidence_class": "implementation test (Sandbox, local host)",
+ "name": "outputs-renewed-4ede5de-run-7",
+ "system": {
+  "name": "sandbox",
+  "revision": "4ede5de73e5de67222cb72b639e5b8c7723c0d80"
+ },
+ "harness": {
+  "name": "sandbox code/tests/chronos-authority",
+  "revision": "447138d894ac7cefb04ffd987266b8f16b5d7c1a"
+ },
+ "scenario": {
+  "file": "outputs-renewed.json",
+  "sha256": "fc9a6100d887a3d05e6d33ba5119336c0451236892a09cadedccf52bef4b6a8e"
+ },
+ "time_mapping": "1 tick = 100 ms for the start of commands, work, leases, reading and faults; a step takes as long as it takes, and Sandbox counts leases in whole seconds",
+ "injected": [
+  "t=35 kill before stop-row"
+ ],
+ "runs": [
+  {
+   "run": 1,
+   "outcome": "1:error/broker_unavailable 2:ok log:1.session.start,1.session.ready,2.lease.renewed",
+   "properties": {
+    "b1-revoked-is-over": "not_exercised",
+    "b2-no-success-after-revoked-row": "not_exercised",
+    "b3-extension-has-its-row": "pass",
+    "b4-failed-renewal-changes-nothing": "not_exercised",
+    "b5-one-fenced-attempt": "not_exercised",
+    "b6-ends-with-its-lease": "not_exercised",
+    "b7-nothing-new-without-a-log": "not_exercised",
+    "b8-success-has-its-stop-row": "not_exercised",
+    "b9-runs-under-its-policy": "pass",
+    "b10-revocable-without-a-log": "not_exercised",
+    "b11-one-host-at-a-time": "not_exercised",
+    "b12-no-grant-after-revocation": "not_exercised",
+    "b13-granted-row-takes-effect": "not_exercised",
+    "b14-nothing-after-the-result": "pass",
+    "b15-no-orphan-beside-an-attempt": "not_exercised",
+    "b16-revoked-while-there": "not_exercised",
+    "b17-over-is-granted-nothing": "not_exercised",
+    "b18-over-is-ended-soon": "not_exercised",
+    "b19-over-cannot-succeed": "not_exercised",
+    "b20-servers-end-too": "not_exercised",
+    "b21-an-end-has-its-row": "not_exercised",
+    "b22-over-is-read-no-further": "not_exercised",
+    "b23-unrecorded-is-not-claimed": "not_exercised"
+   },
+   "measurements": {
+    "commands_sent": 2,
+    "attempts_launched": 1,
+    "attempts_succeeded": 0,
+    "daemons_killed": 1,
+    "rows_not_written": 0,
+    "faults_not_struck": 0
+   }
+  }
+ ],
+ "volatile": {
+  "run_status": "success",
+  "inconclusive_because": [],
+  "outcome_seen": "1:error/broker_unavailable 2:ok log:1.session.start,1.session.ready,2.lease.renewed",
+  "violations": {},
+  "elapsed_ms": 12967,
+  "longest_standstill_ms": 5,
+  "exit_statuses": {
+   "1": 125,
+   "2": 0
+  },
+  "audit_verify": 0,
+  "harness_changed_since": false,
+  "binary": {
+   "binary_sha256": "8fe820436660d1203d1ed0f8b5e2baedeb22214ff1fab5617b068e49c6d6914a",
+   "archive_sha256": "4fb060b599ff1cfc54e56d979149bb872fec48555659f9bf376495225a7cac9b"
+  },
+  "binaries": {
+   "source_sha256": "4fb060b599ff1cfc54e56d979149bb872fec48555659f9bf376495225a7cac9b",
+   "broker_sha256": "cf56525c0028ee9eb839464c0fa99e7ab31bbfd6c401881ae5114d6fbf447002",
+   "brokerd_sha256": "8fe820436660d1203d1ed0f8b5e2baedeb22214ff1fab5617b068e49c6d6914a",
+   "broker-sandbox-shim_sha256": "7b4ea8de7023f41cd97dc4f64b269e61311b7656aadd0277f50610da75da5e5e",
+   "steps_sha256": "a2a2a212ff7aba4e017ef7e7fcf7be7ca492fdcc09201884b7ab1e0d63fc0173",
+   "rustc": "rustc 1.96.0 (ac68faa20 2026-05-25)"
+  },
+  "host": "Linux 7.0.0-1020-azure x86_64"
+ }
+}

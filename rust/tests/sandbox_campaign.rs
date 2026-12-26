@@ -887,3 +887,26 @@ fn the_three_campaigns_are_whole() {
         }
     }
 }
+
+/// The runs of 2026-12-26 on the real program (EXP-0090), compared again with the predictions that were made before them. This holds
+/// only as long as nobody changes a prediction, a scenario, a campaign file or a run.
+#[test]
+fn the_runs_agree_with_the_predictions() {
+    let data = "docs/06-experiments/data/exp-0090";
+    for (model, runs) in PINS.into_iter().zip([400, 460, 460]) {
+        let pin = model.rsplit('-').next().unwrap();
+        let file = format!("rust/campaigns/{model}.json");
+        let observations = format!("{data}/observations/{pin}");
+        let out = std::env::temp_dir().join(format!("chronos-{model}-{}", std::process::id()));
+        let done = chronos(&["campaign", &file, &observations, out.to_str().unwrap()]);
+        let said = String::from_utf8(done.stdout).unwrap();
+        assert!(done.status.success(), "{model}: {said}");
+        let all = format!("agrees: {runs} of {runs} runs compared, 0 gaps, 0 discrepancies");
+        assert_eq!(said.lines().last(), Some(&*all));
+        let name = format!("{model}-campaign.json");
+        let made = std::fs::read_to_string(out.join(name)).unwrap();
+        let kept = root().join(format!("{data}/results/{pin}.json"));
+        assert_eq!(made, std::fs::read_to_string(kept).unwrap(), "{model}");
+        std::fs::remove_dir_all(out).unwrap();
+    }
+}

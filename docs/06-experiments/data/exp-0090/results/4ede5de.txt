@@ -1,0 +1,20 @@
+# campaign sandbox-authority-4ede5de: Sandbox 4ede5de73e5de67222cb72b639e5b8c7723c0d80, 1 platforms, 46 scenarios, 10 runs of each: 460 runs expected
+# linux-x86_64: 460 of 460 runs compared, 13770 verdicts: 5829 agree, 130 reproduced, 0 discrepancy, 90 not_observable, 7721 not_exercised
+# linux-x86_64 ends-between-row-and-file: b18-over-is-ended-soon reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 fences-revoked-then-newer-3: b18-over-is-ended-soon reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 fences-revoked-then-newer: b10-revocable-without-a-log reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 leases-renewed-then-revoked: b18-over-is-ended-soon reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 leases-revoked-then-renewed-2: b10-revocable-without-a-log reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 leases-revoked-then-renewed: b10-revocable-without-a-log reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 outputs-revoked: b22-over-is-read-no-further reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 revocations-revoked-for-a-while-2: b18-over-is-ended-soon reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 revocations-workload-revoked: b10-revocable-without-a-log reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 servers-revoked-2: b10-revocable-without-a-log reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 servers-revoked-before-it-starts: b18-over-is-ended-soon reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 servers-revoked: b18-over-is-ended-soon reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 servers-revoked: b20-servers-end-too reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+wrote OUT/final/4ede5de/sandbox-authority-4ede5de-campaign.json
+wrote OUT/final/4ede5de/sandbox-authority-4ede5de-verdicts.csv
+wrote OUT/final/4ede5de/sandbox-authority-4ede5de-campaign-evidence.json (evidence manifest)
+# this accepts nothing; still to be reviewed by: the Sandbox maintainer; an AI agent that wrote neither the model nor the harness nor Sandbox (ADR-0071)
+agrees: 460 of 460 runs compared, 0 gaps, 0 discrepancies

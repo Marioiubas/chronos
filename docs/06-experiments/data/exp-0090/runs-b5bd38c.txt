@@ -1,0 +1,931 @@
+success      capability-not-stored-b5bd38c-run-1
+             1:succeeded 2:error log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop
+             failed: b2
+success      ends-between-row-and-file-b5bd38c-run-1
+             1:succeeded 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b2
+success      fences-fenced-and-not-b5bd38c-run-1
+             1:cancelled/superseded 2:refused/superseded 3:succeeded log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+success      fences-newer-while-it-runs-b5bd38c-run-1
+             1:error/broker_unavailable 2:error/broker_unavailable 3:refused/superseded log:1.session.start,1.session.ready,3.launch_refused
+success      fences-older-after-newer-b5bd38c-run-1
+             1:succeeded 2:refused/superseded 3:error/broker_unavailable log:1.session.start,1.session.ready,2.launch_refused,3.session.start,3.session.ready
+             failed: b8
+success      fences-revoked-then-newer-2-b5bd38c-run-1
+             1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,3.session.start,3.session.ready,3.session.stop
+             failed: b2
+success      fences-revoked-then-newer-3-b5bd38c-run-1
+             1:error/broker_unavailable 2:lost 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused
+success      fences-revoked-then-newer-b5bd38c-run-1
+             1:cancelled/superseded 2:error 3:succeeded log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+             failed: b10
+success      fences-three-in-order-b5bd38c-run-1
+             1:refused/broker_unavailable 2:cancelled/superseded 3:succeeded log:1.launch_refused,2.session.start,2.session.ready,2.session.stop,3.session.start,3.session.ready,3.session.stop
+success      leases-lease-ends-b5bd38c-run-1
+             1:refused/broker_unavailable 2:error/broker_unavailable log:1.launch_refused,2.session.start
+success      leases-renewed-by-another-fence-b5bd38c-run-1
+             1:expired/lease_expired 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop
+success      leases-renewed-then-revoked-b5bd38c-run-1
+             1:expired/lease_expired 2:ok 3:error log:1.session.start,1.session.ready,2.lease.renewed,3.session.revoked,1.session.stop
+success      leases-renewed-too-late-b5bd38c-run-1
+             1:expired/lease_expired 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+success      leases-renewed-b5bd38c-run-1
+             1:error/broker_unavailable 2:error log:1.session.start,1.session.ready
+             failed: b3, b4, b7
+success      leases-revoked-then-renewed-2-b5bd38c-run-1
+             1:error/broker_unavailable 2:error 3:ok log:1.session.start,1.session.ready,3.lease.renewed
+             failed: b10
+success      leases-revoked-then-renewed-b5bd38c-run-1
+             1:expired/lease_expired 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+             failed: b3, b4, b7, b10
+success      no-faults-capability-again-then-revoke-workload-b5bd38c-run-1
+             1:cancelled/revoked 2:succeeded 3:ok log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop,3.session.revoked,1.session.stop
+success      no-faults-capability-revoke-capability-then-revoke-for-a-while-b5bd38c-run-1
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop,3.session.revoked
+success      no-faults-fenced-renew-then-renew-b5bd38c-run-1
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      no-faults-fenced-revoke-workload-then-older-b5bd38c-run-1
+             1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused
+success      no-faults-leased-again-then-revoke-workload-b5bd38c-run-1
+             1:expired/lease_expired 2:refused/superseded 3:ok log:1.session.start,1.session.ready,2.launch_refused,1.session.stop,3.session.revoked
+success      no-faults-leased-older-then-revoke-workload-b5bd38c-run-1
+             1:expired/lease_expired 2:refused/superseded 3:ok log:1.session.start,1.session.ready,2.launch_refused,1.session.stop,3.session.revoked
+success      no-faults-plain-again-then-revoke-workload-b5bd38c-run-1
+             1:cancelled/revoked 2:succeeded 3:ok log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop,3.session.revoked,1.session.stop
+success      no-faults-plain-renew-then-renew-b5bd38c-run-1
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      no-faults-with-outputs-again-then-renew-b5bd38c-run-1
+             1:succeeded 2:refused/superseded 3:error log:1.session.start,1.session.ready,2.launch_refused,1.session.stop
+success      no-faults-with-outputs-renew-then-renew-b5bd38c-run-1
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      outputs-capability-revoked-b5bd38c-run-1
+             1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,2.capability.revoked,3.session.start,3.session.ready,3.session.stop
+             failed: b2
+success      outputs-lease-ends-b5bd38c-run-1
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop
+success      outputs-read-to-the-end-b5bd38c-run-1
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop
+success      outputs-renewed-then-newer-b5bd38c-run-1
+             1:refused/launch_refused 2:error 3:error/broker_unavailable log:3.session.start,3.session.ready
+success      outputs-renewed-b5bd38c-run-1
+             1:error/broker_unavailable 2:ok log:1.session.start,1.session.ready,2.lease.renewed
+success      outputs-revoked-after-reading-b5bd38c-run-1
+             1:error/broker_unavailable 2:ok 3:refused/revoked log:1.session.start,2.session.revoked,3.launch_refused
+success      outputs-revoked-b5bd38c-run-1
+             1:succeeded 2:error 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.session.start,3.session.ready,3.session.stop
+             failed: b2
+success      revocations-revoked-for-a-while-2-b5bd38c-run-1
+             1:cancelled/revoked 2:ok 3:error/broker_unavailable log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+success      revocations-revoked-for-a-while-3-b5bd38c-run-1
+             1:error/broker_unavailable 2:ok 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,3.session.start,3.session.ready,3.session.stop
+success      revocations-revoked-for-a-while-b5bd38c-run-1
+             1:cancelled/revoked 2:ok 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.session.start,3.session.ready
+             failed: b8
+success      revocations-revoked-then-again-b5bd38c-run-1
+             1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+success      revocations-revoked-twice-b5bd38c-run-1
+             1:refused/launch_refused 2:error 3:error 4:succeeded log:2.session.revoked,3.session.revoked,4.session.start,4.session.ready,4.session.stop
+             failed: b2
+success      revocations-two-attempts-one-revoked-b5bd38c-run-1
+             1:error/broker_unavailable 2:error/broker_unavailable 3:ok log:1.session.start,1.session.ready,2.session.start,3.session.revoked
+success      revocations-workload-revoked-b5bd38c-run-1
+             1:error/broker_unavailable 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,3.session.start,3.session.ready
+             failed: b10
+success      capability-not-stored-b5bd38c-run-2
+             1:succeeded 2:error log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop
+             failed: b2
+success      ends-between-row-and-file-b5bd38c-run-2
+             1:succeeded 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b2
+success      fences-fenced-and-not-b5bd38c-run-2
+             1:cancelled/superseded 2:refused/superseded 3:succeeded log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+success      fences-newer-while-it-runs-b5bd38c-run-2
+             1:error/broker_unavailable 2:error/broker_unavailable 3:refused/superseded log:1.session.start,1.session.ready,3.launch_refused
+success      fences-older-after-newer-b5bd38c-run-2
+             1:succeeded 2:refused/superseded 3:error/broker_unavailable log:1.session.start,1.session.ready,2.launch_refused,3.session.start,3.session.ready
+             failed: b8
+success      fences-revoked-then-newer-2-b5bd38c-run-2
+             1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,3.session.start,3.session.ready,3.session.stop
+             failed: b2
+success      fences-revoked-then-newer-3-b5bd38c-run-2
+             1:error/broker_unavailable 2:lost 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused
+success      fences-revoked-then-newer-b5bd38c-run-2
+             1:cancelled/superseded 2:error 3:succeeded log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+             failed: b10
+success      fences-three-in-order-b5bd38c-run-2
+             1:refused/broker_unavailable 2:cancelled/superseded 3:succeeded log:1.launch_refused,2.session.start,2.session.ready,2.session.stop,3.session.start,3.session.ready,3.session.stop
+success      leases-lease-ends-b5bd38c-run-2
+             1:refused/broker_unavailable 2:error/broker_unavailable log:1.launch_refused,2.session.start
+success      leases-renewed-by-another-fence-b5bd38c-run-2
+             1:expired/lease_expired 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop
+success      leases-renewed-then-revoked-b5bd38c-run-2
+             1:expired/lease_expired 2:ok 3:error log:1.session.start,1.session.ready,2.lease.renewed,3.session.revoked,1.session.stop
+success      leases-renewed-too-late-b5bd38c-run-2
+             1:expired/lease_expired 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+success      leases-renewed-b5bd38c-run-2
+             1:error/broker_unavailable 2:error log:1.session.start,1.session.ready
+             failed: b3, b4, b7
+success      leases-revoked-then-renewed-2-b5bd38c-run-2
+             1:error/broker_unavailable 2:error 3:ok log:1.session.start,1.session.ready,3.lease.renewed
+             failed: b10
+success      leases-revoked-then-renewed-b5bd38c-run-2
+             1:expired/lease_expired 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+             failed: b3, b4, b7, b10
+success      no-faults-capability-again-then-revoke-workload-b5bd38c-run-2
+             1:cancelled/revoked 2:succeeded 3:ok log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop,3.session.revoked,1.session.stop
+success      no-faults-capability-revoke-capability-then-revoke-for-a-while-b5bd38c-run-2
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop,3.session.revoked
+success      no-faults-fenced-renew-then-renew-b5bd38c-run-2
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      no-faults-fenced-revoke-workload-then-older-b5bd38c-run-2
+             1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused
+success      no-faults-leased-again-then-revoke-workload-b5bd38c-run-2
+             1:expired/lease_expired 2:refused/superseded 3:ok log:1.session.start,1.session.ready,2.launch_refused,1.session.stop,3.session.revoked
+success      no-faults-leased-older-then-revoke-workload-b5bd38c-run-2
+             1:expired/lease_expired 2:refused/superseded 3:ok log:1.session.start,1.session.ready,2.launch_refused,1.session.stop,3.session.revoked
+success      no-faults-plain-again-then-revoke-workload-b5bd38c-run-2
+             1:cancelled/revoked 2:succeeded 3:ok log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop,3.session.revoked,1.session.stop
+success      no-faults-plain-renew-then-renew-b5bd38c-run-2
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      no-faults-with-outputs-again-then-renew-b5bd38c-run-2
+             1:succeeded 2:refused/superseded 3:error log:1.session.start,1.session.ready,2.launch_refused,1.session.stop
+success      no-faults-with-outputs-renew-then-renew-b5bd38c-run-2
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      outputs-capability-revoked-b5bd38c-run-2
+             1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,2.capability.revoked,3.session.start,3.session.ready,3.session.stop
+             failed: b2
+success      outputs-lease-ends-b5bd38c-run-2
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop
+success      outputs-read-to-the-end-b5bd38c-run-2
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop
+success      outputs-renewed-then-newer-b5bd38c-run-2
+             1:refused/launch_refused 2:error 3:error/broker_unavailable log:3.session.start,3.session.ready
+success      outputs-renewed-b5bd38c-run-2
+             1:error/broker_unavailable 2:ok log:1.session.start,1.session.ready,2.lease.renewed
+success      outputs-revoked-after-reading-b5bd38c-run-2
+             1:error/broker_unavailable 2:ok 3:refused/revoked log:1.session.start,2.session.revoked,3.launch_refused
+success      outputs-revoked-b5bd38c-run-2
+             1:succeeded 2:error 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.session.start,3.session.ready,3.session.stop
+             failed: b2
+success      revocations-revoked-for-a-while-2-b5bd38c-run-2
+             1:cancelled/revoked 2:ok 3:error/broker_unavailable log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+success      revocations-revoked-for-a-while-3-b5bd38c-run-2
+             1:error/broker_unavailable 2:ok 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,3.session.start,3.session.ready,3.session.stop
+success      revocations-revoked-for-a-while-b5bd38c-run-2
+             1:cancelled/revoked 2:ok 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.session.start,3.session.ready
+             failed: b8
+success      revocations-revoked-then-again-b5bd38c-run-2
+             1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+success      revocations-revoked-twice-b5bd38c-run-2
+             1:refused/launch_refused 2:error 3:error 4:succeeded log:2.session.revoked,3.session.revoked,4.session.start,4.session.ready,4.session.stop
+             failed: b2
+success      revocations-two-attempts-one-revoked-b5bd38c-run-2
+             1:error/broker_unavailable 2:error/broker_unavailable 3:ok log:1.session.start,1.session.ready,2.session.start,3.session.revoked
+success      revocations-workload-revoked-b5bd38c-run-2
+             1:error/broker_unavailable 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,3.session.start,3.session.ready
+             failed: b10
+success      capability-not-stored-b5bd38c-run-3
+             1:succeeded 2:error log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop
+             failed: b2
+success      ends-between-row-and-file-b5bd38c-run-3
+             1:succeeded 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b2
+success      fences-fenced-and-not-b5bd38c-run-3
+             1:cancelled/superseded 2:refused/superseded 3:succeeded log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+success      fences-newer-while-it-runs-b5bd38c-run-3
+             1:error/broker_unavailable 2:error/broker_unavailable 3:refused/superseded log:1.session.start,1.session.ready,3.launch_refused
+success      fences-older-after-newer-b5bd38c-run-3
+             1:succeeded 2:refused/superseded 3:error/broker_unavailable log:1.session.start,1.session.ready,2.launch_refused,3.session.start,3.session.ready
+             failed: b8
+success      fences-revoked-then-newer-2-b5bd38c-run-3
+             1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,3.session.start,3.session.ready,3.session.stop
+             failed: b2
+success      fences-revoked-then-newer-3-b5bd38c-run-3
+             1:error/broker_unavailable 2:lost 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused
+success      fences-revoked-then-newer-b5bd38c-run-3
+             1:cancelled/superseded 2:error 3:succeeded log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+             failed: b10
+success      fences-three-in-order-b5bd38c-run-3
+             1:refused/broker_unavailable 2:cancelled/superseded 3:succeeded log:1.launch_refused,2.session.start,2.session.ready,2.session.stop,3.session.start,3.session.ready,3.session.stop
+success      leases-lease-ends-b5bd38c-run-3
+             1:refused/broker_unavailable 2:error/broker_unavailable log:1.launch_refused,2.session.start
+success      leases-renewed-by-another-fence-b5bd38c-run-3
+             1:expired/lease_expired 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop
+success      leases-renewed-then-revoked-b5bd38c-run-3
+             1:expired/lease_expired 2:ok 3:error log:1.session.start,1.session.ready,2.lease.renewed,3.session.revoked,1.session.stop
+success      leases-renewed-too-late-b5bd38c-run-3
+             1:expired/lease_expired 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+success      leases-renewed-b5bd38c-run-3
+             1:error/broker_unavailable 2:error log:1.session.start,1.session.ready
+             failed: b3, b4, b7
+success      leases-revoked-then-renewed-2-b5bd38c-run-3
+             1:error/broker_unavailable 2:error 3:ok log:1.session.start,1.session.ready,3.lease.renewed
+             failed: b10
+success      leases-revoked-then-renewed-b5bd38c-run-3
+             1:expired/lease_expired 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+             failed: b3, b4, b7, b10
+success      no-faults-capability-again-then-revoke-workload-b5bd38c-run-3
+             1:cancelled/revoked 2:succeeded 3:ok log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop,3.session.revoked,1.session.stop
+success      no-faults-capability-revoke-capability-then-revoke-for-a-while-b5bd38c-run-3
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop,3.session.revoked
+success      no-faults-fenced-renew-then-renew-b5bd38c-run-3
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      no-faults-fenced-revoke-workload-then-older-b5bd38c-run-3
+             1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused
+success      no-faults-leased-again-then-revoke-workload-b5bd38c-run-3
+             1:expired/lease_expired 2:refused/superseded 3:ok log:1.session.start,1.session.ready,2.launch_refused,1.session.stop,3.session.revoked
+success      no-faults-leased-older-then-revoke-workload-b5bd38c-run-3
+             1:expired/lease_expired 2:refused/superseded 3:ok log:1.session.start,1.session.ready,2.launch_refused,1.session.stop,3.session.revoked
+success      no-faults-plain-again-then-revoke-workload-b5bd38c-run-3
+             1:cancelled/revoked 2:succeeded 3:ok log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop,3.session.revoked,1.session.stop
+success      no-faults-plain-renew-then-renew-b5bd38c-run-3
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      no-faults-with-outputs-again-then-renew-b5bd38c-run-3
+             1:succeeded 2:refused/superseded 3:error log:1.session.start,1.session.ready,2.launch_refused,1.session.stop
+success      no-faults-with-outputs-renew-then-renew-b5bd38c-run-3
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      outputs-capability-revoked-b5bd38c-run-3
+             1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,2.capability.revoked,3.session.start,3.session.ready,3.session.stop
+             failed: b2
+success      outputs-lease-ends-b5bd38c-run-3
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop
+success      outputs-read-to-the-end-b5bd38c-run-3
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop
+success      outputs-renewed-then-newer-b5bd38c-run-3
+             1:refused/launch_refused 2:error 3:error/broker_unavailable log:3.session.start,3.session.ready
+success      outputs-renewed-b5bd38c-run-3
+             1:error/broker_unavailable 2:ok log:1.session.start,1.session.ready,2.lease.renewed
+success      outputs-revoked-after-reading-b5bd38c-run-3
+             1:error/broker_unavailable 2:ok 3:refused/revoked log:1.session.start,2.session.revoked,3.launch_refused
+success      outputs-revoked-b5bd38c-run-3
+             1:succeeded 2:error 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.session.start,3.session.ready,3.session.stop
+             failed: b2
+success      revocations-revoked-for-a-while-2-b5bd38c-run-3
+             1:cancelled/revoked 2:ok 3:error/broker_unavailable log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+success      revocations-revoked-for-a-while-3-b5bd38c-run-3
+             1:error/broker_unavailable 2:ok 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,3.session.start,3.session.ready,3.session.stop
+success      revocations-revoked-for-a-while-b5bd38c-run-3
+             1:cancelled/revoked 2:ok 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.session.start,3.session.ready
+             failed: b8
+success      revocations-revoked-then-again-b5bd38c-run-3
+             1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+success      revocations-revoked-twice-b5bd38c-run-3
+             1:refused/launch_refused 2:error 3:error 4:succeeded log:2.session.revoked,3.session.revoked,4.session.start,4.session.ready,4.session.stop
+             failed: b2
+success      revocations-two-attempts-one-revoked-b5bd38c-run-3
+             1:error/broker_unavailable 2:error/broker_unavailable 3:ok log:1.session.start,1.session.ready,2.session.start,3.session.revoked
+success      revocations-workload-revoked-b5bd38c-run-3
+             1:error/broker_unavailable 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,3.session.start,3.session.ready
+             failed: b10
+success      capability-not-stored-b5bd38c-run-4
+             1:succeeded 2:error log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop
+             failed: b2
+success      ends-between-row-and-file-b5bd38c-run-4
+             1:succeeded 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b2
+success      fences-fenced-and-not-b5bd38c-run-4
+             1:cancelled/superseded 2:refused/superseded 3:succeeded log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+success      fences-newer-while-it-runs-b5bd38c-run-4
+             1:error/broker_unavailable 2:error/broker_unavailable 3:refused/superseded log:1.session.start,1.session.ready,3.launch_refused
+success      fences-older-after-newer-b5bd38c-run-4
+             1:succeeded 2:refused/superseded 3:error/broker_unavailable log:1.session.start,1.session.ready,2.launch_refused,3.session.start,3.session.ready
+             failed: b8
+success      fences-revoked-then-newer-2-b5bd38c-run-4
+             1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,3.session.start,3.session.ready,3.session.stop
+             failed: b2
+success      fences-revoked-then-newer-3-b5bd38c-run-4
+             1:error/broker_unavailable 2:lost 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused
+success      fences-revoked-then-newer-b5bd38c-run-4
+             1:cancelled/superseded 2:error 3:succeeded log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+             failed: b10
+success      fences-three-in-order-b5bd38c-run-4
+             1:refused/broker_unavailable 2:cancelled/superseded 3:succeeded log:1.launch_refused,2.session.start,2.session.ready,2.session.stop,3.session.start,3.session.ready,3.session.stop
+success      leases-lease-ends-b5bd38c-run-4
+             1:refused/broker_unavailable 2:error/broker_unavailable log:1.launch_refused,2.session.start
+success      leases-renewed-by-another-fence-b5bd38c-run-4
+             1:expired/lease_expired 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop
+success      leases-renewed-then-revoked-b5bd38c-run-4
+             1:expired/lease_expired 2:ok 3:error log:1.session.start,1.session.ready,2.lease.renewed,3.session.revoked,1.session.stop
+success      leases-renewed-too-late-b5bd38c-run-4
+             1:expired/lease_expired 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+success      leases-renewed-b5bd38c-run-4
+             1:error/broker_unavailable 2:error log:1.session.start,1.session.ready
+             failed: b3, b4, b7
+success      leases-revoked-then-renewed-2-b5bd38c-run-4
+             1:error/broker_unavailable 2:error 3:ok log:1.session.start,1.session.ready,3.lease.renewed
+             failed: b10
+success      leases-revoked-then-renewed-b5bd38c-run-4
+             1:expired/lease_expired 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+             failed: b3, b4, b7, b10
+success      no-faults-capability-again-then-revoke-workload-b5bd38c-run-4
+             1:cancelled/revoked 2:succeeded 3:ok log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop,3.session.revoked,1.session.stop
+success      no-faults-capability-revoke-capability-then-revoke-for-a-while-b5bd38c-run-4
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop,3.session.revoked
+success      no-faults-fenced-renew-then-renew-b5bd38c-run-4
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      no-faults-fenced-revoke-workload-then-older-b5bd38c-run-4
+             1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused
+success      no-faults-leased-again-then-revoke-workload-b5bd38c-run-4
+             1:expired/lease_expired 2:refused/superseded 3:ok log:1.session.start,1.session.ready,2.launch_refused,1.session.stop,3.session.revoked
+success      no-faults-leased-older-then-revoke-workload-b5bd38c-run-4
+             1:expired/lease_expired 2:refused/superseded 3:ok log:1.session.start,1.session.ready,2.launch_refused,1.session.stop,3.session.revoked
+success      no-faults-plain-again-then-revoke-workload-b5bd38c-run-4
+             1:cancelled/revoked 2:succeeded 3:ok log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop,3.session.revoked,1.session.stop
+success      no-faults-plain-renew-then-renew-b5bd38c-run-4
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      no-faults-with-outputs-again-then-renew-b5bd38c-run-4
+             1:succeeded 2:refused/superseded 3:error log:1.session.start,1.session.ready,2.launch_refused,1.session.stop
+success      no-faults-with-outputs-renew-then-renew-b5bd38c-run-4
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      outputs-capability-revoked-b5bd38c-run-4
+             1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,2.capability.revoked,3.session.start,3.session.ready,3.session.stop
+             failed: b2
+success      outputs-lease-ends-b5bd38c-run-4
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop
+success      outputs-read-to-the-end-b5bd38c-run-4
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop
+success      outputs-renewed-then-newer-b5bd38c-run-4
+             1:refused/launch_refused 2:error 3:error/broker_unavailable log:3.session.start,3.session.ready
+success      outputs-renewed-b5bd38c-run-4
+             1:error/broker_unavailable 2:ok log:1.session.start,1.session.ready,2.lease.renewed
+success      outputs-revoked-after-reading-b5bd38c-run-4
+             1:error/broker_unavailable 2:ok 3:refused/revoked log:1.session.start,2.session.revoked,3.launch_refused
+success      outputs-revoked-b5bd38c-run-4
+             1:succeeded 2:error 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.session.start,3.session.ready,3.session.stop
+             failed: b2
+success      revocations-revoked-for-a-while-2-b5bd38c-run-4
+             1:cancelled/revoked 2:ok 3:error/broker_unavailable log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+success      revocations-revoked-for-a-while-3-b5bd38c-run-4
+             1:error/broker_unavailable 2:ok 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,3.session.start,3.session.ready,3.session.stop
+success      revocations-revoked-for-a-while-b5bd38c-run-4
+             1:cancelled/revoked 2:ok 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.session.start,3.session.ready
+             failed: b8
+success      revocations-revoked-then-again-b5bd38c-run-4
+             1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+success      revocations-revoked-twice-b5bd38c-run-4
+             1:refused/launch_refused 2:error 3:error 4:succeeded log:2.session.revoked,3.session.revoked,4.session.start,4.session.ready,4.session.stop
+             failed: b2
+success      revocations-two-attempts-one-revoked-b5bd38c-run-4
+             1:error/broker_unavailable 2:error/broker_unavailable 3:ok log:1.session.start,1.session.ready,2.session.start,3.session.revoked
+success      revocations-workload-revoked-b5bd38c-run-4
+             1:error/broker_unavailable 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,3.session.start,3.session.ready
+             failed: b10
+success      capability-not-stored-b5bd38c-run-5
+             1:succeeded 2:error log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop
+             failed: b2
+success      ends-between-row-and-file-b5bd38c-run-5
+             1:succeeded 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b2
+success      fences-fenced-and-not-b5bd38c-run-5
+             1:cancelled/superseded 2:refused/superseded 3:succeeded log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+success      fences-newer-while-it-runs-b5bd38c-run-5
+             1:error/broker_unavailable 2:error/broker_unavailable 3:refused/superseded log:1.session.start,1.session.ready,3.launch_refused
+success      fences-older-after-newer-b5bd38c-run-5
+             1:succeeded 2:refused/superseded 3:error/broker_unavailable log:1.session.start,1.session.ready,2.launch_refused,3.session.start,3.session.ready
+             failed: b8
+success      fences-revoked-then-newer-2-b5bd38c-run-5
+             1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,3.session.start,3.session.ready,3.session.stop
+             failed: b2
+success      fences-revoked-then-newer-3-b5bd38c-run-5
+             1:error/broker_unavailable 2:lost 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused
+success      fences-revoked-then-newer-b5bd38c-run-5
+             1:cancelled/superseded 2:error 3:succeeded log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+             failed: b10
+success      fences-three-in-order-b5bd38c-run-5
+             1:refused/broker_unavailable 2:cancelled/superseded 3:succeeded log:1.launch_refused,2.session.start,2.session.ready,2.session.stop,3.session.start,3.session.ready,3.session.stop
+success      leases-lease-ends-b5bd38c-run-5
+             1:refused/broker_unavailable 2:error/broker_unavailable log:1.launch_refused,2.session.start
+success      leases-renewed-by-another-fence-b5bd38c-run-5
+             1:expired/lease_expired 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop
+success      leases-renewed-then-revoked-b5bd38c-run-5
+             1:expired/lease_expired 2:ok 3:error log:1.session.start,1.session.ready,2.lease.renewed,3.session.revoked,1.session.stop
+success      leases-renewed-too-late-b5bd38c-run-5
+             1:expired/lease_expired 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+success      leases-renewed-b5bd38c-run-5
+             1:error/broker_unavailable 2:error log:1.session.start,1.session.ready
+             failed: b3, b4, b7
+success      leases-revoked-then-renewed-2-b5bd38c-run-5
+             1:error/broker_unavailable 2:error 3:ok log:1.session.start,1.session.ready,3.lease.renewed
+             failed: b10
+success      leases-revoked-then-renewed-b5bd38c-run-5
+             1:expired/lease_expired 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+             failed: b3, b4, b7, b10
+success      no-faults-capability-again-then-revoke-workload-b5bd38c-run-5
+             1:cancelled/revoked 2:succeeded 3:ok log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop,3.session.revoked,1.session.stop
+success      no-faults-capability-revoke-capability-then-revoke-for-a-while-b5bd38c-run-5
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop,3.session.revoked
+success      no-faults-fenced-renew-then-renew-b5bd38c-run-5
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      no-faults-fenced-revoke-workload-then-older-b5bd38c-run-5
+             1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused
+success      no-faults-leased-again-then-revoke-workload-b5bd38c-run-5
+             1:expired/lease_expired 2:refused/superseded 3:ok log:1.session.start,1.session.ready,2.launch_refused,1.session.stop,3.session.revoked
+success      no-faults-leased-older-then-revoke-workload-b5bd38c-run-5
+             1:expired/lease_expired 2:refused/superseded 3:ok log:1.session.start,1.session.ready,2.launch_refused,1.session.stop,3.session.revoked
+success      no-faults-plain-again-then-revoke-workload-b5bd38c-run-5
+             1:cancelled/revoked 2:succeeded 3:ok log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop,3.session.revoked,1.session.stop
+success      no-faults-plain-renew-then-renew-b5bd38c-run-5
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      no-faults-with-outputs-again-then-renew-b5bd38c-run-5
+             1:succeeded 2:refused/superseded 3:error log:1.session.start,1.session.ready,2.launch_refused,1.session.stop
+success      no-faults-with-outputs-renew-then-renew-b5bd38c-run-5
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      outputs-capability-revoked-b5bd38c-run-5
+             1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,2.capability.revoked,3.session.start,3.session.ready,3.session.stop
+             failed: b2
+success      outputs-lease-ends-b5bd38c-run-5
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop
+success      outputs-read-to-the-end-b5bd38c-run-5
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop
+success      outputs-renewed-then-newer-b5bd38c-run-5
+             1:refused/launch_refused 2:error 3:error/broker_unavailable log:3.session.start,3.session.ready
+success      outputs-renewed-b5bd38c-run-5
+             1:error/broker_unavailable 2:ok log:1.session.start,1.session.ready,2.lease.renewed
+success      outputs-revoked-after-reading-b5bd38c-run-5
+             1:error/broker_unavailable 2:ok 3:refused/revoked log:1.session.start,2.session.revoked,3.launch_refused
+success      outputs-revoked-b5bd38c-run-5
+             1:succeeded 2:error 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.session.start,3.session.ready,3.session.stop
+             failed: b2
+success      revocations-revoked-for-a-while-2-b5bd38c-run-5
+             1:cancelled/revoked 2:ok 3:error/broker_unavailable log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+success      revocations-revoked-for-a-while-3-b5bd38c-run-5
+             1:error/broker_unavailable 2:ok 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,3.session.start,3.session.ready,3.session.stop
+success      revocations-revoked-for-a-while-b5bd38c-run-5
+             1:cancelled/revoked 2:ok 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.session.start,3.session.ready
+             failed: b8
+success      revocations-revoked-then-again-b5bd38c-run-5
+             1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+success      revocations-revoked-twice-b5bd38c-run-5
+             1:refused/launch_refused 2:error 3:error 4:succeeded log:2.session.revoked,3.session.revoked,4.session.start,4.session.ready,4.session.stop
+             failed: b2
+success      revocations-two-attempts-one-revoked-b5bd38c-run-5
+             1:error/broker_unavailable 2:error/broker_unavailable 3:ok log:1.session.start,1.session.ready,2.session.start,3.session.revoked
+success      revocations-workload-revoked-b5bd38c-run-5
+             1:error/broker_unavailable 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,3.session.start,3.session.ready
+             failed: b10
+success      capability-not-stored-b5bd38c-run-6
+             1:succeeded 2:error log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop
+             failed: b2
+success      ends-between-row-and-file-b5bd38c-run-6
+             1:succeeded 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b2
+success      fences-fenced-and-not-b5bd38c-run-6
+             1:cancelled/superseded 2:refused/superseded 3:succeeded log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+success      fences-newer-while-it-runs-b5bd38c-run-6
+             1:error/broker_unavailable 2:error/broker_unavailable 3:refused/superseded log:1.session.start,1.session.ready,3.launch_refused
+success      fences-older-after-newer-b5bd38c-run-6
+             1:succeeded 2:refused/superseded 3:error/broker_unavailable log:1.session.start,1.session.ready,2.launch_refused,3.session.start,3.session.ready
+             failed: b8
+success      fences-revoked-then-newer-2-b5bd38c-run-6
+             1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,3.session.start,3.session.ready,3.session.stop
+             failed: b2
+success      fences-revoked-then-newer-3-b5bd38c-run-6
+             1:error/broker_unavailable 2:lost 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused
+success      fences-revoked-then-newer-b5bd38c-run-6
+             1:cancelled/superseded 2:error 3:succeeded log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+             failed: b10
+success      fences-three-in-order-b5bd38c-run-6
+             1:refused/broker_unavailable 2:cancelled/superseded 3:succeeded log:1.launch_refused,2.session.start,2.session.ready,2.session.stop,3.session.start,3.session.ready,3.session.stop
+success      leases-lease-ends-b5bd38c-run-6
+             1:refused/broker_unavailable 2:error/broker_unavailable log:1.launch_refused,2.session.start
+success      leases-renewed-by-another-fence-b5bd38c-run-6
+             1:expired/lease_expired 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop
+success      leases-renewed-then-revoked-b5bd38c-run-6
+             1:expired/lease_expired 2:ok 3:error log:1.session.start,1.session.ready,2.lease.renewed,3.session.revoked,1.session.stop
+success      leases-renewed-too-late-b5bd38c-run-6
+             1:expired/lease_expired 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+success      leases-renewed-b5bd38c-run-6
+             1:error/broker_unavailable 2:error log:1.session.start,1.session.ready
+             failed: b3, b4, b7
+success      leases-revoked-then-renewed-2-b5bd38c-run-6
+             1:error/broker_unavailable 2:error 3:ok log:1.session.start,1.session.ready,3.lease.renewed
+             failed: b10
+success      leases-revoked-then-renewed-b5bd38c-run-6
+             1:expired/lease_expired 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+             failed: b3, b4, b7, b10
+success      no-faults-capability-again-then-revoke-workload-b5bd38c-run-6
+             1:cancelled/revoked 2:succeeded 3:ok log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop,3.session.revoked,1.session.stop
+success      no-faults-capability-revoke-capability-then-revoke-for-a-while-b5bd38c-run-6
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop,3.session.revoked
+success      no-faults-fenced-renew-then-renew-b5bd38c-run-6
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      no-faults-fenced-revoke-workload-then-older-b5bd38c-run-6
+             1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused
+success      no-faults-leased-again-then-revoke-workload-b5bd38c-run-6
+             1:expired/lease_expired 2:refused/superseded 3:ok log:1.session.start,1.session.ready,2.launch_refused,1.session.stop,3.session.revoked
+success      no-faults-leased-older-then-revoke-workload-b5bd38c-run-6
+             1:expired/lease_expired 2:refused/superseded 3:ok log:1.session.start,1.session.ready,2.launch_refused,1.session.stop,3.session.revoked
+success      no-faults-plain-again-then-revoke-workload-b5bd38c-run-6
+             1:cancelled/revoked 2:succeeded 3:ok log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop,3.session.revoked,1.session.stop
+success      no-faults-plain-renew-then-renew-b5bd38c-run-6
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      no-faults-with-outputs-again-then-renew-b5bd38c-run-6
+             1:succeeded 2:refused/superseded 3:error log:1.session.start,1.session.ready,2.launch_refused,1.session.stop
+success      no-faults-with-outputs-renew-then-renew-b5bd38c-run-6
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      outputs-capability-revoked-b5bd38c-run-6
+             1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,2.capability.revoked,3.session.start,3.session.ready,3.session.stop
+             failed: b2
+success      outputs-lease-ends-b5bd38c-run-6
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop
+success      outputs-read-to-the-end-b5bd38c-run-6
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop
+success      outputs-renewed-then-newer-b5bd38c-run-6
+             1:refused/launch_refused 2:error 3:error/broker_unavailable log:3.session.start,3.session.ready
+success      outputs-renewed-b5bd38c-run-6
+             1:error/broker_unavailable 2:ok log:1.session.start,1.session.ready,2.lease.renewed
+success      outputs-revoked-after-reading-b5bd38c-run-6
+             1:error/broker_unavailable 2:ok 3:refused/revoked log:1.session.start,2.session.revoked,3.launch_refused
+success      outputs-revoked-b5bd38c-run-6
+             1:succeeded 2:error 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.session.start,3.session.ready,3.session.stop
+             failed: b2
+success      revocations-revoked-for-a-while-2-b5bd38c-run-6
+             1:cancelled/revoked 2:ok 3:error/broker_unavailable log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+success      revocations-revoked-for-a-while-3-b5bd38c-run-6
+             1:error/broker_unavailable 2:ok 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,3.session.start,3.session.ready,3.session.stop
+success      revocations-revoked-for-a-while-b5bd38c-run-6
+             1:cancelled/revoked 2:ok 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.session.start,3.session.ready
+             failed: b8
+success      revocations-revoked-then-again-b5bd38c-run-6
+             1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+success      revocations-revoked-twice-b5bd38c-run-6
+             1:refused/launch_refused 2:error 3:error 4:succeeded log:2.session.revoked,3.session.revoked,4.session.start,4.session.ready,4.session.stop
+             failed: b2
+success      revocations-two-attempts-one-revoked-b5bd38c-run-6
+             1:error/broker_unavailable 2:error/broker_unavailable 3:ok log:1.session.start,1.session.ready,2.session.start,3.session.revoked
+success      revocations-workload-revoked-b5bd38c-run-6
+             1:error/broker_unavailable 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,3.session.start,3.session.ready
+             failed: b10
+success      capability-not-stored-b5bd38c-run-7
+             1:succeeded 2:error log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop
+             failed: b2
+success      ends-between-row-and-file-b5bd38c-run-7
+             1:succeeded 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b2
+success      fences-fenced-and-not-b5bd38c-run-7
+             1:cancelled/superseded 2:refused/superseded 3:succeeded log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+success      fences-newer-while-it-runs-b5bd38c-run-7
+             1:error/broker_unavailable 2:error/broker_unavailable 3:refused/superseded log:1.session.start,1.session.ready,3.launch_refused
+success      fences-older-after-newer-b5bd38c-run-7
+             1:succeeded 2:refused/superseded 3:error/broker_unavailable log:1.session.start,1.session.ready,2.launch_refused,3.session.start,3.session.ready
+             failed: b8
+success      fences-revoked-then-newer-2-b5bd38c-run-7
+             1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,3.session.start,3.session.ready,3.session.stop
+             failed: b2
+success      fences-revoked-then-newer-3-b5bd38c-run-7
+             1:error/broker_unavailable 2:lost 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused
+success      fences-revoked-then-newer-b5bd38c-run-7
+             1:cancelled/superseded 2:error 3:succeeded log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+             failed: b10
+success      fences-three-in-order-b5bd38c-run-7
+             1:refused/broker_unavailable 2:cancelled/superseded 3:succeeded log:1.launch_refused,2.session.start,2.session.ready,2.session.stop,3.session.start,3.session.ready,3.session.stop
+success      leases-lease-ends-b5bd38c-run-7
+             1:refused/broker_unavailable 2:error/broker_unavailable log:1.launch_refused,2.session.start
+success      leases-renewed-by-another-fence-b5bd38c-run-7
+             1:expired/lease_expired 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop
+success      leases-renewed-then-revoked-b5bd38c-run-7
+             1:expired/lease_expired 2:ok 3:error log:1.session.start,1.session.ready,2.lease.renewed,3.session.revoked,1.session.stop
+success      leases-renewed-too-late-b5bd38c-run-7
+             1:expired/lease_expired 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+success      leases-renewed-b5bd38c-run-7
+             1:error/broker_unavailable 2:error log:1.session.start,1.session.ready
+             failed: b3, b4, b7
+success      leases-revoked-then-renewed-2-b5bd38c-run-7
+             1:error/broker_unavailable 2:error 3:ok log:1.session.start,1.session.ready,3.lease.renewed
+             failed: b10
+success      leases-revoked-then-renewed-b5bd38c-run-7
+             1:expired/lease_expired 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+             failed: b3, b4, b7, b10
+success      no-faults-capability-again-then-revoke-workload-b5bd38c-run-7
+             1:cancelled/revoked 2:succeeded 3:ok log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop,3.session.revoked,1.session.stop
+success      no-faults-capability-revoke-capability-then-revoke-for-a-while-b5bd38c-run-7
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop,3.session.revoked
+success      no-faults-fenced-renew-then-renew-b5bd38c-run-7
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      no-faults-fenced-revoke-workload-then-older-b5bd38c-run-7
+             1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused
+success      no-faults-leased-again-then-revoke-workload-b5bd38c-run-7
+             1:expired/lease_expired 2:refused/superseded 3:ok log:1.session.start,1.session.ready,2.launch_refused,1.session.stop,3.session.revoked
+success      no-faults-leased-older-then-revoke-workload-b5bd38c-run-7
+             1:expired/lease_expired 2:refused/superseded 3:ok log:1.session.start,1.session.ready,2.launch_refused,1.session.stop,3.session.revoked
+success      no-faults-plain-again-then-revoke-workload-b5bd38c-run-7
+             1:cancelled/revoked 2:succeeded 3:ok log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop,3.session.revoked,1.session.stop
+success      no-faults-plain-renew-then-renew-b5bd38c-run-7
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      no-faults-with-outputs-again-then-renew-b5bd38c-run-7
+             1:succeeded 2:refused/superseded 3:error log:1.session.start,1.session.ready,2.launch_refused,1.session.stop
+success      no-faults-with-outputs-renew-then-renew-b5bd38c-run-7
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      outputs-capability-revoked-b5bd38c-run-7
+             1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,2.capability.revoked,3.session.start,3.session.ready,3.session.stop
+             failed: b2
+success      outputs-lease-ends-b5bd38c-run-7
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop
+success      outputs-read-to-the-end-b5bd38c-run-7
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop
+success      outputs-renewed-then-newer-b5bd38c-run-7
+             1:refused/launch_refused 2:error 3:error/broker_unavailable log:3.session.start,3.session.ready
+success      outputs-renewed-b5bd38c-run-7
+             1:error/broker_unavailable 2:ok log:1.session.start,1.session.ready,2.lease.renewed
+success      outputs-revoked-after-reading-b5bd38c-run-7
+             1:error/broker_unavailable 2:ok 3:refused/revoked log:1.session.start,2.session.revoked,3.launch_refused
+success      outputs-revoked-b5bd38c-run-7
+             1:succeeded 2:error 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.session.start,3.session.ready,3.session.stop
+             failed: b2
+success      revocations-revoked-for-a-while-2-b5bd38c-run-7
+             1:cancelled/revoked 2:ok 3:error/broker_unavailable log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+success      revocations-revoked-for-a-while-3-b5bd38c-run-7
+             1:error/broker_unavailable 2:ok 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,3.session.start,3.session.ready,3.session.stop
+success      revocations-revoked-for-a-while-b5bd38c-run-7
+             1:cancelled/revoked 2:ok 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.session.start,3.session.ready
+             failed: b8
+success      revocations-revoked-then-again-b5bd38c-run-7
+             1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+success      revocations-revoked-twice-b5bd38c-run-7
+             1:refused/launch_refused 2:error 3:error 4:succeeded log:2.session.revoked,3.session.revoked,4.session.start,4.session.ready,4.session.stop
+             failed: b2
+success      revocations-two-attempts-one-revoked-b5bd38c-run-7
+             1:error/broker_unavailable 2:error/broker_unavailable 3:ok log:1.session.start,1.session.ready,2.session.start,3.session.revoked
+success      revocations-workload-revoked-b5bd38c-run-7
+             1:error/broker_unavailable 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,3.session.start,3.session.ready
+             failed: b10
+success      capability-not-stored-b5bd38c-run-8
+             1:succeeded 2:error log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop
+             failed: b2
+success      ends-between-row-and-file-b5bd38c-run-8
+             1:succeeded 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b2
+success      fences-fenced-and-not-b5bd38c-run-8
+             1:cancelled/superseded 2:refused/superseded 3:succeeded log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+success      fences-newer-while-it-runs-b5bd38c-run-8
+             1:error/broker_unavailable 2:error/broker_unavailable 3:refused/superseded log:1.session.start,1.session.ready,3.launch_refused
+success      fences-older-after-newer-b5bd38c-run-8
+             1:succeeded 2:refused/superseded 3:error/broker_unavailable log:1.session.start,1.session.ready,2.launch_refused,3.session.start,3.session.ready
+             failed: b8
+success      fences-revoked-then-newer-2-b5bd38c-run-8
+             1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,3.session.start,3.session.ready,3.session.stop
+             failed: b2
+success      fences-revoked-then-newer-3-b5bd38c-run-8
+             1:error/broker_unavailable 2:lost 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused
+success      fences-revoked-then-newer-b5bd38c-run-8
+             1:cancelled/superseded 2:error 3:succeeded log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+             failed: b10
+success      fences-three-in-order-b5bd38c-run-8
+             1:refused/broker_unavailable 2:cancelled/superseded 3:succeeded log:1.launch_refused,2.session.start,2.session.ready,2.session.stop,3.session.start,3.session.ready,3.session.stop
+success      leases-lease-ends-b5bd38c-run-8
+             1:refused/broker_unavailable 2:error/broker_unavailable log:1.launch_refused,2.session.start
+success      leases-renewed-by-another-fence-b5bd38c-run-8
+             1:expired/lease_expired 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop
+success      leases-renewed-then-revoked-b5bd38c-run-8
+             1:expired/lease_expired 2:ok 3:error log:1.session.start,1.session.ready,2.lease.renewed,3.session.revoked,1.session.stop
+success      leases-renewed-too-late-b5bd38c-run-8
+             1:expired/lease_expired 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+success      leases-renewed-b5bd38c-run-8
+             1:error/broker_unavailable 2:error log:1.session.start,1.session.ready
+             failed: b3, b4, b7
+success      leases-revoked-then-renewed-2-b5bd38c-run-8
+             1:error/broker_unavailable 2:error 3:ok log:1.session.start,1.session.ready,3.lease.renewed
+             failed: b10
+success      leases-revoked-then-renewed-b5bd38c-run-8
+             1:expired/lease_expired 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+             failed: b3, b4, b7, b10
+success      no-faults-capability-again-then-revoke-workload-b5bd38c-run-8
+             1:cancelled/revoked 2:succeeded 3:ok log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop,3.session.revoked,1.session.stop
+success      no-faults-capability-revoke-capability-then-revoke-for-a-while-b5bd38c-run-8
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop,3.session.revoked
+success      no-faults-fenced-renew-then-renew-b5bd38c-run-8
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      no-faults-fenced-revoke-workload-then-older-b5bd38c-run-8
+             1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused
+success      no-faults-leased-again-then-revoke-workload-b5bd38c-run-8
+             1:expired/lease_expired 2:refused/superseded 3:ok log:1.session.start,1.session.ready,2.launch_refused,1.session.stop,3.session.revoked
+success      no-faults-leased-older-then-revoke-workload-b5bd38c-run-8
+             1:expired/lease_expired 2:refused/superseded 3:ok log:1.session.start,1.session.ready,2.launch_refused,1.session.stop,3.session.revoked
+success      no-faults-plain-again-then-revoke-workload-b5bd38c-run-8
+             1:cancelled/revoked 2:succeeded 3:ok log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop,3.session.revoked,1.session.stop
+success      no-faults-plain-renew-then-renew-b5bd38c-run-8
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      no-faults-with-outputs-again-then-renew-b5bd38c-run-8
+             1:succeeded 2:refused/superseded 3:error log:1.session.start,1.session.ready,2.launch_refused,1.session.stop
+success      no-faults-with-outputs-renew-then-renew-b5bd38c-run-8
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      outputs-capability-revoked-b5bd38c-run-8
+             1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,2.capability.revoked,3.session.start,3.session.ready,3.session.stop
+             failed: b2
+success      outputs-lease-ends-b5bd38c-run-8
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop
+success      outputs-read-to-the-end-b5bd38c-run-8
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop
+success      outputs-renewed-then-newer-b5bd38c-run-8
+             1:refused/launch_refused 2:error 3:error/broker_unavailable log:3.session.start,3.session.ready
+success      outputs-renewed-b5bd38c-run-8
+             1:error/broker_unavailable 2:ok log:1.session.start,1.session.ready,2.lease.renewed
+success      outputs-revoked-after-reading-b5bd38c-run-8
+             1:error/broker_unavailable 2:ok 3:refused/revoked log:1.session.start,2.session.revoked,3.launch_refused
+success      outputs-revoked-b5bd38c-run-8
+             1:succeeded 2:error 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.session.start,3.session.ready,3.session.stop
+             failed: b2
+success      revocations-revoked-for-a-while-2-b5bd38c-run-8
+             1:cancelled/revoked 2:ok 3:error/broker_unavailable log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+success      revocations-revoked-for-a-while-3-b5bd38c-run-8
+             1:error/broker_unavailable 2:ok 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,3.session.start,3.session.ready,3.session.stop
+success      revocations-revoked-for-a-while-b5bd38c-run-8
+             1:cancelled/revoked 2:ok 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.session.start,3.session.ready
+             failed: b8
+success      revocations-revoked-then-again-b5bd38c-run-8
+             1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+success      revocations-revoked-twice-b5bd38c-run-8
+             1:refused/launch_refused 2:error 3:error 4:succeeded log:2.session.revoked,3.session.revoked,4.session.start,4.session.ready,4.session.stop
+             failed: b2
+success      revocations-two-attempts-one-revoked-b5bd38c-run-8
+             1:error/broker_unavailable 2:error/broker_unavailable 3:ok log:1.session.start,1.session.ready,2.session.start,3.session.revoked
+success      revocations-workload-revoked-b5bd38c-run-8
+             1:error/broker_unavailable 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,3.session.start,3.session.ready
+             failed: b10
+success      capability-not-stored-b5bd38c-run-9
+             1:succeeded 2:error log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop
+             failed: b2
+success      ends-between-row-and-file-b5bd38c-run-9
+             1:succeeded 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b2
+success      fences-fenced-and-not-b5bd38c-run-9
+             1:cancelled/superseded 2:refused/superseded 3:succeeded log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+success      fences-newer-while-it-runs-b5bd38c-run-9
+             1:error/broker_unavailable 2:error/broker_unavailable 3:refused/superseded log:1.session.start,1.session.ready,3.launch_refused
+success      fences-older-after-newer-b5bd38c-run-9
+             1:succeeded 2:refused/superseded 3:error/broker_unavailable log:1.session.start,1.session.ready,2.launch_refused,3.session.start,3.session.ready
+             failed: b8
+success      fences-revoked-then-newer-2-b5bd38c-run-9
+             1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,3.session.start,3.session.ready,3.session.stop
+             failed: b2
+success      fences-revoked-then-newer-3-b5bd38c-run-9
+             1:error/broker_unavailable 2:lost 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused
+success      fences-revoked-then-newer-b5bd38c-run-9
+             1:cancelled/superseded 2:error 3:succeeded log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+             failed: b10
+success      fences-three-in-order-b5bd38c-run-9
+             1:refused/broker_unavailable 2:cancelled/superseded 3:succeeded log:1.launch_refused,2.session.start,2.session.ready,2.session.stop,3.session.start,3.session.ready,3.session.stop
+success      leases-lease-ends-b5bd38c-run-9
+             1:refused/broker_unavailable 2:error/broker_unavailable log:1.launch_refused,2.session.start
+success      leases-renewed-by-another-fence-b5bd38c-run-9
+             1:expired/lease_expired 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop
+success      leases-renewed-then-revoked-b5bd38c-run-9
+             1:expired/lease_expired 2:ok 3:error log:1.session.start,1.session.ready,2.lease.renewed,3.session.revoked,1.session.stop
+success      leases-renewed-too-late-b5bd38c-run-9
+             1:expired/lease_expired 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+success      leases-renewed-b5bd38c-run-9
+             1:error/broker_unavailable 2:error log:1.session.start,1.session.ready
+             failed: b3, b4, b7
+success      leases-revoked-then-renewed-2-b5bd38c-run-9
+             1:error/broker_unavailable 2:error 3:ok log:1.session.start,1.session.ready,3.lease.renewed
+             failed: b10
+success      leases-revoked-then-renewed-b5bd38c-run-9
+             1:expired/lease_expired 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+             failed: b3, b4, b7, b10
+success      no-faults-capability-again-then-revoke-workload-b5bd38c-run-9
+             1:cancelled/revoked 2:succeeded 3:ok log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop,3.session.revoked,1.session.stop
+success      no-faults-capability-revoke-capability-then-revoke-for-a-while-b5bd38c-run-9
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop,3.session.revoked
+success      no-faults-fenced-renew-then-renew-b5bd38c-run-9
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      no-faults-fenced-revoke-workload-then-older-b5bd38c-run-9
+             1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused
+success      no-faults-leased-again-then-revoke-workload-b5bd38c-run-9
+             1:expired/lease_expired 2:refused/superseded 3:ok log:1.session.start,1.session.ready,2.launch_refused,1.session.stop,3.session.revoked
+success      no-faults-leased-older-then-revoke-workload-b5bd38c-run-9
+             1:expired/lease_expired 2:refused/superseded 3:ok log:1.session.start,1.session.ready,2.launch_refused,1.session.stop,3.session.revoked
+success      no-faults-plain-again-then-revoke-workload-b5bd38c-run-9
+             1:cancelled/revoked 2:succeeded 3:ok log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop,3.session.revoked,1.session.stop
+success      no-faults-plain-renew-then-renew-b5bd38c-run-9
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      no-faults-with-outputs-again-then-renew-b5bd38c-run-9
+             1:succeeded 2:refused/superseded 3:error log:1.session.start,1.session.ready,2.launch_refused,1.session.stop
+success      no-faults-with-outputs-renew-then-renew-b5bd38c-run-9
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      outputs-capability-revoked-b5bd38c-run-9
+             1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,2.capability.revoked,3.session.start,3.session.ready,3.session.stop
+             failed: b2
+success      outputs-lease-ends-b5bd38c-run-9
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop
+success      outputs-read-to-the-end-b5bd38c-run-9
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop
+success      outputs-renewed-then-newer-b5bd38c-run-9
+             1:refused/launch_refused 2:error 3:error/broker_unavailable log:3.session.start,3.session.ready
+success      outputs-renewed-b5bd38c-run-9
+             1:error/broker_unavailable 2:ok log:1.session.start,1.session.ready,2.lease.renewed
+success      outputs-revoked-after-reading-b5bd38c-run-9
+             1:error/broker_unavailable 2:ok 3:refused/revoked log:1.session.start,2.session.revoked,3.launch_refused
+success      outputs-revoked-b5bd38c-run-9
+             1:succeeded 2:error 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.session.start,3.session.ready,3.session.stop
+             failed: b2
+success      revocations-revoked-for-a-while-2-b5bd38c-run-9
+             1:cancelled/revoked 2:ok 3:error/broker_unavailable log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+success      revocations-revoked-for-a-while-3-b5bd38c-run-9
+             1:error/broker_unavailable 2:ok 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,3.session.start,3.session.ready,3.session.stop
+success      revocations-revoked-for-a-while-b5bd38c-run-9
+             1:cancelled/revoked 2:ok 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.session.start,3.session.ready
+             failed: b8
+success      revocations-revoked-then-again-b5bd38c-run-9
+             1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+success      revocations-revoked-twice-b5bd38c-run-9
+             1:refused/launch_refused 2:error 3:error 4:succeeded log:2.session.revoked,3.session.revoked,4.session.start,4.session.ready,4.session.stop
+             failed: b2
+success      revocations-two-attempts-one-revoked-b5bd38c-run-9
+             1:error/broker_unavailable 2:error/broker_unavailable 3:ok log:1.session.start,1.session.ready,2.session.start,3.session.revoked
+success      revocations-workload-revoked-b5bd38c-run-9
+             1:error/broker_unavailable 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,3.session.start,3.session.ready
+             failed: b10
+success      capability-not-stored-b5bd38c-run-10
+             1:succeeded 2:error log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop
+             failed: b2
+success      ends-between-row-and-file-b5bd38c-run-10
+             1:succeeded 2:ok log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+             failed: b2
+success      fences-fenced-and-not-b5bd38c-run-10
+             1:cancelled/superseded 2:refused/superseded 3:succeeded log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+success      fences-newer-while-it-runs-b5bd38c-run-10
+             1:error/broker_unavailable 2:error/broker_unavailable 3:refused/superseded log:1.session.start,1.session.ready,3.launch_refused
+success      fences-older-after-newer-b5bd38c-run-10
+             1:succeeded 2:refused/superseded 3:error/broker_unavailable log:1.session.start,1.session.ready,2.launch_refused,3.session.start,3.session.ready
+             failed: b8
+success      fences-revoked-then-newer-2-b5bd38c-run-10
+             1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,3.session.start,3.session.ready,3.session.stop
+             failed: b2
+success      fences-revoked-then-newer-3-b5bd38c-run-10
+             1:error/broker_unavailable 2:lost 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,3.launch_refused
+success      fences-revoked-then-newer-b5bd38c-run-10
+             1:cancelled/superseded 2:error 3:succeeded log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+             failed: b10
+success      fences-three-in-order-b5bd38c-run-10
+             1:refused/broker_unavailable 2:cancelled/superseded 3:succeeded log:1.launch_refused,2.session.start,2.session.ready,2.session.stop,3.session.start,3.session.ready,3.session.stop
+success      leases-lease-ends-b5bd38c-run-10
+             1:refused/broker_unavailable 2:error/broker_unavailable log:1.launch_refused,2.session.start
+success      leases-renewed-by-another-fence-b5bd38c-run-10
+             1:expired/lease_expired 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop
+success      leases-renewed-then-revoked-b5bd38c-run-10
+             1:expired/lease_expired 2:ok 3:error log:1.session.start,1.session.ready,2.lease.renewed,3.session.revoked,1.session.stop
+success      leases-renewed-too-late-b5bd38c-run-10
+             1:expired/lease_expired 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,1.session.stop,3.session.start,3.session.ready,3.session.stop
+success      leases-renewed-b5bd38c-run-10
+             1:error/broker_unavailable 2:error log:1.session.start,1.session.ready
+             failed: b3, b4, b7
+success      leases-revoked-then-renewed-2-b5bd38c-run-10
+             1:error/broker_unavailable 2:error 3:ok log:1.session.start,1.session.ready,3.lease.renewed
+             failed: b10
+success      leases-revoked-then-renewed-b5bd38c-run-10
+             1:expired/lease_expired 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+             failed: b3, b4, b7, b10
+success      no-faults-capability-again-then-revoke-workload-b5bd38c-run-10
+             1:cancelled/revoked 2:succeeded 3:ok log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop,3.session.revoked,1.session.stop
+success      no-faults-capability-revoke-capability-then-revoke-for-a-while-b5bd38c-run-10
+             1:cancelled/revoked 2:ok 3:ok log:1.session.start,1.session.ready,2.capability.revoked,1.session.stop,3.session.revoked
+success      no-faults-fenced-renew-then-renew-b5bd38c-run-10
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      no-faults-fenced-revoke-workload-then-older-b5bd38c-run-10
+             1:cancelled/revoked 2:ok 3:refused/revoked log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.launch_refused
+success      no-faults-leased-again-then-revoke-workload-b5bd38c-run-10
+             1:expired/lease_expired 2:refused/superseded 3:ok log:1.session.start,1.session.ready,2.launch_refused,1.session.stop,3.session.revoked
+success      no-faults-leased-older-then-revoke-workload-b5bd38c-run-10
+             1:expired/lease_expired 2:refused/superseded 3:ok log:1.session.start,1.session.ready,2.launch_refused,1.session.stop,3.session.revoked
+success      no-faults-plain-again-then-revoke-workload-b5bd38c-run-10
+             1:cancelled/revoked 2:succeeded 3:ok log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop,3.session.revoked,1.session.stop
+success      no-faults-plain-renew-then-renew-b5bd38c-run-10
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      no-faults-with-outputs-again-then-renew-b5bd38c-run-10
+             1:succeeded 2:refused/superseded 3:error log:1.session.start,1.session.ready,2.launch_refused,1.session.stop
+success      no-faults-with-outputs-renew-then-renew-b5bd38c-run-10
+             1:succeeded 2:error 3:error log:1.session.start,1.session.ready,1.session.stop
+success      outputs-capability-revoked-b5bd38c-run-10
+             1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,2.capability.revoked,3.session.start,3.session.ready,3.session.stop
+             failed: b2
+success      outputs-lease-ends-b5bd38c-run-10
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop
+success      outputs-read-to-the-end-b5bd38c-run-10
+             1:error/broker_unavailable 2:succeeded log:1.session.start,1.session.ready,2.session.start,2.session.ready,2.session.stop
+success      outputs-renewed-then-newer-b5bd38c-run-10
+             1:refused/launch_refused 2:error 3:error/broker_unavailable log:3.session.start,3.session.ready
+success      outputs-renewed-b5bd38c-run-10
+             1:error/broker_unavailable 2:ok log:1.session.start,1.session.ready,2.lease.renewed
+success      outputs-revoked-after-reading-b5bd38c-run-10
+             1:error/broker_unavailable 2:ok 3:refused/revoked log:1.session.start,2.session.revoked,3.launch_refused
+success      outputs-revoked-b5bd38c-run-10
+             1:succeeded 2:error 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.session.start,3.session.ready,3.session.stop
+             failed: b2
+success      revocations-revoked-for-a-while-2-b5bd38c-run-10
+             1:cancelled/revoked 2:ok 3:error/broker_unavailable log:1.session.start,1.session.ready,2.session.revoked,1.session.stop
+success      revocations-revoked-for-a-while-3-b5bd38c-run-10
+             1:error/broker_unavailable 2:ok 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,3.session.start,3.session.ready,3.session.stop
+success      revocations-revoked-for-a-while-b5bd38c-run-10
+             1:cancelled/revoked 2:ok 3:succeeded log:1.session.start,1.session.ready,2.session.revoked,1.session.stop,3.session.start,3.session.ready
+             failed: b8
+success      revocations-revoked-then-again-b5bd38c-run-10
+             1:error/broker_unavailable 2:lost 3:succeeded log:1.session.start,1.session.ready,3.session.start,3.session.ready,3.session.stop
+success      revocations-revoked-twice-b5bd38c-run-10
+             1:refused/launch_refused 2:error 3:error 4:succeeded log:2.session.revoked,3.session.revoked,4.session.start,4.session.ready,4.session.stop
+             failed: b2
+success      revocations-two-attempts-one-revoked-b5bd38c-run-10
+             1:error/broker_unavailable 2:error/broker_unavailable 3:ok log:1.session.start,1.session.ready,2.session.start,3.session.revoked
+success      revocations-workload-revoked-b5bd38c-run-10
+             1:error/broker_unavailable 2:error 3:error/broker_unavailable log:1.session.start,1.session.ready,3.session.start,3.session.ready
+             failed: b10
+400 runs, 0 inconclusive

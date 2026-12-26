@@ -9,10 +9,15 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-26, S3: predictions before any run)
+## Latest (2026-12-26, S4: the runs)
 
-- **S3 is done:** 46 scenarios, 132 predictions and three campaign files ([EXP-0089](../06-experiments/EXP-0089-sandbox-predictions.md), [AI reviews](../06-experiments/ai-review-sandbox-predictions.md)). **None has run on the real program. From now on they do not change,** nor do the files in `rust/differential/sandbox-authority/` and `rust/campaigns/sandbox-authority-*.json`.
-- **Next is S4,** on the owner's word: ten runs for each, 1,320 in all, on GitHub, because only its builds have the pinned digests. The scenarios go into Sandbox outside `code/tests/chronos-authority/`, so that the harness's revision stays `447138d`.
+- **S4 is done:** 1,320 runs on GitHub, no discrepancy ([EXP-0090](../06-experiments/EXP-0090-sandbox-campaign-runs.md)). The runs in `docs/06-experiments/data/exp-0090/` do not change either.
+- **Next is S5,** on the owner's word: an independent AI review of the evidence, small counterexamples of the three new failures for the corpus, a report to the maintainer.
+- **Do not put the label `chronos-campaign` on Sandbox's pull request 34 again.** It would start a second campaign. The first one is run 51958886783.
+
+## Before (2026-12-26, S3: predictions before any run)
+
+- **S3 is done:** 46 scenarios, 132 predictions and three campaign files ([EXP-0089](../06-experiments/EXP-0089-sandbox-predictions.md), [AI reviews](../06-experiments/ai-review-sandbox-predictions.md)). **They do not change,** nor do the files in `rust/differential/sandbox-authority/` and `rust/campaigns/sandbox-authority-*.json`.
 - **Draft [Sandbox pull request 34](https://github.com/Marioiubas/sandbox/pull/34) is at `31e3108`:** one line more in the harness, and Sandbox's newest `main` merged in. That `main` has changed how sessions are told of a revocation, and has no model yet.
 
 ## Before (2026-12-26, S2: a harness in Sandbox)

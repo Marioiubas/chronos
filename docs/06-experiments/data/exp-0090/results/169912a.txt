@@ -1,0 +1,12 @@
+# campaign sandbox-authority-169912a: Sandbox 169912a132ebc407c009d09f58603424196153e9, 1 platforms, 46 scenarios, 10 runs of each: 460 runs expected
+# linux-x86_64: 460 of 460 runs compared, 14690 verdicts: 6620 agree, 50 reproduced, 0 discrepancy, 90 not_observable, 7930 not_exercised
+# linux-x86_64 fences-revoked-then-newer: b10-revocable-without-a-log reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 leases-revoked-then-renewed-2: b10-revocable-without-a-log reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 leases-revoked-then-renewed: b10-revocable-without-a-log reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 revocations-workload-revoked: b10-revocable-without-a-log reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 servers-revoked-2: b10-revocable-without-a-log reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+wrote OUT/final/169912a/sandbox-authority-169912a-campaign.json
+wrote OUT/final/169912a/sandbox-authority-169912a-verdicts.csv
+wrote OUT/final/169912a/sandbox-authority-169912a-campaign-evidence.json (evidence manifest)
+# this accepts nothing; still to be reviewed by: the Sandbox maintainer; an AI agent that wrote neither the model nor the harness nor Sandbox (ADR-0071)
+agrees: 460 of 460 runs compared, 0 gaps, 0 discrepancies

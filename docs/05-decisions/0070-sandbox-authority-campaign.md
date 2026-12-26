@@ -11,7 +11,7 @@ tags: [chronos]
 
 **Status: accepted** 2026-12-24 by the owner, with the recommended answer to each of the
 [questions](#questions-for-the-owner). **S1 is done** ([below](#s1-the-model)), and Sandbox's
-repair has been [tested on Linux](#the-repair-5b294e4). **S2 is built** ([below](#s2-the-harness)), and **S3 is done** ([below](#s3-the-predictions)). This ADR
+repair has been [tested on Linux](#the-repair-5b294e4). **S2 is built** ([below](#s2-the-harness)), **S3 is done** ([below](#s3-the-predictions)), and so is **S4** ([below](#s4-the-runs)). This ADR
 covers the second item of Phase 3 in the owner's directive of 2026-12-20: "Sandbox and AegisQ: execution grants, revocation,
 rerouting obligations, audit availability and policy consistency."
 
@@ -238,6 +238,20 @@ T21 is not in it: it happens at a step that is no system call. All scenarios wer
 - **S3 was to change only Chronos.** One line in the harness was needed as well (Sandbox `447138d`), so that `chronos campaign` finds the daemon's digest. It was left over from S2.
 - **A clock that moves and lost replies are not in it,** though this ADR hoped for them: the harness cannot make them. `b9` can only hold, and `b11` is not exercised.
 - **S4's runs have to be GitHub's,** because only its builds have the pinned digests.
+
+### S4: the runs
+
+**Done 2026-12-26,** on the owner's yes ([EXP-0090](../06-experiments/EXP-0090-sandbox-campaign-runs.md)). 1,320 runs on GitHub, all of them counted, and **no discrepancy.**
+
+| Asked for | What there is |
+|---|---|
+| At least ten runs of each scenario | Ten |
+| A group with no placed fault | Ten scenarios, 300 runs. No check failed |
+| Each result is pass, fail, not exercised or not observable, and all are kept | Every observation is in Chronos, and every log is in GitHub's artifacts for 90 days |
+| Wrong if a discrepancy is explained by widening a prediction | There was none, and no prediction changed. A test compares all runs with all predictions again |
+
+- **The three new predicted failures came true** at the older commits, and are gone at `169912a`.
+- **S5 has no discrepancy to sort.** Left for it: an independent AI review of the evidence, small counterexamples of the three new failures for the corpus, and the report to the maintainer.
 
 ### What happens to #3 and #5
 

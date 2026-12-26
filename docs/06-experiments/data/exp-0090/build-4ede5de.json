@@ -1,0 +1,9 @@
+{
+  "revision": "4ede5de73e5de67222cb72b639e5b8c7723c0d80",
+  "source_sha256": "4fb060b599ff1cfc54e56d979149bb872fec48555659f9bf376495225a7cac9b",
+  "broker_sha256": "cf56525c0028ee9eb839464c0fa99e7ab31bbfd6c401881ae5114d6fbf447002",
+  "brokerd_sha256": "8fe820436660d1203d1ed0f8b5e2baedeb22214ff1fab5617b068e49c6d6914a",
+  "broker-sandbox-shim_sha256": "7b4ea8de7023f41cd97dc4f64b269e61311b7656aadd0277f50610da75da5e5e",
+  "steps_sha256": "a2a2a212ff7aba4e017ef7e7fcf7be7ca492fdcc09201884b7ab1e0d63fc0173",
+  "rustc": "rustc 1.96.0 (ac68faa20 2026-05-25)"
+}
