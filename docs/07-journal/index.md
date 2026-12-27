@@ -135,6 +135,7 @@ explain-back observations separately from generated code explanations.
 - [2026-12-26 — A plan for NeuralSurgeon](2026-12-26-neuralsurgeon-plan.md)
 - [2026-12-27 — A repair request for NeuralSurgeon](2026-12-27-neuralsurgeon-repair-request.md)
 - [2026-12-27 — NeuralSurgeon's repair tested](2026-12-27-neuralsurgeon-repair-tested.md)
+- [2026-12-27 — NeuralSurgeon's repair for several optimizers tested](2026-12-27-neuralsurgeon-two-optimizers-tested.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)
