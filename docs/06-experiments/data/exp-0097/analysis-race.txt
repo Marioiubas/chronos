@@ -1,0 +1,14 @@
+# Two real processes for 45 s: one makes short runs with a NaN in the last step, the other analyzes the newest live run without a pause.
+
+== its own findings find no room (faked in the training process)
+de4f368 {'names the NaN': 232, 'LEAVES OUT THE NaN': 145, 'no file': 2}
+c19281c {'names the NaN': 369, 'LEAVES OUT THE NaN': 9, 'no file': 1}
+c19281c, analyze does not write for a live run (30 s) {'names the NaN': 255, 'no file': 1}
+
+== nothing disturbed
+de4f368 {'names the NaN': 520}
+c19281c {'names the NaN': 516}
+
+== the analysis held by hand between its last look and its writing, nothing else disturbed
+de4f368 {"status ok, findings []": "1 of 1"}
+c19281c {"status ok, findings []": "1 of 1"}

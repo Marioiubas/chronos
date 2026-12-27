@@ -1,0 +1,128 @@
+# Random training loops that end at a random place, resumed from the last two snapshots. 'made': load_snapshot made the missing step and
+# said so; 'unknown': it said that nothing tells; 'silent': no warning. 14 steps, one or two optimizers, one or two schedulers of 9 kinds.
+
+== de4f368, torch 2.16, seed 21
+loops 823
+  break earlier exact silent 111
+  break last WRONG silent 25
+  break last exact silent 102
+  end earlier exact silent 101
+  end last exact silent 104
+  max earlier exact silent 111
+  max last WRONG silent 65
+  max last exact silent 51
+  raise earlier exact silent 312
+  raise last WRONG silent 65
+  raise last exact silent 281
+  raise none - - 3
+  stop earlier exact silent 125
+  stop last WRONG silent 96
+  stop last exact silent 31
+wrong and silent: Counter({'stop': 96, 'raise': 65, 'max': 65, 'break': 25})
+wrong although a step was made: 0 of these with two schedulers on one optimizer: 0
+
+== c19281c, torch 2.16, seeds 21 and 22
+loops 1453
+  break earlier exact silent 183
+  break last WRONG +unknown 37
+  break last WRONG silent 13
+  break last exact +unknown 2
+  break last exact silent 158
+  end earlier exact silent 189
+  end last exact +unknown 3
+  end last exact silent 194
+  max earlier exact silent 194
+  max last WRONG +unknown 24
+  max last WRONG made 3
+  max last WRONG made+unknown 8
+  max last exact +unknown 23
+  max last exact made 59
+  max last exact made+unknown 27
+  max last exact silent 59
+  raise earlier exact silent 546
+  raise last WRONG +unknown 35
+  raise last WRONG made 4
+  raise last WRONG made+unknown 8
+  raise last exact +unknown 46
+  raise last exact made 44
+  raise last exact made+unknown 17
+  raise last exact silent 449
+  raise none - - 7
+  stop earlier exact silent 230
+  stop last WRONG +unknown 39
+  stop last WRONG made 3
+  stop last WRONG made+unknown 11
+  stop last exact +unknown 46
+  stop last exact made 83
+  stop last exact made+unknown 46
+  stop last exact silent 5
+wrong and silent: Counter({'break': 13})
+wrong although a step was made: 37 of these with two schedulers on one optimizer: 27
+
+== c19281c, torch 2.1, seed 24
+loops 680
+  break earlier exact silent 86
+  break last WRONG +unknown 13
+  break last WRONG silent 4
+  break last exact silent 78
+  end earlier exact silent 90
+  end last exact +unknown 1
+  end last exact silent 99
+  max earlier exact silent 74
+  max last WRONG +unknown 11
+  max last WRONG made 2
+  max last WRONG made+unknown 2
+  max last exact +unknown 6
+  max last exact made 23
+  max last exact made+unknown 6
+  max last exact silent 32
+  raise earlier exact silent 261
+  raise last WRONG +unknown 12
+  raise last exact +unknown 18
+  raise last exact made 23
+  raise last exact made+unknown 3
+  raise last exact silent 239
+  raise none - - 1
+  stop earlier exact silent 107
+  stop last WRONG +unknown 20
+  stop last WRONG made 2
+  stop last WRONG made+unknown 4
+  stop last exact +unknown 23
+  stop last exact made 52
+  stop last exact made+unknown 6
+wrong and silent: Counter({'break': 4})
+wrong although a step was made: 10 of these with two schedulers on one optimizer: 8
+
+== c19281c, torch 2.16, seeds 11 and 23, one optimizer, and after a warning its advice is followed
+loops 2563
+  break earlier exact silent 221
+  break last WRONG +unknown 2
+  break last WRONG silent 10
+  break last exact +unknown 35
+  break last exact silent 191
+  end earlier exact silent 227
+  end last exact +unknown 2
+  end last exact silent 236
+  max earlier exact silent 184
+  max last WRONG made 3
+  max last WRONG made+unknown 1
+  max last exact +unknown 56
+  max last exact made 57
+  max last exact made+unknown 18
+  max last exact silent 63
+  raise advice older snapshot 2
+  raise earlier exact silent 592
+  raise last WRONG made 2
+  raise last WRONG made+unknown 2
+  raise last exact +unknown 74
+  raise last exact made 53
+  raise last exact made+unknown 17
+  raise last exact silent 535
+  stop advice older snapshot 5
+  stop earlier exact silent 227
+  stop last WRONG made+unknown 2
+  stop last exact +unknown 94
+  stop last exact made 96
+  stop last exact made+unknown 30
+wrong and silent: Counter({'break': 10})
+wrong although a step was made: 10 of these with two schedulers on one optimizer: 10

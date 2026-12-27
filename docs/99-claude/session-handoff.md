@@ -9,7 +9,13 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-27, a model of NeuralSurgeon's run record)
+## Latest (2026-12-27, NeuralSurgeon's repair for runs that end early tested)
+
+- **T13 holds at `c19281c`, and T14 for what was reported** ([EXP-0097](../06-experiments/EXP-0097-neuralsurgeon-early-end-linux.md)). NeuralSurgeon's pull request 13 was merged before the test; `main` is `a823496` with the same files.
+- **T15 and T16 are left,** both small ([fifth request](../06-experiments/neuralsurgeon-fifth-request.md), for the owner to paste).
+- **Next, on the owner's word:** a third model name for the repaired commit, `neuralsurgeon-run-<commit>`, then N2. The two models that exist stay as recorded. N2 needs write access to NeuralSurgeon.
+
+## Before (2026-12-27, a model of NeuralSurgeon's run record)
 
 - **N1 of [ADR-0073](../05-decisions/0073-neuralsurgeon-run-record-campaign.md) is done** ([EXP-0096](../06-experiments/EXP-0096-neuralsurgeon-run-record-model.md)). Two models, `neuralsurgeon-run-6f4e202` and `neuralsurgeon-run-de4f368`, in `rust/src/neuralsurgeon/`, with 32 scenarios. They stay as recorded; a later commit gets a new name.
 - **T13 is to be repaired, and T14 answered** ([fourth request](../06-experiments/neuralsurgeon-fourth-request.md), for the owner to paste). A run ended by `stop`, `max_steps` or an error resumes with the wrong learning rate, silently. An [AI review](../06-experiments/ai-review-neuralsurgeon-model.md) found both.
