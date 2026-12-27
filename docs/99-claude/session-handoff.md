@@ -3,16 +3,16 @@ title: "Current session handoff"
 type: reference
 status: verified
 created: 2026-10-17
-updated: 2026-12-26
+updated: 2026-12-27
 tags: [chronos]
 ---
 
 # Current session handoff
 
-## Latest (2026-12-26, a plan for NeuralSurgeon)
+## Latest (2026-12-27, a plan and a repair request for NeuralSurgeon)
 
-- **[ADR-0073](../05-decisions/0073-neuralsurgeon-run-record-campaign.md) is proposed, and nothing is built.** It waits for the owner's answers to five questions.
-- **The trials found faults that nobody has repaired.** The most serious: a training resumed with a learning-rate scheduler goes on with the old rate. NeuralSurgeon has not been told yet.
+- **[ADR-0073](../05-decisions/0073-neuralsurgeon-run-record-campaign.md) is accepted, and nothing is built.** The owner has the [repair request](../06-experiments/neuralsurgeon-repair-request.md) to paste. Next: test the repair on Linux, then N1, the model.
+- **The trials found faults that nobody has repaired.** The most serious: a training resumed with a learning-rate scheduler goes on with the old rate.
 - **The trials were made on NeuralSurgeon's `6f4e202`.** Its branch `claude/friendly-thompson-co74i6` changes only `personalize/` inside the package. Look again before building.
 - **The Chronos repository is public,** although `CLAUDE.md` says to keep GitHub private. It seems to have been so since it was made. Nothing was changed; the owner decides.
 

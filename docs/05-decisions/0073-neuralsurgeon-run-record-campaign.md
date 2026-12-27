@@ -1,15 +1,15 @@
 ---
 title: "ADR-0073 — Phase 3, third campaign: NeuralSurgeon's run records"
 type: adr
-status: proposed
+status: accepted
 created: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-27
 tags: [chronos]
 ---
 
 # ADR-0073 — Phase 3, third campaign: NeuralSurgeon's run records
 
-**Status: proposed 2026-12-26.** Nothing is built. It waits for the owner's answers to the [questions](#questions-for-the-owner). It covers the
+**Status: accepted 2026-12-27 by the owner, with the recommended answers** to the [questions](#questions-for-the-owner). The [repair request](../06-experiments/neuralsurgeon-repair-request.md) is written. Nothing is built; the model waits for the repair. It covers the
 third item of Phase 3 in the owner's directive of 2026-12-20: "NeuralSurgeon: interrupted experiments, checkpoint recovery, artifact lineage and worker
 failure."
 
@@ -157,6 +157,8 @@ Each is finished and reported before the next. N1 and N3 change only Chronos.
 - If the faults are repaired first, the pin stays, and the repaired commit becomes a second model name.
 
 ## Questions for the owner
+
+**Answered 2026-12-27: the owner accepted the recommendation in each.** Whether Chronos as a whole stays public is still open.
 
 1. **Are the run directory, the snapshots and the adapter registry stable enough to model?** Recommended: yes. They are documented and tested, and the work that is going on does not touch them.
 2. **Should NeuralSurgeon repair T1 to T5 now, before the model is built?** Recommended: yes, T1 first, because it changes the result of a resumed training without a word. Chronos writes the
