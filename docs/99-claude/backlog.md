@@ -578,7 +578,7 @@ plans record.
           - [x] A [repair request](../06-experiments/neuralsurgeon-repair-request.md) for NeuralSurgeon, with 11 tests that fail.
           - [x] NeuralSurgeon's repair, `563ab3f` and `55b9143`, and its test on Linux ([EXP-0093](../06-experiments/EXP-0093-neuralsurgeon-repair-linux.md)): it holds.
           - [x] T10, two optimizers ([second request](../06-experiments/neuralsurgeon-second-request.md)), repaired at `4ca0d92`, and its test ([EXP-0094](../06-experiments/EXP-0094-neuralsurgeon-two-optimizers-linux.md)): it holds.
-          - [ ] T11 and T12, leftover gradients ([third request](../06-experiments/neuralsurgeon-third-request.md)), and their test.
+          - [x] T11 and T12, leftover gradients ([third request](../06-experiments/neuralsurgeon-third-request.md)), repaired at `6264cbb`, and their test ([EXP-0095](../06-experiments/EXP-0095-neuralsurgeon-leftover-gradients-linux.md)): they hold.
           - [ ] The owner merges NeuralSurgeon pull request 12.
           - [ ] N1 to N5.
         - [ ] The owner decides whether the Chronos repository stays public.

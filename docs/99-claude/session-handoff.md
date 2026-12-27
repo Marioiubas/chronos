@@ -9,10 +9,15 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-27, NeuralSurgeon's repair for several optimizers tested)
+## Latest (2026-12-27, NeuralSurgeon's repair for leftover gradients tested)
+
+- **All repairs hold at NeuralSurgeon's `6264cbb`** ([EXP-0095](../06-experiments/EXP-0095-neuralsurgeon-leftover-gradients-linux.md)), and nothing is left to ask for. Next: the owner merges its pull request 12, then N1 of [ADR-0073](../05-decisions/0073-neuralsurgeon-run-record-campaign.md), the model, of the merged commit. Nothing of it is built.
+- **Before building, look at what else was merged.** The branch `claude/friendly-thompson-co74i6` moves on; T8 and T9 are only there.
+
+## Before (2026-12-27, NeuralSurgeon's repair for several optimizers tested)
 
 - **T10 is repaired at NeuralSurgeon's `4ca0d92`, and the earlier repairs still hold** ([EXP-0094](../06-experiments/EXP-0094-neuralsurgeon-two-optimizers-linux.md)). Its pull request 12 is not merged.
-- **T11 and T12 are not repaired:** gradients that are left over can be missing from a snapshot, without a warning. The owner has the [third request](../06-experiments/neuralsurgeon-third-request.md) to paste. Next: test that repair, the owner merges, then N1, the model, of the merged commit.
+- T11 and T12 were open then: gradients that are left over could be missing from a snapshot, without a warning. The owner had the [third request](../06-experiments/neuralsurgeon-third-request.md) to paste. Next: test that repair, the owner merges, then N1, the model, of the merged commit.
 - **Nothing of [ADR-0073](../05-decisions/0073-neuralsurgeon-run-record-campaign.md) is built.**
 
 ## Before (2026-12-27, NeuralSurgeon's repair tested)
