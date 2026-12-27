@@ -83,6 +83,16 @@ fn one_by_one(s: &mut Search<'_>) -> bool {
     }
     for i in 0..len(&s.current, "workload") {
         changed |= s.shrink("earlier-work", &[k("workload"), Key::Index(i), k("at")], 1);
+        for command in ["train", "resume"] {
+            let after = [
+                k("workload"),
+                Key::Index(i),
+                k(command),
+                k("end"),
+                k("after"),
+            ];
+            changed |= s.shrink("earlier-ends", &after, 0);
+        }
     }
     for (pass, key, floor) in [
         ("fewer-steps", "steps", 1),

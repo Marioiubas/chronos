@@ -81,6 +81,13 @@ impl Rebuilt {
         self.names.contains_key(path)
     }
 
+    /// What is there under a temporary name.
+    #[cfg(test)]
+    pub fn temporary(&self) -> impl Iterator<Item = &str> {
+        let names = self.names.keys().map(String::as_str);
+        names.filter(|name| name.ends_with(".tmp"))
+    }
+
     /// The content of a whole file.
     pub fn whole(&self, path: &str) -> Option<&Content> {
         self.files[*self.names.get(path)?].as_ref()

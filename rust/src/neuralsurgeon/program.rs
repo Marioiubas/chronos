@@ -4,8 +4,8 @@
 
 use super::disk::{files_of, path, temporary, Disk, Found};
 use super::{
-    Command, Content, Dropped, Event, File, Finding, Meta, Note, Record, RunRecords, Scheduler,
-    Settings, Status, Step, Trained, Training, Verdict, When, Why,
+    Cause, Command, Content, Dropped, Event, File, Finding, Meta, Note, Record, RunRecords,
+    Scheduler, Settings, Status, Step, Trained, Training, Verdict, When, Why,
 };
 use crate::error::{state, Result};
 use crate::network::{Message, NodeBehavior, NodeContext};
@@ -127,6 +127,8 @@ struct Process {
     /// The step that the loop is at.
     step: i64,
     closing: bool,
+    /// The loop was left before its last step.
+    left: bool,
     /// The first step whose rows are still in memory.
     rows_from: Option<i64>,
     part: i64,
@@ -208,6 +210,7 @@ impl Program {
             },
             step: 0,
             closing: false,
+            left: false,
             rows_from: None,
             part: 0,
             batches: VecDeque::new(),
@@ -409,6 +412,12 @@ impl Process {
             Command::Hash { .. } | Command::Register { .. } => {
                 self.todo.push_back(act(Step::ReadCache, 1));
             }
+            Command::Analyze { run } => {
+                self.dir = run.clone();
+                self.todo.push_back(act(Step::Analyze, 1));
+                self.todo.extend(save(File::Findings, 1));
+                self.todo.push_back(act(Step::Exit, 1));
+            }
             Command::Judge { .. } => {
                 let reads = [Step::ReadMeta, Step::ReadFindings, Step::Exit];
                 self.todo.extend(reads.map(|step| act(step, 1)));
@@ -437,7 +446,7 @@ impl Process {
         match thread {
             Thread::Main => {
                 if self.todo.is_empty() {
-                    match self.step < settings.steps {
+                    match self.step < settings.steps && !self.left {
                         true => self.iterate(settings),
                         false => self.close(settings),
                     }
@@ -466,8 +475,17 @@ impl Process {
             // It is written within the step, before the count goes up.
             self.todo.extend(save(File::Meta, k));
         }
-        if settings.snapshot_every > 0 && k % settings.snapshot_every == 0 {
+        let end = self.line.end().filter(|end| end.after == k);
+        let asked = end.is_some_and(|end| end.by == Cause::Stop);
+        if asked || settings.snapshot_every > 0 && k % settings.snapshot_every == 0 {
             self.todo.extend(save(File::Snapshot, k));
+        }
+        if let Some(end) = end {
+            self.left = true;
+            if end.by == Cause::Error {
+                self.result = (1, Why::Raised);
+            }
+            return;
         }
         if settings.scheduler != Scheduler::None {
             self.todo.push_back(act(Step::SchedulerStep, k));
@@ -1207,7 +1225,8 @@ impl Process {
             }
             (File::Snapshot | File::State, false) if !self.closing => self.raise(world, word),
             (File::FinalMeta, true) => self.leave(world, 0, Why::Incomplete),
-            (File::Findings, true) => {} // it is said, and the run stays without findings
+            // It is said, and what `findings.json` says stays as it was.
+            (File::Findings, true) if self.closing => {}
             _ => self.leave(world, 1, Why::Failed(word)),
         }
     }

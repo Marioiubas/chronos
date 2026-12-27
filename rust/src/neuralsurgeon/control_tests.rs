@@ -140,7 +140,14 @@ fn registers(trace: &mut Trace, command: u64, adapter: &str, version: i64) {
 fn valid() -> Trace {
     let mut trace = Trace::new();
     let made = true;
-    started(&mut trace, 1, Command::Train { run: "r".into() });
+    started(
+        &mut trace,
+        1,
+        Command::Train {
+            run: "r".into(),
+            end: None,
+        },
+    );
     let dir = "r".to_string();
     trace.push(Note::DirReady {
         command: 1,
@@ -174,6 +181,7 @@ fn valid() -> Trace {
         from: "r".into(),
         step: None,
         run: "q".into(),
+        end: None,
     };
     started(&mut trace, 2, line);
     trace.extend([
@@ -502,7 +510,7 @@ fn n4_asks_only_what_a_run_says_of_itself() {
     }
 }
 
-/// Three checks were not promised at the older commit; a failure of them there was a question, not a broken promise.
+/// Two checks were not promised at the older commit, and one at neither; a failure of them there was a question, not a broken promise.
 #[test]
 fn a_check_is_an_invariant_only_where_the_documents_promise_it() {
     let kinds = |version| -> Vec<bool> {
@@ -516,5 +524,112 @@ fn a_check_is_an_invariant_only_where_the_documents_promise_it() {
         kinds(Version::Found),
         [true, true, true, false, false, false, true, true]
     );
-    assert_eq!(kinds(Version::Repaired), [true; 8]);
+    assert_eq!(
+        kinds(Version::Repaired),
+        [true, true, true, true, false, true, true, true]
+    );
+}
+
+/// One place in `check.rs` can have several reasons to speak. These are the ones that no control above uses.
+#[test]
+fn every_reason_of_n2_and_n7_is_enough() {
+    let fails = |change: fn(&mut Trace)| {
+        let mut trace = valid();
+        change(&mut trace);
+        failures(&checks(trace))
+    };
+    // The step is skipped, and with it goes nothing else that is wrong.
+    let failed = fails(|t| {
+        t.retain(|n| {
+            !matches!(
+                n,
+                Note::Stepped {
+                    command: 2,
+                    step: 2,
+                    ..
+                }
+            )
+        })
+    });
+    assert!(
+        failed["n2-resumed-as-uninterrupted"][0].contains("does step 3"),
+        "{failed:?}"
+    );
+    // Only the random numbers are others, and only the data.
+    for change in [
+        |with: &mut Trained| with.random += 1,
+        |with: &mut Trained| with.data += 1,
+    ] {
+        let mut trace = valid();
+        alter(&mut trace, |note| match note {
+            Note::Stepped {
+                command: 2,
+                step: 3,
+                with,
+            } => {
+                change(with);
+                true
+            }
+            _ => false,
+        });
+        let failed = failures(&checks(trace));
+        assert_eq!(
+            failed.keys().collect::<Vec<_>>(),
+            [&"n2-resumed-as-uninterrupted"]
+        );
+    }
+    // An adapter that was reported is gone when the next record is written.
+    let failed = fails(|t| {
+        let next = "registry/adapters/x.json";
+        let other = Record {
+            adapter: "x".into(),
+            name: Some("a".into()),
+            version: Some(7),
+        };
+        puts(t, 5, next, Content::Record(other));
+    });
+    assert!(
+        failed["n7-registered-is-there"][0]
+            .contains("command 3 reported a@1=x, and the registry does not have it"),
+        "{failed:?}"
+    );
+}
+
+/// A run is analyzed while it goes on, and what was found then is still there when it has ended.
+#[test]
+fn findings_from_before_the_end_break_n5_when_the_process_is_gone() {
+    let mut trace = valid();
+    let stepped = |n: &Note| {
+        matches!(
+            n,
+            Note::Stepped {
+                command: 1,
+                step: 1,
+                ..
+            }
+        )
+    };
+    let at = trace.iter().position(stepped).unwrap();
+    let mut live = Trace::new();
+    started(&mut live, 5, Command::Analyze { run: "r".into() });
+    let dir = "r".to_string();
+    let findings = Vec::new();
+    live.push(Note::Analyzed {
+        command: 5,
+        dir,
+        findings,
+    });
+    let path = "runs/r/findings.json";
+    puts(&mut live, 5, path, Content::Findings(Vec::new()));
+    exited(&mut live, 5, Why::Done);
+    trace.splice(at..at, live);
+    // The run's own findings replace the old ones.
+    assert_eq!(failures(&checks(trace.clone())), BTreeMap::new());
+    let last = |n: &Note| matches!(n, Note::Renamed { command: 1, to, .. } if to == path);
+    trace.remove(trace.iter().position(last).unwrap());
+    let failed = failures(&checks(trace));
+    assert_eq!(
+        failed.keys().collect::<Vec<_>>(),
+        [&"n5-clean-means-all-was-seen"]
+    );
 }

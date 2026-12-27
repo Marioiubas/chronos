@@ -4,7 +4,7 @@
 use super::check;
 use super::disk::Disk;
 use super::program::{Place, Program, Strike};
-use super::{Command, Run, RunRecords, Scheduler, Settings, Step, Version, When};
+use super::{Cause, Command, End, Run, RunRecords, Scheduler, Settings, Step, Version, When};
 use crate::core::{NodeId, SimTime};
 use crate::digest::sha256;
 use crate::error::{argument, Result};
@@ -47,13 +47,14 @@ const MAX_HORIZON: i64 = 100_000;
 const MAX_JITTER: i64 = 1000;
 const EVENT_BUDGET: i64 = 5_000_000;
 
-pub const LIMITATIONS: [&str; 7] = [
+pub const LIMITATIONS: [&str; 8] = [
     "One finite seeded run of a simulation: evidence about this run, not a proof for all runs.",
     "The model is a reading of NeuralSurgeon's source at one commit, not its code; a failure here is a reason to read and test the real code, not a finding about it.",
     "A tick is one step. Ticks give an order; they are no lengths of time, and nothing here says how likely an order is.",
     "The mathematics of training is not modeled: weights are the list of what went into them. The training has one optimizer and at most one scheduler, which steps after it.",
     "A process killed during a write leaves a file that is not whole. Losing power and changed bits are not modeled, nor a disk with room for some files and not for others; an empty file or directory always finds room.",
-    "Not modeled: tensors.json, histograms, the black box, watching, surgery, distributed training, experiments, and writing out after a time instead of a number of steps.",
+    "Not modeled: tensors.json, histograms, the black box, watching, surgery other than stop, distributed training, experiments, and writing out after a time instead of a number of steps.",
+    "An adapter's directory does not change while it is registered: its digest and its copy are of the same files.",
     "A not_exercised check had nothing to examine in this run; it is not a pass. A hypothesis is reported but does not decide the verdict.",
 ];
 
@@ -293,7 +294,7 @@ fn word(json: &Json, key: &str) -> Result<String> {
 }
 
 fn work(entry: &Json, horizon: i64, nodes: i64, steps: i64) -> Result<Work> {
-    const COMMANDS: [&str; 5] = ["train", "resume", "hash", "register", "judge"];
+    const COMMANDS: [&str; 6] = ["train", "resume", "analyze", "hash", "register", "judge"];
     let mut keys = vec!["at", "node"];
     keys.extend(COMMANDS);
     only_keys(entry, &keys, "workload")?;
@@ -303,10 +304,13 @@ fn work(entry: &Json, horizon: i64, nodes: i64, steps: i64) -> Result<Work> {
         .into_iter()
         .filter_map(|c| entry.get(c).map(|json| (c, json)));
     let (Some((command, json)), None) = (given.next(), given.next()) else {
-        return argument("A workload entry has one of train, resume, hash, register and judge");
+        return argument(
+            "A workload entry has one of train, resume, analyze, hash, register and judge",
+        );
     };
     let keys: &[&str] = match command {
-        "resume" => &["from", "step", "run"],
+        "train" => &["run", "end"],
+        "resume" => &["from", "step", "run", "end"],
         "hash" => &["adapter"],
         "register" => &["adapter", "name"],
         _ => &["run"],
@@ -314,6 +318,10 @@ fn work(entry: &Json, horizon: i64, nodes: i64, steps: i64) -> Result<Work> {
     only_keys(json, keys, command)?;
     let line = match command {
         "train" => Command::Train {
+            run: word(json, "run")?,
+            end: end(json, steps)?,
+        },
+        "analyze" => Command::Analyze {
             run: word(json, "run")?,
         },
         "resume" => Command::Resume {
@@ -323,6 +331,7 @@ fn work(entry: &Json, horizon: i64, nodes: i64, steps: i64) -> Result<Work> {
                 Some(_) => Some(ranged(json, "step", 0, steps - 1)?),
             },
             run: word(json, "run")?,
+            end: end(json, steps)?,
         },
         "hash" => Command::Hash {
             adapter: word(json, "adapter")?,
@@ -339,6 +348,21 @@ fn work(entry: &Json, horizon: i64, nodes: i64, steps: i64) -> Result<Work> {
         },
     };
     Ok(Work { at, node, line })
+}
+
+/// Where a training loop is left early. After its last step it ends anyway.
+fn end(json: &Json, steps: i64) -> Result<Option<End>> {
+    let Some(json) = json.get("end") else {
+        return Ok(None);
+    };
+    only_keys(json, &["after", "by"], "end")?;
+    let word = text(json, "by")?;
+    let Some(by) = Cause::ALL.into_iter().find(|c| c.word() == word) else {
+        let words = Cause::ALL.map(Cause::word).join(", ");
+        return argument(format!("Unknown end {word}; the ends are {words}"));
+    };
+    let after = ranged(json, "after", 0, steps - 1)?;
+    Ok(Some(End { after, by }))
 }
 
 fn place(entry: &Json, key: &str, number: &str, version: Version) -> Result<Place> {
@@ -412,11 +436,22 @@ fn fault(entry: &Json, horizon: i64, nodes: i64, version: Version) -> Result<Fau
 
 fn work_json(work: &Work) -> Json {
     let (key, value) = match &work.line {
-        Command::Train { run } => ("train", vec![("run", Json::str(run))]),
-        Command::Resume { from, step, run } => {
+        Command::Train { run, end } => {
+            let mut fields = vec![("run", Json::str(run))];
+            fields.extend(end.map(end_json));
+            ("train", fields)
+        }
+        Command::Analyze { run } => ("analyze", vec![("run", Json::str(run))]),
+        Command::Resume {
+            from,
+            step,
+            run,
+            end,
+        } => {
             let mut fields = vec![("from", Json::str(from))];
             fields.extend(step.map(|s| ("step", Json::int(s))));
             fields.push(("run", Json::str(run)));
+            fields.extend(end.map(end_json));
             ("resume", fields)
         }
         Command::Hash { adapter } => ("hash", vec![("adapter", Json::str(adapter))]),
@@ -432,6 +467,14 @@ fn work_json(work: &Work) -> Json {
         ("node", Json::str(work.node.to_string())),
         (key, object(value)),
     ])
+}
+
+fn end_json(end: End) -> (&'static str, Json) {
+    let fields = [
+        ("after", Json::int(end.after)),
+        ("by", Json::str(end.by.word())),
+    ];
+    ("end", Json::object(fields))
 }
 
 fn fault_json(fault: &Fault) -> Json {

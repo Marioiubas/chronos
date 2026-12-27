@@ -185,18 +185,52 @@ pub struct Settings {
     pub bad_step: Option<i64>,
 }
 
+/// What ends a training loop before its last step. Each comes within or just after `optimizer.step()`, and so before
+/// the loop's `scheduler.step()`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Cause {
+    /// `neuralsurgeon surgery RUN stop`: a snapshot, and then the block is left.
+    Stop,
+    /// `inspect(max_steps=)`.
+    MaxSteps,
+    /// An exception in the user's own code, or Ctrl-C.
+    Error,
+}
+
+impl Cause {
+    pub const ALL: [Cause; 3] = [Cause::Stop, Cause::MaxSteps, Cause::Error];
+
+    pub fn word(self) -> &'static str {
+        match self {
+            Cause::Stop => "stop",
+            Cause::MaxSteps => "max-steps",
+            Cause::Error => "error",
+        }
+    }
+}
+
+/// The step after which a training loop is left, if it does that step.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct End {
+    pub after: i64,
+    pub by: Cause,
+}
+
 /// One command line.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Command {
     /// A training loop within `inspect(run=, state={"scheduler": ...})`.
-    Train { run: String },
+    Train { run: String, end: Option<End> },
     /// `load_snapshot(step, model=, optimizers=, state=)` and then the rest of the training, recorded as a run of
     /// its own.
     Resume {
         from: String,
         step: Option<i64>,
         run: String,
+        end: Option<End>,
     },
+    /// `neuralsurgeon analyze RUN`, on a run that may still be going on.
+    Analyze { run: String },
     /// `tune.adapters.adapter_hash`, which remembers the digests of the files.
     Hash { adapter: String },
     /// `tune.adapters.register`.
@@ -212,22 +246,45 @@ impl Command {
     /// Whether it trains, and so has a run of its own.
     pub fn run(&self) -> Option<&str> {
         match self {
-            Command::Train { run } | Command::Resume { run, .. } => Some(run),
+            Command::Train { run, .. } | Command::Resume { run, .. } => Some(run),
             _ => None,
         }
+    }
+
+    pub fn end(&self) -> Option<End> {
+        match self {
+            Command::Train { end, .. } | Command::Resume { end, .. } => *end,
+            _ => None,
+        }
+    }
+}
+
+impl fmt::Display for End {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, " until {} by {}", self.after, self.by.word())
     }
 }
 
 impl fmt::Display for Command {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Command::Train { run } => write!(f, "train {run}"),
-            Command::Resume { from, step, run } => {
+            Command::Train { run, end } => {
+                write!(f, "train {run}")?;
+                end.map_or(Ok(()), |end| end.fmt(f))
+            }
+            Command::Analyze { run } => write!(f, "analyze {run}"),
+            Command::Resume {
+                from,
+                step,
+                run,
+                end,
+            } => {
                 write!(f, "resume {from}")?;
                 if let Some(step) = step {
                     write!(f, " at {step}")?;
                 }
-                write!(f, " as {run}")
+                write!(f, " as {run}")?;
+                end.map_or(Ok(()), |end| end.fmt(f))
             }
             Command::Hash { adapter } => write!(f, "hash {adapter}"),
             Command::Register { adapter, name } => {
@@ -628,6 +685,8 @@ pub enum Why {
     Done,
     /// An `OSError`: no room, or a file that another process took away.
     Failed(String),
+    /// The training loop was left by an exception of its own.
+    Raised,
     /// The training is done and its last `meta.json` could not be written.
     Incomplete,
     NoSnapshots,
@@ -645,6 +704,7 @@ impl fmt::Display for Why {
         match self {
             Why::Done => write!(f, "done"),
             Why::Failed(step) => write!(f, "failed-at-{step}"),
+            Why::Raised => write!(f, "raised"),
             Why::Incomplete => write!(f, "incomplete"),
             Why::NoSnapshots => write!(f, "no-snapshots"),
             Why::NoState(step) => write!(f, "no-state-for-{step}"),

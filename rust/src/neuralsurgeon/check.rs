@@ -3,7 +3,7 @@
 //!
 //! A check of kind `invariant` is something that NeuralSurgeon's documents promise at the commit in question. The
 //! others are hypotheses: a failure there is a question for the maintainer, not a broken promise. The repairs came with
-//! promises, so three checks are hypotheses for the older commit and invariants for the newer one.
+//! promises, so two checks are hypotheses for the older commit and invariants for the newer one.
 
 use super::rebuilt::Rebuilt;
 use super::{
@@ -39,7 +39,7 @@ const SPECS: [Spec; 8] = [
     Spec { id: "n2-resumed-as-uninterrupted", promised: [true, true], title: "A training resumed from a snapshot goes on as the uninterrupted one would have", observed_from: &["Loaded", "Stepped"] },
     Spec { id: "n3-newest-complete-snapshot", promised: [true, true], title: "If the second file of a snapshot is missing, the newest complete one is used, and it is said", observed_from: &["Listed"] },
     Spec { id: "n4-missing-steps-are-counted", promised: [false, true], title: "The recorded steps that are missing from a run that has ended are counted in its meta.json", observed_from: &["Stepped", "Renamed", "Exited", "Killed"] },
-    Spec { id: "n5-clean-means-all-was-seen", promised: [false, true], title: "A run is ok and without findings only if the detectors saw all of its steps", observed_from: &["Analyzed", "Renamed"] },
+    Spec { id: "n5-clean-means-all-was-seen", promised: [false, false], title: "A run is ok and without findings only if the detectors saw all of its steps", observed_from: &["Analyzed", "Renamed", "Exited", "Killed"] },
     Spec { id: "n6-one-run-per-directory", promised: [false, true], title: "A run directory belongs to one run", observed_from: &["DirReady"] },
     Spec { id: "n7-registered-is-there", promised: [true, true], title: "An adapter reported as registered is there, and no two share a name and a version", observed_from: &["Renamed", "Exited"] },
     Spec { id: "n8-adapter-has-its-files", promised: [true, true], title: "Every registered adapter has its files, and they are its own", observed_from: &["CopyFilled", "Removed", "Renamed"] },
@@ -150,10 +150,13 @@ pub fn check(trace: &[TraceEvent<RunRecords>], settings: &Settings, faults: usiz
                 let Some((&newest, _)) = may.last() else {
                     continue; // there is nothing to choose from
                 };
-                tally.saw(N3);
                 let complete = may.iter().rev().find(|(_, whole)| **whole);
                 let right = complete.map_or(newest, |(step, _)| **step);
-                if *chosen != Some(right) || *warned != (right != newest) {
+                let wrong = *chosen != Some(right) || *warned != (right != newest);
+                if wrong || right != newest {
+                    tally.saw(N3);
+                }
+                if wrong {
                     let used = chosen.map_or("none".into(), |s| s.to_string());
                     let said = if *warned { "said so" } else { "said nothing" };
                     let message = format!("command {command} used snapshot {used} of {run} and {said}; the newest is {newest}, the newest complete one {right}");
@@ -216,15 +219,7 @@ pub fn check(trace: &[TraceEvent<RunRecords>], settings: &Settings, faults: usiz
                         still_there(&mut tally, &disk, &reported, place);
                     }
                     Some(Content::Findings(_)) => {
-                        if let Some(dir) = disk.dir_of(*command) {
-                            found_by.insert(dir.into(), *command);
-                            all_seen(&mut tally, &disk, dir, &found_by, &seen, &trained, place);
-                        }
-                    }
-                    Some(Content::Meta(_)) => {
-                        if let Some(dir) = disk.dir_of(*command) {
-                            all_seen(&mut tally, &disk, dir, &found_by, &seen, &trained, place);
-                        }
+                        found_by.insert(to.clone(), *command);
                     }
                     Some(_) => {}
                 }
@@ -234,6 +229,13 @@ pub fn check(trace: &[TraceEvent<RunRecords>], settings: &Settings, faults: usiz
             Note::Killed { command, .. } | Note::Exited { command, .. } => {
                 if let (Some(steps), Some(dir)) = (trained.get(command), disk.dir_of(*command)) {
                     counted(&mut tally, &disk, *command, dir, steps, place);
+                }
+                let dir = match lines.get(command) {
+                    Some(Command::Analyze { run }) => Some(run.as_str()),
+                    _ => disk.dir_of(*command),
+                };
+                if let Some(dir) = dir {
+                    all_seen(&mut tally, &disk, dir, &found_by, &seen, &trained, place);
                 }
                 match note {
                     Note::Exited {
@@ -328,7 +330,8 @@ fn counted(
     }
 }
 
-/// `n5`, when `meta.json` or `findings.json` is new: do the two together say that nothing is wrong?
+/// `n5`, when a process that wrote in a run's directory is gone: do `meta.json` and `findings.json`, which are two
+/// files and may be of different times, together say that nothing is wrong?
 fn all_seen(
     tally: &mut Tally,
     disk: &Rebuilt,
@@ -341,7 +344,8 @@ fn all_seen(
     let (Some(meta), Some([])) = (disk.meta(dir), disk.findings(dir)) else {
         return;
     };
-    let (Status::Ok, Some(by)) = (meta.status, found_by.get(dir)) else {
+    let found = found_by.get(&format!("runs/{dir}/findings.json"));
+    let (Status::Ok, Some(by)) = (meta.status, found) else {
         return;
     };
     tally.saw(N5);

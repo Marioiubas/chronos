@@ -3,8 +3,11 @@
 
 use super::outcome::outcome;
 use super::program::{Place, Strike};
+use super::rebuilt::Rebuilt;
 use super::scenario::{run, Fault, RunScenario, Work};
-use super::{Command, Note, Scheduler, Settings, Step, Version, When};
+use super::{
+    Cause, Command, End, File, Finding, Note, Scheduler, Settings, Step, Version, When, Why,
+};
 use crate::core::NodeId;
 use crate::evidence::Json;
 use crate::network::TraceEvent;
@@ -78,7 +81,10 @@ fn scenario(settings: Settings, workload: &[(u32, Command)]) -> RunScenario {
 }
 
 fn train(run: &str) -> Command {
-    Command::Train { run: run.into() }
+    Command::Train {
+        run: run.into(),
+        end: None,
+    }
 }
 
 fn resume(from: &str, step: Option<i64>, run: &str) -> Command {
@@ -86,7 +92,28 @@ fn resume(from: &str, step: Option<i64>, run: &str) -> Command {
         from: from.into(),
         step,
         run: run.into(),
+        end: None,
     }
+}
+
+fn ends(line: Command, after: i64, by: Cause) -> Command {
+    let ended = Some(End { after, by });
+    match line {
+        Command::Train { run, .. } => Command::Train { run, end: ended },
+        Command::Resume {
+            from, step, run, ..
+        } => Command::Resume {
+            from,
+            step,
+            run,
+            end: ended,
+        },
+        other => other,
+    }
+}
+
+fn analyze(run: &str) -> Command {
+    Command::Analyze { run: run.into() }
 }
 
 fn judge(run: &str) -> Command {
@@ -344,6 +371,8 @@ fn nothing_fails_in_the_controls() {
         committed!("control-two-names"),
         committed!("control-one-after-the-other"),
         committed!("control-register-in-turn"),
+        committed!("control-stopped-no-scheduler"),
+        committed!("control-analyzed-while-training"),
     ] {
         assert!(scenario.faults.is_empty());
         let [found, repaired] = Version::ALL.map(|v| struck(&under(&scenario, v)).unwrap());
@@ -357,6 +386,194 @@ fn nothing_fails_in_the_controls() {
         let expected = Some((outcome.to_string(), checks.to_string()));
         assert_eq!(struck(&under(&fallback, version)), expected);
     }
+}
+
+/// T13 and T14, which the review of the model found: both commits do this.
+#[test]
+fn an_early_end_and_an_early_analysis_do_harm_at_both_commits() {
+    let hidden = "1:killed 2:0 3:passed r:ok/0-39/lost-0/none";
+    for (scenario, outcomes, checks) in [
+        (
+            committed!("t13-stop"),
+            ["1:0 2:0 again:ok/13-19/lost-0/none r:ok/0-12/lost-0/none"; 2],
+            ["n2", "n2"],
+        ),
+        (
+            committed!("t13-max-steps"),
+            ["1:0 2:0 again:ok/11-19/lost-0/none r:ok/0-10/lost-0/none"; 2],
+            ["n2", "n2"],
+        ),
+        (
+            committed!("t13-error"),
+            ["1:1 2:0 again:ok/11-19/lost-0/none r:error/0-10/lost-0/none"; 2],
+            ["n2", "n2"],
+        ),
+        (
+            committed!("ended-between-snapshots"),
+            ["1:0 2:0 again:ok/11-19/lost-0/none r:ok/0-12/lost-0/none"; 2],
+            ["n2", ""],
+        ),
+        (
+            committed!("t14-analyzed-then-killed"),
+            [hidden; 2],
+            ["n5", "n5"],
+        ),
+        (
+            committed!("t14-analyzed-then-no-room"),
+            [
+                "1:1 2:0 3:passed r:ok/0-39/lost-0/none",
+                "1:0 2:0 3:passed r:ok/0-39/lost-0/none",
+            ],
+            ["n5", "n5"],
+        ),
+    ] {
+        for (i, version) in Version::ALL.into_iter().enumerate() {
+            let expected = Some((outcomes[i].to_string(), checks[i].to_string()));
+            assert_eq!(
+                struck(&under(&scenario, version)),
+                expected,
+                "{}",
+                scenario.name
+            );
+        }
+    }
+}
+
+/// T13 at every step, as in the trial: 20 steps, a snapshot at each, and the end after steps 2 to 17.
+#[test]
+fn a_training_that_ended_early_is_not_resumed_exactly() {
+    for (scheduler, wrong) in [
+        (Scheduler::None, 0),
+        (Scheduler::Cosine, 16),
+        (Scheduler::Lambda, 16),
+        // The rate changes after 5, 10 and 15 steps. The number of calls is one short in every case.
+        (Scheduler::Step { every: 5 }, 13),
+    ] {
+        for version in Version::ALL {
+            for by in Cause::ALL {
+                let bad = (2..18).filter(|last| {
+                    let mut settings = settings(version);
+                    (settings.steps, settings.scheduler) = (20, scheduler);
+                    (settings.snapshot_every, settings.keep_snapshots) = (1, 99);
+                    let lines = [
+                        (1, ends(train("r"), *last, by)),
+                        (1, resume("r", None, "again")),
+                    ];
+                    let run = run(&scenario(settings, &lines)).unwrap();
+                    measured(&run.report, "resumed_steps_unlike") > 0
+                });
+                assert_eq!(bad.count(), wrong, "{version:?} {scheduler:?} {by:?}");
+            }
+        }
+    }
+}
+
+/// What the program does when it has no room, beyond what the checks ask for.
+#[test]
+fn a_repaired_program_says_what_it_could_not_write() {
+    let mut settings = settings(Version::Repaired);
+    // All numbers are written at the end.
+    (settings.scheduler, settings.flush_every) = (Scheduler::Cosine, 99);
+    let one = scenario(settings, &[(1, train("r"))]);
+    let full = |before, number, until: Option<(Step, i64)>| {
+        let place = |(step, number)| Place {
+            step,
+            number: Some(number),
+        };
+        let strike = Strike::Full {
+            at: 1,
+            before: place((before, number)),
+            until: until.map(place),
+        };
+        let run = run(&with(&one, strike)).unwrap();
+        assert_eq!(measured(&run.report, "faults_not_struck"), 0);
+        let mut disk = Rebuilt::default();
+        let mut whys = Vec::new();
+        for note in notes(run.network.trace()) {
+            disk.follow(note);
+            if let Note::Exited { code, why, .. } = note {
+                whys.push((*code, why.clone()));
+            }
+        }
+        // Nothing that found no room leaves its temporary file.
+        assert_eq!(disk.temporary().collect::<Vec<_>>(), [""; 0]);
+        (disk, whys)
+    };
+    let done = [(0, Why::Done)];
+    // A snapshot, and its second file, is said to be missing, although all numbers are there.
+    for file in [File::Snapshot, File::State] {
+        let (disk, whys) = full(Step::Write(file), 2, Some((Step::OptimizerStep, 4)));
+        assert_eq!(whys, done);
+        assert_eq!(disk.meta("r").unwrap().dropped.steps, 0);
+        assert_eq!(disk.findings("r").unwrap(), [Finding::LostRecords]);
+    }
+    // Events that found no room to the end are counted: the last snapshot's, that of its
+    // second file, and that of the numbers.
+    let (disk, whys) = full(Step::AppendEvent, 6, Some((Step::Open(File::FinalMeta), 7)));
+    assert_eq!(whys, done);
+    assert_eq!(disk.meta("r").unwrap().dropped.events, 3);
+    assert_eq!(disk.findings("r").unwrap(), [Finding::LostRecords]);
+    // No room for the findings alone: that is no error of the training.
+    let (disk, whys) = full(Step::Write(File::Findings), 1, None);
+    assert_eq!(whys, done);
+    assert!(disk.findings("r").is_none());
+}
+
+/// At the older commit two programs meet in one directory and in one temporary file.
+#[test]
+fn what_another_program_took_away_or_cut_short_is_noticed() {
+    // A snapshot is gone before its second file is written: then that is not written either.
+    let mut not_written = 0;
+    // The second program starts a tick later, or one of the two ends at its first rename.
+    let mut two = two_trainings(Version::Found);
+    two.workload[1].at = 2;
+    for s in pauses(&two) {
+        let run = run(&s).unwrap();
+        let mut disk = Rebuilt::default();
+        let mut due = BTreeMap::new();
+        for note in notes(run.network.trace()) {
+            let start = "runs/r/snapshots/";
+            match note {
+                Note::Renamed {
+                    command,
+                    to,
+                    ok: true,
+                    ..
+                } if to.starts_with(&format!("{start}step-")) => {
+                    let state = to.replace("step-", "state-");
+                    not_written += usize::from(due.insert(*command, state).is_some());
+                }
+                Note::Opened { command, path } if path.starts_with(&format!("{start}state-")) => {
+                    let state = path.trim_end_matches(".tmp");
+                    assert!(
+                        disk.is_there(&state.replace("state-", "step-")),
+                        "{path} is written, and its snapshot is gone"
+                    );
+                    due.remove(command);
+                }
+                Note::Joined { command } => {
+                    not_written += usize::from(due.remove(command).is_some());
+                }
+                _ => {}
+            }
+            disk.follow(note);
+        }
+    }
+    assert!(not_written > 0);
+    // A record that is cut short under its final name is an error at the first look, not one that is not there.
+    let half = committed!("n1-record-cut-short");
+    let report = run(&half).unwrap();
+    let mut whys = notes(report.network.trace()).filter_map(|n| match n {
+        Note::Exited {
+            command: 4, why, ..
+        } => Some(why),
+        _ => None,
+    });
+    let path = "registry/adapters/x.json".to_string();
+    assert_eq!(whys.next(), Some(&Why::Unreadable(path)));
+    let (ended, checks) = struck(&half).unwrap();
+    assert_eq!(ended, "1:0 2:0 3:killed 4:1");
+    assert_eq!(checks, "n1 n7");
 }
 
 /// T1: how many of 36 snapshots a training does not resume from exactly, and how many steps then go wrong.
@@ -409,7 +626,7 @@ fn the_races_end_in_the_ways_seen() {
             ends.insert(outcome[..7].to_string());
             // Whose rows those are that are left, by command.
             let run = run(&scenario).unwrap();
-            let mut disk = super::rebuilt::Rebuilt::default();
+            let mut disk = Rebuilt::default();
             notes(run.network.trace()).for_each(|n| disk.follow(n));
             let left = [1, 2].map(|c| disk.rows("r", c).len());
             all_rows_gone |=
@@ -460,7 +677,16 @@ fn a_disk_that_is_full_from_any_write_until_any_other() {
 fn two_trainings_of_one_name_with_a_kill_or_a_pause_anywhere() {
     let known = ["", "n4 n5 n6", "n4 n6", "n5 n6", "n6"];
     only(|v| by_checks(kills(&two_trainings(v))), &known, 197);
-    let known = ["", "n1 n4 n5 n6", "n1 n5 n6", "n4 n5 n6", "n4 n6", "n5 n6"];
+    let known = [
+        "",
+        "n1 n4 n5 n6",
+        "n1 n5 n6",
+        "n1 n6",
+        "n4 n5 n6",
+        "n4 n6",
+        "n5 n6",
+        "n6",
+    ];
     only(|v| by_checks(pauses(&two_trainings(v))), &known, 891);
 }
 
@@ -548,7 +774,7 @@ fn an_undisturbed_training_is_what_the_checker_expects() {
 /// The model's disk and the checker's agree on what is there, whenever the model looks.
 fn agree(scenario: &RunScenario) {
     let run = run(scenario).unwrap();
-    let mut disk = super::rebuilt::Rebuilt::default();
+    let mut disk = Rebuilt::default();
     for note in notes(run.network.trace()) {
         let (path, there) = match note {
             Note::Renamed { from, to, ok, .. } => match to.contains("/files/") && disk.is_there(to)
@@ -611,7 +837,7 @@ fn drawn(number: u64, version: Version) -> RunScenario {
         .map(|_| {
             let node = 1 + one(nodes as usize) as u32;
             let run = ["r", "q"][one(2)];
-            let line = match one(9) {
+            let line = match one(10) {
                 0..=2 => train(run),
                 3 | 4 => {
                     let from = ["r", "q", "r-2"][one(3)];
@@ -620,7 +846,15 @@ fn drawn(number: u64, version: Version) -> RunScenario {
                 }
                 5 => judge(["r", "q", "r-2"][one(3)]),
                 6 => hash(["x", "y"][one(2)]),
+                7 => analyze(["r", "q", "r-2"][one(3)]),
                 _ => register(["x", "y"][one(2)], ["a", "b"][one(4) / 3]),
+            };
+            let line = match one(4) {
+                0 => {
+                    let after = one(settings.steps as usize) as i64;
+                    ends(line, after, Cause::ALL[one(3)])
+                }
+                _ => line,
             };
             (node, line)
         })
@@ -676,9 +910,20 @@ fn drawn(number: u64, version: Version) -> RunScenario {
     scenario
 }
 
+/// The checks that this scenario may break after the repairs: `n2` if a training with a scheduler is left early (T13),
+/// and `n5` if a run is analyzed by another process (T14).
+fn known(scenario: &RunScenario) -> Vec<&'static str> {
+    let lines = || scenario.workload.iter().map(|w| &w.line);
+    let left = lines().any(|line| line.end().is_some());
+    let n2 = left && scenario.settings.scheduler != Scheduler::None;
+    let n5 = lines().any(|line| matches!(line, Command::Analyze { .. }));
+    let both = [n2.then_some("n2"), n5.then_some("n5")];
+    both.into_iter().flatten().collect()
+}
+
 /// `CHRONOS_FROM` and `CHRONOS_DRAWS` make the search longer.
 #[test]
-fn no_drawn_schedule_breaks_the_repaired_program() {
+fn no_drawn_schedule_breaks_the_repaired_program_in_a_new_way() {
     let number = |name: &str, default: u64| match std::env::var(name) {
         Ok(text) => text.parse().unwrap(),
         Err(_) => default,
@@ -686,9 +931,16 @@ fn no_drawn_schedule_breaks_the_repaired_program() {
     let from = number("CHRONOS_FROM", 0);
     let mut exercised: BTreeMap<&str, u64> = BTreeMap::new();
     let mut older = BTreeSet::new();
+    let (mut clean, mut broken) = (0, BTreeMap::<String, u64>::new());
     for i in from..from + number("CHRONOS_DRAWS", 20_000) {
-        let report = run(&drawn(i, Version::Repaired)).unwrap().report;
-        assert!(failed(&report).is_empty(), "draw {i}: {:?}", report.checks);
+        let drawn_now = drawn(i, Version::Repaired);
+        let report = run(&drawn_now).unwrap().report;
+        let known = known(&drawn_now);
+        clean += u64::from(known.is_empty());
+        for id in failed(&report) {
+            assert!(known.contains(&id), "draw {i}: {:?}", report.checks);
+            *broken.entry(id.to_string()).or_default() += 1;
+        }
         for check in &report.checks {
             *exercised.entry(check.id).or_default() += u64::from(check.observations > 0);
         }
@@ -697,8 +949,9 @@ fn no_drawn_schedule_breaks_the_repaired_program() {
             older.extend(failed(&report).into_iter().map(str::to_string));
         }
     }
-    println!("{exercised:?} {older:?}");
-    assert!(exercised.values().all(|n| *n > 100), "{exercised:?}");
+    println!("nothing may fail in {clean}; fails in {broken:?}; exercised {exercised:?}; older {older:?}");
+    assert!(broken.keys().eq(["n2", "n5"]), "{broken:?}");
+    assert!(exercised.values().all(|n| *n > 50), "{exercised:?}");
     let all = ["n1", "n2", "n4", "n5", "n6", "n7", "n8"];
     assert!(older.iter().map(String::as_str).eq(all), "{older:?}");
 }
