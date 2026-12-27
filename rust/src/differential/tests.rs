@@ -641,3 +641,23 @@ fn a_v2_exit_code_answers_a_predicted_exit_code_property_once() {
     assert_eq!(of(&p), of(&with_property));
     assert!(of(&p).iter().all(|v| v.kind == EXIT_CODE));
 }
+
+/// A repository that uses SHA-256 names a commit with 64 hex digits (ADR-0073). Nothing between or beside is a name.
+#[test]
+fn a_revision_is_a_whole_object_name_of_either_kind() {
+    for (digits, whole) in [
+        (39, false),
+        (40, true),
+        (41, false),
+        (63, false),
+        (64, true),
+        (65, false),
+    ] {
+        let source = format!("lamp@{} (main)", "a".repeat(digits));
+        let read = super::revision_of(&source);
+        assert_eq!(read.is_ok(), whole, "{digits}");
+        if let Ok(revision) = read {
+            assert_eq!(revision, "a".repeat(digits));
+        }
+    }
+}

@@ -177,7 +177,7 @@ pub struct Prediction {
     pub name: String,
     pub model: String,
     pub model_source: String,
-    /// The 40-hex revision the model was read from; an observation must name the same one.
+    /// The revision the model was read from; an observation must name the same one.
     pub system_revision: String,
     pub scenario_file: String,
     pub scenario_sha256: String,
@@ -293,13 +293,18 @@ fn measurements_json(measurements: &[(String, i128, i128)]) -> Json {
     )
 }
 
-/// The 40-hex revision in a model source such as `computemesh@<40 hex> (v1.2.1)`.
+/// Whether this is a whole Git object name: 40 hex digits, or 64 in a repository that uses SHA-256 (ADR-0073).
+fn is_revision(text: &str) -> bool {
+    hex(text, 40) || hex(text, 64)
+}
+
+/// The whole revision in a model source such as `computemesh@<40 hex> (v1.2.1)`.
 pub fn revision_of(model_source: &str) -> Result<String> {
     let after = model_source.split_once('@').map(|(_, r)| r).unwrap_or("");
     let revision: String = after.chars().take_while(char::is_ascii_hexdigit).collect();
-    if revision.len() != 40 {
+    if !is_revision(&revision) {
         return argument(format!(
-            "The model source {model_source:?} does not name a 40-hex revision"
+            "The model source {model_source:?} does not name a 40-hex or 64-hex revision"
         ));
     }
     Ok(revision)
@@ -907,8 +912,8 @@ impl Observation {
             ));
         }
         let system_revision = system.string("revision")?;
-        if !hex(&system_revision, 40) {
-            return argument("system.revision is not a 40-hex revision");
+        if !is_revision(&system_revision) {
+            return argument("system.revision is not a 40-hex or 64-hex revision");
         }
         let harness = Fields::of(top.get("harness")?, "harness", &["name", "revision"])?;
         let scenario = Fields::of(top.get("scenario")?, "scenario", &["file", "sha256"])?;

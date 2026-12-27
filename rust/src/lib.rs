@@ -17,6 +17,7 @@ pub mod experiment;
 pub mod exploration;
 pub mod lab;
 pub mod network;
+pub mod neuralsurgeon;
 pub mod picture;
 pub mod provenance;
 pub mod sandbox;

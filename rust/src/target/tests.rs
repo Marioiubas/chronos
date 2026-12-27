@@ -113,7 +113,9 @@ fn an_observation_must_be_of_a_registered_real_system_in_its_own_class() {
     let lamp = observation("lamp", LAMP_CLASS, "{}");
     let e = Observation::parse(&lamp).unwrap_err().to_string();
     assert!(
-        e.contains("system.name must be computemesh or codeproof or sandbox, not lamp"),
+        e.contains(
+            "system.name must be computemesh or codeproof or sandbox or neuralsurgeon, not lamp"
+        ),
         "{e}"
     );
     assert_eq!(

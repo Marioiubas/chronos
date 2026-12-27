@@ -1,0 +1,403 @@
+//! The checks of ADR-0073 on one run, from the trace alone. The checker rebuilds the disk from the notes and judges it
+//! with its own reading; it never asks the model's `disk` or `program`, so it does not share their mistakes.
+//!
+//! A check of kind `invariant` is something that NeuralSurgeon's documents promise at the commit in question. The
+//! others are hypotheses: a failure there is a question for the maintainer, not a broken promise. The repairs came with
+//! promises, so three checks are hypotheses for the older commit and invariants for the newer one.
+
+use super::rebuilt::Rebuilt;
+use super::{
+    ranges, Command, Content, Note, Rate, Record, RunRecords, Scheduler, Settings, Status, Trained,
+    Why,
+};
+use crate::core::NodeId;
+use crate::evidence::Json;
+use crate::network::TraceEvent;
+use crate::scenario::report::{Check, Classified, HYPOTHESIS, INVARIANT};
+use std::collections::{BTreeMap, BTreeSet};
+
+struct Spec {
+    id: &'static str,
+    /// Promised at `6f4e202`, and at `de4f368`.
+    promised: [bool; 2],
+    title: &'static str,
+    observed_from: &'static [&'static str],
+}
+
+const N1: usize = 0;
+const N2: usize = 1;
+const N3: usize = 2;
+const N4: usize = 3;
+const N5: usize = 4;
+const N6: usize = 5;
+const N7: usize = 6;
+const N8: usize = 7;
+
+#[rustfmt::skip]
+const SPECS: [Spec; 8] = [
+    Spec { id: "n1-final-name-is-complete", promised: [true, true], title: "A file that has its final name is complete", observed_from: &["Opened", "Wrote", "Renamed"] },
+    Spec { id: "n2-resumed-as-uninterrupted", promised: [true, true], title: "A training resumed from a snapshot goes on as the uninterrupted one would have", observed_from: &["Loaded", "Stepped"] },
+    Spec { id: "n3-newest-complete-snapshot", promised: [true, true], title: "If the second file of a snapshot is missing, the newest complete one is used, and it is said", observed_from: &["Listed"] },
+    Spec { id: "n4-missing-steps-are-counted", promised: [false, true], title: "The recorded steps that are missing from a run that has ended are counted in its meta.json", observed_from: &["Stepped", "Renamed", "Exited", "Killed"] },
+    Spec { id: "n5-clean-means-all-was-seen", promised: [false, true], title: "A run is ok and without findings only if the detectors saw all of its steps", observed_from: &["Analyzed", "Renamed"] },
+    Spec { id: "n6-one-run-per-directory", promised: [false, true], title: "A run directory belongs to one run", observed_from: &["DirReady"] },
+    Spec { id: "n7-registered-is-there", promised: [true, true], title: "An adapter reported as registered is there, and no two share a name and a version", observed_from: &["Renamed", "Exited"] },
+    Spec { id: "n8-adapter-has-its-files", promised: [true, true], title: "Every registered adapter has its files, and they are its own", observed_from: &["CopyFilled", "Removed", "Renamed"] },
+];
+
+/// The checks and the measurements of one run.
+pub struct Checked {
+    pub checks: Vec<Check>,
+    pub measurements: Json,
+}
+
+#[derive(Default)]
+struct Tally {
+    observations: [u64; SPECS.len()],
+    violations: [Vec<Classified>; SPECS.len()],
+    /// What has been reported and is not reported again.
+    said: BTreeSet<(usize, String)>,
+}
+
+impl Tally {
+    fn saw(&mut self, check: usize) {
+        self.observations[check] += 1;
+    }
+
+    /// Reports a violation, once for each `about`.
+    fn fail(&mut self, check: usize, about: impl ToString, place: (i64, NodeId), message: String) {
+        if !self.said.insert((check, about.to_string())) {
+            return;
+        }
+        let (tick, node) = place;
+        let id = SPECS[check].id;
+        self.violations[check].push(Classified {
+            tick: Some(tick),
+            node: Some(node.to_string()),
+            rule: id,
+            family: id,
+            message: format!("t={tick} {node}: {message}"),
+        });
+    }
+}
+
+/// What an uninterrupted training does at a step. The program works it out call by call; this is the sum of it.
+pub(super) fn uninterrupted(scheduler: Scheduler, step: i64) -> Trained {
+    let rate = match scheduler {
+        Scheduler::None => Rate::Changed(Vec::new()),
+        Scheduler::Cosine => Rate::Changed((1..=step).collect()),
+        Scheduler::Step { every } => Rate::Changed((1..=step / every).map(|i| i * every).collect()),
+        Scheduler::Lambda => Rate::At(step),
+    };
+    Trained {
+        data: step,
+        rate,
+        random: step,
+    }
+}
+
+/// `1 step` or `3 steps`.
+fn steps(count: usize) -> String {
+    format!("{count} step{}", if count == 1 { "" } else { "s" })
+}
+
+/// Checks one run's trace. `faults` is how many notes the scenario's faults leave if each of them strikes.
+pub fn check(trace: &[TraceEvent<RunRecords>], settings: &Settings, faults: usize) -> Checked {
+    let mut tally = Tally::default();
+    let mut disk = Rebuilt::default();
+    let mut lines: BTreeMap<u64, Command> = BTreeMap::new();
+    // The steps each command did, and the snapshot it goes on from.
+    let mut trained: BTreeMap<u64, BTreeSet<i64>> = BTreeMap::new();
+    let mut from: BTreeMap<u64, i64> = BTreeMap::new();
+    let mut owner: BTreeMap<String, u64> = BTreeMap::new();
+    // The steps of each run that were on the disk when a command's detectors read its directory.
+    let mut seen: BTreeMap<u64, BTreeMap<u64, BTreeSet<i64>>> = BTreeMap::new();
+    let mut found_by: BTreeMap<String, u64> = BTreeMap::new();
+    let mut reported: BTreeMap<u64, Record> = BTreeMap::new();
+    let (mut struck, mut killed, mut unlike) = (0usize, 0u64, 0u64);
+
+    for event in trace {
+        let TraceEvent::Observed(time, node, note) = event else {
+            continue;
+        };
+        let place = (time.ticks() as i64, *node);
+        disk.follow(note);
+        match note {
+            Note::Started { command, line } => {
+                lines.insert(*command, line.clone());
+            }
+            Note::DirReady { command, dir, .. } => {
+                tally.saw(N6);
+                let first = *owner.entry(dir.clone()).or_insert(*command);
+                if first != *command {
+                    let message = format!("commands {first} and {command} both record in {dir}");
+                    tally.fail(N6, command, place, message);
+                }
+            }
+            Note::Listed {
+                command,
+                run,
+                asked,
+                chosen,
+                warned,
+            } if settings.scheduler != Scheduler::None => {
+                let snapshots = disk.snapshots(run);
+                let early = |(step, _): &(&i64, &bool)| asked.is_none_or(|asked| **step <= asked);
+                let mut may: Vec<_> = snapshots.iter().filter(early).collect();
+                if may.is_empty() {
+                    may.extend(snapshots.iter().next());
+                }
+                let Some((&newest, _)) = may.last() else {
+                    continue; // there is nothing to choose from
+                };
+                tally.saw(N3);
+                let complete = may.iter().rev().find(|(_, whole)| **whole);
+                let right = complete.map_or(newest, |(step, _)| **step);
+                if *chosen != Some(right) || *warned != (right != newest) {
+                    let used = chosen.map_or("none".into(), |s| s.to_string());
+                    let said = if *warned { "said so" } else { "said nothing" };
+                    let message = format!("command {command} used snapshot {used} of {run} and {said}; the newest is {newest}, the newest complete one {right}");
+                    tally.fail(N3, command, place, message);
+                }
+            }
+            Note::Loaded {
+                command,
+                path,
+                ok: true,
+            } => {
+                if let Some(Content::Snapshot { step, saved, .. }) = disk.whole(path) {
+                    from.insert(*command, *step);
+                    tally.saw(N2);
+                    let all = (0..=*step).map(|k| uninterrupted(settings.scheduler, k));
+                    if !all.eq(saved.weights.iter().cloned()) {
+                        let message = format!("command {command} loads {path}, which is not what the first {} of an uninterrupted training give", steps(*step as usize + 1));
+                        tally.fail(N2, command, place, message);
+                    }
+                }
+            }
+            Note::Stepped {
+                command,
+                step,
+                with,
+            } => {
+                let mine = trained.entry(*command).or_default();
+                let before = mine.last().copied().or(from.get(command).copied());
+                mine.insert(*step);
+                let Some(snapshot) = from.get(command) else {
+                    continue; // this training was never interrupted
+                };
+                tally.saw(N2);
+                let right = uninterrupted(settings.scheduler, *step);
+                if before.is_some_and(|before| before + 1 != *step) || *with != right {
+                    unlike += 1;
+                    let message = format!("command {command} goes on from snapshot {snapshot} and does step {step} with data {}, rate {}, random {}; an uninterrupted training has {}, {}, {}", with.data, with.rate, with.random, right.data, right.rate, right.random);
+                    tally.fail(N2, command, place, message);
+                }
+            }
+            Note::Analyzed { command, dir, .. } => {
+                let all = trained.keys().map(|by| (*by, disk.rows(dir, *by)));
+                seen.insert(*command, all.collect());
+            }
+            Note::Renamed {
+                command,
+                to,
+                ok: true,
+                ..
+            } => {
+                tally.saw(N1);
+                match disk.whole(to) {
+                    None => {
+                        let message = format!("{to} is not complete");
+                        tally.fail(N1, to, place, message);
+                    }
+                    Some(Content::Record(record)) => {
+                        tally.saw(N7);
+                        one_version(&mut tally, &disk, record, place);
+                        still_there(&mut tally, &disk, &reported, place);
+                    }
+                    Some(Content::Findings(_)) => {
+                        if let Some(dir) = disk.dir_of(*command) {
+                            found_by.insert(dir.into(), *command);
+                            all_seen(&mut tally, &disk, dir, &found_by, &seen, &trained, place);
+                        }
+                    }
+                    Some(Content::Meta(_)) => {
+                        if let Some(dir) = disk.dir_of(*command) {
+                            all_seen(&mut tally, &disk, dir, &found_by, &seen, &trained, place);
+                        }
+                    }
+                    Some(_) => {}
+                }
+                have_files(&mut tally, &disk, to, place);
+            }
+            Note::Removed { path, .. } => have_files(&mut tally, &disk, path, place),
+            Note::Killed { command, .. } | Note::Exited { command, .. } => {
+                if let (Some(steps), Some(dir)) = (trained.get(command), disk.dir_of(*command)) {
+                    counted(&mut tally, &disk, *command, dir, steps, place);
+                }
+                match note {
+                    Note::Exited {
+                        why: Why::Registered(record),
+                        ..
+                    } => {
+                        tally.saw(N7);
+                        reported.insert(*command, record.clone());
+                        still_there(&mut tally, &disk, &reported, place);
+                    }
+                    Note::Killed { .. } => {
+                        struck += 1;
+                        killed += 1;
+                    }
+                    _ => {}
+                }
+            }
+            Note::Paused { .. } | Note::DiskFull { .. } => struck += 1,
+            _ => {}
+        }
+    }
+
+    let homeless = disk.records().filter(|r| !disk.has_files(&r.adapter));
+    let measurements = Json::object([
+        ("commands_started", Json::int(lines.len() as u64)),
+        ("processes_killed", Json::int(killed)),
+        ("run_directories", Json::int(disk.dirs().len() as u64)),
+        (
+            "steps_trained",
+            Json::int(trained.values().map(|s| s.len() as u64).sum::<u64>()),
+        ),
+        ("resumed_steps_unlike", Json::int(unlike)),
+        (
+            "adapters_registered",
+            Json::int(disk.records().count() as u64),
+        ),
+        (
+            "adapters_without_files_at_the_end",
+            Json::int(homeless.count() as u64),
+        ),
+        (
+            "faults_not_struck",
+            Json::int(faults.saturating_sub(struck) as u64),
+        ),
+    ]);
+    let checks = SPECS
+        .iter()
+        .zip(tally.observations.into_iter().zip(tally.violations))
+        .map(|(spec, (observations, violations))| Check {
+            id: spec.id,
+            kind: match spec.promised[settings.version as usize] {
+                true => INVARIANT,
+                false => HYPOTHESIS,
+            },
+            title: spec.title,
+            observed_from: spec.observed_from.to_vec(),
+            observations,
+            violations,
+        })
+        .collect();
+    Checked {
+        checks,
+        measurements,
+    }
+}
+
+/// `n4`, when a process that trained is gone. A run without its last `meta.json` says itself that it is not over.
+fn counted(
+    tally: &mut Tally,
+    disk: &Rebuilt,
+    command: u64,
+    dir: &str,
+    done: &BTreeSet<i64>,
+    place: (i64, NodeId),
+) {
+    let Some(meta) = disk.meta(dir) else {
+        return;
+    };
+    if meta.command != command || meta.status == Status::Running {
+        return;
+    }
+    tally.saw(N4);
+    let missing: Vec<i64> = done.difference(&disk.rows(dir, command)).copied().collect();
+    if missing.len() as i64 > meta.dropped.steps {
+        let message = format!(
+            "the numbers of {} ({}) are missing from {dir}, and its meta.json counts {}",
+            steps(missing.len()),
+            ranges(&missing),
+            meta.dropped.steps
+        );
+        tally.fail(N4, dir, place, message);
+    }
+}
+
+/// `n5`, when `meta.json` or `findings.json` is new: do the two together say that nothing is wrong?
+fn all_seen(
+    tally: &mut Tally,
+    disk: &Rebuilt,
+    dir: &str,
+    found_by: &BTreeMap<String, u64>,
+    seen: &BTreeMap<u64, BTreeMap<u64, BTreeSet<i64>>>,
+    trained: &BTreeMap<u64, BTreeSet<i64>>,
+    place: (i64, NodeId),
+) {
+    let (Some(meta), Some([])) = (disk.meta(dir), disk.findings(dir)) else {
+        return;
+    };
+    let (Status::Ok, Some(by)) = (meta.status, found_by.get(dir)) else {
+        return;
+    };
+    tally.saw(N5);
+    let nothing = BTreeSet::new();
+    let read = seen.get(by).and_then(|s| s.get(&meta.command));
+    let done = trained.get(&meta.command).unwrap_or(&nothing);
+    let unseen: Vec<i64> = done.difference(read.unwrap_or(&nothing)).copied().collect();
+    if !unseen.is_empty() {
+        let message = format!(
+            "{dir} is ok and has no findings, and its detectors never saw {} ({})",
+            steps(unseen.len()),
+            ranges(&unseen)
+        );
+        tally.fail(N5, dir, place, message);
+    }
+}
+
+/// `n7`: this record's version is its own.
+fn one_version(tally: &mut Tally, disk: &Rebuilt, new: &Record, place: (i64, NodeId)) {
+    let same = |r: &&Record| (&r.name, r.version) == (&new.name, new.version);
+    let mut others = disk
+        .records()
+        .filter(|r| r.adapter != new.adapter)
+        .filter(same);
+    if let (Some(_), Some(other)) = (new.version, others.next()) {
+        let message = format!("{new} and {other} have the same name and version");
+        tally.fail(N7, format!("{new}"), place, message);
+    }
+}
+
+/// `n7`: what was reported is what the registry has.
+fn still_there(
+    tally: &mut Tally,
+    disk: &Rebuilt,
+    reported: &BTreeMap<u64, Record>,
+    place: (i64, NodeId),
+) {
+    for (command, record) in reported {
+        if !disk.records().any(|r| r == record) {
+            let message =
+                format!("command {command} reported {record}, and the registry does not have it");
+            tally.fail(N7, command, place, message);
+        }
+    }
+}
+
+/// `n8`, when something in the registry has changed.
+fn have_files(tally: &mut Tally, disk: &Rebuilt, changed: &str, place: (i64, NodeId)) {
+    if !changed.starts_with("registry/adapters/") && !changed.starts_with("registry/files/") {
+        return;
+    }
+    for record in disk.records() {
+        tally.saw(N8);
+        if !disk.has_files(&record.adapter) {
+            let message = format!("{record} is registered, and its files are not there");
+            tally.fail(N8, &record.adapter, place, message);
+        }
+    }
+}

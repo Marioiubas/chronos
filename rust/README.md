@@ -131,6 +131,21 @@ three: a revocation counts from its row on, only for as long as it lasts, and wa
 is told of a revocation once, right after its row. It has the steps `watch` and `tell-revoked`, one more repair, `told-once`, one more check, and the files `once-*`
 ([EXP-0092](../docs/06-experiments/EXP-0092-sandbox-once-model.md)). `predict FILE DIR model=NAME` runs a file under another model.
 
+## The NeuralSurgeon run record model (ADR-0073)
+
+```sh
+rust/target/release/chronos scenario rust/scenarios/neuralsurgeon/t1-cosine.json build/n              # 1: resumed with the old rate
+rust/target/release/chronos scenario rust/scenarios/neuralsurgeon/control-two-names.json build/n      # 0: no check fails
+rust/target/release/chronos predict rust/scenarios/neuralsurgeon/t1-cosine.json build/n runs=1 model=neuralsurgeon-run-de4f368
+```
+
+A scenario file with `"model": "neuralsurgeon-run-6f4e202"` runs a model of NeuralSurgeon's run directory, snapshots and adapter
+registry on one disk, as read from its source at `6f4e202` (`src/neuralsurgeon/`). `neuralsurgeon-run-de4f368` is its `main` after the
+repairs. A tick is one step of a thread. The workload is `train`, `resume`, `hash`, `register` and `judge` (what IntelligenceOS makes of the
+run); the faults are `kill`, `pause` and `full`, a disk without room, and each names its step. The mathematics of training is not modelled: two trainings are
+the same if the same went into them. It is a simulated result, not NeuralSurgeon's code
+([EXP-0096](../docs/06-experiments/EXP-0096-neuralsurgeon-run-record-model.md)).
+
 ## The ComputeMesh 1.2.1 model (IntelligenceOS I3)
 
 ```sh

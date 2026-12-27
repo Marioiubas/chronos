@@ -10,6 +10,7 @@ mod codeproof;
 mod components;
 mod computemesh;
 mod log_strikes;
+mod neuralsurgeon;
 mod raft;
 mod sandbox;
 mod strikes;
@@ -31,6 +32,7 @@ pub static ALL: Targets = Targets(&[
     &computemesh::Mesh,
     &codeproof::Log,
     &sandbox::Authority,
+    &neuralsurgeon::RunRecord,
 ]);
 
 /// What the outcome of a target that runs jobs is.

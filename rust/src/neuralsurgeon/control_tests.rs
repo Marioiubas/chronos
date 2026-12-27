@@ -1,0 +1,520 @@
+//! Negative controls for the run record's checks (ADR-0066 P1, ADR-0073): each place in `check.rs` that reports a
+//! violation is shown to report one. The valid trace and the change to it are written by hand; the model did not
+//! produce them. They show that a check speaks when its rule is broken, not that NeuralSurgeon or its model can break
+//! the rule.
+
+use super::check::check;
+use super::{
+    Command, Content, Dropped, Finding, Meta, Note, Rate, Record, RunRecords, Scheduler, Settings,
+    Status, Trained, Training, Version, Why,
+};
+use crate::core::{NodeId, SimTime};
+use crate::network::TraceEvent;
+use crate::scenario::report::{Check, HYPOTHESIS, INVARIANT};
+use std::collections::{BTreeMap, BTreeSet};
+use std::rc::Rc;
+
+type Trace = Vec<Note>;
+
+/// What a training with the cosine schedule does at a step, written out.
+fn did(step: i64) -> Trained {
+    let changes: [&[i64]; 4] = [&[], &[1], &[1, 2], &[1, 2, 3]];
+    Trained {
+        data: step,
+        rate: Rate::Changed(changes[step as usize].to_vec()),
+        random: step,
+    }
+}
+
+/// Writes a file under a temporary name and renames it.
+fn puts(trace: &mut Trace, command: u64, path: &str, content: Content) {
+    let temporary = format!("{path}.{command}.tmp");
+    trace.extend([
+        Note::Opened {
+            command,
+            path: temporary.clone(),
+        },
+        Note::Wrote {
+            command,
+            path: temporary.clone(),
+            content,
+            ok: true,
+        },
+        Note::Renamed {
+            command,
+            from: temporary,
+            to: path.into(),
+            ok: true,
+        },
+    ]);
+}
+
+fn started(trace: &mut Trace, command: u64, line: Command) {
+    trace.push(Note::Started { command, line });
+}
+
+fn exited(trace: &mut Trace, command: u64, why: Why) {
+    let code = 0;
+    trace.push(Note::Exited { command, code, why });
+}
+
+fn snapshot(command: u64, step: i64) -> Content {
+    Content::Snapshot {
+        command,
+        step,
+        saved: Rc::new(Training {
+            weights: (0..=step).map(did).collect(),
+            rate: did(step).rate,
+            calls: step,
+            random: step + 1,
+        }),
+    }
+}
+
+/// The end of a training: its numbers, `meta.json`, the detectors and what they found.
+fn closes(trace: &mut Trace, command: u64, dir: &str, first: i64, findings: Vec<Finding>) {
+    for kind in ["stats", "scalars"] {
+        let rows = Content::Rows {
+            command,
+            first,
+            last: 3,
+        };
+        puts(trace, command, &format!("runs/{dir}/{kind}/part-0"), rows);
+    }
+    let meta = Meta {
+        command,
+        status: Status::Ok,
+        steps: 4,
+        dropped: Dropped::default(),
+    };
+    let path = format!("runs/{dir}/meta.json");
+    puts(trace, command, &path, Content::Meta(meta));
+    trace.push(Note::Analyzed {
+        command,
+        dir: dir.into(),
+        findings: findings.clone(),
+    });
+    let path = format!("runs/{dir}/findings.json");
+    puts(trace, command, &path, Content::Findings(findings));
+    exited(trace, command, Why::Done);
+}
+
+fn registers(trace: &mut Trace, command: u64, adapter: &str, version: i64) {
+    let line = Command::Register {
+        adapter: adapter.into(),
+        name: Some("a".into()),
+    };
+    started(trace, command, line);
+    let temporary = format!("registry/files/{adapter}.tmp");
+    trace.extend([
+        Note::CopyMade {
+            command,
+            path: temporary.clone(),
+            ok: true,
+        },
+        Note::CopyFilled {
+            command,
+            path: temporary.clone(),
+            adapter: adapter.into(),
+            ok: true,
+        },
+        Note::Renamed {
+            command,
+            from: temporary,
+            to: format!("registry/files/{adapter}"),
+            ok: true,
+        },
+    ]);
+    let record = Record {
+        adapter: adapter.into(),
+        name: Some("a".into()),
+        version: Some(version),
+    };
+    let path = format!("registry/adapters/{adapter}.json");
+    puts(trace, command, &path, Content::Record(record.clone()));
+    exited(trace, command, Why::Registered(record));
+}
+
+/// Command 1 trains four steps in `r`, with a snapshot at 1 and one at 2 that has no second file. Command 2 goes on
+/// from 1 in `q`, and says so; its detectors find something. Commands 3 and 4 register two adapters.
+fn valid() -> Trace {
+    let mut trace = Trace::new();
+    let made = true;
+    started(&mut trace, 1, Command::Train { run: "r".into() });
+    let dir = "r".to_string();
+    trace.push(Note::DirReady {
+        command: 1,
+        dir,
+        made,
+    });
+    for step in 0..4 {
+        let with = did(step);
+        trace.push(Note::Stepped {
+            command: 1,
+            step,
+            with,
+        });
+        if step == 1 || step == 2 {
+            let path = format!("runs/r/snapshots/step-{step}");
+            puts(&mut trace, 1, &path, snapshot(1, step));
+        }
+        if step == 1 {
+            let state = Content::State {
+                command: 1,
+                step,
+                calls: 2,
+                rate: Some(did(2).rate),
+            };
+            puts(&mut trace, 1, "runs/r/snapshots/state-1", state);
+        }
+    }
+    closes(&mut trace, 1, "r", 0, Vec::new());
+
+    let line = Command::Resume {
+        from: "r".into(),
+        step: None,
+        run: "q".into(),
+    };
+    started(&mut trace, 2, line);
+    trace.extend([
+        Note::Listed {
+            command: 2,
+            run: "r".into(),
+            asked: None,
+            chosen: Some(1),
+            warned: true,
+        },
+        Note::Loaded {
+            command: 2,
+            path: "runs/r/snapshots/step-1".into(),
+            ok: true,
+        },
+        Note::DirReady {
+            command: 2,
+            dir: "q".into(),
+            made,
+        },
+    ]);
+    for step in 2..4 {
+        let with = did(step);
+        trace.push(Note::Stepped {
+            command: 2,
+            step,
+            with,
+        });
+    }
+    closes(&mut trace, 2, "q", 2, vec![Finding::BadStep(3)]);
+
+    registers(&mut trace, 3, "x", 1);
+    registers(&mut trace, 4, "y", 2);
+    trace
+}
+
+fn checks_at(trace: Trace, version: Version) -> Vec<Check> {
+    let settings = Settings {
+        version,
+        steps: 4,
+        scheduler: Scheduler::Cosine,
+        snapshot_every: 1,
+        keep_snapshots: 9,
+        flush_every: 9,
+        queue: 9,
+        bad_step: Some(3),
+    };
+    let events: Vec<TraceEvent<RunRecords>> = trace
+        .into_iter()
+        .enumerate()
+        .map(|(i, note)| TraceEvent::Observed(SimTime::at(i as u64), NodeId::of(1), note))
+        .collect();
+    check(&events, &settings, 0).checks
+}
+
+fn checks(trace: Trace) -> Vec<Check> {
+    checks_at(trace, Version::Repaired)
+}
+
+fn failures(checks: &[Check]) -> BTreeMap<&'static str, Vec<String>> {
+    checks
+        .iter()
+        .filter(|c| !c.violations.is_empty())
+        .map(|c| {
+            let messages = c.violations.iter().map(|v| v.message.clone());
+            (c.id, messages.collect())
+        })
+        .collect()
+}
+
+/// Changes every note that `change` takes; there must be one.
+fn alter(trace: &mut Trace, mut change: impl FnMut(&mut Note) -> bool) {
+    let changed = trace.iter_mut().filter_map(|n| change(n).then_some(()));
+    assert!(changed.count() > 0, "nothing to change");
+}
+
+/// Changes what one file says when it is written.
+fn rewrite(trace: &mut Trace, of: &str, change: impl Fn(&mut Content)) {
+    alter(trace, |note| match note {
+        Note::Wrote { path, content, .. } if path.starts_with(of) => {
+            change(content);
+            true
+        }
+        _ => false,
+    });
+}
+
+/// The check, a part of its message, the other checks that must fail with it, and the change.
+type Control = (
+    &'static str,
+    &'static str,
+    &'static [&'static str],
+    fn(&mut Trace),
+);
+
+const CONTROLS: [Control; 10] = [
+    (
+        "n1-final-name-is-complete",
+        "runs/q/findings.json is not complete",
+        &[],
+        |t| {
+            let start = "runs/q/findings.json";
+            t.retain(|n| !matches!(n, Note::Wrote { path, .. } if path.starts_with(start)));
+        },
+    ),
+    // The snapshot holds the weights of a training that did step 1 with the first rate.
+    (
+        "n2-resumed-as-uninterrupted",
+        "not what the first 2 steps of an uninterrupted training give",
+        &[],
+        |t| {
+            rewrite(t, "runs/r/snapshots/step-1", |content| {
+                if let Content::Snapshot { saved, .. } = content {
+                    Rc::make_mut(saved).weights[1].rate = did(0).rate;
+                }
+            })
+        },
+    ),
+    // T1: the first step after the snapshot has the rate from before the scheduler's step.
+    (
+        "n2-resumed-as-uninterrupted",
+        "command 2 goes on from snapshot 1 and does step 2",
+        &[],
+        |t| {
+            alter(t, |note| match note {
+                Note::Stepped {
+                    command: 2,
+                    step: 2,
+                    with,
+                } => {
+                    with.rate = did(1).rate;
+                    true
+                }
+                _ => false,
+            })
+        },
+    ),
+    (
+        "n3-newest-complete-snapshot",
+        "used snapshot 1 of r and said nothing; the newest is 2, the newest complete one 1",
+        &[],
+        |t| {
+            alter(t, |note| match note {
+                Note::Listed { warned, .. } => {
+                    *warned = false;
+                    true
+                }
+                _ => false,
+            })
+        },
+    ),
+    (
+        "n4-missing-steps-are-counted",
+        "the numbers of 1 step (3) are missing from q, and its meta.json counts 0",
+        &[],
+        |t| {
+            rewrite(t, "runs/q/scalars/", |content| {
+                if let Content::Rows { last, .. } = content {
+                    *last = 2;
+                }
+            })
+        },
+    ),
+    // The detectors read the run before its numbers are written.
+    (
+        "n5-clean-means-all-was-seen",
+        "r is ok and has no findings, and its detectors never saw 4 steps (0-3)",
+        &[],
+        |t| {
+            let at = |t: &Trace, want: fn(&Note) -> bool| t.iter().position(want).unwrap();
+            let analyzed = at(t, |n| matches!(n, Note::Analyzed { command: 1, .. }));
+            let note = t.remove(analyzed);
+            let rows = at(
+                t,
+                |n| matches!(n, Note::Opened { path, .. } if path.starts_with("runs/r/stats/")),
+            );
+            t.insert(rows, note);
+        },
+    ),
+    (
+        "n6-one-run-per-directory",
+        "commands 1 and 2 both record in r",
+        &[],
+        |t| {
+            alter(t, |note| match note {
+                Note::DirReady {
+                    command: 2, dir, ..
+                }
+                | Note::Analyzed {
+                    command: 2, dir, ..
+                } => {
+                    *dir = "r".into();
+                    true
+                }
+                _ => false,
+            })
+        },
+    ),
+    (
+        "n7-registered-is-there",
+        "a@1=y and a@1=x have the same name and version",
+        &[],
+        |t| {
+            t.truncate(
+                t.iter()
+                    .position(|n| matches!(n, Note::Started { command: 4, .. }))
+                    .unwrap(),
+            );
+            registers(t, 4, "y", 1);
+        },
+    ),
+    (
+        "n7-registered-is-there",
+        "command 3 reported a@3=x, and the registry does not have it",
+        &[],
+        |t| {
+            alter(t, |note| match note {
+                Note::Exited {
+                    command: 3,
+                    why: Why::Registered(record),
+                    ..
+                } => {
+                    record.version = Some(3);
+                    true
+                }
+                _ => false,
+            })
+        },
+    ),
+    (
+        "n8-adapter-has-its-files",
+        "a@2=y is registered, and its files are not there",
+        &[],
+        |t| {
+            t.push(Note::Removed {
+                command: 4,
+                path: "registry/files/y".into(),
+                there: true,
+            })
+        },
+    ),
+];
+
+#[test]
+fn the_valid_trace_exercises_every_check_and_breaks_none() {
+    let checks = checks(valid());
+    assert_eq!(failures(&checks), BTreeMap::new());
+    for check in &checks {
+        assert!(check.observations > 0, "{} is not exercised", check.id);
+    }
+}
+
+#[test]
+fn every_check_fails_on_a_trace_changed_to_break_it() {
+    for (id, says, also, change) in CONTROLS {
+        let mut trace = valid();
+        change(&mut trace);
+        let failed = failures(&checks(trace));
+        let own = failed.get(id).cloned().unwrap_or_default();
+        let hits = own.iter().filter(|m| m.contains(says)).count();
+        assert_eq!(hits, 1, "{id}: {says:?} in {failed:?}");
+        let expected: BTreeSet<&str> = also.iter().copied().chain([id]).collect();
+        let ids: BTreeSet<&str> = failed.keys().copied().collect();
+        assert_eq!(ids, expected, "{says}: {failed:?}");
+    }
+}
+
+#[test]
+fn no_check_and_no_reporting_place_is_without_a_control() {
+    let covered: BTreeSet<&str> = CONTROLS.iter().map(|c| c.0).collect();
+    let reported: BTreeSet<&str> = checks(valid()).iter().map(|c| c.id).collect();
+    assert_eq!(covered, reported);
+    let source: String = include_str!("check.rs").split_whitespace().collect();
+    assert_eq!(source.matches("tally.fail(").count(), CONTROLS.len());
+}
+
+/// Files of another adapter are not an adapter's own.
+#[test]
+fn an_adapter_with_the_files_of_another_breaks_n8() {
+    let mut trace = valid();
+    alter(&mut trace, |note| match note {
+        Note::CopyFilled {
+            command: 4,
+            adapter,
+            ..
+        } => {
+            *adapter = "x".into();
+            true
+        }
+        _ => false,
+    });
+    let failed = failures(&checks(trace));
+    assert_eq!(
+        failed.keys().collect::<Vec<_>>(),
+        [&"n8-adapter-has-its-files"]
+    );
+}
+
+/// A run that counts what it lost breaks nothing, and neither does one that says itself that it is not over.
+#[test]
+fn n4_asks_only_what_a_run_says_of_itself() {
+    for (steps, status, fails) in [
+        (0, Status::Ok, true),
+        (0, Status::Error, true),
+        (1, Status::Ok, false),
+        (0, Status::Running, false),
+    ] {
+        let mut trace = valid();
+        rewrite(&mut trace, "runs/q/scalars/", |content| {
+            if let Content::Rows { last, .. } = content {
+                *last = 2;
+            }
+        });
+        rewrite(&mut trace, "runs/q/meta.json", |content| {
+            if let Content::Meta(meta) = content {
+                meta.dropped.steps = steps;
+                meta.status = status;
+            }
+        });
+        let failed = failures(&checks(trace));
+        assert_eq!(
+            failed.contains_key("n4-missing-steps-are-counted"),
+            fails,
+            "{steps} {status:?}"
+        );
+    }
+}
+
+/// Three checks were not promised at the older commit; a failure of them there was a question, not a broken promise.
+#[test]
+fn a_check_is_an_invariant_only_where_the_documents_promise_it() {
+    let kinds = |version| -> Vec<bool> {
+        let checks = checks_at(valid(), version);
+        assert!(checks
+            .iter()
+            .all(|c| [INVARIANT, HYPOTHESIS].contains(&c.kind)));
+        checks.iter().map(|c| c.kind == INVARIANT).collect()
+    };
+    assert_eq!(
+        kinds(Version::Found),
+        [true, true, true, false, false, false, true, true]
+    );
+    assert_eq!(kinds(Version::Repaired), [true; 8]);
+}
