@@ -1,0 +1,131 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "neuralsurgeon-t5-first-time",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "t5-first-time.json",
+      "bytes": 525,
+      "sha256": "8241df5c23ca34d89b060d1d4d5d04306da457bd00f9bd0619faa2f26072c00e",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"neuralsurgeon-t5-first-time\",\n  \"model\": \"neuralsurgeon-run-6f4e202\",\n  \"scenario\": \"t5-first-time\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"nodes\": 2},\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"register\": {\"adapter\": \"x\", \"name\": \"a\"}},\n    {\"at\": 1, \"node\": \"n2\", \"register\": {\"adapter\": \"y\", \"name\": \"a\"}}\n  ],\n  \"faults\": [],\n  \"description\": \"Trial T5: two processes register an adapter at once, and neither one's digests are known yet.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "neuralsurgeon-t5-first-time",
+      "model": "neuralsurgeon-run-6f4e202",
+      "scenario": "t5-first-time",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "nodes": 2,
+        "steps": 20,
+        "scheduler": "none",
+        "snapshot_every": 5,
+        "keep_snapshots": 3,
+        "flush_every": 5,
+        "queue": 100
+      },
+      "horizon": 2000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "register": {
+            "adapter": "x",
+            "name": "a"
+          }
+        },
+        {
+          "at": 1,
+          "node": "n2",
+          "register": {
+            "adapter": "y",
+            "name": "a"
+          }
+        }
+      ],
+      "faults": [],
+      "description": "Trial T5: two processes register an adapter at once, and neither one's digests are known yet."
+    },
+    "model_source": "neuralsurgeon@6f4e202382d7b98fb6249fb90953b52b5bff42d5471436ad369a3bf9d4aab941 (main on 2026-12-20, not released)",
+    "randomness": "SplitMix64 keyed streams, one per program, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a thread and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0073)"
+  },
+  "identity_sha256": "7678114970b18dbe3e6f33c8e6aa133a4e2b2d262fd9f8f3c3f53ddc2eda8ba2",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "neuralsurgeon-t5-first-time-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 8,
+        "passed": 3,
+        "failed": 0,
+        "not_exercised": 5,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "neuralsurgeon-t5-first-time-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "4dbd4c5bad4c4ce1e8feaf60874f3eab0cc5ea4b3fa851f892ec873a503c3f21",
+        "events": 50
+      },
+      {
+        "path": "neuralsurgeon-t5-first-time-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "871bceb65fda070ae1d3ea6679bd2ffc3e6701cd773385b7fcf18ae47c6ec532",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "a65e4c96cffb74e3b043e995cf8e69200b7f6579a5ad4c48251f6e0a52b9f674",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "49f9916699562d83bfe34b0e75c93ad53b70c9c6",
+    "tree": "clean",
+    "sources": "932b1bfee0f8ec714adbac1ab82b986d8baeb7fbe9db05404cbce0bd63e487f7",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "neuralsurgeon-t5-first-time-trace.jsonl",
+      "bytes": 7918,
+      "sha256": "4dbd4c5bad4c4ce1e8feaf60874f3eab0cc5ea4b3fa851f892ec873a503c3f21"
+    },
+    {
+      "path": "neuralsurgeon-t5-first-time-invariants.json",
+      "bytes": 4747,
+      "sha256": "871bceb65fda070ae1d3ea6679bd2ffc3e6701cd773385b7fcf18ae47c6ec532"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "a820102aac28f4485b1709678052ef72eba1a996839d1e1d5dd41880b6c3832a",
+    "execution_sha256": "57a100a6af92a8a3c6761f9aabb309b6caab0a2225b59a80c9053f8cfbd36f52",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

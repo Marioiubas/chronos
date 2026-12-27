@@ -1,0 +1,132 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "neuralsurgeon-control-resume-between-changes",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "control-resume-between-changes.json",
+      "bytes": 653,
+      "sha256": "87d25b4fa3b1766466a2e8ac6fff405fbbbb38da76248bd337dc6ab6941027d0",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"neuralsurgeon-control-resume-between-changes\",\n  \"model\": \"neuralsurgeon-run-6f4e202\",\n  \"scenario\": \"control-resume-between-changes\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"steps\": 40, \"snapshot_every\": 1, \"keep_snapshots\": 99, \"flush_every\": 10, \"scheduler\": \"step\", \"every\": 7},\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"train\": {\"run\": \"r\"}},\n    {\"at\": 2, \"node\": \"n1\", \"resume\": {\"from\": \"r\", \"step\": 22, \"run\": \"again\"}}\n  ],\n  \"faults\": [],\n  \"description\": \"StepLR(7) resumed from a snapshot at which the rate has not just changed. In the trials it was exact.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "neuralsurgeon-control-resume-between-changes",
+      "model": "neuralsurgeon-run-6f4e202",
+      "scenario": "control-resume-between-changes",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "nodes": 1,
+        "steps": 40,
+        "scheduler": "step",
+        "every": 7,
+        "snapshot_every": 1,
+        "keep_snapshots": 99,
+        "flush_every": 10,
+        "queue": 100
+      },
+      "horizon": 2000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "train": {
+            "run": "r"
+          }
+        },
+        {
+          "at": 2,
+          "node": "n1",
+          "resume": {
+            "from": "r",
+            "step": 22,
+            "run": "again"
+          }
+        }
+      ],
+      "faults": [],
+      "description": "StepLR(7) resumed from a snapshot at which the rate has not just changed. In the trials it was exact."
+    },
+    "model_source": "neuralsurgeon@6f4e202382d7b98fb6249fb90953b52b5bff42d5471436ad369a3bf9d4aab941 (main on 2026-12-20, not released)",
+    "randomness": "SplitMix64 keyed streams, one per program, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a thread and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0073)"
+  },
+  "identity_sha256": "55bf491f3236f600833c72433a69432d8e1903143ed06a9b2f9fc5ee22a0a92e",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "neuralsurgeon-control-resume-between-changes-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 8,
+        "passed": 5,
+        "failed": 0,
+        "not_exercised": 3,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "neuralsurgeon-control-resume-between-changes-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "354e09bd1b7f098a3c2ce2dd0f695cd21da683eb7562ebe84f8a2f1e1d0d5cbd",
+        "events": 1211
+      },
+      {
+        "path": "neuralsurgeon-control-resume-between-changes-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "fd41b23990d23a9d2e4691a92814fc1ddce0e0fb1bad2b0a9c94b6f33194be33",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "9e470caeb0cc0ef8b714237ccc0410844ef5d570d3dc82f79b1d75c1e4521ce8",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "49f9916699562d83bfe34b0e75c93ad53b70c9c6",
+    "tree": "clean",
+    "sources": "932b1bfee0f8ec714adbac1ab82b986d8baeb7fbe9db05404cbce0bd63e487f7",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "neuralsurgeon-control-resume-between-changes-trace.jsonl",
+      "bytes": 205246,
+      "sha256": "354e09bd1b7f098a3c2ce2dd0f695cd21da683eb7562ebe84f8a2f1e1d0d5cbd"
+    },
+    {
+      "path": "neuralsurgeon-control-resume-between-changes-invariants.json",
+      "bytes": 4767,
+      "sha256": "fd41b23990d23a9d2e4691a92814fc1ddce0e0fb1bad2b0a9c94b6f33194be33"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "a820102aac28f4485b1709678052ef72eba1a996839d1e1d5dd41880b6c3832a",
+    "execution_sha256": "c7b4a99a16286f31d880faddad014fa011c1cb87d28275bb60b5cf1a60bcd4b7",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

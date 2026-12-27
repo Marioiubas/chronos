@@ -1,0 +1,47 @@
+# T13. A training of 20 steps, a snapshot at each, ended early after steps 2 to 17, resumed from its last snapshot, and
+# compared with one that ran through. torch 2.16.0+cpu, Python 3.13.18. The code is in neuralsurgeon-fourth-request.md.
+
+6f4e202
+none    max_steps resumed, not exact:  0 of 16, warned: 0
+none    stop      resumed, not exact:  0 of 16, warned: 0
+none    error     resumed, not exact:  0 of 16, warned: 0
+cosine  max_steps resumed, not exact: 16 of 16, warned: 0
+cosine  stop      resumed, not exact: 16 of 16, warned: 0
+cosine  error     resumed, not exact: 16 of 16, warned: 0
+warmup  max_steps resumed, not exact: 16 of 16, warned: 0
+warmup  stop      resumed, not exact: 16 of 16, warned: 0
+warmup  error     resumed, not exact: 16 of 16, warned: 0
+step    max_steps resumed, not exact: 13 of 16, warned: 0
+step    stop      resumed, not exact: 13 of 16, warned: 0
+step    error     resumed, not exact: 13 of 16, warned: 0
+6264cbb (the tree of de4f368)
+none    max_steps resumed, not exact:  0 of 16, warned: 0
+none    stop      resumed, not exact:  0 of 16, warned: 0
+none    error     resumed, not exact:  0 of 16, warned: 0
+cosine  max_steps resumed, not exact: 16 of 16, warned: 0
+cosine  stop      resumed, not exact: 16 of 16, warned: 0
+cosine  error     resumed, not exact: 16 of 16, warned: 0
+warmup  max_steps resumed, not exact: 16 of 16, warned: 0
+warmup  stop      resumed, not exact: 16 of 16, warned: 0
+warmup  error     resumed, not exact: 16 of 16, warned: 0
+step    max_steps resumed, not exact: 13 of 16, warned: 0
+step    stop      resumed, not exact: 13 of 16, warned: 0
+step    error     resumed, not exact: 13 of 16, warned: 0
+
+# The same at 6264cbb, with one scheduler.step() by hand after load_snapshot.
+
+none    max_steps one scheduler.step() after load_snapshot, not exact:  0 of 16, warned: 0
+cosine  max_steps one scheduler.step() after load_snapshot, not exact:  0 of 16, warned: 0
+warmup  max_steps one scheduler.step() after load_snapshot, not exact:  0 of 16, warned: 0
+step    max_steps one scheduler.step() after load_snapshot, not exact:  0 of 16, warned: 0
+
+# The same at 6264cbb, with the last state-N.pt deleted by hand before load_snapshot. The snapshot before it is taken.
+
+none    max_steps resumed, not exact:  0 of 16, warned: 0, resumed at end+{0}
+none    stop      resumed, not exact:  0 of 16, warned: 0, resumed at end+{0}
+cosine  max_steps resumed, not exact:  0 of 16, warned: 16, resumed at end+{-1}
+cosine  stop      resumed, not exact:  0 of 16, warned: 16, resumed at end+{-1}
+warmup  max_steps resumed, not exact:  0 of 16, warned: 16, resumed at end+{-1}
+warmup  stop      resumed, not exact:  0 of 16, warned: 16, resumed at end+{-1}
+step    max_steps resumed, not exact:  0 of 16, warned: 16, resumed at end+{-1}
+step    stop      resumed, not exact:  0 of 16, warned: 16, resumed at end+{-1}

@@ -1,0 +1,131 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "neuralsurgeon-control-resume-no-scheduler",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "control-resume-no-scheduler.json",
+      "bytes": 594,
+      "sha256": "57b21a254219c61f421d67347f5ecebcd987ad1c44f784720bf44090b5abb6c3",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"neuralsurgeon-control-resume-no-scheduler\",\n  \"model\": \"neuralsurgeon-run-6f4e202\",\n  \"scenario\": \"control-resume-no-scheduler\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"steps\": 40, \"snapshot_every\": 1, \"keep_snapshots\": 99, \"flush_every\": 10},\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"train\": {\"run\": \"r\"}},\n    {\"at\": 2, \"node\": \"n1\", \"resume\": {\"from\": \"r\", \"step\": 19, \"run\": \"again\"}}\n  ],\n  \"faults\": [],\n  \"description\": \"Without a scheduler a resumed training is exact. In the trials: all 36 snapshots.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "neuralsurgeon-control-resume-no-scheduler",
+      "model": "neuralsurgeon-run-6f4e202",
+      "scenario": "control-resume-no-scheduler",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "nodes": 1,
+        "steps": 40,
+        "scheduler": "none",
+        "snapshot_every": 1,
+        "keep_snapshots": 99,
+        "flush_every": 10,
+        "queue": 100
+      },
+      "horizon": 2000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "train": {
+            "run": "r"
+          }
+        },
+        {
+          "at": 2,
+          "node": "n1",
+          "resume": {
+            "from": "r",
+            "step": 19,
+            "run": "again"
+          }
+        }
+      ],
+      "faults": [],
+      "description": "Without a scheduler a resumed training is exact. In the trials: all 36 snapshots."
+    },
+    "model_source": "neuralsurgeon@6f4e202382d7b98fb6249fb90953b52b5bff42d5471436ad369a3bf9d4aab941 (main on 2026-12-20, not released)",
+    "randomness": "SplitMix64 keyed streams, one per program, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a thread and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0073)"
+  },
+  "identity_sha256": "ee698d5932a750fe48ad278976d270f3080dd9da820be9062b051881969b2a5e",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "neuralsurgeon-control-resume-no-scheduler-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 8,
+        "passed": 5,
+        "failed": 0,
+        "not_exercised": 3,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "neuralsurgeon-control-resume-no-scheduler-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "98cb1f89e7e5b1be88af0dfeec74e7bea79cd8eb6ea3f8bca755521612664b9e",
+        "events": 784
+      },
+      {
+        "path": "neuralsurgeon-control-resume-no-scheduler-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "d1dc4516fca3bd6a60aa012beb7ddceb8eb7da4882114e962e9d464b283c25ad",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "4038f3df1182f189f3f5b02b05ebd959cf83c717acd62fa7667c59d38ee0e6f8",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "49f9916699562d83bfe34b0e75c93ad53b70c9c6",
+    "tree": "clean",
+    "sources": "932b1bfee0f8ec714adbac1ab82b986d8baeb7fbe9db05404cbce0bd63e487f7",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "neuralsurgeon-control-resume-no-scheduler-trace.jsonl",
+      "bytes": 130522,
+      "sha256": "98cb1f89e7e5b1be88af0dfeec74e7bea79cd8eb6ea3f8bca755521612664b9e"
+    },
+    {
+      "path": "neuralsurgeon-control-resume-no-scheduler-invariants.json",
+      "bytes": 4760,
+      "sha256": "d1dc4516fca3bd6a60aa012beb7ddceb8eb7da4882114e962e9d464b283c25ad"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "a820102aac28f4485b1709678052ef72eba1a996839d1e1d5dd41880b6c3832a",
+    "execution_sha256": "e268b8f1f643b8f7fb4908a705dff59995368a36288c916a9362f527dee804c9",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

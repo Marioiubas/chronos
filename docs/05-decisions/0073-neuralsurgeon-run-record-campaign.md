@@ -9,7 +9,7 @@ tags: [chronos]
 
 # ADR-0073 — Phase 3, third campaign: NeuralSurgeon's run records
 
-**Status: accepted 2026-12-27 by the owner, with the recommended answers** to the [questions](#questions-for-the-owner). The faults of the [repair request](../06-experiments/neuralsurgeon-repair-request.md) are repaired, and the repairs hold on Linux ([EXP-0093](../06-experiments/EXP-0093-neuralsurgeon-repair-linux.md)). T10, a snapshot with two optimizers ([second request](../06-experiments/neuralsurgeon-second-request.md)), is repaired too ([EXP-0094](../06-experiments/EXP-0094-neuralsurgeon-two-optimizers-linux.md)). So are T11 and T12, leftover gradients ([third request](../06-experiments/neuralsurgeon-third-request.md), [EXP-0095](../06-experiments/EXP-0095-neuralsurgeon-leftover-gradients-linux.md)). Nothing is built; the model waits for the merge. It covers the
+**Status: accepted 2026-12-27 by the owner, with the recommended answers** to the [questions](#questions-for-the-owner). The faults of the [repair request](../06-experiments/neuralsurgeon-repair-request.md) are repaired, and the repairs hold on Linux ([EXP-0093](../06-experiments/EXP-0093-neuralsurgeon-repair-linux.md)). T10, a snapshot with two optimizers ([second request](../06-experiments/neuralsurgeon-second-request.md)), is repaired too ([EXP-0094](../06-experiments/EXP-0094-neuralsurgeon-two-optimizers-linux.md)). So are T11 and T12, leftover gradients ([third request](../06-experiments/neuralsurgeon-third-request.md), [EXP-0095](../06-experiments/EXP-0095-neuralsurgeon-leftover-gradients-linux.md)). The owner merged them, and N1 is done: a model of `6f4e202` and one of the merged commit ([EXP-0096](../06-experiments/EXP-0096-neuralsurgeon-run-record-model.md), [what was decided](#n1-as-built)). Its review found T13 and T14 ([fourth request](../06-experiments/neuralsurgeon-fourth-request.md)), which are not repaired yet. N2 to N5 are not started. It covers the
 third item of Phase 3 in the owner's directive of 2026-12-20: "NeuralSurgeon: interrupted experiments, checkpoint recovery, artifact lineage and worker
 failure."
 
@@ -125,6 +125,16 @@ Each is finished and reported before the next. N1 and N3 change only Chronos.
 | N5 | Triage, minimal counterexamples, corpus entries, a report to the maintainer | Every discrepancy has one of the four kinds of ADR-0052 §7 | An agent's own review is counted as acceptance |
 
 **T1 to T9 cannot be discoveries of the campaign.** New would be: a kill at every step while two processes write, a full disk at every write, resuming a resumed run, and `n8`.
+
+### N1 as built
+
+- **Two model names:** `neuralsurgeon-run-6f4e202`, and `neuralsurgeon-run-de4f368` for NeuralSurgeon's `main` after the repairs. Both stay as they are; a later commit gets a name of its own.
+- **One more fault, a pause,** at a named step. Two processes come to the same step at once only by luck, and a pause makes that repeatable.
+- **`n4` and `n6` are promises since the repairs.** `FORMAT.md` and the change log say them at `de4f368`. For the older model they stay questions. `n5` is a question for both: the documents promise a finding for lost data, not that findings cover all steps.
+- **Two more commands, found missing by the [AI review](../06-experiments/ai-review-neuralsurgeon-model.md):** a training that ends early (`stop`, `max_steps`, an error), and an analysis of a live run. With them the model of `de4f368` breaks `n2` (T13, a defect) and `n5` (T14, a question), as the real program does. So "breaks no check in the fault-free controls" holds, and the merged commit is not free of faults.
+- **T6 breaks `n4` as well** as being inconclusive. The table above does not say so.
+- **A commit's name may have 64 hex digits.** NeuralSurgeon's repository uses SHA-256, and Chronos's readers of predictions and observations took only 40. They now take either, and nothing between. This widens no format's meaning. The campaign schema in IntelligenceOS
+  (`contracts/chronos/campaign/1`) still takes only 40, and so do Chronos's readers of campaign files and of the regression corpus. `ADR-0066` asks for a new version to be proposed first. **That is to be settled before N3,** which writes the campaign file.
 
 ### Rules that stay as they are
 

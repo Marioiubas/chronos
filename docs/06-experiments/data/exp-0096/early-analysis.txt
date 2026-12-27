@@ -1,0 +1,12 @@
+# T14. A live run is analyzed at step 29; the loss is NaN at step 45. The end: killed before its findings, no room for them, or undisturbed.
+# torch 2.16.0+cpu, Python 3.13.18, with the reviewer's script. base is 6f4e202, fixD is 6264cbb (the tree of de4f368).
+
+== base
+kill exit -9 | status ok steps 60 dropped {'batches': 0, 'steps': 0, 'bytes': 0} | findings.json [] | rows to step 59
+full exit 1 | status ok steps 60 dropped {'batches': 0, 'steps': 0, 'bytes': 0} | findings.json [] | rows to step 59
+none exit 0 | status ok steps 60 dropped {'batches': 0, 'steps': 0, 'bytes': 0} | findings.json [('nonfinite', 'error')] | rows to step 59
+== fixD
+kill exit -9 | status ok steps 60 dropped {'batches': 0, 'steps': 0, 'bytes': 0, 'events': 0} | findings.json [] | rows to step 59
+full exit 0 | status ok steps 60 dropped {'batches': 0, 'steps': 0, 'bytes': 0, 'events': 0} | findings.json [] | rows to step 59
+[neuralsurgeon] could not write findings.json: OSError(28, 'No space left on device') 
+none exit 0 | status ok steps 60 dropped {'batches': 0, 'steps': 0, 'bytes': 0, 'events': 0} | findings.json [('nonfinite', 'error')] | rows to step 59

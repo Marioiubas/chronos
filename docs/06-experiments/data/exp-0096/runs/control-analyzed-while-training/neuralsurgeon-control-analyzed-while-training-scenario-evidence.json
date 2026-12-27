@@ -1,0 +1,137 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "neuralsurgeon-control-analyzed-while-training",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "control-analyzed-while-training.json",
+      "bytes": 647,
+      "sha256": "0bfc4455ff457c927a45de2c7193fbb937ef06754441e3835a0e5464f34b326b",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"neuralsurgeon-control-analyzed-while-training\",\n  \"model\": \"neuralsurgeon-run-6f4e202\",\n  \"scenario\": \"control-analyzed-while-training\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"nodes\": 2, \"steps\": 40, \"snapshot_every\": 0, \"flush_every\": 10, \"bad_step\": 25},\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"train\": {\"run\": \"r\"}},\n    {\"at\": 20, \"node\": \"n2\", \"analyze\": {\"run\": \"r\"}},\n    {\"at\": 2, \"node\": \"n1\", \"judge\": {\"run\": \"r\"}}\n  ],\n  \"faults\": [],\n  \"description\": \"A run is analyzed while it goes on; at its end its own findings take the place of the old ones.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "neuralsurgeon-control-analyzed-while-training",
+      "model": "neuralsurgeon-run-6f4e202",
+      "scenario": "control-analyzed-while-training",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "nodes": 2,
+        "steps": 40,
+        "scheduler": "none",
+        "snapshot_every": 0,
+        "keep_snapshots": 3,
+        "flush_every": 10,
+        "queue": 100,
+        "bad_step": 25
+      },
+      "horizon": 2000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "train": {
+            "run": "r"
+          }
+        },
+        {
+          "at": 20,
+          "node": "n2",
+          "analyze": {
+            "run": "r"
+          }
+        },
+        {
+          "at": 2,
+          "node": "n1",
+          "judge": {
+            "run": "r"
+          }
+        }
+      ],
+      "faults": [],
+      "description": "A run is analyzed while it goes on; at its end its own findings take the place of the old ones."
+    },
+    "model_source": "neuralsurgeon@6f4e202382d7b98fb6249fb90953b52b5bff42d5471436ad369a3bf9d4aab941 (main on 2026-12-20, not released)",
+    "randomness": "SplitMix64 keyed streams, one per program, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a thread and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0073)"
+  },
+  "identity_sha256": "1867154b7e67de6929c9a5d6ba9f45c5b97d746eae01476b2b2390de58e500b9",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "neuralsurgeon-control-analyzed-while-training-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 8,
+        "passed": 3,
+        "failed": 0,
+        "not_exercised": 5,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "neuralsurgeon-control-analyzed-while-training-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "62f01d3daf310d371df6871b2500f622bd3b497564cbcbb896732d0d34380022",
+        "events": 210
+      },
+      {
+        "path": "neuralsurgeon-control-analyzed-while-training-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "1b630f2ee9445c3ca251b58773ea278bcd331a868d540c16ef56a00305b5b24e",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "b97d4b7fce31d8714955268f7c286075e76ffa1b2a2615b1d8c91d9c19583f83",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "49f9916699562d83bfe34b0e75c93ad53b70c9c6",
+    "tree": "clean",
+    "sources": "932b1bfee0f8ec714adbac1ab82b986d8baeb7fbe9db05404cbce0bd63e487f7",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "neuralsurgeon-control-analyzed-while-training-trace.jsonl",
+      "bytes": 33487,
+      "sha256": "62f01d3daf310d371df6871b2500f622bd3b497564cbcbb896732d0d34380022"
+    },
+    {
+      "path": "neuralsurgeon-control-analyzed-while-training-invariants.json",
+      "bytes": 4785,
+      "sha256": "1b630f2ee9445c3ca251b58773ea278bcd331a868d540c16ef56a00305b5b24e"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "a820102aac28f4485b1709678052ef72eba1a996839d1e1d5dd41880b6c3832a",
+    "execution_sha256": "1839c5e9721a2c5679402e37ccac509efd54609154513fc9796eb69d5b16e9bd",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

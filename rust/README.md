@@ -141,7 +141,7 @@ rust/target/release/chronos predict rust/scenarios/neuralsurgeon/t1-cosine.json 
 
 A scenario file with `"model": "neuralsurgeon-run-6f4e202"` runs a model of NeuralSurgeon's run directory, snapshots and adapter
 registry on one disk, as read from its source at `6f4e202` (`src/neuralsurgeon/`). `neuralsurgeon-run-de4f368` is its `main` after the
-repairs. A tick is one step of a thread. The workload is `train`, `resume`, `hash`, `register` and `judge` (what IntelligenceOS makes of the
+repairs. A tick is one step of a thread. The workload is `train` and `resume`, which may end early, `analyze`, `hash`, `register` and `judge` (what IntelligenceOS makes of the
 run); the faults are `kill`, `pause` and `full`, a disk without room, and each names its step. The mathematics of training is not modelled: two trainings are
 the same if the same went into them. It is a simulated result, not NeuralSurgeon's code
 ([EXP-0096](../docs/06-experiments/EXP-0096-neuralsurgeon-run-record-model.md)).

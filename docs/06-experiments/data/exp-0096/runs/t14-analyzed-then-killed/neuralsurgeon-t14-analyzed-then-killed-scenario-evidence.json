@@ -1,0 +1,144 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "neuralsurgeon-t14-analyzed-then-killed",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "t14-analyzed-then-killed.json",
+      "bytes": 756,
+      "sha256": "ed887216e9aa36694a2531bfe8f924b924de413f852058ac5f6c9cc1aa0deafe",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"neuralsurgeon-t14-analyzed-then-killed\",\n  \"model\": \"neuralsurgeon-run-6f4e202\",\n  \"scenario\": \"t14-analyzed-then-killed\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"nodes\": 2, \"steps\": 40, \"snapshot_every\": 0, \"flush_every\": 10, \"bad_step\": 25},\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"train\": {\"run\": \"r\"}},\n    {\"at\": 20, \"node\": \"n2\", \"analyze\": {\"run\": \"r\"}},\n    {\"at\": 2, \"node\": \"n1\", \"judge\": {\"run\": \"r\"}}\n  ],\n  \"faults\": [\n    {\"at\": 1, \"kind\": \"kill\", \"node\": \"n1\", \"after\": \"rename-final-meta\"}\n  ],\n  \"description\": \"Trial T14: the run is analyzed at its beginning, goes wrong at step 25, and is killed after it said ok and before its own findings are there.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "neuralsurgeon-t14-analyzed-then-killed",
+      "model": "neuralsurgeon-run-6f4e202",
+      "scenario": "t14-analyzed-then-killed",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "nodes": 2,
+        "steps": 40,
+        "scheduler": "none",
+        "snapshot_every": 0,
+        "keep_snapshots": 3,
+        "flush_every": 10,
+        "queue": 100,
+        "bad_step": 25
+      },
+      "horizon": 2000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "train": {
+            "run": "r"
+          }
+        },
+        {
+          "at": 20,
+          "node": "n2",
+          "analyze": {
+            "run": "r"
+          }
+        },
+        {
+          "at": 2,
+          "node": "n1",
+          "judge": {
+            "run": "r"
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 1,
+          "kind": "kill",
+          "node": "n1",
+          "after": "rename-final-meta"
+        }
+      ],
+      "description": "Trial T14: the run is analyzed at its beginning, goes wrong at step 25, and is killed after it said ok and before its own findings are there."
+    },
+    "model_source": "neuralsurgeon@6f4e202382d7b98fb6249fb90953b52b5bff42d5471436ad369a3bf9d4aab941 (main on 2026-12-20, not released)",
+    "randomness": "SplitMix64 keyed streams, one per program, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a thread and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0073)"
+  },
+  "identity_sha256": "16904a50f8ae67816248204cc768500b25e61ad7901e7511c52ed21f35a962cd",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "neuralsurgeon-t14-analyzed-then-killed-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 8,
+        "passed": 3,
+        "failed": 1,
+        "not_exercised": 4,
+        "violations": 0,
+        "hypothesis_violations": 1
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "neuralsurgeon-t14-analyzed-then-killed-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "a33ace9b7671faa7ab320c2924bd1ad4a5c4b16b52ab6b7aa2dcdcc2f2a1e5d8",
+        "events": 199
+      },
+      {
+        "path": "neuralsurgeon-t14-analyzed-then-killed-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "8badcf7db880520a3c3f02ace19ddadf38a532dc7ae82442c7f3d62759457a81",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "c6108df874b12c72b942a95feeab81cc6cf6fd9d8712535eae957a7a48747758",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "49f9916699562d83bfe34b0e75c93ad53b70c9c6",
+    "tree": "clean",
+    "sources": "932b1bfee0f8ec714adbac1ab82b986d8baeb7fbe9db05404cbce0bd63e487f7",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "neuralsurgeon-t14-analyzed-then-killed-trace.jsonl",
+      "bytes": 31886,
+      "sha256": "a33ace9b7671faa7ab320c2924bd1ad4a5c4b16b52ab6b7aa2dcdcc2f2a1e5d8"
+    },
+    {
+      "path": "neuralsurgeon-t14-analyzed-then-killed-invariants.json",
+      "bytes": 4989,
+      "sha256": "8badcf7db880520a3c3f02ace19ddadf38a532dc7ae82442c7f3d62759457a81"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "a820102aac28f4485b1709678052ef72eba1a996839d1e1d5dd41880b6c3832a",
+    "execution_sha256": "236ea946a9d13e3e9361aad84030839f9c188eca3c914bb20c0f3ac00d0f911c",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

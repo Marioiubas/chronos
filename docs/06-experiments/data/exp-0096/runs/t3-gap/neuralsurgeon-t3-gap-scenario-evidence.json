@@ -1,0 +1,139 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "neuralsurgeon-t3-gap",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "t3-gap.json",
+      "bytes": 659,
+      "sha256": "e68b2a7fee535f0e954f10c78c50dda9f962bd7ffcf0c50966b8335badc0c5b0",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"neuralsurgeon-t3-gap\",\n  \"model\": \"neuralsurgeon-run-6f4e202\",\n  \"scenario\": \"t3-gap\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"steps\": 60, \"snapshot_every\": 0, \"flush_every\": 10},\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"train\": {\"run\": \"r\"}},\n    {\"at\": 2, \"node\": \"n1\", \"judge\": {\"run\": \"r\"}}\n  ],\n  \"faults\": [\n    {\"at\": 1, \"kind\": \"full\", \"node\": \"n1\", \"before\": \"write-stats\", \"number\": 2, \"until\": \"write-stats\", \"until_number\": 4}\n  ],\n  \"description\": \"Trial T3: the disk is full while the numbers of steps 20 to 39 are to be written, and has room again after that.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "neuralsurgeon-t3-gap",
+      "model": "neuralsurgeon-run-6f4e202",
+      "scenario": "t3-gap",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "nodes": 1,
+        "steps": 60,
+        "scheduler": "none",
+        "snapshot_every": 0,
+        "keep_snapshots": 3,
+        "flush_every": 10,
+        "queue": 100
+      },
+      "horizon": 2000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "train": {
+            "run": "r"
+          }
+        },
+        {
+          "at": 2,
+          "node": "n1",
+          "judge": {
+            "run": "r"
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 1,
+          "kind": "full",
+          "node": "n1",
+          "before": "write-stats",
+          "number": 2,
+          "until": "write-stats",
+          "until_number": 4
+        }
+      ],
+      "description": "Trial T3: the disk is full while the numbers of steps 20 to 39 are to be written, and has room again after that."
+    },
+    "model_source": "neuralsurgeon@6f4e202382d7b98fb6249fb90953b52b5bff42d5471436ad369a3bf9d4aab941 (main on 2026-12-20, not released)",
+    "randomness": "SplitMix64 keyed streams, one per program, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a thread and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0073)"
+  },
+  "identity_sha256": "f8bc1e6e44f23207d850e7ee9202c988ebb9bffdc50c014a641198cc792f7d57",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "neuralsurgeon-t3-gap-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 8,
+        "passed": 2,
+        "failed": 2,
+        "not_exercised": 4,
+        "violations": 0,
+        "hypothesis_violations": 2
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "neuralsurgeon-t3-gap-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "13c23217a597031daebe909b8dad77dd735d8dcaa1a3e3c0f0411276b3f8f0ba",
+        "events": 260
+      },
+      {
+        "path": "neuralsurgeon-t3-gap-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "31bdaaa20ad4f9f0b4a63acaf3a1048f05ca375e64370c5ed8841fe10f40b2d7",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "98ed541377ae11f9533e28926aefb0e065a514e39d880e6f5471657c82255b0f",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "49f9916699562d83bfe34b0e75c93ad53b70c9c6",
+    "tree": "clean",
+    "sources": "932b1bfee0f8ec714adbac1ab82b986d8baeb7fbe9db05404cbce0bd63e487f7",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "neuralsurgeon-t3-gap-trace.jsonl",
+      "bytes": 41260,
+      "sha256": "13c23217a597031daebe909b8dad77dd735d8dcaa1a3e3c0f0411276b3f8f0ba"
+    },
+    {
+      "path": "neuralsurgeon-t3-gap-invariants.json",
+      "bytes": 5188,
+      "sha256": "31bdaaa20ad4f9f0b4a63acaf3a1048f05ca375e64370c5ed8841fe10f40b2d7"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "a820102aac28f4485b1709678052ef72eba1a996839d1e1d5dd41880b6c3832a",
+    "execution_sha256": "246c4c8aecfed54e5760cf64601c2fb8d91bc3fdfea9f5a6d97ffab543e8dab9",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

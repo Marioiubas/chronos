@@ -1,0 +1,129 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "neuralsurgeon-control-one-after-the-other",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "control-one-after-the-other.json",
+      "bytes": 542,
+      "sha256": "f1e34301a76674e33a03b62ba324a3749b9d689ccf526358d70ebf4a7dea1b46",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"neuralsurgeon-control-one-after-the-other\",\n  \"model\": \"neuralsurgeon-run-6f4e202\",\n  \"scenario\": \"control-one-after-the-other\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"nodes\": 2, \"steps\": 20, \"snapshot_every\": 5, \"flush_every\": 5},\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"train\": {\"run\": \"r\"}},\n    {\"at\": 400, \"node\": \"n2\", \"train\": {\"run\": \"r\"}}\n  ],\n  \"faults\": [],\n  \"description\": \"Two runs of the same name, the second when the first has long begun.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "neuralsurgeon-control-one-after-the-other",
+      "model": "neuralsurgeon-run-6f4e202",
+      "scenario": "control-one-after-the-other",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "nodes": 2,
+        "steps": 20,
+        "scheduler": "none",
+        "snapshot_every": 5,
+        "keep_snapshots": 3,
+        "flush_every": 5,
+        "queue": 100
+      },
+      "horizon": 2000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "train": {
+            "run": "r"
+          }
+        },
+        {
+          "at": 400,
+          "node": "n2",
+          "train": {
+            "run": "r"
+          }
+        }
+      ],
+      "faults": [],
+      "description": "Two runs of the same name, the second when the first has long begun."
+    },
+    "model_source": "neuralsurgeon@6f4e202382d7b98fb6249fb90953b52b5bff42d5471436ad369a3bf9d4aab941 (main on 2026-12-20, not released)",
+    "randomness": "SplitMix64 keyed streams, one per program, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a thread and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0073)"
+  },
+  "identity_sha256": "875da1dac3e2355fdaff0f3516e521c3798ddf4f971fb200ca7830fd99dafab2",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "neuralsurgeon-control-one-after-the-other-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 8,
+        "passed": 4,
+        "failed": 0,
+        "not_exercised": 4,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "neuralsurgeon-control-one-after-the-other-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "8ba053d675701c48a541c4dcdfc6057bf32aa18673d992e24435470cb72c1791",
+        "events": 368
+      },
+      {
+        "path": "neuralsurgeon-control-one-after-the-other-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "3c75042f174706d6b8cfe9f3e583f1a4ef564326b38ce45174d40291471aebd6",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "1dfcbf5dd0d7308251845b60f9edd98c722cc578b4dbaa2f9f3b3bd5e6e57df0",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "49f9916699562d83bfe34b0e75c93ad53b70c9c6",
+    "tree": "clean",
+    "sources": "932b1bfee0f8ec714adbac1ab82b986d8baeb7fbe9db05404cbce0bd63e487f7",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "neuralsurgeon-control-one-after-the-other-trace.jsonl",
+      "bytes": 60100,
+      "sha256": "8ba053d675701c48a541c4dcdfc6057bf32aa18673d992e24435470cb72c1791"
+    },
+    {
+      "path": "neuralsurgeon-control-one-after-the-other-invariants.json",
+      "bytes": 4768,
+      "sha256": "3c75042f174706d6b8cfe9f3e583f1a4ef564326b38ce45174d40291471aebd6"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "a820102aac28f4485b1709678052ef72eba1a996839d1e1d5dd41880b6c3832a",
+    "execution_sha256": "6fc3a28152e81bc4319bf383885ca5acd8fbba96c519993dedf973d571953049",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

@@ -579,8 +579,12 @@ plans record.
           - [x] NeuralSurgeon's repair, `563ab3f` and `55b9143`, and its test on Linux ([EXP-0093](../06-experiments/EXP-0093-neuralsurgeon-repair-linux.md)): it holds.
           - [x] T10, two optimizers ([second request](../06-experiments/neuralsurgeon-second-request.md)), repaired at `4ca0d92`, and its test ([EXP-0094](../06-experiments/EXP-0094-neuralsurgeon-two-optimizers-linux.md)): it holds.
           - [x] T11 and T12, leftover gradients ([third request](../06-experiments/neuralsurgeon-third-request.md)), repaired at `6264cbb`, and their test ([EXP-0095](../06-experiments/EXP-0095-neuralsurgeon-leftover-gradients-linux.md)): they hold.
-          - [ ] The owner merges NeuralSurgeon pull request 12.
-          - [ ] N1 to N5.
+          - [x] The owner merged NeuralSurgeon pull request 12 on 2026-12-27: `de4f368`.
+          - [x] N1: the model, before and after the repairs ([EXP-0096](../06-experiments/EXP-0096-neuralsurgeon-run-record-model.md)).
+          - [ ] NeuralSurgeon repairs T13 and answers T14 ([fourth request](../06-experiments/neuralsurgeon-fourth-request.md)). Then Chronos tests it, and the repaired commit gets a model name of its own.
+          - [ ] N2: a harness in NeuralSurgeon as a draft pull request. It needs write access there.
+          - [ ] Before N3: commits with 64 digits in the campaign schema of IntelligenceOS, and in Chronos's `campaign_run.rs` and `corpus_run.rs`. All three take only 40.
+          - [ ] N3 to N5.
         - [ ] The owner decides whether the Chronos repository stays public.
         - [ ] CodeProof says that 1.0.0-rc.8 repairs the four log faults of EXP-0077. Not tested here. On the owner's word: a new model, predictions and runs at rc.8 or later. The rc.5 model stays as it is.
         - [ ] After AegisQ passes gate P0a and has gateway or vault code: an ADR for it.

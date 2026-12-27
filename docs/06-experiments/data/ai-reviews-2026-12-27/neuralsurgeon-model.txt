@@ -1,0 +1,81 @@
+# Review of the NeuralSurgeon run-record model at b794a55
+
+The rules that are modelled match the source. But the real `de4f368` breaks **n2** and **n5** in schedules the model cannot express, so "no check fails at de4f368" is true only of the modelled commands and faults.
+
+## Tried on the real code at de4f368
+
+**1. n2 is broken when a run is stopped (most important).**
+- **Cause:** `stop` and `max_steps` raise inside `optimizer.step()` (recorder.py:1373-1387), before the loop calls `scheduler.step()`. `close()` then writes the sidecar (line 494) with the scheduler's old state. `load_snapshot` sees a complete snapshot and gives no warning.
+- **Trial:** cosine schedule, snapshot every 5 steps, run ended at step 10, resumed from the last snapshot:
+
+| How it ended | Status | Wrong rate | Final weights | Warnings |
+|---|---|---|---|---|
+| `max_steps=11` | ok | 9 of 9 steps (0.0750, not 0.0703) | differ | none |
+| `neuralsurgeon surgery … stop` | ok | 9 of 9 | differ | none |
+| Ctrl-C between the two calls | error | 9 of 9 | differ | none |
+| `max_steps=12` (control) | ok | 0 of 9 | same | none |
+
+- `stop` saves a snapshot just before it leaves, so it should hit this at whatever step it lands.
+- README line 291 lists exceptions to exact resuming; this is not among them. The CHANGELOG says resuming with a scheduler "is exact".
+- **Model:** at `de4f368` nothing can end a training early except a kill; `raise` (program.rs:1216) is reached only at `6f4e202`. LIMITATIONS mentions "surgery", which arguably covers `stop`, but not `max_steps`, Ctrl-C or exceptions.
+- **Consequence:** this is a defect to report to NeuralSurgeon, and a missing fault in the model. Existing tests cover stopping with two optimizers only, as far as I saw.
+
+**2. n5 is broken when someone analyzes a live run.**
+- `neuralsurgeon analyze RUN` writes `findings.json` (cli.py:49), also for a running run.
+- **Trial:** I analyzed at step 29 ("no problems found"); the loss became NaN at step 45. The end was disturbed in two ways, both placed by replacing a function inside the test process:
+  - killed after the final `meta.json`, before the final `findings.json`;
+  - no room for the final `findings.json`.
+- **Both times:** `status: ok`, 60 steps, nothing dropped, `findings.json` = `[]`. By its source, IntelligenceOS passes that run. Undisturbed, the NaN is found.
+- The model has no such command, and LIMITATIONS does not say so. program.rs:1210 ("the run stays without findings") is wrong if an older `findings.json` exists.
+
+**3. n8 can break if the adapter directory changes during `register` (smaller).**
+- The digest is computed before the copy and never checked against it. I replaced the files between the two steps, by patching a function. The registered files then hash to another identity than the record.
+- The model makes an adapter's word its identity, so it cannot show this. The ADR names no part that rewrites the directory, so a line in LIMITATIONS is enough.
+
+## Checks and "promised"
+
+**4. n5 as an invariant at de4f368 is wider than the documents (read).** FORMAT.md promises that *data that could not be written* gives a `lost_records` finding. It does not promise that `findings.json` covers all steps. Finding 2 breaks the title, not that text. Narrow the title or make it a hypothesis.
+
+**5. n1 as an invariant is too wide (read).**
+- At `6f4e202`, FORMAT.md lists Parquet parts, snapshots, black box, sidecar and `findings.json`; not `meta.json`, and not the registry's files.
+- The committed scenario `n1-two-write-one-cache` breaks n1 on `cache/filehash.json`, which I found promised nowhere. It is reported as a broken promise and should be a question.
+- At `de4f368` "the JSON files" covers `meta.json`, but the registry is still outside that document.
+
+**6. n3 counts as exercised when nothing was missing (read).** check.rs:153 counts every listing with a scheduler, so a report can say n3 passed although no second file was absent.
+
+The other `promised` entries are supported: n2, n3 and n7 at both commits, n4 and n6 at `de4f368`, and n8 for the time of registering.
+
+## Can the tests pass with a wrong model?
+
+**7. Yes, in places.** I made 29 single changes; the tests caught 20. These nine passed unnoticed:
+
+*program.rs*
+- Events lost at close are not counted (802).
+- A failed snapshot gives no `lost_records` finding (885). This is a documented repair.
+- The sidecar is written although its snapshot is gone (575).
+- A failed `findings.json` ends the program with an error (1210).
+- A half-written record is read as "not there" at the first look (1076).
+- Failed writes leave their temporary file (1189).
+
+*check.rs*
+- n7 no longer notices, when a record is replaced, that an adapter reported earlier is gone (216).
+- n2 no longer notices a skipped or repeated step (191).
+- n2 no longer compares the random numbers (191).
+
+The controls cover each `tally.fail` place, not each condition that leads to it. n2 and n7 need more controls.
+
+## 64 hex digits
+
+**8. Safe where it was added, but incomplete.** `is_revision` takes exactly 40 or 64 lowercase digits, and I found nothing that confuses it with a file digest. Other places still demand 40:
+- **corpus_run.rs:80, 83, 104-105, 197 (tried):** a corpus entry with the `6f4e202` revision is refused: "revision in affected is not 40 lowercase hex digits", exit 2.
+- **campaign_run.rs:222, 235 (read):** target and harness revisions. The harness will live in NeuralSurgeon, so both will have 64.
+
+This blocks N3 and N5 inside Chronos, not only in IntelligenceOS's schema. `evidence/verify.rs:296` and `envelope/mod.rs:95` concern Chronos's own revision and are right.
+
+## What is right (read against both commits)
+
+- The order of training, snapshot, sidecar, removals and events; closing in both versions; the writing thread's order and losses; which thread fails and what follows.
+- The choice of snapshot when resuming; the registry's order and lock; the `judge` rules.
+- All 22 of the module's tests pass on an unchanged copy.
+
+I changed nothing outside my folder. The build output is deleted. Trial scripts are in `/tmp/claude-0/s/881417319849/scratchpad/review-ns/py/` (`n2.py`, `stop.py`, `n5.py`, `n8.py`); the changes and their results are in `mut.py` and `mut.log` one level up.

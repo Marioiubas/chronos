@@ -1,0 +1,138 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "neuralsurgeon-queue-too-long",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "queue-too-long.json",
+      "bytes": 644,
+      "sha256": "a58355c60814dd262e2be80ff7984fd8634c845814efe13bb844858a44a74fc8",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"neuralsurgeon-queue-too-long\",\n  \"model\": \"neuralsurgeon-run-6f4e202\",\n  \"scenario\": \"queue-too-long\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"steps\": 20, \"snapshot_every\": 0, \"flush_every\": 2, \"queue\": 2},\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"train\": {\"run\": \"r\"}},\n    {\"at\": 2, \"node\": \"n1\", \"judge\": {\"run\": \"r\"}}\n  ],\n  \"faults\": [\n    {\"at\": 1, \"kind\": \"pause\", \"node\": \"n1\", \"before\": \"write-stats\", \"number\": 1, \"ticks\": 12}\n  ],\n  \"description\": \"The writing thread stands still, and more numbers wait than may. Both commits count what they drop.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "neuralsurgeon-queue-too-long",
+      "model": "neuralsurgeon-run-6f4e202",
+      "scenario": "queue-too-long",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "nodes": 1,
+        "steps": 20,
+        "scheduler": "none",
+        "snapshot_every": 0,
+        "keep_snapshots": 3,
+        "flush_every": 2,
+        "queue": 2
+      },
+      "horizon": 2000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "train": {
+            "run": "r"
+          }
+        },
+        {
+          "at": 2,
+          "node": "n1",
+          "judge": {
+            "run": "r"
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 1,
+          "kind": "pause",
+          "node": "n1",
+          "before": "write-stats",
+          "number": 1,
+          "ticks": 12
+        }
+      ],
+      "description": "The writing thread stands still, and more numbers wait than may. Both commits count what they drop."
+    },
+    "model_source": "neuralsurgeon@6f4e202382d7b98fb6249fb90953b52b5bff42d5471436ad369a3bf9d4aab941 (main on 2026-12-20, not released)",
+    "randomness": "SplitMix64 keyed streams, one per program, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a thread and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0073)"
+  },
+  "identity_sha256": "5a4479b9134de1b3ee2faff44726934faaedd631f72e2ad0e91b242da5d8b645",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "neuralsurgeon-queue-too-long-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 8,
+        "passed": 3,
+        "failed": 1,
+        "not_exercised": 4,
+        "violations": 0,
+        "hypothesis_violations": 1
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "neuralsurgeon-queue-too-long-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "ac8502deaca98bfe7dd14c6ae36c82aa8b7fda0fe9d89ae3fff6f050d9c63e57",
+        "events": 274
+      },
+      {
+        "path": "neuralsurgeon-queue-too-long-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "eea0cb005dbe601adbecb78a9aecb08d035b27048ce8bbef326d947f179a607b",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "12f02c1e27e7a6efdc977bdfb5d5569bdb96564fbd9763eb10929a24bc8b77d1",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "49f9916699562d83bfe34b0e75c93ad53b70c9c6",
+    "tree": "clean",
+    "sources": "932b1bfee0f8ec714adbac1ab82b986d8baeb7fbe9db05404cbce0bd63e487f7",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "neuralsurgeon-queue-too-long-trace.jsonl",
+      "bytes": 44192,
+      "sha256": "ac8502deaca98bfe7dd14c6ae36c82aa8b7fda0fe9d89ae3fff6f050d9c63e57"
+    },
+    {
+      "path": "neuralsurgeon-queue-too-long-invariants.json",
+      "bytes": 4967,
+      "sha256": "eea0cb005dbe601adbecb78a9aecb08d035b27048ce8bbef326d947f179a607b"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "a820102aac28f4485b1709678052ef72eba1a996839d1e1d5dd41880b6c3832a",
+    "execution_sha256": "c5b27725f5ec42664914e0afc2a73e148003bedc83ea6e7873d8c01582cc1dac",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

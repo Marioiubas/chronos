@@ -1,0 +1,145 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "neuralsurgeon-killed-while-two-train",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "killed-while-two-train.json",
+      "bytes": 740,
+      "sha256": "b8bd73a1673be836561ce5a1403b124d457f3537585000ddcf6037c934761701",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"neuralsurgeon-killed-while-two-train\",\n  \"model\": \"neuralsurgeon-run-6f4e202\",\n  \"scenario\": \"killed-while-two-train\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"nodes\": 2, \"steps\": 20, \"snapshot_every\": 5, \"flush_every\": 5, \"scheduler\": \"cosine\"},\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"train\": {\"run\": \"r\"}},\n    {\"at\": 1, \"node\": \"n2\", \"train\": {\"run\": \"r\"}},\n    {\"at\": 3, \"node\": \"n1\", \"resume\": {\"from\": \"r\", \"run\": \"again\"}}\n  ],\n  \"faults\": [\n    {\"at\": 1, \"kind\": \"kill\", \"node\": \"n1\", \"after\": \"write-state\", \"number\": 5}\n  ],\n  \"description\": \"One of two programs with the same name is killed between writing and naming a snapshot's second file.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "neuralsurgeon-killed-while-two-train",
+      "model": "neuralsurgeon-run-6f4e202",
+      "scenario": "killed-while-two-train",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "nodes": 2,
+        "steps": 20,
+        "scheduler": "cosine",
+        "snapshot_every": 5,
+        "keep_snapshots": 3,
+        "flush_every": 5,
+        "queue": 100
+      },
+      "horizon": 2000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "train": {
+            "run": "r"
+          }
+        },
+        {
+          "at": 1,
+          "node": "n2",
+          "train": {
+            "run": "r"
+          }
+        },
+        {
+          "at": 3,
+          "node": "n1",
+          "resume": {
+            "from": "r",
+            "run": "again"
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 1,
+          "kind": "kill",
+          "node": "n1",
+          "after": "write-state",
+          "number": 5
+        }
+      ],
+      "description": "One of two programs with the same name is killed between writing and naming a snapshot's second file."
+    },
+    "model_source": "neuralsurgeon@6f4e202382d7b98fb6249fb90953b52b5bff42d5471436ad369a3bf9d4aab941 (main on 2026-12-20, not released)",
+    "randomness": "SplitMix64 keyed streams, one per program, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a thread and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0073)"
+  },
+  "identity_sha256": "40f53f92bfcb8cc643df39ee83bd91a81c2072b22fe4967e86cc0a9df16fcf63",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "neuralsurgeon-killed-while-two-train-invariants.json",
+      "verdict": "fail",
+      "summary": {
+        "checks": 8,
+        "passed": 4,
+        "failed": 2,
+        "not_exercised": 2,
+        "violations": 1,
+        "hypothesis_violations": 1
+      },
+      "passed": false
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "neuralsurgeon-killed-while-two-train-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "df2360a649af6ede0fc0608e17aa4685df077c2dafb260abbb1d329fe9d3d310",
+        "events": 373
+      },
+      {
+        "path": "neuralsurgeon-killed-while-two-train-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "d22f4ffb8be2df4b68c1c572d4e8f3a979a666b76032495c2c6ace6717d4fcc1",
+        "verdict": "fail",
+        "violations": 1
+      }
+    ]
+  },
+  "results_sha256": "7139a22fb86ae196ed340ad46dc5417634c17a5e805a65d56e7cc0666ef3af3b",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "49f9916699562d83bfe34b0e75c93ad53b70c9c6",
+    "tree": "clean",
+    "sources": "932b1bfee0f8ec714adbac1ab82b986d8baeb7fbe9db05404cbce0bd63e487f7",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "neuralsurgeon-killed-while-two-train-trace.jsonl",
+      "bytes": 59830,
+      "sha256": "df2360a649af6ede0fc0608e17aa4685df077c2dafb260abbb1d329fe9d3d310"
+    },
+    {
+      "path": "neuralsurgeon-killed-while-two-train-invariants.json",
+      "bytes": 5208,
+      "sha256": "d22f4ffb8be2df4b68c1c572d4e8f3a979a666b76032495c2c6ace6717d4fcc1"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "a820102aac28f4485b1709678052ef72eba1a996839d1e1d5dd41880b6c3832a",
+    "execution_sha256": "0dbe20ec6c790c31defbcd4d420cc831bf550533707cc6c63e4030672886e064",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

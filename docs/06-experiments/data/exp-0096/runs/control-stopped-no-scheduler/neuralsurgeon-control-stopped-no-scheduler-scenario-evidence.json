@@ -1,0 +1,134 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "neuralsurgeon-control-stopped-no-scheduler",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "control-stopped-no-scheduler.json",
+      "bytes": 584,
+      "sha256": "9c0b3d4231dbf7d2b4c1ab5fade4797665c26d3cd5b1d07163a89481f7edbcd5",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"neuralsurgeon-control-stopped-no-scheduler\",\n  \"model\": \"neuralsurgeon-run-6f4e202\",\n  \"scenario\": \"control-stopped-no-scheduler\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"steps\": 20, \"scheduler\": \"none\", \"snapshot_every\": 5, \"flush_every\": 5},\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"train\": {\"run\": \"r\", \"end\": {\"after\": 12, \"by\": \"stop\"}}},\n    {\"at\": 2, \"node\": \"n1\", \"resume\": {\"from\": \"r\", \"run\": \"again\"}}\n  ],\n  \"faults\": [],\n  \"description\": \"Stopped and resumed without a scheduler: exact.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "neuralsurgeon-control-stopped-no-scheduler",
+      "model": "neuralsurgeon-run-6f4e202",
+      "scenario": "control-stopped-no-scheduler",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "nodes": 1,
+        "steps": 20,
+        "scheduler": "none",
+        "snapshot_every": 5,
+        "keep_snapshots": 3,
+        "flush_every": 5,
+        "queue": 100
+      },
+      "horizon": 2000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "train": {
+            "run": "r",
+            "end": {
+              "after": 12,
+              "by": "stop"
+            }
+          }
+        },
+        {
+          "at": 2,
+          "node": "n1",
+          "resume": {
+            "from": "r",
+            "run": "again"
+          }
+        }
+      ],
+      "faults": [],
+      "description": "Stopped and resumed without a scheduler: exact."
+    },
+    "model_source": "neuralsurgeon@6f4e202382d7b98fb6249fb90953b52b5bff42d5471436ad369a3bf9d4aab941 (main on 2026-12-20, not released)",
+    "randomness": "SplitMix64 keyed streams, one per program, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a thread and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0073)"
+  },
+  "identity_sha256": "0e47f8d0aa92d62f0b3fc2f18ee301b54bc031211834d533a00f2fad44d3c62d",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "neuralsurgeon-control-stopped-no-scheduler-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 8,
+        "passed": 5,
+        "failed": 0,
+        "not_exercised": 3,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "neuralsurgeon-control-stopped-no-scheduler-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "326b9061d1eeb24b3be95992cff0c26f3aee496f20b8957758ca282cc25e972a",
+        "events": 244
+      },
+      {
+        "path": "neuralsurgeon-control-stopped-no-scheduler-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "75e2a89b40726ed7018a92e55852d1c3b344221e212d36c1f5397cfcd713d23a",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "a772ddfa62450d93686d86b1d13a98e303e15588b47c3e84074b660867191117",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "49f9916699562d83bfe34b0e75c93ad53b70c9c6",
+    "tree": "clean",
+    "sources": "932b1bfee0f8ec714adbac1ab82b986d8baeb7fbe9db05404cbce0bd63e487f7",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "neuralsurgeon-control-stopped-no-scheduler-trace.jsonl",
+      "bytes": 39005,
+      "sha256": "326b9061d1eeb24b3be95992cff0c26f3aee496f20b8957758ca282cc25e972a"
+    },
+    {
+      "path": "neuralsurgeon-control-stopped-no-scheduler-invariants.json",
+      "bytes": 4761,
+      "sha256": "75e2a89b40726ed7018a92e55852d1c3b344221e212d36c1f5397cfcd713d23a"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "a820102aac28f4485b1709678052ef72eba1a996839d1e1d5dd41880b6c3832a",
+    "execution_sha256": "a6e690056e0a932f85db0058d86b0391077e52e16c13afef78db28820a92d2f3",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

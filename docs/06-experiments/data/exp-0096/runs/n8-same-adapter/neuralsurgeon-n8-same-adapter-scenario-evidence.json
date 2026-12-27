@@ -1,0 +1,152 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "neuralsurgeon-n8-same-adapter",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "n8-same-adapter.json",
+      "bytes": 805,
+      "sha256": "e12400e43ff12d61ab5672d87f55aeda79c18eb18293c936c1353ac381850999",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"neuralsurgeon-n8-same-adapter\",\n  \"model\": \"neuralsurgeon-run-6f4e202\",\n  \"scenario\": \"n8-same-adapter\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"nodes\": 2},\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"hash\": {\"adapter\": \"x\"}},\n    {\"at\": 50, \"node\": \"n1\", \"register\": {\"adapter\": \"x\", \"name\": \"a\"}},\n    {\"at\": 50, \"node\": \"n2\", \"register\": {\"adapter\": \"x\", \"name\": \"a\"}}\n  ],\n  \"faults\": [\n    {\"at\": 50, \"kind\": \"pause\", \"node\": \"n2\", \"before\": \"clear-copy\", \"ticks\": 50},\n    {\"at\": 50, \"kind\": \"kill\", \"node\": \"n2\", \"after\": \"remove-files\"}\n  ],\n  \"description\": \"Two processes register the same adapter. The second had looked before the first was done, and is killed when it has removed the files to put its own there.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "neuralsurgeon-n8-same-adapter",
+      "model": "neuralsurgeon-run-6f4e202",
+      "scenario": "n8-same-adapter",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "nodes": 2,
+        "steps": 20,
+        "scheduler": "none",
+        "snapshot_every": 5,
+        "keep_snapshots": 3,
+        "flush_every": 5,
+        "queue": 100
+      },
+      "horizon": 2000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "hash": {
+            "adapter": "x"
+          }
+        },
+        {
+          "at": 50,
+          "node": "n1",
+          "register": {
+            "adapter": "x",
+            "name": "a"
+          }
+        },
+        {
+          "at": 50,
+          "node": "n2",
+          "register": {
+            "adapter": "x",
+            "name": "a"
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 50,
+          "kind": "pause",
+          "node": "n2",
+          "before": "clear-copy",
+          "ticks": 50
+        },
+        {
+          "at": 50,
+          "kind": "kill",
+          "node": "n2",
+          "after": "remove-files"
+        }
+      ],
+      "description": "Two processes register the same adapter. The second had looked before the first was done, and is killed when it has removed the files to put its own there."
+    },
+    "model_source": "neuralsurgeon@6f4e202382d7b98fb6249fb90953b52b5bff42d5471436ad369a3bf9d4aab941 (main on 2026-12-20, not released)",
+    "randomness": "SplitMix64 keyed streams, one per program, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a thread and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0073)"
+  },
+  "identity_sha256": "feb0c25748bfb61ae722f14958d1fde901fb1bbff8816acbee744ab9f5c5e9c7",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "neuralsurgeon-n8-same-adapter-invariants.json",
+      "verdict": "fail",
+      "summary": {
+        "checks": 8,
+        "passed": 2,
+        "failed": 1,
+        "not_exercised": 5,
+        "violations": 1,
+        "hypothesis_violations": 0
+      },
+      "passed": false
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "neuralsurgeon-n8-same-adapter-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "fb03a92e17d38d6bdf89fec171430e7d9b59b6cf8650bce8f6f2983833b6cf6f",
+        "events": 59
+      },
+      {
+        "path": "neuralsurgeon-n8-same-adapter-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "c573a07af759251809e824fae000c0852fd96fab1ac7c044d34259c0bf92f1d2",
+        "verdict": "fail",
+        "violations": 1
+      }
+    ]
+  },
+  "results_sha256": "9b3325ea304e6fbcd46229ac49e18a81515d2cafa8fcdf682726632a9a2ffc26",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "49f9916699562d83bfe34b0e75c93ad53b70c9c6",
+    "tree": "clean",
+    "sources": "932b1bfee0f8ec714adbac1ab82b986d8baeb7fbe9db05404cbce0bd63e487f7",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "neuralsurgeon-n8-same-adapter-trace.jsonl",
+      "bytes": 9211,
+      "sha256": "fb03a92e17d38d6bdf89fec171430e7d9b59b6cf8650bce8f6f2983833b6cf6f"
+    },
+    {
+      "path": "neuralsurgeon-n8-same-adapter-invariants.json",
+      "bytes": 4953,
+      "sha256": "c573a07af759251809e824fae000c0852fd96fab1ac7c044d34259c0bf92f1d2"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "a820102aac28f4485b1709678052ef72eba1a996839d1e1d5dd41880b6c3832a",
+    "execution_sha256": "65e0853440d82a6dd2fce67f80ee45dc66aaab90b883e0847d5e6444fec36c51",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

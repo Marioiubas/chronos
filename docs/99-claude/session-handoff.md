@@ -9,7 +9,15 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-27, NeuralSurgeon's repair for leftover gradients tested)
+## Latest (2026-12-27, a model of NeuralSurgeon's run record)
+
+- **N1 of [ADR-0073](../05-decisions/0073-neuralsurgeon-run-record-campaign.md) is done** ([EXP-0096](../06-experiments/EXP-0096-neuralsurgeon-run-record-model.md)). Two models, `neuralsurgeon-run-6f4e202` and `neuralsurgeon-run-de4f368`, in `rust/src/neuralsurgeon/`, with 32 scenarios. They stay as recorded; a later commit gets a new name.
+- **T13 is to be repaired, and T14 answered** ([fourth request](../06-experiments/neuralsurgeon-fourth-request.md), for the owner to paste). A run ended by `stop`, `max_steps` or an error resumes with the wrong learning rate, silently. An [AI review](../06-experiments/ai-review-neuralsurgeon-model.md) found both.
+- Two failures that the older model showed first, a registered adapter without files and an empty file under its final name, are gone in the merged commit.
+- **After the repair, on the owner's word: N2,** a harness as a draft pull request in NeuralSurgeon. This session has only read access there. The harness needs a way to stop a process at a named step without changing `neuralsurgeon/`.
+- **Before N3** the campaign schema in IntelligenceOS, and `campaign_run.rs` and `corpus_run.rs` here, must take commits with 64 digits.
+
+## Before (2026-12-27, NeuralSurgeon's repair for leftover gradients tested)
 
 - **All repairs hold at NeuralSurgeon's `6264cbb`** ([EXP-0095](../06-experiments/EXP-0095-neuralsurgeon-leftover-gradients-linux.md)), and nothing is left to ask for. Next: the owner merges its pull request 12, then N1 of [ADR-0073](../05-decisions/0073-neuralsurgeon-run-record-campaign.md), the model, of the merged commit. Nothing of it is built.
 - **Before building, look at what else was merged.** The branch `claude/friendly-thompson-co74i6` moves on; T8 and T9 are only there.

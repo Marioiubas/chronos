@@ -1,0 +1,136 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "neuralsurgeon-t6-killed-before-the-last-batch",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "t6-killed-before-the-last-batch.json",
+      "bytes": 620,
+      "sha256": "f23c6710da11c711df3ff824347052ed8d02f0cdfda4b8bc71632e431255db8a",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"neuralsurgeon-t6-killed-before-the-last-batch\",\n  \"model\": \"neuralsurgeon-run-6f4e202\",\n  \"scenario\": \"t6-killed-before-the-last-batch\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"steps\": 40, \"snapshot_every\": 0, \"flush_every\": 50},\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"train\": {\"run\": \"r\"}},\n    {\"at\": 2, \"node\": \"n1\", \"judge\": {\"run\": \"r\"}}\n  ],\n  \"faults\": [\n    {\"at\": 1, \"kind\": \"kill\", \"node\": \"n1\", \"after\": \"rename-final-meta\"}\n  ],\n  \"description\": \"Trial T6: killed when the run says ok and its numbers are still in memory.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "neuralsurgeon-t6-killed-before-the-last-batch",
+      "model": "neuralsurgeon-run-6f4e202",
+      "scenario": "t6-killed-before-the-last-batch",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "nodes": 1,
+        "steps": 40,
+        "scheduler": "none",
+        "snapshot_every": 0,
+        "keep_snapshots": 3,
+        "flush_every": 50,
+        "queue": 100
+      },
+      "horizon": 2000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "train": {
+            "run": "r"
+          }
+        },
+        {
+          "at": 2,
+          "node": "n1",
+          "judge": {
+            "run": "r"
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 1,
+          "kind": "kill",
+          "node": "n1",
+          "after": "rename-final-meta"
+        }
+      ],
+      "description": "Trial T6: killed when the run says ok and its numbers are still in memory."
+    },
+    "model_source": "neuralsurgeon@6f4e202382d7b98fb6249fb90953b52b5bff42d5471436ad369a3bf9d4aab941 (main on 2026-12-20, not released)",
+    "randomness": "SplitMix64 keyed streams, one per program, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a thread and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0073)"
+  },
+  "identity_sha256": "c897a3d13ecbedbcc833e6971eb1aaa825df5d3487484c4556db3e8542db584d",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "neuralsurgeon-t6-killed-before-the-last-batch-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 8,
+        "passed": 2,
+        "failed": 1,
+        "not_exercised": 5,
+        "violations": 0,
+        "hypothesis_violations": 1
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "neuralsurgeon-t6-killed-before-the-last-batch-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "0e1a4dc918baa684f6a267c9aa62a6d920239396a7e934251ec4d2bb474d39bb",
+        "events": 107
+      },
+      {
+        "path": "neuralsurgeon-t6-killed-before-the-last-batch-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "7b929e6998f536c86c8f78786cd3a79570ea614da0deec5eb2ac4c78261da6cf",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "eba180884af72f1c263add447dc88d0a1b5b1b8e28d18dc06a9888efeb7907f3",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "49f9916699562d83bfe34b0e75c93ad53b70c9c6",
+    "tree": "clean",
+    "sources": "932b1bfee0f8ec714adbac1ab82b986d8baeb7fbe9db05404cbce0bd63e487f7",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "neuralsurgeon-t6-killed-before-the-last-batch-trace.jsonl",
+      "bytes": 16771,
+      "sha256": "0e1a4dc918baa684f6a267c9aa62a6d920239396a7e934251ec4d2bb474d39bb"
+    },
+    {
+      "path": "neuralsurgeon-t6-killed-before-the-last-batch-invariants.json",
+      "bytes": 5017,
+      "sha256": "7b929e6998f536c86c8f78786cd3a79570ea614da0deec5eb2ac4c78261da6cf"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "a820102aac28f4485b1709678052ef72eba1a996839d1e1d5dd41880b6c3832a",
+    "execution_sha256": "4493fa798827cf2b1264e3320bcdd32756f064fac92b0b120c0c28d4a95da929",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

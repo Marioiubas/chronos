@@ -1,0 +1,85 @@
+{"schema":"chronos-trace-json/1","trace_schema":"chronos-trace/4","evidence_class":"simulated result","name":"neuralsurgeon-t5-digests-known","model":"neuralsurgeon-run-6f4e202","seed":1,"events":84,"trace_lines":86,"trace_sha256":"7b1bc0fe0f5cf9f25b6b9ab7bd06c2953daaa29fa1564f0ea0a98b7339a5d687"}
+{"seq":0,"tick":1,"event":"INPUT","node":"n1","kind":"Run","body":"Run[command=1, line=hash x]","delivered":true,"line":"t=1 INPUT n1 Run[command=1, line=hash x]"}
+{"seq":1,"tick":1,"event":"NOTE","node":"n1","kind":"Started","note":"Started[command=1, line=hash x]","line":"t=1 NOTE n1 Started[command=1, line=hash x]"}
+{"seq":2,"tick":2,"event":"TIMER","node":"n1","timer":"main","line":"t=2 TIMER n1 main"}
+{"seq":3,"tick":2,"event":"NOTE","node":"n1","kind":"CacheRead","note":"CacheRead[command=1, known=false]","line":"t=2 NOTE n1 CacheRead[command=1, known=false]"}
+{"seq":4,"tick":3,"event":"TIMER","node":"n1","timer":"main","line":"t=3 TIMER n1 main"}
+{"seq":5,"tick":3,"event":"NOTE","node":"n1","kind":"CacheRead","note":"CacheRead[command=1, known=false]","line":"t=3 NOTE n1 CacheRead[command=1, known=false]"}
+{"seq":6,"tick":4,"event":"TIMER","node":"n1","timer":"main","line":"t=4 TIMER n1 main"}
+{"seq":7,"tick":4,"event":"NOTE","node":"n1","kind":"Opened","note":"Opened[command=1, path=registry/filehash.json.tmp]","line":"t=4 NOTE n1 Opened[command=1, path=registry/filehash.json.tmp]"}
+{"seq":8,"tick":5,"event":"TIMER","node":"n1","timer":"main","line":"t=5 TIMER n1 main"}
+{"seq":9,"tick":5,"event":"NOTE","node":"n1","kind":"Wrote","note":"Wrote[command=1, path=registry/filehash.json.tmp, content=digests of x, ok=true]","line":"t=5 NOTE n1 Wrote[command=1, path=registry/filehash.json.tmp, content=digests of x, ok=true]"}
+{"seq":10,"tick":6,"event":"TIMER","node":"n1","timer":"main","line":"t=6 TIMER n1 main"}
+{"seq":11,"tick":6,"event":"NOTE","node":"n1","kind":"Renamed","note":"Renamed[command=1, from=registry/filehash.json.tmp, to=registry/filehash.json, ok=true]","line":"t=6 NOTE n1 Renamed[command=1, from=registry/filehash.json.tmp, to=registry/filehash.json, ok=true]"}
+{"seq":12,"tick":7,"event":"TIMER","node":"n1","timer":"main","line":"t=7 TIMER n1 main"}
+{"seq":13,"tick":7,"event":"NOTE","node":"n1","kind":"Exited","note":"Exited[command=1, code=0, why=done]","line":"t=7 NOTE n1 Exited[command=1, code=0, why=done]"}
+{"seq":14,"tick":50,"event":"INPUT","node":"n1","kind":"Run","body":"Run[command=2, line=hash y]","delivered":true,"line":"t=50 INPUT n1 Run[command=2, line=hash y]"}
+{"seq":15,"tick":50,"event":"NOTE","node":"n1","kind":"Started","note":"Started[command=2, line=hash y]","line":"t=50 NOTE n1 Started[command=2, line=hash y]"}
+{"seq":16,"tick":51,"event":"TIMER","node":"n1","timer":"main","line":"t=51 TIMER n1 main"}
+{"seq":17,"tick":51,"event":"NOTE","node":"n1","kind":"CacheRead","note":"CacheRead[command=2, known=false]","line":"t=51 NOTE n1 CacheRead[command=2, known=false]"}
+{"seq":18,"tick":52,"event":"TIMER","node":"n1","timer":"main","line":"t=52 TIMER n1 main"}
+{"seq":19,"tick":52,"event":"NOTE","node":"n1","kind":"CacheRead","note":"CacheRead[command=2, known=false]","line":"t=52 NOTE n1 CacheRead[command=2, known=false]"}
+{"seq":20,"tick":53,"event":"TIMER","node":"n1","timer":"main","line":"t=53 TIMER n1 main"}
+{"seq":21,"tick":53,"event":"NOTE","node":"n1","kind":"Opened","note":"Opened[command=2, path=registry/filehash.json.tmp]","line":"t=53 NOTE n1 Opened[command=2, path=registry/filehash.json.tmp]"}
+{"seq":22,"tick":54,"event":"TIMER","node":"n1","timer":"main","line":"t=54 TIMER n1 main"}
+{"seq":23,"tick":54,"event":"NOTE","node":"n1","kind":"Wrote","note":"Wrote[command=2, path=registry/filehash.json.tmp, content=digests of x+y, ok=true]","line":"t=54 NOTE n1 Wrote[command=2, path=registry/filehash.json.tmp, content=digests of x+y, ok=true]"}
+{"seq":24,"tick":55,"event":"TIMER","node":"n1","timer":"main","line":"t=55 TIMER n1 main"}
+{"seq":25,"tick":55,"event":"NOTE","node":"n1","kind":"Renamed","note":"Renamed[command=2, from=registry/filehash.json.tmp, to=registry/filehash.json, ok=true]","line":"t=55 NOTE n1 Renamed[command=2, from=registry/filehash.json.tmp, to=registry/filehash.json, ok=true]"}
+{"seq":26,"tick":56,"event":"TIMER","node":"n1","timer":"main","line":"t=56 TIMER n1 main"}
+{"seq":27,"tick":56,"event":"NOTE","node":"n1","kind":"Exited","note":"Exited[command=2, code=0, why=done]","line":"t=56 NOTE n1 Exited[command=2, code=0, why=done]"}
+{"seq":28,"tick":100,"event":"INPUT","node":"n1","kind":"Run","body":"Run[command=3, line=register x as a]","delivered":true,"line":"t=100 INPUT n1 Run[command=3, line=register x as a]"}
+{"seq":29,"tick":100,"event":"NOTE","node":"n1","kind":"Started","note":"Started[command=3, line=register x as a]","line":"t=100 NOTE n1 Started[command=3, line=register x as a]"}
+{"seq":30,"tick":100,"event":"INPUT","node":"n2","kind":"Run","body":"Run[command=4, line=register y as a]","delivered":true,"line":"t=100 INPUT n2 Run[command=4, line=register y as a]"}
+{"seq":31,"tick":100,"event":"NOTE","node":"n2","kind":"Started","note":"Started[command=4, line=register y as a]","line":"t=100 NOTE n2 Started[command=4, line=register y as a]"}
+{"seq":32,"tick":101,"event":"TIMER","node":"n1","timer":"main","line":"t=101 TIMER n1 main"}
+{"seq":33,"tick":101,"event":"NOTE","node":"n1","kind":"CacheRead","note":"CacheRead[command=3, known=true]","line":"t=101 NOTE n1 CacheRead[command=3, known=true]"}
+{"seq":34,"tick":101,"event":"TIMER","node":"n2","timer":"main","line":"t=101 TIMER n2 main"}
+{"seq":35,"tick":101,"event":"NOTE","node":"n2","kind":"CacheRead","note":"CacheRead[command=4, known=true]","line":"t=101 NOTE n2 CacheRead[command=4, known=true]"}
+{"seq":36,"tick":102,"event":"TIMER","node":"n1","timer":"main","line":"t=102 TIMER n1 main"}
+{"seq":37,"tick":102,"event":"NOTE","node":"n1","kind":"RecordRead","note":"RecordRead[command=3, found=false]","line":"t=102 NOTE n1 RecordRead[command=3, found=false]"}
+{"seq":38,"tick":102,"event":"TIMER","node":"n2","timer":"main","line":"t=102 TIMER n2 main"}
+{"seq":39,"tick":102,"event":"NOTE","node":"n2","kind":"RecordRead","note":"RecordRead[command=4, found=false]","line":"t=102 NOTE n2 RecordRead[command=4, found=false]"}
+{"seq":40,"tick":103,"event":"TIMER","node":"n1","timer":"main","line":"t=103 TIMER n1 main"}
+{"seq":41,"tick":103,"event":"NOTE","node":"n1","kind":"Removed","note":"Removed[command=3, path=registry/files/x.tmp, there=false]","line":"t=103 NOTE n1 Removed[command=3, path=registry/files/x.tmp, there=false]"}
+{"seq":42,"tick":103,"event":"TIMER","node":"n2","timer":"main","line":"t=103 TIMER n2 main"}
+{"seq":43,"tick":103,"event":"NOTE","node":"n2","kind":"Removed","note":"Removed[command=4, path=registry/files/y.tmp, there=false]","line":"t=103 NOTE n2 Removed[command=4, path=registry/files/y.tmp, there=false]"}
+{"seq":44,"tick":104,"event":"TIMER","node":"n1","timer":"main","line":"t=104 TIMER n1 main"}
+{"seq":45,"tick":104,"event":"NOTE","node":"n1","kind":"CopyMade","note":"CopyMade[command=3, path=registry/files/x.tmp, ok=true]","line":"t=104 NOTE n1 CopyMade[command=3, path=registry/files/x.tmp, ok=true]"}
+{"seq":46,"tick":104,"event":"TIMER","node":"n2","timer":"main","line":"t=104 TIMER n2 main"}
+{"seq":47,"tick":104,"event":"NOTE","node":"n2","kind":"CopyMade","note":"CopyMade[command=4, path=registry/files/y.tmp, ok=true]","line":"t=104 NOTE n2 CopyMade[command=4, path=registry/files/y.tmp, ok=true]"}
+{"seq":48,"tick":105,"event":"TIMER","node":"n1","timer":"main","line":"t=105 TIMER n1 main"}
+{"seq":49,"tick":105,"event":"NOTE","node":"n1","kind":"CopyFilled","note":"CopyFilled[command=3, path=registry/files/x.tmp, adapter=x, ok=true]","line":"t=105 NOTE n1 CopyFilled[command=3, path=registry/files/x.tmp, adapter=x, ok=true]"}
+{"seq":50,"tick":105,"event":"TIMER","node":"n2","timer":"main","line":"t=105 TIMER n2 main"}
+{"seq":51,"tick":105,"event":"NOTE","node":"n2","kind":"CopyFilled","note":"CopyFilled[command=4, path=registry/files/y.tmp, adapter=y, ok=true]","line":"t=105 NOTE n2 CopyFilled[command=4, path=registry/files/y.tmp, adapter=y, ok=true]"}
+{"seq":52,"tick":106,"event":"TIMER","node":"n1","timer":"main","line":"t=106 TIMER n1 main"}
+{"seq":53,"tick":106,"event":"NOTE","node":"n1","kind":"Removed","note":"Removed[command=3, path=registry/files/x, there=false]","line":"t=106 NOTE n1 Removed[command=3, path=registry/files/x, there=false]"}
+{"seq":54,"tick":106,"event":"TIMER","node":"n2","timer":"main","line":"t=106 TIMER n2 main"}
+{"seq":55,"tick":106,"event":"NOTE","node":"n2","kind":"Removed","note":"Removed[command=4, path=registry/files/y, there=false]","line":"t=106 NOTE n2 Removed[command=4, path=registry/files/y, there=false]"}
+{"seq":56,"tick":107,"event":"TIMER","node":"n1","timer":"main","line":"t=107 TIMER n1 main"}
+{"seq":57,"tick":107,"event":"NOTE","node":"n1","kind":"Renamed","note":"Renamed[command=3, from=registry/files/x.tmp, to=registry/files/x, ok=true]","line":"t=107 NOTE n1 Renamed[command=3, from=registry/files/x.tmp, to=registry/files/x, ok=true]"}
+{"seq":58,"tick":107,"event":"TIMER","node":"n2","timer":"main","line":"t=107 TIMER n2 main"}
+{"seq":59,"tick":107,"event":"NOTE","node":"n2","kind":"Renamed","note":"Renamed[command=4, from=registry/files/y.tmp, to=registry/files/y, ok=true]","line":"t=107 NOTE n2 Renamed[command=4, from=registry/files/y.tmp, to=registry/files/y, ok=true]"}
+{"seq":60,"tick":108,"event":"TIMER","node":"n1","timer":"main","line":"t=108 TIMER n1 main"}
+{"seq":61,"tick":108,"event":"NOTE","node":"n1","kind":"VersionsRead","note":"VersionsRead[command=3, next=1]","line":"t=108 NOTE n1 VersionsRead[command=3, next=1]"}
+{"seq":62,"tick":108,"event":"TIMER","node":"n2","timer":"main","line":"t=108 TIMER n2 main"}
+{"seq":63,"tick":108,"event":"NOTE","node":"n2","kind":"VersionsRead","note":"VersionsRead[command=4, next=1]","line":"t=108 NOTE n2 VersionsRead[command=4, next=1]"}
+{"seq":64,"tick":109,"event":"TIMER","node":"n1","timer":"main","line":"t=109 TIMER n1 main"}
+{"seq":65,"tick":109,"event":"NOTE","node":"n1","kind":"RecordRead","note":"RecordRead[command=3, found=false]","line":"t=109 NOTE n1 RecordRead[command=3, found=false]"}
+{"seq":66,"tick":109,"event":"TIMER","node":"n2","timer":"main","line":"t=109 TIMER n2 main"}
+{"seq":67,"tick":109,"event":"NOTE","node":"n2","kind":"RecordRead","note":"RecordRead[command=4, found=false]","line":"t=109 NOTE n2 RecordRead[command=4, found=false]"}
+{"seq":68,"tick":110,"event":"TIMER","node":"n1","timer":"main","line":"t=110 TIMER n1 main"}
+{"seq":69,"tick":110,"event":"NOTE","node":"n1","kind":"Opened","note":"Opened[command=3, path=registry/adapters/x.json.tmp]","line":"t=110 NOTE n1 Opened[command=3, path=registry/adapters/x.json.tmp]"}
+{"seq":70,"tick":110,"event":"TIMER","node":"n2","timer":"main","line":"t=110 TIMER n2 main"}
+{"seq":71,"tick":110,"event":"NOTE","node":"n2","kind":"Opened","note":"Opened[command=4, path=registry/adapters/y.json.tmp]","line":"t=110 NOTE n2 Opened[command=4, path=registry/adapters/y.json.tmp]"}
+{"seq":72,"tick":111,"event":"TIMER","node":"n1","timer":"main","line":"t=111 TIMER n1 main"}
+{"seq":73,"tick":111,"event":"NOTE","node":"n1","kind":"Wrote","note":"Wrote[command=3, path=registry/adapters/x.json.tmp, content=a@1=x, ok=true]","line":"t=111 NOTE n1 Wrote[command=3, path=registry/adapters/x.json.tmp, content=a@1=x, ok=true]"}
+{"seq":74,"tick":111,"event":"TIMER","node":"n2","timer":"main","line":"t=111 TIMER n2 main"}
+{"seq":75,"tick":111,"event":"NOTE","node":"n2","kind":"Wrote","note":"Wrote[command=4, path=registry/adapters/y.json.tmp, content=a@1=y, ok=true]","line":"t=111 NOTE n2 Wrote[command=4, path=registry/adapters/y.json.tmp, content=a@1=y, ok=true]"}
+{"seq":76,"tick":112,"event":"TIMER","node":"n1","timer":"main","line":"t=112 TIMER n1 main"}
+{"seq":77,"tick":112,"event":"NOTE","node":"n1","kind":"Renamed","note":"Renamed[command=3, from=registry/adapters/x.json.tmp, to=registry/adapters/x.json, ok=true]","line":"t=112 NOTE n1 Renamed[command=3, from=registry/adapters/x.json.tmp, to=registry/adapters/x.json, ok=true]"}
+{"seq":78,"tick":112,"event":"TIMER","node":"n2","timer":"main","line":"t=112 TIMER n2 main"}
+{"seq":79,"tick":112,"event":"NOTE","node":"n2","kind":"Renamed","note":"Renamed[command=4, from=registry/adapters/y.json.tmp, to=registry/adapters/y.json, ok=true]","line":"t=112 NOTE n2 Renamed[command=4, from=registry/adapters/y.json.tmp, to=registry/adapters/y.json, ok=true]"}
+{"seq":80,"tick":113,"event":"TIMER","node":"n1","timer":"main","line":"t=113 TIMER n1 main"}
+{"seq":81,"tick":113,"event":"NOTE","node":"n1","kind":"Exited","note":"Exited[command=3, code=0, why=registered a@1=x]","line":"t=113 NOTE n1 Exited[command=3, code=0, why=registered a@1=x]"}
+{"seq":82,"tick":113,"event":"TIMER","node":"n2","timer":"main","line":"t=113 TIMER n2 main"}
+{"seq":83,"tick":113,"event":"NOTE","node":"n2","kind":"Exited","note":"Exited[command=4, code=0, why=registered a@1=y]","line":"t=113 NOTE n2 Exited[command=4, code=0, why=registered a@1=y]"}

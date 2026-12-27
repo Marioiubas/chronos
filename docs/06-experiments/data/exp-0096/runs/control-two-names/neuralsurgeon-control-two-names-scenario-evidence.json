@@ -1,0 +1,129 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "neuralsurgeon-control-two-names",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "control-two-names.json",
+      "bytes": 506,
+      "sha256": "1f8635e7172d0a4a7cf85a65a337ea24b5493d90fbce3e9e38a79d076650ad68",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"neuralsurgeon-control-two-names\",\n  \"model\": \"neuralsurgeon-run-6f4e202\",\n  \"scenario\": \"control-two-names\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"nodes\": 2, \"steps\": 20, \"snapshot_every\": 5, \"flush_every\": 5},\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"train\": {\"run\": \"r\"}},\n    {\"at\": 1, \"node\": \"n2\", \"train\": {\"run\": \"q\"}}\n  ],\n  \"faults\": [],\n  \"description\": \"Two programs that train at once under different names.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "neuralsurgeon-control-two-names",
+      "model": "neuralsurgeon-run-6f4e202",
+      "scenario": "control-two-names",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "nodes": 2,
+        "steps": 20,
+        "scheduler": "none",
+        "snapshot_every": 5,
+        "keep_snapshots": 3,
+        "flush_every": 5,
+        "queue": 100
+      },
+      "horizon": 2000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "train": {
+            "run": "r"
+          }
+        },
+        {
+          "at": 1,
+          "node": "n2",
+          "train": {
+            "run": "q"
+          }
+        }
+      ],
+      "faults": [],
+      "description": "Two programs that train at once under different names."
+    },
+    "model_source": "neuralsurgeon@6f4e202382d7b98fb6249fb90953b52b5bff42d5471436ad369a3bf9d4aab941 (main on 2026-12-20, not released)",
+    "randomness": "SplitMix64 keyed streams, one per program, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a thread and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0073)"
+  },
+  "identity_sha256": "f236788cd927fe01e11d8a9f4d5f93aecf161b715f2021adf0d4d7070023ccc7",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "neuralsurgeon-control-two-names-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 8,
+        "passed": 4,
+        "failed": 0,
+        "not_exercised": 4,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "neuralsurgeon-control-two-names-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "bd0a4f0c0b4a909b32a3cd15f6b76a9aaef17f052356eaf0e86415b076681eed",
+        "events": 368
+      },
+      {
+        "path": "neuralsurgeon-control-two-names-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "a9d790c0004f0d06a74f05dfae323cdf113802a85a23f82806e69e9dc23fd72f",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "c4683472660767b9705a76f4b2fbbb8652c540bbc2648c04ef109c2f17b706a2",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "49f9916699562d83bfe34b0e75c93ad53b70c9c6",
+    "tree": "clean",
+    "sources": "932b1bfee0f8ec714adbac1ab82b986d8baeb7fbe9db05404cbce0bd63e487f7",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "neuralsurgeon-control-two-names-trace.jsonl",
+      "bytes": 59366,
+      "sha256": "bd0a4f0c0b4a909b32a3cd15f6b76a9aaef17f052356eaf0e86415b076681eed"
+    },
+    {
+      "path": "neuralsurgeon-control-two-names-invariants.json",
+      "bytes": 4748,
+      "sha256": "a9d790c0004f0d06a74f05dfae323cdf113802a85a23f82806e69e9dc23fd72f"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "a820102aac28f4485b1709678052ef72eba1a996839d1e1d5dd41880b6c3832a",
+    "execution_sha256": "58f9865fb720e0cabf8b7475ab1abdf30fa9133b7866faa946e61ccb7cda3847",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

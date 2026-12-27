@@ -1,0 +1,138 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "neuralsurgeon-fallback-without-state",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "fallback-without-state.json",
+      "bytes": 665,
+      "sha256": "14a41593c302b50bbeceb8d8fba20931aa4e02b909c62c653c743b768017d734",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"neuralsurgeon-fallback-without-state\",\n  \"model\": \"neuralsurgeon-run-6f4e202\",\n  \"scenario\": \"fallback-without-state\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"steps\": 20, \"scheduler\": \"cosine\", \"snapshot_every\": 5, \"flush_every\": 5},\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"train\": {\"run\": \"r\"}},\n    {\"at\": 2, \"node\": \"n1\", \"resume\": {\"from\": \"r\", \"run\": \"again\"}}\n  ],\n  \"faults\": [\n    {\"at\": 1, \"kind\": \"kill\", \"node\": \"n1\", \"before\": \"open-state\", \"number\": 10}\n  ],\n  \"description\": \"Killed between a snapshot and its second file: the one before it is used, and it is said.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "neuralsurgeon-fallback-without-state",
+      "model": "neuralsurgeon-run-6f4e202",
+      "scenario": "fallback-without-state",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "nodes": 1,
+        "steps": 20,
+        "scheduler": "cosine",
+        "snapshot_every": 5,
+        "keep_snapshots": 3,
+        "flush_every": 5,
+        "queue": 100
+      },
+      "horizon": 2000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "train": {
+            "run": "r"
+          }
+        },
+        {
+          "at": 2,
+          "node": "n1",
+          "resume": {
+            "from": "r",
+            "run": "again"
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 1,
+          "kind": "kill",
+          "node": "n1",
+          "before": "open-state",
+          "number": 10
+        }
+      ],
+      "description": "Killed between a snapshot and its second file: the one before it is used, and it is said."
+    },
+    "model_source": "neuralsurgeon@6f4e202382d7b98fb6249fb90953b52b5bff42d5471436ad369a3bf9d4aab941 (main on 2026-12-20, not released)",
+    "randomness": "SplitMix64 keyed streams, one per program, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a thread and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0073)"
+  },
+  "identity_sha256": "36274eb2b0364a6dc600a1014d0ebe698ea68f2c97004662939fdd6709409de3",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "neuralsurgeon-fallback-without-state-invariants.json",
+      "verdict": "fail",
+      "summary": {
+        "checks": 8,
+        "passed": 5,
+        "failed": 1,
+        "not_exercised": 2,
+        "violations": 1,
+        "hypothesis_violations": 0
+      },
+      "passed": false
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "neuralsurgeon-fallback-without-state-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "abf93e43262066d38bd5735bb7534ccdebe685e51dfb5dafc4a1940085064950",
+        "events": 313
+      },
+      {
+        "path": "neuralsurgeon-fallback-without-state-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "dd9b73348af7fd27201be667167645fe470aa363d9b3c65c0e4a46b2a500672c",
+        "verdict": "fail",
+        "violations": 1
+      }
+    ]
+  },
+  "results_sha256": "d18944ff66ca8e8646809a7d35d91a0ccee13283ed4e1f8eb9b083061ab7c2b2",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "49f9916699562d83bfe34b0e75c93ad53b70c9c6",
+    "tree": "clean",
+    "sources": "932b1bfee0f8ec714adbac1ab82b986d8baeb7fbe9db05404cbce0bd63e487f7",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "neuralsurgeon-fallback-without-state-trace.jsonl",
+      "bytes": 50630,
+      "sha256": "abf93e43262066d38bd5735bb7534ccdebe685e51dfb5dafc4a1940085064950"
+    },
+    {
+      "path": "neuralsurgeon-fallback-without-state-invariants.json",
+      "bytes": 5031,
+      "sha256": "dd9b73348af7fd27201be667167645fe470aa363d9b3c65c0e4a46b2a500672c"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "a820102aac28f4485b1709678052ef72eba1a996839d1e1d5dd41880b6c3832a",
+    "execution_sha256": "9597a1a76d6f05b5b17572d7edc3722fbcc0f0f343bf418597a87a0294685353",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

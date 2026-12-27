@@ -1,0 +1,16 @@
+# Two processes write one meta.json over and over with RunWriter.write_json for 8 s; a third reads it.
+6f4e202 writers 1 [('w', 3480, 0)] reads 343974 not whole 0 {}
+6f4e202 writers 2 [('w', 7043, 884), ('w', 6942, 834)] reads 360587 not whole 21005 {'empty': 21005}
+6264cbb (the tree of de4f368) writers 2 [('w', 15752, 0), ('w', 15624, 0)] reads 379595 not whole 0 {}
+
+# Two processes register one adapter. The second is held after its first look and killed when it has removed the files.
+6f4e202 first: registered a 1 | second: exit -9 | record there: True | files there: False
+6f4e202 first: registered a 1 | second: exit -9 | record there: True | files there: False
+6f4e202 first: registered a 1 | second: exit -9 | record there: True | files there: False
+6f4e202 first: registered a 1 | second: exit -9 | record there: True | files there: False
+6f4e202 first: registered a 1 | second: exit -9 | record there: True | files there: False
+6264cbb (the tree of de4f368) first: registered a 1 | second: exit -9 | record there: True | files there: True
+6264cbb (the tree of de4f368) first: registered a 1 | second: exit -9 | record there: True | files there: True
+6264cbb (the tree of de4f368) first: registered a 1 | second: exit -9 | record there: True | files there: True
+6264cbb (the tree of de4f368) first: registered a 1 | second: exit -9 | record there: True | files there: True
+6264cbb (the tree of de4f368) first: registered a 1 | second: exit -9 | record there: True | files there: True
