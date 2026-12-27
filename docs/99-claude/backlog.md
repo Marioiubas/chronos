@@ -576,7 +576,9 @@ plans record.
         - [ ] Third campaign: NeuralSurgeon ([ADR-0073](../05-decisions/0073-neuralsurgeon-run-record-campaign.md)), accepted 2026-12-27.
           - [x] The owner's answers to its five questions: as recommended.
           - [x] A [repair request](../06-experiments/neuralsurgeon-repair-request.md) for NeuralSurgeon, with 11 tests that fail.
-          - [ ] NeuralSurgeon's repair, and its test on Linux.
+          - [x] NeuralSurgeon's repair, `563ab3f` and `55b9143`, and its test on Linux ([EXP-0093](../06-experiments/EXP-0093-neuralsurgeon-repair-linux.md)): it holds.
+          - [ ] The owner merges NeuralSurgeon pull request 12.
+          - [ ] T10, two optimizers ([second request](../06-experiments/neuralsurgeon-second-request.md)), and its test.
           - [ ] N1 to N5.
         - [ ] The owner decides whether the Chronos repository stays public.
         - [ ] CodeProof says that 1.0.0-rc.8 repairs the four log faults of EXP-0077. Not tested here. On the owner's word: a new model, predictions and runs at rc.8 or later. The rc.5 model stays as it is.

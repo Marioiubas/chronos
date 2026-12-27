@@ -9,7 +9,7 @@ tags: [chronos]
 
 # ADR-0073 — Phase 3, third campaign: NeuralSurgeon's run records
 
-**Status: accepted 2026-12-27 by the owner, with the recommended answers** to the [questions](#questions-for-the-owner). The [repair request](../06-experiments/neuralsurgeon-repair-request.md) is written. Nothing is built; the model waits for the repair. It covers the
+**Status: accepted 2026-12-27 by the owner, with the recommended answers** to the [questions](#questions-for-the-owner). The faults of the [repair request](../06-experiments/neuralsurgeon-repair-request.md) are repaired, and the repairs hold on Linux ([EXP-0093](../06-experiments/EXP-0093-neuralsurgeon-repair-linux.md)). Nothing is built; the model waits for the merge and for T10, a snapshot with two optimizers ([second request](../06-experiments/neuralsurgeon-second-request.md)). It covers the
 third item of Phase 3 in the owner's directive of 2026-12-20: "NeuralSurgeon: interrupted experiments, checkpoint recovery, artifact lineage and worker
 failure."
 

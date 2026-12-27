@@ -9,10 +9,10 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-27, a plan and a repair request for NeuralSurgeon)
+## Latest (2026-12-27, NeuralSurgeon's repair tested)
 
-- **[ADR-0073](../05-decisions/0073-neuralsurgeon-run-record-campaign.md) is accepted, and nothing is built.** The owner has the [repair request](../06-experiments/neuralsurgeon-repair-request.md) to paste. Next: test the repair on Linux, then N1, the model.
-- **The trials found faults that nobody has repaired.** The most serious: a training resumed with a learning-rate scheduler goes on with the old rate.
+- **[ADR-0073](../05-decisions/0073-neuralsurgeon-run-record-campaign.md) is accepted, and nothing is built.** NeuralSurgeon repaired what the [repair request](../06-experiments/neuralsurgeon-repair-request.md) names, and it holds ([EXP-0093](../06-experiments/EXP-0093-neuralsurgeon-repair-linux.md)). The owner has the [second request](../06-experiments/neuralsurgeon-second-request.md) to paste, for T10. Next: the owner merges, test T10, then N1, the model, of the merged commit.
+- **T10 is not repaired:** a snapshot of a training with two optimizers holds the second one's weights from the step before.
 - **The trials were made on NeuralSurgeon's `6f4e202`.** Its branch `claude/friendly-thompson-co74i6` changes only `personalize/` inside the package. Look again before building.
 - **The Chronos repository is public,** although `CLAUDE.md` says to keep GitHub private. It seems to have been so since it was made. Nothing was changed; the owner decides.
 
