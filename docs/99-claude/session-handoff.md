@@ -11,7 +11,7 @@ tags: [chronos]
 
 ## Latest (2026-12-28, a harness for the real NeuralSurgeon)
 
-- **N2 is done.** It is the draft pull request [Marioiubas/NeuralSurgeon#16](https://github.com/Marioiubas/NeuralSurgeon/pull/16)** ([EXP-0100](../06-experiments/EXP-0100-neuralsurgeon-harness.md), [AI review](../06-experiments/ai-review-neuralsurgeon-harness.md)). All 318 runs agree with the models, here and in Linux CI.
+- **N2 is done.** It is the draft pull request [Marioiubas/NeuralSurgeon#16](https://github.com/Marioiubas/NeuralSurgeon/pull/16) ([EXP-0100](../06-experiments/EXP-0100-neuralsurgeon-harness.md), [AI review](../06-experiments/ai-review-neuralsurgeon-harness.md)). All 318 runs agree with the models, here and in Linux CI.
 - **Do not merge it.** The owner has allowed a draft only.
 - **Next, on the owner's word: N3.** First commits with 64 digits in the campaign formats.
 
