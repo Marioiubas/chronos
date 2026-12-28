@@ -456,8 +456,8 @@ fn no_check_and_no_reporting_place_is_without_a_control() {
     let reported: BTreeSet<&str> = checks(valid()).iter().map(|c| c.id).collect();
     assert_eq!(covered, reported);
     let source: String = include_str!("check.rs").split_whitespace().collect();
-    // The one more is in `n2_asks_whether_the_warning_was_needed`.
-    assert_eq!(source.matches("tally.fail(").count(), CONTROLS.len() + 1);
+    // The two more are in `n2_asks_whether_the_warning_was_needed` and `n2_asks_whether_the_user_was_told`.
+    assert_eq!(source.matches("tally.fail(").count(), CONTROLS.len() + 2);
 }
 
 /// Files of another adapter are not an adapter's own.
@@ -677,6 +677,9 @@ fn n2_is_silent_only_after_the_warning_that_nothing_tells() {
     assert!(!fails(changed(unknown, 2, rate)));
     assert!(fails(changed(unknown, 2, |with| with.data = 1)));
     assert!(fails(changed(unknown, 2, |with| with.random = 1)));
+    // One call was missing, and no more.
+    assert!(fails(changed(unknown, 2, |with| with.rate = did(0).rate)));
+    assert!(fails(changed(unknown, 2, |with| with.rate = did(3).rate)));
     // Command 1 made the snapshot that command 2 goes on from; command 3 has nothing to do with it.
     assert!(!fails(changed(unknown, 1, rate)));
     assert!(fails(changed(unknown, 3, rate)));
@@ -758,8 +761,114 @@ fn n2_asks_whether_the_warning_was_needed() {
         assert_eq!(fails(by, 2, false, 1), by != Cause::Break, "{by:?}");
         assert!(fails(by, 3, false, 2), "{by:?}");
         // Three steps are enough to tell.
-        assert_eq!(fails(by, 3, true, 2), by.is_seen(), "{by:?}");
+        assert_eq!(fails(by, 3, true, 2), by != Cause::Break, "{by:?}");
     }
+}
+
+/// If the second file of a snapshot says that the loop was cut short, who goes on from it has to be told: they would make
+/// the step themselves. And a `break` excuses only what goes on from its own last snapshot.
+#[test]
+fn n2_asks_whether_the_user_was_told() {
+    let fails = |written: Option<Unfinished>, said: Option<Unfinished>, version| {
+        let mut trace = valid();
+        rewrite(
+            &mut trace,
+            "runs/r/snapshots/state-1",
+            |content| match content {
+                Content::State { unfinished, .. } => *unfinished = written,
+                _ => unreachable!(),
+            },
+        );
+        let loaded = |n: &Note| matches!(n, Note::Loaded { command: 2, .. });
+        let at = trace.iter().position(loaded).unwrap() + 1;
+        trace.splice(
+            at..at,
+            said.map(|left| Note::EndedEarly {
+                command: 2,
+                step: 1,
+                left,
+                rate: did(2).rate,
+            }),
+        );
+        failures(&checks_at(trace, version))
+            .into_keys()
+            .collect::<Vec<_>>()
+    };
+    let missing = Some(Unfinished::Missing);
+    let settled = Version::Settled;
+    assert_eq!(fails(None, None, settled), [""; 0]);
+    assert_eq!(fails(missing, missing, settled), [""; 0]);
+    assert_eq!(
+        fails(missing, None, settled),
+        ["n2-resumed-as-uninterrupted"]
+    );
+
+    // Command 1 is left by a `break` after its second step. Command 2 goes on from step 1, or from step 0.
+    let from = |snapshot: i64| {
+        let mut trace = valid();
+        let end = Some(End {
+            after: 1,
+            by: Cause::Break,
+        });
+        let line = Command::Train {
+            run: "r".into(),
+            end,
+        };
+        trace[0] = Note::Started { command: 1, line };
+        trace.retain(|n| {
+            !matches!(
+                n,
+                Note::Stepped {
+                    command: 1,
+                    step: 2..,
+                    ..
+                }
+            )
+        });
+        if snapshot == 0 {
+            let at = trace
+                .iter()
+                .position(|n| matches!(n, Note::Loaded { command: 2, .. }))
+                .unwrap();
+            trace[at] = Note::Loaded {
+                command: 2,
+                path: "runs/r/snapshots/step-0".into(),
+                ok: true,
+            };
+            let mut made = Trace::new();
+            puts(
+                &mut made,
+                1,
+                "runs/r/snapshots/step-0",
+                self::snapshot(1, 0),
+            );
+            trace.splice(at..at, made);
+            let with = did(1);
+            trace.insert(
+                at + 5,
+                Note::Stepped {
+                    command: 2,
+                    step: 1,
+                    with,
+                },
+            );
+        }
+        let late = |n: &mut Note| match n {
+            Note::Stepped {
+                command: 2,
+                step: 3,
+                with,
+            } => {
+                with.rate = did(2).rate;
+                true
+            }
+            _ => false,
+        };
+        alter(&mut trace, late);
+        failures(&checks_at(trace, settled)).contains_key("n2-resumed-as-uninterrupted")
+    };
+    assert!(!from(1));
+    assert!(from(0));
 }
 
 /// Since the last repair `n5` speaks when someone reads the wrong findings, and waits for an analysis that may still
@@ -834,7 +943,7 @@ fn n5_asks_what_a_reader_finds_and_what_stays() {
         (Status::Error, false, true, settled, true),
         (Status::Error, true, true, settled, true),
         (Status::Running, false, true, settled, false),
-        (Status::Ok, true, false, settled, false),
+        (Status::Ok, true, false, settled, false), // that they are lost is what it found
         (Status::Ok, false, false, settled, true),
         (Status::Ok, true, true, Version::Repaired, false),
         (Status::Error, false, true, Version::Repaired, false),
@@ -855,4 +964,10 @@ fn n5_asks_what_a_reader_finds_and_what_stays() {
         let what = format!("{status:?} {found} {recorded} {version:?}: {failed:?}");
         assert_eq!(failed.contains_key(n5), fails, "{what}");
     }
+    // Another finding does not say that steps are lost.
+    let mut trace = build(vec![killed()]);
+    trace.retain(|n| !matches!(n, Note::Renamed { to, .. } if to.starts_with("runs/r/s") && to.contains("/part-")));
+    let other = |c: &mut Content| *c = Content::Findings(vec![Finding::BadStep(1)]);
+    rewrite(&mut trace, "runs/r/findings.json.5", other);
+    assert!(failures(&checks_at(trace, settled)).contains_key(n5));
 }

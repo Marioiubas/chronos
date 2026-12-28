@@ -7,8 +7,8 @@
 
 use super::rebuilt::Rebuilt;
 use super::{
-    ranges, Cause, Command, Content, Note, Rate, Record, RunRecords, Scheduler, Settings, Status,
-    Trained, Unfinished, Why,
+    ranges, Cause, Command, Content, Finding, Note, Rate, Record, RunRecords, Scheduler, Settings,
+    Status, Trained, Unfinished, Why,
 };
 use crate::core::NodeId;
 use crate::evidence::Json;
@@ -45,9 +45,9 @@ const SPECS: [Spec; 8] = [
     Spec { id: "n8-adapter-has-its-files", promised: [true, true, true], title: "Every registered adapter has its files, and they are its own", observed_from: &["CopyFilled", "Removed", "Renamed"] },
 ];
 
-/// What two checks ask at `1c74c4f`, whose documents say more. `n2`: only the learning rate may be another, and only
-/// after a warning that nothing tells, or after a `break` within the first steps, of which the README says that it is
-/// silent. The warning is for loops that were too short to tell.
+/// What two checks ask at `1c74c4f`, whose documents say more. `n2`: only the learning rate may be another, by the one
+/// call that was missing, and only after a warning that nothing tells, or after a `break` within the first two steps, of
+/// which the README says that it is silent.
 const N2_SETTLED: &str = "A training resumed from a snapshot goes on as the uninterrupted one would have; its learning rate may be another only if a warning or the README says so";
 const N5_SETTLED: &str =
     "Next to a status ok or error, the findings are about all steps of the run";
@@ -117,10 +117,13 @@ struct Analyses {
     found_by: BTreeMap<String, u64>,
 }
 
-/// Whether two trainings did the same at a step. The rate is left out if it may be another.
-fn alike(one: &Trained, other: &Trained, any_rate: bool) -> bool {
-    let rest = |t: &Trained| (t.data, t.random);
-    rest(one) == rest(other) && (any_rate || one.rate == other.rate)
+/// Whether a training did at a step what an uninterrupted one does. Its rate may be behind by up to `behind` calls of
+/// the scheduler.
+fn alike(with: &Trained, scheduler: Scheduler, step: i64, behind: i64) -> bool {
+    let right = uninterrupted(scheduler, step);
+    let late = |calls| uninterrupted(scheduler, step - calls).rate;
+    (with.data, with.random) == (right.data, right.random)
+        && (0..=behind.min(step)).any(|calls| with.rate == late(calls))
 }
 
 /// Checks one run's trace. `faults` is how many notes the scenario's faults leave if each of them strikes.
@@ -134,8 +137,12 @@ pub fn check(trace: &[TraceEvent<RunRecords>], settings: &Settings, faults: usiz
     let mut owner: BTreeMap<String, u64> = BTreeMap::new();
     let mut analyses = Analyses::default();
     let mut reported: BTreeMap<u64, Record> = BTreeMap::new();
-    // Trainings whose rate may be another, and it was said; and what goes on from their snapshots.
-    let mut doubtful: BTreeSet<u64> = BTreeSet::new();
+    // By how many of the scheduler's calls a training may be behind, because it was said. What goes on from its snapshots
+    // may be so too.
+    let mut behind: BTreeMap<u64, i64> = BTreeMap::new();
+    // Who has to be told that a loop was cut short, and who was.
+    let mut untold: BTreeSet<u64> = BTreeSet::new();
+    let mut told: BTreeSet<u64> = BTreeSet::new();
     // The command whose snapshot each goes on from.
     let mut made_by: BTreeMap<u64, u64> = BTreeMap::new();
     // The directory that each process at work writes in.
@@ -207,39 +214,43 @@ pub fn check(trace: &[TraceEvent<RunRecords>], settings: &Settings, faults: usiz
                 {
                     from.insert(*command, *step);
                     made_by.insert(*command, *by);
-                    let may_differ = doubtful.contains(by);
+                    let before = behind.get(by).copied().unwrap_or(0);
                     let end = lines.get(by).and_then(Command::end);
                     let left = end.is_some_and(|e| e.by == Cause::Break && e.after == *step);
                     let few = trained.get(by).is_some_and(|steps| steps.len() <= 2);
-                    if may_differ || settled && left && few {
-                        doubtful.insert(*command);
+                    *behind.entry(*command).or_default() +=
+                        before + i64::from(settled && left && few);
+                    let state = path.replace("/step-", "/state-");
+                    if let Some(Content::State {
+                        unfinished: Some(_),
+                        ..
+                    }) = disk.whole(&state)
+                    {
+                        untold.insert(*command);
                     }
                     tally.saw(N2);
                     let weights = saved.weights.iter().enumerate();
-                    let mut all = weights.map(|(k, with)| {
-                        alike(
-                            with,
-                            &uninterrupted(settings.scheduler, k as i64),
-                            may_differ,
-                        )
-                    });
+                    let mut all =
+                        weights.map(|(k, with)| alike(with, settings.scheduler, k as i64, before));
                     if saved.weights.len() as i64 != *step + 1 || !all.all(|alike| alike) {
                         let message = format!("command {command} loads {path}, which is not what the first {} of an uninterrupted training give", steps(*step as usize + 1));
                         tally.fail(N2, command, place, message);
                     }
                 }
             }
-            Note::EndedEarly {
-                command,
-                left: Unfinished::Unknown,
-                ..
-            } => {
-                doubtful.insert(*command);
-                // The README promises the missing step if the scheduler was called after every step before.
+            Note::EndedEarly { command, left, .. } => {
+                told.insert(*command);
+                if *left == Unfinished::Missing {
+                    continue;
+                }
+                *behind.entry(*command).or_default() += 1;
+                // The README promises the missing step after an error, `stop` and `max_steps`, if the scheduler was
+                // called after every step before. One or two steps do not tell that; it says so of `break` alone, and
+                // the check takes it to hold for all.
                 let by = made_by.get(command);
                 let end = by.and_then(|by| lines.get(by)).and_then(Command::end);
                 let done = by.and_then(|by| trained.get(by)).map_or(0, BTreeSet::len);
-                if end.is_some_and(|end| end.by.is_seen()) && done > 2 {
+                if end.is_some_and(|end| end.by != Cause::Break) && done > 2 {
                     let message = format!("command {command} is told that nothing tells whether a scheduler step is missing, after {}", steps(done));
                     tally.fail(N2, command, place, message);
                 }
@@ -258,8 +269,13 @@ pub fn check(trace: &[TraceEvent<RunRecords>], settings: &Settings, faults: usiz
                 let right = uninterrupted(settings.scheduler, *step);
                 let skipped = before.is_some_and(|before| before + 1 != *step);
                 unlike += u64::from(skipped || *with != right);
-                let wrong = skipped || !alike(with, &right, doubtful.contains(command));
+                let calls = behind.get(command).copied().unwrap_or(0);
+                let wrong = skipped || !alike(with, settings.scheduler, *step, calls);
                 tally.saw(N2);
+                if untold.remove(command) && !told.contains(command) {
+                    let message = format!("command {command} goes on from snapshot {snapshot}, whose second file says that the loop was cut short, and is not told");
+                    tally.fail(N2, command, place, message);
+                }
                 if wrong {
                     let message = format!("command {command} goes on from snapshot {snapshot} and does step {step} with data {}, rate {}, random {}; an uninterrupted training has {}, {}, {}", with.data, with.rate, with.random, right.data, right.rate, right.random);
                     tally.fail(N2, command, place, message);
@@ -386,13 +402,12 @@ pub fn check(trace: &[TraceEvent<RunRecords>], settings: &Settings, faults: usiz
 
 /// The notes that a check reads. The last version has more of them.
 fn observed_from(spec: &Spec, settled: bool) -> Vec<&'static str> {
-    let more = match spec.id {
-        id if id == SPECS[N2].id => Some("EndedEarly"),
-        id if id == SPECS[N5].id => Some("ReadBack"),
-        _ => None,
+    let more: &[_] = match spec.id {
+        id if settled && id == SPECS[N2].id => &["EndedEarly", "Renamed", "Started"],
+        id if settled && id == SPECS[N5].id => &["ReadBack"],
+        _ => &[],
     };
-    let notes = spec.observed_from.iter().copied();
-    notes.chain(more.filter(|_| settled)).collect()
+    spec.observed_from.iter().chain(more).copied().collect()
 }
 
 /// `n4`, when a process that trained is gone. A run without its last `meta.json` says itself that it is not over.
@@ -451,8 +466,8 @@ fn all_seen(
     let read = analyses.seen.get(by).and_then(|s| s.get(&meta.command));
     let done = trained.get(&meta.command).unwrap_or(&nothing);
     let mut unseen: Vec<i64> = done.difference(read.unwrap_or(&nothing)).copied().collect();
-    if !findings.is_empty() {
-        // What was never recorded can be a finding of its own. What is there had to be seen.
+    if findings.contains(&Finding::LostRecords) {
+        // What was never recorded is a finding of its own. What is there had to be seen.
         let there = disk.rows(dir, meta.command);
         unseen.retain(|step| there.contains(step));
     }

@@ -538,12 +538,13 @@ fn each_early_end_is_resumed_as_by_the_real_program() {
             (Some(Unfinished::Unknown), false) => '?',
             other => panic!("{scheduler:?} {first:?} {last} {by:?}: {other:?}"),
         };
-        // The README says of `break` alone that it can be silent.
-        let expected = if letter == 'X' && by != Cause::Break {
-            "n2"
-        } else {
-            ""
+        // The README says of `break` alone that it can be silent. After an error it promises the missing step, and a
+        // later error is one too.
+        let broken = match by {
+            Cause::LateError => matches!(letter, 'X' | '?'),
+            _ => letter == 'X' && by != Cause::Break,
         };
+        let expected = if broken { "n2" } else { "" };
         assert_eq!(failed(&run.report).join(" "), expected, "{last} {by:?}");
         letter
     };
@@ -1415,9 +1416,9 @@ fn drawn(number: u64, version: Version) -> RunScenario {
     scenario
 }
 
-/// The checks that this scenario may break: `n2` if a training with a scheduler is left early (T13), and since that was
-/// repaired only if it is left in a way that is not seen (T18); and `n5` if a run is analyzed by another process (T14), and since the last repair only if someone is
-/// killed or reads as well.
+/// The checks that this scenario may break. `n2`: if a training with a scheduler is left early (T13), and since that was
+/// repaired only if it is left in a way that is not seen (T18). `n5`: if a run is analyzed by another process (T14), and
+/// since the last repair only if someone is killed or reads as well.
 fn known(scenario: &RunScenario) -> Vec<&'static str> {
     let lines = || scenario.workload.iter().map(|w| &w.line);
     let left = lines().any(|line| line.end().is_some());

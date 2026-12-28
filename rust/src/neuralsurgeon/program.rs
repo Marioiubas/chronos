@@ -482,7 +482,8 @@ impl Process {
             // It is written within the step, before the count goes up.
             self.todo.extend(save(File::Meta, k));
         }
-        // `max_steps` counts from the first step of the whole training, and is looked at after each step.
+        // `max_steps` counts from the first step of the whole training, and is looked at after each step. That is so in
+        // the older commits too; their models stop only at the step itself, and stay as they were recorded.
         let counts_on = settings.version.settled();
         let end = self.line.end().filter(|end| match end.by {
             Cause::MaxSteps if counts_on => k >= end.after,

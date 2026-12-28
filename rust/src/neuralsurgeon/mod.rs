@@ -207,7 +207,7 @@ pub enum Cause {
     Error,
     /// `break`: for NeuralSurgeon this is a normal end.
     Break,
-    /// An exception after another forward pass. NeuralSurgeon takes it for one of the next iteration.
+    /// An exception after another forward pass, in training mode and with gradients. NeuralSurgeon takes it for one of the next iteration.
     LateError,
     /// Ctrl-C within `scheduler.step()`: it has counted the call and not yet set the rate.
     Interrupt,
