@@ -253,7 +253,7 @@ A `chronos-space/2` file ([EXP-0072](../docs/06-experiments/EXP-0072-generated-s
 schedules: it names kinds of event, ticks, and at most how many together. `explore` then writes two more tables. One
 counts what was covered, and one lists each combination skipped as invalid, with the reason. Coverage is not correctness.
 
-`corpus-check FILE|DIR` checks the regression corpus in [`corpus/`](corpus/), one `chronos-corpus/1` file per
+`corpus-check FILE|DIR` checks the regression corpus in [`corpus/`](corpus/), one `chronos-corpus/1` or `/2` file per
 confirmed finding ([ADR-0066](../docs/05-decisions/0066-shared-reliability-infrastructure.md) P5):
 
 ```sh
@@ -265,9 +265,10 @@ fail, and on the fixed one, which must pass. A finding without a fix has only th
 tests Chronos's models, not the systems they describe.
 
 `campaign FILE OBSERVATIONS DIR` compares every real run of a campaign with its predictions at once (ADR-0066 P6). The
-file, `chronos-campaign/1`, states the target's revision, the binaries, the scenarios, the predictions, and how many
+file, `chronos-campaign/1` or `/2`, states the target's revision, the binaries, the scenarios, the predictions, and how many
 runs there must be ([`campaigns/`](campaigns/)). `codeproof-1.0.0-rc.5-log.json` was written before its runs,
-which EXP-0077 holds (ADR-0069):
+which EXP-0077 holds (ADR-0069). In version 2 of both formats a commit's name may also have 64 digits
+([ADR-0074](../docs/05-decisions/0074-commit-names-of-64-digits.md)):
 
 ```sh
 rust/target/release/chronos campaign rust/campaigns/computemesh-1.3.0-services.json \

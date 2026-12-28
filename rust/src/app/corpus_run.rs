@@ -15,6 +15,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 pub const SCHEMA: &str = "chronos-corpus/1";
+/// The same, except that a commit's name may also have 64 digits: a repository that uses SHA-256 (ADR-0074).
+pub const SCHEMA_2: &str = "chronos-corpus/2";
 /// What an entry gives as `fixed` when no version has a fix.
 pub const NOT_FIXED: &str = "not fixed";
 
@@ -73,14 +75,14 @@ pub struct Checked {
 /// What only an entry holds.
 impl Reader<'_> {
     /// A model version, whose revision must be the one the model was read from.
-    fn version(&mut self, json: &Json, place: &str) -> Result<Version> {
+    fn version(&mut self, json: &Json, place: &str, sha256: bool) -> Result<Version> {
         self.object(json, place, &["model", "revision", "fix_commit", "check"])?;
         let model = self.known(json, place, "model")?;
         let revision = self.known(json, place, "revision")?;
-        self.hex(&revision, &format!("revision in {place}"), 40)?;
+        self.commit(&revision, &format!("revision in {place}"), sha256)?;
         let fix = self.text(json, place, "fix_commit")?;
         if fix != "none" {
-            self.hex(&fix, &format!("fix_commit in {place}"), 40)?;
+            self.commit(&fix, &format!("fix_commit in {place}"), sha256)?;
         }
         let source = target::ALL
             .of_model(&model)
@@ -95,20 +97,18 @@ impl Reader<'_> {
         Ok(Version { model, check })
     }
 
-    fn real_run(&mut self, json: &Json, place: &str) -> Result<()> {
+    fn real_run(&mut self, json: &Json, place: &str, sha256: bool) -> Result<()> {
         self.object(json, place, &RUN_KEYS)?;
         for key in ["version", "check", "evidence_class", "host"] {
             self.text(json, place, key)?;
         }
-        for (key, length) in [
-            ("revision", 40),
-            ("harness_revision", 40),
-            ("binary_sha256", 64),
-            ("archive_sha256", 64),
-            ("scenario_sha256", 64),
-        ] {
+        for key in ["revision", "harness_revision"] {
             let text = self.text(json, place, key)?;
-            self.hex(&text, &format!("{key} in {place}"), length)?;
+            self.commit(&text, &format!("{key} in {place}"), sha256)?;
+        }
+        for key in ["binary_sha256", "archive_sha256", "scenario_sha256"] {
+            let text = self.text(json, place, key)?;
+            self.hex(&text, &format!("{key} in {place}"), 64)?;
         }
         let result = self.known(json, place, "result")?;
         if !["pass", "fail"].contains(&result.as_str()) {
@@ -156,9 +156,11 @@ fn parse(file: &Path) -> Result<Entry> {
         files: 0,
         not_recorded: 0,
     };
-    if json.get("schema").and_then(Json::as_str) != Some(SCHEMA) {
-        return r.refuse(format!("schema is not {SCHEMA}"));
-    }
+    let sha256 = match json.get("schema").and_then(Json::as_str) {
+        Some(SCHEMA) => false,
+        Some(SCHEMA_2) => true,
+        _ => return r.refuse(format!("schema is neither {SCHEMA} nor {SCHEMA_2}")),
+    };
     let place = "the entry";
     r.object(&json, place, &KEYS)?;
     let finding = r.known(&json, place, "finding")?;
@@ -172,10 +174,10 @@ fn parse(file: &Path) -> Result<Entry> {
         return r.refuse("kind is not 1 to 4 (ADR-0052 §7)");
     }
     let scenario = r.pinned(json.get("scenario").unwrap(), "scenario")?;
-    let affected = r.version(json.get("affected").unwrap(), "affected")?;
+    let affected = r.version(json.get("affected").unwrap(), "affected", sha256)?;
     let fixed = match json.get("fixed").unwrap() {
         Json::Str(text) if text == NOT_FIXED => None,
-        version => Some(r.version(version, "fixed")?),
+        version => Some(r.version(version, "fixed", sha256)?),
     };
     for (i, run) in r
         .list(&json, "real_runs")?
@@ -183,7 +185,7 @@ fn parse(file: &Path) -> Result<Entry> {
         .iter()
         .enumerate()
     {
-        r.real_run(run, &format!("real_runs[{i}]"))?;
+        r.real_run(run, &format!("real_runs[{i}]"), sha256)?;
     }
     for (i, test) in r
         .list(&json, "upstream_tests")?
@@ -194,7 +196,7 @@ fn parse(file: &Path) -> Result<Entry> {
         let place = format!("upstream_tests[{i}]");
         r.object(test, &place, &["revision", "file", "test"])?;
         let revision = r.known(test, &place, "revision")?;
-        r.hex(&revision, &format!("revision in {place}"), 40)?;
+        r.commit(&revision, &format!("revision in {place}"), sha256)?;
         r.known(test, &place, "file")?;
         r.known(test, &place, "test")?;
     }

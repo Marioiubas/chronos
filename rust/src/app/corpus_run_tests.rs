@@ -103,8 +103,8 @@ fn an_incomplete_or_mistaken_entry_is_refused() {
             "schema",
             "C1-1",
             "chronos-corpus/1",
-            "chronos-corpus/2",
-            "schema is not",
+            "chronos-corpus/3",
+            "schema is neither",
         ),
         (
             "name",
@@ -200,5 +200,33 @@ fn an_incomplete_or_mistaken_entry_is_refused() {
     ] {
         let e = refusal(name, finding, from, to);
         assert!(e.contains(why), "{name}: {e}");
+    }
+}
+
+/// A repository that uses SHA-256 names a commit with 64 digits. Only version 2 of the format takes that (ADR-0074).
+#[test]
+fn version_2_takes_a_commit_of_64_digits_and_version_1_does_not() {
+    let one = "chronos-corpus/1";
+    let old = "\"harness_revision\": \"";
+    let text = fs::read_to_string(format!("{CORPUS}/C1-1.json")).unwrap();
+    let from = text.find(old).unwrap() + old.len();
+    let commit = &text[from..from + 40];
+    let with = |schema: &str, digits: usize| {
+        let long: String = commit.chars().cycle().take(digits).collect();
+        let new = text.replace(one, schema).replace(commit, &long);
+        changed(
+            &format!("commit-{digits}-{}", &schema[15..]),
+            "C1-1",
+            &text,
+            &new,
+        )
+    };
+    assert_eq!(with("chronos-corpus/2", 40).unwrap().status, 0);
+    assert_eq!(with("chronos-corpus/2", 64).unwrap().status, 0);
+    let error = |r: Result<Checked>| r.err().unwrap().to_string();
+    assert!(error(with(one, 64)).contains("is not 40 lowercase hex digits"));
+    for digits in [39, 41, 63, 65] {
+        let e = error(with("chronos-corpus/2", digits));
+        assert!(e.contains("is not 40 or 64 lowercase hex digits"), "{e}");
     }
 }

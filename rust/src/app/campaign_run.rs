@@ -18,6 +18,8 @@ use std::fs;
 use std::path::{Component, Path};
 
 pub const SCHEMA: &str = "chronos-campaign/1";
+/// The same, except that a commit's name may also have 64 digits: a repository that uses SHA-256 (ADR-0074).
+pub const SCHEMA_2: &str = "chronos-campaign/2";
 /// The only value of `pins`: they say what was tested, not what may be released.
 const RESEARCH: &str = "research";
 const BEFORE: &str = "before any run";
@@ -123,6 +125,12 @@ fn digest(r: &mut Reader, json: &Json, place: &str, key: &str, length: usize) ->
     Ok(text)
 }
 
+fn commit(r: &mut Reader, json: &Json, place: &str, sha256: bool) -> Result<String> {
+    let text = r.known(json, place, "revision")?;
+    r.commit(&text, &format!("revision in {place}"), sha256)?;
+    Ok(text)
+}
+
 fn platform(r: &mut Reader, json: &Json, place: &str) -> Result<Platform> {
     let keys = ["name", "observations", "binary_sha256", "archive_sha256"];
     r.object(json, place, &keys)?;
@@ -187,9 +195,11 @@ fn parse(file: &Path) -> Result<Campaign> {
         not_recorded: 0,
     };
     let r = &mut reader;
-    if json.get("schema").and_then(Json::as_str) != Some(SCHEMA) {
-        return r.refuse(format!("schema is not {SCHEMA}"));
-    }
+    let sha256 = match json.get("schema").and_then(Json::as_str) {
+        Some(SCHEMA) => false,
+        Some(SCHEMA_2) => true,
+        _ => return r.refuse(format!("schema is neither {SCHEMA} nor {SCHEMA_2}")),
+    };
     let top = "the campaign";
     r.object(&json, top, &KEYS)?;
     let name = r.known(&json, top, "name")?;
@@ -219,7 +229,7 @@ fn parse(file: &Path) -> Result<Campaign> {
     let system = r.known(about, "target", "system")?;
     r.known(about, "target", "repository")?;
     r.known(about, "target", "version")?;
-    let revision = digest(r, about, "target", "revision", 40)?;
+    let revision = commit(r, about, "target", sha256)?;
     let Some(system) = target::ALL.observed(&system) else {
         return r.refuse(format!(
             "{system} is no real system this build has a model of"
@@ -232,7 +242,7 @@ fn parse(file: &Path) -> Result<Campaign> {
     r.known(harness, "harness", "repository")?;
     let harness = (
         r.known(harness, "harness", "name")?,
-        digest(r, harness, "harness", "revision", 40)?,
+        commit(r, harness, "harness", sha256)?,
     );
 
     let mut platforms: Vec<Platform> = Vec::new();

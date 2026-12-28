@@ -72,6 +72,19 @@ impl Reader<'_> {
         Ok(())
     }
 
+    /// A commit's name: 40 lowercase hex digits, or 64 as well where the file's version allows it (ADR-0074).
+    pub fn commit(&self, text: &str, place: &str, sha256: bool) -> Result<()> {
+        if sha256 && text.len() == 64 {
+            return self.hex(text, place, 64);
+        }
+        match self.hex(text, place, 40) {
+            Err(_) if sha256 => {
+                self.refuse(format!("{place} is not 40 or 64 lowercase hex digits"))
+            }
+            found => found,
+        }
+    }
+
     /// The list under `key`, or `None` if it was not recorded. An empty list would hide that nothing is known.
     pub fn list<'j>(&mut self, json: &'j Json, key: &str) -> Result<Option<&'j [Json]>> {
         match json.get(key) {

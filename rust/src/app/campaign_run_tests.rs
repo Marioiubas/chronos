@@ -532,3 +532,42 @@ fn a_changed_codeproof_outcome_is_a_discrepancy() {
         "differs: 330 of 330 runs compared, 0 gaps, 1 discrepancies"
     );
 }
+
+/// Version 2 differs in the length of a commit's name alone (ADR-0074).
+#[test]
+fn version_2_takes_a_commit_of_64_digits_and_version_1_does_not() {
+    let one = "chronos-campaign/1";
+    let two = "chronos-campaign/2";
+    let (dir, file) = small("version-2");
+    let text = fs::read_to_string(&file).unwrap();
+    let commits: Vec<String> = ["target", "harness"]
+        .iter()
+        .map(|key| {
+            let json = Json::parse(&text).unwrap();
+            let about = json.get(key).unwrap();
+            about.get("revision").and_then(Json::as_str).unwrap().into()
+        })
+        .collect();
+    let with = |schema: &str, commit: &str, digits: usize| {
+        let long: String = commit.chars().cycle().take(digits).collect();
+        fs::write(&file, text.replace(one, schema).replace(commit, &long)).unwrap();
+        run(&file, &dir.file("runs"), &dir.file("out"))
+    };
+    assert_eq!(with(two, &commits[0], 40).unwrap().status, 0);
+    let error = |r: Result<Done>| r.unwrap_err().to_string();
+    for commit in &commits {
+        assert!(error(with(one, commit, 64)).contains("is not 40 lowercase hex digits"));
+        for digits in [39, 41, 63, 65] {
+            let e = error(with(two, commit, digits));
+            assert!(e.contains("is not 40 or 64 lowercase hex digits"), "{e}");
+        }
+    }
+    // The length is allowed; the predictions are still about another commit, and the runs came from another harness.
+    assert!(error(with(two, &commits[0], 64)).contains("not the target"));
+    let done = with(two, &commits[1], 64).unwrap();
+    assert!(done
+        .lines
+        .iter()
+        .any(|l| l.contains("its harness revision is")));
+    assert!(error(with("chronos-campaign/3", &commits[0], 40)).contains("schema is neither"));
+}
