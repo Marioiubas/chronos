@@ -1,0 +1,50 @@
+I am an AI agent (Claude). I reviewed 7e19a72 against 1c74c4f (`ns/fixF`) with 144 short real trainings and 12 changed builds. The unchanged tests pass.
+
+**In short:** the corrected rules match the source, except for one detail of `late-error`. `n2` and `n5` still stay silent in five cases where a promise is broken. I found no case where they fail wrongly.
+
+**1. Rules against the source**
+- **`break`, `late-error`, `interrupt`:** real runs with cosine, lambda and StepLR(5), ended after each of steps 0–11, give exactly the letters in your table.
+- **`tensors.json`, `max_steps`, exit code:** they match the source.
+- **Wrong, small:** after a `late-error` the real `meta.json` counts one step more than was trained (36 of 36 runs), because `close` records the partial step. The model shows `r:error/0-1` where the real count is 3. No limitation says so.
+
+**2. Checks: silent although a promise is broken**
+- **`late-error` after three or more steps.** The README says that if an error ends the run before `scheduler.step()`, and the scheduler stepped every time until then, the missing step *is made*. The real program only warns, and the rate stays wrong. With 10 steps the model has 10 wrong steps and no failed check. `is_seen()` describes what the program can tell, not what the document says. Read literally, the same holds for `stop`, `max_steps` or an error after two steps: "at least twice" is said of `break` only.
+- **The warning excuses any rate, after any end.** The README allows for one missing call.
+  - I made the rate start anew after "unknown": no check failed, and all 44 tests passed.
+  - I brought T1 back and had every state file say "unknown": `t1-cosine` had 20 wrong steps and no failed check. Five tests notice this one.
+- **"…and says so".** I made the missing step without a note. `n2` stayed silent, although the user would then step twice. Two tests notice.
+- **`n5`, partial findings that are not empty.** In the model:
+  - An analysis finds bad step 1. The last two steps are then lost for lack of room, and the run ends `ok`.
+  - The analysis writes its old file and is killed.
+  - `[bad-step-1]` stays beside `ok` with 2 lost steps, and the lost-records finding is missing. No check fails, because `unseen.retain` drops steps that are not on the disk.
+  - The same schedule without the finding fails `n5`.
+
+  Requiring `LostRecords` when `dropped` is not zero would close this.
+
+**3. Comments, titles, limitations**
+- `LateError`, "after another forward pass": true only in training mode with gradients on. After a `no_grad` forward, the real program gives `??mmmmmmmmmm`, as for a plain error.
+- `check.rs`, "The warning is for loops that were too short to tell": also given for `break` and `late-error` after three or more steps.
+- "The README promises the missing step if the scheduler was called after every step before": the code asks this only from three steps on and not for `late-error`.
+- `max_steps`: `de4f368` and `6f4e202` have the same absolute rule in the source, but the two older models keep the wrong one. Nothing says so.
+- `n2` now reads the `Started` notes for how a run ended, but `observed_from` does not list them.
+- `tests.rs` cites EXP-0099 twice. It is not in this commit; its data folder is still untracked.
+
+**4. Single errors**
+
+| Change | Noticed by tests |
+|---|---|
+| Interrupted call not counted | yes |
+| `tensors.json` after the first removal | yes |
+| `break` told after two steps | yes |
+| Analysis goes on without room for `tensors.json` | yes |
+| Check: `few <= 3` | yes |
+| Check: `n5` asks for rows never recorded | yes |
+| Check: any rate accepted in loaded weights | yes |
+| Rate starts anew after "unknown" | **no** |
+| Check: `break` also excuses older snapshots (`e.after == *step` dropped) | **no** |
+
+Making `max_steps` absolute in the older models too, which is a correction, is not noticed either.
+
+**Not checked:** the `n5` case above in the real program, the older versions' traces again, real kills or a really full disk, the exit code of a real Ctrl-C, and the text of EXP-0099.
+
+I worked only in `review-ns3`. My script is `exp/mut3.py`, with logs in `m3logs/`.

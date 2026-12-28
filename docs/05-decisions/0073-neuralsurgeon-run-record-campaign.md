@@ -3,13 +3,13 @@ title: "ADR-0073 — Phase 3, third campaign: NeuralSurgeon's run records"
 type: adr
 status: accepted
 created: 2026-12-26
-updated: 2026-12-27
+updated: 2026-12-28
 tags: [chronos]
 ---
 
 # ADR-0073 — Phase 3, third campaign: NeuralSurgeon's run records
 
-**Status: accepted 2026-12-27 by the owner, with the recommended answers** to the [questions](#questions-for-the-owner). The faults of the [repair request](../06-experiments/neuralsurgeon-repair-request.md) are repaired, and the repairs hold on Linux ([EXP-0093](../06-experiments/EXP-0093-neuralsurgeon-repair-linux.md)). T10, a snapshot with two optimizers ([second request](../06-experiments/neuralsurgeon-second-request.md)), is repaired too ([EXP-0094](../06-experiments/EXP-0094-neuralsurgeon-two-optimizers-linux.md)). So are T11 and T12, leftover gradients ([third request](../06-experiments/neuralsurgeon-third-request.md), [EXP-0095](../06-experiments/EXP-0095-neuralsurgeon-leftover-gradients-linux.md)). The owner merged them, and N1 is done: a model of `6f4e202` and one of the merged commit ([EXP-0096](../06-experiments/EXP-0096-neuralsurgeon-run-record-model.md), [what was decided](#n1-as-built)). Its review found T13 and T14 ([fourth request](../06-experiments/neuralsurgeon-fourth-request.md)), which are repaired and merged ([EXP-0097](../06-experiments/EXP-0097-neuralsurgeon-early-end-linux.md)) with their two small remains, T15 and T16 ([EXP-0098](../06-experiments/EXP-0098-neuralsurgeon-findings-file-linux.md)). N2 to N5 are not started. It covers the
+**Status: accepted 2026-12-27 by the owner, with the recommended answers** to the [questions](#questions-for-the-owner). The faults of the [repair request](../06-experiments/neuralsurgeon-repair-request.md) are repaired, and the repairs hold on Linux ([EXP-0093](../06-experiments/EXP-0093-neuralsurgeon-repair-linux.md)). T10, a snapshot with two optimizers ([second request](../06-experiments/neuralsurgeon-second-request.md)), is repaired too ([EXP-0094](../06-experiments/EXP-0094-neuralsurgeon-two-optimizers-linux.md)). So are T11 and T12, leftover gradients ([third request](../06-experiments/neuralsurgeon-third-request.md), [EXP-0095](../06-experiments/EXP-0095-neuralsurgeon-leftover-gradients-linux.md)). The owner merged them, and N1 is done: a model of `6f4e202` and one of the merged commit ([EXP-0096](../06-experiments/EXP-0096-neuralsurgeon-run-record-model.md), [what was decided](#n1-as-built)). Its review found T13 and T14 ([fourth request](../06-experiments/neuralsurgeon-fourth-request.md)), which are repaired and merged ([EXP-0097](../06-experiments/EXP-0097-neuralsurgeon-early-end-linux.md)) with their two small remains, T15 and T16 ([EXP-0098](../06-experiments/EXP-0098-neuralsurgeon-findings-file-linux.md)). A third model describes that commit ([EXP-0099](../06-experiments/EXP-0099-neuralsurgeon-settled-model.md)); three rare faults, T17 to T19, are left ([sixth request](../06-experiments/neuralsurgeon-sixth-request.md)). N2 to N5 are not started. It covers the
 third item of Phase 3 in the owner's directive of 2026-12-20: "NeuralSurgeon: interrupted experiments, checkpoint recovery, artifact lineage and worker
 failure."
 
@@ -135,6 +135,12 @@ Each is finished and reported before the next. N1 and N3 change only Chronos.
 - **T6 breaks `n4` as well** as being inconclusive. The table above does not say so.
 - **A commit's name may have 64 hex digits.** NeuralSurgeon's repository uses SHA-256, and Chronos's readers of predictions and observations took only 40. They now take either, and nothing between. This widens no format's meaning. The campaign schema in IntelligenceOS
   (`contracts/chronos/campaign/1`) still takes only 40, and so do Chronos's readers of campaign files and of the regression corpus. `ADR-0066` asks for a new version to be proposed first. **That is to be settled before N3,** which writes the campaign file.
+
+**A third name, added on 2026-12-28:** `neuralsurgeon-run-1c74c4f`, NeuralSurgeon's `main` after the repair of T13 to T16. The other two stay as recorded.
+
+- **`n5` is a promise there.** `FORMAT.md` now says that next to `ok` or `error` the findings are about the whole run. So it is asked of both, and of findings that are not empty.
+- **`n2` excuses the learning rate alone,** and only where a warning or the README says that it may be wrong. Everything else has to be exact.
+- **It needs six ways to leave a loop,** because the program sees only three of them.
 
 ### Rules that stay as they are
 

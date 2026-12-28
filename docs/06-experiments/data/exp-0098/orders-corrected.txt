@@ -1,0 +1,78 @@
+# The search of orders.txt again, with a corrected script. In orders.txt the runs called beat had no heartbeat: the script wrote meta.json
+# where it had to write control/live.json. Here they have one, removing it is a step of the end of the run, and it is counted how many
+# orders have, for a while, status ok beside findings of a part.
+# beat, nobeat, room, full, PART: as in orders.txt. A<n>: the analysis is killed before its n-th step. R<n>: the run is.
+# torch 2.16.0+cpu, Python 3.13.18.
+
+== c19281c, the control
+['beat', 'full'] orders 88 {('ok', 'no file', ''): 20, ('ok', 'PART', ''): 15, ('ok', 'whole', ''): 53} | for a while: {'never': 78, 'in between ok/PART': 10}
+  first for a while ['A:open', 'A:status?', 'R:last steps', 'R:write meta', 'R:remove heartbeat', 'R:remove findings', 'A:write findings', 'R:write meta', 'R:write findings']
+  e.g. ('ok', 'PART', '') ['A:open', 'A:status?', 'R:last steps', 'R:write meta', 'R:remove heartbeat', 'R:remove findings', 'A:write findings', 'R:write meta', 'R:write findings']
+['beat', 'room'] orders 88 {('ok', 'whole', ''): 83, ('ok', 'PART', ''): 5} | for a while: {'never': 78, 'in between ok/PART': 10}
+  first for a while ['A:open', 'A:status?', 'R:last steps', 'R:write meta', 'R:remove heartbeat', 'R:remove findings', 'A:write findings', 'R:write meta', 'R:write findings']
+  e.g. ('ok', 'PART', '') ['A:open', 'A:status?', 'R:last steps', 'R:write meta', 'R:remove heartbeat', 'R:remove findings', 'R:write meta', 'R:write findings', 'A:write findings']
+['nobeat', 'full'] orders 88 {('ok', 'no file', ''): 20, ('ok', 'PART', ''): 15, ('ok', 'whole', ''): 53} | for a while: {'never': 78, 'in between ok/PART': 10}
+  first for a while ['A:open', 'A:status?', 'R:last steps', 'R:write meta', 'R:remove heartbeat', 'R:remove findings', 'A:write findings', 'R:write meta', 'R:write findings']
+  e.g. ('ok', 'PART', '') ['A:open', 'A:status?', 'R:last steps', 'R:write meta', 'R:remove heartbeat', 'R:remove findings', 'A:write findings', 'R:write meta', 'R:write findings']
+['nobeat', 'room'] orders 88 {('ok', 'whole', ''): 83, ('ok', 'PART', ''): 5} | for a while: {'never': 78, 'in between ok/PART': 10}
+  first for a while ['A:open', 'A:status?', 'R:last steps', 'R:write meta', 'R:remove heartbeat', 'R:remove findings', 'A:write findings', 'R:write meta', 'R:write findings']
+  e.g. ('ok', 'PART', '') ['A:open', 'A:status?', 'R:last steps', 'R:write meta', 'R:remove heartbeat', 'R:remove findings', 'R:write meta', 'R:write findings', 'A:write findings']
+
+== 1c74c4f
+['beat', 'room'] orders 2031 {('ok', 'whole', ''): 2031} | for a while: {'never': 1550, 'in between ok/PART': 481}
+  first for a while ['A:open', 'A:status?', 'R:last steps', 'R:write meta', 'R:remove heartbeat', 'A:live?', 'A:status?', 'R:remove findings', 'A:write findings', 'A:status?', 'R:write meta', 'R:remove findings', 'R:write findings']
+['beat', 'full'] orders 2031 {('ok', 'no file', ''): 191, ('ok', 'whole', ''): 1840} | for a while: {'never': 1548, 'in between ok/PART': 483}
+  first for a while ['A:open', 'A:status?', 'R:last steps', 'R:write meta', 'R:remove heartbeat', 'A:live?', 'A:status?', 'R:remove findings', 'A:write findings', 'A:status?', 'R:write meta', 'R:remove findings', 'R:write findings']
+['nobeat', 'room'] orders 4226 {('ok', 'whole', ''): 4226} | for a while: {'never': 2931, 'in between ok/PART': 1295}
+  first for a while ['A:open', 'A:status?', 'A:live?', 'A:status?', 'R:last steps', 'R:write meta', 'R:remove heartbeat', 'R:remove findings', 'A:write findings', 'A:status?', 'R:write meta', 'R:remove findings', 'R:write findings']
+['nobeat', 'full'] orders 4226 {('ok', 'no file', ''): 462, ('ok', 'whole', ''): 3764} | for a while: {'never': 2931, 'in between ok/PART': 1295}
+  first for a while ['A:open', 'A:status?', 'A:live?', 'A:status?', 'R:last steps', 'R:write meta', 'R:remove heartbeat', 'R:remove findings', 'A:write findings', 'A:status?', 'R:write meta', 'R:remove findings', 'R:write findings']
+
+== 1c74c4f, one side killed
+['beat', 'room', 'R5'] orders 191 {('running', 'no file', ''): 40, ('running', 'PART', ''): 54, ('running', 'whole', ''): 97} | for a while: {'never': 191}
+  e.g. ('running', 'PART', '') ['A:open', 'A:status?', 'R:last steps', 'R:write meta', 'R:remove heartbeat', 'A:live?', 'A:status?', 'R:remove findings', 'A:write findings', 'A:status?', 'R killed before write meta']
+['beat', 'room', 'A8'] orders 1596 {('ok', 'whole', ''): 1251, ('ok', 'no file', ''): 345} | for a while: {'never': 1258, 'in between ok/PART': 338}
+  first for a while ['A:open', 'A:status?', 'R:last steps', 'R:write meta', 'R:remove heartbeat', 'A:live?', 'A:status?', 'R:remove findings', 'A:write findings', 'A:status?', 'R:write meta', 'R:remove findings', 'R:write findings']
+['beat', 'full', 'A5'] orders 541 {('ok', 'no file', ''): 536, ('ok', 'whole', ''): 5} | for a while: {'never': 541}
+['beat', 'full', 'A6'] orders 966 {('ok', 'no file', ''): 786, ('ok', 'PART', ''): 39, ('ok', 'whole', ''): 141} | for a while: {'never': 836, 'in between ok/PART': 130}
+  first for a while ['A:open', 'A:status?', 'R:last steps', 'R:write meta', 'R:remove heartbeat', 'A:live?', 'A:status?', 'R:remove findings', 'A:write findings', 'A killed before status?', 'R:write meta', 'R:remove findings', 'R:write findings']
+  e.g. ('ok', 'PART', '') ['A:open', 'A:status?', 'R:last steps', 'R:write meta', 'R:remove heartbeat', 'A:live?', 'A:status?', 'R:remove findings', 'R:write meta', 'R:remove findings', 'A:write findings', 'A killed before status?', 'R:write findings']
+['beat', 'full', 'A7'] orders 1241 {('ok', 'no file', ''): 591, ('ok', 'PART', ''): 52, ('ok', 'whole', ''): 598} | for a while: {'never': 1018, 'in between ok/PART': 223}
+  first for a while ['A:open', 'A:status?', 'R:last steps', 'R:write meta', 'R:remove heartbeat', 'A:live?', 'A:status?', 'R:remove findings', 'A:write findings', 'A:status?', 'R:write meta', 'R:remove findings', 'R:write findings']
+  e.g. ('ok', 'PART', '') ['A:open', 'A:status?', 'R:last steps', 'R:write meta', 'R:remove heartbeat', 'A:live?', 'A:status?', 'R:remove findings', 'R:write meta', 'R:remove findings', 'A:write findings', 'A:status?', 'A killed before remove findings', 'R:write findings']
+['beat', 'full', 'A8'] orders 1596 {('ok', 'no file', ''): 1086, ('ok', 'whole', ''): 510} | for a while: {'never': 1258, 'in between ok/PART': 338}
+  first for a while ['A:open', 'A:status?', 'R:last steps', 'R:write meta', 'R:remove heartbeat', 'A:live?', 'A:status?', 'R:remove findings', 'A:write findings', 'A:status?', 'R:write meta', 'R:remove findings', 'R:write findings']
+['beat', 'full', 'A9'] orders 2031 {('ok', 'no file', ''): 1521, ('ok', 'whole', ''): 510} | for a while: {'never': 1547, 'in between ok/PART': 484}
+  first for a while ['A:open', 'A:status?', 'R:last steps', 'R:write meta', 'R:remove heartbeat', 'A:live?', 'A:status?', 'R:remove findings', 'A:write findings', 'A:status?', 'R:write meta', 'R:remove findings', 'R:write findings']
+['beat', 'room', 'A5'] orders 541 {('ok', 'whole', ''): 541} | for a while: {'never': 541}
+['beat', 'room', 'A6'] orders 966 {('ok', 'whole', ''): 953, ('ok', 'PART', ''): 13} | for a while: {'never': 836, 'in between ok/PART': 130}
+  first for a while ['A:open', 'A:status?', 'R:last steps', 'R:write meta', 'R:remove heartbeat', 'A:live?', 'A:status?', 'R:remove findings', 'A:write findings', 'A killed before status?', 'R:write meta', 'R:remove findings', 'R:write findings']
+  e.g. ('ok', 'PART', '') ['A:open', 'A:status?', 'R:last steps', 'R:write meta', 'R:remove heartbeat', 'A:live?', 'A:status?', 'R:remove findings', 'R:write meta', 'R:remove findings', 'R:write findings', 'A:write findings', 'A killed before status?']
+['beat', 'room', 'A7'] orders 1241 {('ok', 'whole', ''): 1228, ('ok', 'PART', ''): 13} | for a while: {'never': 1020, 'in between ok/PART': 221}
+  first for a while ['A:open', 'A:status?', 'R:last steps', 'R:write meta', 'R:remove heartbeat', 'A:live?', 'A:status?', 'R:remove findings', 'A:write findings', 'A:status?', 'R:write meta', 'R:remove findings', 'R:write findings']
+  e.g. ('ok', 'PART', '') ['A:open', 'A:status?', 'R:last steps', 'R:write meta', 'R:remove heartbeat', 'A:live?', 'A:status?', 'R:remove findings', 'R:write meta', 'R:remove findings', 'R:write findings', 'A:write findings', 'A:status?', 'A killed before remove findings']
+['beat', 'room', 'A9'] orders 2031 {('ok', 'whole', ''): 1686, ('ok', 'no file', ''): 345} | for a while: {'never': 1541, 'in between ok/PART': 490}
+  first for a while ['A:open', 'A:status?', 'R:last steps', 'R:write meta', 'R:remove heartbeat', 'A:live?', 'A:status?', 'R:remove findings', 'A:write findings', 'A:status?', 'R:write meta', 'R:remove findings', 'R:write findings']
+['beat', 'room', 'R6'] orders 703 {('ok', 'no file', ''): 30, ('ok', 'whole', ''): 660, ('ok', 'PART', ''): 13} | for a while: {'never': 547, 'in between ok/PART': 156}
+  first for a while ['A:open', 'A:status?', 'R:last steps', 'R:write meta', 'R:remove heartbeat', 'A:live?', 'A:status?', 'R:remove findings', 'A:write findings', 'A:status?', 'R:write meta', 'R killed before remove findings']
+  e.g. ('ok', 'PART', '') ['A:open', 'A:status?', 'R:last steps', 'R:write meta', 'R:remove heartbeat', 'A:live?', 'A:status?', 'R:remove findings', 'A:write findings', 'A:status?', 'R:write meta', 'R killed before remove findings']
+['beat', 'room', 'R7'] orders 2031 {('ok', 'no file', ''): 191, ('ok', 'whole', ''): 1840} | for a while: {'never': 1542, 'in between ok/PART': 489}
+  first for a while ['A:open', 'A:status?', 'R:last steps', 'R:write meta', 'R:remove heartbeat', 'A:live?', 'A:status?', 'R:remove findings', 'A:write findings', 'A:status?', 'R:write meta', 'R:remove findings', 'R killed before write findings']
+['beat', 'room', 'R8'] orders 2031 {('ok', 'whole', ''): 2031} | for a while: {'never': 1548, 'in between ok/PART': 483}
+  first for a while ['A:open', 'A:status?', 'R:last steps', 'R:write meta', 'R:remove heartbeat', 'A:live?', 'A:status?', 'R:remove findings', 'A:write findings', 'A:status?', 'R:write meta', 'R:remove findings', 'R:write findings']
+['nobeat', 'room', 'R6'] orders 1503 {('ok', 'no file', ''): 140, ('ok', 'whole', ''): 1328, ('ok', 'PART', ''): 35} | for a while: {'never': 1078, 'in between ok/PART': 425}
+  first for a while ['A:open', 'A:status?', 'A:live?', 'A:status?', 'R:last steps', 'R:write meta', 'R:remove heartbeat', 'R:remove findings', 'A:write findings', 'A:status?', 'R:write meta', 'R killed before remove findings']
+  e.g. ('ok', 'PART', '') ['A:open', 'A:status?', 'A:live?', 'A:status?', 'R:last steps', 'R:write meta', 'R:remove heartbeat', 'R:remove findings', 'A:write findings', 'A:status?', 'R:write meta', 'R killed before remove findings']
+['nobeat', 'room', 'R7'] orders 4226 {('ok', 'no file', ''): 462, ('ok', 'whole', ''): 3764} | for a while: {'never': 2927, 'in between ok/PART': 1299}
+  first for a while ['A:open', 'A:status?', 'A:live?', 'A:status?', 'R:last steps', 'R:write meta', 'R:remove heartbeat', 'R:remove findings', 'A:write findings', 'A:status?', 'R:write meta', 'R:remove findings', 'R killed before write findings']
+
+== 1c74c4f with the change of the sixth request (T17): the heartbeat is removed last
+['beat', 'full'] orders 240 {('ok', 'no file', ''): 45, ('ok', 'whole', ''): 195} | for a while: {'never': 240}
+['beat', 'full', 'A6'] orders 240 {('ok', 'no file', ''): 95, ('ok', 'whole', ''): 145} | for a while: {'never': 240}
+['beat', 'full', 'A7'] orders 240 {('ok', 'no file', ''): 45, ('ok', 'whole', ''): 195} | for a while: {'never': 240}
+['beat', 'full', 'R6'] orders 116 {('ok', 'no file', ''): 55, ('ok', 'whole', ''): 61} | for a while: {'never': 116}
+['beat', 'room'] orders 240 {('ok', 'whole', ''): 240} | for a while: {'never': 240}
+['beat', 'room', 'A6'] orders 240 {('ok', 'whole', ''): 240} | for a while: {'never': 240}
+['beat', 'room', 'A7'] orders 240 {('ok', 'whole', ''): 240} | for a while: {'never': 240}
+['beat', 'room', 'R6'] orders 116 {('ok', 'no file', ''): 55, ('ok', 'whole', ''): 61} | for a while: {'never': 116}
+['beat', 'room', 'R7'] orders 240 {('ok', 'no file', ''): 45, ('ok', 'whole', ''): 195} | for a while: {'never': 240}

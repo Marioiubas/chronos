@@ -1,0 +1,161 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "neuralsurgeon-n5-analysis-killed",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "n5-analysis-killed.json",
+      "bytes": 1070,
+      "sha256": "8cc01ff6d29bc511bce68eff8773cf3166e61292aaf43434ad7cc31ab2d6ab23",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"neuralsurgeon-n5-analysis-killed\",\n  \"model\": \"neuralsurgeon-run-1c74c4f\",\n  \"scenario\": \"n5-analysis-killed\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"nodes\": 3, \"steps\": 6, \"snapshot_every\": 0, \"flush_every\": 2, \"bad_step\": 5},\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"train\": {\"run\": \"r\"}},\n    {\"at\": 20, \"node\": \"n2\", \"analyze\": {\"run\": \"r\"}},\n    {\"at\": 100, \"node\": \"n3\", \"judge\": {\"run\": \"r\"}}\n  ],\n  \"faults\": [\n    {\"at\": 1, \"kind\": \"pause\", \"node\": \"n2\", \"before\": \"read-status\", \"number\": 1, \"ticks\": 6},\n    {\"at\": 1, \"kind\": \"pause\", \"node\": \"n2\", \"before\": \"rename-findings\", \"number\": 1, \"ticks\": 12},\n    {\"at\": 1, \"kind\": \"kill\", \"node\": \"n2\", \"before\": \"remove-findings\", \"number\": 3}\n  ],\n  \"description\": \"An analysis begins before the last numbers are written and is overtaken by the end of the run. It writes what it found, sees that the run has ended, and is killed before it removes that. The run is ok, has a fault in its last step, and stays without findings.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "neuralsurgeon-n5-analysis-killed",
+      "model": "neuralsurgeon-run-1c74c4f",
+      "scenario": "n5-analysis-killed",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "nodes": 3,
+        "steps": 6,
+        "scheduler": "none",
+        "snapshot_every": 0,
+        "keep_snapshots": 3,
+        "flush_every": 2,
+        "queue": 100,
+        "bad_step": 5
+      },
+      "horizon": 2000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "train": {
+            "run": "r"
+          }
+        },
+        {
+          "at": 20,
+          "node": "n2",
+          "analyze": {
+            "run": "r"
+          }
+        },
+        {
+          "at": 100,
+          "node": "n3",
+          "judge": {
+            "run": "r"
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 1,
+          "kind": "pause",
+          "node": "n2",
+          "before": "read-status",
+          "number": 1,
+          "ticks": 6
+        },
+        {
+          "at": 1,
+          "kind": "pause",
+          "node": "n2",
+          "before": "rename-findings",
+          "number": 1,
+          "ticks": 12
+        },
+        {
+          "at": 1,
+          "kind": "kill",
+          "node": "n2",
+          "before": "remove-findings",
+          "number": 3
+        }
+      ],
+      "description": "An analysis begins before the last numbers are written and is overtaken by the end of the run. It writes what it found, sees that the run has ended, and is killed before it removes that. The run is ok, has a fault in its last step, and stays without findings."
+    },
+    "model_source": "neuralsurgeon@1c74c4f7d6024c1297a49c81cb1db77612b20c1a022ec23918d7931c6322f0af (main on 2026-12-28, not released)",
+    "randomness": "SplitMix64 keyed streams, one per program, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a thread and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0073)"
+  },
+  "identity_sha256": "53fe8728b65dafce30929a6f490906024bdaf981960fdb4ad12578cbc0317561",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "neuralsurgeon-n5-analysis-killed-invariants.json",
+      "verdict": "fail",
+      "summary": {
+        "checks": 8,
+        "passed": 3,
+        "failed": 1,
+        "not_exercised": 4,
+        "violations": 1,
+        "hypothesis_violations": 0
+      },
+      "passed": false
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "neuralsurgeon-n5-analysis-killed-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "11da69fb711b37febef25cdd6b525c012c589ea1092661d7905a4664088b3643",
+        "events": 145
+      },
+      {
+        "path": "neuralsurgeon-n5-analysis-killed-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "8f96ea191d61781860c2ef318b97657eabeb5ebf49a04124019dd343aa960c74",
+        "verdict": "fail",
+        "violations": 1
+      }
+    ]
+  },
+  "results_sha256": "212271d08218cb39a692f706fa1ac5755ae29ff8e9e092056ca94eac667f163d",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "d715fd10cee0fcf130628731017f861e62e9d62b",
+    "tree": "clean",
+    "sources": "9a1a9827672e2097224793e394b6dbe3dcb2d53bac89c8acfcc9ad1e26f9c06a",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "neuralsurgeon-n5-analysis-killed-trace.jsonl",
+      "bytes": 23185,
+      "sha256": "11da69fb711b37febef25cdd6b525c012c589ea1092661d7905a4664088b3643"
+    },
+    {
+      "path": "neuralsurgeon-n5-analysis-killed-invariants.json",
+      "bytes": 5796,
+      "sha256": "8f96ea191d61781860c2ef318b97657eabeb5ebf49a04124019dd343aa960c74"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "a4f4ae8fe8d48deebac16fe668785cd9c05133fbe43e655dec27b993d26cf2af",
+    "execution_sha256": "c31fc73e4d6cd744ce8f5ac129d41851d552990ef7f3c346a4409f8b328ecfd4",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

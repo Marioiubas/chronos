@@ -1,0 +1,134 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "neuralsurgeon-t18-break",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "t18-break.json",
+      "bytes": 678,
+      "sha256": "e02cedd49155170968dffe16a9041093e7689a6a46d7317a0bcf0b9068947af6",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"neuralsurgeon-t18-break\",\n  \"model\": \"neuralsurgeon-run-1c74c4f\",\n  \"scenario\": \"t18-break\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"steps\": 20, \"scheduler\": \"cosine\", \"snapshot_every\": 1, \"flush_every\": 5, \"keep_snapshots\": 99},\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"train\": {\"run\": \"r\", \"end\": {\"after\": 1, \"by\": \"break\"}}},\n    {\"at\": 2, \"node\": \"n1\", \"resume\": {\"from\": \"r\", \"run\": \"again\"}}\n  ],\n  \"faults\": [],\n  \"description\": \"The loop is left by a break after two steps, before it calls the scheduler. The resumed training goes on with another rate, in silence, as the README says.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "neuralsurgeon-t18-break",
+      "model": "neuralsurgeon-run-1c74c4f",
+      "scenario": "t18-break",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "nodes": 1,
+        "steps": 20,
+        "scheduler": "cosine",
+        "snapshot_every": 1,
+        "keep_snapshots": 99,
+        "flush_every": 5,
+        "queue": 100
+      },
+      "horizon": 2000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "train": {
+            "run": "r",
+            "end": {
+              "after": 1,
+              "by": "break"
+            }
+          }
+        },
+        {
+          "at": 2,
+          "node": "n1",
+          "resume": {
+            "from": "r",
+            "run": "again"
+          }
+        }
+      ],
+      "faults": [],
+      "description": "The loop is left by a break after two steps, before it calls the scheduler. The resumed training goes on with another rate, in silence, as the README says."
+    },
+    "model_source": "neuralsurgeon@1c74c4f7d6024c1297a49c81cb1db77612b20c1a022ec23918d7931c6322f0af (main on 2026-12-28, not released)",
+    "randomness": "SplitMix64 keyed streams, one per program, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a thread and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0073)"
+  },
+  "identity_sha256": "92a515045ce2bddc9649425b9b77f23514768fb5f697fdd1eadd73136b50fe13",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "neuralsurgeon-t18-break-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 8,
+        "passed": 5,
+        "failed": 0,
+        "not_exercised": 3,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "neuralsurgeon-t18-break-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "b5b9d4fe9925d8a3da37b17a91234511a0f7040e5a0604706be0695f1ccbfc4a",
+        "events": 546
+      },
+      {
+        "path": "neuralsurgeon-t18-break-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "3ae907927ebb0ddf66cf50f46b9014bd4067e96dd24d420c7db115c65fbd206c",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "4ca493e0b276e16905ce8e1feed4273d7bde1f48474a902ab3afe208f5573290",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "d715fd10cee0fcf130628731017f861e62e9d62b",
+    "tree": "clean",
+    "sources": "9a1a9827672e2097224793e394b6dbe3dcb2d53bac89c8acfcc9ad1e26f9c06a",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "neuralsurgeon-t18-break-trace.jsonl",
+      "bytes": 92653,
+      "sha256": "b5b9d4fe9925d8a3da37b17a91234511a0f7040e5a0604706be0695f1ccbfc4a"
+    },
+    {
+      "path": "neuralsurgeon-t18-break-invariants.json",
+      "bytes": 5547,
+      "sha256": "3ae907927ebb0ddf66cf50f46b9014bd4067e96dd24d420c7db115c65fbd206c"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "a4f4ae8fe8d48deebac16fe668785cd9c05133fbe43e655dec27b993d26cf2af",
+    "execution_sha256": "d36cd8dc9da54eef1a14471f5b43246f6215a84427c79b5d2b1dc9030a3e0de0",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "neuralsurgeon-t13-too-short",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "t13-too-short.json",
+      "bytes": 698,
+      "sha256": "3386474b6da1a519347a0dcbcd71777d0b8e3b517b48e8264243afecc8f9513f",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"neuralsurgeon-t13-too-short\",\n  \"model\": \"neuralsurgeon-run-1c74c4f\",\n  \"scenario\": \"t13-too-short\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"steps\": 20, \"scheduler\": \"cosine\", \"snapshot_every\": 1, \"flush_every\": 5, \"keep_snapshots\": 99},\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"train\": {\"run\": \"r\", \"end\": {\"after\": 1, \"by\": \"max-steps\"}}},\n    {\"at\": 2, \"node\": \"n1\", \"resume\": {\"from\": \"r\", \"run\": \"again\"}}\n  ],\n  \"faults\": [],\n  \"description\": \"The run ends after two steps. Nothing tells whether the loop calls its scheduler every time, so that the resumed training goes on with another rate, and is warned.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "neuralsurgeon-t13-too-short",
+      "model": "neuralsurgeon-run-1c74c4f",
+      "scenario": "t13-too-short",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "nodes": 1,
+        "steps": 20,
+        "scheduler": "cosine",
+        "snapshot_every": 1,
+        "keep_snapshots": 99,
+        "flush_every": 5,
+        "queue": 100
+      },
+      "horizon": 2000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "train": {
+            "run": "r",
+            "end": {
+              "after": 1,
+              "by": "max-steps"
+            }
+          }
+        },
+        {
+          "at": 2,
+          "node": "n1",
+          "resume": {
+            "from": "r",
+            "run": "again"
+          }
+        }
+      ],
+      "faults": [],
+      "description": "The run ends after two steps. Nothing tells whether the loop calls its scheduler every time, so that the resumed training goes on with another rate, and is warned."
+    },
+    "model_source": "neuralsurgeon@1c74c4f7d6024c1297a49c81cb1db77612b20c1a022ec23918d7931c6322f0af (main on 2026-12-28, not released)",
+    "randomness": "SplitMix64 keyed streams, one per program, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a thread and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0073)"
+  },
+  "identity_sha256": "6f70b692483e33c1be24d628fb8b828cc6596642b0c9a141d187feec3223b6ea",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "neuralsurgeon-t13-too-short-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 8,
+        "passed": 5,
+        "failed": 0,
+        "not_exercised": 3,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "neuralsurgeon-t13-too-short-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "cb02cdf891b331daa56e4d6925f22b67751256c896660fb2797f603916dc7572",
+        "events": 547
+      },
+      {
+        "path": "neuralsurgeon-t13-too-short-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "cd1e4cac6a18d2fc1a29ce6772e5e729db941b3eafc8c165d8c0eb423ef52808",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "5aeeb4c1be3932515dfd4274a38b9c7f107f0b35be85eff3c8fef731d24a21c2",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "d715fd10cee0fcf130628731017f861e62e9d62b",
+    "tree": "clean",
+    "sources": "9a1a9827672e2097224793e394b6dbe3dcb2d53bac89c8acfcc9ad1e26f9c06a",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "neuralsurgeon-t13-too-short-trace.jsonl",
+      "bytes": 92957,
+      "sha256": "cb02cdf891b331daa56e4d6925f22b67751256c896660fb2797f603916dc7572"
+    },
+    {
+      "path": "neuralsurgeon-t13-too-short-invariants.json",
+      "bytes": 5555,
+      "sha256": "cd1e4cac6a18d2fc1a29ce6772e5e729db941b3eafc8c165d8c0eb423ef52808"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "a4f4ae8fe8d48deebac16fe668785cd9c05133fbe43e655dec27b993d26cf2af",
+    "execution_sha256": "26abcfd86f56c6169a4c35a542aaff3946707c4134bc9752ac62f3f000d7eb02",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

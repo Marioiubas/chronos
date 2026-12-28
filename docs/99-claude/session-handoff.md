@@ -3,15 +3,22 @@ title: "Current session handoff"
 type: reference
 status: verified
 created: 2026-10-17
-updated: 2026-12-27
+updated: 2026-12-28
 tags: [chronos]
 ---
 
 # Current session handoff
 
-## Latest (2026-12-28, NeuralSurgeon's T15 and T16 tested)
+## Latest (2026-12-28, a model of NeuralSurgeon's repaired `main`)
 
-- **Both hold at `1c74c4f`,** NeuralSurgeon's `main` ([EXP-0098](../06-experiments/EXP-0098-neuralsurgeon-findings-file-linux.md)). No fault that was reported is open, and there is no new request.
+- **The third model, `neuralsurgeon-run-1c74c4f`, is built** ([EXP-0099](../06-experiments/EXP-0099-neuralsurgeon-settled-model.md), [AI review](../06-experiments/ai-review-neuralsurgeon-settled-model.md)). The three models and their 39 scenarios do not change from now on.
+- **The owner has the [sixth request](../06-experiments/neuralsurgeon-sixth-request.md) to paste:** T17 to T19, rare and not urgent.
+- **EXP-0098 is corrected.** Its first version said that no request was needed, and one part of its trials had no heartbeat.
+- **Next, on the owner's word: N2,** a harness as a draft pull request in NeuralSurgeon. It needs write access there, and a way to stop a process at a named step without changing `neuralsurgeon/`. Before N3, commits with 64 digits in the campaign formats.
+
+## Before (2026-12-28, NeuralSurgeon's T15 and T16 tested)
+
+- **Both hold at `1c74c4f`,** NeuralSurgeon's `main` ([EXP-0098](../06-experiments/EXP-0098-neuralsurgeon-findings-file-linux.md)). No fault that was reported before is open.
 - **Next:** a third model name, `neuralsurgeon-run-1c74c4f`. The owner chose to have T15 and T16 repaired before it. Then N2, which needs write access to NeuralSurgeon.
 
 ## Before (2026-12-27, NeuralSurgeon's repair for runs that end early tested)

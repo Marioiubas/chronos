@@ -140,6 +140,7 @@ explain-back observations separately from generated code explanations.
 - [2026-12-27 — A model of NeuralSurgeon's run record](2026-12-27-neuralsurgeon-model.md)
 - [2026-12-27 — NeuralSurgeon's repair for runs that end early, tested](2026-12-27-neuralsurgeon-early-end-tested.md)
 - [2026-12-28 — NeuralSurgeon's T15 and T16, tested](2026-12-28-neuralsurgeon-findings-file-tested.md)
+- [2026-12-28 — A model of NeuralSurgeon's repaired main](2026-12-28-neuralsurgeon-settled-model.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)

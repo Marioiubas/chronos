@@ -1,0 +1,20 @@
+# Trainings of 20 steps with a snapshot at each, ended early after step 0, 1, ... 17 (one sign each), then resumed from the last snapshot
+# and compared with one that ran through. The real program, 1c74c4f, torch 2.16.0+cpu, Python 3.13.18.
+# .  exact, and no warning      m  exact, and it says that the scheduler step was missing and is made now
+# ?  not exact, and it warns that nothing tells whether a step is missing      -  not possible: stop is taken after a later step
+# X (not exact and silent), ! and M (a warning that is wrong) were possible answers and did not come.
+none    max_steps ..................
+none    stop      -.................
+none    error     ..................
+cosine  max_steps ??mmmmmmmmmmmmmmmm
+cosine  stop      -?mmmmmmmmmmmmmmmm
+cosine  error     ??mmmmmmmmmmmmmmmm
+cosine  resumed at 6, ended after 6 to 11: ??mmmm
+warmup  max_steps ??mmmmmmmmmmmmmmmm
+warmup  stop      -?mmmmmmmmmmmmmmmm
+warmup  error     ??mmmmmmmmmmmmmmmm
+warmup  resumed at 6, ended after 6 to 11: ??mmmm
+step    max_steps ??mmmmmmmmmmmmmmmm
+step    stop      -?mmmmmmmmmmmmmmmm
+step    error     ??mmmmmmmmmmmmmmmm
+step    resumed at 6, ended after 6 to 11: ??mmmm

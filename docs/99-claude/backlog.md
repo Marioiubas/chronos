@@ -583,7 +583,8 @@ plans record.
           - [x] N1: the model, before and after the repairs ([EXP-0096](../06-experiments/EXP-0096-neuralsurgeon-run-record-model.md)).
           - [x] NeuralSurgeon repaired T13 and T14 ([fourth request](../06-experiments/neuralsurgeon-fourth-request.md)), merged as `a823496`. Tested on Linux ([EXP-0097](../06-experiments/EXP-0097-neuralsurgeon-early-end-linux.md)).
           - [x] NeuralSurgeon repaired T15 and T16 ([fifth request](../06-experiments/neuralsurgeon-fifth-request.md)), merged as `1c74c4f`. Tested on Linux ([EXP-0098](../06-experiments/EXP-0098-neuralsurgeon-findings-file-linux.md)).
-          - [ ] A third model name for the repaired commit: the missing scheduler step, and `findings.json` removed at the end.
+          - [x] A third model, `neuralsurgeon-run-1c74c4f`, reviewed and corrected ([EXP-0099](../06-experiments/EXP-0099-neuralsurgeon-settled-model.md)).
+          - [ ] NeuralSurgeon repairs T17 to T19 ([sixth request](../06-experiments/neuralsurgeon-sixth-request.md)). Not urgent, and N2 need not wait. A repaired commit gets a new model name only if N3 needs it.
           - [ ] N2: a harness in NeuralSurgeon as a draft pull request. It needs write access there.
           - [ ] Before N3: commits with 64 digits in the campaign schema of IntelligenceOS, and in Chronos's `campaign_run.rs` and `corpus_run.rs`. All three take only 40.
           - [ ] N3 to N5.

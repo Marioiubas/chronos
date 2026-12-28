@@ -1,0 +1,16 @@
+# The real program, 1c74c4f, torch 2.16.0+cpu. A training of 20 steps with a snapshot at each is left after step 0, 1, ... 11 (one sign
+# each) and resumed from its last snapshot. Signs as in early-end.txt; X is not exact and silent.
+# error: right after optimizer.step(). break: in the same place. forward, then error: after another forward pass in training mode.
+# interrupt: Ctrl-C within scheduler.step(), when it has counted the call and not yet set the rate.
+cosine  error                        ??mmmmmmmmmm
+cosine  break                        XX??????????
+cosine  forward, then error          XX??????????
+cosine  interrupt in scheduler.step  XXXXXXXXXXXX
+warmup  error                        ??mmmmmmmmmm
+warmup  break                        XX??????????
+warmup  forward, then error          XX??????????
+warmup  interrupt in scheduler.step  XXXXXXXXXXXX
+step    error                        ??mmmmmmmmmm
+step    break                        XX??????????
+step    forward, then error          XX??????????
+step    interrupt in scheduler.step  ....X....X..

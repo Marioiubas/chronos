@@ -1,0 +1,6 @@
+# The real program, 1c74c4f: neuralsurgeon analyze, and analyze() with a Run. (exit code, output, stderr); the run has a NaN in its last part.
+# 1: the run ends between analyze() and the look at the heartbeat, with --fail-on warning. 2: the Run was opened before. 3: no step for more than 15 s.
+1 ends in between: (0, 'RUNS/r:\n  ✔ no problems found', '')
+  the same again:   (1, 'oss.\n      try: Add an epsilon inside log/div in the loss, or use a numerically stable built-in (F.cross_entropy, F.binary_cross_entropy_with_logits, logsumexp)', '')
+2 Run opened before: [] the file: True
+3 busy: (0, 'RUNS/r:\n  ✔ no problems found', '')

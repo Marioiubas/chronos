@@ -1,0 +1,150 @@
+{
+  "schema": "chronos-invariants/1",
+  "evidence_class": "simulated result",
+  "name": "neuralsurgeon-t18-break",
+  "model": "neuralsurgeon-run-1c74c4f",
+  "model_source": "neuralsurgeon@1c74c4f7d6024c1297a49c81cb1db77612b20c1a022ec23918d7931c6322f0af (main on 2026-12-28, not released)",
+  "scenario": "t18-break",
+  "seed": 1,
+  "trace_sha256": "1ae8f99e1710dfad7ba1bd9afbc1c3d9175f516c07dac3d1ff67d7798dd978f4",
+  "verdict": "pass",
+  "summary": {
+    "checks": 8,
+    "passed": 5,
+    "failed": 0,
+    "not_exercised": 3,
+    "violations": 0,
+    "hypothesis_violations": 0
+  },
+  "checks": [
+    {
+      "id": "n1-final-name-is-complete",
+      "kind": "invariant",
+      "title": "A file that has its final name is complete",
+      "status": "pass",
+      "observations": 61,
+      "observed_from": [
+        "Opened",
+        "Wrote",
+        "Renamed"
+      ],
+      "violations": []
+    },
+    {
+      "id": "n2-resumed-as-uninterrupted",
+      "kind": "invariant",
+      "title": "A training resumed from a snapshot goes on as the uninterrupted one would have; its learning rate may be another only if a warning or the README says so",
+      "status": "pass",
+      "observations": 19,
+      "observed_from": [
+        "Loaded",
+        "Stepped",
+        "EndedEarly",
+        "Renamed",
+        "Started"
+      ],
+      "violations": []
+    },
+    {
+      "id": "n3-newest-complete-snapshot",
+      "kind": "invariant",
+      "title": "If the second file of a snapshot is missing, the newest complete one is used, and it is said",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Listed"
+      ],
+      "violations": []
+    },
+    {
+      "id": "n4-missing-steps-are-counted",
+      "kind": "invariant",
+      "title": "The recorded steps that are missing from a run that has ended are counted in its meta.json",
+      "status": "pass",
+      "observations": 2,
+      "observed_from": [
+        "Stepped",
+        "Renamed",
+        "Exited",
+        "Killed"
+      ],
+      "violations": []
+    },
+    {
+      "id": "n5-clean-means-all-was-seen",
+      "kind": "invariant",
+      "title": "Next to a status ok or error, the findings are about all steps of the run",
+      "status": "pass",
+      "observations": 2,
+      "observed_from": [
+        "Analyzed",
+        "Renamed",
+        "Exited",
+        "Killed",
+        "ReadBack"
+      ],
+      "violations": []
+    },
+    {
+      "id": "n6-one-run-per-directory",
+      "kind": "invariant",
+      "title": "A run directory belongs to one run",
+      "status": "pass",
+      "observations": 2,
+      "observed_from": [
+        "DirReady"
+      ],
+      "violations": []
+    },
+    {
+      "id": "n7-registered-is-there",
+      "kind": "invariant",
+      "title": "An adapter reported as registered is there, and no two share a name and a version",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Renamed",
+        "Exited"
+      ],
+      "violations": []
+    },
+    {
+      "id": "n8-adapter-has-its-files",
+      "kind": "invariant",
+      "title": "Every registered adapter has its files, and they are its own",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "CopyFilled",
+        "Removed",
+        "Renamed"
+      ],
+      "violations": []
+    }
+  ],
+  "measurements": {
+    "commands_started": 2,
+    "processes_killed": 0,
+    "run_directories": 2,
+    "steps_trained": 20,
+    "resumed_steps_unlike": 18,
+    "adapters_registered": 0,
+    "adapters_without_files_at_the_end": 0,
+    "faults_not_struck": 0
+  },
+  "limitations": [
+    "One finite seeded run of a simulation: evidence about this run, not a proof for all runs.",
+    "The model is a reading of NeuralSurgeon's source at one commit, not its code; a failure here is a reason to read and test the real code, not a finding about it.",
+    "A tick is one step. Ticks give an order; they are no lengths of time, and nothing here says how likely an order is.",
+    "The mathematics of training is not modeled: weights are the list of what went into them. The training has one optimizer and at most one scheduler, which steps after it.",
+    "A process killed during a write leaves a file that is not whole. Losing power and changed bits are not modeled, nor a disk with room for some files and not for others; an empty file or directory always finds room.",
+    "An adapter's directory does not change while it is registered: its digest and its copy are of the same files.",
+    "A not_exercised check had nothing to examine in this run; it is not a pass. A hypothesis is reported but does not decide the verdict.",
+    "Not modeled: histograms, the black box, watching, surgery other than stop, distributed training, experiments, and writing out after a time instead of a number of steps.",
+    "A loop calls its scheduler after every step, and not once per epoch. A run has a heartbeat and is analyzed at its end: control=False and analyze=False are not modeled, nor what the command line prints.",
+    "Of tensors.json only whether it finds room is modeled.",
+    "After an error that follows another forward pass, the real meta.json counts that pass as one more step.",
+    "A heartbeat counts as old after 15 ticks, for the 15 seconds in the source. Whether an analysis of a live run finds one is therefore an order that can happen, and says nothing of how often.",
+    "Who resumes a training and is warned that a step of the scheduler may be missing goes on without it."
+  ]
+}

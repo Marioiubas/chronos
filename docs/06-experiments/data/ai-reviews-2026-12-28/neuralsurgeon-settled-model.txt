@@ -1,0 +1,82 @@
+I am an AI agent (Claude). I wrote neither side.
+
+**Verdict.** What the third version models is mostly right: the end-of-run order, the `analyze` steps, and missing/unknown match the source and my real runs. It is not complete: the real program resumes wrongly without a word in ways the model cannot show, `n5` checks less than FORMAT.md promises, and the tests do not guard the heartbeat rules.
+
+Paths: Rust `rust/src/neuralsurgeon/`, Python `neuralsurgeon/`. My scripts are in `/tmp/claude-0/s/881417319849/scratchpad/review-ns3/exp`. "Killed" in my Python runs means an exception raised at that point, not SIGKILL.
+
+**1. Silent wrong resume; the model has no such command (model gap, partly a real fault). Sure.**
+`Cause` has only stop, max-steps and error, each before `scheduler.step()` (`mod.rs`). The source also has `_went_on` and a normal end (`recorder.py` `_unfinished`). Real runs, cosine, 20 steps, snapshot each step:
+- `break` before `scheduler.step()` after optimizer step 0 or 1: 19 and 18 wrong rates, no warning. After steps 2 and 5: warned. The README documents this ("at least twice").
+- Error after another training-mode forward, before `scheduler.step()`, at step 0 or 1: the same silence. I found this documented nowhere.
+- Ctrl-C landing inside `scheduler.step()`, after its counter rises and before the rate is set: silent at any length (steps 5 and 12: 14 and 7 wrong rates). Rare, but a real fault.
+
+None of this is in `LIMITATIONS`. So the settled `n2` title ("…or a warning says that it may not") claims more than the program does.
+
+**2. `n5` is narrower than the promise (check error). Sure.**
+FORMAT.md: "Next to a status `ok` **or `error`**, `findings.json` is about the whole run." `all_seen` returns unless the status is `ok` and the findings are empty (`check.rs`).
+- I gave the training in all three `n5-*` scenarios an error end. The same partial findings stay or are read, and no check fails.
+- The real program does this too: with the analysis stopped after its rename, or the run stopped after its last `meta.json`, `[]` stays beside `error` and beside `ok`, with a NaN at step 45 unseen.
+- Non-empty but partial findings are not judged either.
+
+The promise itself is unconditional, so calling `n5` an invariant is fair, and the kill cases do break it.
+
+**3. The silence of `n2` after "unknown" hides other faults (check error). Sure.**
+After that warning everything is skipped, not only the rate. I made the model also lose the random state on such a resume: all tests passed. I then judged data, step order and random numbers while still excusing the rate: all tests pass on the correct model, and two fail on the faulty one. Also, a program that always warned "unknown" would pass `n2`; only the tests catch that.
+
+**4. Central heartbeat rules are untested (test gap). Sure.**
+27 changes: 25 single errors and 2 tightenings of the checks (`error` in `n5`; item 3's stricter `n2`).
+
+Missed (10 errors):
+- **a live run's analysis is saved anyway**
+- heartbeat age 3, and 40
+- no first heartbeat
+- no heartbeat at steps
+- heartbeat written on a full disk
+- heartbeat removed before the state file
+- no removal before the last `meta.json`
+- removal also at look 2
+- item 3's random state
+
+Caught (14 errors):
+- no removal after the last `meta.json`
+- heartbeat never removed, or removed after the join
+- `done > 1`
+- always unknown
+- wrong call count
+- no mark after an error
+- overtaken file not removed
+- partial findings saved at look 2
+- a step skipped after "unknown"
+- four errors in the checker
+
+One further change (exit code, item 6) is a correction, and no test notices it. The `error` tightening trips two tests, but only because their lists for the oldest version change.
+
+**5. `tensors.json` is named as left out, its effect is not (model error, small). Sure.**
+Really it is written before the first removal of findings, in the same `try` (`recorder.py` `close`). With no room from there on, earlier partial findings **stay** beside `running`. The model removes them in all four full-disk placements I tried. By the model's own `Verdict::of`, non-empty findings would then give "failed", where the model says "inconclusive".
+
+**6. Two smaller model errors. Sure.**
+- `max_steps` is absolute (`step_idx >= max_steps`). Resumed at 11 with `max_steps=5`, the real run ends after step 11; the model trains to 19.
+- An error run whose last `meta.json` finds no room exits 1 really, 0 in the model (`leave(world, 0, Why::Incomplete)`). The second version has this too.
+
+**7. Real-program faults outside the model. Sure.**
+- `neuralsurgeon analyze` on a live run: if the run ends between `analyze()` and the CLI's own `live()`, it prints "no problems found", exits 0 even with `--fail-on warning`, and says nothing. The run had a NaN.
+- `analyze(Run)`, opened while the run was going on, returns `[]` although the saved file has the finding.
+- A run busy for over 15 s: the CLI says "no problems found" without saying that it covers a part.
+
+**8. Comments that say too much.**
+- `tests.rs` cites EXP-0099 twice as the real-program evidence. It is not in the commit.
+- "Every early end, as the real program resumed it" omits item 1.
+- `control=False` (no heartbeat, so a live run gets partial findings) and `analyze=False` are not named in the limitations.
+- "At most one scheduler, which steps after it" does not say "after every step". Per-epoch schedulers behave differently.
+
+**Tried, nothing wrong found**
+- End-of-run order: a trace of the real renames and removals matches the model except `tensors.json`.
+- The early-end table: 162 real ends (cosine, lambda, StepLR; stop, max_steps, error) and 18 resumed ones match its letters. In one resumed lambda case my own rate had levelled off, so the warned resume was exact.
+- The three looks of `analyze`, read against the source. The model takes status and heartbeat in one step; I found no different outcome.
+- `n5` waiting for processes at work hides nothing for good: it is judged when the last one ends, unless the horizon comes first. A wrong state that nobody reads and that is replaced stays unreported.
+- **Older versions unchanged:** 61,632 scenarios (60,000 drawn, the committed files under both versions, the overtaken-analysis set) give identical trace hashes and reports at de0d4e6 and bef59c3.
+- The unmodified tests: 37 of 37 pass.
+
+**Not checked:** IntelligenceOS's real reader, the registry against the real program, real SIGKILLs, a really full disk (I made writes raise ENOSPC), several optimizers, and anything on 192.
+
+I changed nothing outside `review-ns3`. `/home/user/chronos` shows modified files (EXP-0098, `index.md`, `tests.rs`) that are not mine.

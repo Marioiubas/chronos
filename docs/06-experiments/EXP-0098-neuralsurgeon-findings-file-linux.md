@@ -13,7 +13,9 @@ tags: [chronos]
 
 NeuralSurgeon repaired T15 and T16 of the [fifth request](neuralsurgeon-fifth-request.md). Do the repairs hold on Linux, and did they break anything?
 
-**Answer: both hold, and nothing that was tried got worse.** In every one of 5,933 orders in which the end of a run and an analysis can take their steps, a finished run has findings about all of it, or none. The same search finds the fault in the commit before. No new request is needed.
+**Answer: both hold, and nothing that was tried got worse.** In every order in which the end of a run and an analysis can take their steps, a finished run ends with findings about all of it, or none. The same search finds the fault in the commit before.
+
+> **Corrected on 2026-12-28, after the first version was pushed.** The runs called "has a heartbeat" had none, because my script wrote the wrong file. That part was run again, and the result for finished runs is the same. But two statements were wrong: that what is left needs a run that was busy for 15 seconds, and that no request is needed. The new results are in [the correction](#correction) and count; the table and the last point of T15 are kept as they were written.
 
 ## Kinds of result
 
@@ -68,6 +70,26 @@ Four runs: good, bad, bad without an analysis, and bad without room for the find
 
 - **T13:** 896 more random loops. After `stop`, `max_steps` and errors, 0 of 621 resumed runs were wrong without a warning; after `break`, 2 of 141, as the README says.
 - **Several optimizers:** 168 more random loops. Recording never changed a training, and nothing was wrong without a warning.
+
+## Correction
+
+**The mistake.** The script was to give the run a fresh heartbeat, `control/live.json`, and wrote `meta.json` instead. So all of the first table is about runs without a heartbeat. I found it while building the model, because the model and the table did not agree. The corrected script also counts what a reader can find for a while, which the first one did not look at. Output: [`orders-corrected.txt`](data/exp-0098/orders-corrected.txt).
+
+| `1c74c4f` | Orders | End with `ok` and findings of a part | Have both for a while |
+|---|---|---|---|
+| Heartbeat | 2,031 | **0** | 481 |
+| Heartbeat, and no room for its own findings | 2,031 | **0** | 483 |
+| No heartbeat | 4,226 | **0** | 1,295 |
+| No heartbeat, and no room | 4,226 | **0** | 1,295 |
+
+The control, `c19281c`, ends with a part in 5, 15, 5 and 15 of 88 orders.
+
+**What is left does not need a busy run.** A run removes its heartbeat at the start of `close()`, and writes its last `meta.json` later. An analysis that looks in between takes the run for a dead one and saves what it found.
+
+- **For a moment,** the last `meta.json` says `ok` and the findings of a part are still there. Then the run removes them.
+- **For good,** if one of the two is killed in that moment: 165 of 23,435 orders with a kill. The run is killed before it removes the file, or the analysis before it looks again or removes its own.
+- **How long:** 1.3 ms without a heartbeat before the last `meta.json`, and 0.02 ms from there to the end of `close()` (medians of 150 small runs). So it is rare, and no two real processes have shown it here.
+- **A small change closes it for a run with a heartbeat:** remove the heartbeat last. See [T17](neuralsurgeon-sixth-request.md).
 
 ## Limits
 
