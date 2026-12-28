@@ -28,7 +28,7 @@ pub fn files_of(adapter: &str) -> String {
 pub fn temporary(version: Version, path: &str, command: u64) -> String {
     match version {
         Version::Found => format!("{path}.tmp"),
-        Version::Repaired => format!("{path}.{command}.tmp"),
+        _ => format!("{path}.{command}.tmp"),
     }
 }
 
@@ -49,6 +49,8 @@ pub struct Disk {
     dirs: BTreeSet<String>,
     events: BTreeMap<String, Vec<Event>>,
     pub full: bool,
+    /// When each run that goes on last said so.
+    heartbeats: BTreeMap<String, i64>,
     /// The registry's lock. The system frees it when its process dies.
     lock: Option<u64>,
 }
@@ -146,6 +148,23 @@ impl Disk {
 
     pub fn events(&self, dir: &str) -> &[Event] {
         self.events.get(dir).map_or(&[], Vec::as_slice)
+    }
+
+    /// `control/live.json` is written. Without room the one before stays.
+    pub fn beat(&mut self, dir: &str, now: i64) {
+        if !self.full {
+            self.heartbeats.insert(dir.into(), now);
+        }
+    }
+
+    pub fn stop_heartbeat(&mut self, dir: &str) {
+        self.heartbeats.remove(dir);
+    }
+
+    /// Whether a run has a heartbeat that is not older than this.
+    pub fn is_live(&self, dir: &str, now: i64, max_age: i64) -> bool {
+        let last = self.heartbeats.get(dir);
+        last.is_some_and(|last| now - last <= max_age)
     }
 
     pub fn try_lock(&mut self, command: u64) -> bool {

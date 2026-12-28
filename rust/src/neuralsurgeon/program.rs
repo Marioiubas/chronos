@@ -5,13 +5,17 @@
 use super::disk::{files_of, path, temporary, Disk, Found};
 use super::{
     Cause, Command, Content, Dropped, Event, File, Finding, Meta, Note, Record, RunRecords,
-    Scheduler, Settings, Status, Step, Trained, Training, Verdict, When, Why,
+    Scheduler, Settings, Status, Step, Trained, Training, Unfinished, Verdict, When, Why,
 };
 use crate::error::{state, Result};
 use crate::network::{Message, NodeBehavior, NodeContext};
 use std::cell::RefCell;
 use std::collections::VecDeque;
 use std::rc::Rc;
+
+/// A heartbeat that is older than this many ticks is that of a run that was killed or is busy. In the source it is 15
+/// seconds. Ticks are no lengths of time: what matters is that a heartbeat can be older and can be younger.
+pub const HEARTBEAT_TICKS: i64 = 15;
 
 type Context<'a> = NodeContext<'a, RunRecords>;
 
@@ -126,6 +130,8 @@ struct Process {
     training: Training,
     /// The step that the loop is at.
     step: i64,
+    /// How many steps this process did.
+    done: i64,
     closing: bool,
     /// The loop was left before its last step.
     left: bool,
@@ -209,6 +215,7 @@ impl Program {
                 random: 0,
             },
             step: 0,
+            done: 0,
             closing: false,
             left: false,
             rows_from: None,
@@ -324,6 +331,7 @@ impl Program {
             let mut world = World {
                 disk: &mut self.disk.borrow_mut(),
                 settings: &self.settings,
+                now,
                 notes: Vec::new(),
             };
             let done = process.perform(&mut world, thread, here);
@@ -392,6 +400,7 @@ enum Done {
 struct World<'a> {
     disk: &'a mut Disk,
     settings: &'a Settings,
+    now: i64,
     notes: Vec<Note>,
 }
 
@@ -414,9 +423,7 @@ impl Process {
             }
             Command::Analyze { run } => {
                 self.dir = run.clone();
-                self.todo.push_back(act(Step::Analyze, 1));
-                self.todo.extend(save(File::Findings, 1));
-                self.todo.push_back(act(Step::Exit, 1));
+                self.analyze_and_save(settings);
             }
             Command::Judge { .. } => {
                 let reads = [Step::ReadMeta, Step::ReadFindings, Step::Exit];
@@ -503,6 +510,9 @@ impl Process {
     fn close(&mut self, settings: &Settings) {
         self.closing = true;
         self.save_state();
+        if settings.version.settled() {
+            self.todo.push_back(act(Step::RemoveHeartbeat, 1));
+        }
         let last = self.rows_from.map(|_| act(Step::QueueBatch, self.part));
         let end = save(File::FinalMeta, self.step);
         match settings.version.repaired() {
@@ -515,11 +525,26 @@ impl Process {
                 self.todo.extend(last);
                 let steps = [Step::Join, Step::CloseEvents];
                 self.todo.extend(steps.map(|step| act(step, 1)));
+                let settled = settings.version.settled();
+                let remove = |n| settled.then(|| act(Step::RemoveFindings, n));
+                self.todo.extend(remove(1));
                 self.todo.extend(end);
+                self.todo.extend(remove(2));
             }
         }
+        self.analyze_and_save(settings);
+    }
+
+    /// `analyze(path)`. In the last version what is saved depends on what is seen, so that the steps come one by one.
+    fn analyze_and_save(&mut self, settings: &Settings) {
         self.todo.push_back(act(Step::Analyze, 1));
-        self.todo.extend(save(File::Findings, 1));
+        if !settings.version.settled() {
+            self.save_findings(1);
+        }
+    }
+
+    fn save_findings(&mut self, number: i64) {
+        self.todo.extend(save(File::Findings, number));
         self.todo.push_back(act(Step::Exit, 1));
     }
 
@@ -635,8 +660,10 @@ impl Process {
         let to = self.path(file, number);
         let (_, from) = self.open[thread as usize].take().expect("a file is open");
         self.rename(world, from, to)?;
-        if file == File::Snapshot {
-            self.snapshot_is_there(world.settings, number);
+        match file {
+            File::Snapshot => self.snapshot_is_there(world.settings, number),
+            File::Meta => world.disk.beat(&self.dir, world.now),
+            _ => {}
         }
         if file == File::Record {
             let record = self.record.clone().expect("the record was written");
@@ -714,6 +741,7 @@ impl Process {
                 step: number,
                 calls: self.training.calls,
                 rate: (settings.version.repaired()).then(|| self.training.rate.clone()),
+                unfinished: self.unfinished(settings),
             },
             File::Findings => Content::Findings(self.findings.clone()),
             File::Cache => Content::Cache(self.cache.clone()),
@@ -730,6 +758,16 @@ impl Process {
                 Content::Record(record)
             }
         }
+    }
+
+    /// `_unfinished`, for a loop that calls the scheduler once after each optimizer step. It must have done so after two
+    /// of them before anything is concluded.
+    fn unfinished(&self, settings: &Settings) -> Option<Unfinished> {
+        let early = settings.version.settled() && self.closing && self.left;
+        early.then_some(match self.done > 2 {
+            true => Unfinished::Missing,
+            false => Unfinished::Unknown,
+        })
     }
 
     /// Every other step.
@@ -765,6 +803,8 @@ impl Process {
                 self.training.random += 1;
                 self.rows_from.get_or_insert(here.number);
                 self.step += 1;
+                self.done += 1;
+                world.disk.beat(&self.dir, world.now);
                 world.notes.push(Note::Stepped {
                     command,
                     step: here.number,
@@ -820,7 +860,15 @@ impl Process {
                 self.dropped.events += lost;
                 world.notes.push(Note::EventsClosed { command, lost });
             }
-            Step::Analyze => self.analyze(world)?,
+            Step::RemoveHeartbeat => {
+                world.disk.stop_heartbeat(&self.dir);
+                world.notes.push(Note::HeartbeatGone { command });
+            }
+            Step::RemoveFindings => {
+                self.remove(world, path(&self.dir, File::Findings, 1));
+            }
+            Step::Analyze => self.analyze(world, here.number)?,
+            Step::ReadStatus => self.read_status(world, here.number)?,
             Step::ListSnapshots => self.list_snapshots(world)?,
             Step::LoadSnapshot | Step::LoadState => self.load(world, here)?,
             Step::ReadMeta | Step::ReadFindings => self.judge(world, here.step)?,
@@ -877,7 +925,7 @@ impl Process {
     }
 
     /// The detectors read the run from the disk.
-    fn analyze(&mut self, world: &mut World<'_>) -> std::result::Result<(), Trouble> {
+    fn analyze(&mut self, world: &mut World<'_>, number: i64) -> std::result::Result<(), Trouble> {
         let dir = &self.dir;
         let meta = path(dir, File::Meta, 0);
         let Found::Whole(Content::Meta(meta)) = world.disk.read(&meta) else {
@@ -909,6 +957,50 @@ impl Process {
             findings: findings.clone(),
         });
         self.findings = findings;
+        if world.settings.version.settled() {
+            // The findings about a run that goes on are about a part of it.
+            match meta.status {
+                Status::Running => self.todo.push_back(act(Step::ReadStatus, 1)),
+                _ => self.save_findings(number),
+            }
+        }
+        Ok(())
+    }
+
+    /// An analysis that saw a run going on saves nothing next to a status that says that it has ended.
+    fn read_status(
+        &mut self,
+        world: &mut World<'_>,
+        number: i64,
+    ) -> std::result::Result<(), Trouble> {
+        let meta = path(&self.dir, File::Meta, 0);
+        let Found::Whole(Content::Meta(meta)) = world.disk.read(&meta) else {
+            return Err(Trouble::Why(Why::Unreadable(meta)));
+        };
+        let running = meta.status == Status::Running;
+        let live = world.disk.is_live(&self.dir, world.now, HEARTBEAT_TICKS);
+        world.notes.push(Note::StatusRead {
+            command: self.command,
+            dir: self.dir.clone(),
+            status: meta.status,
+            live: (number == 1).then_some(live),
+        });
+        match (number, running) {
+            (1, true) if live => self.todo.push_back(act(Step::Exit, 1)), // told, and not saved
+            (1, _) => self.todo.push_back(act(Step::ReadStatus, 2)),
+            (2, true) => {
+                self.todo.extend(save(File::Findings, 1));
+                self.todo.push_back(act(Step::ReadStatus, 3));
+            }
+            (3, true) => self.todo.push_back(act(Step::Exit, 1)),
+            (_, false) => {
+                if number == 3 {
+                    self.todo.push_back(act(Step::RemoveFindings, 3));
+                }
+                self.todo.push_back(act(Step::Analyze, 2));
+            }
+            _ => unreachable!("it looks three times"),
+        }
         Ok(())
     }
 
@@ -970,6 +1062,7 @@ impl Process {
         let command = self.command;
         let found = world.disk.read(&path);
         let ok = matches!(found, Found::Whole(_));
+        let mut left = None;
         let trouble = match found {
             Found::Whole(Content::Snapshot { saved, .. }) => {
                 self.training = (**saved).clone();
@@ -977,8 +1070,14 @@ impl Process {
                 self.training.calls = 0;
                 None
             }
-            Found::Whole(Content::State { calls, rate, .. }) => {
+            Found::Whole(Content::State {
+                calls,
+                rate,
+                unfinished,
+                ..
+            }) => {
                 self.training.calls = *calls;
+                left = *unfinished;
                 if let Some(rate) = rate {
                     self.training.rate = rate.clone();
                 }
@@ -993,11 +1092,32 @@ impl Process {
         if let Some(why) = trouble {
             return Err(Trouble::Why(why));
         }
+        if let Some(left) = left {
+            self.finish_iteration(world, k, left);
+        }
         if self.todo.is_empty() {
             self.step = k + 1;
             self.start_run(world.settings);
         }
         Ok(())
+    }
+
+    /// `_finish_iteration`: the scheduler's step that the run did not come to. It warns in both cases.
+    fn finish_iteration(&mut self, world: &mut World<'_>, step: i64, left: Unfinished) {
+        let training = &mut self.training;
+        if left == Unfinished::Missing {
+            training.calls += 1;
+            training.rate = world
+                .settings
+                .scheduler
+                .next(&training.rate, training.calls);
+        }
+        world.notes.push(Note::EndedEarly {
+            command: self.command,
+            step,
+            left,
+            rate: training.rate.clone(),
+        });
     }
 
     /// `ingest_run`, which is IntelligenceOS's and not NeuralSurgeon's.

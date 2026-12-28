@@ -58,6 +58,12 @@ pub const LIMITATIONS: [&str; 8] = [
     "A not_exercised check had nothing to examine in this run; it is not a pass. A hypothesis is reported but does not decide the verdict.",
 ];
 
+/// What else is said of the last version.
+const LIMITATIONS_SETTLED: [&str; 2] = [
+    "A heartbeat counts as old after 15 ticks, for the 15 seconds in the source. Whether an analysis of a live run finds one is therefore an order that can happen, and says nothing of how often.",
+    "Who resumes a training and is warned that a step of the scheduler may be missing goes on without it.",
+];
+
 /// A command and the program that runs it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Work {
@@ -557,6 +563,10 @@ pub fn run(scenario: &RunScenario) -> Result<RecordRun> {
         scenario.expected_strikes(),
     );
     let version = scenario.settings.version;
+    let mut limitations = LIMITATIONS.to_vec();
+    if version.settled() {
+        limitations.extend(LIMITATIONS_SETTLED);
+    }
     let report = InvariantReport::from_checks(
         &scenario.name,
         version.model(),
@@ -566,7 +576,7 @@ pub fn run(scenario: &RunScenario) -> Result<RecordRun> {
         checked.checks,
         ModelExtra {
             model_source: version.source().to_string(),
-            limitations: LIMITATIONS.to_vec(),
+            limitations,
             measurements: checked.measurements,
         },
     );

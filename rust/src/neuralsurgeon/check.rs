@@ -3,12 +3,12 @@
 //!
 //! A check of kind `invariant` is something that NeuralSurgeon's documents promise at the commit in question. The
 //! others are hypotheses: a failure there is a question for the maintainer, not a broken promise. The repairs came with
-//! promises, so two checks are hypotheses for the older commit and invariants for the newer one.
+//! promises, so a check can be a hypothesis for an older commit and an invariant for a newer one.
 
 use super::rebuilt::Rebuilt;
 use super::{
     ranges, Command, Content, Note, Rate, Record, RunRecords, Scheduler, Settings, Status, Trained,
-    Why,
+    Unfinished, Why,
 };
 use crate::core::NodeId;
 use crate::evidence::Json;
@@ -18,8 +18,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 struct Spec {
     id: &'static str,
-    /// Promised at `6f4e202`, and at `de4f368`.
-    promised: [bool; 2],
+    /// Promised at `6f4e202`, at `de4f368`, and at `1c74c4f`.
+    promised: [bool; 3],
     title: &'static str,
     observed_from: &'static [&'static str],
 }
@@ -35,15 +35,18 @@ const N8: usize = 7;
 
 #[rustfmt::skip]
 const SPECS: [Spec; 8] = [
-    Spec { id: "n1-final-name-is-complete", promised: [true, true], title: "A file that has its final name is complete", observed_from: &["Opened", "Wrote", "Renamed"] },
-    Spec { id: "n2-resumed-as-uninterrupted", promised: [true, true], title: "A training resumed from a snapshot goes on as the uninterrupted one would have", observed_from: &["Loaded", "Stepped"] },
-    Spec { id: "n3-newest-complete-snapshot", promised: [true, true], title: "If the second file of a snapshot is missing, the newest complete one is used, and it is said", observed_from: &["Listed"] },
-    Spec { id: "n4-missing-steps-are-counted", promised: [false, true], title: "The recorded steps that are missing from a run that has ended are counted in its meta.json", observed_from: &["Stepped", "Renamed", "Exited", "Killed"] },
-    Spec { id: "n5-clean-means-all-was-seen", promised: [false, false], title: "A run is ok and without findings only if the detectors saw all of its steps", observed_from: &["Analyzed", "Renamed", "Exited", "Killed"] },
-    Spec { id: "n6-one-run-per-directory", promised: [false, true], title: "A run directory belongs to one run", observed_from: &["DirReady"] },
-    Spec { id: "n7-registered-is-there", promised: [true, true], title: "An adapter reported as registered is there, and no two share a name and a version", observed_from: &["Renamed", "Exited"] },
-    Spec { id: "n8-adapter-has-its-files", promised: [true, true], title: "Every registered adapter has its files, and they are its own", observed_from: &["CopyFilled", "Removed", "Renamed"] },
+    Spec { id: "n1-final-name-is-complete", promised: [true, true, true], title: "A file that has its final name is complete", observed_from: &["Opened", "Wrote", "Renamed"] },
+    Spec { id: "n2-resumed-as-uninterrupted", promised: [true, true, true], title: "A training resumed from a snapshot goes on as the uninterrupted one would have", observed_from: &["Loaded", "Stepped"] },
+    Spec { id: "n3-newest-complete-snapshot", promised: [true, true, true], title: "If the second file of a snapshot is missing, the newest complete one is used, and it is said", observed_from: &["Listed"] },
+    Spec { id: "n4-missing-steps-are-counted", promised: [false, true, true], title: "The recorded steps that are missing from a run that has ended are counted in its meta.json", observed_from: &["Stepped", "Renamed", "Exited", "Killed"] },
+    Spec { id: "n5-clean-means-all-was-seen", promised: [false, false, true], title: "A run is ok and without findings only if the detectors saw all of its steps", observed_from: &["Analyzed", "Renamed", "Exited", "Killed"] },
+    Spec { id: "n6-one-run-per-directory", promised: [false, true, true], title: "A run directory belongs to one run", observed_from: &["DirReady"] },
+    Spec { id: "n7-registered-is-there", promised: [true, true, true], title: "An adapter reported as registered is there, and no two share a name and a version", observed_from: &["Renamed", "Exited"] },
+    Spec { id: "n8-adapter-has-its-files", promised: [true, true, true], title: "Every registered adapter has its files, and they are its own", observed_from: &["CopyFilled", "Removed", "Renamed"] },
 ];
+
+/// What `n2` asks at `1c74c4f`: the documents say when only a warning is promised.
+const N2_OR_WARNED: &str = "A training resumed from a snapshot goes on as the uninterrupted one would have, or a warning says that it may not";
 
 /// The checks and the measurements of one run.
 pub struct Checked {
@@ -114,6 +117,11 @@ pub fn check(trace: &[TraceEvent<RunRecords>], settings: &Settings, faults: usiz
     let mut seen: BTreeMap<u64, BTreeMap<u64, BTreeSet<i64>>> = BTreeMap::new();
     let mut found_by: BTreeMap<String, u64> = BTreeMap::new();
     let mut reported: BTreeMap<u64, Record> = BTreeMap::new();
+    // Trainings that may not be exact, and it was said; and what goes on from their snapshots.
+    let mut doubtful: BTreeSet<u64> = BTreeSet::new();
+    // The directory that each process at work writes in.
+    let mut at_work: BTreeMap<u64, String> = BTreeMap::new();
+    let settled = settings.version.settled();
     let (mut struck, mut killed, mut unlike) = (0usize, 0u64, 0u64);
 
     for event in trace {
@@ -125,9 +133,13 @@ pub fn check(trace: &[TraceEvent<RunRecords>], settings: &Settings, faults: usiz
         match note {
             Note::Started { command, line } => {
                 lines.insert(*command, line.clone());
+                if let Command::Analyze { run } = line {
+                    at_work.insert(*command, run.clone());
+                }
             }
             Note::DirReady { command, dir, .. } => {
                 tally.saw(N6);
+                at_work.insert(*command, dir.clone());
                 let first = *owner.entry(dir.clone()).or_insert(*command);
                 if first != *command {
                     let message = format!("commands {first} and {command} both record in {dir}");
@@ -168,8 +180,17 @@ pub fn check(trace: &[TraceEvent<RunRecords>], settings: &Settings, faults: usiz
                 path,
                 ok: true,
             } => {
-                if let Some(Content::Snapshot { step, saved, .. }) = disk.whole(path) {
+                if let Some(Content::Snapshot {
+                    command: by,
+                    step,
+                    saved,
+                }) = disk.whole(path)
+                {
                     from.insert(*command, *step);
+                    if doubtful.contains(by) {
+                        doubtful.insert(*command);
+                        continue;
+                    }
                     tally.saw(N2);
                     let all = (0..=*step).map(|k| uninterrupted(settings.scheduler, k));
                     if !all.eq(saved.weights.iter().cloned()) {
@@ -177,6 +198,13 @@ pub fn check(trace: &[TraceEvent<RunRecords>], settings: &Settings, faults: usiz
                         tally.fail(N2, command, place, message);
                     }
                 }
+            }
+            Note::EndedEarly {
+                command,
+                left: Unfinished::Unknown,
+                ..
+            } => {
+                doubtful.insert(*command);
             }
             Note::Stepped {
                 command,
@@ -189,10 +217,14 @@ pub fn check(trace: &[TraceEvent<RunRecords>], settings: &Settings, faults: usiz
                 let Some(snapshot) = from.get(command) else {
                     continue; // this training was never interrupted
                 };
-                tally.saw(N2);
                 let right = uninterrupted(settings.scheduler, *step);
-                if before.is_some_and(|before| before + 1 != *step) || *with != right {
-                    unlike += 1;
+                let wrong = before.is_some_and(|before| before + 1 != *step) || *with != right;
+                unlike += u64::from(wrong);
+                if doubtful.contains(command) {
+                    continue; // it was said
+                }
+                tally.saw(N2);
+                if wrong {
                     let message = format!("command {command} goes on from snapshot {snapshot} and does step {step} with data {}, rate {}, random {}; an uninterrupted training has {}, {}, {}", with.data, with.rate, with.random, right.data, right.rate, right.random);
                     tally.fail(N2, command, place, message);
                 }
@@ -226,7 +258,15 @@ pub fn check(trace: &[TraceEvent<RunRecords>], settings: &Settings, faults: usiz
                 have_files(&mut tally, &disk, to, place);
             }
             Note::Removed { path, .. } => have_files(&mut tally, &disk, path, place),
+            // Since the last repair the promise is about what anyone finds there, and not only about what stays.
+            Note::ReadBack { path, .. } if settled => {
+                let run = path.strip_prefix("runs/");
+                if let Some(dir) = run.and_then(|r| r.strip_suffix("/findings.json")) {
+                    all_seen(&mut tally, &disk, dir, &found_by, &seen, &trained, place);
+                }
+            }
             Note::Killed { command, .. } | Note::Exited { command, .. } => {
+                at_work.remove(command);
                 if let (Some(steps), Some(dir)) = (trained.get(command), disk.dir_of(*command)) {
                     counted(&mut tally, &disk, *command, dir, steps, place);
                 }
@@ -234,7 +274,9 @@ pub fn check(trace: &[TraceEvent<RunRecords>], settings: &Settings, faults: usiz
                     Some(Command::Analyze { run }) => Some(run.as_str()),
                     _ => disk.dir_of(*command),
                 };
-                if let Some(dir) = dir {
+                // An analysis that is still at work may be about to remove what it wrote.
+                let waits = |dir: &str| settled && at_work.values().any(|d| d == dir);
+                if let Some(dir) = dir.filter(|dir| !waits(dir)) {
                     all_seen(&mut tally, &disk, dir, &found_by, &seen, &trained, place);
                 }
                 match note {
@@ -290,8 +332,11 @@ pub fn check(trace: &[TraceEvent<RunRecords>], settings: &Settings, faults: usiz
                 true => INVARIANT,
                 false => HYPOTHESIS,
             },
-            title: spec.title,
-            observed_from: spec.observed_from.to_vec(),
+            title: match spec.id == SPECS[N2].id && settled {
+                true => N2_OR_WARNED,
+                false => spec.title,
+            },
+            observed_from: observed_from(spec, settled),
             observations,
             violations,
         })
@@ -300,6 +345,17 @@ pub fn check(trace: &[TraceEvent<RunRecords>], settings: &Settings, faults: usiz
         checks,
         measurements,
     }
+}
+
+/// The notes that a check reads. The last version has more of them.
+fn observed_from(spec: &Spec, settled: bool) -> Vec<&'static str> {
+    let more = match spec.id {
+        id if id == SPECS[N2].id => Some("EndedEarly"),
+        id if id == SPECS[N5].id => Some("ReadBack"),
+        _ => None,
+    };
+    let notes = spec.observed_from.iter().copied();
+    notes.chain(more.filter(|_| settled)).collect()
 }
 
 /// `n4`, when a process that trained is gone. A run without its last `meta.json` says itself that it is not over.

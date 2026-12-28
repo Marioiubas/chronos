@@ -6,7 +6,7 @@
 use super::check::check;
 use super::{
     Command, Content, Dropped, Finding, Meta, Note, Rate, Record, RunRecords, Scheduler, Settings,
-    Status, Trained, Training, Version, Why,
+    Status, Step, Trained, Training, Unfinished, Version, When, Why,
 };
 use crate::core::{NodeId, SimTime};
 use crate::network::TraceEvent;
@@ -171,6 +171,7 @@ fn valid() -> Trace {
                 step,
                 calls: 2,
                 rate: Some(did(2).rate),
+                unfinished: None,
             };
             puts(&mut trace, 1, "runs/r/snapshots/state-1", state);
         }
@@ -528,6 +529,7 @@ fn a_check_is_an_invariant_only_where_the_documents_promise_it() {
         kinds(Version::Repaired),
         [true, true, true, true, false, true, true, true]
     );
+    assert_eq!(kinds(Version::Settled), [true; 8]);
 }
 
 /// One place in `check.rs` can have several reasons to speak. These are the ones that no control above uses.
@@ -632,4 +634,106 @@ fn findings_from_before_the_end_break_n5_when_the_process_is_gone() {
         failed.keys().collect::<Vec<_>>(),
         [&"n5-clean-means-all-was-seen"]
     );
+}
+
+/// Since the last repair a warning is enough for `n2`, but only this one, and only for whom it was given and what goes on
+/// from there.
+#[test]
+fn n2_is_silent_only_after_the_warning_that_nothing_tells() {
+    let fails = |left: Option<Unfinished>, of: u64, version| {
+        let mut trace = valid();
+        alter(&mut trace, |note| match note {
+            Note::Stepped {
+                command: 2,
+                step: 2,
+                with,
+            } => {
+                with.rate = did(1).rate;
+                true
+            }
+            _ => false,
+        });
+        let loaded = |n: &Note| matches!(n, Note::Loaded { command: 2, .. });
+        let at = trace.iter().position(loaded).unwrap();
+        trace.splice(
+            at..at,
+            left.map(|left| Note::EndedEarly {
+                command: of,
+                step: 1,
+                left,
+                rate: did(1).rate,
+            }),
+        );
+        !failures(&checks_at(trace, version)).is_empty()
+    };
+    let settled = Version::Settled;
+    assert!(fails(None, 2, settled));
+    assert!(fails(Some(Unfinished::Missing), 2, settled));
+    assert!(!fails(Some(Unfinished::Unknown), 2, settled));
+    // Command 1 made the snapshot that command 2 goes on from; command 3 has nothing to do with it.
+    assert!(!fails(Some(Unfinished::Unknown), 1, settled));
+    assert!(fails(Some(Unfinished::Unknown), 3, settled));
+}
+
+/// Since the last repair `n5` speaks when someone reads the wrong findings, and waits for an analysis that may still
+/// remove them.
+#[test]
+fn n5_asks_what_a_reader_finds_and_what_stays() {
+    let path = || "runs/r/findings.json".to_string();
+    // Command 5 began when the run had done one step, and writes what it found when the run is over.
+    let overtaken = |after: Vec<Note>, version| {
+        let mut trace = valid();
+        let stepped = |n: &Note| {
+            matches!(
+                n,
+                Note::Stepped {
+                    command: 1,
+                    step: 1,
+                    ..
+                }
+            )
+        };
+        let at = trace.iter().position(stepped).unwrap();
+        let line = Command::Analyze { run: "r".into() };
+        let analyzed = Note::Analyzed {
+            command: 5,
+            dir: "r".into(),
+            findings: Vec::new(),
+        };
+        trace.splice(at..at, [Note::Started { command: 5, line }, analyzed]);
+        let ends = |n: &Note| matches!(n, Note::Exited { command: 1, .. });
+        let at = trace.iter().position(ends).unwrap();
+        let mut late = Trace::new();
+        puts(&mut late, 5, &path(), Content::Findings(Vec::new()));
+        trace.splice(at..at, late);
+        trace.extend(after);
+        let failed = failures(&checks_at(trace, version));
+        assert!(failed.keys().all(|id| *id == "n5-clean-means-all-was-seen"));
+        !failed.is_empty()
+    };
+    let reads = |path| Note::ReadBack {
+        command: 6,
+        path,
+        there: true,
+    };
+    let removed = || Note::Removed {
+        command: 5,
+        path: path(),
+        there: true,
+    };
+    let killed = || Note::Killed {
+        command: 5,
+        when: When::Before,
+        step: Step::ReadStatus,
+        number: 3,
+    };
+    let settled = Version::Settled;
+    assert!(!overtaken(vec![], settled)); // the analysis is still at work
+    assert!(!overtaken(vec![removed(), killed()], settled));
+    assert!(overtaken(vec![killed()], settled));
+    assert!(overtaken(vec![reads(path()), removed(), killed()], settled));
+    assert!(!overtaken(vec![reads("runs/r/meta.json".into())], settled));
+    assert!(!overtaken(vec![removed(), reads(path())], settled));
+    // Before that, whoever ended was the last word.
+    assert!(overtaken(vec![], Version::Repaired));
 }

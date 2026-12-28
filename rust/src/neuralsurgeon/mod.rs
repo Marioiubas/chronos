@@ -1,5 +1,5 @@
 //! A model of NeuralSurgeon's run records (ADR-0073, N1), read from `store.py`, `recorder.py`, `analysis.py`,
-//! `tune/registry.py` and `tune/adapters.py` at two commits of its `main`. It is modeled behavior: a reading of the
+//! `tune/registry.py` and `tune/adapters.py` at three commits of its `main`. It is modeled behavior: a reading of the
 //! source, not NeuralSurgeon's code, and a run of it is a simulated result, never a measurement of a real system.
 //!
 //! The parts are one disk and up to four programs on one host. A program runs commands one after the other, each in a
@@ -26,23 +26,26 @@ use crate::network::{MessageBody, Protocol};
 use std::fmt;
 use std::rc::Rc;
 
-/// Which commit of NeuralSurgeon a scenario asks for. They differ in the repairs of T1 and T3 to T5 alone.
+/// Which commit of NeuralSurgeon a scenario asks for. They differ in the repairs alone.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Version {
     /// `6f4e202`, where the trials of ADR-0073 found the faults.
     Found,
-    /// `de4f368`, the merge of the repairs.
+    /// `de4f368`, the merge of the repairs of T1 and T3 to T6.
     Repaired,
+    /// `1c74c4f`, where a run that ends early (T13) or while someone analyzes it (T14, T15) is repaired too.
+    Settled,
 }
 
 impl Version {
-    pub const ALL: [Version; 2] = [Version::Found, Version::Repaired];
+    pub const ALL: [Version; 3] = [Version::Found, Version::Repaired, Version::Settled];
 
     /// The model's name in a `chronos-scenario/1` file.
     pub fn model(self) -> &'static str {
         match self {
             Version::Found => "neuralsurgeon-run-6f4e202",
             Version::Repaired => "neuralsurgeon-run-de4f368",
+            Version::Settled => "neuralsurgeon-run-1c74c4f",
         }
     }
 
@@ -52,6 +55,7 @@ impl Version {
         match self {
             Version::Found => "neuralsurgeon@6f4e202382d7b98fb6249fb90953b52b5bff42d5471436ad369a3bf9d4aab941 (main on 2026-12-20, not released)",
             Version::Repaired => "neuralsurgeon@de4f3687d6dcc5035ac9fdf4fbbe1f4e749a066bc4fac85b3dbc1972eff77eb4 (main on 2026-12-27, not released)",
+            Version::Settled => "neuralsurgeon@1c74c4f7d6024c1297a49c81cb1db77612b20c1a022ec23918d7931c6322f0af (main on 2026-12-28, not released)",
         }
     }
 
@@ -59,8 +63,14 @@ impl Version {
         Version::ALL.into_iter().find(|v| v.model() == model)
     }
 
+    /// Whether the first repairs are in it.
     pub fn repaired(self) -> bool {
-        self == Version::Repaired
+        self != Version::Found
+    }
+
+    /// Whether the repairs of how a run ends are in it.
+    pub fn settled(self) -> bool {
+        self == Version::Settled
     }
 }
 
@@ -349,7 +359,7 @@ impl File {
 
 /// One thing that a process does. Each has a number, which a fault may name: the training step for what the loop does,
 /// the snapshot's step for its files, the part for the recorded numbers, the steps that `meta.json` counts,
-/// and otherwise 1. [`Step::ReadCache`], [`Step::Lock`], [`Step::Unlock`] and [`Step::ReadRecord`] are explained there.
+/// and otherwise 1. Where a number means something else, it is explained there.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Step {
     /// Looks for a name that no directory has.
@@ -379,8 +389,16 @@ pub enum Step {
     Join,
     /// The last try for events that found no room.
     CloseEvents,
-    /// The detectors read the run.
+    /// The heartbeat of a run that is about to end is taken away.
+    RemoveHeartbeat,
+    /// Findings that may be about a part of the run are removed. Numbers 1 and 2 are the end of the run, before and
+    /// after its last `meta.json`; 3 is an analysis that the end of the run overtook.
+    RemoveFindings,
+    /// The detectors read the run. Number 2 is an analysis that starts again.
     Analyze,
+    /// An analysis of a run that was going on looks whether it still is: 1 whether it has a heartbeat, 2 before the
+    /// findings are saved, 3 after.
+    ReadStatus,
     /// Number 1 is the first look, 2 the one just before the file is written anew.
     ReadCache,
     /// Number 1 is for the digests, 2 for the registration.
@@ -408,8 +426,15 @@ impl Step {
     pub fn of(version: Version) -> Vec<Step> {
         let mut steps = match version {
             Version::Found => vec![Step::PickName, Step::MakeDir],
-            Version::Repaired => vec![Step::ClaimDir, Step::CloseEvents, Step::Lock, Step::Unlock],
+            _ => vec![Step::ClaimDir, Step::CloseEvents, Step::Lock, Step::Unlock],
         };
+        if version.settled() {
+            steps.extend([
+                Step::RemoveHeartbeat,
+                Step::RemoveFindings,
+                Step::ReadStatus,
+            ]);
+        }
         steps.extend([
             Step::ListSnapshots,
             Step::LoadSnapshot,
@@ -461,7 +486,10 @@ impl Step {
             Step::AppendEvent => "append-event",
             Step::Join => "join",
             Step::CloseEvents => "close-events",
+            Step::RemoveHeartbeat => "remove-heartbeat",
+            Step::RemoveFindings => "remove-findings",
             Step::Analyze => "analyze",
+            Step::ReadStatus => "read-status",
             Step::ReadCache => "read-cache",
             Step::Lock => "lock",
             Step::Unlock => "unlock",
@@ -571,6 +599,25 @@ pub struct Meta {
     pub dropped: Dropped,
 }
 
+/// What the second file of a snapshot says of a run that ended right after an optimizer step: did the loop still have to
+/// call the scheduler?
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Unfinished {
+    /// Yes: it was called after every optimizer step before.
+    Missing,
+    /// The run was too short to tell.
+    Unknown,
+}
+
+impl Unfinished {
+    pub fn word(self) -> &'static str {
+        match self {
+            Unfinished::Missing => "missing",
+            Unfinished::Unknown => "unknown",
+        }
+    }
+}
+
 /// What a whole file says.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Content {
@@ -592,6 +639,7 @@ pub enum Content {
         step: i64,
         calls: i64,
         rate: Option<Rate>,
+        unfinished: Option<Unfinished>,
     },
     Findings(Vec<Finding>),
     /// The adapters whose digests are known.
@@ -648,10 +696,13 @@ impl fmt::Display for Content {
                 step,
                 calls,
                 rate,
+                unfinished,
             } => {
                 write!(f, "state {step} of {command}, calls {calls}")?;
-                rate.as_ref()
-                    .map_or(Ok(()), |rate| write!(f, ", rate {rate}"))
+                if let Some(rate) = rate {
+                    write!(f, ", rate {rate}")?;
+                }
+                unfinished.map_or(Ok(()), |u| write!(f, ", scheduler step {}", u.word()))
             }
             Content::Findings(findings) => write!(f, "findings {}", findings_text(findings)),
             Content::Cache(known) => write!(f, "digests of {}", known.join("+")),
@@ -831,6 +882,24 @@ pub enum Note {
         dir: String,
         findings: Vec<Finding>,
     },
+    /// A resumed training said that the run before ended right after this step, and that the scheduler's step is made
+    /// now, or may be missing.
+    EndedEarly {
+        command: u64,
+        step: i64,
+        left: Unfinished,
+        rate: Rate,
+    },
+    HeartbeatGone {
+        command: u64,
+    },
+    /// `live`: whether the run has a heartbeat, where that was asked.
+    StatusRead {
+        command: u64,
+        dir: String,
+        status: Status,
+        live: Option<bool>,
+    },
     CacheRead {
         command: u64,
         known: bool,
@@ -981,6 +1050,31 @@ impl fmt::Display for Note {
                 "Analyzed[command={command}, dir={dir}, findings={}]",
                 findings_text(findings)
             ),
+            Note::EndedEarly {
+                command,
+                step,
+                left,
+                rate,
+            } => write!(
+                f,
+                "EndedEarly[command={command}, step={step}, scheduler-step={}, rate={rate}]",
+                left.word()
+            ),
+            Note::HeartbeatGone { command } => write!(f, "HeartbeatGone[command={command}]"),
+            Note::StatusRead {
+                command,
+                dir,
+                status,
+                live,
+            } => {
+                let status = status.word();
+                write!(
+                    f,
+                    "StatusRead[command={command}, dir={dir}, status={status}"
+                )?;
+                live.map_or(Ok(()), |live| write!(f, ", live={live}"))?;
+                write!(f, "]")
+            }
             Note::CacheRead { command, known } => {
                 write!(f, "CacheRead[command={command}, known={known}]")
             }
