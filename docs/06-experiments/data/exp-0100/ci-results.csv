@@ -1,0 +1,319 @@
+commit,scenario,run,run_status,outcome,violated,exit_statuses,compare_exit,observation_sha256
+6f4e202,control-analyzed-while-training,1,success,1:0 2:0 3:failed r:ok/0-39/lost-0/bad-step-25,,1:0 2:0 3:0,0,b5297663f073b290662a9ef5b1b04313f22df93c10a5073d6f7cfc4907f615ca
+6f4e202,control-analyzed-while-training,2,success,1:0 2:0 3:failed r:ok/0-39/lost-0/bad-step-25,,1:0 2:0 3:0,0,03dd587a85700bfe4dad08607577efcb74ab51cdf44905e2eb88dfe815634d47
+6f4e202,control-analyzed-while-training,3,success,1:0 2:0 3:failed r:ok/0-39/lost-0/bad-step-25,,1:0 2:0 3:0,0,91d8b3bba34b5a24e581ed09fdddc549011fea34725937d91422dd7f722265f9
+6f4e202,control-fault-found,1,success,1:0 2:failed r:ok/0-59/lost-0/bad-step-25,,1:0 2:0,0,c163ab4d083937fdfa9e89d4031b5d2478aaf273c065dc92f1605615868e5d9a
+6f4e202,control-fault-found,2,success,1:0 2:failed r:ok/0-59/lost-0/bad-step-25,,1:0 2:0,0,8d4c83dcf4e0bc3daa55e97bb782cd9e3e1fe17cc89c6b237025b4a35d4d1ed8
+6f4e202,control-fault-found,3,success,1:0 2:failed r:ok/0-59/lost-0/bad-step-25,,1:0 2:0,0,636c13a1dfe778397e5946e5108fdd3b8da74ca9d0c50bb9b3227732d0cef553
+6f4e202,control-one-after-the-other,1,success,1:0 2:0 r:ok/0-19/lost-0/none r-2:ok/0-19/lost-0/none,,1:0 2:0,0,b1509e4b5561e743596d3af81cff745113e387c1a2b56badf5dcb8fe7582b90e
+6f4e202,control-one-after-the-other,2,success,1:0 2:0 r:ok/0-19/lost-0/none r-2:ok/0-19/lost-0/none,,1:0 2:0,0,199a61fe1f6daa6f2c9f3f165e6939b8adc599225269c5cf7a763f324ff57c7c
+6f4e202,control-one-after-the-other,3,success,1:0 2:0 r:ok/0-19/lost-0/none r-2:ok/0-19/lost-0/none,,1:0 2:0,0,3a12cd91e2a86bc074acdca633887f4b1c9d6ab7aa75f72cfe2762b546a4d88b
+6f4e202,control-register-in-turn,1,success,1:0 2:0 3:0 a@1=x a@2=y,,1:0 2:0 3:0,0,1680f68f4a9bc6773db9ebafef5ecfefa4b4b13a91523c62279c5db99b43171a
+6f4e202,control-register-in-turn,2,success,1:0 2:0 3:0 a@1=x a@2=y,,1:0 2:0 3:0,0,2e945a1ffec8485b581f77c45f8b45846b6a7acc854d119d94e81d02ea68cecd
+6f4e202,control-register-in-turn,3,success,1:0 2:0 3:0 a@1=x a@2=y,,1:0 2:0 3:0,0,3a6f24886d4e4c9d88f8fae17127a6a6d005b56913fd6b766cc9fd0161765b68
+6f4e202,control-resume-between-changes,1,success,1:0 2:0 again:ok/23-39/lost-0/none r:ok/0-39/lost-0/none,,1:0 2:0,0,fc1d319b8e4d56986ad7e2bbbc8d419111bc42739069746982ea614d930859c7
+6f4e202,control-resume-between-changes,2,success,1:0 2:0 again:ok/23-39/lost-0/none r:ok/0-39/lost-0/none,,1:0 2:0,0,bff38f203dfdd4c54c026c32ebe84531d0bd1ff26a290c955fc2f47c960acb95
+6f4e202,control-resume-between-changes,3,success,1:0 2:0 again:ok/23-39/lost-0/none r:ok/0-39/lost-0/none,,1:0 2:0,0,2aff7d23fbbe9dd2a468f26459c81fb09023ad553db30890d5b8f9a12ea8d24a
+6f4e202,control-resume-no-scheduler,1,success,1:0 2:0 again:ok/20-39/lost-0/none r:ok/0-39/lost-0/none,,1:0 2:0,0,d948641ee5e5f2b23133830ef5b9bc6d7b9a7968108249c302f985eb4a3fb3f1
+6f4e202,control-resume-no-scheduler,2,success,1:0 2:0 again:ok/20-39/lost-0/none r:ok/0-39/lost-0/none,,1:0 2:0,0,5131f897c670a4d83ab3280897067eed1fc8395685cb1eb238fe857b39ea9fc5
+6f4e202,control-resume-no-scheduler,3,success,1:0 2:0 again:ok/20-39/lost-0/none r:ok/0-39/lost-0/none,,1:0 2:0,0,fd890dcf6ebb1fb21df0f500eff466fda2378f922246151138503d3fc9bae68e
+6f4e202,control-stopped-no-scheduler,1,success,1:0 2:0 again:ok/13-19/lost-0/none r:ok/0-12/lost-0/none,,1:0 2:0,0,55804e49ad1e81d22009973ee03a069cb813744a70bf563bf741fac55c058876
+6f4e202,control-stopped-no-scheduler,2,success,1:0 2:0 again:ok/13-19/lost-0/none r:ok/0-12/lost-0/none,,1:0 2:0,0,f0e3f83438dad2eb0473ee58ca126d0f6761f08e9cf2e4969e1534f87f919c40
+6f4e202,control-stopped-no-scheduler,3,success,1:0 2:0 again:ok/13-19/lost-0/none r:ok/0-12/lost-0/none,,1:0 2:0,0,a617fc34945c3479ecedb060911fe25559e9d47e666712ce1a69d48513f290f2
+6f4e202,control-two-names,1,success,1:0 2:0 q:ok/0-19/lost-0/none r:ok/0-19/lost-0/none,,1:0 2:0,0,88d7c365691078495ec3184874914ef80023b58b58883ebe7e5ffa2de21a5e04
+6f4e202,control-two-names,2,success,1:0 2:0 q:ok/0-19/lost-0/none r:ok/0-19/lost-0/none,,1:0 2:0,0,db47f32bd79c987838365b57ede3db95cdfdae434ebffb9bef38085f61f17c3f
+6f4e202,control-two-names,3,success,1:0 2:0 q:ok/0-19/lost-0/none r:ok/0-19/lost-0/none,,1:0 2:0,0,7cd04fe59fa61df777ce8b313240fae956231a736a894d88779b67b267b5a521
+6f4e202,ended-between-snapshots,1,success,1:0 2:0 again:ok/11-19/lost-0/none r:ok/0-12/lost-0/none,n2,1:0 2:0,0,b117fce37b7a3d9c050a3e9d31c0ddb5a242e910f27d4940200e26b8921eecf1
+6f4e202,ended-between-snapshots,2,success,1:0 2:0 again:ok/11-19/lost-0/none r:ok/0-12/lost-0/none,n2,1:0 2:0,0,50719c2f6f1678693570e6a939110a474bb09e7bb947729bea17a18831f8a430
+6f4e202,ended-between-snapshots,3,success,1:0 2:0 again:ok/11-19/lost-0/none r:ok/0-12/lost-0/none,n2,1:0 2:0,0,79e8459a367fcd3d9ef4d95dd909aff4a3e9d13ddfc9fac757dff479d1c15d3c
+6f4e202,fallback-without-state,1,success,1:killed 2:0 again:ok/6-19/lost-0/none r:running/0-9/lost-0/-,n2,1:-9 2:0,0,ec2f8e401de206f028b3768b55a4995cccaeaa772fa6ef493c45a66d3e769f65
+6f4e202,fallback-without-state,2,success,1:killed 2:0 again:ok/6-19/lost-0/none r:running/0-9/lost-0/-,n2,1:-9 2:0,0,a6b8644af9d9841734a14f6b165b13977c8965bae6c2c1997c5122175b6ff02d
+6f4e202,fallback-without-state,3,success,1:killed 2:0 again:ok/6-19/lost-0/none r:running/0-9/lost-0/-,n2,1:-9 2:0,0,c75821b4c71c67a1db69e3719055b5301acf40195ccab3ec3f0ccc9ac56b20c0
+6f4e202,killed-while-two-train,1,success,1:killed 2:1 3:0 again:ok/1-19/lost-0/none r:running/0-4/lost-0/none,n2 n6,1:-9 2:1 3:0,0,6ae04a0e98a4d7fee225ccf2fec7fc9cea13cc6213ce7cdfef6c2bd05a99523d
+6f4e202,killed-while-two-train,2,success,1:killed 2:1 3:0 again:ok/1-19/lost-0/none r:running/0-4/lost-0/none,n2 n6,1:-9 2:1 3:0,0,d7875ad3498b9da179f6a68c68279c84cc17ed2da3b74709e04aeac90c31ef26
+6f4e202,killed-while-two-train,3,success,1:killed 2:1 3:0 again:ok/1-19/lost-0/none r:running/0-4/lost-0/none,n2 n6,1:-9 2:1 3:0,0,a2dea7782f4911c60a4491b173d0f719ea3bf91f2f3e7d0a412e3576064c4f53
+6f4e202,n1-record-cut-short,1,success,1:0 2:0 3:killed 4:1,n1 n7,1:0 2:0 3:-9 4:1,0,98f5f023cfb547ac487593ed0a04125a1239a9eb94f1603de6783297ef1adcfc
+6f4e202,n1-record-cut-short,2,success,1:0 2:0 3:killed 4:1,n1 n7,1:0 2:0 3:-9 4:1,0,c736af014a98325253c633714fc5ce12567e1a0e71f78b2967d59d241c7fca47
+6f4e202,n1-record-cut-short,3,success,1:0 2:0 3:killed 4:1,n1 n7,1:0 2:0 3:-9 4:1,0,61b68824e97b827de2787dc0f4426b0195a68092d23ae308d5d849b501a922e1
+6f4e202,n1-two-write-one-cache,1,success,1:0 2:1 a@1=x,n1,1:0 2:1,0,deef6cb2e11b841711bb294d1002f57ab06c60430f091659132fcf15a03d4f14
+6f4e202,n1-two-write-one-cache,2,success,1:0 2:1 a@1=x,n1,1:0 2:1,0,2eea541faa5a23865b9259af512a30c20722cf848df327276526f692ca193501
+6f4e202,n1-two-write-one-cache,3,success,1:0 2:1 a@1=x,n1,1:0 2:1,0,62ce3fa43418b19f74eba483d8dfeb6902bd8c29c11979464b6f481c078d1f0d
+6f4e202,n8-same-adapter,1,success,1:0 2:0 3:killed a@1=x,n8,1:0 2:0 3:-9,0,9a68c1bf98af872ba6d1e2cfc0e276cfe83ceffac9b087e0b023edad9eacec46
+6f4e202,n8-same-adapter,2,success,1:0 2:0 3:killed a@1=x,n8,1:0 2:0 3:-9,0,e875cdfa73bee3eec19be4e738349e95853692034807c7267228c98a00e88105
+6f4e202,n8-same-adapter,3,success,1:0 2:0 3:killed a@1=x,n8,1:0 2:0 3:-9,0,db56d7b59ab8784f59490f9c7e3a1326e048636a30593d47d3936d614b1340af
+6f4e202,queue-too-long,1,success,"1:0 2:passed r:ok/0-5,8-19/lost-2/none",n5,1:0 2:0,0,dbbfc336e510c7356f05b6994ab941d9460b34d6ba63a3b3ce7fb77b8014105e
+6f4e202,queue-too-long,2,success,"1:0 2:passed r:ok/0-5,8-19/lost-2/none",n5,1:0 2:0,0,d328fee75095409a0b5a974eb3b1bcd4183317346466e6f5f590c4e2ffa005a7
+6f4e202,queue-too-long,3,success,"1:0 2:passed r:ok/0-5,8-19/lost-2/none",n5,1:0 2:0,0,0a883ddbb34de78eefb8eccac8efc0cfe0825871eac3dffbe1683c4a32bc27dc
+6f4e202,resumed-run-resumed,1,success,1:0 2:0 3:0 again:ok/10-39/lost-0/none more:ok/25-39/lost-0/none r:ok/0-39/lost-0/none,n2,1:0 2:0 3:0,0,6f61ea643267a1b4a6f8ae7c8f8a96370400a7db030b1b9ffba26d0d1ff748d7
+6f4e202,resumed-run-resumed,2,success,1:0 2:0 3:0 again:ok/10-39/lost-0/none more:ok/25-39/lost-0/none r:ok/0-39/lost-0/none,n2,1:0 2:0 3:0,0,ee4c8f2ac3454b67234a1a1f11a11b8fe785f545ae5f4170093b89576e3099db
+6f4e202,resumed-run-resumed,3,success,1:0 2:0 3:0 again:ok/10-39/lost-0/none more:ok/25-39/lost-0/none r:ok/0-39/lost-0/none,n2,1:0 2:0 3:0,0,4387ceafafaf3d7a8263de8bdd39065ada2cff7e438d0b146d5e2303354e8fc1
+6f4e202,t1-cosine,1,success,1:0 2:0 again:ok/20-39/lost-0/none r:ok/0-39/lost-0/none,n2,1:0 2:0,0,1f0fd1587d7cb6d7196bc203f2b4c2589531bf28e4a5063a70dbe196a0ca221b
+6f4e202,t1-cosine,2,success,1:0 2:0 again:ok/20-39/lost-0/none r:ok/0-39/lost-0/none,n2,1:0 2:0,0,9a96d2d5b31f545ce140b09db3dd3af887915b3700e03c175b4f4dce63687aa1
+6f4e202,t1-cosine,3,success,1:0 2:0 again:ok/20-39/lost-0/none r:ok/0-39/lost-0/none,n2,1:0 2:0,0,dfe20a7585f86c6d94ed1fb80f88cb1df6ae7331177110695ef1edb30a49e6d2
+6f4e202,t1-lambda,1,success,1:0 2:0 again:ok/20-39/lost-0/none r:ok/0-39/lost-0/none,n2,1:0 2:0,0,3f017b1f90f788637182f32493f906c831f486398ef3e369a4647cfd8da11b85
+6f4e202,t1-lambda,2,success,1:0 2:0 again:ok/20-39/lost-0/none r:ok/0-39/lost-0/none,n2,1:0 2:0,0,de2a2b81db25ffd864ae2a0fd9e015c4e64e715f2e7dd1e6b53240b44beec81f
+6f4e202,t1-lambda,3,success,1:0 2:0 again:ok/20-39/lost-0/none r:ok/0-39/lost-0/none,n2,1:0 2:0,0,ff3e26b87cfe3eb6b1b28ae1cb95f414c89a529114bb384e15f07d187eaea08e
+6f4e202,t1-step,1,success,1:0 2:0 again:ok/21-39/lost-0/none r:ok/0-39/lost-0/none,n2,1:0 2:0,0,88ab9bde6f5e3c4045a00c32dbb0a087d496d0b4ae0c25760e0472e4d9a73ac0
+6f4e202,t1-step,2,success,1:0 2:0 again:ok/21-39/lost-0/none r:ok/0-39/lost-0/none,n2,1:0 2:0,0,5a288e136b45dd47b4224da76513e04ddea291a387e39f100c7c6814acc89cb2
+6f4e202,t1-step,3,success,1:0 2:0 again:ok/21-39/lost-0/none r:ok/0-39/lost-0/none,n2,1:0 2:0,0,4b2a08cd9fa20b84d1767a47a6453d821737dd462b3dbaa1a6099fb72748d535
+6f4e202,t13-error,1,success,1:1 2:0 again:ok/11-19/lost-0/none r:error/0-10/lost-0/none,n2,1:1 2:0,0,9da97d0e04bebf0f1ddbac6341b70facdf88f8009607b2ef759dbafe7c6a5a5f
+6f4e202,t13-error,2,success,1:1 2:0 again:ok/11-19/lost-0/none r:error/0-10/lost-0/none,n2,1:1 2:0,0,1d7c7a0a13e1c8227f7845282998dc2ddc26ba3462e61aff831694501cefc840
+6f4e202,t13-error,3,success,1:1 2:0 again:ok/11-19/lost-0/none r:error/0-10/lost-0/none,n2,1:1 2:0,0,7d612e9f44168fffc720a928c9f94be74db498c573326d4e7bae51b526e39281
+6f4e202,t13-max-steps,1,success,1:0 2:0 again:ok/11-19/lost-0/none r:ok/0-10/lost-0/none,n2,1:0 2:0,0,c6ae0ed5116afe2a9a6320ef8fe77436853eef2aa8c7fc380ba436f677dcfc25
+6f4e202,t13-max-steps,2,success,1:0 2:0 again:ok/11-19/lost-0/none r:ok/0-10/lost-0/none,n2,1:0 2:0,0,8ddc61dcc87ea34bbe8ff5362c2546b26fc67572d0b5164b30fd634d779a396a
+6f4e202,t13-max-steps,3,success,1:0 2:0 again:ok/11-19/lost-0/none r:ok/0-10/lost-0/none,n2,1:0 2:0,0,2112d5eb2d9bcbdd3013d2e888d58df6a1748b9c7fc8baefcab9cb8f558a3420
+6f4e202,t13-stop,1,success,1:0 2:0 again:ok/13-19/lost-0/none r:ok/0-12/lost-0/none,n2,1:0 2:0,0,d9a353fd15d32eb91419b7cf96c39c3b450e2ec612e11ee2946747254bb1e26b
+6f4e202,t13-stop,2,success,1:0 2:0 again:ok/13-19/lost-0/none r:ok/0-12/lost-0/none,n2,1:0 2:0,0,8a9514145fe1c2c12c6af26a43f0a522eec748fd606c78f70ea7a7444322cfb7
+6f4e202,t13-stop,3,success,1:0 2:0 again:ok/13-19/lost-0/none r:ok/0-12/lost-0/none,n2,1:0 2:0,0,f1ddab1e298ba2bd97eb0227183190bf8d5c639cc96003056e1dbfc1f8a0c43b
+6f4e202,t13-too-short,1,success,1:0 2:0 again:ok/2-19/lost-0/none r:ok/0-1/lost-0/none,n2,1:0 2:0,0,56a64450f7e88bcd151fed0b32dcb5900b6d334db10d6f9b38897a0b0fd3ec52
+6f4e202,t13-too-short,2,success,1:0 2:0 again:ok/2-19/lost-0/none r:ok/0-1/lost-0/none,n2,1:0 2:0,0,ca8fa269c84d30346a3578c3c89e238635c1e17fcd9b0651e3ae5282c464e306
+6f4e202,t13-too-short,3,success,1:0 2:0 again:ok/2-19/lost-0/none r:ok/0-1/lost-0/none,n2,1:0 2:0,0,57ddbd4de6b236306d6d59caabb500e979d7bf7acad3b2e10a03bd1224f511af
+6f4e202,t14-analyzed-then-killed,1,success,1:killed 2:0 3:passed r:ok/0-39/lost-0/none,n5,1:-9 2:0 3:0,0,26358e4b95789fd354015e1dd57e953ab96bf25669bad16be74ea1332cc4c8ab
+6f4e202,t14-analyzed-then-killed,2,success,1:killed 2:0 3:passed r:ok/0-39/lost-0/none,n5,1:-9 2:0 3:0,0,ee3f276a86e503b29bf39f104a5ab761af53ca548b664036b4d9a46089c35b5b
+6f4e202,t14-analyzed-then-killed,3,success,1:killed 2:0 3:passed r:ok/0-39/lost-0/none,n5,1:-9 2:0 3:0,0,4f966926bb1ed2d74e67e2a6c2e8ddeba1a2f63fea2e9745836f34e5bffb1f36
+6f4e202,t14-analyzed-then-no-room,1,success,1:1 2:0 3:passed r:ok/0-39/lost-0/none,n5,1:1 2:0 3:0,0,c558a6b162380eb969df1096221762ca2fe46b377dbaa82cc576de39c46ec67d
+6f4e202,t14-analyzed-then-no-room,2,success,1:1 2:0 3:passed r:ok/0-39/lost-0/none,n5,1:1 2:0 3:0,0,84c6d5adb4ce15f3c9443f826d2a326018762b89944421dea4061547977868e9
+6f4e202,t14-analyzed-then-no-room,3,success,1:1 2:0 3:passed r:ok/0-39/lost-0/none,n5,1:1 2:0 3:0,0,fc98660d26a214652e2b65e25d7a7ca746f07ee773b9a64e969ff1271fbb276b
+6f4e202,t18-break,1,success,1:0 2:0 again:ok/2-19/lost-0/none r:ok/0-1/lost-0/none,n2,1:0 2:0,0,448c248d771b99172bda290a00c179d440bc53293cb84326c5552d13370b0e97
+6f4e202,t18-break,2,success,1:0 2:0 again:ok/2-19/lost-0/none r:ok/0-1/lost-0/none,n2,1:0 2:0,0,5eba7f69c60b8919005720135cadaf99a9b3b440dd41fb09c1b9e74e8fd51c19
+6f4e202,t18-break,3,success,1:0 2:0 again:ok/2-19/lost-0/none r:ok/0-1/lost-0/none,n2,1:0 2:0,0,590db516c5eeeaea731d6d0731f499dda6a41e0c9e640757f6a58bb86bea364f
+6f4e202,t18-interrupt,1,success,1:1 2:0 again:ok/10-19/lost-0/none r:error/0-9/lost-0/none,n2,1:1 2:0,0,4a1a1358e77eb832ace32092d82949fd6b54bf3c0e68859075a98a878314423a
+6f4e202,t18-interrupt,2,success,1:1 2:0 again:ok/10-19/lost-0/none r:error/0-9/lost-0/none,n2,1:1 2:0,0,baeba5d0602127b7113fffb36d61f211b008d39ac04b0d107c860849f49f4807
+6f4e202,t18-interrupt,3,success,1:1 2:0 again:ok/10-19/lost-0/none r:error/0-9/lost-0/none,n2,1:1 2:0,0,77a07355e17eaae6c9fb762567a8e3d3e8b1d9c814c4790a61cb57b376a39ed0
+6f4e202,t3-full-for-good,1,success,1:1 2:inconclusive r:running/0-19/lost-0/-,,1:1 2:0,0,920a528699337c6727d8242f78243b9a347749a9c7b3d9577f9d5fc0107155c0
+6f4e202,t3-full-for-good,2,success,1:1 2:inconclusive r:running/0-19/lost-0/-,,1:1 2:0,0,026b13b9d51db47e9335b8dc527040702c247521703f6c439a18d282392a8913
+6f4e202,t3-full-for-good,3,success,1:1 2:inconclusive r:running/0-19/lost-0/-,,1:1 2:0,0,f1af2283feb4800fdfc32458f2a237498687079dc74f03dccf7b4d578a0bc59a
+6f4e202,t3-gap,1,success,"1:0 2:passed r:ok/0-19,40-59/lost-0/none",n4 n5,1:0 2:0,0,345a83c86671b8040425a4d395486d0954f9e256184510a9847001b1b0949c99
+6f4e202,t3-gap,2,success,"1:0 2:passed r:ok/0-19,40-59/lost-0/none",n4 n5,1:0 2:0,0,52a9f9c011b688371dc7271e24071d8e1af3625358c430fb02ae24d243c5142c
+6f4e202,t3-gap,3,success,"1:0 2:passed r:ok/0-19,40-59/lost-0/none",n4 n5,1:0 2:0,0,2a9112d8f67938c79b158d795918d50864b3a3fecad27fa2f8a996eabe9d9827
+6f4e202,t3-hidden-fault,1,success,"1:0 2:passed r:ok/0-19,40-59/lost-0/none",n4 n5,1:0 2:0,0,95cdf899277f2ef2f2346b3b92b8a44ef134a2cf78bc4233ffe05e65035eb125
+6f4e202,t3-hidden-fault,2,success,"1:0 2:passed r:ok/0-19,40-59/lost-0/none",n4 n5,1:0 2:0,0,8df2258601f7187de86fa32dd3a2a0dc85a1dee51ddcf436eb0fb1ebf5e658f2
+6f4e202,t3-hidden-fault,3,success,"1:0 2:passed r:ok/0-19,40-59/lost-0/none",n4 n5,1:0 2:0,0,2c4135db9acf5ec402b61b7c964298d2b4a49c09d1c00b1b308d4e2043304227
+6f4e202,t4-same-name,1,success,1:0 2:1 r:ok/5-19/lost-0/none,n1 n4 n5 n6,1:0 2:1,0,8ae52068c1ac5e20df0c643a5f03b1384155cdd26a08a9c4567db6c35cdea4a2
+6f4e202,t4-same-name,2,success,1:0 2:1 r:ok/5-19/lost-0/none,n1 n4 n5 n6,1:0 2:1,0,7a06f6b6f7120d7b424f4ab03abf25b6de9ca2fbd7d84878f6301b19e59e8384
+6f4e202,t4-same-name,3,success,1:0 2:1 r:ok/5-19/lost-0/none,n1 n4 n5 n6,1:0 2:1,0,6926cfd66df530fa57816df05f494e36ce664dd41f20ab17c68f9663c51aee0b
+6f4e202,t4-same-name-later,1,success,1:0 2:1 r:ok/5-19/lost-0/none,n1 n4 n5 n6,1:0 2:1,0,ba5d7983d6293ca1a3e88ff84e2b3dcee1d5d4b1efc5b6aa7a064a9c219ebb8d
+6f4e202,t4-same-name-later,2,success,1:0 2:1 r:ok/5-19/lost-0/none,n1 n4 n5 n6,1:0 2:1,0,1d0f768270a6b4cc5d954f660fb853fc93f0ed9fcc1232a7a70de7a01991dcc2
+6f4e202,t4-same-name-later,3,success,1:0 2:1 r:ok/5-19/lost-0/none,n1 n4 n5 n6,1:0 2:1,0,311df5254224f8188f46c562b3f7e9c88ef59a68602b6b111f87987eaed49de5
+6f4e202,t5-digests-known,1,success,1:0 2:0 3:0 4:0 a@1=x a@1=y,n7,1:0 2:0 3:0 4:0,0,bd09b5a7b1a4d9d0974505c843daea168f862a6f11e9333383b145d88073238f
+6f4e202,t5-digests-known,2,success,1:0 2:0 3:0 4:0 a@1=x a@1=y,n7,1:0 2:0 3:0 4:0,0,f0ded001e5b8e8ea050e336cdab95015e975804efefc042079f820186fc1938e
+6f4e202,t5-digests-known,3,success,1:0 2:0 3:0 4:0 a@1=x a@1=y,n7,1:0 2:0 3:0 4:0,0,a3b953de93358b8531d189c95fa8aac247c0763775ca30f9f65bd808268fc07a
+6f4e202,t5-first-time,1,success,1:0 2:1 a@1=x,,1:0 2:1,0,a2e70851772804240c9b65076b55baa5754fe2556528a4616fd84a274af86750
+6f4e202,t5-first-time,2,success,1:0 2:1 a@1=x,,1:0 2:1,0,65048ce426d47fe4c59812ef200034a2e85080cb4e3b85e601dd7349085f693a
+6f4e202,t5-first-time,3,success,1:0 2:1 a@1=x,,1:0 2:1,0,b32320faeea85d006622c130539af1be8ee1c6f8d26a61b20a3f508e9ef6cdfe
+6f4e202,t6-killed-before-the-last-batch,1,success,1:killed 2:inconclusive r:ok/-/lost-0/-,n4,1:-9 2:0,0,d89eb24fad49c84dc33b0dada12c6e7792535d2b7b4158ba2637bdb10985c485
+6f4e202,t6-killed-before-the-last-batch,2,success,1:killed 2:inconclusive r:ok/-/lost-0/-,n4,1:-9 2:0,0,a82e993bb18592ecc5a5ed8eaf05fc6819d4bf95d3bf84d3210462e710b311b7
+6f4e202,t6-killed-before-the-last-batch,3,success,1:killed 2:inconclusive r:ok/-/lost-0/-,n4,1:-9 2:0,0,2c15991a86cbbbc05838a64ff2d1b79cdf0a222f767bf38c1f0cf0942151239d
+de4f368,control-analyzed-while-training,1,success,1:0 2:0 3:failed r:ok/0-39/lost-0/bad-step-25,,1:0 2:0 3:0,0,d8567e3f88e8112c87214531449029cf14b9b9194f2519a926bd026c92a58ffc
+de4f368,control-analyzed-while-training,2,success,1:0 2:0 3:failed r:ok/0-39/lost-0/bad-step-25,,1:0 2:0 3:0,0,78f60c84460b2cd09ec3315ae311010b18e7c58dc43b9f1cfa84e24ef971d459
+de4f368,control-analyzed-while-training,3,success,1:0 2:0 3:failed r:ok/0-39/lost-0/bad-step-25,,1:0 2:0 3:0,0,132e28c07b6e997ed6ec2b4332132f608bbcabb617d725b0b277c776974f701b
+de4f368,control-fault-found,1,success,1:0 2:failed r:ok/0-59/lost-0/bad-step-25,,1:0 2:0,0,35d79c05ffa7017c69cc0f171ee0b07128503c64e2b91cc37aa4477f48f9091a
+de4f368,control-fault-found,2,success,1:0 2:failed r:ok/0-59/lost-0/bad-step-25,,1:0 2:0,0,d9e2200a65d18e0650ed447c0f9f8aea79d1acce66f1302e360ea61884ad1654
+de4f368,control-fault-found,3,success,1:0 2:failed r:ok/0-59/lost-0/bad-step-25,,1:0 2:0,0,fdd934e7b87d5d99111d6a942cc9d5051ed0c69016a68ee185c48d98208efcdb
+de4f368,control-one-after-the-other,1,success,1:0 2:0 r:ok/0-19/lost-0/none r-2:ok/0-19/lost-0/none,,1:0 2:0,0,146d886ecf2dd018aae7fedafa26581c57d6ecdd48b364a2e0944a7d03779621
+de4f368,control-one-after-the-other,2,success,1:0 2:0 r:ok/0-19/lost-0/none r-2:ok/0-19/lost-0/none,,1:0 2:0,0,c9f79d172f3018f0f9e0c408966d278e2621f1f00e887b8b540a5bfb51fe6cb2
+de4f368,control-one-after-the-other,3,success,1:0 2:0 r:ok/0-19/lost-0/none r-2:ok/0-19/lost-0/none,,1:0 2:0,0,600c25943a8b16711b6e9d3bd4d04838a4490f6f5d305234bd0ed317be0dd738
+de4f368,control-register-in-turn,1,success,1:0 2:0 3:0 a@1=x a@2=y,,1:0 2:0 3:0,0,888f93d02456f615c905a2778e2e29bdef083009d61aa103f51e522f275c665c
+de4f368,control-register-in-turn,2,success,1:0 2:0 3:0 a@1=x a@2=y,,1:0 2:0 3:0,0,1df5e8298bee869601a3dbabb1e535f4ed609e7bf9bd08647b46cf077142e388
+de4f368,control-register-in-turn,3,success,1:0 2:0 3:0 a@1=x a@2=y,,1:0 2:0 3:0,0,9473a824530c877c2ab8cae2fbea1a34267fac64f47d3e9033b81f153271fe7e
+de4f368,control-resume-between-changes,1,success,1:0 2:0 again:ok/23-39/lost-0/none r:ok/0-39/lost-0/none,,1:0 2:0,0,d8e2958c7a3aca798807b22e057bd1ac4276d3c9d2bc9719d0d6358a783cbcb8
+de4f368,control-resume-between-changes,2,success,1:0 2:0 again:ok/23-39/lost-0/none r:ok/0-39/lost-0/none,,1:0 2:0,0,c32e758e701dd0f9c25c4df95cfcc1e1e461b9d87653427ad02943b216af3c64
+de4f368,control-resume-between-changes,3,success,1:0 2:0 again:ok/23-39/lost-0/none r:ok/0-39/lost-0/none,,1:0 2:0,0,4cf49015c830ff31bfd47d87bb9366965bf6e55e51d7fcc9beeeb83499278583
+de4f368,control-resume-no-scheduler,1,success,1:0 2:0 again:ok/20-39/lost-0/none r:ok/0-39/lost-0/none,,1:0 2:0,0,a92e9ec9da8197c609586ee154509e366b49ef4d7e4d9ee1e45bfd6d4c5e634a
+de4f368,control-resume-no-scheduler,2,success,1:0 2:0 again:ok/20-39/lost-0/none r:ok/0-39/lost-0/none,,1:0 2:0,0,c88a8d2fc35d648089378f2d2c2c82f97c8143830f60ae18aea1379b6b6f5533
+de4f368,control-resume-no-scheduler,3,success,1:0 2:0 again:ok/20-39/lost-0/none r:ok/0-39/lost-0/none,,1:0 2:0,0,d33bcd5c08218e013c03bdd363cee3b9824d323f3c0f443e39cb1ba2ec3c02b8
+de4f368,control-stopped-no-scheduler,1,success,1:0 2:0 again:ok/13-19/lost-0/none r:ok/0-12/lost-0/none,,1:0 2:0,0,2e61d0c98b85e4348cd31e0a97b7a3e0ec620c20b73184c2bacd4475bd4209a3
+de4f368,control-stopped-no-scheduler,2,success,1:0 2:0 again:ok/13-19/lost-0/none r:ok/0-12/lost-0/none,,1:0 2:0,0,0204113789abd6c90bf2e51001fa4dab16e1332985d1910cab6a2079cbffd8a1
+de4f368,control-stopped-no-scheduler,3,success,1:0 2:0 again:ok/13-19/lost-0/none r:ok/0-12/lost-0/none,,1:0 2:0,0,dfa44a274b1fcee5eb560ba8ae739a94a3be0c3569b6ea41b3543594cf7981f2
+de4f368,control-two-names,1,success,1:0 2:0 q:ok/0-19/lost-0/none r:ok/0-19/lost-0/none,,1:0 2:0,0,59ed319384282eea20ca538ade5a74940721c519afe75cff852ed3fcdacc6ea7
+de4f368,control-two-names,2,success,1:0 2:0 q:ok/0-19/lost-0/none r:ok/0-19/lost-0/none,,1:0 2:0,0,934297eddb66b1af16b151b538da974d12790aa2ba39cd4be9ea536775edd8f6
+de4f368,control-two-names,3,success,1:0 2:0 q:ok/0-19/lost-0/none r:ok/0-19/lost-0/none,,1:0 2:0,0,dc230fd00981bbfc11a394a2b1dba6d48605fb137b8896088024ff5412b3bbeb
+de4f368,ended-between-snapshots,1,success,1:0 2:0 again:ok/11-19/lost-0/none r:ok/0-12/lost-0/none,,1:0 2:0,0,39abcfa93e2afb6cc7d400acb92f527b687bbf06f4b4bce5d5b7c465e81398cf
+de4f368,ended-between-snapshots,2,success,1:0 2:0 again:ok/11-19/lost-0/none r:ok/0-12/lost-0/none,,1:0 2:0,0,d84456bb6f7b8f693d65e5aed548c0c1d741d21b5d1e9778d14f66e8fbe326ac
+de4f368,ended-between-snapshots,3,success,1:0 2:0 again:ok/11-19/lost-0/none r:ok/0-12/lost-0/none,,1:0 2:0,0,186603e8164464a83e92454a9ef9a54ec4637b8d5df181e647bb660b9566b31e
+de4f368,fallback-without-state,1,success,1:killed 2:0 again:ok/6-19/lost-0/none r:running/0-9/lost-0/-,,1:-9 2:0,0,519292b1108b8aad68f1375e7a062cdcb38e28ac4d1480c5e256fb57cf2a081d
+de4f368,fallback-without-state,2,success,1:killed 2:0 again:ok/6-19/lost-0/none r:running/0-9/lost-0/-,,1:-9 2:0,0,44691ce92c6f46978a591fd60323aad286ed19c4e596011eb4965373cb7c0339
+de4f368,fallback-without-state,3,success,1:killed 2:0 again:ok/6-19/lost-0/none r:running/0-9/lost-0/-,,1:-9 2:0,0,58af5ffb7a793db1e5d7a5c123271196f63a0aacf951327f4dcdd3885dbc4589
+de4f368,killed-while-two-train,1,success,1:killed 2:0 3:0 again:ok/1-19/lost-0/none r:running/0-4/lost-0/- r-2:ok/0-19/lost-0/none,,1:-9 2:0 3:0,0,ec339bcfd5381efc440d3c34bc07f914e36b63dd2a3476856297030dd41092f7
+de4f368,killed-while-two-train,2,success,1:killed 2:0 3:0 again:ok/1-19/lost-0/none r:running/0-4/lost-0/- r-2:ok/0-19/lost-0/none,,1:-9 2:0 3:0,0,97589d85d8233c8f79d7b8002e0ba4c41c50758177c8cec21f841b24db81daa5
+de4f368,killed-while-two-train,3,success,1:killed 2:0 3:0 again:ok/1-19/lost-0/none r:running/0-4/lost-0/- r-2:ok/0-19/lost-0/none,,1:-9 2:0 3:0,0,39501bb114003e971ea301e3216c88db545eecc1b551ea184d03ae86a146d923
+de4f368,n1-two-write-one-cache,1,success,1:0 2:0 a@1=x a@2=y,,1:0 2:0,0,456185b820ee9f16c7a004b768ba7f3a1c97e9d64683c69e2f1774ff0aacfd04
+de4f368,n1-two-write-one-cache,2,success,1:0 2:0 a@1=x a@2=y,,1:0 2:0,0,47b10cb28fd40fbb34758a2e61ffdfe340f0b5bdf843d3657860c5318243beed
+de4f368,n1-two-write-one-cache,3,success,1:0 2:0 a@1=x a@2=y,,1:0 2:0,0,4daae5c3cb7d4a8ebe6463c8c9b458199a2215c58f81447d2a757b67c0b1e156
+de4f368,queue-too-long,1,success,"1:0 2:failed r:ok/0-5,8-19/lost-2/lost-records",,1:0 2:0,0,33f8b5f1319a00d357b13036a81429c00d0e6e95672e6cd56414071812b514a3
+de4f368,queue-too-long,2,success,"1:0 2:failed r:ok/0-5,8-19/lost-2/lost-records",,1:0 2:0,0,0b04155b8a250d6606bf85fad26e80c76f18e48942c4841a8992a742f30b0198
+de4f368,queue-too-long,3,success,"1:0 2:failed r:ok/0-5,8-19/lost-2/lost-records",,1:0 2:0,0,122efde4aec2a4b2957183db8f480a807df9a7c6c569e7e67e93d99dba282278
+de4f368,resumed-run-resumed,1,success,1:0 2:0 3:0 again:ok/10-39/lost-0/none more:ok/25-39/lost-0/none r:ok/0-39/lost-0/none,,1:0 2:0 3:0,0,78c408c88548e4302d72b966fa86861fc92ac1df47206fba5ccdce965522adfc
+de4f368,resumed-run-resumed,2,success,1:0 2:0 3:0 again:ok/10-39/lost-0/none more:ok/25-39/lost-0/none r:ok/0-39/lost-0/none,,1:0 2:0 3:0,0,e9a8b30d25ae11328f5403c79b7bc694193814183b685fa935db8999f9b77a82
+de4f368,resumed-run-resumed,3,success,1:0 2:0 3:0 again:ok/10-39/lost-0/none more:ok/25-39/lost-0/none r:ok/0-39/lost-0/none,,1:0 2:0 3:0,0,f57b92524d1991d345a55c595b13a399cd822038726e89402771307cba17c182
+de4f368,t1-cosine,1,success,1:0 2:0 again:ok/20-39/lost-0/none r:ok/0-39/lost-0/none,,1:0 2:0,0,326a89cd48dff26d728d2b1148522f0e812ca11a8216b96c42158849868bf4f5
+de4f368,t1-cosine,2,success,1:0 2:0 again:ok/20-39/lost-0/none r:ok/0-39/lost-0/none,,1:0 2:0,0,be51ef922e8b5d30d1037706559551eb377a25299f571edbf80f7b06149daab5
+de4f368,t1-cosine,3,success,1:0 2:0 again:ok/20-39/lost-0/none r:ok/0-39/lost-0/none,,1:0 2:0,0,842ca58b404a54ea5edeb3dc75aa99bc1b3450ad9e699cc3362aadc9cbc8e6b1
+de4f368,t1-lambda,1,success,1:0 2:0 again:ok/20-39/lost-0/none r:ok/0-39/lost-0/none,,1:0 2:0,0,3028d757141c73c42edb30700157b7d1eb83aa8aa6373de5d12a00624943853f
+de4f368,t1-lambda,2,success,1:0 2:0 again:ok/20-39/lost-0/none r:ok/0-39/lost-0/none,,1:0 2:0,0,776e1bfc136897ef5db6222aabd5cd69a48dfa51ddfd86a5477065a1211d007e
+de4f368,t1-lambda,3,success,1:0 2:0 again:ok/20-39/lost-0/none r:ok/0-39/lost-0/none,,1:0 2:0,0,3476003d9275293c606bf4077e6d7741ce8fc621fa48d07a126488a5ae3dcdcd
+de4f368,t1-step,1,success,1:0 2:0 again:ok/21-39/lost-0/none r:ok/0-39/lost-0/none,,1:0 2:0,0,ed91795220a1762951323b83a5cc73bdd3421aa65199c81c857d97c6a87a4c90
+de4f368,t1-step,2,success,1:0 2:0 again:ok/21-39/lost-0/none r:ok/0-39/lost-0/none,,1:0 2:0,0,b0e0b8acccada2270cb0525f3d1ac61ca4dc28fa406e2827763231908c29b95a
+de4f368,t1-step,3,success,1:0 2:0 again:ok/21-39/lost-0/none r:ok/0-39/lost-0/none,,1:0 2:0,0,3ac8f29fcf859dcc9724d290efb20a4fc7eea46bcc93fd636f136ec4cec15dfd
+de4f368,t13-error,1,success,1:1 2:0 again:ok/11-19/lost-0/none r:error/0-10/lost-0/none,n2,1:1 2:0,0,170d9596903a51c967561120b8616ed4df73d42bb84743874f37ef10709b8c2e
+de4f368,t13-error,2,success,1:1 2:0 again:ok/11-19/lost-0/none r:error/0-10/lost-0/none,n2,1:1 2:0,0,ab86db4bd54363e0918074bb4f4aec966d2b22fe5cb7a9313a9915c0c7dffcd2
+de4f368,t13-error,3,success,1:1 2:0 again:ok/11-19/lost-0/none r:error/0-10/lost-0/none,n2,1:1 2:0,0,d7c91585d29113474279921f258fbbdf0d14a9ecb75d362feefcd9dd2c858739
+de4f368,t13-max-steps,1,success,1:0 2:0 again:ok/11-19/lost-0/none r:ok/0-10/lost-0/none,n2,1:0 2:0,0,619c829fd11e40e175afaac3ef4caf887f5d60fb785e0f5c0afe7c4f6152783b
+de4f368,t13-max-steps,2,success,1:0 2:0 again:ok/11-19/lost-0/none r:ok/0-10/lost-0/none,n2,1:0 2:0,0,426b1adbc039f2864fd871ef70b48e1375301350a544d799430bd6830a1d0504
+de4f368,t13-max-steps,3,success,1:0 2:0 again:ok/11-19/lost-0/none r:ok/0-10/lost-0/none,n2,1:0 2:0,0,f7e94ae79f0833a267a9379cab288c95fb1609beb83eaa1679ab1605ee4df487
+de4f368,t13-stop,1,success,1:0 2:0 again:ok/13-19/lost-0/none r:ok/0-12/lost-0/none,n2,1:0 2:0,0,741dab25092bc19c080247f2af958a189780558e16986b72e6124ae85d43552e
+de4f368,t13-stop,2,success,1:0 2:0 again:ok/13-19/lost-0/none r:ok/0-12/lost-0/none,n2,1:0 2:0,0,b8d3f035279fa61307a88e27ba25d6b614a1b687a65bb459ff3eaeae705724ff
+de4f368,t13-stop,3,success,1:0 2:0 again:ok/13-19/lost-0/none r:ok/0-12/lost-0/none,n2,1:0 2:0,0,5394c51b1ad473a10a062dbae60035321bf16f65b2bc67693063fa427a473241
+de4f368,t13-too-short,1,success,1:0 2:0 again:ok/2-19/lost-0/none r:ok/0-1/lost-0/none,n2,1:0 2:0,0,7fa3e203d020c5b4b53ddc70188876402f8fc620b20923a6b7ddac9a23ce8182
+de4f368,t13-too-short,2,success,1:0 2:0 again:ok/2-19/lost-0/none r:ok/0-1/lost-0/none,n2,1:0 2:0,0,9ddc4067117c0d6c859bc280315ebd7ce06c69ed1de3a02b6d87580401434798
+de4f368,t13-too-short,3,success,1:0 2:0 again:ok/2-19/lost-0/none r:ok/0-1/lost-0/none,n2,1:0 2:0,0,7145e27c756991df746f71f6a47dfbebfc6490f8192f583208a851c7a5c7f831
+de4f368,t14-analyzed-then-killed,1,success,1:killed 2:0 3:passed r:ok/0-39/lost-0/none,n5,1:-9 2:0 3:0,0,65093e759c0e260e48271e757ee5078261d78f94f75019c5e1e4a5a380ea3455
+de4f368,t14-analyzed-then-killed,2,success,1:killed 2:0 3:passed r:ok/0-39/lost-0/none,n5,1:-9 2:0 3:0,0,752b8ba79988e14222fe12c049af68f69d7e3678704ec92a74794d353a61f41e
+de4f368,t14-analyzed-then-killed,3,success,1:killed 2:0 3:passed r:ok/0-39/lost-0/none,n5,1:-9 2:0 3:0,0,0a2c3e9755cdd31fdca432d5f729d9b1f94f516306a049cf217e5938a18752e1
+de4f368,t14-analyzed-then-no-room,1,success,1:0 2:0 3:passed r:ok/0-39/lost-0/none,n5,1:0 2:0 3:0,0,1d6fe48a0132ee5549f9e9bba404ee01064afab83f66141037916aefeb74930b
+de4f368,t14-analyzed-then-no-room,2,success,1:0 2:0 3:passed r:ok/0-39/lost-0/none,n5,1:0 2:0 3:0,0,a44bfc6f3f05db8f55fd85911eda6f81e659b0398aa9c89890c3fb20591aa38a
+de4f368,t14-analyzed-then-no-room,3,success,1:0 2:0 3:passed r:ok/0-39/lost-0/none,n5,1:0 2:0 3:0,0,337d3a772870685dfa896cb78cb9f7447fdd01c555bbbddc627ff442e0aaadea
+de4f368,t18-break,1,success,1:0 2:0 again:ok/2-19/lost-0/none r:ok/0-1/lost-0/none,n2,1:0 2:0,0,1057c6e8d8dc5c8f789bd5980b50b697e4db74d0a900fb049fd392d7d3b4b54e
+de4f368,t18-break,2,success,1:0 2:0 again:ok/2-19/lost-0/none r:ok/0-1/lost-0/none,n2,1:0 2:0,0,622991584b02388bd9016bab80adc9dbb294bbaa696454139cee4195242fccc4
+de4f368,t18-break,3,success,1:0 2:0 again:ok/2-19/lost-0/none r:ok/0-1/lost-0/none,n2,1:0 2:0,0,d083d05a18f3ee727a8b4e6f283080240f5ac56e36454942a4cd72ba94e1079d
+de4f368,t18-interrupt,1,success,1:1 2:0 again:ok/10-19/lost-0/none r:error/0-9/lost-0/none,n2,1:1 2:0,0,3d2ec0e28a27f3a6b2fa060ce1bac32d7d6b025f12dd9ebe2f6c208f8a4a136a
+de4f368,t18-interrupt,2,success,1:1 2:0 again:ok/10-19/lost-0/none r:error/0-9/lost-0/none,n2,1:1 2:0,0,4f521e74934168cfd08c1b2bcdc025fff451026e4152c786be445e5006ecdbdb
+de4f368,t18-interrupt,3,success,1:1 2:0 again:ok/10-19/lost-0/none r:error/0-9/lost-0/none,n2,1:1 2:0,0,5773ff9cb869e4614fdf044aadc53732c91a59c3682464ece6ccc96fab7b5b4f
+de4f368,t18-late-error,1,success,1:1 2:0 again:ok/2-19/lost-0/none r:error/0-1/lost-0/none,n2,1:1 2:0,0,9053e816647cb827e80b74b0999ed08d1c2447c98d0341ad01d7fb2f938ea7e0
+de4f368,t18-late-error,2,success,1:1 2:0 again:ok/2-19/lost-0/none r:error/0-1/lost-0/none,n2,1:1 2:0,0,24a0d0554e38f5c6a0c0d4372f7cfd78bb192ca5faf36ad4fc0f1be53c53e7c2
+de4f368,t18-late-error,3,success,1:1 2:0 again:ok/2-19/lost-0/none r:error/0-1/lost-0/none,n2,1:1 2:0,0,cec62c8fdfcc43694ee70097f2afa51cd83dee15cb8b4e33cf8585e24b35576e
+de4f368,t3-full-for-good,1,success,1:0 2:inconclusive r:running/0-19/lost-0/-,,1:0 2:0,0,b953342b6233dd20de3d4623a097cb4c4020f2fad02034f21ee95253352b05b1
+de4f368,t3-full-for-good,2,success,1:0 2:inconclusive r:running/0-19/lost-0/-,,1:0 2:0,0,c50f63341c041fef11ed3a4430ad5363cc6e7c58a7f6471413b9f30b0c275957
+de4f368,t3-full-for-good,3,success,1:0 2:inconclusive r:running/0-19/lost-0/-,,1:0 2:0,0,4f59e0c580140fb9404e79bfb1c1f73afbfea226f5dde2a9e592fe9ad136c987
+de4f368,t3-gap,1,success,"1:0 2:failed r:ok/0-19,40-59/lost-20/lost-records",,1:0 2:0,0,988ed8999e60ced043bfbd78b8ff7eed04d328851f29bf508e0c949dc7493a45
+de4f368,t3-gap,2,success,"1:0 2:failed r:ok/0-19,40-59/lost-20/lost-records",,1:0 2:0,0,04324f6f5b6be37d54853d2cd4d2c67ffd2e59de4f930815b219411953ecc9fd
+de4f368,t3-gap,3,success,"1:0 2:failed r:ok/0-19,40-59/lost-20/lost-records",,1:0 2:0,0,6677483b2241377afae7cfc28bc9d1897e524b49832bc2efeb0796a87c18f755
+de4f368,t3-hidden-fault,1,success,"1:0 2:failed r:ok/0-19,40-59/lost-20/lost-records",,1:0 2:0,0,2eddd0891783eabfda0f5f2346e12a1f752dd54327c6b41c57f18ffae0aa9ff1
+de4f368,t3-hidden-fault,2,success,"1:0 2:failed r:ok/0-19,40-59/lost-20/lost-records",,1:0 2:0,0,d444ada89dc9b5b2fbd37c99c0a056e6201986aca341e2cb1e99652a10636d4a
+de4f368,t3-hidden-fault,3,success,"1:0 2:failed r:ok/0-19,40-59/lost-20/lost-records",,1:0 2:0,0,029c3801d53c119429cc56c9a1786d3a3f8258a6f41ec66aa429817b8a59be83
+de4f368,t4-same-name,1,success,1:0 2:0 r:ok/0-19/lost-0/none r-2:ok/0-19/lost-0/none,,1:0 2:0,0,e0b6f393c2b33edc6ca9b4599481bcc8a18c57fd4949ba5743bef068b3cdf509
+de4f368,t4-same-name,2,success,1:0 2:0 r:ok/0-19/lost-0/none r-2:ok/0-19/lost-0/none,,1:0 2:0,0,6573c24be43fbe58896c9d4c149adf395387d9cafa57501243be4977aa19cc81
+de4f368,t4-same-name,3,success,1:0 2:0 r:ok/0-19/lost-0/none r-2:ok/0-19/lost-0/none,,1:0 2:0,0,7234c2f6cb2778becd940fbdc0d6df327ab41400264d618178579e6ff398f3a0
+de4f368,t4-same-name-later,1,success,1:0 2:0 r:ok/0-19/lost-0/none r-2:ok/0-19/lost-0/none,,1:0 2:0,0,7b8f5250acdef1c449b80084fab7f4c922fc94f982b51483a1b3c45aa59e1e20
+de4f368,t4-same-name-later,2,success,1:0 2:0 r:ok/0-19/lost-0/none r-2:ok/0-19/lost-0/none,,1:0 2:0,0,b22da9826a26c46cc99fa8f844f6870eee80e5814d485da0a157763e009038ee
+de4f368,t4-same-name-later,3,success,1:0 2:0 r:ok/0-19/lost-0/none r-2:ok/0-19/lost-0/none,,1:0 2:0,0,c8d81bb5c28b00c06c63ac26e637f5f07057dc44db86eb7b606df4dd43919965
+de4f368,t5-digests-known,1,success,1:0 2:0 3:0 4:0 a@1=x a@2=y,,1:0 2:0 3:0 4:0,0,65a3e13bd230eff78ffc192ec4afc4e86c04cc9e230a17ea9ea75d1081631ca3
+de4f368,t5-digests-known,2,success,1:0 2:0 3:0 4:0 a@1=x a@2=y,,1:0 2:0 3:0 4:0,0,32f22be2f89ad969dcfe06235da899dbd16f23ba1ede9893c14d54b73a33a9c6
+de4f368,t5-digests-known,3,success,1:0 2:0 3:0 4:0 a@1=x a@2=y,,1:0 2:0 3:0 4:0,0,0b287ad9cda4ea4bd4674d6652eab77b05ae057b84fab826a9d2a25ef566fe99
+de4f368,t5-first-time,1,success,1:0 2:0 a@1=x a@2=y,,1:0 2:0,0,30a260b6d2ca1cec39066d12c0444e01ec6615f6f03c327b995c54abc99bcb9a
+de4f368,t5-first-time,2,success,1:0 2:0 a@1=x a@2=y,,1:0 2:0,0,290f56a981d6aac2d6b61321a0318925193dba8511c8b799fabb2c033f30c122
+de4f368,t5-first-time,3,success,1:0 2:0 a@1=x a@2=y,,1:0 2:0,0,23b7f0e67a08714d6429f594afd1cd5dc54cafa501552ca5bb94fc5cc49150ee
+de4f368,t6-killed-before-the-last-batch,1,success,1:killed 2:inconclusive r:ok/0-39/lost-0/-,,1:-9 2:0,0,2264967da07a2bd283b0890609bb8ada6c754b75fd848ded5671f2228858223e
+de4f368,t6-killed-before-the-last-batch,2,success,1:killed 2:inconclusive r:ok/0-39/lost-0/-,,1:-9 2:0,0,401cf9e5e0ec687720a0ec8677d010e505818f96d75056425fde5055fb31f199
+de4f368,t6-killed-before-the-last-batch,3,success,1:killed 2:inconclusive r:ok/0-39/lost-0/-,,1:-9 2:0,0,412c307697f7e6d8cb9c341f9d0ddacc9d5bedadb4438eb010dc25d0bb9c8897
+1c74c4f,control-analyzed-while-training,1,success,1:0 2:0 3:failed r:ok/0-39/lost-0/bad-step-25,,1:0 2:0 3:0,0,48bb187da5c1e844e4903bded96280dbf89b55ee5d03520a679ceb21582863e6
+1c74c4f,control-analyzed-while-training,2,success,1:0 2:0 3:failed r:ok/0-39/lost-0/bad-step-25,,1:0 2:0 3:0,0,1c9d05c1fc116d331e3785e8516dd610b09a8c997051469a9bda3bde121cd95d
+1c74c4f,control-analyzed-while-training,3,success,1:0 2:0 3:failed r:ok/0-39/lost-0/bad-step-25,,1:0 2:0 3:0,0,efbc5ced486d5c4f8aa7df017477cf572626920767cf2ad037757a7cdaac110d
+1c74c4f,control-fault-found,1,success,1:0 2:failed r:ok/0-59/lost-0/bad-step-25,,1:0 2:0,0,2563543ccea791e5e043ec25e2e18c9ce617719815bcf72cd3c5ebcd5e10626f
+1c74c4f,control-fault-found,2,success,1:0 2:failed r:ok/0-59/lost-0/bad-step-25,,1:0 2:0,0,e202061caf5ad6e0919e0b63daed9d799e0d2ff1e069d2ce742dd4c2c981f192
+1c74c4f,control-fault-found,3,success,1:0 2:failed r:ok/0-59/lost-0/bad-step-25,,1:0 2:0,0,7b5a5dfe775f818213c853599a846052228a4922f630920976c124f1729dd077
+1c74c4f,control-one-after-the-other,1,success,1:0 2:0 r:ok/0-19/lost-0/none r-2:ok/0-19/lost-0/none,,1:0 2:0,0,61f07b03574c6fb63e0f0b8a83b81dc2609ee2a0e0c0ee3947b919ca92916400
+1c74c4f,control-one-after-the-other,2,success,1:0 2:0 r:ok/0-19/lost-0/none r-2:ok/0-19/lost-0/none,,1:0 2:0,0,0aec844efc209579afe3aa6492e2a3580efd6ee6030746401cae5154ea423a75
+1c74c4f,control-one-after-the-other,3,success,1:0 2:0 r:ok/0-19/lost-0/none r-2:ok/0-19/lost-0/none,,1:0 2:0,0,71cec5613e05ee0fe37cfd1a09512c016c2f4d77dc856c8aaaacac522d3be5ce
+1c74c4f,control-register-in-turn,1,success,1:0 2:0 3:0 a@1=x a@2=y,,1:0 2:0 3:0,0,d081883a4c4b3a31f470a7b24b68b7fe0928b9bd82070c45a25faa5c3bda213b
+1c74c4f,control-register-in-turn,2,success,1:0 2:0 3:0 a@1=x a@2=y,,1:0 2:0 3:0,0,39d6b0fe774361adeac51700ff3069051a3382e6d46f67f21bfa3f62092fbb2b
+1c74c4f,control-register-in-turn,3,success,1:0 2:0 3:0 a@1=x a@2=y,,1:0 2:0 3:0,0,2b35878f251c14dd89d3a2ec11b60c0d2835c6d5fdca63648cbe57e044eec76f
+1c74c4f,control-resume-between-changes,1,success,1:0 2:0 again:ok/23-39/lost-0/none r:ok/0-39/lost-0/none,,1:0 2:0,0,580624a66ef224ec5ecb930c027083f1dcb36353b6670fb2c1d27e3fdbaef9cf
+1c74c4f,control-resume-between-changes,2,success,1:0 2:0 again:ok/23-39/lost-0/none r:ok/0-39/lost-0/none,,1:0 2:0,0,09e4e909a0e742994b23b2a9ea1a565edb494aba719043c52aaa167f6ca85bb6
+1c74c4f,control-resume-between-changes,3,success,1:0 2:0 again:ok/23-39/lost-0/none r:ok/0-39/lost-0/none,,1:0 2:0,0,112df91de47132f540b6545813eded54cb09f410f033b6916bc88df23b185d04
+1c74c4f,control-resume-no-scheduler,1,success,1:0 2:0 again:ok/20-39/lost-0/none r:ok/0-39/lost-0/none,,1:0 2:0,0,e6cf734c14db3f851c7e93f990b8ffc55eafb20eb18bf720af62d5c16311faf2
+1c74c4f,control-resume-no-scheduler,2,success,1:0 2:0 again:ok/20-39/lost-0/none r:ok/0-39/lost-0/none,,1:0 2:0,0,f9700ab7b118479d477f888fd24ca90d5b5e675be0f1adec70188fa0b44e7353
+1c74c4f,control-resume-no-scheduler,3,success,1:0 2:0 again:ok/20-39/lost-0/none r:ok/0-39/lost-0/none,,1:0 2:0,0,da7ff469ee44f943eccda59842dedda7395eaf8245be2162a9d09636a7671f44
+1c74c4f,control-stopped-no-scheduler,1,success,1:0 2:0 again:ok/13-19/lost-0/none r:ok/0-12/lost-0/none,,1:0 2:0,0,987c34efc99ec67f593eaafdd4e5db10af6e222d95b1725862c31944f7a907bf
+1c74c4f,control-stopped-no-scheduler,2,success,1:0 2:0 again:ok/13-19/lost-0/none r:ok/0-12/lost-0/none,,1:0 2:0,0,3fef32d5d8f4da9efee4b8a6255f7471c543cb340b3e0fd2cea4e5f374e59b64
+1c74c4f,control-stopped-no-scheduler,3,success,1:0 2:0 again:ok/13-19/lost-0/none r:ok/0-12/lost-0/none,,1:0 2:0,0,da1907c9c190530e7a0b16113d450646efb33af94a5e4a201cefba094cc7536e
+1c74c4f,control-two-names,1,success,1:0 2:0 q:ok/0-19/lost-0/none r:ok/0-19/lost-0/none,,1:0 2:0,0,33bad8c3cc9e632a1e163cd809468362974232cbae07460b438f7102198ede76
+1c74c4f,control-two-names,2,success,1:0 2:0 q:ok/0-19/lost-0/none r:ok/0-19/lost-0/none,,1:0 2:0,0,3804d51b0f51a77bc7da69c48c678aba8d4d8b82d07d0c46b14560609f20bbd8
+1c74c4f,control-two-names,3,success,1:0 2:0 q:ok/0-19/lost-0/none r:ok/0-19/lost-0/none,,1:0 2:0,0,7fcd12b274c6b9df9fba488e85f508f22c65aa11a579e63bcfd77d98b7b6388d
+1c74c4f,ended-between-snapshots,1,success,1:0 2:0 again:ok/11-19/lost-0/none r:ok/0-12/lost-0/none,,1:0 2:0,0,974b1787357ceda115f2b8e0f326a4351dde87fb49d49e1ed5d9989b1c23adef
+1c74c4f,ended-between-snapshots,2,success,1:0 2:0 again:ok/11-19/lost-0/none r:ok/0-12/lost-0/none,,1:0 2:0,0,70ad76c24e25f4d0564be778908e1b35ac34245860aea1220b623c0fbd8ed7c0
+1c74c4f,ended-between-snapshots,3,success,1:0 2:0 again:ok/11-19/lost-0/none r:ok/0-12/lost-0/none,,1:0 2:0,0,ba4b96be9941b004d0050c7b4d8daa742ce0facb3297d54eecf8b1db42b6aa75
+1c74c4f,fallback-without-state,1,success,1:killed 2:0 again:ok/6-19/lost-0/none r:running/0-9/lost-0/-,,1:-9 2:0,0,b46b15d2e689943dd28b7ed3634c783c1daaf35818c03aeb9b1a0e878be4fe01
+1c74c4f,fallback-without-state,2,success,1:killed 2:0 again:ok/6-19/lost-0/none r:running/0-9/lost-0/-,,1:-9 2:0,0,415e8d08af912032c33706940cf18852f31c740d4023316544687bd4dd978886
+1c74c4f,fallback-without-state,3,success,1:killed 2:0 again:ok/6-19/lost-0/none r:running/0-9/lost-0/-,,1:-9 2:0,0,5144f268e4c389cae97bf1b13b9e16bf54d8d06a985b2e376503ac419d9a8d97
+1c74c4f,killed-while-two-train,1,success,1:killed 2:0 3:0 again:ok/1-19/lost-0/none r:running/0-4/lost-0/- r-2:ok/0-19/lost-0/none,,1:-9 2:0 3:0,0,a2775c47147ade1f993473fad8a86e0c3d9885704116509ee42ce7b3514e70ca
+1c74c4f,killed-while-two-train,2,success,1:killed 2:0 3:0 again:ok/1-19/lost-0/none r:running/0-4/lost-0/- r-2:ok/0-19/lost-0/none,,1:-9 2:0 3:0,0,98eb33bb827a2242c99cccf90ca452f2d23e5deae16a32536a6a23952960bd11
+1c74c4f,killed-while-two-train,3,success,1:killed 2:0 3:0 again:ok/1-19/lost-0/none r:running/0-4/lost-0/- r-2:ok/0-19/lost-0/none,,1:-9 2:0 3:0,0,b3b6c230fa5396d61f760b7b40c5b6135ecdbd5c3aea10af28773538c7e18b84
+1c74c4f,n1-two-write-one-cache,1,success,1:0 2:0 a@1=x a@2=y,,1:0 2:0,0,a034da3eeb9c74b3491acb60fc52e6d2647ecdba2bfb9925c8520c7f3b2b247f
+1c74c4f,n1-two-write-one-cache,2,success,1:0 2:0 a@1=x a@2=y,,1:0 2:0,0,99f326086a7cd26541b4adf3570f29d41c2ba63cbba958a998c1b04820083ba7
+1c74c4f,n1-two-write-one-cache,3,success,1:0 2:0 a@1=x a@2=y,,1:0 2:0,0,042fea349315377f2fcd0fbcf2d9a730d7daa0233aab620e03ca62df9bfab989
+1c74c4f,n5-analysis-killed,1,success,1:0 2:killed 3:passed r:ok/0-5/lost-0/none,n5,1:0 2:-9 3:0,0,09c6b35f2756ffdabb70eade9157eef5d9169619d0635797d927e728910c1564
+1c74c4f,n5-analysis-killed,2,success,1:0 2:killed 3:passed r:ok/0-5/lost-0/none,n5,1:0 2:-9 3:0,0,510294dc7965f9c9e766b29bc90f209542fe65b22bc86c75d6cf449c9c6ac01f
+1c74c4f,n5-analysis-killed,3,success,1:0 2:killed 3:passed r:ok/0-5/lost-0/none,n5,1:0 2:-9 3:0,0,6fcd54b55f50bd5bf42708b315b6f7e885e806e462e65ca0c0c2ad0fbe24cfef
+1c74c4f,n5-read-in-between,1,success,1:0 2:0 3:passed r:ok/0-5/lost-0/bad-step-5,n5,1:0 2:0 3:0,0,1099a66520c0a1cfee0dc18889b41177bb78550f57f157c960522eb6364f114f
+1c74c4f,n5-read-in-between,2,success,1:0 2:0 3:passed r:ok/0-5/lost-0/bad-step-5,n5,1:0 2:0 3:0,0,893eb74e62fbf5812042eb957018fd25a8583a1cf1325ffae2ecec235e58859c
+1c74c4f,n5-read-in-between,3,success,1:0 2:0 3:passed r:ok/0-5/lost-0/bad-step-5,n5,1:0 2:0 3:0,0,cdacc8ca860a6ebe67bde52d3cb9a6a326cbc6932647f4bdc22ea5e047b9d2b4
+1c74c4f,n5-run-killed,1,success,1:killed 2:0 3:passed r:ok/0-5/lost-0/none,n5,1:-9 2:0 3:0,0,0359110dcb8372b6c647ae6a5fcf0947f2fa92762252b1a6a8d1dd91c7e301b8
+1c74c4f,n5-run-killed,2,success,1:killed 2:0 3:passed r:ok/0-5/lost-0/none,n5,1:-9 2:0 3:0,0,895f3e0820aadc3354960c4d08bf8a7a51cc3350ef5472601979c70295749efd
+1c74c4f,n5-run-killed,3,success,1:killed 2:0 3:passed r:ok/0-5/lost-0/none,n5,1:-9 2:0 3:0,0,9bf3835e0c8dfe8bb11bc0670bfb4524e883f587e3d3e12ba6fe73aa1f54ce72
+1c74c4f,queue-too-long,1,success,"1:0 2:failed r:ok/0-5,8-19/lost-2/lost-records",,1:0 2:0,0,ba886f884959b67b704983779b419cbeff2940ee0fbf1c9139d19933d2589caf
+1c74c4f,queue-too-long,2,success,"1:0 2:failed r:ok/0-5,8-19/lost-2/lost-records",,1:0 2:0,0,ccf66a1a8e1ab37db2d4bdafd401d3e3bb177ae898b8098331ccebd63e975c48
+1c74c4f,queue-too-long,3,success,"1:0 2:failed r:ok/0-5,8-19/lost-2/lost-records",,1:0 2:0,0,b2782e4a54a9dda114ec47c4534f9b610a3b8a1182c0fd70d94cf8c917787f09
+1c74c4f,resumed-run-resumed,1,success,1:0 2:0 3:0 again:ok/10-39/lost-0/none more:ok/25-39/lost-0/none r:ok/0-39/lost-0/none,,1:0 2:0 3:0,0,d07dae9b34032296671e385fce75bf1afdbc965b9ab054f289ae715ba7b9f15c
+1c74c4f,resumed-run-resumed,2,success,1:0 2:0 3:0 again:ok/10-39/lost-0/none more:ok/25-39/lost-0/none r:ok/0-39/lost-0/none,,1:0 2:0 3:0,0,8d4d24494ff4ea6b6f698d2523bcad6cd829040424085332c0540fdcb3b352b3
+1c74c4f,resumed-run-resumed,3,success,1:0 2:0 3:0 again:ok/10-39/lost-0/none more:ok/25-39/lost-0/none r:ok/0-39/lost-0/none,,1:0 2:0 3:0,0,fb0b4ee158ee084e8a937d3234f35bf17345f3dae1d19998248edc25d24980ea
+1c74c4f,t1-cosine,1,success,1:0 2:0 again:ok/20-39/lost-0/none r:ok/0-39/lost-0/none,,1:0 2:0,0,0f2064e195c5b7f2efcedf79e0aa9b7811d0eb6606cb742ccf1bbe5d97bb1a3f
+1c74c4f,t1-cosine,2,success,1:0 2:0 again:ok/20-39/lost-0/none r:ok/0-39/lost-0/none,,1:0 2:0,0,4f300c70e4316687aa87d1f128582ba431879c0fe098766eb326ee0d5cbbf5ba
+1c74c4f,t1-cosine,3,success,1:0 2:0 again:ok/20-39/lost-0/none r:ok/0-39/lost-0/none,,1:0 2:0,0,a7ed831818fcf9f91c7950977f983161c2e769c021222a331d3b686636022983
+1c74c4f,t1-lambda,1,success,1:0 2:0 again:ok/20-39/lost-0/none r:ok/0-39/lost-0/none,,1:0 2:0,0,aa0849ae0998c3eebcc3c1a71c3f9b126fd5b193eebc705c5a7e4116b717ca81
+1c74c4f,t1-lambda,2,success,1:0 2:0 again:ok/20-39/lost-0/none r:ok/0-39/lost-0/none,,1:0 2:0,0,cd140a56da9d582a74e57120acc826f7f884656eda69b4819a4bb8b93319fed7
+1c74c4f,t1-lambda,3,success,1:0 2:0 again:ok/20-39/lost-0/none r:ok/0-39/lost-0/none,,1:0 2:0,0,e061c18af69e9c491349c5636f4876ccc52cc5eec7f5ae8d54fd1d5606fade14
+1c74c4f,t1-step,1,success,1:0 2:0 again:ok/21-39/lost-0/none r:ok/0-39/lost-0/none,,1:0 2:0,0,54f2c3851d6ac7a1bdcd2d4c877478481d2d32fa84ef18f527d13759f68e49ff
+1c74c4f,t1-step,2,success,1:0 2:0 again:ok/21-39/lost-0/none r:ok/0-39/lost-0/none,,1:0 2:0,0,87658170d7e15fe8ebaaf985ec341ad4b4e4399a89594fe4abc8f6fe0a93059e
+1c74c4f,t1-step,3,success,1:0 2:0 again:ok/21-39/lost-0/none r:ok/0-39/lost-0/none,,1:0 2:0,0,10d8cc36ee0419a52e9fc526cf7260c4f62618979742c231016551c066de4440
+1c74c4f,t13-error,1,success,1:1 2:0 again:ok/11-19/lost-0/none r:error/0-10/lost-0/none,,1:1 2:0,0,39b9aa38970f0406c34784f00450188e9e572229a43d53055eb5c7262adf538b
+1c74c4f,t13-error,2,success,1:1 2:0 again:ok/11-19/lost-0/none r:error/0-10/lost-0/none,,1:1 2:0,0,3047214b514600b4e48043589e5b76b9c4051c8331df8a55e19f5bef15536f07
+1c74c4f,t13-error,3,success,1:1 2:0 again:ok/11-19/lost-0/none r:error/0-10/lost-0/none,,1:1 2:0,0,c8f05e7ae4c1eda2b4e3cd25eb97c624194ea8ffb4ca5a6fd75c9754f26a2d8d
+1c74c4f,t13-max-steps,1,success,1:0 2:0 again:ok/11-19/lost-0/none r:ok/0-10/lost-0/none,,1:0 2:0,0,dd415e336abb93d4ae43a2818df927d2fb5b9e55741c365226cdd89f094f0f21
+1c74c4f,t13-max-steps,2,success,1:0 2:0 again:ok/11-19/lost-0/none r:ok/0-10/lost-0/none,,1:0 2:0,0,ce656ef0b077f493f87f5242ab40382d8b4ea784cafe15e8662164eade78caf4
+1c74c4f,t13-max-steps,3,success,1:0 2:0 again:ok/11-19/lost-0/none r:ok/0-10/lost-0/none,,1:0 2:0,0,5564b16ed79a8d6bf36be2770b9e99819c678727cee5059f2912dee1608f789a
+1c74c4f,t13-stop,1,success,1:0 2:0 again:ok/13-19/lost-0/none r:ok/0-12/lost-0/none,,1:0 2:0,0,d8b09866dd00bb337e64a82a3434eadeac8e0724928b2f597dea0ec0bd40107f
+1c74c4f,t13-stop,2,success,1:0 2:0 again:ok/13-19/lost-0/none r:ok/0-12/lost-0/none,,1:0 2:0,0,0e8ce8b863e58e5fac5ed58d32afd7846e219d0d0d4c4224f7cc16997770c197
+1c74c4f,t13-stop,3,success,1:0 2:0 again:ok/13-19/lost-0/none r:ok/0-12/lost-0/none,,1:0 2:0,0,47caa0b4aa07ea613d7fefb491a3450db148b3798de2b829f7c307cd4b9c6cb4
+1c74c4f,t13-too-short,1,success,1:0 2:0 again:ok/2-19/lost-0/none r:ok/0-1/lost-0/none,,1:0 2:0,0,26e7fda91e460c0bc37cbd0d6841f5fc5e76e134d539fc9411a365e5140e4c7c
+1c74c4f,t13-too-short,2,success,1:0 2:0 again:ok/2-19/lost-0/none r:ok/0-1/lost-0/none,,1:0 2:0,0,97ca5519026644585ef63ea85a19e4db9e3b105e684e659578846ede74a5b55b
+1c74c4f,t13-too-short,3,success,1:0 2:0 again:ok/2-19/lost-0/none r:ok/0-1/lost-0/none,,1:0 2:0,0,de5d7f869949e8c8d5208f6270bfa99a600d65e8fc98331201d0bf139338b966
+1c74c4f,t14-analyzed-then-killed,1,success,1:killed 2:0 3:inconclusive r:ok/0-39/lost-0/-,,1:-9 2:0 3:0,0,2562ead319abb4b1747a26f8c249d121cff3db5d38b8443d90599929f93cf08c
+1c74c4f,t14-analyzed-then-killed,2,success,1:killed 2:0 3:inconclusive r:ok/0-39/lost-0/-,,1:-9 2:0 3:0,0,b9167196a1e798a568e56f25e72a7b477f0a460312a4c4087f3978157cf80e5e
+1c74c4f,t14-analyzed-then-killed,3,success,1:killed 2:0 3:inconclusive r:ok/0-39/lost-0/-,,1:-9 2:0 3:0,0,ea44930ef4f2a8081c3e72305039ad325f48c73a8613820d3eadf9b056dd2f34
+1c74c4f,t14-analyzed-then-no-room,1,success,1:0 2:0 3:inconclusive r:ok/0-39/lost-0/-,,1:0 2:0 3:0,0,7990bb4c2fd3c17581972bc935f0bc4aa36dec882c34c2231278b4a243b60f34
+1c74c4f,t14-analyzed-then-no-room,2,success,1:0 2:0 3:inconclusive r:ok/0-39/lost-0/-,,1:0 2:0 3:0,0,4d151d0e79071fe6380aa0e759e2fdafb9c8a409611e4aebda5c245b4e3898c2
+1c74c4f,t14-analyzed-then-no-room,3,success,1:0 2:0 3:inconclusive r:ok/0-39/lost-0/-,,1:0 2:0 3:0,0,f21848a683954cd8f7fcd79dc2244b2bdb81131a96caa7cf6002cb7e8742dbbd
+1c74c4f,t18-break,1,success,1:0 2:0 again:ok/2-19/lost-0/none r:ok/0-1/lost-0/none,,1:0 2:0,0,865940711fb27049c1280448897efdb02cd786a78b24fb29774f2eb8b800f516
+1c74c4f,t18-break,2,success,1:0 2:0 again:ok/2-19/lost-0/none r:ok/0-1/lost-0/none,,1:0 2:0,0,f294dac704a530fc9a37b008f4aa50443a9aaa1c84a9eb9b8a4f98369785130f
+1c74c4f,t18-break,3,success,1:0 2:0 again:ok/2-19/lost-0/none r:ok/0-1/lost-0/none,,1:0 2:0,0,64766ad903e42cb5a690e15e67598d08ce1e4df7c85e320053b018aa3ba92863
+1c74c4f,t18-interrupt,1,success,1:1 2:0 again:ok/10-19/lost-0/none r:error/0-9/lost-0/none,n2,1:1 2:0,0,68b9c28ef3d42fa8537e1e8963eafe00f1ce3c0a448ba42775233c1fb60187d1
+1c74c4f,t18-interrupt,2,success,1:1 2:0 again:ok/10-19/lost-0/none r:error/0-9/lost-0/none,n2,1:1 2:0,0,f531608cb360dc487e214d2471e94a6bcd59adce7352a4d76bb4ca668b88e03b
+1c74c4f,t18-interrupt,3,success,1:1 2:0 again:ok/10-19/lost-0/none r:error/0-9/lost-0/none,n2,1:1 2:0,0,805fb22d2dfb3b3a974a6e960a3688a0614745b70dc02cc11319c6d3bb5b89d3
+1c74c4f,t18-late-error,1,success,1:1 2:0 again:ok/2-19/lost-0/none r:error/0-1/lost-0/none,n2,1:1 2:0,0,406e9c86f2e4bf9ce99045c54b4b18dd865c84eed6dac4cde25196728d362a59
+1c74c4f,t18-late-error,2,success,1:1 2:0 again:ok/2-19/lost-0/none r:error/0-1/lost-0/none,n2,1:1 2:0,0,22019dffc319c566464cfcf2e4ab8be1089b8aec43dd41ae8dc3d39de04c3d81
+1c74c4f,t18-late-error,3,success,1:1 2:0 again:ok/2-19/lost-0/none r:error/0-1/lost-0/none,n2,1:1 2:0,0,1853a830f8c6f6b2458b18cdc8c841a938cb031dea13d7ffbe3a349df68a1b51
+1c74c4f,t3-full-for-good,1,success,1:0 2:inconclusive r:running/0-19/lost-0/-,,1:0 2:0,0,2b73f7775603d7ba524ce29b1d9183bf4fe83af26e07b3d2b067ba1355d3e8b7
+1c74c4f,t3-full-for-good,2,success,1:0 2:inconclusive r:running/0-19/lost-0/-,,1:0 2:0,0,35663a40f9ce93e123588f924d9d8b3ea28aba21405d523f433bb29b42aa6526
+1c74c4f,t3-full-for-good,3,success,1:0 2:inconclusive r:running/0-19/lost-0/-,,1:0 2:0,0,0dfe5dc50353eedaccf76f686d2c9318718abe1563ba20b4215ca8890e0d2ae3
+1c74c4f,t3-gap,1,success,"1:0 2:failed r:ok/0-19,40-59/lost-20/lost-records",,1:0 2:0,0,3c831e76f27d6f12396aa50bf744b877dc39aaf3f15489ca4b70ee7a369e6a4c
+1c74c4f,t3-gap,2,success,"1:0 2:failed r:ok/0-19,40-59/lost-20/lost-records",,1:0 2:0,0,ac464caa954862f953e880bc17eb9b7c4bd6c3ed49f64aeb5c488b32d67f8ac6
+1c74c4f,t3-gap,3,success,"1:0 2:failed r:ok/0-19,40-59/lost-20/lost-records",,1:0 2:0,0,62733e8ad229a413be2d054ee2fd598437843059fd69123e6a78ccec350cffd5
+1c74c4f,t3-hidden-fault,1,success,"1:0 2:failed r:ok/0-19,40-59/lost-20/lost-records",,1:0 2:0,0,2612c2ce4582da3403e65abe9f3ba0e61ac87b2620583ade565998d795651854
+1c74c4f,t3-hidden-fault,2,success,"1:0 2:failed r:ok/0-19,40-59/lost-20/lost-records",,1:0 2:0,0,30841e7fadc134d9158c15230403dad714b4823d95117b87e234ddd42ad02be6
+1c74c4f,t3-hidden-fault,3,success,"1:0 2:failed r:ok/0-19,40-59/lost-20/lost-records",,1:0 2:0,0,65dfef313bbe611070b5fab15c523b8bbfb4d3a0cfe78ce649997d9c9490ca73
+1c74c4f,t4-same-name,1,success,1:0 2:0 r:ok/0-19/lost-0/none r-2:ok/0-19/lost-0/none,,1:0 2:0,0,8acaeebb2ee1c78ef417f22f67b615bf3e4bff99f64611316555b894fd9bad4c
+1c74c4f,t4-same-name,2,success,1:0 2:0 r:ok/0-19/lost-0/none r-2:ok/0-19/lost-0/none,,1:0 2:0,0,51a9859ddc6cf44ff8e1caea14e853f401cafd0105c434a5bf3da87cbaa08b18
+1c74c4f,t4-same-name,3,success,1:0 2:0 r:ok/0-19/lost-0/none r-2:ok/0-19/lost-0/none,,1:0 2:0,0,dedf270f7bb6329fb128fcb3a4386f6ed91a35549c3eee0fbe50807911b6892f
+1c74c4f,t4-same-name-later,1,success,1:0 2:0 r:ok/0-19/lost-0/none r-2:ok/0-19/lost-0/none,,1:0 2:0,0,a1195d673af02aecd260ee27fbd16ff40de88e8f99c0ca08342c6c3c90859422
+1c74c4f,t4-same-name-later,2,success,1:0 2:0 r:ok/0-19/lost-0/none r-2:ok/0-19/lost-0/none,,1:0 2:0,0,b67159c938dea71053c8b5e0bfd607ad68956238d73faac92eba37e404b93b9b
+1c74c4f,t4-same-name-later,3,success,1:0 2:0 r:ok/0-19/lost-0/none r-2:ok/0-19/lost-0/none,,1:0 2:0,0,87dc703ea1c97ada5ea8291c21597ce760c718e8e9662b05312796dc33677129
+1c74c4f,t5-digests-known,1,success,1:0 2:0 3:0 4:0 a@1=x a@2=y,,1:0 2:0 3:0 4:0,0,fe27d23ab031190d9b5690ee6c224b265cff44d136d7538fe95b0a432bd005a0
+1c74c4f,t5-digests-known,2,success,1:0 2:0 3:0 4:0 a@1=x a@2=y,,1:0 2:0 3:0 4:0,0,7a481a0b6ebd2a124e6566b9a23be031e3b405d207cc5478366ae9dc1b0ed521
+1c74c4f,t5-digests-known,3,success,1:0 2:0 3:0 4:0 a@1=x a@2=y,,1:0 2:0 3:0 4:0,0,d98f39f249d28ec2876fa5f688af1b3aef81e53c1a827b01a06c27544ff3c570
+1c74c4f,t5-first-time,1,success,1:0 2:0 a@1=x a@2=y,,1:0 2:0,0,ea68d7b9871d260fb9b5d0ddac69798acb3ce4ec164ba8f4eac55c392b3b0825
+1c74c4f,t5-first-time,2,success,1:0 2:0 a@1=x a@2=y,,1:0 2:0,0,a78450bfc57ce9695677d6818a3a7b1baed16505cd8d12a8522cd7d357f2808b
+1c74c4f,t5-first-time,3,success,1:0 2:0 a@1=x a@2=y,,1:0 2:0,0,b6f3570f9a2d82e864fead5738fcabc43de14555f0860ace078a302fd33ddade
+1c74c4f,t6-killed-before-the-last-batch,1,success,1:killed 2:inconclusive r:ok/0-39/lost-0/-,,1:-9 2:0,0,f993fa069d11e05b2cd95a86ccb83afabe7a6bfeb64f55f8d344948da16897d7
+1c74c4f,t6-killed-before-the-last-batch,2,success,1:killed 2:inconclusive r:ok/0-39/lost-0/-,,1:-9 2:0,0,73f887e83bf18722fc5d2300180078091dc3a1d35cb8e42f5f44da90b4829bba
+1c74c4f,t6-killed-before-the-last-batch,3,success,1:killed 2:inconclusive r:ok/0-39/lost-0/-,,1:-9 2:0,0,c4f6793eb56989623a6dace697f1b5412a4358ee1bfcfceb70d0a6f54c24b8b8

@@ -585,7 +585,7 @@ plans record.
           - [x] NeuralSurgeon repaired T15 and T16 ([fifth request](../06-experiments/neuralsurgeon-fifth-request.md)), merged as `1c74c4f`. Tested on Linux ([EXP-0098](../06-experiments/EXP-0098-neuralsurgeon-findings-file-linux.md)).
           - [x] A third model, `neuralsurgeon-run-1c74c4f`, reviewed and corrected ([EXP-0099](../06-experiments/EXP-0099-neuralsurgeon-settled-model.md)).
           - [ ] NeuralSurgeon repairs T17 to T19 ([sixth request](../06-experiments/neuralsurgeon-sixth-request.md)). Not urgent, and N2 need not wait. A repaired commit gets a new model name only if N3 needs it.
-          - [ ] N2: a harness in NeuralSurgeon, draft pull request [Marioiubas/NeuralSurgeon#16](https://github.com/Marioiubas/NeuralSurgeon/pull/16) ([EXP-0100](../06-experiments/EXP-0100-neuralsurgeon-harness.md)). Built and reviewed; its Linux CI must pass.
+          - [x] N2: a harness in NeuralSurgeon, draft pull request [Marioiubas/NeuralSurgeon#16](https://github.com/Marioiubas/NeuralSurgeon/pull/16) ([EXP-0100](../06-experiments/EXP-0100-neuralsurgeon-harness.md)). Built and reviewed, and its Linux CI passes. A draft; not to be merged without the owner's word.
           - [ ] Before N3: commits with 64 digits in the campaign schema of IntelligenceOS, and in Chronos's `campaign_run.rs` and `corpus_run.rs`. All three take only 40.
           - [ ] N3 to N5.
         - [ ] The owner decides whether the Chronos repository stays public.

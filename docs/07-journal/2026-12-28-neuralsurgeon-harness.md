@@ -23,7 +23,7 @@ tags: [chronos]
 
 ## Next
 
-The pull request's Linux CI. Then N3, on the owner's word.
+The pull request's Linux CI passed later on the same day, with the same 318 results. N3 comes next, on the owner's word.
 
 ## AI assistance
 

@@ -15,11 +15,11 @@ The three models of NeuralSurgeon ([EXP-0096](EXP-0096-neuralsurgeon-run-record-
 
 ## Answer
 
-**Yes, on this machine.** All 318 runs, each known scenario three times at each commit, gave what the models say. Each run repeated its steps exactly. T1 and T3 to T5, which N2 asks for, came true at the commit where they were found, and T6 as well.
+**Yes, on two machines: here and in Linux CI.** On each, all 318 runs, each known scenario three times at each commit, gave what the models say. Each run repeated its steps exactly. T1 and T3 to T5, which N2 asks for, came true at the commit where they were found, and T6 as well.
 
 **It notices a misplaced fault,** after an [AI review](ai-review-neuralsurgeon-harness.md) showed that the first version did not always.
 
-**Linux CI has not run yet.** The jobs of the draft pull request were waiting for a machine when this was written. N2 is done only when they have passed.
+**So N2 is done.** The two machines agree with each other as well: the same outcome, failed checks, exit statuses and order of steps in all 318.
 
 ## Kinds of result
 
@@ -37,7 +37,7 @@ Nothing here is an observation of production. **All 39 results were known before
 | NeuralSurgeon, research pins | `6f4e202382d7b98fb6249fb90953b52b5bff42d5471436ad369a3bf9d4aab941`, `de4f3687d6dcc5035ac9fdf4fbbe1f4e749a066bc4fac85b3dbc1972eff77eb4`, `1c74c4f7d6024c1297a49c81cb1db77612b20c1a022ec23918d7931c6322f0af` |
 | The harness | NeuralSurgeon branch `claude/chronos-run-harness`, `d4fa151f54449cae50f253e94a033e752178367b3d83c35e4b256cc0cbf4d907` (later commits change its README only), draft pull request [Marioiubas/NeuralSurgeon#16](https://github.com/Marioiubas/NeuralSurgeon/pull/16) |
 | Models | Chronos `d715fd10cee0fcf130628731017f861e62e9d62b`, the three of EXP-0099, unchanged |
-| Machines | This container: Linux x86_64, 4 cores, Python 3.13.18, torch 2.16.0+cpu. CI: not run yet |
+| Machines | This container: Linux x86_64, 4 cores, Python 3.13.18, torch 2.16.0+cpu. [CI](https://github.com/Marioiubas/NeuralSurgeon/actions/runs/52281682379): GitHub's Linux x86_64, Python 3.13.18, torch 2.16.0+cpu, harness at `78c55f1b64c41dd379c455cfd3fb32687f5e992e18e0bdfbe7cdc22dc5d220ae` |
 
 The pins accept nothing. The Alpha 001 pin of NeuralSurgeon is not touched.
 
@@ -51,6 +51,8 @@ The pins accept nothing. The Alpha 001 pin of NeuralSurgeon is not touched.
 ## Results
 
 ### The known scenarios
+
+The same numbers here and in CI:
 
 | | `6f4e202` | `de4f368` | `1c74c4f` |
 |---|---|---|---|
@@ -73,7 +75,7 @@ The failures at `6f4e202` are T1, T3 to T6 and what the models added since. At `
 
 ### The harness's own check
 
-It puts faults one step too early, one too late and on the wrong side, uses coordinators that misbehave on purpose, and alters each piece of evidence. Each case must be noticed.
+It puts faults one step too early, one too late and on the wrong side, uses coordinators that misbehave on purpose, and alters each piece of evidence. Each case must be noticed. Here and in CI:
 
 | `6f4e202` | `de4f368` | `1c74c4f` |
 |---|---|---|
@@ -85,7 +87,7 @@ Twelve at `1c74c4f`, one run each: all count and agree with the model. They serv
 
 ### NeuralSurgeon's own tests
 
-`ruff` and `mypy` are clean. `pytest`: 497 passed, 3 skipped, 4 failed, because the command had a relative path in `PYTHONPATH`; with the full path the two files of these four pass. `neuralsurgeon zoo`: 35 of 35.
+`ruff` and `mypy` are clean. `pytest`: 497 passed, 3 skipped, 4 failed, because the command had a relative path in `PYTHONPATH`; with the full path the two files of these four pass. `neuralsurgeon zoo`: 35 of 35. In CI all eight jobs of NeuralSurgeon pass, on Python 3.10 to 3.13.
 
 ## What was wrong on the way
 
@@ -105,15 +107,16 @@ The [AI review](ai-review-neuralsurgeon-harness.md) has all findings and answers
 
 ## Limits
 
-One host each, one order of threads for each scenario, a CPU, and one process for each training. A power failure is not tried. `meta.json` holds a measured time, so its length still varies; no known scenario depends on it. The harness's README has the rest.
+Two hosts, both Linux on x86-64, one order of threads for each scenario, a CPU, and one process for each training. A power failure is not tried. `meta.json` holds a measured time, so its length still varies; no known scenario depends on it. The harness's README has the rest.
 
 ## Raw evidence
 
 - [`results.csv`](data/exp-0100/results.csv): every run with its outcome, failed checks, exit statuses, the exit status of `chronos compare`, and the digest of its observation.
+- [`ci-results.csv`](data/exp-0100/ci-results.csv): the same for the runs in CI.
 - [`observations/`](data/exp-0100/observations): the first run of each scenario at each commit.
-- [`check-found.txt`](data/exp-0100/check-found.txt), [`check-repaired.txt`](data/exp-0100/check-repaired.txt), [`check-settled.txt`](data/exp-0100/check-settled.txt): the harness's own check.
+- [`check-found.txt`](data/exp-0100/check-found.txt), [`check-repaired.txt`](data/exp-0100/check-repaired.txt), [`check-settled.txt`](data/exp-0100/check-settled.txt): the harness's own check. In CI: [`ci-check-found.txt`](data/exp-0100/ci-check-found.txt), [`ci-check-repaired.txt`](data/exp-0100/ci-check-repaired.txt), [`ci-check-settled.txt`](data/exp-0100/ci-check-settled.txt).
 
-The run directories, 64 MB for each commit, are not in the repository. CI keeps its own for 30 days.
+The run directories, 64 MB for each commit, are not in the repository. CI keeps its own, with the logs and exit status of every process, [as three artifacts](https://github.com/Marioiubas/NeuralSurgeon/actions/runs/52281682379) until 2027-01-27.
 
 ```sh
 tests/chronos-run/build.sh 1c74c4f7d6024c1297a49c81cb1db77612b20c1a022ec23918d7931c6322f0af build

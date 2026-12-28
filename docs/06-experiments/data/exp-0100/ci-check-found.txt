@@ -1,0 +1,158 @@
+ok   wrong: NoRoomEver in t3-gap: the disk was full, and the write to runs/r/stats/part-00002.parquet.tmp did not say so
+ok   wrong: FullForLonger in t3-gap: the disk was not full, and the write to runs/r/stats/part-00004.parquet.tmp did not say so
+ok   wrong: ShortPause in queue-too-long: fault 1 (pause before write-stats 1): the thread went on at tick 18
+ok   wrong: ShortPause in n8-same-adapter: fault 1 (pause before clear-copy 1): the thread went on at tick 54
+ok   wrong: ReadsWrongly in t3-gap: fault 1 (full before write-stats 2): the thread was at open runs/r/stats/part-00002.parquet.tmp ; fault 1 (room before write-stats 4): the thread was at open runs/r/stats/part-00004.parquet.tmp 
+ok   wrong: ReadsWrongly in n1-record-cut-short: fault 3 (kill before write-record 1): the thread was at open home/registry/adapters/ad_a51ee1f7d3b2d463.json.tmp 
+ok   altered: control-resume-between-changes at rename-snapshot, for n1: fails n1
+ok   altered: control-resume-between-changes at rename-stats, for n1: fails n1 n4
+ok   altered: control-one-after-the-other at rename-final-meta, for n1: fails n1
+ok   altered: control-resume-between-changes at optimizer-step, for n2: fails n2
+ok   altered: control-resume-between-changes at optimizer-step, for n2: fails n2
+ok   altered: control-resume-between-changes at optimizer-step, for n2: fails n2
+ok   altered: control-resume-between-changes at load-state, for n2: fails n2
+ok   altered: fallback-without-state at load-state, for n3: fails n2 n3
+ok   altered: control-resume-between-changes at load-state, for n3: fails n3
+ok   altered: control-one-after-the-other at join, for n4: fails n4 n5
+ok   altered: control-one-after-the-other at join, for n4: fails n4 n5
+ok   altered: control-one-after-the-other at analyze, for n5: fails n5
+ok   altered: control-two-names at make-dir claim-dir, for n6: fails n6
+ok   altered: control-register-in-turn at rename-record, for n7: fails n7
+ok   altered: control-register-in-turn at rename-record, for n7: fails n7
+ok   altered: control-register-in-turn at rename-record, for n8: fails n8
+ok   altered: control-register-in-turn at rename-record, for n8: fails n8
+ok   altered: a training that was never interrupted: step 0 of command 2, never interrupted, is not that of the reference
+ok   whole step: kill after append-event: all of it was done
+ok   evidence: kill after append-event 0, words: fault 1 (kill after append-event 0): the thread was at step elsewhere 1
+ok   evidence: kill after append-event 0, due later: fault 1 (kill after append-event 0): it was tick 11, and the fault is due at tick 12
+ok   evidence: kill after append-event 0, came before: fault 1 (kill after append-event 0): the thread was at this step at tick 2 already
+ok   evidence: kill after append-event 0, loop: fault 1 (kill after append-event 0): the loop had done step 1
+ok   evidence: kill after append-event 0, status: fault 1 (kill after append-event 0): the process ended with 0
+ok   evidence: kill after append-event 0, later calls: fault 1 (kill after append-event 0): the process went on
+ok   evidence: kill after append-event 0, disk: fault 1 (kill after append-event 0): the event is not the last in events.jsonl
+ok   evidence: kill after append-event 0, within the step: fault 1 (kill after append-event 0): the step was not over: the thread was at write runs/r/events.jsonl 
+ok   wrong: StopsAtOnce at append-event: fault 1 (kill after append-event 0): the step was not over: the thread was at write runs/r/events.jsonl 
+ok   evidence: fallback-without-state: kill before open-state 10, words: fault 1 (kill before open-state 10): the thread was at step elsewhere 1
+ok   evidence: fallback-without-state: kill before open-state 10, due later: fault 1 (kill before open-state 10): it was tick 55, and the fault is due at tick 56
+ok   evidence: fallback-without-state: kill before open-state 10, came before: fault 1 (kill before open-state 10): the thread was at this step at tick 2 already
+ok   evidence: fallback-without-state: kill before open-state 10, loop: fault 1 (kill before open-state 10): the loop had done step 11
+ok   evidence: fallback-without-state: kill before open-state 10, status: fault 1 (kill before open-state 10): the process ended with 0
+ok   evidence: fallback-without-state: kill before open-state 10, later calls: fault 1 (kill before open-state 10): the process went on
+ok   evidence: fallback-without-state: kill before open-state 10, disk: fault 1 (kill before open-state 10): there is a temporary state already
+ok   evidence: killed-while-two-train: kill after write-state 5, words: fault 1 (kill after write-state 5): the thread was at step elsewhere 1
+ok   evidence: killed-while-two-train: kill after write-state 5, due later: fault 1 (kill after write-state 5): it was tick 35, and the fault is due at tick 36
+ok   evidence: killed-while-two-train: kill after write-state 5, came before: fault 1 (kill after write-state 5): the thread was at this step at tick 2 already
+ok   evidence: killed-while-two-train: kill after write-state 5, loop: fault 1 (kill after write-state 5): the loop had done step 6
+ok   evidence: killed-while-two-train: kill after write-state 5, status: fault 1 (kill after write-state 5): the process ended with 0
+ok   evidence: killed-while-two-train: kill after write-state 5, later calls: fault 1 (kill after write-state 5): the process went on
+ok   evidence: killed-while-two-train: kill after write-state 5, call failed: fault 1 (kill after write-state 5): the last thing it did to its state was open
+ok   evidence: killed-while-two-train: kill after write-state 5, disk: fault 1 (kill after write-state 5): there is no complete temporary state
+ok   evidence: n1-record-cut-short: pause before clear-copy 1, words: fault 1 (pause before clear-copy 1): the thread was at step elsewhere 1
+ok   evidence: n1-record-cut-short: pause before clear-copy 1, due later: fault 1 (pause before clear-copy 1): it was tick 53, and the fault is due at tick 54
+ok   evidence: n1-record-cut-short: pause before clear-copy 1, came before: fault 1 (pause before clear-copy 1): the thread was at this step at tick 2 already
+ok   evidence: n1-record-cut-short: pause before rename-record 1, words: fault 2 (pause before rename-record 1): the thread was at step elsewhere 1
+ok   evidence: n1-record-cut-short: pause before rename-record 1, due later: fault 2 (pause before rename-record 1): it was tick 62, and the fault is due at tick 63
+ok   evidence: n1-record-cut-short: pause before rename-record 1, call failed: fault 2 (pause before rename-record 1): the last thing it did to its record was open
+ok   evidence: n1-record-cut-short: pause before rename-record 1, disk: fault 2 (pause before rename-record 1): there is no complete temporary record
+ok   evidence: n1-record-cut-short: kill before write-record 1, words: fault 3 (kill before write-record 1): the thread was at step elsewhere 1
+ok   evidence: n1-record-cut-short: kill before write-record 1, due later: fault 3 (kill before write-record 1): it was tick 66, and the fault is due at tick 67
+ok   evidence: n1-record-cut-short: kill before write-record 1, status: fault 3 (kill before write-record 1): the process ended with 0
+ok   evidence: n1-record-cut-short: kill before write-record 1, later calls: fault 3 (kill before write-record 1): the process went on
+ok   evidence: n1-record-cut-short: kill before write-record 1, call failed: fault 3 (kill before write-record 1): the last thing it did to its record was nothing
+ok   evidence: n1-two-write-one-cache: pause before open-cache 1, words: fault 1 (pause before open-cache 1): the thread was at step elsewhere 1
+ok   evidence: n1-two-write-one-cache: pause before open-cache 1, due later: fault 1 (pause before open-cache 1): it was tick 4, and the fault is due at tick 5
+ok   evidence: n1-two-write-one-cache: pause before open-cache 1, came before: fault 1 (pause before open-cache 1): the thread was at this step at tick 2 already
+ok   evidence: n8-same-adapter: pause before clear-copy 1, words: fault 1 (pause before clear-copy 1): the thread was at step elsewhere 1
+ok   evidence: n8-same-adapter: pause before clear-copy 1, due later: fault 1 (pause before clear-copy 1): it was tick 53, and the fault is due at tick 54
+ok   evidence: n8-same-adapter: pause before clear-copy 1, came before: fault 1 (pause before clear-copy 1): the thread was at this step at tick 2 already
+ok   evidence: n8-same-adapter: kill after remove-files 1, words: fault 2 (kill after remove-files 1): the thread was at step elsewhere 1
+ok   evidence: n8-same-adapter: kill after remove-files 1, due later: fault 2 (kill after remove-files 1): it was tick 106, and the fault is due at tick 107
+ok   evidence: n8-same-adapter: kill after remove-files 1, status: fault 2 (kill after remove-files 1): the process ended with 0
+ok   evidence: n8-same-adapter: kill after remove-files 1, later calls: fault 2 (kill after remove-files 1): the process went on
+ok   evidence: n8-same-adapter: kill after remove-files 1, within the step: fault 2 (kill after remove-files 1): the step was not over: the thread was at write runs/r/events.jsonl 
+ok   evidence: queue-too-long: pause before write-stats 1, words: fault 1 (pause before write-stats 1): the thread was at step elsewhere 1
+ok   evidence: queue-too-long: pause before write-stats 1, due later: fault 1 (pause before write-stats 1): it was tick 17, and the fault is due at tick 18
+ok   evidence: queue-too-long: pause before write-stats 1, came before: fault 1 (pause before write-stats 1): the thread was at this step at tick 2 already
+ok   evidence: queue-too-long: pause before write-stats 1, call failed: fault 1 (pause before write-stats 1): the last thing it did to its stats was nothing
+ok   evidence: queue-too-long: pause before write-stats 1, disk: fault 1 (pause before write-stats 1): there is no empty temporary stats
+ok   evidence: t14-analyzed-then-killed: kill after rename-final-meta 40, words: fault 1 (kill after rename-final-meta 40): the thread was at step elsewhere 1
+ok   evidence: t14-analyzed-then-killed: kill after rename-final-meta 40, due later: fault 1 (kill after rename-final-meta 40): it was tick 65, and the fault is due at tick 66
+ok   evidence: t14-analyzed-then-killed: kill after rename-final-meta 40, came before: fault 1 (kill after rename-final-meta 40): the thread was at this step at tick 2 already
+ok   evidence: t14-analyzed-then-killed: kill after rename-final-meta 40, loop: fault 1 (kill after rename-final-meta 40): the loop had done step 40
+ok   evidence: t14-analyzed-then-killed: kill after rename-final-meta 40, status: fault 1 (kill after rename-final-meta 40): the process ended with 0
+ok   evidence: t14-analyzed-then-killed: kill after rename-final-meta 40, later calls: fault 1 (kill after rename-final-meta 40): the process went on
+ok   evidence: t14-analyzed-then-killed: kill after rename-final-meta 40, call failed: fault 1 (kill after rename-final-meta 40): the last thing it did to its final-meta was write
+ok   evidence: t14-analyzed-then-killed: kill after rename-final-meta 40, disk: fault 1 (kill after rename-final-meta 40): the final-meta is not there under its name
+ok   evidence: t14-analyzed-then-no-room: full before write-findings 1, words: fault 1 (full before write-findings 1): the thread was at step elsewhere 1
+ok   evidence: t14-analyzed-then-no-room: full before write-findings 1, due later: fault 1 (full before write-findings 1): it was tick 69, and the fault is due at tick 70
+ok   evidence: t14-analyzed-then-no-room: full before write-findings 1, came before: fault 1 (full before write-findings 1): the thread was at this step at tick 2 already
+ok   evidence: t14-analyzed-then-no-room: full before write-findings 1, call failed: fault 1 (full before write-findings 1): the last thing it did to its findings was nothing
+ok   evidence: t3-full-for-good: full before write-stats 2, words: fault 1 (full before write-stats 2): the thread was at step elsewhere 1
+ok   evidence: t3-full-for-good: full before write-stats 2, due later: fault 1 (full before write-stats 2): it was tick 55, and the fault is due at tick 56
+ok   evidence: t3-full-for-good: full before write-stats 2, came before: fault 1 (full before write-stats 2): the thread was at this step at tick 2 already
+ok   evidence: t3-full-for-good: full before write-stats 2, call failed: fault 1 (full before write-stats 2): the last thing it did to its stats was nothing
+ok   evidence: t3-full-for-good: full before write-stats 2, disk: fault 1 (full before write-stats 2): there is no empty temporary stats
+ok   evidence: t3-gap: full before write-stats 2, words: fault 1 (full before write-stats 2): the thread was at step elsewhere 1
+ok   evidence: t3-gap: full before write-stats 2, due later: fault 1 (full before write-stats 2): it was tick 47, and the fault is due at tick 48
+ok   evidence: t3-gap: full before write-stats 2, came before: fault 1 (full before write-stats 2): the thread was at this step at tick 2 already
+ok   evidence: t3-gap: full before write-stats 2, call failed: fault 1 (full before write-stats 2): the last thing it did to its stats was nothing
+ok   evidence: t3-gap: full before write-stats 2, disk: fault 1 (full before write-stats 2): there is no empty temporary stats
+ok   evidence: t3-gap: room before write-stats 4, words: fault 1 (room before write-stats 4): the thread was at step elsewhere 1
+ok   evidence: t3-gap: room before write-stats 4, due later: fault 1 (full before write-stats 2): it was tick 47, and the fault is due at tick 72; fault 1 (room before write-stats 4): it was tick 71, and the fault is due at tick 72
+ok   evidence: t3-gap: room before write-stats 4, came before: fault 1 (room before write-stats 4): the thread was at this step at tick 47 already
+ok   evidence: t3-gap: room before write-stats 4, call failed: fault 1 (room before write-stats 4): the last thing it did to its stats was nothing
+ok   evidence: t3-gap: room before write-stats 4, disk: fault 1 (room before write-stats 4): there is no empty temporary stats
+ok   evidence: t3-hidden-fault: full before write-stats 2, words: fault 1 (full before write-stats 2): the thread was at step elsewhere 1
+ok   evidence: t3-hidden-fault: full before write-stats 2, due later: fault 1 (full before write-stats 2): it was tick 47, and the fault is due at tick 48
+ok   evidence: t3-hidden-fault: full before write-stats 2, came before: fault 1 (full before write-stats 2): the thread was at this step at tick 2 already
+ok   evidence: t3-hidden-fault: full before write-stats 2, call failed: fault 1 (full before write-stats 2): the last thing it did to its stats was nothing
+ok   evidence: t3-hidden-fault: full before write-stats 2, disk: fault 1 (full before write-stats 2): there is no empty temporary stats
+ok   evidence: t3-hidden-fault: room before write-stats 4, words: fault 1 (room before write-stats 4): the thread was at step elsewhere 1
+ok   evidence: t3-hidden-fault: room before write-stats 4, due later: fault 1 (full before write-stats 2): it was tick 47, and the fault is due at tick 72; fault 1 (room before write-stats 4): it was tick 71, and the fault is due at tick 72
+ok   evidence: t3-hidden-fault: room before write-stats 4, came before: fault 1 (room before write-stats 4): the thread was at this step at tick 47 already
+ok   evidence: t3-hidden-fault: room before write-stats 4, call failed: fault 1 (room before write-stats 4): the last thing it did to its stats was nothing
+ok   evidence: t3-hidden-fault: room before write-stats 4, disk: fault 1 (room before write-stats 4): there is no empty temporary stats
+ok   evidence: t6-killed-before-the-last-batch: kill after rename-final-meta 40, words: fault 1 (kill after rename-final-meta 40): the thread was at step elsewhere 1
+ok   evidence: t6-killed-before-the-last-batch: kill after rename-final-meta 40, due later: fault 1 (kill after rename-final-meta 40): it was tick 49, and the fault is due at tick 50
+ok   evidence: t6-killed-before-the-last-batch: kill after rename-final-meta 40, came before: fault 1 (kill after rename-final-meta 40): the thread was at this step at tick 2 already
+ok   evidence: t6-killed-before-the-last-batch: kill after rename-final-meta 40, loop: fault 1 (kill after rename-final-meta 40): the loop had done step 40
+ok   evidence: t6-killed-before-the-last-batch: kill after rename-final-meta 40, status: fault 1 (kill after rename-final-meta 40): the process ended with 0
+ok   evidence: t6-killed-before-the-last-batch: kill after rename-final-meta 40, later calls: fault 1 (kill after rename-final-meta 40): the process went on
+ok   evidence: t6-killed-before-the-last-batch: kill after rename-final-meta 40, call failed: fault 1 (kill after rename-final-meta 40): the last thing it did to its final-meta was write
+ok   evidence: t6-killed-before-the-last-batch: kill after rename-final-meta 40, disk: fault 1 (kill after rename-final-meta 40): the final-meta is not there under its name
+ok   misplaced: fallback-without-state: kill before open-state 10, struck before scheduler-step 10: fault 1 (kill before open-state 10): the thread was at step scheduler-step 10
+ok   misplaced: fallback-without-state: kill before open-state 10, struck after open-state 10: fault 1 (kill before open-state 10): the thread was at write runs/r/snapshots/state-0000010.pt.tmp ; fault 1 (kill before open-state 10): the thread was at this step at tick 55 already
+ok   misplaced: killed-while-two-train: kill after write-state 5, struck after open-state 5: fault 1 (kill after write-state 5): the thread was at step open-state 5
+ok   misplaced: killed-while-two-train: kill after write-state 5, struck before write-state 5: fault 1 (kill after write-state 5): the thread was at step open-state 5
+ok   misplaced: n1-record-cut-short: pause before clear-copy 1, struck before read-record 1: fault 1 (pause before clear-copy 1): the thread was at step read-record 1
+ok   misplaced: n1-record-cut-short: pause before clear-copy 1, struck before make-copy 1: fault 1 (pause before clear-copy 1): the thread was at mkdir home/registry/adapter_files/ad_a51ee1f7d3b2d463.tmp ; fault 1 (pause before clear-copy 1): the thread was at this step at tick 53 already
+ok   misplaced: n1-record-cut-short: pause before rename-record 1, struck before write-record 1: fault 2 (pause before rename-record 1): the thread was at write home/registry/adapters/ad_a51ee1f7d3b2d463.json.tmp 
+ok   misplaced: n1-record-cut-short: pause before rename-record 1, struck before exit 1: fault 2 (pause before rename-record 1): the thread was at step exit 1; fault 2 (pause before rename-record 1): the thread was at this step at tick 62 already
+ok   misplaced: n1-record-cut-short: kill before write-record 1, struck before open-record 1: fault 3 (kill before write-record 1): the thread was at open home/registry/adapters/ad_a51ee1f7d3b2d463.json.tmp 
+ok   misplaced: n1-record-cut-short: kill before write-record 1, struck after write-record 1: fault 3 (kill before write-record 1): the thread was at rename home/registry/adapters/ad_a51ee1f7d3b2d463.json.tmp home/registry/adapters/ad_a51ee1f7d3b2d463.json; fault 3 (kill before write-record 1): the thread was at this step at tick 66 already
+ok   misplaced: n1-two-write-one-cache: pause before open-cache 1, struck before read-cache 2: fault 1 (pause before open-cache 2): the thread was at read home/cache/filehash.json 
+ok   misplaced: n1-two-write-one-cache: pause before open-cache 1, struck before write-cache 1: fault 1 (pause before open-cache 1): the thread was at write home/cache/filehash.json.tmp ; fault 1 (pause before open-cache 1): the thread was at this step at tick 4 already
+ok   misplaced: n8-same-adapter: pause before clear-copy 1, struck before read-record 1: fault 1 (pause before clear-copy 1): the thread was at step read-record 1
+ok   misplaced: n8-same-adapter: pause before clear-copy 1, struck before make-copy 1: fault 1 (pause before clear-copy 1): the thread was at mkdir home/registry/adapter_files/ad_a51ee1f7d3b2d463.tmp ; fault 1 (pause before clear-copy 1): the thread was at this step at tick 53 already
+ok   misplaced: n8-same-adapter: kill after remove-files 1, struck after fill-copy 1: fault 2 (kill after remove-files 1): the thread was at open home/registry/adapter_files/ad_a51ee1f7d3b2d463.tmp/adapter_config.json 
+ok   misplaced: n8-same-adapter: kill after remove-files 1, struck before remove-files 1: fault 2 (kill after remove-files 1): the thread was at open home/registry/adapter_files/ad_a51ee1f7d3b2d463.tmp/adapter_config.json 
+ok   misplaced: queue-too-long: pause before write-stats 1, struck before open-stats 1: fault 1 (pause before write-stats 1): the thread was at open runs/r/stats/part-00001.parquet.tmp 
+ok   misplaced: queue-too-long: pause before write-stats 1, struck before rename-stats 1: fault 1 (pause before write-stats 1): the thread was at rename runs/r/stats/part-00001.parquet.tmp runs/r/stats/part-00001.parquet; fault 1 (pause before write-stats 1): the thread was at this step at tick 17 already
+ok   misplaced: t14-analyzed-then-killed: kill after rename-final-meta 40, struck after write-final-meta 40: fault 1 (kill after rename-final-meta 40): the thread was at write runs/r/meta.json.tmp 
+ok   misplaced: t14-analyzed-then-killed: kill after rename-final-meta 40, struck before rename-final-meta 40: fault 1 (kill after rename-final-meta 40): the thread was at write runs/r/meta.json.tmp 
+ok   misplaced: t14-analyzed-then-no-room: full before write-findings 1, struck before open-findings 1: fault 1 (full before write-findings 1): the thread was at open runs/r/findings.json.tmp 
+ok   misplaced: t14-analyzed-then-no-room: full before write-findings 1, struck before exit 1: fault 1 (full before write-findings 1): the thread was at step exit 1; fault 1 (full before write-findings 1): the thread was at this step at tick 69 already
+ok   misplaced: t3-full-for-good: full before write-stats 2, struck before open-stats 2: fault 1 (full before write-stats 2): the thread was at open runs/r/stats/part-00002.parquet.tmp 
+ok   misplaced: t3-full-for-good: full before write-stats 2, struck before open-stats 3: fault 1 (full before write-stats 2): the thread was at open runs/r/stats/part-00003.parquet.tmp ; fault 1 (full before write-stats 2): the thread was at this step at tick 55 already
+ok   misplaced: t3-gap: full before write-stats 2, struck before open-stats 2: fault 1 (full before write-stats 2): the thread was at open runs/r/stats/part-00002.parquet.tmp 
+ok   misplaced: t3-gap: full before write-stats 2, struck before open-stats 3: fault 1 (full before write-stats 2): the thread was at open runs/r/stats/part-00003.parquet.tmp ; fault 1 (full before write-stats 2): the thread was at this step at tick 47 already
+ok   misplaced: t3-gap: room before write-stats 4, struck before open-stats 4: fault 1 (room before write-stats 4): the thread was at open runs/r/stats/part-00004.parquet.tmp 
+ok   misplaced: t3-gap: room before write-stats 4, struck before rename-stats 4: the disk of fault 1 never had room again
+ok   misplaced: t3-hidden-fault: full before write-stats 2, struck before open-stats 2: fault 1 (full before write-stats 2): the thread was at open runs/r/stats/part-00002.parquet.tmp 
+ok   misplaced: t3-hidden-fault: full before write-stats 2, struck before open-stats 3: fault 1 (full before write-stats 2): the thread was at open runs/r/stats/part-00003.parquet.tmp ; fault 1 (full before write-stats 2): the thread was at this step at tick 47 already
+ok   misplaced: t3-hidden-fault: room before write-stats 4, struck before open-stats 4: fault 1 (room before write-stats 4): the thread was at open runs/r/stats/part-00004.parquet.tmp 
+ok   misplaced: t3-hidden-fault: room before write-stats 4, struck before rename-stats 4: the disk of fault 1 never had room again
+ok   misplaced: t6-killed-before-the-last-batch: kill after rename-final-meta 40, struck after write-final-meta 40: fault 1 (kill after rename-final-meta 40): the thread was at write runs/r/meta.json.tmp 
+ok   misplaced: t6-killed-before-the-last-batch: kill after rename-final-meta 40, struck before rename-final-meta 40: fault 1 (kill after rename-final-meta 40): the thread was at write runs/r/meta.json.tmp 
+ok   96 pieces of evidence were altered, of 96
+157 of 157 as they should be
