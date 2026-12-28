@@ -1,0 +1,45 @@
+Second look at 5a0e9cd. Both repositories are unchanged. My files are in /tmp/claude-0/s/881417319849/scratchpad/review-n2/ (`sc/`, `out2/`–`out6/`, `mut.py`, `wit2.py`, `kn.py`).
+
+**All nine findings are repaired in the harness.** The corrections left two false doubts, one gap in `check_harness.py` and one untrue README line. I found no wrong pass and no wrong fail.
+
+## Findings
+
+**1. SHOULD FIX: a good run is called inconclusive if an event finds a full disk.** `witness.py:187`
+- This is new. `i-event-no-room` (1c74c4f): disk full before `write-snapshot` 2, kill after `append-event` 2.
+- Result: "the event is not the last in events.jsonl".
+- The model counts this run: `Appended[snapshot-failed 2, ok=false]`, `Killed[after=append-event 2]`. The step was done, and the event had no room.
+- N3's "full disk at every write" with a kill would hit it. A failed write to `events.jsonl` in the log should count as evidence.
+
+**2. SHOULD FIX: a kill after a contended `lock` is always inconclusive.** `witness.py:214` (`due`)
+- The old `earlier` had this too; I missed it.
+- `j-lock` (two registrations, kill n2 after `lock` 2): "the thread was at this step at tick 14 already".
+- Earlier attempts found the lock taken, so the step was not done. The model also kills at tick 26.
+
+**3. SHOULD FIX: `check_harness.py` does not notice missing entries in the witness's tables.**
+- `tampered` reads `witness.REACHED` and `witness.CALLS` to decide what to alter. If they are empty, those cases vanish.
+- With `REACHED = {}`, the cases drop from 45 to 43 (found) and from 26 to 25 (settled), all "ok".
+- With `CALLS = {}`: no failures either.
+- A fixed list of expected cases would close this.
+- The second-occasion test for "room" in `due` can also be removed unnoticed.
+
+**4. MINOR: README's `known.json` row is untrue for four entries.**
+- `n8-same-adapter` and `n1-record-cut-short` at de4f368 and 1c74c4f do not "name a step that the commit does not have". The model accepts all four.
+- I looked at three of them: the model gives `faults_not_struck: 2`. The harness on settled `n8-same-adapter` says "did not strike" twice.
+
+**5. MINOR: `--known NAME` crashes if the name is not known at that commit.** `harness.py:372`: `--known t18-late-error` at 6f4e202 ends in `KeyError`, after the run.
+
+**6. MINOR: a kill after `optimizer-step` is slightly late when a snapshot is due.** `l-snap`: NeuralSurgeon's `mkdir snapshots` and the `unlink` of `state-2` have already run. Both failed here (EEXIST, ENOENT), so nothing changed.
+
+## What held
+- `claim-dir`, `append-event` 0 and the heartbeat of `optimizer-step` 2 are now complete at the kill. `scheduler-step` 1 did not take in the next heartbeat.
+- Freeing the disk early and ignoring `at` are both inconclusive now, for the right reason.
+- With `writing`, `due`, the kill half of `effect`, `place` or `is_step` disabled, `evidence` reports failures: 11, 14, 8, 23 and 1 of 45 on found.
+- `n4` with nothing trained: `not_exercised`.
+- A resume killed while loading: `n2` passes. If I make the newest complete snapshot another one, `n3` fails as it should.
+- `build.sh` refuses an existing source, and an altered digest in `build.json` is refused.
+- `known.json` equals `chronos predict` in every outcome, check and measurement (106 entries). Seven of de4f368's passed with `--known`.
+
+## Not checked
+- The workflow on GitHub. The build now has no token, so it needs all three pins in the branch's history. My clone is shallow: 6f4e202 is a parent of de4f368, but I could not confirm that de4f368 is an ancestor of 1c74c4f. If it is not, `build.sh` fetches without a token, which fails for a private repository.
+- A complete `check_harness.py` run, all 39 scenarios, and arm64.
+- The CI time with three `--known` runs each.

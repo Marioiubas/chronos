@@ -142,6 +142,16 @@ Each is finished and reported before the next. N1 and N3 change only Chronos.
 - **`n2` excuses the learning rate alone,** and only where a warning or the README says that it may be wrong. Everything else has to be exact.
 - **It needs six ways to leave a loop,** because the program sees only three of them.
 
+### N2 as built
+
+The harness is [Marioiubas/NeuralSurgeon#16](https://github.com/Marioiubas/NeuralSurgeon/pull/16), a draft ([EXP-0100](../06-experiments/EXP-0100-neuralsurgeon-harness.md)).
+
+- **A thread asks before each step,** through a library loaded with `LD_PRELOAD` and Python's `sys.monitoring`. Nothing in `neuralsurgeon/` changes or is replaced. One thread runs at a time, in the order of the model's clock.
+- **A second part looks up again where each fault struck,** from evidence the first part does not make. Where they do not agree the run does not count.
+- **It runs only what is known:** the 39 scenarios of N1 at the three commits. A result that differs fails CI. New scenarios are N3's.
+- **A kill "after" a step waits for the end of the step.** The first version did not, and [the review](../06-experiments/ai-review-neuralsurgeon-harness.md) found it.
+- **It runs on Linux only,** because of the library.
+
 ### Rules that stay as they are
 
 - **The affected repository repairs.** Chronos reports, and proposes no patch in the same change.

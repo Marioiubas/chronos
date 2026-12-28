@@ -145,7 +145,8 @@ first repairs, and `neuralsurgeon-run-1c74c4f` after the later ones: a missing s
 ([EXP-0099](../docs/06-experiments/EXP-0099-neuralsurgeon-settled-model.md)). A tick is one step of a thread. The workload is `train` and `resume`, which may end early in six ways, `analyze`, `hash`, `register` and `judge` (what IntelligenceOS makes of the
 run); the faults are `kill`, `pause` and `full`, a disk without room, and each names its step. The mathematics of training is not modelled: two trainings are
 the same if the same went into them. It is a simulated result, not NeuralSurgeon's code
-([EXP-0096](../docs/06-experiments/EXP-0096-neuralsurgeon-run-record-model.md)).
+([EXP-0096](../docs/06-experiments/EXP-0096-neuralsurgeon-run-record-model.md)). A harness in NeuralSurgeon runs the real program in the same scenarios
+([EXP-0100](../docs/06-experiments/EXP-0100-neuralsurgeon-harness.md)).
 
 ## The ComputeMesh 1.2.1 model (IntelligenceOS I3)
 

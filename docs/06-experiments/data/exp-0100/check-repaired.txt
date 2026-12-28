@@ -1,0 +1,50 @@
+ok   altered: control-resume-between-changes at rename-snapshot, for n1: fails n1
+ok   altered: control-resume-between-changes at rename-stats, for n1: fails n1 n4
+ok   altered: control-one-after-the-other at rename-final-meta, for n1: fails n1
+ok   altered: control-resume-between-changes at optimizer-step, for n2: fails n2
+ok   altered: control-resume-between-changes at optimizer-step, for n2: fails n2
+ok   altered: control-resume-between-changes at optimizer-step, for n2: fails n2
+ok   altered: control-resume-between-changes at load-state, for n2: fails n2
+ok   altered: fallback-without-state at load-state, for n3: fails n3
+ok   altered: control-resume-between-changes at load-state, for n3: fails n3
+ok   altered: control-one-after-the-other at join, for n4: fails n4 n5
+ok   altered: control-one-after-the-other at join, for n4: fails n4 n5
+ok   altered: control-one-after-the-other at analyze, for n5: fails n5
+ok   altered: control-two-names at make-dir claim-dir, for n6: fails n6
+ok   altered: control-register-in-turn at rename-record, for n7: fails n7
+ok   altered: control-register-in-turn at rename-record, for n7: fails n7
+ok   altered: control-register-in-turn at rename-record, for n8: fails n8
+ok   altered: control-register-in-turn at rename-record, for n8: fails n8
+ok   altered: a training that was never interrupted: step 0 of command 2, never interrupted, is not that of the reference
+ok   whole step: kill after claim-dir: all of it was done
+ok   evidence: kill after claim-dir 1, words: fault 1 (kill after claim-dir 1): the thread was at step elsewhere 1
+ok   evidence: kill after claim-dir 1, due later: fault 1 (kill after claim-dir 1): it was tick 2, and the fault is due at tick 3
+ok   evidence: kill after claim-dir 1, status: fault 1 (kill after claim-dir 1): the process ended with 0
+ok   evidence: kill after claim-dir 1, later calls: fault 1 (kill after claim-dir 1): the process went on
+ok   evidence: kill after claim-dir 1, within the step: fault 1 (kill after claim-dir 1): the step was not over: the thread was at write runs/r/events.jsonl 
+ok   wrong: StopsAtOnce at claim-dir: fault 1 (kill after claim-dir 1): it had made no run directory
+ok   whole step: kill after append-event: all of it was done
+ok   evidence: kill after append-event 0, words: fault 1 (kill after append-event 0): the thread was at step elsewhere 1
+ok   evidence: kill after append-event 0, due later: fault 1 (kill after append-event 0): it was tick 10, and the fault is due at tick 11
+ok   evidence: kill after append-event 0, came before: fault 1 (kill after append-event 0): the thread was at this step at tick 2 already
+ok   evidence: kill after append-event 0, loop: fault 1 (kill after append-event 0): the loop had done step 1
+ok   evidence: kill after append-event 0, status: fault 1 (kill after append-event 0): the process ended with 0
+ok   evidence: kill after append-event 0, later calls: fault 1 (kill after append-event 0): the process went on
+ok   evidence: kill after append-event 0, disk: fault 1 (kill after append-event 0): the event is not the last in events.jsonl
+ok   evidence: kill after append-event 0, within the step: fault 1 (kill after append-event 0): the step was not over: the thread was at write runs/r/events.jsonl 
+ok   wrong: StopsAtOnce at append-event: fault 1 (kill after append-event 0): the step was not over: the thread was at write runs/r/events.jsonl 
+ok   whole step: kill after optimizer-step: all of it was done
+ok   evidence: kill after optimizer-step 2, words: fault 1 (kill after optimizer-step 2): the thread was at step elsewhere 1
+ok   evidence: kill after optimizer-step 2, due later: fault 1 (kill after optimizer-step 2): it was tick 12, and the fault is due at tick 13
+ok   evidence: kill after optimizer-step 2, came before: fault 1 (kill after optimizer-step 2): the thread was at this step at tick 2 already
+ok   evidence: kill after optimizer-step 2, loop: fault 1 (kill after optimizer-step 2): the loop had done step 3
+ok   evidence: kill after optimizer-step 2, status: fault 1 (kill after optimizer-step 2): the process ended with 0
+ok   evidence: kill after optimizer-step 2, later calls: fault 1 (kill after optimizer-step 2): the process went on
+ok   evidence: kill after optimizer-step 2, within the step: fault 1 (kill after optimizer-step 2): the step was not over: the thread was at write runs/r/events.jsonl 
+ok   wrong: StopsAtOnce at optimizer-step: fault 1 (kill after optimizer-step 2): the step was not over: the thread was at open runs/r/control/live.json.7495-a0440b06.tmp 
+ok   20 pieces of evidence were altered, of 20
+45 of 45 as they should be
+
+real	1m3.491s
+user	3m44.787s
+sys	0m16.172s

@@ -9,7 +9,14 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-28, a model of NeuralSurgeon's repaired `main`)
+## Latest (2026-12-28, a harness for the real NeuralSurgeon)
+
+- **N2 is built and reviewed, and is the draft pull request [Marioiubas/NeuralSurgeon#16](https://github.com/Marioiubas/NeuralSurgeon/pull/16)** ([EXP-0100](../06-experiments/EXP-0100-neuralsurgeon-harness.md), [AI review](../06-experiments/ai-review-neuralsurgeon-harness.md)). All 318 runs agree with the models on one machine.
+- **Its Linux CI must pass before N2 is done.** Then put the CI results into EXP-0100, and tick the box in the backlog.
+- **Do not merge it.** The owner has allowed a draft only.
+- **Next, on the owner's word: N3.** First commits with 64 digits in the campaign formats.
+
+## Before (2026-12-28, a model of NeuralSurgeon's repaired `main`)
 
 - **The third model, `neuralsurgeon-run-1c74c4f`, is built** ([EXP-0099](../06-experiments/EXP-0099-neuralsurgeon-settled-model.md), [AI review](../06-experiments/ai-review-neuralsurgeon-settled-model.md)). The three models and their 39 scenarios do not change from now on.
 - **The owner has the [sixth request](../06-experiments/neuralsurgeon-sixth-request.md) to paste:** T17 to T19, rare and not urgent.

@@ -1,0 +1,65 @@
+Review of tests/chronos-run at 18e60bf. Both repositories are unchanged. My files are in /tmp/claude-0/s/881417319849/scratchpad/review-n2/ (`sc/` scenarios, `out/` runs, `mut.py`, `wit.py`, `cmp.py`).
+
+## Findings
+
+**1. MUST FIX: a "kill after" can strike before the step is done, and the run counts.** `coordinator.py:297`, `witness.py:152`
+- With `kill_after`, `go_on` stops at the first file call that `meaning()` does not name. For announced steps, that call can be the step's own work. `place()` only demands evidence for steps in `CALLS`.
+- `a-claim` (1c74c4f, kill after `claim-dir`): `success`, `injected: kill after claim-dir 1`. But `world/runs` is empty and the call log is empty. The model has `DirReady[dir=r, made=true]`, and `chronos compare` reports 2 discrepancies (outcome, run_directories). This is the N2 row's own "shown wrong if".
+- `b-event` (kill after `append-event` 0): `success`, but `events.jsonl` is empty. The model has `Appended[snapshot 0, ok=true]`, and compare reports no discrepancy. Only the first event of a file is affected; `append-event` 2 was written.
+- `h-beat` (kill after `optimizer-step` 2, tick 8): `live.json` still shows tick 7. The model puts the heartbeat in that step.
+- None of the 39 scenarios kills after these three steps. "A kill at every step" in N3/N4 would.
+
+**2. MUST FIX: `build.sh` can label one commit's source as another's.** `build.sh:13`
+- If `BUILD/source` exists it is kept, but `build.json` gets the new pin.
+- I built 1c74c4f and then de4f368 into one directory. `build.json` says de4f368; `source/` is identical to settled's.
+- `harness.py --any-pin t13-stop` there: `success`, fails `-`, revision de4f368. The real de4f368 build fails `n2`.
+- `source_sha256` is recorded but never compared. An interrupted extraction is also kept. CI is not affected (fresh directories).
+
+**3. SHOULD FIX: the witness does not check the end of a full disk, or `at`.** `coordinator.py:370`, `witness.py:176-211`
+- The "room" strike takes step and number from where the thread is, not from the scenario, so `place()` compares it with itself. `earlier()` skips it too.
+- A coordinator subclass that frees the disk at `write-stats` 3 instead of 4 in `t3-gap`: `success []`, outcome `0-19,30-59` instead of `0-19,40-59`.
+- A subclass that ignores `at` (scenario `g-at`, at 15) strikes at tick 10: `success []`.
+- The unmodified coordinator did both correctly. The gap is in the guard, and README's "exactly the writes between the two named steps" is not enforced.
+- `check_harness.py:243` skips "room", so its own check cannot show this.
+
+**4. SHOULD FIX: `check_harness.py` does not test most of the witness's evidence.**
+- `misplaced` compares the thread's words with the scenario's name. In the author's three logs (`nsh/chk-*.txt`), every misplaced case is caught by "the thread was at …" or by "did not strike" alone (3 cases).
+- I disabled `writing`, `REACHED`, `earlier` and the kill half of `effect`, then re-ran the misplacements of 6 scenarios: still 16 of 16 "ok".
+- So the disk state, the loop position and "nothing came from a killed process" could all be broken unnoticed.
+- "Did not strike" (`check_harness.py:260`) comes from `harness.py`, not the witness.
+- No case swaps before and after, which is finding 1.
+
+**5. SHOULD FIX: `n4` passes when nothing was trained.** `checks.py:349`
+- The condition is `p.number in self.history`, but `loaded()` fills `history` before any step. `check.rs:322` requires a trained step.
+- `e-nothing-trained` (first run killed, resume from the last step): harness `n4: pass`. Compare: "predicted not_exercised, observed pass".
+
+**6. SHOULD FIX: `n3` and `n2` lose an observation if the resume is killed while loading.** `checks.py:226, 347`
+- `n3` is judged only when the warnings note arrives, after loading. The model judges at `list-snapshots`.
+- `f-resume-killed` (kill after `load-snapshot`): the model passes `n2` and `n3`, the harness says `not_exercised` for both, and compare reports no discrepancy.
+- By the code, a wrong choice of snapshot would disappear the same way, although the opened file is in the log. I did not produce such a wrong choice.
+
+**7. SHOULD FIX: CI is green when most known results change.** `check_harness.py:26`, `harness.py:319`
+- Results are compared for 11 of the 32 scenarios of 6f4e202 and 0 of the 7 of 1c74c4f. That job compares only five scenarios written for another commit.
+- The rest (all `n5-*`, `t18-*`, `n8-same-adapter`, `queue-too-long`) are only printed.
+- README's "It repeats them" is therefore not tested. Repeated runs are compared by steps, not by outcome or checks.
+
+**8. MINOR: README omissions** (from reading)
+- Ctrl-C is a `KeyboardInterrupt` raised in an overridden `get_lr` (`worker.py:192`), not a signal.
+- `n2` at 1c74c4f allows a late rate without a warning after a `break` in the first two steps (`checks.py:294`), and skips the weights once the rate is late (`:332`). README says "and no warning says so".
+- `n5` exempts unrecorded steps if there is a `lost_records` finding (`:382`).
+- `n1` looks only at the moment of the rename.
+- On a "full" disk, creating, `mkdir` and `rename` always succeed, and there is no short write.
+- File times are real while the clock shows 2027. I found no comparison of the two in the files I searched.
+
+**9. MINOR: the token stays in `.git/config` during `pip install` and the build** (`chronos-run.yml:45-61`), and for the rest of the job if the build fails. It is read-only, and the uploaded folder does not contain it. Remove it right after the fetches.
+
+## What held
+- `strace` of two runs (settled `n5-read-in-between`, repaired `t5-digests-known`): file opens for writing, renames and removals below `world/` match the gate's log. The small differences fit the harness's own files.
+- Scenario files are identical to Chronos's.
+- By reading: `pipefail` is on, permissions are read-only, fork pull requests get no secret, and a failed check or run fails the job.
+- The rest of checks.py matched check.rs where I compared them.
+
+## Not checked
+- The workflow on GitHub, arm64, and a full `check_harness.py` run of my own (I read the author's logs).
+- All 39 scenarios again, and step numbers against the model for every step.
+- The queue-size arithmetic, and other torch or Python versions.

@@ -1,5 +1,5 @@
 //! NeuralSurgeon's run records and adapter registry, as read from its source at the commits in
-//! `neuralsurgeon::Version` (ADR-0073). A real system stands beside the model, but no harness has run it yet.
+//! `neuralsurgeon::Version` (ADR-0073). A real system stands beside the model; the harness that runs it is in NeuralSurgeon's `tests/chronos-run`.
 
 use super::{Outputs, Predictable, Round, Scenario, Target, Widened};
 use crate::app::run_file::Provenance;
