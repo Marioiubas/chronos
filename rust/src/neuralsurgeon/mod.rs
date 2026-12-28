@@ -195,8 +195,8 @@ pub struct Settings {
     pub bad_step: Option<i64>,
 }
 
-/// What ends a training loop before its last step. Each comes within or just after `optimizer.step()`, and so before
-/// the loop's `scheduler.step()`.
+/// What ends a training loop before its last step. Each but the last comes after `optimizer.step()` and before the
+/// loop's `scheduler.step()`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Cause {
     /// `neuralsurgeon surgery RUN stop`: a snapshot, and then the block is left.
@@ -205,16 +205,37 @@ pub enum Cause {
     MaxSteps,
     /// An exception in the user's own code, or Ctrl-C.
     Error,
+    /// `break`: for NeuralSurgeon this is a normal end.
+    Break,
+    /// An exception after another forward pass. NeuralSurgeon takes it for one of the next iteration.
+    LateError,
+    /// Ctrl-C within `scheduler.step()`: it has counted the call and not yet set the rate.
+    Interrupt,
 }
 
 impl Cause {
-    pub const ALL: [Cause; 3] = [Cause::Stop, Cause::MaxSteps, Cause::Error];
+    pub const ALL: [Cause; 6] = [
+        Cause::Stop,
+        Cause::MaxSteps,
+        Cause::Error,
+        Cause::Break,
+        Cause::LateError,
+        Cause::Interrupt,
+    ];
+
+    /// Whether the last version can tell that the loop was cut short.
+    pub fn is_seen(self) -> bool {
+        matches!(self, Cause::Stop | Cause::MaxSteps | Cause::Error)
+    }
 
     pub fn word(self) -> &'static str {
         match self {
             Cause::Stop => "stop",
             Cause::MaxSteps => "max-steps",
             Cause::Error => "error",
+            Cause::Break => "break",
+            Cause::LateError => "late-error",
+            Cause::Interrupt => "interrupt",
         }
     }
 }
@@ -327,9 +348,12 @@ pub enum File {
     Cache,
     /// `registry/adapters/ID.json`
     Record,
+    /// `tensors.json`. Only the last version of the model has it: what follows it depends on whether it finds room.
+    Tensors,
 }
 
 impl File {
+    /// Those that each version has.
     pub const ALL: [File; 9] = [
         File::Stats,
         File::Scalars,
@@ -353,6 +377,7 @@ impl File {
             File::Findings => "findings",
             File::Cache => "cache",
             File::Record => "record",
+            File::Tensors => "tensors",
         }
     }
 }
@@ -444,6 +469,10 @@ impl Step {
             Step::QueueBatch,
         ]);
         for file in File::ALL {
+            steps.extend([Step::Open(file), Step::Write(file), Step::Rename(file)]);
+        }
+        if version.settled() {
+            let file = File::Tensors;
             steps.extend([Step::Open(file), Step::Write(file), Step::Rename(file)]);
         }
         steps.extend([
@@ -649,6 +678,7 @@ pub enum Content {
     Files {
         adapter: String,
     },
+    Tensors,
 }
 
 /// A registered adapter. Its identity is the digest of its files, and here the adapter's word.
@@ -708,6 +738,7 @@ impl fmt::Display for Content {
             Content::Cache(known) => write!(f, "digests of {}", known.join("+")),
             Content::Record(record) => write!(f, "{record}"),
             Content::Files { adapter } => write!(f, "files of {adapter}"),
+            Content::Tensors => f.write_str("tensors"),
         }
     }
 }

@@ -5,8 +5,8 @@
 
 use super::check::check;
 use super::{
-    Command, Content, Dropped, Finding, Meta, Note, Rate, Record, RunRecords, Scheduler, Settings,
-    Status, Step, Trained, Training, Unfinished, Version, When, Why,
+    Cause, Command, Content, Dropped, End, Finding, Meta, Note, Rate, Record, RunRecords,
+    Scheduler, Settings, Status, Step, Trained, Training, Unfinished, Version, When, Why,
 };
 use crate::core::{NodeId, SimTime};
 use crate::network::TraceEvent;
@@ -456,7 +456,8 @@ fn no_check_and_no_reporting_place_is_without_a_control() {
     let reported: BTreeSet<&str> = checks(valid()).iter().map(|c| c.id).collect();
     assert_eq!(covered, reported);
     let source: String = include_str!("check.rs").split_whitespace().collect();
-    assert_eq!(source.matches("tally.fail(").count(), CONTROLS.len());
+    // The one more is in `n2_asks_whether_the_warning_was_needed`.
+    assert_eq!(source.matches("tally.fail(").count(), CONTROLS.len() + 1);
 }
 
 /// Files of another adapter are not an adapter's own.
@@ -636,11 +637,11 @@ fn findings_from_before_the_end_break_n5_when_the_process_is_gone() {
     );
 }
 
-/// Since the last repair a warning is enough for `n2`, but only this one, and only for whom it was given and what goes on
-/// from there.
+/// Since the last repair a warning is enough for `n2`, but only this one, only for the rate, only for whom it was given
+/// and what goes on from there, and only if the training that ended was too short to tell.
 #[test]
 fn n2_is_silent_only_after_the_warning_that_nothing_tells() {
-    let fails = |left: Option<Unfinished>, of: u64, version| {
+    let changed = |left: Option<Unfinished>, of: u64, change: fn(&mut Trained)| {
         let mut trace = valid();
         alter(&mut trace, |note| match note {
             Note::Stepped {
@@ -648,7 +649,7 @@ fn n2_is_silent_only_after_the_warning_that_nothing_tells() {
                 step: 2,
                 with,
             } => {
-                with.rate = did(1).rate;
+                change(with);
                 true
             }
             _ => false,
@@ -664,15 +665,101 @@ fn n2_is_silent_only_after_the_warning_that_nothing_tells() {
                 rate: did(1).rate,
             }),
         );
-        !failures(&checks_at(trace, version)).is_empty()
+        trace
     };
-    let settled = Version::Settled;
-    assert!(fails(None, 2, settled));
-    assert!(fails(Some(Unfinished::Missing), 2, settled));
-    assert!(!fails(Some(Unfinished::Unknown), 2, settled));
+    let fails = |trace| {
+        failures(&checks_at(trace, Version::Settled)).contains_key("n2-resumed-as-uninterrupted")
+    };
+    let rate: fn(&mut Trained) = |with| with.rate = did(1).rate;
+    let unknown = Some(Unfinished::Unknown);
+    assert!(fails(changed(None, 2, rate)));
+    assert!(fails(changed(Some(Unfinished::Missing), 2, rate)));
+    assert!(!fails(changed(unknown, 2, rate)));
+    assert!(fails(changed(unknown, 2, |with| with.data = 1)));
+    assert!(fails(changed(unknown, 2, |with| with.random = 1)));
     // Command 1 made the snapshot that command 2 goes on from; command 3 has nothing to do with it.
-    assert!(!fails(Some(Unfinished::Unknown), 1, settled));
-    assert!(fails(Some(Unfinished::Unknown), 3, settled));
+    assert!(!fails(changed(unknown, 1, rate)));
+    assert!(fails(changed(unknown, 3, rate)));
+}
+
+/// The warning that nothing tells is wrong for a training that did three steps, unless its loop was left in a way that
+/// looks like a normal end. A `break` within the first two steps is silent, as the README says; an error is not.
+#[test]
+fn n2_asks_whether_the_warning_was_needed() {
+    let fails = |by: Cause, done: i64, warned: bool, rate: i64| {
+        let after = done - 1;
+        let line = |command: u64, line| Note::Started { command, line };
+        let run = || "r".to_string();
+        let mut trace = vec![line(
+            1,
+            Command::Train {
+                run: run(),
+                end: Some(End { after, by }),
+            },
+        )];
+        let made = Note::DirReady {
+            command: 1,
+            dir: run(),
+            made: true,
+        };
+        trace.push(made);
+        let stepped = |command, step, with| Note::Stepped {
+            command,
+            step,
+            with,
+        };
+        trace.extend((0..done).map(|k| stepped(1, k, did(k))));
+        let saved = Training {
+            weights: (0..done).map(did).collect(),
+            rate: did(after).rate,
+            calls: after,
+            random: done,
+        };
+        let path = format!("runs/r/snapshots/step-{after}");
+        let snapshot = Content::Snapshot {
+            command: 1,
+            step: after,
+            saved: Rc::new(saved),
+        };
+        puts(&mut trace, 1, &path, snapshot);
+        let from = run();
+        trace.push(line(
+            2,
+            Command::Resume {
+                from,
+                step: None,
+                run: "q".into(),
+                end: None,
+            },
+        ));
+        trace.push(Note::Loaded {
+            command: 2,
+            path,
+            ok: true,
+        });
+        trace.extend(warned.then(|| Note::EndedEarly {
+            command: 2,
+            step: after,
+            left: Unfinished::Unknown,
+            rate: did(after).rate,
+        }));
+        let with = Trained {
+            rate: did(rate).rate,
+            ..did(done)
+        };
+        trace.push(stepped(2, done, with));
+        !failures(&checks_at(trace, Version::Settled)).is_empty()
+    };
+    for by in Cause::ALL {
+        // Exact, and nothing said.
+        assert!(!fails(by, 3, false, 3), "{by:?}");
+        // Not exact: the warning excuses it, and its absence only for an early `break`.
+        assert!(!fails(by, 2, true, 1), "{by:?}");
+        assert_eq!(fails(by, 2, false, 1), by != Cause::Break, "{by:?}");
+        assert!(fails(by, 3, false, 2), "{by:?}");
+        // Three steps are enough to tell.
+        assert_eq!(fails(by, 3, true, 2), by.is_seen(), "{by:?}");
+    }
 }
 
 /// Since the last repair `n5` speaks when someone reads the wrong findings, and waits for an analysis that may still
@@ -681,7 +768,7 @@ fn n2_is_silent_only_after_the_warning_that_nothing_tells() {
 fn n5_asks_what_a_reader_finds_and_what_stays() {
     let path = || "runs/r/findings.json".to_string();
     // Command 5 began when the run had done one step, and writes what it found when the run is over.
-    let overtaken = |after: Vec<Note>, version| {
+    let build = |after: Vec<Note>| {
         let mut trace = valid();
         let stepped = |n: &Note| {
             matches!(
@@ -707,8 +794,12 @@ fn n5_asks_what_a_reader_finds_and_what_stays() {
         puts(&mut late, 5, &path(), Content::Findings(Vec::new()));
         trace.splice(at..at, late);
         trace.extend(after);
-        let failed = failures(&checks_at(trace, version));
-        assert!(failed.keys().all(|id| *id == "n5-clean-means-all-was-seen"));
+        trace
+    };
+    let n5 = "n5-clean-means-all-was-seen";
+    let overtaken = |after: Vec<Note>, version| {
+        let failed = failures(&checks_at(build(after), version));
+        assert!(failed.keys().all(|id| *id == n5));
         !failed.is_empty()
     };
     let reads = |path| Note::ReadBack {
@@ -736,4 +827,32 @@ fn n5_asks_what_a_reader_finds_and_what_stays() {
     assert!(!overtaken(vec![removed(), reads(path())], settled));
     // Before that, whoever ended was the last word.
     assert!(overtaken(vec![], Version::Repaired));
+    // The promise is as good for a run that ended in an error, and for findings that are there. Then a step that was
+    // never recorded can be one of them.
+    for (status, found, recorded, version, fails) in [
+        (Status::Ok, true, true, settled, true),
+        (Status::Error, false, true, settled, true),
+        (Status::Error, true, true, settled, true),
+        (Status::Running, false, true, settled, false),
+        (Status::Ok, true, false, settled, false),
+        (Status::Ok, false, false, settled, true),
+        (Status::Ok, true, true, Version::Repaired, false),
+        (Status::Error, false, true, Version::Repaired, false),
+    ] {
+        let mut trace = build(vec![killed()]);
+        rewrite(&mut trace, "runs/r/meta.json", |content| match content {
+            Content::Meta(meta) => meta.status = status,
+            _ => unreachable!(),
+        });
+        if found {
+            let content = |c: &mut Content| *c = Content::Findings(vec![Finding::LostRecords]);
+            rewrite(&mut trace, "runs/r/findings.json.5", content);
+        }
+        if !recorded {
+            trace.retain(|n| !matches!(n, Note::Renamed { to, .. } if to.starts_with("runs/r/s") && to.contains("/part-")));
+        }
+        let failed = failures(&checks_at(trace, version));
+        let what = format!("{status:?} {found} {recorded} {version:?}: {failed:?}");
+        assert_eq!(failed.contains_key(n5), fails, "{what}");
+    }
 }

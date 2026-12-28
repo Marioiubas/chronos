@@ -6,8 +6,8 @@ use super::program::{Place, Strike};
 use super::rebuilt::Rebuilt;
 use super::scenario::{run, Fault, RunScenario, Work};
 use super::{
-    Cause, Command, End, File, Finding, Note, Scheduler, Settings, Step, Unfinished, Version, When,
-    Why,
+    Cause, Command, End, File, Finding, Note, Scheduler, Settings, Status, Step, Unfinished,
+    Version, When, Why,
 };
 use crate::core::NodeId;
 use crate::evidence::Json;
@@ -455,7 +455,7 @@ fn a_training_that_ended_early_was_not_resumed_exactly() {
         (Scheduler::Step { every: 5 }, 13),
     ] {
         for version in Version::ALL {
-            for by in Cause::ALL {
+            for by in Cause::ALL.into_iter().filter(|by| by.is_seen()) {
                 let bad = (2..18).filter(|last| {
                     let mut settings = settings(version);
                     (settings.steps, settings.scheduler) = (20, scheduler);
@@ -512,9 +512,9 @@ fn a_run_too_short_to_tell_is_warned_about() {
     }
 }
 
-/// Every early end, as the real program resumed it (EXP-0099): exactly and without a word (`.`), exactly with the missing
-/// step made and said (`m`), or wrongly with a warning that nothing tells (`?`). A resumed training counts its own steps
-/// alone.
+/// Every end that leaves the loop before its last step, as the real program resumed it (EXP-0099): exactly and without
+/// a word (`.`), exactly with the missing step made and said (`m`), wrongly with a warning that nothing tells (`?`), or
+/// wrongly and in silence (`X`). A resumed training counts its own steps alone.
 #[test]
 fn each_early_end_is_resumed_as_by_the_real_program() {
     let one = |scheduler, first: Option<i64>, last: i64, by: Cause| {
@@ -531,26 +531,217 @@ fn each_early_end_is_resumed_as_by_the_real_program() {
             Note::EndedEarly { left, .. } => Some(*left),
             _ => None,
         });
-        match (said, exact) {
+        let letter = match (said, exact) {
             (None, true) => '.',
+            (None, false) => 'X',
             (Some(Unfinished::Missing), true) => 'm',
             (Some(Unfinished::Unknown), false) => '?',
             other => panic!("{scheduler:?} {first:?} {last} {by:?}: {other:?}"),
-        }
+        };
+        // The README says of `break` alone that it can be silent.
+        let expected = if letter == 'X' && by != Cause::Break {
+            "n2"
+        } else {
+            ""
+        };
+        assert_eq!(failed(&run.report).join(" "), expected, "{last} {by:?}");
+        letter
     };
-    let warned = "??mmmmmmmmmmmmmmmm";
-    for (scheduler, letters) in [
-        (Scheduler::None, ".................."),
-        (Scheduler::Cosine, warned),
-        (Scheduler::Lambda, warned),
-        (Scheduler::Step { every: 5 }, warned),
-    ] {
+    let steps = Scheduler::Step { every: 5 };
+    for scheduler in [Scheduler::None, Scheduler::Cosine, Scheduler::Lambda, steps] {
         for by in Cause::ALL {
-            let ended: String = (0..18).map(|last| one(scheduler, None, last, by)).collect();
-            assert_eq!(ended, letters, "{scheduler:?} {by:?}");
+            let letters = match by {
+                _ if scheduler == Scheduler::None => "..................",
+                by if by.is_seen() => "??mmmmmmmmmmmmmmmm",
+                Cause::Interrupt if scheduler == steps => "....X....X..",
+                Cause::Interrupt => "XXXXXXXXXXXX",
+                _ => "XX??????????",
+            };
+            let ended = (0..letters.len()).map(|last| one(scheduler, None, last as i64, by));
+            assert_eq!(ended.collect::<String>(), letters, "{scheduler:?} {by:?}");
         }
         let resumed = (6..12).map(|last| one(scheduler, Some(5), last, Cause::MaxSteps));
-        assert_eq!(resumed.collect::<String>(), letters[..6], "{scheduler:?}");
+        let letters = if scheduler == Scheduler::None {
+            "......"
+        } else {
+            "??mmmm"
+        };
+        assert_eq!(resumed.collect::<String>(), letters, "{scheduler:?}");
+    }
+}
+
+/// `max_steps` counts the steps of the whole training: one that goes on after it does one more.
+#[test]
+fn max_steps_counts_from_the_first_step_of_the_whole_training() {
+    let mut settings = settings(Version::Settled);
+    (settings.steps, settings.snapshot_every) = (20, 1);
+    settings.keep_snapshots = 99;
+    let late = ends(resume("r", Some(10), "again"), 4, Cause::MaxSteps);
+    let run = run(&scenario(settings, &[(1, train("r")), (1, late)])).unwrap();
+    let last = notes(run.network.trace()).filter_map(|n| match n {
+        Note::Stepped {
+            command: 2, step, ..
+        } => Some(*step),
+        _ => None,
+    });
+    assert_eq!(last.collect::<Vec<_>>(), [11]);
+}
+
+/// What the heartbeat decides: a run that has one is told of, and nothing is saved; one whose last is too old, or that
+/// was killed, has findings about its steps so far.
+#[test]
+fn only_a_run_without_a_fresh_heartbeat_gets_findings_from_others() {
+    let mut settings = settings(Version::Settled);
+    (settings.steps, settings.bad_step, settings.flush_every) = (6, Some(1), 2);
+    settings.snapshot_every = 0;
+    let base = scenario(settings, &[(1, train("r")), (2, analyze("r"))]);
+    // What the analysis saw and left, when it is the last to do anything.
+    let looks = |strike: Strike, wait: i64| {
+        let mut scenario = with(&base, strike);
+        scenario.workload[1].at = wait;
+        let run = run(&scenario).unwrap();
+        let (mut live, mut saved) = (Vec::new(), false);
+        for note in notes(run.network.trace()) {
+            match note {
+                Note::StatusRead {
+                    command: 2,
+                    live: Some(is),
+                    ..
+                } => live.push(*is),
+                Note::Renamed { command: 2, to, .. } => saved |= to.ends_with("findings.json"),
+                Note::Exited { command: 2, .. } => return (live, saved),
+                _ => {}
+            }
+        }
+        panic!("the analysis does not end")
+    };
+    let place = |step, number| Place {
+        step,
+        number: Some(number),
+    };
+    let pause = |step, number| Strike::Pause {
+        at: 1,
+        before: place(step, number),
+        ticks: 100,
+    };
+    let kill = |step, number| Strike::Kill {
+        at: 1,
+        when: When::Before,
+        place: place(step, number),
+    };
+    // It comes to its look two ticks after it starts. The loop stands still from its fourth step on, with the third at
+    // tick 12.
+    for step in [pause(Step::OptimizerStep, 3), kill(Step::OptimizerStep, 3)] {
+        assert_eq!(looks(step, 15), (vec![true], false));
+        assert_eq!(looks(step, 25), (vec![true], false));
+        assert_eq!(looks(step, 26), (vec![false], true));
+    }
+    // It has one before its first step, from its first meta.json on.
+    assert_eq!(looks(pause(Step::OptimizerStep, 0), 6), (vec![true], false));
+    // Each step renews it, and not only what is written.
+    let mut rare = base.clone();
+    (rare.settings.flush_every, rare.settings.steps) = (99, 40);
+    rare.workload[1].at = 35;
+    let first_look = |scenario: &RunScenario| {
+        let run = run(scenario).unwrap();
+        let found = notes(run.network.trace()).find_map(|n| match n {
+            Note::StatusRead { live, .. } => *live,
+            _ => None,
+        });
+        found
+    };
+    assert_eq!(first_look(&rare), Some(true));
+    // Without room it is not renewed.
+    let full = Strike::Full {
+        at: 1,
+        before: place(Step::OptimizerStep, 1),
+        until: None,
+    };
+    assert_eq!(first_look(&with(&rare, full)), Some(false));
+}
+
+/// The end of a run removes the findings of others twice, and its heartbeat before its last files.
+#[test]
+fn the_end_of_a_run_goes_in_the_order_of_the_source() {
+    let mut settings = settings(Version::Settled);
+    (settings.steps, settings.scheduler) = (3, Scheduler::Cosine);
+    (settings.snapshot_every, settings.flush_every) = (1, 99);
+    let run = run(&scenario(settings, &[(1, train("r"))])).unwrap();
+    let mut words = Vec::new();
+    for note in notes(run.network.trace()) {
+        match note {
+            Note::Scheduled { calls: 3, .. } => words.clear(),
+            Note::Renamed { to, .. } => words.push(to.trim_start_matches("runs/r/").to_string()),
+            Note::Removed { path, .. } => {
+                words.push(format!("no {}", path.trim_start_matches("runs/r/")))
+            }
+            Note::HeartbeatGone { .. } => words.push("no heartbeat".into()),
+            _ => {}
+        }
+    }
+    let expected = [
+        "snapshots/state-2",
+        "no heartbeat",
+        "stats/part-0",
+        "scalars/part-0",
+        "tensors.json",
+        "no findings.json",
+        "meta.json",
+        "no findings.json",
+        "findings.json",
+    ];
+    assert_eq!(words, expected);
+}
+
+/// Without room for `tensors.json` a run stays `running`, with what others found in it. If an error ended it, that error
+/// still goes on.
+#[test]
+fn a_run_without_room_for_its_last_files_stays_unfinished() {
+    let mut settings = settings(Version::Settled);
+    (settings.steps, settings.bad_step, settings.flush_every) = (6, Some(1), 2);
+    for (file, stays) in [(File::Tensors, true), (File::FinalMeta, false)] {
+        for (by, code) in [(None, 0), (Some(Cause::Error), 1)] {
+            let line = by.map_or(train("r"), |by| ends(train("r"), 5, by));
+            let mut scenario = scenario(settings.clone(), &[(1, line), (2, analyze("r"))]);
+            scenario.workload[1].at = 40;
+            let first = |step| Place { step, number: None };
+            let strikes = [
+                Strike::Pause {
+                    at: 1,
+                    before: Place {
+                        step: Step::OptimizerStep,
+                        number: Some(4),
+                    },
+                    ticks: 60,
+                },
+                Strike::Full {
+                    at: 1,
+                    before: first(Step::Write(file)),
+                    until: None,
+                },
+            ];
+            let node = NodeId::of(1);
+            scenario
+                .faults
+                .extend(strikes.map(|strike| Fault { node, strike }));
+            let run = run(&scenario).unwrap();
+            let mut disk = Rebuilt::default();
+            let mut end = None;
+            for note in notes(run.network.trace()) {
+                disk.follow(note);
+                if let Note::Exited {
+                    command: 1,
+                    code,
+                    why,
+                } = note
+                {
+                    end = Some((*code, why.clone()));
+                }
+            }
+            assert_eq!(end, Some((code, Why::Incomplete)), "{file:?}");
+            assert_eq!(disk.meta("r").unwrap().status, Status::Running);
+            assert_eq!(disk.findings("r").is_some(), stays, "{file:?}");
+        }
     }
 }
 
@@ -619,6 +810,12 @@ fn an_analysis_that_the_end_of_the_run_overtakes_starts_again() {
             all += 1;
             let second = |n: &Note| matches!(n, Note::Analyzed { command: 2, .. });
             again += usize::from(notes(run.network.trace()).filter(|n| second(n)).count() == 2);
+            // It removes what it wrote itself, and nothing if the run had ended before it wrote.
+            let wrote = |n: &Note| matches!(n, Note::Renamed { command: 2, .. });
+            let removed = |n: &Note| matches!(n, Note::Removed { command: 2, .. });
+            let mut before = notes(run.network.trace()).take_while(|n| !removed(n));
+            let removes = notes(run.network.trace()).any(removed);
+            assert!(!removes || before.any(wrote));
             let failed = failed(&run.report);
             assert!(failed.is_empty() || failed == ["n5"], "{failed:?}");
             let ended = outcome(run.network.trace(), 3);
@@ -631,6 +828,31 @@ fn an_analysis_that_the_end_of_the_run_overtakes_starts_again() {
     };
     assert_eq!(partly(Version::Repaired), (false, true));
     assert_eq!(partly(Version::Settled), (true, false));
+}
+
+/// What the last repair leaves of T13: a warning or the README says it, and otherwise the check does.
+#[test]
+fn what_ends_a_training_unseen() {
+    for (scenario, failed, last) in [
+        (committed!("t13-too-short"), "", 1),
+        (committed!("t18-break"), "", 1),
+        (committed!("t18-late-error"), "n2", 1),
+        (committed!("t18-interrupt"), "n2", 9),
+    ] {
+        let run = run(&scenario).unwrap();
+        assert!(measured(&run.report, "resumed_steps_unlike") > 0);
+        let status = match failed {
+            "" => "ok",
+            _ => "error",
+        };
+        let first = i64::from(status == "error");
+        let ended = format!(
+            "1:{first} 2:0 again:ok/{}-19/lost-0/none r:{status}/0-{last}/lost-0/none",
+            last + 1
+        );
+        let expected = Some((ended, failed.to_string()));
+        assert_eq!(struck(&scenario), expected, "{}", scenario.name);
+    }
 }
 
 /// What the last repair leaves: findings about a part of the run stay next to `ok` if the analysis is killed before it
@@ -654,6 +876,14 @@ fn what_the_last_repair_leaves() {
     ] {
         let expected = Some((ended.to_string(), "n5".to_string()));
         assert_eq!(struck(&scenario), expected, "{}", scenario.name);
+    }
+    // The same if an error ended the run, and if the part has findings of its own.
+    for bad_step in [None, Some(1)] {
+        let mut scenario = committed!("n5-analysis-killed");
+        let line = scenario.workload[0].line.clone();
+        scenario.workload[0].line = ends(line, 5, Cause::Error);
+        scenario.settings.bad_step = bad_step;
+        assert_eq!(struck(&scenario).unwrap().1, "n5", "{bad_step:?}");
     }
     // Nobody is killed, and nobody looks: the file that stays is the right one.
     let mut unread = committed!("n5-read-in-between");
@@ -701,7 +931,8 @@ fn only_three_places_for_a_kill_leave_wrong_findings() {
                 continue;
             };
             runs += 1;
-            assert_eq!(ended.contains("3:passed"), checks == "n5", "{ended}");
+            // The rest have a finding, and are not about the whole run either.
+            assert!(!ended.contains("3:passed") || checks == "n5", "{ended}");
             if checks == "n5" {
                 wrong.insert(format!(
                     "{node} {} {}",
@@ -766,7 +997,11 @@ fn says_what_it_could_not_write(version: Version) {
     }
     // Events that found no room to the end are counted: the last snapshot's, that of its
     // second file, and that of the numbers.
-    let (disk, whys) = full(Step::AppendEvent, 6, Some((Step::Open(File::FinalMeta), 7)));
+    let last = match version.settled() {
+        true => (Step::Open(File::Tensors), 1),
+        false => (Step::Open(File::FinalMeta), 7),
+    };
+    let (disk, whys) = full(Step::AppendEvent, 6, Some(last));
     assert_eq!(whys, done);
     assert_eq!(disk.meta("r").unwrap().dropped.events, 3);
     assert_eq!(disk.findings("r").unwrap(), [Finding::LostRecords]);
@@ -1118,7 +1353,11 @@ fn drawn(number: u64, version: Version) -> RunScenario {
             let line = match one(4) {
                 0 => {
                     let after = one(settings.steps as usize) as i64;
-                    ends(line, after, Cause::ALL[one(3)])
+                    ends(
+                        line,
+                        after,
+                        Cause::ALL[one(if version.settled() { 6 } else { 3 })],
+                    )
                 }
                 _ => line,
             };
@@ -1176,14 +1415,19 @@ fn drawn(number: u64, version: Version) -> RunScenario {
     scenario
 }
 
-/// The checks that this scenario may break: `n2` if a training with a scheduler is left early (T13), until that was
-/// repaired; and `n5` if a run is analyzed by another process (T14), and since the last repair only if someone is
+/// The checks that this scenario may break: `n2` if a training with a scheduler is left early (T13), and since that was
+/// repaired only if it is left in a way that is not seen (T18); and `n5` if a run is analyzed by another process (T14), and since the last repair only if someone is
 /// killed or reads as well.
 fn known(scenario: &RunScenario) -> Vec<&'static str> {
     let lines = || scenario.workload.iter().map(|w| &w.line);
     let left = lines().any(|line| line.end().is_some());
     let settled = scenario.settings.version.settled();
-    let n2 = left && scenario.settings.scheduler != Scheduler::None && !settled;
+    let unseen = |line: &Command| {
+        let by = line.end().map(|end| end.by);
+        matches!(by, Some(Cause::LateError | Cause::Interrupt))
+    };
+    let left = left && !settled || lines().any(unseen);
+    let n2 = left && scenario.settings.scheduler != Scheduler::None;
     let killed = |f: &Fault| matches!(f.strike, Strike::Kill { .. });
     let n5 = lines().any(|line| matches!(line, Command::Analyze { .. }))
         && (!settled
@@ -1200,7 +1444,7 @@ fn no_drawn_schedule_breaks_the_repaired_program_in_a_new_way() {
 
 #[test]
 fn no_drawn_schedule_breaks_the_settled_program_in_a_new_way() {
-    search(Version::Settled, &[]);
+    search(Version::Settled, &["n2"]);
 }
 
 /// The draws above seldom have an analysis meet the end of its run. Here each has one, and up to four faults at the
@@ -1278,7 +1522,6 @@ fn a_drawn_analysis_goes_wrong_only_with_a_kill_or_a_reader() {
 
 /// `CHRONOS_FROM` and `CHRONOS_DRAWS` make the search longer.
 fn search(version: Version, breaks: &[&str]) {
-    // Which of the known ways to go wrong these draws must find. A longer search of the last version finds `n5` too.
     let number = |name: &str, default: u64| match std::env::var(name) {
         Ok(text) => text.parse().unwrap(),
         Err(_) => default,
@@ -1305,10 +1548,7 @@ fn search(version: Version, breaks: &[&str]) {
         }
     }
     println!("nothing may fail in {clean}; fails in {broken:?}; exercised {exercised:?}; older {older:?}");
-    assert!(
-        breaks.iter().all(|id| broken.contains_key(*id)),
-        "{broken:?}"
-    );
+    assert!(broken.keys().eq(breaks), "{broken:?}");
     assert!(exercised.values().all(|n| *n > 50), "{exercised:?}");
     let all = ["n1", "n2", "n4", "n5", "n6", "n7", "n8"];
     let looked = version == Version::Repaired;

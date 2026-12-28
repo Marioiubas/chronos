@@ -13,6 +13,7 @@ pub fn path(dir: &str, file: File, number: i64) -> String {
         File::Snapshot => format!("runs/{dir}/snapshots/step-{number}"),
         File::State => format!("runs/{dir}/snapshots/state-{number}"),
         File::Findings => format!("runs/{dir}/findings.json"),
+        File::Tensors => format!("runs/{dir}/tensors.json"),
         File::Cache => "registry/filehash.json".into(),
         // Here `dir` is the adapter.
         File::Record => format!("registry/adapters/{dir}.json"),

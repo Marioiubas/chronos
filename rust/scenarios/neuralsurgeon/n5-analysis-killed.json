@@ -12,7 +12,7 @@
     {"at": 100, "node": "n3", "judge": {"run": "r"}}
   ],
   "faults": [
-    {"at": 1, "kind": "pause", "node": "n2", "before": "read-status", "number": 1, "ticks": 3},
+    {"at": 1, "kind": "pause", "node": "n2", "before": "read-status", "number": 1, "ticks": 6},
     {"at": 1, "kind": "pause", "node": "n2", "before": "rename-findings", "number": 1, "ticks": 12},
     {"at": 1, "kind": "kill", "node": "n2", "before": "remove-findings", "number": 3}
   ],

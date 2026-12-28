@@ -482,17 +482,24 @@ impl Process {
             // It is written within the step, before the count goes up.
             self.todo.extend(save(File::Meta, k));
         }
-        let end = self.line.end().filter(|end| end.after == k);
+        // `max_steps` counts from the first step of the whole training, and is looked at after each step.
+        let counts_on = settings.version.settled();
+        let end = self.line.end().filter(|end| match end.by {
+            Cause::MaxSteps if counts_on => k >= end.after,
+            _ => k == end.after,
+        });
         let asked = end.is_some_and(|end| end.by == Cause::Stop);
         if asked || settings.snapshot_every > 0 && k % settings.snapshot_every == 0 {
             self.todo.extend(save(File::Snapshot, k));
         }
         if let Some(end) = end {
             self.left = true;
-            if end.by == Cause::Error {
+            if matches!(end.by, Cause::Error | Cause::LateError | Cause::Interrupt) {
                 self.result = (1, Why::Raised);
             }
-            return;
+            if end.by != Cause::Interrupt {
+                return;
+            }
         }
         if settings.scheduler != Scheduler::None {
             self.todo.push_back(act(Step::SchedulerStep, k));
@@ -527,6 +534,9 @@ impl Process {
                 self.todo.extend(steps.map(|step| act(step, 1)));
                 let settled = settings.version.settled();
                 let remove = |n| settled.then(|| act(Step::RemoveFindings, n));
+                if settled {
+                    self.todo.extend(save(File::Tensors, 1));
+                }
                 self.todo.extend(remove(1));
                 self.todo.extend(end);
                 self.todo.extend(remove(2));
@@ -744,6 +754,7 @@ impl Process {
                 unfinished: self.unfinished(settings),
             },
             File::Findings => Content::Findings(self.findings.clone()),
+            File::Tensors => Content::Tensors,
             File::Cache => Content::Cache(self.cache.clone()),
             File::Record => {
                 let Command::Register { adapter, name } = &self.line else {
@@ -763,11 +774,18 @@ impl Process {
     /// `_unfinished`, for a loop that calls the scheduler once after each optimizer step. It must have done so after two
     /// of them before anything is concluded.
     fn unfinished(&self, settings: &Settings) -> Option<Unfinished> {
-        let early = settings.version.settled() && self.closing && self.left;
-        early.then_some(match self.done > 2 {
-            true => Unfinished::Missing,
-            false => Unfinished::Unknown,
-        })
+        if !(settings.version.settled() && self.closing && self.left) {
+            return None;
+        }
+        match self.line.end()?.by {
+            Cause::Interrupt => None, // the call was counted
+            by if by.is_seen() => Some(match self.done > 2 {
+                true => Unfinished::Missing,
+                false => Unfinished::Unknown,
+            }),
+            // It looks like a normal end, after which the loop may still have called the scheduler or not.
+            _ => (self.done > 2).then_some(Unfinished::Unknown),
+        }
     }
 
     /// Every other step.
@@ -814,7 +832,9 @@ impl Process {
             Step::SchedulerStep => {
                 self.training.calls += 1;
                 let calls = self.training.calls;
-                self.training.rate = settings.scheduler.next(&self.training.rate, calls);
+                if !self.left {
+                    self.training.rate = settings.scheduler.next(&self.training.rate, calls);
+                }
                 let rate = self.training.rate.clone();
                 world.notes.push(Note::Scheduled {
                     command,
@@ -1344,7 +1364,14 @@ impl Process {
                 );
             }
             (File::Snapshot | File::State, false) if !self.closing => self.raise(world, word),
-            (File::FinalMeta, true) => self.leave(world, 0, Why::Incomplete),
+            (File::FinalMeta | File::Tensors, true) => {
+                // The error that ended the training goes on; the second model does not say so.
+                let code = match world.settings.version.settled() {
+                    true => self.result.0,
+                    false => 0,
+                };
+                self.leave(world, code, Why::Incomplete)
+            }
             // It is said, and what `findings.json` says stays as it was.
             (File::Findings, true) if self.closing => {}
             _ => self.leave(world, 1, Why::Failed(word)),

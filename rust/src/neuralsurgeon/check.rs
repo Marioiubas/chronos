@@ -7,8 +7,8 @@
 
 use super::rebuilt::Rebuilt;
 use super::{
-    ranges, Command, Content, Note, Rate, Record, RunRecords, Scheduler, Settings, Status, Trained,
-    Unfinished, Why,
+    ranges, Cause, Command, Content, Note, Rate, Record, RunRecords, Scheduler, Settings, Status,
+    Trained, Unfinished, Why,
 };
 use crate::core::NodeId;
 use crate::evidence::Json;
@@ -45,8 +45,12 @@ const SPECS: [Spec; 8] = [
     Spec { id: "n8-adapter-has-its-files", promised: [true, true, true], title: "Every registered adapter has its files, and they are its own", observed_from: &["CopyFilled", "Removed", "Renamed"] },
 ];
 
-/// What `n2` asks at `1c74c4f`: the documents say when only a warning is promised.
-const N2_OR_WARNED: &str = "A training resumed from a snapshot goes on as the uninterrupted one would have, or a warning says that it may not";
+/// What two checks ask at `1c74c4f`, whose documents say more. `n2`: only the learning rate may be another, and only
+/// after a warning that nothing tells, or after a `break` within the first steps, of which the README says that it is
+/// silent. The warning is for loops that were too short to tell.
+const N2_SETTLED: &str = "A training resumed from a snapshot goes on as the uninterrupted one would have; its learning rate may be another only if a warning or the README says so";
+const N5_SETTLED: &str =
+    "Next to a status ok or error, the findings are about all steps of the run";
 
 /// The checks and the measurements of one run.
 pub struct Checked {
@@ -104,6 +108,21 @@ fn steps(count: usize) -> String {
     format!("{count} step{}", if count == 1 { "" } else { "s" })
 }
 
+/// Who analyzed what.
+#[derive(Default)]
+struct Analyses {
+    /// The steps of each run that were on the disk when a command's detectors read its directory.
+    seen: BTreeMap<u64, BTreeMap<u64, BTreeSet<i64>>>,
+    /// The command that wrote each `findings.json`.
+    found_by: BTreeMap<String, u64>,
+}
+
+/// Whether two trainings did the same at a step. The rate is left out if it may be another.
+fn alike(one: &Trained, other: &Trained, any_rate: bool) -> bool {
+    let rest = |t: &Trained| (t.data, t.random);
+    rest(one) == rest(other) && (any_rate || one.rate == other.rate)
+}
+
 /// Checks one run's trace. `faults` is how many notes the scenario's faults leave if each of them strikes.
 pub fn check(trace: &[TraceEvent<RunRecords>], settings: &Settings, faults: usize) -> Checked {
     let mut tally = Tally::default();
@@ -113,12 +132,12 @@ pub fn check(trace: &[TraceEvent<RunRecords>], settings: &Settings, faults: usiz
     let mut trained: BTreeMap<u64, BTreeSet<i64>> = BTreeMap::new();
     let mut from: BTreeMap<u64, i64> = BTreeMap::new();
     let mut owner: BTreeMap<String, u64> = BTreeMap::new();
-    // The steps of each run that were on the disk when a command's detectors read its directory.
-    let mut seen: BTreeMap<u64, BTreeMap<u64, BTreeSet<i64>>> = BTreeMap::new();
-    let mut found_by: BTreeMap<String, u64> = BTreeMap::new();
+    let mut analyses = Analyses::default();
     let mut reported: BTreeMap<u64, Record> = BTreeMap::new();
-    // Trainings that may not be exact, and it was said; and what goes on from their snapshots.
+    // Trainings whose rate may be another, and it was said; and what goes on from their snapshots.
     let mut doubtful: BTreeSet<u64> = BTreeSet::new();
+    // The command whose snapshot each goes on from.
+    let mut made_by: BTreeMap<u64, u64> = BTreeMap::new();
     // The directory that each process at work writes in.
     let mut at_work: BTreeMap<u64, String> = BTreeMap::new();
     let settled = settings.version.settled();
@@ -187,13 +206,24 @@ pub fn check(trace: &[TraceEvent<RunRecords>], settings: &Settings, faults: usiz
                 }) = disk.whole(path)
                 {
                     from.insert(*command, *step);
-                    if doubtful.contains(by) {
+                    made_by.insert(*command, *by);
+                    let may_differ = doubtful.contains(by);
+                    let end = lines.get(by).and_then(Command::end);
+                    let left = end.is_some_and(|e| e.by == Cause::Break && e.after == *step);
+                    let few = trained.get(by).is_some_and(|steps| steps.len() <= 2);
+                    if may_differ || settled && left && few {
                         doubtful.insert(*command);
-                        continue;
                     }
                     tally.saw(N2);
-                    let all = (0..=*step).map(|k| uninterrupted(settings.scheduler, k));
-                    if !all.eq(saved.weights.iter().cloned()) {
+                    let weights = saved.weights.iter().enumerate();
+                    let mut all = weights.map(|(k, with)| {
+                        alike(
+                            with,
+                            &uninterrupted(settings.scheduler, k as i64),
+                            may_differ,
+                        )
+                    });
+                    if saved.weights.len() as i64 != *step + 1 || !all.all(|alike| alike) {
                         let message = format!("command {command} loads {path}, which is not what the first {} of an uninterrupted training give", steps(*step as usize + 1));
                         tally.fail(N2, command, place, message);
                     }
@@ -205,6 +235,14 @@ pub fn check(trace: &[TraceEvent<RunRecords>], settings: &Settings, faults: usiz
                 ..
             } => {
                 doubtful.insert(*command);
+                // The README promises the missing step if the scheduler was called after every step before.
+                let by = made_by.get(command);
+                let end = by.and_then(|by| lines.get(by)).and_then(Command::end);
+                let done = by.and_then(|by| trained.get(by)).map_or(0, BTreeSet::len);
+                if end.is_some_and(|end| end.by.is_seen()) && done > 2 {
+                    let message = format!("command {command} is told that nothing tells whether a scheduler step is missing, after {}", steps(done));
+                    tally.fail(N2, command, place, message);
+                }
             }
             Note::Stepped {
                 command,
@@ -218,11 +256,9 @@ pub fn check(trace: &[TraceEvent<RunRecords>], settings: &Settings, faults: usiz
                     continue; // this training was never interrupted
                 };
                 let right = uninterrupted(settings.scheduler, *step);
-                let wrong = before.is_some_and(|before| before + 1 != *step) || *with != right;
-                unlike += u64::from(wrong);
-                if doubtful.contains(command) {
-                    continue; // it was said
-                }
+                let skipped = before.is_some_and(|before| before + 1 != *step);
+                unlike += u64::from(skipped || *with != right);
+                let wrong = skipped || !alike(with, &right, doubtful.contains(command));
                 tally.saw(N2);
                 if wrong {
                     let message = format!("command {command} goes on from snapshot {snapshot} and does step {step} with data {}, rate {}, random {}; an uninterrupted training has {}, {}, {}", with.data, with.rate, with.random, right.data, right.rate, right.random);
@@ -231,7 +267,7 @@ pub fn check(trace: &[TraceEvent<RunRecords>], settings: &Settings, faults: usiz
             }
             Note::Analyzed { command, dir, .. } => {
                 let all = trained.keys().map(|by| (*by, disk.rows(dir, *by)));
-                seen.insert(*command, all.collect());
+                analyses.seen.insert(*command, all.collect());
             }
             Note::Renamed {
                 command,
@@ -251,7 +287,7 @@ pub fn check(trace: &[TraceEvent<RunRecords>], settings: &Settings, faults: usiz
                         still_there(&mut tally, &disk, &reported, place);
                     }
                     Some(Content::Findings(_)) => {
-                        found_by.insert(to.clone(), *command);
+                        analyses.found_by.insert(to.clone(), *command);
                     }
                     Some(_) => {}
                 }
@@ -262,7 +298,7 @@ pub fn check(trace: &[TraceEvent<RunRecords>], settings: &Settings, faults: usiz
             Note::ReadBack { path, .. } if settled => {
                 let run = path.strip_prefix("runs/");
                 if let Some(dir) = run.and_then(|r| r.strip_suffix("/findings.json")) {
-                    all_seen(&mut tally, &disk, dir, &found_by, &seen, &trained, place);
+                    all_seen(&mut tally, &disk, dir, &analyses, &trained, settled, place);
                 }
             }
             Note::Killed { command, .. } | Note::Exited { command, .. } => {
@@ -277,7 +313,7 @@ pub fn check(trace: &[TraceEvent<RunRecords>], settings: &Settings, faults: usiz
                 // An analysis that is still at work may be about to remove what it wrote.
                 let waits = |dir: &str| settled && at_work.values().any(|d| d == dir);
                 if let Some(dir) = dir.filter(|dir| !waits(dir)) {
-                    all_seen(&mut tally, &disk, dir, &found_by, &seen, &trained, place);
+                    all_seen(&mut tally, &disk, dir, &analyses, &trained, settled, place);
                 }
                 match note {
                     Note::Exited {
@@ -332,9 +368,10 @@ pub fn check(trace: &[TraceEvent<RunRecords>], settings: &Settings, faults: usiz
                 true => INVARIANT,
                 false => HYPOTHESIS,
             },
-            title: match spec.id == SPECS[N2].id && settled {
-                true => N2_OR_WARNED,
-                false => spec.title,
+            title: match spec.id {
+                id if settled && id == SPECS[N2].id => N2_SETTLED,
+                id if settled && id == SPECS[N5].id => N5_SETTLED,
+                _ => spec.title,
             },
             observed_from: observed_from(spec, settled),
             observations,
@@ -387,31 +424,46 @@ fn counted(
 }
 
 /// `n5`, when a process that wrote in a run's directory is gone: do `meta.json` and `findings.json`, which are two
-/// files and may be of different times, together say that nothing is wrong?
+/// files and may be of different times, together say that nothing is wrong? Since the last repair, findings of any kind
+/// next to `ok` or `error` have to be about the whole run.
 fn all_seen(
     tally: &mut Tally,
     disk: &Rebuilt,
     dir: &str,
-    found_by: &BTreeMap<String, u64>,
-    seen: &BTreeMap<u64, BTreeMap<u64, BTreeSet<i64>>>,
+    analyses: &Analyses,
     trained: &BTreeMap<u64, BTreeSet<i64>>,
+    settled: bool,
     place: (i64, NodeId),
 ) {
-    let (Some(meta), Some([])) = (disk.meta(dir), disk.findings(dir)) else {
+    let (Some(meta), Some(findings)) = (disk.meta(dir), disk.findings(dir)) else {
         return;
     };
-    let found = found_by.get(&format!("runs/{dir}/findings.json"));
-    let (Status::Ok, Some(by)) = (meta.status, found) else {
+    let found = analyses.found_by.get(&format!("runs/{dir}/findings.json"));
+    let asked = match settled {
+        true => meta.status != Status::Running,
+        false => meta.status == Status::Ok && findings.is_empty(),
+    };
+    let (true, Some(by)) = (asked, found) else {
         return;
     };
     tally.saw(N5);
     let nothing = BTreeSet::new();
-    let read = seen.get(by).and_then(|s| s.get(&meta.command));
+    let read = analyses.seen.get(by).and_then(|s| s.get(&meta.command));
     let done = trained.get(&meta.command).unwrap_or(&nothing);
-    let unseen: Vec<i64> = done.difference(read.unwrap_or(&nothing)).copied().collect();
+    let mut unseen: Vec<i64> = done.difference(read.unwrap_or(&nothing)).copied().collect();
+    if !findings.is_empty() {
+        // What was never recorded can be a finding of its own. What is there had to be seen.
+        let there = disk.rows(dir, meta.command);
+        unseen.retain(|step| there.contains(step));
+    }
     if !unseen.is_empty() {
+        let has = match findings.is_empty() {
+            true => "has no findings",
+            false => "has findings",
+        };
         let message = format!(
-            "{dir} is ok and has no findings, and its detectors never saw {} ({})",
+            "{dir} is {} and {has}, and its detectors never saw {} ({})",
+            meta.status.word(),
             steps(unseen.len()),
             ranges(&unseen)
         );

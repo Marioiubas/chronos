@@ -9,10 +9,10 @@
   "workload": [
     {"at": 1, "node": "n1", "train": {"run": "r"}},
     {"at": 20, "node": "n2", "analyze": {"run": "r"}},
-    {"at": 39, "node": "n3", "judge": {"run": "r"}}
+    {"at": 43, "node": "n3", "judge": {"run": "r"}}
   ],
   "faults": [
-    {"at": 1, "kind": "pause", "node": "n2", "before": "read-status", "number": 1, "ticks": 3},
+    {"at": 1, "kind": "pause", "node": "n2", "before": "read-status", "number": 1, "ticks": 6},
     {"at": 1, "kind": "pause", "node": "n2", "before": "rename-findings", "number": 1, "ticks": 12}
   ],
   "description": "An analysis is overtaken by the end of the run and writes what it found. It will remove that and start again, but someone reads the run before it does, and passes it."

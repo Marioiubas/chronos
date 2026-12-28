@@ -58,8 +58,13 @@ pub const LIMITATIONS: [&str; 8] = [
     "A not_exercised check had nothing to examine in this run; it is not a pass. A hypothesis is reported but does not decide the verdict.",
 ];
 
+const NOT_MODELED: &str = "Not modeled: tensors.json, ";
+const NOT_MODELED_SETTLED: &str = "Not modeled: histograms, the black box, watching, surgery other than stop, distributed training, experiments, and writing out after a time instead of a number of steps.";
+
 /// What else is said of the last version.
-const LIMITATIONS_SETTLED: [&str; 2] = [
+const LIMITATIONS_SETTLED: [&str; 4] = [
+    "A loop calls its scheduler after every step, and not once per epoch. A run has a heartbeat and is analyzed at its end: control=False and analyze=False are not modeled, nor what the command line prints.",
+    "Of tensors.json only whether it finds room is modeled.",
     "A heartbeat counts as old after 15 ticks, for the 15 seconds in the source. Whether an analysis of a live run finds one is therefore an order that can happen, and says nothing of how often.",
     "Who resumes a training and is warned that a step of the scheduler may be missing goes on without it.",
 ];
@@ -565,6 +570,8 @@ pub fn run(scenario: &RunScenario) -> Result<RecordRun> {
     let version = scenario.settings.version;
     let mut limitations = LIMITATIONS.to_vec();
     if version.settled() {
+        limitations.retain(|text| !text.starts_with(NOT_MODELED));
+        limitations.push(NOT_MODELED_SETTLED);
         limitations.extend(LIMITATIONS_SETTLED);
     }
     let report = InvariantReport::from_checks(
