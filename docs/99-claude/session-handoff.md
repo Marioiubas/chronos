@@ -9,7 +9,12 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-27, NeuralSurgeon's repair for runs that end early tested)
+## Latest (2026-12-28, NeuralSurgeon's T15 and T16 tested)
+
+- **Both hold at `1c74c4f`,** NeuralSurgeon's `main` ([EXP-0098](../06-experiments/EXP-0098-neuralsurgeon-findings-file-linux.md)). No fault that was reported is open, and there is no new request.
+- **Next:** a third model name, `neuralsurgeon-run-1c74c4f`. The owner chose to have T15 and T16 repaired before it. Then N2, which needs write access to NeuralSurgeon.
+
+## Before (2026-12-27, NeuralSurgeon's repair for runs that end early tested)
 
 - **T13 holds at `c19281c`, and T14 for what was reported** ([EXP-0097](../06-experiments/EXP-0097-neuralsurgeon-early-end-linux.md)). NeuralSurgeon's pull request 13 was merged before the test; `main` is `a823496` with the same files.
 - **T15 and T16 are left,** both small ([fifth request](../06-experiments/neuralsurgeon-fifth-request.md), for the owner to paste).

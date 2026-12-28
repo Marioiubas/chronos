@@ -1,0 +1,67 @@
+== two processes for 50 s: short runs with a NaN in the last step and no room for their findings; an analysis without a pause
+569 
+analyses 1376 gap ms median 24.095 p95 29.940 
+1c74c4f {'names the NaN': 565, 'no file': 4}
+
+== six training processes killed with SIGKILL after the NaN, then analyzed (when, told or not, findings.json, status)
+('at once', 'told', 'no file', 'running') 6
+('after 16 s', 'told', 'file', 'running') 6
+
+== the readers
+list good ok {'error': 0, 'warning': 0, 'info': 0} analyzed True
+list bad ok {'error': 1, 'warning': 0, 'info': 0} analyzed True
+list bad-analyze-off ok {'error': 0, 'warning': 0, 'info': 0} analyzed False
+list bad-noroom ok {'error': 0, 'warning': 0, 'info': 0} analyzed False
+open bad-noroom ['nonfinite'] | Run.analyzed False
+open bad-analyze-off ['nonfinite'] | Run.analyzed False
+open bad ['nonfinite'] | Run.analyzed True
+open good [] | Run.analyzed True
+MCP list [('good', True), ('bad', True), ('bad-analyze-off', False), ('bad-noroom', False)]
+MCP get_findings True
+MCP run_overview True
+out/t16/good  steps=20  errors=0  warnings=0
+out/t16/bad  steps=20  errors=1  warnings=0
+out/t16/bad-analyze-off  steps=20  errors=0  warnings=0  (not analyzed)
+out/t16/bad-noroom  steps=20  errors=0  warnings=0  (not analyzed)
+
+== random loops that end early (as in EXP-0097), seed 31
+loops 896
+  break earlier exact silent 130
+  break last WRONG +unknown 32
+  break last WRONG silent 2
+  break last exact +unknown 4
+  break last exact silent 103
+  end earlier exact silent 119
+  end last exact +unknown 1
+  end last exact silent 130
+  max earlier exact silent 96
+  max last WRONG +unknown 13
+  max last WRONG made 3
+  max last WRONG made+unknown 8
+  max last exact +unknown 8
+  max last exact made 31
+  max last exact made+unknown 13
+  max last exact silent 26
+  raise earlier exact silent 346
+  raise last WRONG +unknown 23
+  raise last WRONG made 6
+  raise last WRONG made+unknown 6
+  raise last exact +unknown 28
+  raise last exact made 27
+  raise last exact made+unknown 11
+  raise last exact silent 288
+  raise none - - 3
+  stop earlier exact silent 126
+  stop last WRONG +unknown 31
+  stop last WRONG made 1
+  stop last WRONG made+unknown 5
+  stop last exact +unknown 26
+  stop last exact made 44
+  stop last exact made+unknown 19
+  stop last exact silent 4
+wrong and silent: Counter({'break': 2})
+wrong although a step was made: 29 of these with two schedulers on one optimizer: 23
+
+== 1,233 runs that end one after the other, while another process lists them for 45 s (old runs were deleted by the script; the errors left out here name a deleted run or a file the script was writing)
+runs 1233 {'list read': 14364, 'ls ok': 14365, "App.runs FileNotFoundError(2, 'No such file or directory')": 1}
+(status, analyzed, errors>0): {('running', False, False): 6437, ('stopped', True, False): 594, ('stopped', False, False): 102, ('ok', False, False): 5427, ('ok', True, True): 41406, ('running', True, False): 12}

@@ -1,0 +1,28 @@
+# Every order in which the end of a run and an analysis by someone else can take their steps: the looks at and changes of meta.json,
+# live.json and findings.json. Two threads of one process, let go one step at a time. The run has a NaN in its last step.
+# beat: the run has a fresh heartbeat. nobeat: it was only busy for longer. full: its own findings find no room.
+# PART: status ok, and findings.json leaves out the NaN. kill: the analysis is also stopped before each of its steps.
+
+== c19281c
+['beat', 'full'] orders 59 {('ok', 'no file', ''): 10, ('ok', 'PART', ''): 12, ('ok', 'whole', ''): 37}
+  e.g. ('ok', 'PART', '') ['A:open', 'A:status?', 'R:last steps', 'R:write meta', 'R:remove findings', 'A:write findings', 'R:write meta', 'R:write findings']
+['beat', 'room'] orders 59 {('ok', 'whole', ''): 55, ('ok', 'PART', ''): 4}
+  e.g. ('ok', 'PART', '') ['A:open', 'A:status?', 'R:last steps', 'R:write meta', 'R:remove findings', 'R:write meta', 'R:write findings', 'A:write findings']
+['nobeat', 'full'] orders 37 {('ok', 'no file', ''): 4, ('ok', 'PART', ''): 9, ('ok', 'whole', ''): 24}
+  e.g. ('ok', 'PART', '') ['A:open', 'A:status?', 'R:last steps', 'R:remove findings', 'A:write findings', 'R:write meta', 'R:write findings']
+
+== 1c74c4f
+['beat', 'full'] orders 2075 {('ok', 'no file', ''): 210, ('ok', 'whole', ''): 1865}
+['beat', 'room'] orders 2060 {('ok', 'whole', ''): 2060}
+['nobeat', 'full'] orders 899 {('ok', 'no file', ''): 84, ('ok', 'whole', ''): 815}
+['nobeat', 'full', 'kill'] orders 3902 {('ok', 'no file', ''): 2257, ('ok', 'whole', ''): 1575, ('ok', 'PART', ''): 70}
+  e.g. ('ok', 'PART', '') ['A:open', 'A:status?', 'A:live?', 'A:status?', 'R:last steps', 'R:remove findings', 'R:write meta', 'R:remove findings', 'A:write findings', 'A killed before status?', 'R:write findings']
+['nobeat', 'room'] orders 899 {('ok', 'whole', ''): 899}
+['nobeat', 'room', 'kill'] orders 3902 {('ok', 'whole', ''): 3576, ('ok', 'PART', ''): 20, ('ok', 'no file', ''): 306}
+  e.g. ('ok', 'PART', '') ['A:open', 'A:status?', 'A:live?', 'A:status?', 'R:last steps', 'R:remove findings', 'R:write meta', 'R:remove findings', 'R:write findings', 'A:write findings', 'A killed before status?']
+
+== 1c74c4f, where the analysis was stopped in the cases with PART (its steps 5 to 8)
+['nobeat', 'room', 'kill'] orders 1908 {('ok', 'whole', ''): 1735, ('ok', 'PART', ''): 20, ('ok', 'no file', ''): 153}
+PART after: {('A:write findings', 'A killed before status?'): 10, ('A:status?', 'A killed before remove findings'): 10}
+['nobeat', 'full', 'kill'] orders 1908 {('ok', 'no file', ''): 1309, ('ok', 'whole', ''): 529, ('ok', 'PART', ''): 70}
+PART after: {('A:write findings', 'A killed before status?'): 30, ('A:status?', 'A killed before remove findings'): 40}

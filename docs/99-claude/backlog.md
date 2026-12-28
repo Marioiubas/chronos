@@ -582,7 +582,7 @@ plans record.
           - [x] The owner merged NeuralSurgeon pull request 12 on 2026-12-27: `de4f368`.
           - [x] N1: the model, before and after the repairs ([EXP-0096](../06-experiments/EXP-0096-neuralsurgeon-run-record-model.md)).
           - [x] NeuralSurgeon repaired T13 and T14 ([fourth request](../06-experiments/neuralsurgeon-fourth-request.md)), merged as `a823496`. Tested on Linux ([EXP-0097](../06-experiments/EXP-0097-neuralsurgeon-early-end-linux.md)).
-          - [ ] NeuralSurgeon repairs T15 and T16 ([fifth request](../06-experiments/neuralsurgeon-fifth-request.md)).
+          - [x] NeuralSurgeon repaired T15 and T16 ([fifth request](../06-experiments/neuralsurgeon-fifth-request.md)), merged as `1c74c4f`. Tested on Linux ([EXP-0098](../06-experiments/EXP-0098-neuralsurgeon-findings-file-linux.md)).
           - [ ] A third model name for the repaired commit: the missing scheduler step, and `findings.json` removed at the end.
           - [ ] N2: a harness in NeuralSurgeon as a draft pull request. It needs write access there.
           - [ ] Before N3: commits with 64 digits in the campaign schema of IntelligenceOS, and in Chronos's `campaign_run.rs` and `corpus_run.rs`. All three take only 40.
