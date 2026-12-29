@@ -1,0 +1,20 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "adapters-two-adapters-one-name-2",
+  "model": "neuralsurgeon-run-afa2700",
+  "scenario": "adapters-two-adapters-one-name-2",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"nodes":3},
+  "horizon": 1000,
+  "workload": [
+    {"at":1,"node":"n1","register":{"adapter":"x","name":"a"}},
+    {"at":1,"node":"n2","register":{"adapter":"y","name":"a"}},
+    {"at":101,"node":"n3","register":{"adapter":"y","name":"a"}}
+  ],
+  "faults": [
+    {"at":1,"kind":"kill","node":"n2","before":"open-cache","number":1},
+    {"at":1,"kind":"pause","node":"n1","before":"read-versions","number":1,"ticks":40}
+  ],
+  "description": "Not tried. Generated from the space neuralsurgeon-adapters: two-adapters-one-name, events kill:n2/before/open-cache/1@1 pause:n1/read-versions/1@1+40. Checks predicted to fail, and the trials that showed such a failure before, or new: none at 6f4e202; none at afa2700."
+}

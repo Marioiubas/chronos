@@ -1,0 +1,20 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "adapters-three-at-once",
+  "model": "neuralsurgeon-run-afa2700",
+  "scenario": "adapters-three-at-once",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"nodes":3},
+  "horizon": 1000,
+  "workload": [
+    {"at":1,"node":"n1","register":{"adapter":"x","name":"a"}},
+    {"at":1,"node":"n2","register":{"adapter":"y","name":"a"}},
+    {"at":1,"node":"n3","register":{"adapter":"x","name":"a"}}
+  ],
+  "faults": [
+    {"at":1,"kind":"kill","node":"n1","before":"open-cache","number":1},
+    {"at":1,"kind":"kill","node":"n2","before":"read-cache","number":1}
+  ],
+  "description": "Not tried. Generated from the space neuralsurgeon-adapters: three-at-once, events kill:n1/before/open-cache/1@1 kill:n2/before/read-cache/1@1. Checks predicted to fail, and the trials that showed such a failure before, or new: none at 6f4e202; none at afa2700."
+}

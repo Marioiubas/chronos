@@ -1,0 +1,105 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "explore",
+  "experiment": "neuralsurgeon-resumed-again",
+  "identity": {
+    "command": "explore",
+    "space_file": {
+      "file": "neuralsurgeon-resumed-again.json",
+      "bytes": 8714,
+      "sha256": "08f2ab38937be59bc9cfabe7760d234f41900461e0ce99888fc0b8226ef3fa31",
+      "text": "{\n \"schema\": \"chronos-space/2\",\n \"name\": \"neuralsurgeon-resumed-again\",\n \"base\": {\n  \"model\": \"neuralsurgeon-run-afa2700\",\n  \"scenario\": \"generated\",\n  \"conditions\": {\n   \"jitter\": 0,\n   \"loss\": 0\n  },\n  \"horizon\": 1000,\n  \"cluster\": {\n   \"nodes\": 3,\n   \"steps\": 8,\n   \"snapshot_every\": 2,\n   \"keep_snapshots\": 2,\n   \"flush_every\": 3\n  },\n  \"workload\": []\n },\n \"seeds\": {\n  \"from\": 1,\n  \"to\": 1\n },\n \"axes\": [\n  {\n   \"name\": \"commands\",\n   \"path\": \"workload\",\n   \"labels\": [\n    \"ends-stop\",\n    \"ends-error\",\n    \"ends-max-steps\",\n    \"ends-late-error\",\n    \"ends-interrupt\",\n    \"ends-break\",\n    \"not-ended\",\n    \"not-ended-from-a-step\",\n    \"from-the-first-again\"\n   ],\n   \"values\": [\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"train\": {\n       \"run\": \"r\",\n       \"end\": {\n        \"after\": 3,\n        \"by\": \"stop\"\n       }\n      }\n     },\n     {\n      \"at\": 101,\n      \"node\": \"n1\",\n      \"resume\": {\n       \"from\": \"r\",\n       \"run\": \"again\",\n       \"end\": {\n        \"after\": 5,\n        \"by\": \"stop\"\n       }\n      }\n     },\n     {\n      \"at\": 201,\n      \"node\": \"n1\",\n      \"resume\": {\n       \"from\": \"again\",\n       \"run\": \"more\"\n      }\n     }\n    ],\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"train\": {\n       \"run\": \"r\",\n       \"end\": {\n        \"after\": 3,\n        \"by\": \"error\"\n       }\n      }\n     },\n     {\n      \"at\": 101,\n      \"node\": \"n1\",\n      \"resume\": {\n       \"from\": \"r\",\n       \"run\": \"again\",\n       \"end\": {\n        \"after\": 5,\n        \"by\": \"stop\"\n       }\n      }\n     },\n     {\n      \"at\": 201,\n      \"node\": \"n1\",\n      \"resume\": {\n       \"from\": \"again\",\n       \"run\": \"more\"\n      }\n     }\n    ],\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"train\": {\n       \"run\": \"r\",\n       \"end\": {\n        \"after\": 3,\n        \"by\": \"max-steps\"\n       }\n      }\n     },\n     {\n      \"at\": 101,\n      \"node\": \"n1\",\n      \"resume\": {\n       \"from\": \"r\",\n       \"run\": \"again\",\n       \"end\": {\n        \"after\": 5,\n        \"by\": \"stop\"\n       }\n      }\n     },\n     {\n      \"at\": 201,\n      \"node\": \"n1\",\n      \"resume\": {\n       \"from\": \"again\",\n       \"run\": \"more\"\n      }\n     }\n    ],\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"train\": {\n       \"run\": \"r\",\n       \"end\": {\n        \"after\": 3,\n        \"by\": \"late-error\"\n       }\n      }\n     },\n     {\n      \"at\": 101,\n      \"node\": \"n1\",\n      \"resume\": {\n       \"from\": \"r\",\n       \"run\": \"again\",\n       \"end\": {\n        \"after\": 5,\n        \"by\": \"stop\"\n       }\n      }\n     },\n     {\n      \"at\": 201,\n      \"node\": \"n1\",\n      \"resume\": {\n       \"from\": \"again\",\n       \"run\": \"more\"\n      }\n     }\n    ],\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"train\": {\n       \"run\": \"r\",\n       \"end\": {\n        \"after\": 3,\n        \"by\": \"interrupt\"\n       }\n      }\n     },\n     {\n      \"at\": 101,\n      \"node\": \"n1\",\n      \"resume\": {\n       \"from\": \"r\",\n       \"run\": \"again\",\n       \"end\": {\n        \"after\": 5,\n        \"by\": \"stop\"\n       }\n      }\n     },\n     {\n      \"at\": 201,\n      \"node\": \"n1\",\n      \"resume\": {\n       \"from\": \"again\",\n       \"run\": \"more\"\n      }\n     }\n    ],\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"train\": {\n       \"run\": \"r\",\n       \"end\": {\n        \"after\": 3,\n        \"by\": \"break\"\n       }\n      }\n     },\n     {\n      \"at\": 101,\n      \"node\": \"n1\",\n      \"resume\": {\n       \"from\": \"r\",\n       \"run\": \"again\",\n       \"end\": {\n        \"after\": 5,\n        \"by\": \"stop\"\n       }\n      }\n     },\n     {\n      \"at\": 201,\n      \"node\": \"n1\",\n      \"resume\": {\n       \"from\": \"again\",\n       \"run\": \"more\"\n      }\n     }\n    ],\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"train\": {\n       \"run\": \"r\"\n      }\n     },\n     {\n      \"at\": 101,\n      \"node\": \"n1\",\n      \"resume\": {\n       \"from\": \"r\",\n       \"run\": \"again\"\n      }\n     },\n     {\n      \"at\": 201,\n      \"node\": \"n1\",\n      \"resume\": {\n       \"from\": \"again\",\n       \"run\": \"more\"\n      }\n     }\n    ],\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"train\": {\n       \"run\": \"r\"\n      }\n     },\n     {\n      \"at\": 101,\n      \"node\": \"n1\",\n      \"resume\": {\n       \"from\": \"r\",\n       \"step\": 4,\n       \"run\": \"again\"\n      }\n     },\n     {\n      \"at\": 201,\n      \"node\": \"n1\",\n      \"resume\": {\n       \"from\": \"again\",\n       \"step\": 6,\n       \"run\": \"more\"\n      }\n     }\n    ],\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"train\": {\n       \"run\": \"r\"\n      }\n     },\n     {\n      \"at\": 101,\n      \"node\": \"n1\",\n      \"resume\": {\n       \"from\": \"r\",\n       \"run\": \"again\"\n      }\n     },\n     {\n      \"at\": 201,\n      \"node\": \"n1\",\n      \"resume\": {\n       \"from\": \"r\",\n       \"run\": \"more\"\n      }\n     }\n    ]\n   ]\n  },\n  {\n   \"name\": \"scheduler\",\n   \"path\": \"cluster.scheduler\",\n   \"values\": [\n    \"none\",\n    \"cosine\"\n   ]\n  }\n ],\n \"generate\": {\n  \"events\": [\n   {\n    \"event\": \"kill\",\n    \"on\": [\n     \"n1/before/open-stats/1\",\n     \"n1/before/open-stats/2\",\n     \"n1/before/write-stats/1\",\n     \"n1/before/write-stats/2\",\n     \"n1/before/rename-stats/1\",\n     \"n1/before/rename-stats/2\",\n     \"n1/before/open-scalars/1\",\n     \"n1/before/open-scalars/2\",\n     \"n1/before/write-scalars/1\",\n     \"n1/before/write-scalars/2\",\n     \"n1/before/rename-scalars/1\",\n     \"n1/before/rename-scalars/2\",\n     \"n1/before/open-meta/2\",\n     \"n1/before/open-meta/5\",\n     \"n1/before/write-meta/2\",\n     \"n1/before/write-meta/5\",\n     \"n1/before/rename-meta/2\",\n     \"n1/before/rename-meta/5\",\n     \"n1/before/open-snapshot/2\",\n     \"n1/before/open-snapshot/4\",\n     \"n1/before/open-snapshot/6\",\n     \"n1/before/write-snapshot/2\",\n     \"n1/before/write-snapshot/4\",\n     \"n1/before/write-snapshot/6\",\n     \"n1/before/rename-snapshot/2\",\n     \"n1/before/rename-snapshot/4\",\n     \"n1/before/rename-snapshot/6\",\n     \"n1/before/open-state/2\",\n     \"n1/before/open-state/4\",\n     \"n1/before/open-state/6\",\n     \"n1/before/write-state/2\",\n     \"n1/before/write-state/4\",\n     \"n1/before/write-state/6\",\n     \"n1/before/rename-state/2\",\n     \"n1/before/rename-state/4\",\n     \"n1/before/rename-state/6\",\n     \"n1/before/open-final-meta/8\",\n     \"n1/before/write-final-meta/8\",\n     \"n1/before/rename-final-meta/8\",\n     \"n1/before/open-findings/1\",\n     \"n1/before/write-findings/1\",\n     \"n1/before/rename-findings/1\",\n     \"n1/before/optimizer-step/3\",\n     \"n1/before/optimizer-step/6\",\n     \"n1/before/scheduler-step/4\",\n     \"n1/before/queue-batch/1\",\n     \"n1/before/queue-batch/2\",\n     \"n1/before/remove-snapshot/0\",\n     \"n1/before/remove-state/0\",\n     \"n1/before/join/1\",\n     \"n1/before/analyze/1\",\n     \"n1/before/list-snapshots/1\",\n     \"n1/before/load-snapshot/6\",\n     \"n1/before/load-state/6\",\n     \"n1/after/open-stats/1\",\n     \"n1/after/open-stats/2\",\n     \"n1/after/write-stats/1\",\n     \"n1/after/write-stats/2\",\n     \"n1/after/rename-stats/1\",\n     \"n1/after/rename-stats/2\",\n     \"n1/after/open-scalars/1\",\n     \"n1/after/open-scalars/2\",\n     \"n1/after/write-scalars/1\",\n     \"n1/after/write-scalars/2\",\n     \"n1/after/rename-scalars/1\",\n     \"n1/after/rename-scalars/2\",\n     \"n1/after/open-meta/2\",\n     \"n1/after/open-meta/5\",\n     \"n1/after/write-meta/2\",\n     \"n1/after/write-meta/5\",\n     \"n1/after/rename-meta/2\",\n     \"n1/after/rename-meta/5\",\n     \"n1/after/open-snapshot/2\",\n     \"n1/after/open-snapshot/4\",\n     \"n1/after/open-snapshot/6\",\n     \"n1/after/write-snapshot/2\",\n     \"n1/after/write-snapshot/4\",\n     \"n1/after/write-snapshot/6\",\n     \"n1/after/rename-snapshot/2\",\n     \"n1/after/rename-snapshot/4\",\n     \"n1/after/rename-snapshot/6\",\n     \"n1/after/open-state/2\",\n     \"n1/after/open-state/4\",\n     \"n1/after/open-state/6\",\n     \"n1/after/write-state/2\",\n     \"n1/after/write-state/4\",\n     \"n1/after/write-state/6\",\n     \"n1/after/rename-state/2\",\n     \"n1/after/rename-state/4\",\n     \"n1/after/rename-state/6\",\n     \"n1/after/open-final-meta/8\",\n     \"n1/after/write-final-meta/8\",\n     \"n1/after/rename-final-meta/8\",\n     \"n1/after/open-findings/1\",\n     \"n1/after/write-findings/1\",\n     \"n1/after/rename-findings/1\",\n     \"n1/after/optimizer-step/3\",\n     \"n1/after/optimizer-step/6\",\n     \"n1/after/scheduler-step/4\",\n     \"n1/after/queue-batch/1\",\n     \"n1/after/queue-batch/2\",\n     \"n1/after/remove-snapshot/0\",\n     \"n1/after/remove-state/0\",\n     \"n1/after/join/1\",\n     \"n1/after/analyze/1\",\n     \"n1/after/list-snapshots/1\",\n     \"n1/after/load-snapshot/6\",\n     \"n1/after/load-state/6\"\n    ],\n    \"at_most\": 2\n   }\n  ],\n  \"ticks\": {\n   \"from\": 1,\n   \"to\": 201,\n   \"step\": 100\n  },\n  \"at_most\": 2,\n  \"sample\": {\n   \"schedules\": 550,\n   \"seed\": 3\n  }\n },\n \"target\": \"invariants\",\n \"keep\": 0,\n \"description\": \"A run is resumed, and so is what it was resumed as. Each may end early or be killed at any step.\"\n}\n"
+    },
+    "target": "invariants",
+    "order": "the first axis outermost, then each later axis, then the schedules with fewer events first, the seeds innermost (ADR-0066)"
+  },
+  "identity_sha256": "c157b34541aa4e9ebf1daf9e6c22d52efe4d570dfc61d264ffc12302385b8eec",
+  "results": {
+    "runs": {
+      "expected": 9900,
+      "completed": 9900,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "target": "invariants",
+      "found": 0,
+      "invariant_violation_runs": 0,
+      "combinations": 52651,
+      "schedules": 550,
+      "skipped_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "neuralsurgeon-resumed-again-runs.csv",
+        "kind": "exploration-runs-table",
+        "sha256": "c763805e68daa8340d8b682052606d63f66c3a1ffc7543254cd480b32e3fa32a",
+        "rows": 9900
+      },
+      {
+        "path": "neuralsurgeon-resumed-again-cells.csv",
+        "kind": "exploration-cells-table",
+        "sha256": "f1e3b35296eee95bfbbbf906a2e069dfefc3fc94cf5c3aabe64cbd6cd63970be",
+        "rows": 18
+      },
+      {
+        "path": "neuralsurgeon-resumed-again-coverage.csv",
+        "kind": "exploration-coverage-table",
+        "sha256": "fd6b469bb28fb1493b02e4873e8da6a8c42a441b3a72385a549118a396ef8537",
+        "rows": 75
+      },
+      {
+        "path": "neuralsurgeon-resumed-again-skipped.csv",
+        "kind": "exploration-skipped-table",
+        "sha256": "d2c79d93bf8f0035e8bfff8593ace07bea3844fc410c8e50e66c73fa51f25e32",
+        "rows": 0
+      }
+    ]
+  },
+  "results_sha256": "d9774030c4d4d583e8c93baf8dc6bd8064078777af7516988a7b0f861b08d734",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "5c847865da22035d73ca9b3a6907a0b02b8bde76",
+    "tree": "clean",
+    "sources": "4ea44bc2aacfcb157d13c48d88decd9aae56720e6092782e109901cc6079ce08",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "neuralsurgeon-resumed-again-runs.csv",
+      "bytes": 1974101,
+      "sha256": "f73da0d2acc0e5bf9123adfbc1429e903ca69eecefeac6ce3fc28efad4b82f8c"
+    },
+    {
+      "path": "neuralsurgeon-resumed-again-cells.csv",
+      "bytes": 931,
+      "sha256": "1e6a48ffa012866e0ded2827980f88efacc91673dbbc9729d0a61384b7e81125"
+    },
+    {
+      "path": "neuralsurgeon-resumed-again-coverage.csv",
+      "bytes": 4067,
+      "sha256": "b0b9cdcc30631ddb67812ec57b2c2220d6558de675df8cdfe344c791e6d18482"
+    },
+    {
+      "path": "neuralsurgeon-resumed-again-skipped.csv",
+      "bytes": 235,
+      "sha256": "e7116a98a59d8dbc3ac40749c1592d0422857cbb12801cc732545c65f5a1e1bf"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "97dd5fcb24b1511c9fed334c1d5f551af409bfab2e34dcccfc600dc5e50cf9a4",
+    "execution_sha256": "c529f91184d0245bf1b90b381b96eacd5dded07fd59781af4bdc4ead7a20f5d5",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

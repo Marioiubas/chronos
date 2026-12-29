@@ -1,0 +1,105 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "explore",
+  "experiment": "neuralsurgeon-adapters",
+  "identity": {
+    "command": "explore",
+    "space_file": {
+      "file": "neuralsurgeon-adapters.json",
+      "bytes": 5544,
+      "sha256": "05631f37226079fbdb3ccf8fe5c4e114d3255ee61ad3954e67b0522c4cae5620",
+      "text": "{\n \"schema\": \"chronos-space/2\",\n \"name\": \"neuralsurgeon-adapters\",\n \"base\": {\n  \"model\": \"neuralsurgeon-run-afa2700\",\n  \"scenario\": \"generated\",\n  \"conditions\": {\n   \"jitter\": 0,\n   \"loss\": 0\n  },\n  \"horizon\": 1000,\n  \"cluster\": {\n   \"nodes\": 3\n  },\n  \"workload\": []\n },\n \"seeds\": {\n  \"from\": 1,\n  \"to\": 1\n },\n \"axes\": [\n  {\n   \"name\": \"commands\",\n   \"path\": \"workload\",\n   \"labels\": [\n    \"two-adapters-two-names\",\n    \"two-adapters-one-name\",\n    \"one-adapter-two-names\",\n    \"one-adapter-one-name\",\n    \"three-at-once\"\n   ],\n   \"values\": [\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"register\": {\n       \"adapter\": \"x\",\n       \"name\": \"a\"\n      }\n     },\n     {\n      \"at\": 1,\n      \"node\": \"n2\",\n      \"register\": {\n       \"adapter\": \"y\",\n       \"name\": \"b\"\n      }\n     },\n     {\n      \"at\": 101,\n      \"node\": \"n3\",\n      \"register\": {\n       \"adapter\": \"x\",\n       \"name\": \"a\"\n      }\n     }\n    ],\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"register\": {\n       \"adapter\": \"x\",\n       \"name\": \"a\"\n      }\n     },\n     {\n      \"at\": 1,\n      \"node\": \"n2\",\n      \"register\": {\n       \"adapter\": \"y\",\n       \"name\": \"a\"\n      }\n     },\n     {\n      \"at\": 101,\n      \"node\": \"n3\",\n      \"register\": {\n       \"adapter\": \"y\",\n       \"name\": \"a\"\n      }\n     }\n    ],\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"register\": {\n       \"adapter\": \"x\",\n       \"name\": \"a\"\n      }\n     },\n     {\n      \"at\": 1,\n      \"node\": \"n2\",\n      \"register\": {\n       \"adapter\": \"x\",\n       \"name\": \"b\"\n      }\n     },\n     {\n      \"at\": 101,\n      \"node\": \"n3\",\n      \"register\": {\n       \"adapter\": \"x\",\n       \"name\": \"a\"\n      }\n     }\n    ],\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"register\": {\n       \"adapter\": \"x\",\n       \"name\": \"a\"\n      }\n     },\n     {\n      \"at\": 1,\n      \"node\": \"n2\",\n      \"register\": {\n       \"adapter\": \"x\",\n       \"name\": \"a\"\n      }\n     },\n     {\n      \"at\": 101,\n      \"node\": \"n3\",\n      \"register\": {\n       \"adapter\": \"x\",\n       \"name\": \"a\"\n      }\n     }\n    ],\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"register\": {\n       \"adapter\": \"x\",\n       \"name\": \"a\"\n      }\n     },\n     {\n      \"at\": 1,\n      \"node\": \"n2\",\n      \"register\": {\n       \"adapter\": \"y\",\n       \"name\": \"a\"\n      }\n     },\n     {\n      \"at\": 1,\n      \"node\": \"n3\",\n      \"register\": {\n       \"adapter\": \"x\",\n       \"name\": \"a\"\n      }\n     }\n    ]\n   ]\n  }\n ],\n \"generate\": {\n  \"events\": [\n   {\n    \"event\": \"kill\",\n    \"on\": [\n     \"n1/before/read-cache/1\",\n     \"n1/before/open-cache/1\",\n     \"n1/before/write-cache/1\",\n     \"n1/before/rename-cache/1\",\n     \"n1/before/clear-copy/1\",\n     \"n1/before/make-copy/1\",\n     \"n1/before/fill-copy/1\",\n     \"n1/before/remove-files/1\",\n     \"n1/before/rename-copy/1\",\n     \"n1/before/read-versions/1\",\n     \"n1/before/open-record/1\",\n     \"n1/before/write-record/1\",\n     \"n1/before/rename-record/1\",\n     \"n1/before/exit/1\",\n     \"n1/after/read-cache/1\",\n     \"n1/after/open-cache/1\",\n     \"n1/after/write-cache/1\",\n     \"n1/after/rename-cache/1\",\n     \"n1/after/clear-copy/1\",\n     \"n1/after/make-copy/1\",\n     \"n1/after/fill-copy/1\",\n     \"n1/after/remove-files/1\",\n     \"n1/after/rename-copy/1\",\n     \"n1/after/read-versions/1\",\n     \"n1/after/open-record/1\",\n     \"n1/after/write-record/1\",\n     \"n1/after/rename-record/1\",\n     \"n2/before/read-cache/1\",\n     \"n2/before/open-cache/1\",\n     \"n2/before/write-cache/1\",\n     \"n2/before/rename-cache/1\",\n     \"n2/before/clear-copy/1\",\n     \"n2/before/make-copy/1\",\n     \"n2/before/fill-copy/1\",\n     \"n2/before/remove-files/1\",\n     \"n2/before/rename-copy/1\",\n     \"n2/before/read-versions/1\",\n     \"n2/before/open-record/1\",\n     \"n2/before/write-record/1\",\n     \"n2/before/rename-record/1\",\n     \"n2/before/exit/1\",\n     \"n2/after/read-cache/1\",\n     \"n2/after/open-cache/1\",\n     \"n2/after/write-cache/1\",\n     \"n2/after/rename-cache/1\",\n     \"n2/after/clear-copy/1\",\n     \"n2/after/make-copy/1\",\n     \"n2/after/fill-copy/1\",\n     \"n2/after/remove-files/1\",\n     \"n2/after/rename-copy/1\",\n     \"n2/after/read-versions/1\",\n     \"n2/after/open-record/1\",\n     \"n2/after/write-record/1\",\n     \"n2/after/rename-record/1\"\n    ],\n    \"at_most\": 2\n   },\n   {\n    \"event\": \"pause\",\n    \"on\": [\n     \"n1/read-cache/1\",\n     \"n1/open-cache/1\",\n     \"n1/write-cache/1\",\n     \"n1/rename-cache/1\",\n     \"n1/clear-copy/1\",\n     \"n1/make-copy/1\",\n     \"n1/fill-copy/1\",\n     \"n1/remove-files/1\",\n     \"n1/rename-copy/1\",\n     \"n1/read-versions/1\",\n     \"n1/open-record/1\",\n     \"n1/write-record/1\",\n     \"n1/rename-record/1\",\n     \"n2/read-cache/1\",\n     \"n2/open-cache/1\",\n     \"n2/write-cache/1\",\n     \"n2/rename-cache/1\",\n     \"n2/clear-copy/1\",\n     \"n2/make-copy/1\",\n     \"n2/fill-copy/1\",\n     \"n2/remove-files/1\",\n     \"n2/rename-copy/1\",\n     \"n2/read-versions/1\",\n     \"n2/open-record/1\",\n     \"n2/write-record/1\",\n     \"n2/rename-record/1\"\n    ],\n    \"for\": [\n     5,\n     40\n    ],\n    \"at_most\": 2\n   },\n   {\n    \"event\": \"full\",\n    \"on\": [\n     \"n1/write-cache/1\",\n     \"n1/fill-copy/1\",\n     \"n1/write-record/1\",\n     \"n1/write-cache/1/fill-copy/1\",\n     \"n1/write-cache/1/write-record/1\",\n     \"n1/fill-copy/1/write-record/1\"\n    ]\n   }\n  ],\n  \"ticks\": {\n   \"from\": 1,\n   \"to\": 1,\n   \"step\": 1\n  },\n  \"at_most\": 2,\n  \"sample\": {\n   \"schedules\": 2000,\n   \"seed\": 4\n  }\n },\n \"target\": \"invariants\",\n \"keep\": 0,\n \"description\": \"Two or three registrations at the same time, of one adapter or two, under one name or two; killed, held up, or without room. A later one registers again.\"\n}\n"
+    },
+    "target": "invariants",
+    "order": "the first axis outermost, then each later axis, then the schedules with fewer events first, the seeds innermost (ADR-0066)"
+  },
+  "identity_sha256": "3145b9def5114cf86be7999002f50cceee0ad6dc64319c5d8579a5089715b707",
+  "results": {
+    "runs": {
+      "expected": 9940,
+      "completed": 9940,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "target": "invariants",
+      "found": 0,
+      "invariant_violation_runs": 0,
+      "combinations": 6314,
+      "schedules": 2000,
+      "skipped_runs": 60
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "neuralsurgeon-adapters-runs.csv",
+        "kind": "exploration-runs-table",
+        "sha256": "2f41f9d78d150ff838ba7c22aed90e3e23de1d24fe5ee55d8170ca9a990b24c0",
+        "rows": 9940
+      },
+      {
+        "path": "neuralsurgeon-adapters-cells.csv",
+        "kind": "exploration-cells-table",
+        "sha256": "96d40fc4320be3bda4d66e40a7b8ff2ed2f658ec64e04b29fd71dc847c88d17f",
+        "rows": 5
+      },
+      {
+        "path": "neuralsurgeon-adapters-coverage.csv",
+        "kind": "exploration-coverage-table",
+        "sha256": "8a13731ad17e5f9a7fef19b39be1df18d13b96dd5d818a69772ed2e9e0a1f0f7",
+        "rows": 168
+      },
+      {
+        "path": "neuralsurgeon-adapters-skipped.csv",
+        "kind": "exploration-skipped-table",
+        "sha256": "879e4a10cd1f461c4b97368c10ea75f078b508394d2e992bfaff3416a6c752b5",
+        "rows": 60
+      }
+    ]
+  },
+  "results_sha256": "7fae20c6456eaa553c80a85d31fc1ae6e035715e40a752b9a497a5d4fd7251fb",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "5c847865da22035d73ca9b3a6907a0b02b8bde76",
+    "tree": "clean",
+    "sources": "4ea44bc2aacfcb157d13c48d88decd9aae56720e6092782e109901cc6079ce08",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "neuralsurgeon-adapters-runs.csv",
+      "bytes": 1857458,
+      "sha256": "f90822bf95118f4e366eafbe9235d1e24de82ed3a59ed8e3a7de3a344c2835d4"
+    },
+    {
+      "path": "neuralsurgeon-adapters-cells.csv",
+      "bytes": 471,
+      "sha256": "62bad1f40e880b49d2ce6761f2a4e082ceaee9c30d7ad92ed19005bfc9eb5a26"
+    },
+    {
+      "path": "neuralsurgeon-adapters-coverage.csv",
+      "bytes": 9057,
+      "sha256": "d12450c5373467bb3c7e25c861b4af1b4b46c80371ee8d50e813382f67f5de85"
+    },
+    {
+      "path": "neuralsurgeon-adapters-skipped.csv",
+      "bytes": 9290,
+      "sha256": "70397d84966a77ebee60f4282c39359499a9ec0252f8608b255305510f2af9ac"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "97dd5fcb24b1511c9fed334c1d5f551af409bfab2e34dcccfc600dc5e50cf9a4",
+    "execution_sha256": "087437a510b579b95cbc773054f253581e89d09c0426b304f270ee5438d77597",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

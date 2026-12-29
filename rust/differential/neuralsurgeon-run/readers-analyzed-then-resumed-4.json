@@ -1,0 +1,22 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "readers-analyzed-then-resumed-4",
+  "model": "neuralsurgeon-run-afa2700",
+  "scenario": "readers-analyzed-then-resumed-4",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"nodes":3,"steps":8,"snapshot_every":2,"keep_snapshots":2,"flush_every":3,"bad_step":7},
+  "horizon": 1000,
+  "workload": [
+    {"at":1,"node":"n1","train":{"run":"r"}},
+    {"at":101,"node":"n2","analyze":{"run":"r"}},
+    {"at":201,"node":"n3","judge":{"run":"r"}},
+    {"at":301,"node":"n1","resume":{"from":"r","run":"again"}}
+  ],
+  "faults": [
+    {"at":1,"kind":"kill","node":"n1","after":"queue-batch","number":2},
+    {"at":101,"kind":"pause","node":"n1","before":"open-findings","number":1,"ticks":6},
+    {"at":101,"kind":"pause","node":"n2","before":"rename-findings","number":1,"ticks":20}
+  ],
+  "description": "Not tried. Generated from the space neuralsurgeon-readers: analyzed-then-resumed, events kill:n1/after/queue-batch/2@1 pause:n1/open-findings/1@101+6 pause:n2/rename-findings/1@101+20. Checks predicted to fail, and the trials that showed such a failure before, or new: n4 (T6), n5 (T14) at 6f4e202; none at afa2700."
+}

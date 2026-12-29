@@ -1,0 +1,17 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "no-faults-two-resumes-two-names",
+  "model": "neuralsurgeon-run-afa2700",
+  "scenario": "no-faults-two-resumes-two-names",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"nodes":3,"steps":8,"snapshot_every":2,"keep_snapshots":2,"flush_every":3,"scheduler":"none"},
+  "horizon": 1000,
+  "workload": [
+    {"at":1,"node":"n1","train":{"run":"r","end":{"after":4,"by":"stop"}}},
+    {"at":101,"node":"n1","resume":{"from":"r","run":"again"}},
+    {"at":101,"node":"n2","resume":{"from":"r","run":"other"}}
+  ],
+  "faults": [],
+  "description": "Not tried. Generated from the space neuralsurgeon-no-faults: two-resumes-two-names none, events none. Checks predicted to fail, and the trials that showed such a failure before, or new: none at 6f4e202; none at afa2700."
+}

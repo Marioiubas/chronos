@@ -9,11 +9,17 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-28, a harness for the real NeuralSurgeon)
+## Latest (2026-12-28, NeuralSurgeon's T17 to T19 tested)
+
+- **All three hold at `afa2700`,** NeuralSurgeon's `main` ([EXP-0101](../06-experiments/EXP-0101-neuralsurgeon-last-steps-linux.md)).
+- **The fourth model, `neuralsurgeon-run-afa2700`, is built** ([EXP-0102](../06-experiments/EXP-0102-neuralsurgeon-kept-model.md)) and found T20: an analysis can take a run for dead that was only busy, and save when it has trained on and ended. A run whose end stands still after its last heartbeat gives the same. It is small, and more a gap of `FORMAT.md` than a fault. The owner has not been asked yet whether to report it.
+- **N3 has begun,** on the owner's word: generated schedules, predictions and the campaign file, all committed before any run. First came commits with 64 digits ([ADR-0074](../05-decisions/0074-commit-names-of-64-digits.md)); the draft in IntelligenceOS is [Marioiubas/intelligenceos#20](https://github.com/Marioiubas/intelligenceos/pull/20). Then a fourth model, of `afa2700`, and the harness for it. The 59 scenarios, 118 predictions and two campaign files are written ([EXP-0103](../06-experiments/EXP-0103-neuralsurgeon-predictions.md)); the review of them is the open part. **None of the 59 may run on the real program before N4.**
+- **N4, the runs, needs the owner's word.**
+
+## Before (2026-12-28, a harness for the real NeuralSurgeon)
 
 - **N2 is done.** It is the draft pull request [Marioiubas/NeuralSurgeon#16](https://github.com/Marioiubas/NeuralSurgeon/pull/16) ([EXP-0100](../06-experiments/EXP-0100-neuralsurgeon-harness.md), [AI review](../06-experiments/ai-review-neuralsurgeon-harness.md)). All 318 runs agree with the models, here and in Linux CI.
 - **Do not merge it.** The owner has allowed a draft only.
-- **Next, on the owner's word: N3.** First commits with 64 digits in the campaign formats.
 
 ## Before (2026-12-28, a model of NeuralSurgeon's repaired `main`)
 

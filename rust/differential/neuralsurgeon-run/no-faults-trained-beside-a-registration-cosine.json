@@ -1,0 +1,17 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "no-faults-trained-beside-a-registration-cosine",
+  "model": "neuralsurgeon-run-afa2700",
+  "scenario": "no-faults-trained-beside-a-registration-cosine",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"nodes":3,"steps":8,"snapshot_every":2,"keep_snapshots":2,"flush_every":3,"scheduler":"cosine"},
+  "horizon": 1000,
+  "workload": [
+    {"at":1,"node":"n1","train":{"run":"r"}},
+    {"at":1,"node":"n2","register":{"adapter":"x","name":"a"}},
+    {"at":201,"node":"n3","judge":{"run":"r"}}
+  ],
+  "faults": [],
+  "description": "Not tried. Generated from the space neuralsurgeon-no-faults: trained-beside-a-registration cosine, events none. Checks predicted to fail, and the trials that showed such a failure before, or new: none at 6f4e202; none at afa2700."
+}

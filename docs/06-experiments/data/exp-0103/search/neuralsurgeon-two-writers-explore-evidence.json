@@ -1,0 +1,105 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "explore",
+  "experiment": "neuralsurgeon-two-writers",
+  "identity": {
+    "command": "explore",
+    "space_file": {
+      "file": "neuralsurgeon-two-writers.json",
+      "bytes": 10057,
+      "sha256": "f8893ac4a38216c150747af6ec6b18e0ed4bd58386a67afdd4301fa86c5f2c77",
+      "text": "{\n \"schema\": \"chronos-space/2\",\n \"name\": \"neuralsurgeon-two-writers\",\n \"base\": {\n  \"model\": \"neuralsurgeon-run-afa2700\",\n  \"scenario\": \"generated\",\n  \"conditions\": {\n   \"jitter\": 0,\n   \"loss\": 0\n  },\n  \"horizon\": 1000,\n  \"cluster\": {\n   \"nodes\": 3,\n   \"steps\": 8,\n   \"snapshot_every\": 2,\n   \"keep_snapshots\": 2,\n   \"flush_every\": 3\n  },\n  \"workload\": []\n },\n \"seeds\": {\n  \"from\": 1,\n  \"to\": 1\n },\n \"axes\": [\n  {\n   \"name\": \"commands\",\n   \"path\": \"workload\",\n   \"labels\": [\n    \"two-names\",\n    \"one-name\",\n    \"one-name-a-little-later\",\n    \"resumed-while-it-trains\",\n    \"two-resumes-of-one-run\"\n   ],\n   \"values\": [\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"train\": {\n       \"run\": \"r\"\n      }\n     },\n     {\n      \"at\": 1,\n      \"node\": \"n2\",\n      \"train\": {\n       \"run\": \"q\"\n      }\n     },\n     {\n      \"at\": 201,\n      \"node\": \"n1\",\n      \"resume\": {\n       \"from\": \"r\",\n       \"run\": \"again\"\n      }\n     }\n    ],\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"train\": {\n       \"run\": \"r\"\n      }\n     },\n     {\n      \"at\": 1,\n      \"node\": \"n2\",\n      \"train\": {\n       \"run\": \"r\"\n      }\n     },\n     {\n      \"at\": 201,\n      \"node\": \"n1\",\n      \"resume\": {\n       \"from\": \"r\",\n       \"run\": \"again\"\n      }\n     }\n    ],\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"train\": {\n       \"run\": \"r\"\n      }\n     },\n     {\n      \"at\": 9,\n      \"node\": \"n2\",\n      \"train\": {\n       \"run\": \"r\"\n      }\n     },\n     {\n      \"at\": 201,\n      \"node\": \"n1\",\n      \"resume\": {\n       \"from\": \"r\",\n       \"run\": \"again\"\n      }\n     }\n    ],\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"train\": {\n       \"run\": \"r\"\n      }\n     },\n     {\n      \"at\": 41,\n      \"node\": \"n2\",\n      \"resume\": {\n       \"from\": \"r\",\n       \"run\": \"again\"\n      }\n     },\n     {\n      \"at\": 201,\n      \"node\": \"n1\",\n      \"resume\": {\n       \"from\": \"again\",\n       \"run\": \"more\"\n      }\n     }\n    ],\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n3\",\n      \"train\": {\n       \"run\": \"r\",\n       \"end\": {\n        \"after\": 4,\n        \"by\": \"stop\"\n       }\n      }\n     },\n     {\n      \"at\": 101,\n      \"node\": \"n1\",\n      \"resume\": {\n       \"from\": \"r\",\n       \"run\": \"again\"\n      }\n     },\n     {\n      \"at\": 101,\n      \"node\": \"n2\",\n      \"resume\": {\n       \"from\": \"r\",\n       \"run\": \"again\"\n      }\n     },\n     {\n      \"at\": 301,\n      \"node\": \"n1\",\n      \"resume\": {\n       \"from\": \"again\",\n       \"run\": \"more\"\n      }\n     }\n    ]\n   ]\n  },\n  {\n   \"name\": \"scheduler\",\n   \"path\": \"cluster.scheduler\",\n   \"values\": [\n    \"none\",\n    \"cosine\"\n   ]\n  }\n ],\n \"generate\": {\n  \"events\": [\n   {\n    \"event\": \"kill\",\n    \"on\": [\n     \"n1/before/open-stats/1\",\n     \"n1/before/open-stats/2\",\n     \"n1/before/write-stats/1\",\n     \"n1/before/write-stats/2\",\n     \"n1/before/rename-stats/1\",\n     \"n1/before/rename-stats/2\",\n     \"n1/before/open-scalars/1\",\n     \"n1/before/open-scalars/2\",\n     \"n1/before/write-scalars/1\",\n     \"n1/before/write-scalars/2\",\n     \"n1/before/rename-scalars/1\",\n     \"n1/before/rename-scalars/2\",\n     \"n1/before/open-meta/2\",\n     \"n1/before/open-meta/5\",\n     \"n1/before/write-meta/2\",\n     \"n1/before/write-meta/5\",\n     \"n1/before/rename-meta/2\",\n     \"n1/before/rename-meta/5\",\n     \"n1/before/open-snapshot/2\",\n     \"n1/before/open-snapshot/4\",\n     \"n1/before/open-snapshot/6\",\n     \"n1/before/write-snapshot/2\",\n     \"n1/before/write-snapshot/4\",\n     \"n1/before/write-snapshot/6\",\n     \"n1/before/rename-snapshot/2\",\n     \"n1/before/rename-snapshot/4\",\n     \"n1/before/rename-snapshot/6\",\n     \"n1/before/open-state/2\",\n     \"n1/before/open-state/4\",\n     \"n1/before/open-state/6\",\n     \"n1/before/write-state/2\",\n     \"n1/before/write-state/4\",\n     \"n1/before/write-state/6\",\n     \"n1/before/rename-state/2\",\n     \"n1/before/rename-state/4\",\n     \"n1/before/rename-state/6\",\n     \"n1/before/open-final-meta/8\",\n     \"n1/before/write-final-meta/8\",\n     \"n1/before/rename-final-meta/8\",\n     \"n1/before/open-findings/1\",\n     \"n1/before/write-findings/1\",\n     \"n1/before/rename-findings/1\",\n     \"n1/before/optimizer-step/3\",\n     \"n1/before/optimizer-step/6\",\n     \"n1/before/scheduler-step/4\",\n     \"n1/before/queue-batch/1\",\n     \"n1/before/queue-batch/2\",\n     \"n1/before/remove-snapshot/0\",\n     \"n1/before/remove-state/0\",\n     \"n1/before/join/1\",\n     \"n1/before/analyze/1\",\n     \"n1/before/list-snapshots/1\",\n     \"n1/before/load-snapshot/6\",\n     \"n1/before/load-state/6\",\n     \"n1/after/open-stats/1\",\n     \"n1/after/open-stats/2\",\n     \"n1/after/write-stats/1\",\n     \"n1/after/write-stats/2\",\n     \"n1/after/rename-stats/1\",\n     \"n1/after/rename-stats/2\",\n     \"n1/after/open-scalars/1\",\n     \"n1/after/open-scalars/2\",\n     \"n1/after/write-scalars/1\",\n     \"n1/after/write-scalars/2\",\n     \"n1/after/rename-scalars/1\",\n     \"n1/after/rename-scalars/2\",\n     \"n1/after/open-meta/2\",\n     \"n1/after/open-meta/5\",\n     \"n1/after/write-meta/2\",\n     \"n1/after/write-meta/5\",\n     \"n1/after/rename-meta/2\",\n     \"n1/after/rename-meta/5\",\n     \"n1/after/open-snapshot/2\",\n     \"n1/after/open-snapshot/4\",\n     \"n1/after/open-snapshot/6\",\n     \"n1/after/write-snapshot/2\",\n     \"n1/after/write-snapshot/4\",\n     \"n1/after/write-snapshot/6\",\n     \"n1/after/rename-snapshot/2\",\n     \"n1/after/rename-snapshot/4\",\n     \"n1/after/rename-snapshot/6\",\n     \"n1/after/open-state/2\",\n     \"n1/after/open-state/4\",\n     \"n1/after/open-state/6\",\n     \"n1/after/write-state/2\",\n     \"n1/after/write-state/4\",\n     \"n1/after/write-state/6\",\n     \"n1/after/rename-state/2\",\n     \"n1/after/rename-state/4\",\n     \"n1/after/rename-state/6\",\n     \"n1/after/open-final-meta/8\",\n     \"n1/after/write-final-meta/8\",\n     \"n1/after/rename-final-meta/8\",\n     \"n1/after/open-findings/1\",\n     \"n1/after/write-findings/1\",\n     \"n1/after/rename-findings/1\",\n     \"n1/after/optimizer-step/3\",\n     \"n1/after/optimizer-step/6\",\n     \"n1/after/scheduler-step/4\",\n     \"n1/after/queue-batch/1\",\n     \"n1/after/queue-batch/2\",\n     \"n1/after/remove-snapshot/0\",\n     \"n1/after/remove-state/0\",\n     \"n1/after/join/1\",\n     \"n1/after/analyze/1\",\n     \"n1/after/list-snapshots/1\",\n     \"n1/after/load-snapshot/6\",\n     \"n1/after/load-state/6\",\n     \"n2/before/open-stats/1\",\n     \"n2/before/open-stats/2\",\n     \"n2/before/write-stats/1\",\n     \"n2/before/write-stats/2\",\n     \"n2/before/rename-stats/1\",\n     \"n2/before/rename-stats/2\",\n     \"n2/before/open-scalars/1\",\n     \"n2/before/open-scalars/2\",\n     \"n2/before/write-scalars/1\",\n     \"n2/before/write-scalars/2\",\n     \"n2/before/rename-scalars/1\",\n     \"n2/before/rename-scalars/2\",\n     \"n2/before/open-meta/2\",\n     \"n2/before/open-meta/5\",\n     \"n2/before/write-meta/2\",\n     \"n2/before/write-meta/5\",\n     \"n2/before/rename-meta/2\",\n     \"n2/before/rename-meta/5\",\n     \"n2/before/open-snapshot/2\",\n     \"n2/before/open-snapshot/4\",\n     \"n2/before/open-snapshot/6\",\n     \"n2/before/write-snapshot/2\",\n     \"n2/before/write-snapshot/4\",\n     \"n2/before/write-snapshot/6\",\n     \"n2/before/rename-snapshot/2\",\n     \"n2/before/rename-snapshot/4\",\n     \"n2/before/rename-snapshot/6\",\n     \"n2/before/open-state/2\",\n     \"n2/before/open-state/4\",\n     \"n2/before/open-state/6\",\n     \"n2/before/write-state/2\",\n     \"n2/before/write-state/4\",\n     \"n2/before/write-state/6\",\n     \"n2/before/rename-state/2\",\n     \"n2/before/rename-state/4\",\n     \"n2/before/rename-state/6\",\n     \"n2/before/open-final-meta/8\",\n     \"n2/before/write-final-meta/8\",\n     \"n2/before/rename-final-meta/8\",\n     \"n2/before/open-findings/1\",\n     \"n2/before/write-findings/1\",\n     \"n2/before/rename-findings/1\",\n     \"n2/before/optimizer-step/3\",\n     \"n2/before/optimizer-step/6\",\n     \"n2/before/scheduler-step/4\",\n     \"n2/before/queue-batch/1\",\n     \"n2/before/queue-batch/2\",\n     \"n2/before/remove-snapshot/0\",\n     \"n2/before/remove-state/0\",\n     \"n2/before/join/1\",\n     \"n2/before/analyze/1\",\n     \"n2/before/list-snapshots/1\",\n     \"n2/before/load-snapshot/6\",\n     \"n2/before/load-state/6\",\n     \"n2/after/open-stats/1\",\n     \"n2/after/open-stats/2\",\n     \"n2/after/write-stats/1\",\n     \"n2/after/write-stats/2\",\n     \"n2/after/rename-stats/1\",\n     \"n2/after/rename-stats/2\",\n     \"n2/after/open-scalars/1\",\n     \"n2/after/open-scalars/2\",\n     \"n2/after/write-scalars/1\",\n     \"n2/after/write-scalars/2\",\n     \"n2/after/rename-scalars/1\",\n     \"n2/after/rename-scalars/2\",\n     \"n2/after/open-meta/2\",\n     \"n2/after/open-meta/5\",\n     \"n2/after/write-meta/2\",\n     \"n2/after/write-meta/5\",\n     \"n2/after/rename-meta/2\",\n     \"n2/after/rename-meta/5\",\n     \"n2/after/open-snapshot/2\",\n     \"n2/after/open-snapshot/4\",\n     \"n2/after/open-snapshot/6\",\n     \"n2/after/write-snapshot/2\",\n     \"n2/after/write-snapshot/4\",\n     \"n2/after/write-snapshot/6\",\n     \"n2/after/rename-snapshot/2\",\n     \"n2/after/rename-snapshot/4\",\n     \"n2/after/rename-snapshot/6\",\n     \"n2/after/open-state/2\",\n     \"n2/after/open-state/4\",\n     \"n2/after/open-state/6\",\n     \"n2/after/write-state/2\",\n     \"n2/after/write-state/4\",\n     \"n2/after/write-state/6\",\n     \"n2/after/rename-state/2\",\n     \"n2/after/rename-state/4\",\n     \"n2/after/rename-state/6\",\n     \"n2/after/open-final-meta/8\",\n     \"n2/after/write-final-meta/8\",\n     \"n2/after/rename-final-meta/8\",\n     \"n2/after/open-findings/1\",\n     \"n2/after/write-findings/1\",\n     \"n2/after/rename-findings/1\",\n     \"n2/after/optimizer-step/3\",\n     \"n2/after/optimizer-step/6\",\n     \"n2/after/scheduler-step/4\",\n     \"n2/after/queue-batch/1\",\n     \"n2/after/queue-batch/2\",\n     \"n2/after/remove-snapshot/0\",\n     \"n2/after/remove-state/0\",\n     \"n2/after/join/1\",\n     \"n2/after/analyze/1\",\n     \"n2/after/list-snapshots/1\",\n     \"n2/after/load-snapshot/6\",\n     \"n2/after/load-state/6\"\n    ],\n    \"at_most\": 2\n   }\n  ],\n  \"ticks\": {\n   \"from\": 1,\n   \"to\": 101,\n   \"step\": 100\n  },\n  \"at_most\": 2,\n  \"sample\": {\n   \"schedules\": 1000,\n   \"seed\": 1\n  }\n },\n \"target\": \"invariants\",\n \"keep\": 0,\n \"description\": \"Two trainings, or a training and a resumed one, at the same time, and a kill of one or both at any step. Then the run is resumed.\"\n}\n"
+    },
+    "target": "invariants",
+    "order": "the first axis outermost, then each later axis, then the schedules with fewer events first, the seeds innermost (ADR-0066)"
+  },
+  "identity_sha256": "49824ab63cca46f878c18988d58955f2a1a12afded209de7c4f8862485a67684",
+  "results": {
+    "runs": {
+      "expected": 10000,
+      "completed": 10000,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "target": "invariants",
+      "found": 0,
+      "invariant_violation_runs": 0,
+      "combinations": 93529,
+      "schedules": 1000,
+      "skipped_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "neuralsurgeon-two-writers-runs.csv",
+        "kind": "exploration-runs-table",
+        "sha256": "fe74f0c8091c29112fa4fbc49f4a48742c0737b9f5521132f1f12b0cdcb9e1f9",
+        "rows": 10000
+      },
+      {
+        "path": "neuralsurgeon-two-writers-cells.csv",
+        "kind": "exploration-cells-table",
+        "sha256": "635a9d15af3f0bc3086e5af69588288294992113e69e3378cb8cb44eb9480a74",
+        "rows": 10
+      },
+      {
+        "path": "neuralsurgeon-two-writers-coverage.csv",
+        "kind": "exploration-coverage-table",
+        "sha256": "8f1728c0cc4757435255b36f8755d716ab40318021fcc36908ef97863404e5d6",
+        "rows": 135
+      },
+      {
+        "path": "neuralsurgeon-two-writers-skipped.csv",
+        "kind": "exploration-skipped-table",
+        "sha256": "d2c79d93bf8f0035e8bfff8593ace07bea3844fc410c8e50e66c73fa51f25e32",
+        "rows": 0
+      }
+    ]
+  },
+  "results_sha256": "f7ca2649c65c56fab65fd22f0e4c365b3a6acae181b1c58ad39533a55f82a71a",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "5c847865da22035d73ca9b3a6907a0b02b8bde76",
+    "tree": "clean",
+    "sources": "4ea44bc2aacfcb157d13c48d88decd9aae56720e6092782e109901cc6079ce08",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "neuralsurgeon-two-writers-runs.csv",
+      "bytes": 2014046,
+      "sha256": "6eff1b4a52ad5e10a631418ac41c989f3f06abb07b9f137927b24394f8df28ea"
+    },
+    {
+      "path": "neuralsurgeon-two-writers-cells.csv",
+      "bytes": 698,
+      "sha256": "03de84c93e613517af61e700273ae3b58d8913bab9be7517795f0b7c19267b5e"
+    },
+    {
+      "path": "neuralsurgeon-two-writers-coverage.csv",
+      "bytes": 7229,
+      "sha256": "6f1af4409505759838325dde773cae222f70b90421ef872ba5036f5c4737f54d"
+    },
+    {
+      "path": "neuralsurgeon-two-writers-skipped.csv",
+      "bytes": 234,
+      "sha256": "011e373f25592bf936cda500c64e96bedb0c05723ccaf083acf9b9d4f02192c5"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "97dd5fcb24b1511c9fed334c1d5f551af409bfab2e34dcccfc600dc5e50cf9a4",
+    "execution_sha256": "a84630303390f66af0bd7c391a7fd53ac3da5a9907a673b944aaa9f201028c57",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

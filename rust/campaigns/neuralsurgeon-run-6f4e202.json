@@ -1,0 +1,710 @@
+{
+  "schema": "chronos-campaign/2",
+  "name": "neuralsurgeon-run-6f4e202",
+  "title": "NeuralSurgeon's run records and adapters under kills, pauses and a full disk, before the repairs (ADR-0073)",
+  "evidence_class": "implementation test (NeuralSurgeon, local host)",
+  "accepts": "nothing",
+  "pins": "research",
+  "written": {
+    "when": "before any run",
+    "note": "Written on 2026-12-29, before any run of these scenarios on the real program (EXP-0103). The harness had run 47 other scenarios, whose results the models had given, and cases made to test the harness itself, here and in CI (EXP-0100, EXP-0102). Those runs are not part of the campaign."
+  },
+  "target": {
+    "system": "neuralsurgeon",
+    "repository": "Marioiubas/NeuralSurgeon",
+    "version": "0.1.0.dev0",
+    "revision": "6f4e202382d7b98fb6249fb90953b52b5bff42d5471436ad369a3bf9d4aab941"
+  },
+  "harness": {
+    "repository": "Marioiubas/NeuralSurgeon",
+    "name": "neuralsurgeon tests/chronos-run",
+    "revision": "7c7d0b5316db997f1d935fafec220c73da51ada64c26a5da88a94d08145a5d43"
+  },
+  "platforms": [
+    {
+      "name": "linux-x86_64",
+      "observations": "linux/observations",
+      "binary_sha256": "a7e0f09ead2862f301cf8caaaa829aec2f18eedfdf491c1c56da2218000c826f",
+      "archive_sha256": "3dc148815cf969fdf4be613b792eb3105b24125230b31765f52ad53fa976d568"
+    }
+  ],
+  "runs_per_scenario": 10,
+  "scenarios": [
+    {
+      "name": "adapters-one-adapter-one-name-2",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/adapters-one-adapter-one-name-2.json",
+        "sha256": "377b89dc3c39871cd1c74fc410f72575a559cb384b20b24cd6df4e4b2e94dd88"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/adapters-one-adapter-one-name-2-prediction.json",
+        "sha256": "8994a9a9bda014a25e1ea766344e11c155754866ad9249fcd042f58750f6c8ec"
+      }
+    },
+    {
+      "name": "adapters-one-adapter-one-name",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/adapters-one-adapter-one-name.json",
+        "sha256": "4c4cfd5f02e4beb50b5acd6c2991e41ebc7f0d547a23848b65dfdca01642344a"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/adapters-one-adapter-one-name-prediction.json",
+        "sha256": "f8cf0e8474cd98cfe392254551fc6a2314896ed1b1ac80344f93ac9a850d4b9b"
+      }
+    },
+    {
+      "name": "adapters-one-adapter-two-names",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/adapters-one-adapter-two-names.json",
+        "sha256": "5b703ad496c84ebeca87059ce500bfaf242cf3a4214dd27b24b22f1b0c592ea4"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/adapters-one-adapter-two-names-prediction.json",
+        "sha256": "83ee5b0f743e6aedd5976a496c3e164a11de32c178ac12c1216d154b41081245"
+      }
+    },
+    {
+      "name": "adapters-three-at-once",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/adapters-three-at-once.json",
+        "sha256": "b2e53f2262935db81ff4250f839c8b35487a9e1f0673ffbf5b75ae2c3aff1d58"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/adapters-three-at-once-prediction.json",
+        "sha256": "fdf538a8f95a8dbbd2bf17aa3682b08c72e12df84b35eac5ad9775829e584b2a"
+      }
+    },
+    {
+      "name": "adapters-two-adapters-one-name-2",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/adapters-two-adapters-one-name-2.json",
+        "sha256": "bb4581ab0cfe91fedc756d164b04900ddc91826240800289544c0f979cc47d45"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/adapters-two-adapters-one-name-2-prediction.json",
+        "sha256": "619641394ea2deb62cb3475f72b1dbacb403136bb863c83a213a38a15ee58f90"
+      }
+    },
+    {
+      "name": "adapters-two-adapters-one-name-3",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/adapters-two-adapters-one-name-3.json",
+        "sha256": "7acce0503fd1d39e52e22b550b692dbdc90f006bbdf4311956d520a8cfae3731"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/adapters-two-adapters-one-name-3-prediction.json",
+        "sha256": "27c729724eaaa1e05ad6c2bc61741ac40c33febd3d8e7cd0a65e030221620daa"
+      }
+    },
+    {
+      "name": "adapters-two-adapters-one-name-4",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/adapters-two-adapters-one-name-4.json",
+        "sha256": "c2bfa10fd62abcd4e084b9e2d0c65122005b2f5edfb062b8d4276ca7d797aa16"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/adapters-two-adapters-one-name-4-prediction.json",
+        "sha256": "d1d634a68756ecae22213f6c98da0845256fdec2ed0f403c96c91bade83eb65d"
+      }
+    },
+    {
+      "name": "adapters-two-adapters-one-name",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/adapters-two-adapters-one-name.json",
+        "sha256": "94e614bf193759d08c07a9fb0af90c175a9131892e35554769e1771ab68bdf1a"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/adapters-two-adapters-one-name-prediction.json",
+        "sha256": "1e5cbb7163db44e864be66e7357dbbeb4432b077fc2d99c77f96949975f8e19f"
+      }
+    },
+    {
+      "name": "adapters-two-adapters-two-names",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/adapters-two-adapters-two-names.json",
+        "sha256": "3ee4972105d27c3467da420e3c73661cbeb73c5b1ea0d086e20e07e58f55bbf2"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/adapters-two-adapters-two-names-prediction.json",
+        "sha256": "eec97a1e2faddeda267898a5cdba3cbdfebd7ea5166b58797bb7438f458613ac"
+      }
+    },
+    {
+      "name": "full-disk-analyzed-afterwards-cosine-2",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/full-disk-analyzed-afterwards-cosine-2.json",
+        "sha256": "bfd6d28888ba4e5ebaf5342e1b3a387c6b0505e79564f8187a0eae5c24baf400"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/full-disk-analyzed-afterwards-cosine-2-prediction.json",
+        "sha256": "1ab6fe7792b38f4ed754cfccbf0acd26265c1a036783d8a23256abc52a5a1015"
+      }
+    },
+    {
+      "name": "full-disk-analyzed-afterwards-cosine",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/full-disk-analyzed-afterwards-cosine.json",
+        "sha256": "8ed2726ccd84dbe6960d5bb903765c3bda928be051e5d57b3ea041d2a5673fb7"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/full-disk-analyzed-afterwards-cosine-prediction.json",
+        "sha256": "c4962abd21ed090c60dd28ba37b7b384f39eca11d9ba7a91841c8c5868b68758"
+      }
+    },
+    {
+      "name": "full-disk-analyzed-afterwards",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/full-disk-analyzed-afterwards.json",
+        "sha256": "1645abeaa39df584b1e4ba298e9816ab956d95e8cc5ed1a25fb672b90990abee"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/full-disk-analyzed-afterwards-prediction.json",
+        "sha256": "ece4d3cc5b44dcaf85b88aa4273bca51a832d98cb3703241e8cd0b2a44f14ece"
+      }
+    },
+    {
+      "name": "full-disk-resumed-2",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/full-disk-resumed-2.json",
+        "sha256": "6d07e87521e33d16b5b33528bc9a3d3cefaa7fa69b0528cb0b65d5305dfddf50"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/full-disk-resumed-2-prediction.json",
+        "sha256": "4dc777208f918051e0247d41349182a2840da018b60b01dd9c64a03897dc0d99"
+      }
+    },
+    {
+      "name": "full-disk-resumed-cosine-2",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/full-disk-resumed-cosine-2.json",
+        "sha256": "32d511f322c1217d686acee8d6abafe7d2b0f63e2ac8a6f4dbdcaf187522a371"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/full-disk-resumed-cosine-2-prediction.json",
+        "sha256": "04edeaf08bbcff85caee3b8c7d978d4b8897fdd40d19ab967d47ed01e4391c2f"
+      }
+    },
+    {
+      "name": "full-disk-resumed-cosine",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/full-disk-resumed-cosine.json",
+        "sha256": "8b55044d1ccdde69571742a4e369dff50969f9c9890edd16e56960a8069a59f9"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/full-disk-resumed-cosine-prediction.json",
+        "sha256": "0c1f0acbfcee312e1708b310598c882dac428a0e52f34a1e37ad019872b91a14"
+      }
+    },
+    {
+      "name": "full-disk-resumed",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/full-disk-resumed.json",
+        "sha256": "f1bfb233dfe9c58b54ea00b4ea13ef809deed52afaee1f38e2c46415b4f9c869"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/full-disk-resumed-prediction.json",
+        "sha256": "988134a57b1621dd17065149ed5c1ecffa662af01f9666501c185e8ef85e1fd0"
+      }
+    },
+    {
+      "name": "full-disk-trained-judged-resumed-cosine",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/full-disk-trained-judged-resumed-cosine.json",
+        "sha256": "2b4296c503dea82ae7009d90e074956483c1111dc088a8b68cea34a89009f86b"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/full-disk-trained-judged-resumed-cosine-prediction.json",
+        "sha256": "e7d59497e307c21591f8609b3d168e4011d5af58ab56ace0a810948a8d3e52a2"
+      }
+    },
+    {
+      "name": "full-disk-trained-judged-resumed",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/full-disk-trained-judged-resumed.json",
+        "sha256": "3d958abb2d32e64ca8a2b6fd660c5ef7bfe27b5927c2d3fd67ec428a47c3c921"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/full-disk-trained-judged-resumed-prediction.json",
+        "sha256": "1c5822d18eb54858479c049d6f89d94168773c6ccd3b5fed73ea28a8eed89968"
+      }
+    },
+    {
+      "name": "full-disk-two-at-once-cosine",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/full-disk-two-at-once-cosine.json",
+        "sha256": "41ff56ae39dbf72084095b85b48253d960ca8d54911c4b58a71799031a92413d"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/full-disk-two-at-once-cosine-prediction.json",
+        "sha256": "510be49ba3b905a7bc144fc5bd31c249fc964c9acb4ecb6ec0e21774d7b90e6f"
+      }
+    },
+    {
+      "name": "no-faults-resumed-three-times-cosine",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/no-faults-resumed-three-times-cosine.json",
+        "sha256": "2e6656e3e537e23e17f82baa8e769d289dda0b6049bde042df33178e733f05ad"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/no-faults-resumed-three-times-cosine-prediction.json",
+        "sha256": "008051f75dca592e305c68e81c35089f67dcffa5441ca2d017ac9b030f5b1692"
+      }
+    },
+    {
+      "name": "no-faults-resumed-three-times",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/no-faults-resumed-three-times.json",
+        "sha256": "0227fd8625595aa37eb4201d4f121400e83cb6c2919620f16c4ae1814287532c"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/no-faults-resumed-three-times-prediction.json",
+        "sha256": "18da3732df61256a2c83ceab23f19c5af15406ddb735069080ff914194656828"
+      }
+    },
+    {
+      "name": "no-faults-three-trainings-cosine",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/no-faults-three-trainings-cosine.json",
+        "sha256": "9c2e5cce2ff7658c650226d86843b79e201b6b7345ffb8ed5856478526e71c7d"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/no-faults-three-trainings-cosine-prediction.json",
+        "sha256": "cf9190a268461d0b6836bbbcc8f5b88f9a64191280a6f785f20253549291f17c"
+      }
+    },
+    {
+      "name": "no-faults-trained-beside-a-registration-cosine",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/no-faults-trained-beside-a-registration-cosine.json",
+        "sha256": "f74a1d0c6249fab27fa669d6d94db5e1917020b78fbb100eb9365b92798fa779"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/no-faults-trained-beside-a-registration-cosine-prediction.json",
+        "sha256": "33c63ef3a648baec752a2a0b7e9e3868d715eb39e6100b17662ad974675a5910"
+      }
+    },
+    {
+      "name": "no-faults-two-resumes-two-names-cosine",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/no-faults-two-resumes-two-names-cosine.json",
+        "sha256": "1d674771ca12866351b8ad51ff4a6558b63272cbf99e832ad845fc30c7dfca78"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/no-faults-two-resumes-two-names-cosine-prediction.json",
+        "sha256": "b5528c360ba53ae492a9ca9efd40f56e20b9613c8cdc05b7a96af4a014183426"
+      }
+    },
+    {
+      "name": "no-faults-two-resumes-two-names",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/no-faults-two-resumes-two-names.json",
+        "sha256": "a1923e3e68f8671c6bd411ffb78865dd6c47817ef4842fbbfaf46cb83c5ef469"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/no-faults-two-resumes-two-names-prediction.json",
+        "sha256": "f5ff72a4f1f1c72a37530d1584d223032b218ca4c34e4059ad86a46bd7e1531d"
+      }
+    },
+    {
+      "name": "readers-a-resumed-run-analyzed",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/readers-a-resumed-run-analyzed.json",
+        "sha256": "639f6eaf8f5abf60288ede329287f2fafe6259afacfa012105a5e70f8d86fba2"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/readers-a-resumed-run-analyzed-prediction.json",
+        "sha256": "6726389e934df3282c8286f53ba478b9e0994ac271b64b4ee1eb5dc9416b5625"
+      }
+    },
+    {
+      "name": "readers-analyzed-near-the-end",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/readers-analyzed-near-the-end.json",
+        "sha256": "2835c395e728821c4d49af9b3e5656845a7dc847b0df04fd3e01bd2e61ad81b4"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/readers-analyzed-near-the-end-prediction.json",
+        "sha256": "87fbb52be8f853b71a3cc749d49caaa274212fa6c8e9eb990f509eb7fc937fcb"
+      }
+    },
+    {
+      "name": "readers-analyzed-then-resumed-2",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/readers-analyzed-then-resumed-2.json",
+        "sha256": "41f8b3e9a06e6c2e6586d9ccb176bef77e06065a60804b6563e87fc1097be88f"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/readers-analyzed-then-resumed-2-prediction.json",
+        "sha256": "6fc589b0fc0ccbb89647c25775f0085585cfcefcaaed370e46eebcd40bc8da5c"
+      }
+    },
+    {
+      "name": "readers-analyzed-then-resumed-3",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/readers-analyzed-then-resumed-3.json",
+        "sha256": "bd5f67a262288ec31ef5e934cd52b0ca63c468f98e51801faf238fe2143b1469"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/readers-analyzed-then-resumed-3-prediction.json",
+        "sha256": "bd59d50bd08d8bf9e3a6cb76d180ef65a5abf9a38ab904678fb374b6669a5502"
+      }
+    },
+    {
+      "name": "readers-analyzed-then-resumed-4",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/readers-analyzed-then-resumed-4.json",
+        "sha256": "cfd809ff97a41f7204be1912da9ca9c68b1b1b8ee85d0e7ff2a96e63503ea419"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/readers-analyzed-then-resumed-4-prediction.json",
+        "sha256": "ce63c107ea609238186460e13de8a97cfb053c7e8e8837ef145149c54c696e12"
+      }
+    },
+    {
+      "name": "readers-analyzed-then-resumed-5",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/readers-analyzed-then-resumed-5.json",
+        "sha256": "ef2620ea2c45e02cb94db2ac42cfbe077701587e1f7addba59861f42a57f3d2c"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/readers-analyzed-then-resumed-5-prediction.json",
+        "sha256": "5998e522978aa52fc171948930363a35c99a8f0d043501e602ea16b73fd26be8"
+      }
+    },
+    {
+      "name": "readers-analyzed-then-resumed",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/readers-analyzed-then-resumed.json",
+        "sha256": "a98a7bd1a55f8d0b5a5db002bce408d475e7addf05d96aae38a7ce61136baf90"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/readers-analyzed-then-resumed-prediction.json",
+        "sha256": "89961136ba620c2f064391d6b976e35a936d4dee1334dc3cbb2081cf4ab59757"
+      }
+    },
+    {
+      "name": "readers-analyzed-while-it-trains",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/readers-analyzed-while-it-trains.json",
+        "sha256": "c8d569b0d57ec362401b4275e32170292f9e544c1730c692f83d2b1ba7dd41c7"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/readers-analyzed-while-it-trains-prediction.json",
+        "sha256": "8626cbcf601ce837ebedf4b9b157a7a5d10dcd0f444c16e5347a9f5ce7618685"
+      }
+    },
+    {
+      "name": "readers-two-analyses",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/readers-two-analyses.json",
+        "sha256": "8cfad046239ec2a02d41f308dfbcbdbe2c361e16b226fcf89a607521885bf3c8"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/readers-two-analyses-prediction.json",
+        "sha256": "810900c92f2c5b9d1b15719a6514a4998caa398e6ad6aeed4d705878379307f6"
+      }
+    },
+    {
+      "name": "resumed-again-ends-interrupt-cosine",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/resumed-again-ends-interrupt-cosine.json",
+        "sha256": "4b00581adcca66df795e71b1b3533b57c876fc413dbdd09f351fedf870487d05"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/resumed-again-ends-interrupt-cosine-prediction.json",
+        "sha256": "26e0daafa10cfdde11984f575e691e16f8a426b6a91a523263502be0262a4f14"
+      }
+    },
+    {
+      "name": "resumed-again-ends-interrupt",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/resumed-again-ends-interrupt.json",
+        "sha256": "c50f986591f98ed44e0b2f9edc3ad3e868cac6eddb61a0c90b74dbcaa1298794"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/resumed-again-ends-interrupt-prediction.json",
+        "sha256": "084a2c13ca6ca05a8a16b12c9b50efb1d5daf978d33b424196780494fa9a8a32"
+      }
+    },
+    {
+      "name": "resumed-again-ends-late-error-cosine",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/resumed-again-ends-late-error-cosine.json",
+        "sha256": "3d7e76c549d536ba074f87a72e9a3a04f8c6f29a38fc47aeadb3227304df9b95"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/resumed-again-ends-late-error-cosine-prediction.json",
+        "sha256": "1711981ec509cf28de8820a02baef2bf099492edfc5b6a86c9f1af332a311d76"
+      }
+    },
+    {
+      "name": "resumed-again-ends-late-error",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/resumed-again-ends-late-error.json",
+        "sha256": "6cf535d9d4c482e6e86c21ce1520cd2819d49f0162bebed9af82d8319810682b"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/resumed-again-ends-late-error-prediction.json",
+        "sha256": "1b19121c590ba45b34b379348216ce184a2c836ec25a74856efefc61b030adff"
+      }
+    },
+    {
+      "name": "resumed-again-ends-max-steps",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/resumed-again-ends-max-steps.json",
+        "sha256": "467722eab3e819f253bbfc4142696ad7e9d0add5d540bca7fca3e9a411167995"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/resumed-again-ends-max-steps-prediction.json",
+        "sha256": "ea2012956375fbe7ae457f6b36834058a91c079a0e123ba0ab15543f7d09c120"
+      }
+    },
+    {
+      "name": "resumed-again-from-the-first-again-cosine",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/resumed-again-from-the-first-again-cosine.json",
+        "sha256": "4389e8dbee1b39586f09445c37b7fc3d9d101f3c4ebf6a036a93b7a99996db99"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/resumed-again-from-the-first-again-cosine-prediction.json",
+        "sha256": "6029f0257f6a999277f46af5cc48a7dd440042e8febe6e3fad71bc62ba9f6734"
+      }
+    },
+    {
+      "name": "resumed-again-from-the-first-again",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/resumed-again-from-the-first-again.json",
+        "sha256": "c145209ff58064bed451865601756dc9c04b6451c85a54f931c3b1b2010881a4"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/resumed-again-from-the-first-again-prediction.json",
+        "sha256": "aea4ba3a63937d1d8c7ea4092670ab993afb65c22e83842faa303ddbbc9fb191"
+      }
+    },
+    {
+      "name": "resumed-again-not-ended-cosine",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/resumed-again-not-ended-cosine.json",
+        "sha256": "710f387647ee7dd1347167c3b4397e0d58abecc22901df5a485f51a1c1330810"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/resumed-again-not-ended-cosine-prediction.json",
+        "sha256": "f8bb5fa04a17b9781d1e134cd372b7bb4bca018808bee02c94eb931770e843eb"
+      }
+    },
+    {
+      "name": "resumed-again-not-ended-from-a-step-cosine",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/resumed-again-not-ended-from-a-step-cosine.json",
+        "sha256": "b4687c3f37f610fa6007d47e4139e0d1402a64f8ed2a071675a0639548af7dbf"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/resumed-again-not-ended-from-a-step-cosine-prediction.json",
+        "sha256": "9ef203538e5904d62cc42294a30ee00b8494eab8ecd464614b9e65589f0ea745"
+      }
+    },
+    {
+      "name": "resumed-again-not-ended-from-a-step",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/resumed-again-not-ended-from-a-step.json",
+        "sha256": "7858c38410121abbbe9628121231d0fbb68ca18f0129aa9cdd751ee46f78cc27"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/resumed-again-not-ended-from-a-step-prediction.json",
+        "sha256": "c2bf9757ee7f33f792281181f6e3d5ff1c551696ace60c6307c7b7466ce5d557"
+      }
+    },
+    {
+      "name": "two-writers-one-name-2",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/two-writers-one-name-2.json",
+        "sha256": "c647a1d593b68cc214ba27a3e17677f8d15b54ec41009d17cb272b6b01828076"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/two-writers-one-name-2-prediction.json",
+        "sha256": "fa5bace924809164c823f0b736392fe8c7490c6a98bd4ca11d2be92c0d15fff0"
+      }
+    },
+    {
+      "name": "two-writers-one-name-3",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/two-writers-one-name-3.json",
+        "sha256": "9556173fca23ba6cbd9ae0d52f224c0a8e4c7591aa0fc0100822a315a5719482"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/two-writers-one-name-3-prediction.json",
+        "sha256": "5ccc6c9fd6f6d2df6a76f7eeccfa23e6e8fb89d96706dbe045d532b4260e6d48"
+      }
+    },
+    {
+      "name": "two-writers-one-name-a-little-later-cosine",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/two-writers-one-name-a-little-later-cosine.json",
+        "sha256": "c1df136af324ede40f1f994bf13a7754239d648bc72e6c80918c4a4fdaa78933"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/two-writers-one-name-a-little-later-cosine-prediction.json",
+        "sha256": "251714d97009c3326499fa31935801a2485cfedc76897c0bdb0a50bcba3c3a58"
+      }
+    },
+    {
+      "name": "two-writers-one-name-cosine-2",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/two-writers-one-name-cosine-2.json",
+        "sha256": "2c2756efe9c774712573eba4d8c26dbb2850a4ac37ec5727f688693e1c2e3574"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/two-writers-one-name-cosine-2-prediction.json",
+        "sha256": "ef66f9db8d784554af5c74336bbdbd2b226643258fe0f36d9345fac77eb9f836"
+      }
+    },
+    {
+      "name": "two-writers-one-name-cosine-3",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/two-writers-one-name-cosine-3.json",
+        "sha256": "2ba152a1f1c5d31494445920d611ca723f426025a0f5bd1b2f969b9967273348"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/two-writers-one-name-cosine-3-prediction.json",
+        "sha256": "4ced492c2954277a60573af594596a43d19858fd148e60b4d37fd0a2dd471e97"
+      }
+    },
+    {
+      "name": "two-writers-one-name-cosine",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/two-writers-one-name-cosine.json",
+        "sha256": "8df1e298ad528fdc01fba9a30723afe32a04cd70a3ec0c6429468f3834c591bd"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/two-writers-one-name-cosine-prediction.json",
+        "sha256": "dc571a22e0eb503c9353cf6d4f620640943bc2282752d8a717ad8d1de9b268eb"
+      }
+    },
+    {
+      "name": "two-writers-one-name",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/two-writers-one-name.json",
+        "sha256": "b80efd7781d2aab1c81ebb1596dcb8fa0cb91218f0a8629dd87a9dd391ba31b6"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/two-writers-one-name-prediction.json",
+        "sha256": "7733159d816e7417a645747efadf9ca0b4608be0b810558a6737057e9ed62395"
+      }
+    },
+    {
+      "name": "two-writers-two-names-cosine-2",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/two-writers-two-names-cosine-2.json",
+        "sha256": "7a131f760f232b6b4c7f8294d416b4f1d626b4c069133e19fe320d941237d560"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/two-writers-two-names-cosine-2-prediction.json",
+        "sha256": "94bbab8d52ece455b29eb357e4360162fa08ca4124674cd45e4866931cd74edb"
+      }
+    },
+    {
+      "name": "two-writers-two-names-cosine",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/two-writers-two-names-cosine.json",
+        "sha256": "48c4421a434f26735f4c87fb7b14d113e9d3ccac929c4484484058374c29eeb6"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/two-writers-two-names-cosine-prediction.json",
+        "sha256": "80c91ecbc235e72dc7d215f7af305e3b75c38a31308c91098c7a7a4c81e9536b"
+      }
+    },
+    {
+      "name": "two-writers-two-names",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/two-writers-two-names.json",
+        "sha256": "450e9dc5e5fff40c788469790c39ac741cd251a4f7202c06b7936177d4002e54"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/two-writers-two-names-prediction.json",
+        "sha256": "bd62b410a7984f751b137a4cb90852505604730bda2a037cfadc260b4819af50"
+      }
+    },
+    {
+      "name": "two-writers-two-resumes-of-one-run-2",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/two-writers-two-resumes-of-one-run-2.json",
+        "sha256": "dc2ab7271214837c63a376e740ce562023ee5f8ac95fdd0992923cea10e9550d"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/two-writers-two-resumes-of-one-run-2-prediction.json",
+        "sha256": "d7a6c3f2df1c500ce1e9dcd517b18f3ba7f7cf45110c53fa500189f15e13b1fe"
+      }
+    },
+    {
+      "name": "two-writers-two-resumes-of-one-run-3",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/two-writers-two-resumes-of-one-run-3.json",
+        "sha256": "b813944f72d1fe4556e493a2571c551121c048a1896bdf93aa6e24e5455bc8dd"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/two-writers-two-resumes-of-one-run-3-prediction.json",
+        "sha256": "9cb1a58734b729def8d86068bab244056e4f1cbf59eb4711ee2957059e3e2491"
+      }
+    },
+    {
+      "name": "two-writers-two-resumes-of-one-run-cosine-2",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/two-writers-two-resumes-of-one-run-cosine-2.json",
+        "sha256": "5b42a5046d47ae25b80756369708d5d03ecbb2b5ff18cbabb33a8861f78c4ec7"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/two-writers-two-resumes-of-one-run-cosine-2-prediction.json",
+        "sha256": "482c5ca50a16768b44fddff3a61a9145fb541690785a017ae91d279ded13ebe0"
+      }
+    },
+    {
+      "name": "two-writers-two-resumes-of-one-run-cosine",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/two-writers-two-resumes-of-one-run-cosine.json",
+        "sha256": "2e69e9b87b455823cde47b6d9acecd65332646d690b6266f30b45f5d1ae33d15"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/two-writers-two-resumes-of-one-run-cosine-prediction.json",
+        "sha256": "edc866d4a2a4ae5fc75a4b8e867e39fa6b4eb7b171b6e88c91313ad36cfed6de"
+      }
+    },
+    {
+      "name": "two-writers-two-resumes-of-one-run",
+      "scenario": {
+        "file": "../differential/neuralsurgeon-run/two-writers-two-resumes-of-one-run.json",
+        "sha256": "b138b0bebbe6683ce5e6ebe9ecd169dfbbe47a8be705f4c45a01424a8fcada27"
+      },
+      "prediction": {
+        "file": "../../docs/06-experiments/data/exp-0103/predictions/6f4e202/two-writers-two-resumes-of-one-run-prediction.json",
+        "sha256": "5c6f285cb472a5e41b3b89d72f3d1c76fac3ac58f5fab92006dc174f4ef9e707"
+      }
+    }
+  ],
+  "evidence": {
+    "retention_days": 90,
+    "kept_in": "Every observation is to be committed in Chronos, in docs/06-experiments/data. What a run in CI leaves besides them, the run directories and exit statuses, is to be an artifact of NeuralSurgeon's workflow \"chronos run harness\"."
+  },
+  "review": [
+    {
+      "who": "the NeuralSurgeon maintainer",
+      "what": "whether each predicted behaviour is the intended one, above all where a check is predicted to fail"
+    },
+    {
+      "who": "an AI agent that wrote neither the model nor the harness nor NeuralSurgeon (ADR-0071)",
+      "what": "that the runs can be reproduced, that the evidence is intact, and that the harness detects the faults it claims to"
+    }
+  ],
+  "limitations": [
+    "Observations of the real program on one Linux host. They are implementation tests, not an observation of production.",
+    "One seeded, fixed order of the threads for each scenario. The ten runs of a scenario repeat that order, so they show that the harness gives the same result each time, and nothing about other orders.",
+    "The order counts one step of a thread as one tick. It is one that the operating system could choose. How often it happens by itself is not known.",
+    "A scenario whose description says so has a result that depends on the exact order of the steps. The harness counts the same ticks as the model.",
+    "A kill is SIGKILL. A full disk fails every write as a whole. Power loss, a write cut in half, other file systems, several workers, a GPU, macOS and Windows are not tested.",
+    "At 6f4e202 a tick is a millisecond in the scenarios with a full disk, so that no heartbeat is due. The model of that commit has none.",
+    "A command that fails has the result 1, whatever its own exit status is. neuralsurgeon analyze ends with 2 after an error, and that is in exit_statuses.",
+    "A judge follows Chronos's reading of how IntelligenceOS judges a run. It is not IntelligenceOS.",
+    "binary_sha256 is the digest of the source files as they were run, and archive_sha256 that of the archive they came from.",
+    "A run that is inconclusive stays, and makes the campaign incomplete.",
+    "The pin is 6f4e202, before any of the repairs. The campaign says nothing about a later version, which has a campaign of its own."
+  ]
+}

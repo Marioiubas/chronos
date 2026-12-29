@@ -1,0 +1,20 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "full-disk-resumed-cosine-2",
+  "model": "neuralsurgeon-run-afa2700",
+  "scenario": "full-disk-resumed-cosine-2",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"nodes":3,"steps":8,"snapshot_every":2,"keep_snapshots":2,"flush_every":3,"scheduler":"cosine"},
+  "horizon": 1000,
+  "workload": [
+    {"at":1,"node":"n1","train":{"run":"r","end":{"after":4,"by":"stop"}}},
+    {"at":101,"node":"n1","resume":{"from":"r","run":"again"}},
+    {"at":201,"node":"n1","judge":{"run":"again"}}
+  ],
+  "faults": [
+    {"at":1,"kind":"full","node":"n1","before":"write-state","number":4},
+    {"at":101,"kind":"kill","node":"n1","after":"write-snapshot","number":4}
+  ],
+  "description": "Not tried. Generated from the space neuralsurgeon-full-disk: resumed cosine, events full:n1/write-state/4@1 kill:n1/after/write-snapshot/4@101. Checks predicted to fail, and the trials that showed such a failure before, or new: n2 (T1 or T13 or T18) at 6f4e202; none at afa2700."
+}

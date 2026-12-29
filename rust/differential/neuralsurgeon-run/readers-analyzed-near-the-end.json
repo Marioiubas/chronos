@@ -1,0 +1,21 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "readers-analyzed-near-the-end",
+  "model": "neuralsurgeon-run-afa2700",
+  "scenario": "readers-analyzed-near-the-end",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"nodes":3,"steps":8,"snapshot_every":2,"keep_snapshots":2,"flush_every":3,"bad_step":7},
+  "horizon": 1000,
+  "workload": [
+    {"at":1,"node":"n1","train":{"run":"r"}},
+    {"at":55,"node":"n2","analyze":{"run":"r"}},
+    {"at":201,"node":"n3","judge":{"run":"r"}}
+  ],
+  "faults": [
+    {"at":1,"kind":"pause","node":"n1","before":"open-final-meta","number":8,"ticks":60},
+    {"at":1,"kind":"pause","node":"n1","before":"write-findings","number":1,"ticks":60},
+    {"at":101,"kind":"pause","node":"n1","before":"rename-findings","number":1,"ticks":60}
+  ],
+  "description": "Not tried. Generated from the space neuralsurgeon-readers: analyzed-near-the-end, events pause:n1/open-final-meta/8@1+60 pause:n1/write-findings/1@1+60 pause:n1/rename-findings/1@101+60. Checks predicted to fail, and the trials that showed such a failure before, or new: none at 6f4e202; none at afa2700."
+}

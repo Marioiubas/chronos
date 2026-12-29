@@ -1,0 +1,21 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "readers-analyzed-while-it-trains",
+  "model": "neuralsurgeon-run-afa2700",
+  "scenario": "readers-analyzed-while-it-trains",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"nodes":3,"steps":8,"snapshot_every":2,"keep_snapshots":2,"flush_every":3,"bad_step":7},
+  "horizon": 1000,
+  "workload": [
+    {"at":1,"node":"n1","train":{"run":"r"}},
+    {"at":31,"node":"n2","analyze":{"run":"r"}},
+    {"at":201,"node":"n3","judge":{"run":"r"}}
+  ],
+  "faults": [
+    {"at":1,"kind":"kill","node":"n1","before":"open-findings","number":1},
+    {"at":1,"kind":"pause","node":"n1","before":"queue-batch","number":2,"ticks":60},
+    {"at":101,"kind":"pause","node":"n1","before":"open-findings","number":1,"ticks":6}
+  ],
+  "description": "Not tried. Generated from the space neuralsurgeon-readers: analyzed-while-it-trains, events kill:n1/before/open-findings/1@1 pause:n1/queue-batch/2@1+60 pause:n1/open-findings/1@101+6. Checks predicted to fail, and the trials that showed such a failure before, or new: n5 (T14) at 6f4e202; none at afa2700."
+}

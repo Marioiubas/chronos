@@ -1,0 +1,80 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "explore",
+  "experiment": "neuralsurgeon-no-faults",
+  "identity": {
+    "command": "explore",
+    "space_file": {
+      "file": "neuralsurgeon-no-faults.json",
+      "bytes": 3345,
+      "sha256": "4146eeaf6abfb2b958bbc1f06f0d666fdf1c606c145043b9a5e42515a24fa19f",
+      "text": "{\n \"schema\": \"chronos-space/1\",\n \"name\": \"neuralsurgeon-no-faults\",\n \"base\": {\n  \"model\": \"neuralsurgeon-run-afa2700\",\n  \"scenario\": \"generated\",\n  \"conditions\": {\n   \"jitter\": 0,\n   \"loss\": 0\n  },\n  \"horizon\": 1000,\n  \"cluster\": {\n   \"nodes\": 3,\n   \"steps\": 8,\n   \"snapshot_every\": 2,\n   \"keep_snapshots\": 2,\n   \"flush_every\": 3\n  },\n  \"workload\": []\n },\n \"seeds\": {\n  \"from\": 1,\n  \"to\": 1\n },\n \"axes\": [\n  {\n   \"name\": \"commands\",\n   \"path\": \"workload\",\n   \"labels\": [\n    \"three-trainings\",\n    \"two-resumes-two-names\",\n    \"resumed-three-times\",\n    \"three-adapters\",\n    \"analyzed-twice-afterwards\",\n    \"trained-beside-a-registration\"\n   ],\n   \"values\": [\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"train\": {\n       \"run\": \"r\"\n      }\n     },\n     {\n      \"at\": 1,\n      \"node\": \"n2\",\n      \"train\": {\n       \"run\": \"q\"\n      }\n     },\n     {\n      \"at\": 2,\n      \"node\": \"n3\",\n      \"train\": {\n       \"run\": \"s\"\n      }\n     }\n    ],\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"train\": {\n       \"run\": \"r\",\n       \"end\": {\n        \"after\": 4,\n        \"by\": \"stop\"\n       }\n      }\n     },\n     {\n      \"at\": 101,\n      \"node\": \"n1\",\n      \"resume\": {\n       \"from\": \"r\",\n       \"run\": \"again\"\n      }\n     },\n     {\n      \"at\": 101,\n      \"node\": \"n2\",\n      \"resume\": {\n       \"from\": \"r\",\n       \"run\": \"other\"\n      }\n     }\n    ],\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"train\": {\n       \"run\": \"r\",\n       \"end\": {\n        \"after\": 2,\n        \"by\": \"stop\"\n       }\n      }\n     },\n     {\n      \"at\": 101,\n      \"node\": \"n1\",\n      \"resume\": {\n       \"from\": \"r\",\n       \"run\": \"a2\",\n       \"end\": {\n        \"after\": 4,\n        \"by\": \"stop\"\n       }\n      }\n     },\n     {\n      \"at\": 201,\n      \"node\": \"n1\",\n      \"resume\": {\n       \"from\": \"a2\",\n       \"run\": \"a3\",\n       \"end\": {\n        \"after\": 6,\n        \"by\": \"stop\"\n       }\n      }\n     },\n     {\n      \"at\": 301,\n      \"node\": \"n1\",\n      \"resume\": {\n       \"from\": \"a3\",\n       \"run\": \"a4\"\n      }\n     }\n    ],\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"register\": {\n       \"adapter\": \"x\",\n       \"name\": \"a\"\n      }\n     },\n     {\n      \"at\": 1,\n      \"node\": \"n2\",\n      \"register\": {\n       \"adapter\": \"y\",\n       \"name\": \"b\"\n      }\n     },\n     {\n      \"at\": 1,\n      \"node\": \"n3\",\n      \"register\": {\n       \"adapter\": \"z\",\n       \"name\": \"c\"\n      }\n     }\n    ],\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"train\": {\n       \"run\": \"r\"\n      }\n     },\n     {\n      \"at\": 101,\n      \"node\": \"n2\",\n      \"analyze\": {\n       \"run\": \"r\"\n      }\n     },\n     {\n      \"at\": 101,\n      \"node\": \"n3\",\n      \"analyze\": {\n       \"run\": \"r\"\n      }\n     },\n     {\n      \"at\": 201,\n      \"node\": \"n1\",\n      \"judge\": {\n       \"run\": \"r\"\n      }\n     }\n    ],\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"train\": {\n       \"run\": \"r\"\n      }\n     },\n     {\n      \"at\": 1,\n      \"node\": \"n2\",\n      \"register\": {\n       \"adapter\": \"x\",\n       \"name\": \"a\"\n      }\n     },\n     {\n      \"at\": 201,\n      \"node\": \"n3\",\n      \"judge\": {\n       \"run\": \"r\"\n      }\n     }\n    ]\n   ]\n  },\n  {\n   \"name\": \"scheduler\",\n   \"path\": \"cluster.scheduler\",\n   \"values\": [\n    \"none\",\n    \"cosine\"\n   ]\n  }\n ],\n \"target\": \"invariants\",\n \"keep\": 0,\n \"description\": \"Nothing is placed: what NeuralSurgeon does undisturbed.\"\n}\n"
+    },
+    "target": "invariants",
+    "order": "the first axis outermost, then each later axis, the seeds innermost (ADR-0049)"
+  },
+  "identity_sha256": "eaf64b8755350c5ef0240213b6c30f9bd208bf3b5cd02cb90fdff4b6c3682d28",
+  "results": {
+    "runs": {
+      "expected": 12,
+      "completed": 12,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "target": "invariants",
+      "found": 0,
+      "invariant_violation_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "neuralsurgeon-no-faults-runs.csv",
+        "kind": "exploration-runs-table",
+        "sha256": "db4f092311e9e6d9afc4b08a3a031c8d9053ec80477e81b5c79f54e8515a604c",
+        "rows": 12
+      },
+      {
+        "path": "neuralsurgeon-no-faults-cells.csv",
+        "kind": "exploration-cells-table",
+        "sha256": "cb3babf3f92e188f5fb78a4dca45ad70c72e173cc426cbb70aafc9528a86fa5b",
+        "rows": 12
+      }
+    ]
+  },
+  "results_sha256": "6f72d1e901c2e7b7b5c10eaab5332cb4bac188efc67b74c113964142c0ab034c",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "5c847865da22035d73ca9b3a6907a0b02b8bde76",
+    "tree": "clean",
+    "sources": "4ea44bc2aacfcb157d13c48d88decd9aae56720e6092782e109901cc6079ce08",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "neuralsurgeon-no-faults-runs.csv",
+      "bytes": 1936,
+      "sha256": "b630d3df29d1432ec9abff7c13152fa877d6dab2af6e432f2692679a657654fa"
+    },
+    {
+      "path": "neuralsurgeon-no-faults-cells.csv",
+      "bytes": 777,
+      "sha256": "ed43c0fd5a2dd9e3d5817f1545e54e3928394469f58623537320addf407f9f2d"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "97dd5fcb24b1511c9fed334c1d5f551af409bfab2e34dcccfc600dc5e50cf9a4",
+    "execution_sha256": "f38ada1a4758a5d61fedb9549504d95eceffc15d5aebe4362ea58eda1adecaf9",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

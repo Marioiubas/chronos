@@ -1,0 +1,20 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "resumed-again-from-the-first-again-cosine",
+  "model": "neuralsurgeon-run-afa2700",
+  "scenario": "resumed-again-from-the-first-again-cosine",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"nodes":3,"steps":8,"snapshot_every":2,"keep_snapshots":2,"flush_every":3,"scheduler":"cosine"},
+  "horizon": 1000,
+  "workload": [
+    {"at":1,"node":"n1","train":{"run":"r"}},
+    {"at":101,"node":"n1","resume":{"from":"r","run":"again"}},
+    {"at":201,"node":"n1","resume":{"from":"r","run":"more"}}
+  ],
+  "faults": [
+    {"at":101,"kind":"kill","node":"n1","before":"open-findings","number":1},
+    {"at":1,"kind":"kill","node":"n1","after":"rename-snapshot","number":4}
+  ],
+  "description": "Not tried. Generated from the space neuralsurgeon-resumed-again: from-the-first-again cosine, events kill:n1/before/open-findings/1@101 kill:n1/after/rename-snapshot/4@1. Checks predicted to fail, and the trials that showed such a failure before, or new: n2 (T1) at 6f4e202; none at afa2700."
+}
