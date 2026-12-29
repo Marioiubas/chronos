@@ -1,0 +1,17 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "small-killed-between-two-files",
+  "model": "neuralsurgeon-run-6f4e202",
+  "scenario": "small-killed-between-two-files",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"nodes": 2, "steps": 7, "snapshot_every": 2, "keep_snapshots": 1, "flush_every": 3, "scheduler": "none", "queue": 100},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n2", "train": {"run": "q"}}
+  ],
+  "faults": [
+    {"at": 1, "kind": "kill", "node": "n2", "after": "open-scalars", "number": 2}
+  ],
+  "description": "A training is killed between the two files of numbers. The smallest failure that chronos minimize found from two-writers-two-names of the campaign, with time to end (EXP-0105)."
+}

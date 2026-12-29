@@ -1,0 +1,17 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "small-two-resumes-one-name",
+  "model": "neuralsurgeon-run-6f4e202",
+  "scenario": "small-two-resumes-one-name",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"nodes": 3, "steps": 1, "snapshot_every": 2, "keep_snapshots": 1, "flush_every": 3, "scheduler": "none", "queue": 100},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n3", "train": {"run": "r", "end": {"after": 0, "by": "stop"}}},
+    {"at": 10, "node": "n1", "resume": {"from": "r", "run": "again"}},
+    {"at": 10, "node": "n2", "resume": {"from": "r", "run": "again"}}
+  ],
+  "faults": [],
+  "description": "Two resumes start at once under one name. The smallest failure that chronos minimize found from two-writers-two-resumes-of-one-run of the campaign, with time to end (EXP-0105)."
+}

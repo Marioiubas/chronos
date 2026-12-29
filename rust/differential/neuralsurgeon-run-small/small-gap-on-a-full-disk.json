@@ -1,0 +1,17 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "small-gap-on-a-full-disk",
+  "model": "neuralsurgeon-run-6f4e202",
+  "scenario": "small-gap-on-a-full-disk",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"nodes": 1, "steps": 7, "snapshot_every": 2, "keep_snapshots": 1, "flush_every": 3, "scheduler": "cosine", "queue": 100},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n1", "train": {"run": "r"}}
+  ],
+  "faults": [
+    {"at": 1, "kind": "full", "node": "n1", "before": "write-meta", "number": 5, "until": "write-snapshot", "until_number": 6}
+  ],
+  "description": "The disk is full for a while, and one file of numbers is lost. The smallest failure that chronos minimize found from full-disk-trained-judged-resumed-cosine of the campaign, with time to end (EXP-0105)."
+}

@@ -1,0 +1,18 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "small-one-adapter-two-names",
+  "model": "neuralsurgeon-run-6f4e202",
+  "scenario": "small-one-adapter-two-names",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"nodes": 2, "steps": 1, "snapshot_every": 5, "keep_snapshots": 1, "flush_every": 5, "queue": 100, "scheduler": "none"},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n1", "register": {"adapter": "x", "name": "a"}},
+    {"at": 1, "node": "n2", "register": {"adapter": "x", "name": "b"}}
+  ],
+  "faults": [
+    {"at": 1, "kind": "pause", "node": "n2", "before": "open-cache", "number": 1, "ticks": 3}
+  ],
+  "description": "One adapter is registered at once under two names. The smallest failure that chronos minimize found from adapters-one-adapter-two-names of the campaign, with time to end (EXP-0105)."
+}

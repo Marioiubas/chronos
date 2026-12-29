@@ -1,0 +1,18 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "small-two-writers-of-findings",
+  "model": "neuralsurgeon-run-6f4e202",
+  "scenario": "small-two-writers-of-findings",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"nodes": 2, "steps": 8, "snapshot_every": 2, "keep_snapshots": 2, "flush_every": 3, "bad_step": 7, "queue": 100, "scheduler": "none"},
+  "horizon": 1000,
+  "workload": [
+    {"at": 1, "node": "n1", "train": {"run": "r"}},
+    {"at": 101, "node": "n2", "analyze": {"run": "r"}}
+  ],
+  "faults": [
+    {"at": 1, "kind": "pause", "node": "n1", "before": "rename-findings", "number": 1, "ticks": 50}
+  ],
+  "description": "Two analyses write findings.json at once, one of them that of the ending run itself. The smallest failure that chronos minimize found from readers-analyzed-then-resumed-2 of the campaign, with time to end (EXP-0105)."
+}
