@@ -96,7 +96,7 @@ Two repairs would do. The document can say "had no fresh heartbeat when the anal
 
 ### Can the tests see a wrong model?
 
-42 errors were planted one at a time in the program, the checks and the generator, most of them the first reviewer's. This was before the last correction of `n5`. **41 are noticed,** nine of them in that rule. The other one changes nothing: a heartbeat that would come after each regular `meta.json` is due there anyway.
+44 errors were planted one at a time in the program, the checks and the generator, most of them the first reviewer's. **42 are noticed,** ten of them in the rule of `n5` as it is now. The other two change nothing. One is a heartbeat after each regular `meta.json`, which is due there anyway. The other matters only if a run had a second heartbeat after its last one, and it has only one.
 
 ## Review
 
