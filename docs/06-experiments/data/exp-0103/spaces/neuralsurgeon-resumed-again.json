@@ -1,0 +1,458 @@
+{
+ "schema": "chronos-space/2",
+ "name": "neuralsurgeon-resumed-again",
+ "base": {
+  "model": "neuralsurgeon-run-afa2700",
+  "scenario": "generated",
+  "conditions": {
+   "jitter": 0,
+   "loss": 0
+  },
+  "horizon": 1000,
+  "cluster": {
+   "nodes": 3,
+   "steps": 8,
+   "snapshot_every": 2,
+   "keep_snapshots": 2,
+   "flush_every": 3
+  },
+  "workload": []
+ },
+ "seeds": {
+  "from": 1,
+  "to": 1
+ },
+ "axes": [
+  {
+   "name": "commands",
+   "path": "workload",
+   "labels": [
+    "ends-stop",
+    "ends-error",
+    "ends-max-steps",
+    "ends-late-error",
+    "ends-interrupt",
+    "ends-break",
+    "not-ended",
+    "not-ended-from-a-step",
+    "from-the-first-again"
+   ],
+   "values": [
+    [
+     {
+      "at": 1,
+      "node": "n1",
+      "train": {
+       "run": "r",
+       "end": {
+        "after": 3,
+        "by": "stop"
+       }
+      }
+     },
+     {
+      "at": 101,
+      "node": "n1",
+      "resume": {
+       "from": "r",
+       "run": "again",
+       "end": {
+        "after": 5,
+        "by": "stop"
+       }
+      }
+     },
+     {
+      "at": 201,
+      "node": "n1",
+      "resume": {
+       "from": "again",
+       "run": "more"
+      }
+     }
+    ],
+    [
+     {
+      "at": 1,
+      "node": "n1",
+      "train": {
+       "run": "r",
+       "end": {
+        "after": 3,
+        "by": "error"
+       }
+      }
+     },
+     {
+      "at": 101,
+      "node": "n1",
+      "resume": {
+       "from": "r",
+       "run": "again",
+       "end": {
+        "after": 5,
+        "by": "stop"
+       }
+      }
+     },
+     {
+      "at": 201,
+      "node": "n1",
+      "resume": {
+       "from": "again",
+       "run": "more"
+      }
+     }
+    ],
+    [
+     {
+      "at": 1,
+      "node": "n1",
+      "train": {
+       "run": "r",
+       "end": {
+        "after": 3,
+        "by": "max-steps"
+       }
+      }
+     },
+     {
+      "at": 101,
+      "node": "n1",
+      "resume": {
+       "from": "r",
+       "run": "again",
+       "end": {
+        "after": 5,
+        "by": "stop"
+       }
+      }
+     },
+     {
+      "at": 201,
+      "node": "n1",
+      "resume": {
+       "from": "again",
+       "run": "more"
+      }
+     }
+    ],
+    [
+     {
+      "at": 1,
+      "node": "n1",
+      "train": {
+       "run": "r",
+       "end": {
+        "after": 3,
+        "by": "late-error"
+       }
+      }
+     },
+     {
+      "at": 101,
+      "node": "n1",
+      "resume": {
+       "from": "r",
+       "run": "again",
+       "end": {
+        "after": 5,
+        "by": "stop"
+       }
+      }
+     },
+     {
+      "at": 201,
+      "node": "n1",
+      "resume": {
+       "from": "again",
+       "run": "more"
+      }
+     }
+    ],
+    [
+     {
+      "at": 1,
+      "node": "n1",
+      "train": {
+       "run": "r",
+       "end": {
+        "after": 3,
+        "by": "interrupt"
+       }
+      }
+     },
+     {
+      "at": 101,
+      "node": "n1",
+      "resume": {
+       "from": "r",
+       "run": "again",
+       "end": {
+        "after": 5,
+        "by": "stop"
+       }
+      }
+     },
+     {
+      "at": 201,
+      "node": "n1",
+      "resume": {
+       "from": "again",
+       "run": "more"
+      }
+     }
+    ],
+    [
+     {
+      "at": 1,
+      "node": "n1",
+      "train": {
+       "run": "r",
+       "end": {
+        "after": 3,
+        "by": "break"
+       }
+      }
+     },
+     {
+      "at": 101,
+      "node": "n1",
+      "resume": {
+       "from": "r",
+       "run": "again",
+       "end": {
+        "after": 5,
+        "by": "stop"
+       }
+      }
+     },
+     {
+      "at": 201,
+      "node": "n1",
+      "resume": {
+       "from": "again",
+       "run": "more"
+      }
+     }
+    ],
+    [
+     {
+      "at": 1,
+      "node": "n1",
+      "train": {
+       "run": "r"
+      }
+     },
+     {
+      "at": 101,
+      "node": "n1",
+      "resume": {
+       "from": "r",
+       "run": "again"
+      }
+     },
+     {
+      "at": 201,
+      "node": "n1",
+      "resume": {
+       "from": "again",
+       "run": "more"
+      }
+     }
+    ],
+    [
+     {
+      "at": 1,
+      "node": "n1",
+      "train": {
+       "run": "r"
+      }
+     },
+     {
+      "at": 101,
+      "node": "n1",
+      "resume": {
+       "from": "r",
+       "step": 4,
+       "run": "again"
+      }
+     },
+     {
+      "at": 201,
+      "node": "n1",
+      "resume": {
+       "from": "again",
+       "step": 6,
+       "run": "more"
+      }
+     }
+    ],
+    [
+     {
+      "at": 1,
+      "node": "n1",
+      "train": {
+       "run": "r"
+      }
+     },
+     {
+      "at": 101,
+      "node": "n1",
+      "resume": {
+       "from": "r",
+       "run": "again"
+      }
+     },
+     {
+      "at": 201,
+      "node": "n1",
+      "resume": {
+       "from": "r",
+       "run": "more"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "name": "scheduler",
+   "path": "cluster.scheduler",
+   "values": [
+    "none",
+    "cosine"
+   ]
+  }
+ ],
+ "generate": {
+  "events": [
+   {
+    "event": "kill",
+    "on": [
+     "n1/before/open-stats/1",
+     "n1/before/open-stats/2",
+     "n1/before/write-stats/1",
+     "n1/before/write-stats/2",
+     "n1/before/rename-stats/1",
+     "n1/before/rename-stats/2",
+     "n1/before/open-scalars/1",
+     "n1/before/open-scalars/2",
+     "n1/before/write-scalars/1",
+     "n1/before/write-scalars/2",
+     "n1/before/rename-scalars/1",
+     "n1/before/rename-scalars/2",
+     "n1/before/open-meta/2",
+     "n1/before/open-meta/5",
+     "n1/before/write-meta/2",
+     "n1/before/write-meta/5",
+     "n1/before/rename-meta/2",
+     "n1/before/rename-meta/5",
+     "n1/before/open-snapshot/2",
+     "n1/before/open-snapshot/4",
+     "n1/before/open-snapshot/6",
+     "n1/before/write-snapshot/2",
+     "n1/before/write-snapshot/4",
+     "n1/before/write-snapshot/6",
+     "n1/before/rename-snapshot/2",
+     "n1/before/rename-snapshot/4",
+     "n1/before/rename-snapshot/6",
+     "n1/before/open-state/2",
+     "n1/before/open-state/4",
+     "n1/before/open-state/6",
+     "n1/before/write-state/2",
+     "n1/before/write-state/4",
+     "n1/before/write-state/6",
+     "n1/before/rename-state/2",
+     "n1/before/rename-state/4",
+     "n1/before/rename-state/6",
+     "n1/before/open-final-meta/8",
+     "n1/before/write-final-meta/8",
+     "n1/before/rename-final-meta/8",
+     "n1/before/open-findings/1",
+     "n1/before/write-findings/1",
+     "n1/before/rename-findings/1",
+     "n1/before/optimizer-step/3",
+     "n1/before/optimizer-step/6",
+     "n1/before/scheduler-step/4",
+     "n1/before/queue-batch/1",
+     "n1/before/queue-batch/2",
+     "n1/before/remove-snapshot/0",
+     "n1/before/remove-state/0",
+     "n1/before/join/1",
+     "n1/before/analyze/1",
+     "n1/before/list-snapshots/1",
+     "n1/before/load-snapshot/6",
+     "n1/before/load-state/6",
+     "n1/after/open-stats/1",
+     "n1/after/open-stats/2",
+     "n1/after/write-stats/1",
+     "n1/after/write-stats/2",
+     "n1/after/rename-stats/1",
+     "n1/after/rename-stats/2",
+     "n1/after/open-scalars/1",
+     "n1/after/open-scalars/2",
+     "n1/after/write-scalars/1",
+     "n1/after/write-scalars/2",
+     "n1/after/rename-scalars/1",
+     "n1/after/rename-scalars/2",
+     "n1/after/open-meta/2",
+     "n1/after/open-meta/5",
+     "n1/after/write-meta/2",
+     "n1/after/write-meta/5",
+     "n1/after/rename-meta/2",
+     "n1/after/rename-meta/5",
+     "n1/after/open-snapshot/2",
+     "n1/after/open-snapshot/4",
+     "n1/after/open-snapshot/6",
+     "n1/after/write-snapshot/2",
+     "n1/after/write-snapshot/4",
+     "n1/after/write-snapshot/6",
+     "n1/after/rename-snapshot/2",
+     "n1/after/rename-snapshot/4",
+     "n1/after/rename-snapshot/6",
+     "n1/after/open-state/2",
+     "n1/after/open-state/4",
+     "n1/after/open-state/6",
+     "n1/after/write-state/2",
+     "n1/after/write-state/4",
+     "n1/after/write-state/6",
+     "n1/after/rename-state/2",
+     "n1/after/rename-state/4",
+     "n1/after/rename-state/6",
+     "n1/after/open-final-meta/8",
+     "n1/after/write-final-meta/8",
+     "n1/after/rename-final-meta/8",
+     "n1/after/open-findings/1",
+     "n1/after/write-findings/1",
+     "n1/after/rename-findings/1",
+     "n1/after/optimizer-step/3",
+     "n1/after/optimizer-step/6",
+     "n1/after/scheduler-step/4",
+     "n1/after/queue-batch/1",
+     "n1/after/queue-batch/2",
+     "n1/after/remove-snapshot/0",
+     "n1/after/remove-state/0",
+     "n1/after/join/1",
+     "n1/after/analyze/1",
+     "n1/after/list-snapshots/1",
+     "n1/after/load-snapshot/6",
+     "n1/after/load-state/6"
+    ],
+    "at_most": 2
+   }
+  ],
+  "ticks": {
+   "from": 1,
+   "to": 201,
+   "step": 100
+  },
+  "at_most": 2,
+  "sample": {
+   "schedules": 550,
+   "seed": 3
+  }
+ },
+ "target": "invariants",
+ "keep": 0,
+ "description": "A run is resumed, and so is what it was resumed as. Each may end early or be killed at any step."
+}

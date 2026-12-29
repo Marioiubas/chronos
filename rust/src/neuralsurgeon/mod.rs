@@ -1,5 +1,5 @@
 //! A model of NeuralSurgeon's run records (ADR-0073, N1), read from `store.py`, `recorder.py`, `analysis.py`,
-//! `tune/registry.py` and `tune/adapters.py` at three commits of its `main`. It is modeled behavior: a reading of the
+//! `tune/registry.py` and `tune/adapters.py` at four commits of its `main`. It is modeled behavior: a reading of the
 //! source, not NeuralSurgeon's code, and a run of it is a simulated result, never a measurement of a real system.
 //!
 //! The parts are one disk and up to four programs on one host. A program runs commands one after the other, each in a
@@ -35,10 +35,19 @@ pub enum Version {
     Repaired,
     /// `1c74c4f`, where a run that ends early (T13) or while someone analyzes it (T14, T15) is repaired too.
     Settled,
+    /// `afa2700`, where a run keeps its heartbeat until it has ended (T17), a late error is told of from the first
+    /// iteration on (T18), and the command `analyze` looks whether the run ended meanwhile (T19). What it prints is not
+    /// modeled.
+    Kept,
 }
 
 impl Version {
-    pub const ALL: [Version; 3] = [Version::Found, Version::Repaired, Version::Settled];
+    pub const ALL: [Version; 4] = [
+        Version::Found,
+        Version::Repaired,
+        Version::Settled,
+        Version::Kept,
+    ];
 
     /// The model's name in a `chronos-scenario/1` file.
     pub fn model(self) -> &'static str {
@@ -46,6 +55,7 @@ impl Version {
             Version::Found => "neuralsurgeon-run-6f4e202",
             Version::Repaired => "neuralsurgeon-run-de4f368",
             Version::Settled => "neuralsurgeon-run-1c74c4f",
+            Version::Kept => "neuralsurgeon-run-afa2700",
         }
     }
 
@@ -56,6 +66,7 @@ impl Version {
             Version::Found => "neuralsurgeon@6f4e202382d7b98fb6249fb90953b52b5bff42d5471436ad369a3bf9d4aab941 (main on 2026-12-20, not released)",
             Version::Repaired => "neuralsurgeon@de4f3687d6dcc5035ac9fdf4fbbe1f4e749a066bc4fac85b3dbc1972eff77eb4 (main on 2026-12-27, not released)",
             Version::Settled => "neuralsurgeon@1c74c4f7d6024c1297a49c81cb1db77612b20c1a022ec23918d7931c6322f0af (main on 2026-12-28, not released)",
+            Version::Kept => "neuralsurgeon@afa2700607fc973e22392ae176049125bf2dc26c5e097710320e804e12c0b590 (main on 2026-12-28, not released)",
         }
     }
 
@@ -70,7 +81,12 @@ impl Version {
 
     /// Whether the repairs of how a run ends are in it.
     pub fn settled(self) -> bool {
-        self == Version::Settled
+        matches!(self, Version::Settled | Version::Kept)
+    }
+
+    /// Whether the repairs of T17 and T18 are in it.
+    pub fn kept(self) -> bool {
+        self == Version::Kept
     }
 }
 
@@ -223,7 +239,7 @@ impl Cause {
         Cause::Interrupt,
     ];
 
-    /// Whether the last version can tell that the loop was cut short.
+    /// Whether a commit since `1c74c4f` can tell that the loop was cut short.
     pub fn is_seen(self) -> bool {
         matches!(self, Cause::Stop | Cause::MaxSteps | Cause::Error)
     }
@@ -260,7 +276,8 @@ pub enum Command {
         run: String,
         end: Option<End>,
     },
-    /// `neuralsurgeon analyze RUN`, on a run that may still be going on.
+    /// `neuralsurgeon analyze RUN`, on a run that may still be going on. Since `afa2700` the command analyzes once more if
+    /// the run ended meanwhile.
     Analyze { run: String },
     /// `tune.adapters.adapter_hash`, which remembers the digests of the files.
     Hash { adapter: String },
@@ -348,7 +365,7 @@ pub enum File {
     Cache,
     /// `registry/adapters/ID.json`
     Record,
-    /// `tensors.json`. Only the last version of the model has it: what follows it depends on whether it finds room.
+    /// `tensors.json`. Only the models since `1c74c4f` have it: what follows it depends on whether it finds room.
     Tensors,
 }
 
@@ -414,15 +431,19 @@ pub enum Step {
     Join,
     /// The last try for events that found no room.
     CloseEvents,
-    /// The heartbeat of a run that is about to end is taken away.
+    /// A run that is about to end says once more that it goes on: its last heartbeat may be old.
+    Heartbeat,
+    /// The heartbeat of a run that is about to end is taken away, or that of one that has ended.
     RemoveHeartbeat,
     /// Findings that may be about a part of the run are removed. Numbers 1 and 2 are the end of the run, before and
     /// after its last `meta.json`; 3 is an analysis that the end of the run overtook.
     RemoveFindings,
-    /// The detectors read the run. Number 2 is an analysis that starts again.
+    /// The detectors read the run. Number 2 is an analysis that starts again. Since `afa2700` the command
+    /// `neuralsurgeon analyze` may start another one, with the number after that.
     Analyze,
     /// An analysis of a run that was going on looks whether it still is: 1 whether it has a heartbeat, 2 before the
-    /// findings are saved, 3 after.
+    /// findings are saved, 3 after. Since `afa2700` the command `neuralsurgeon analyze` looks too: 4 before the analysis,
+    /// and 5 after it if the run was going on. If it is not any more, the command analyzes it once more.
     ReadStatus,
     /// Number 1 is the first look, 2 the one just before the file is written anew.
     ReadCache,
@@ -459,6 +480,9 @@ impl Step {
                 Step::RemoveFindings,
                 Step::ReadStatus,
             ]);
+        }
+        if version.kept() {
+            steps.push(Step::Heartbeat);
         }
         steps.extend([
             Step::ListSnapshots,
@@ -515,6 +539,7 @@ impl Step {
             Step::AppendEvent => "append-event",
             Step::Join => "join",
             Step::CloseEvents => "close-events",
+            Step::Heartbeat => "heartbeat",
             Step::RemoveHeartbeat => "remove-heartbeat",
             Step::RemoveFindings => "remove-findings",
             Step::Analyze => "analyze",
@@ -921,6 +946,13 @@ pub enum Note {
         left: Unfinished,
         rate: Rate,
     },
+    /// A run says that it goes on (noted since `afa2700`). `ok` is false when there was no room, and the one before stays.
+    /// The last one of a run is a step of its own, and its time is `taken` before that step.
+    Beat {
+        command: u64,
+        ok: bool,
+        taken: Option<i64>,
+    },
     HeartbeatGone {
         command: u64,
     },
@@ -1091,6 +1123,11 @@ impl fmt::Display for Note {
                 "EndedEarly[command={command}, step={step}, scheduler-step={}, rate={rate}]",
                 left.word()
             ),
+            Note::Beat { command, ok, taken } => {
+                write!(f, "Beat[command={command}, ok={ok}")?;
+                taken.map_or(Ok(()), |tick| write!(f, ", taken={tick}"))?;
+                write!(f, "]")
+            }
             Note::HeartbeatGone { command } => write!(f, "HeartbeatGone[command={command}]"),
             Note::StatusRead {
                 command,

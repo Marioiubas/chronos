@@ -12,6 +12,7 @@ mod computemesh;
 mod log_strikes;
 mod neuralsurgeon;
 mod raft;
+mod run_strikes;
 mod sandbox;
 mod strikes;
 

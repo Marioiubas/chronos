@@ -198,6 +198,11 @@ fn valid() -> Trace {
             path: "runs/r/snapshots/step-1".into(),
             ok: true,
         },
+        Note::Loaded {
+            command: 2,
+            path: "runs/r/snapshots/state-1".into(),
+            ok: true,
+        },
         Note::DirReady {
             command: 2,
             dir: "q".into(),
@@ -531,6 +536,7 @@ fn a_check_is_an_invariant_only_where_the_documents_promise_it() {
         [true, true, true, true, false, true, true, true]
     );
     assert_eq!(kinds(Version::Settled), [true; 8]);
+    assert_eq!(kinds(Version::Kept), [true; 8]);
 }
 
 /// One place in `check.rs` can have several reasons to speak. These are the ones that no control above uses.
@@ -686,10 +692,11 @@ fn n2_is_silent_only_after_the_warning_that_nothing_tells() {
 }
 
 /// The warning that nothing tells is wrong for a training that did three steps, unless its loop was left in a way that
-/// looks like a normal end. A `break` within the first two steps is silent, as the README says; an error is not.
+/// looks like a normal end. A `break` within the first two steps is silent, as the README says; an error is not. At
+/// `afa2700` the README says that after a later error it only warns, however many steps there were.
 #[test]
 fn n2_asks_whether_the_warning_was_needed() {
-    let fails = |by: Cause, done: i64, warned: bool, rate: i64| {
+    let fails = |version, by: Cause, done: i64, warned: bool, rate: i64| {
         let after = done - 1;
         let line = |command: u64, line| Note::Started { command, line };
         let run = || "r".to_string();
@@ -751,17 +758,22 @@ fn n2_asks_whether_the_warning_was_needed() {
             ..did(done)
         };
         trace.push(stepped(2, done, with));
-        !failures(&checks_at(trace, Version::Settled)).is_empty()
+        !failures(&checks_at(trace, version)).is_empty()
     };
-    for by in Cause::ALL {
+    for (version, by) in [Version::Settled, Version::Kept]
+        .into_iter()
+        .flat_map(|v| Cause::ALL.map(|by| (v, by)))
+    {
+        let fails = |done, warned, rate| fails(version, by, done, warned, rate);
+        let warns = by == Cause::Break || version.kept() && by == Cause::LateError;
         // Exact, and nothing said.
-        assert!(!fails(by, 3, false, 3), "{by:?}");
+        assert!(!fails(3, false, 3), "{by:?}");
         // Not exact: the warning excuses it, and its absence only for an early `break`.
-        assert!(!fails(by, 2, true, 1), "{by:?}");
-        assert_eq!(fails(by, 2, false, 1), by != Cause::Break, "{by:?}");
-        assert!(fails(by, 3, false, 2), "{by:?}");
+        assert!(!fails(2, true, 1), "{by:?}");
+        assert_eq!(fails(2, false, 1), by != Cause::Break, "{by:?}");
+        assert!(fails(3, false, 2), "{by:?}");
         // Three steps are enough to tell.
-        assert_eq!(fails(by, 3, true, 2), by != Cause::Break, "{by:?}");
+        assert_eq!(fails(3, true, 2), !warns, "{version:?} {by:?}");
     }
 }
 
@@ -970,4 +982,236 @@ fn n5_asks_what_a_reader_finds_and_what_stays() {
     let other = |c: &mut Content| *c = Content::Findings(vec![Finding::BadStep(1)]);
     rewrite(&mut trace, "runs/r/findings.json.5", other);
     assert!(failures(&checks_at(trace, settled)).contains_key(n5));
+}
+
+/// The README of `afa2700` says that Ctrl-C within `scheduler.step()` is not noticed: the call was counted, and never
+/// changed the rate. That excuses this one call, in what goes on from that snapshot, and nothing else.
+#[test]
+fn n2_excuses_only_the_call_that_was_interrupted() {
+    // Command 1 is left after step 1 and its second call; command 2 goes on from there with steps 2 and 3.
+    let fails = |version, by: Option<Cause>, after: i64, rates: [&[i64]; 2]| {
+        let mut trace = valid();
+        let end = by.map(|by| End { after, by });
+        let line = Command::Train {
+            run: "r".into(),
+            end,
+        };
+        trace[0] = Note::Started { command: 1, line };
+        rewrite(
+            &mut trace,
+            "runs/r/snapshots/state-1",
+            |content| match content {
+                Content::State { calls, .. } => *calls = 2,
+                _ => unreachable!(),
+            },
+        );
+        alter(&mut trace, |n| match n {
+            Note::Stepped {
+                command: 2,
+                step,
+                with,
+            } => {
+                with.rate = Rate::Changed(rates[*step as usize - 2].to_vec());
+                true
+            }
+            _ => false,
+        });
+        let failed = failures(&checks_at(trace, version));
+        assert!(failed.keys().all(|id| id.starts_with("n2")), "{failed:?}");
+        !failed.is_empty()
+    };
+    let (kept, interrupt) = (Version::Kept, Some(Cause::Interrupt));
+    let lost: [&[i64]; 2] = [&[1], &[1, 3]];
+    assert!(!fails(kept, interrupt, 1, lost));
+    assert!(!fails(kept, interrupt, 1, [&[1, 2], &[1, 2, 3]]));
+    // Older documents do not say it, and no other end has it.
+    assert!(fails(Version::Settled, interrupt, 1, lost));
+    assert!(fails(kept, None, 1, lost));
+    assert!(fails(kept, Some(Cause::Error), 1, lost));
+    // It was interrupted after another step than that of the snapshot.
+    assert!(fails(kept, interrupt, 2, lost));
+    // Another call is missing, or one more.
+    assert!(fails(kept, interrupt, 1, [&[2], &[2, 3]]));
+    assert!(fails(kept, interrupt, 1, [&[1], &[1]]));
+    assert!(fails(kept, interrupt, 1, [&[], &[3]]));
+}
+
+/// `docs/FORMAT.md` of `afa2700` leaves one moment, and `n5` excuses no other: a run that comes to its last heartbeat
+/// without having had one for longer than an analysis waits, and an analysis that found it like that.
+#[test]
+fn n5_excuses_only_the_moment_that_the_documents_name() {
+    let findings = || "runs/r/findings.json".to_string();
+    let analysis = |n: Note| vec![n];
+    let removed = |command| Note::Removed {
+        command,
+        path: findings(),
+        there: false,
+    };
+    let killed = |command| Note::Killed {
+        command,
+        when: When::Before,
+        step: Step::RemoveFindings,
+        number: 3,
+    };
+    let left = |command| Note::Exited {
+        command,
+        code: 0,
+        why: Why::Done,
+    };
+    let read = Note::ReadBack {
+        command: 6,
+        path: findings(),
+        there: true,
+    };
+    let beat = |ok| Note::Beat {
+        command: 1,
+        ok,
+        taken: None,
+    };
+    let last_beat = |ok, taken| Note::Beat {
+        command: 1,
+        ok,
+        taken: Some(taken),
+    };
+    let look = |live| Note::StatusRead {
+        command: 5,
+        dir: "r".into(),
+        status: Status::Running,
+        live: Some(live),
+    };
+    // A note that means nothing here passes the time.
+    let still = |ticks: usize| vec![Note::Joined { command: 9 }; ticks];
+    let joined = || vec![Note::Joined { command: 1 }];
+    // Command 5 saves what it found: nothing.
+    let saves = || {
+        let mut trace = Vec::new();
+        puts(&mut trace, 5, &findings(), Content::Findings(Vec::new()));
+        trace
+    };
+    // Command 5 analyzes the run, which says that it goes on. Then comes `on`, the run's last meta.json, and `then`.
+    let excused = |on: &[Vec<Note>], then: &[Vec<Note>]| {
+        let mut trace = valid();
+        // The run's own findings come after its last meta.json, and are not of interest here.
+        let meta = |n: &Note| matches!(n, Note::Renamed { command: 1, to, .. } if to.ends_with("r/meta.json"));
+        trace.truncate(trace.iter().rposition(meta).unwrap() + 1);
+        let step = |n: &Note| matches!(n, Note::Stepped { command: 1, .. });
+        let at = trace.iter().rposition(step).unwrap() + 1;
+        let line = Command::Analyze { run: "r".into() };
+        let analyzes = [
+            Note::Started { command: 5, line },
+            Note::Analyzed {
+                command: 5,
+                dir: "r".into(),
+                findings: Vec::new(),
+            },
+        ];
+        trace.splice(at..at, analyzes);
+        let last_meta = |n: &Note| matches!(n, Note::Opened { command: 1, path } if path.contains("/meta.json"));
+        let at = trace.iter().rposition(last_meta).unwrap();
+        trace.splice(at..at, [vec![beat(true)], on.concat()].concat());
+        trace.extend(then.concat());
+        let checked = checks_at(trace, Version::Kept);
+        let failed = failures(&checked);
+        assert!(failed.keys().all(|id| id.starts_with("n5")), "{failed:?}");
+        let asked = checked.iter().find(|c| c.id.starts_with("n5")).unwrap();
+        assert!(asked.observations > 0);
+        failed.is_empty()
+    };
+    let found = || analysis(look(false));
+    let last = || [joined(), vec![beat(true)]].concat();
+    let ended = || vec![removed(1), left(1)];
+
+    // Saved after the end: read in between and then removed, or there for good because the analysis was killed.
+    let on = [still(20), found(), last()];
+    assert!(excused(
+        &on,
+        &[ended(), saves(), vec![read.clone(), removed(5), killed(5)]]
+    ));
+    assert!(excused(&on, &[ended(), saves(), vec![killed(5)]]));
+    // The analysis had to remove them: it was not killed, or it had removed already, or only the run was killed.
+    assert!(!excused(&on, &[ended(), saves(), vec![left(5)]]));
+    assert!(!excused(
+        &on,
+        &[ended(), vec![removed(5)], saves(), vec![killed(5)]]
+    ));
+    assert!(!excused(&on, &[vec![killed(1)], saves(), vec![left(5)]]));
+    // Saved before the end: there the run had to.
+    let on = [still(20), found(), last(), saves()];
+    assert!(excused(&on, &[vec![left(5), killed(1)]]));
+    assert!(!excused(&on, &[vec![left(5), left(1)]]));
+    assert!(!excused(&on, &[vec![killed(5), left(1)]]));
+    // But an analysis that saw the end had to as well, whoever saved first.
+    let over = || Note::StatusRead {
+        command: 5,
+        dir: "r".into(),
+        status: Status::Ok,
+        live: None,
+    };
+    assert!(!excused(&on, &[vec![over(), left(5), killed(1)]]));
+    assert!(excused(&on, &[vec![over(), killed(5), left(1)]]));
+
+    let dies = || [ended(), saves(), vec![killed(5)]];
+    // More than 15 seconds are needed: the look comes one after these.
+    let first = (0..30).find(|&t| excused(&[still(t), found(), last()], &dies()));
+    assert_eq!(first, Some(15));
+    // The heartbeat was seen, and the findings saved all the same.
+    assert!(!excused(
+        &[still(20), analysis(look(true)), last()],
+        &dies()
+    ));
+    // A run that takes it away before it has ended is what was repaired as T17.
+    let taken = vec![Note::HeartbeatGone { command: 1 }];
+    assert!(!excused(&[taken, found(), still(20), last()], &dies()));
+    // It had one again before the analysis looked. One that found no room is none.
+    assert!(!excused(
+        &[still(20), vec![beat(true)], found(), last()],
+        &dies()
+    ));
+    assert!(excused(
+        &[still(20), vec![beat(false)], found(), last()],
+        &dies()
+    ));
+
+    // It had one again after that look, and so was only busy (T20). A step alone says nothing, nor does a meta.json.
+    let step = |n: &Note| matches!(n, Note::Stepped { command: 1, .. });
+    let step = || valid().into_iter().filter(step).take(1).collect::<Vec<_>>();
+    let meta = || {
+        vec![Note::Renamed {
+            command: 1,
+            from: "runs/r/meta.json.1".into(),
+            to: "runs/r/meta.json".into(),
+            ok: false,
+        }]
+    };
+    let again = |what: Vec<Note>| excused(&[still(20), found(), what, last()], &dies());
+    assert!(!again(vec![beat(true)]));
+    assert!(!again([vec![beat(true)], step()].concat()));
+    assert!(again(step()));
+    assert!(again(meta()));
+    assert!(again(vec![beat(false)]));
+    assert!(excused(&[still(20), meta(), found(), last()], &dies()));
+    // But then it was still again, and came to its end like that.
+    assert!(!again([vec![beat(true)], still(10)].concat()));
+    assert!(again([vec![beat(true)], still(20)].concat()));
+
+    // The last heartbeat is missing, and the analysis looked before or after its place. Without room it is excused.
+    let bare = |look_first: bool| match look_first {
+        true => [still(20), found(), joined()],
+        false => [still(20), joined(), found()],
+    };
+    assert!(!excused(&bare(true), &dies()));
+    assert!(!excused(&bare(false), &dies()));
+    let no_room = vec![Note::Joined { command: 1 }, beat(false)];
+    assert!(excused(&[still(20), no_room.clone(), found()], &dies()));
+    assert!(excused(&[still(20), found(), no_room], &dies()));
+    // It came to its last one in time and stood still after that.
+    assert!(!excused(&[last(), still(10), found()], &dies()));
+    assert!(!excused(&[last(), still(20), found()], &dies()));
+    // The time in the last one was old when it was written.
+    let at = |taken| {
+        let last = vec![last_beat(true, taken)];
+        [still(20), joined(), last, found()]
+    };
+    assert!(excused(&at(0), &dies()));
+    assert!(!excused(&at(1_000), &dies()));
 }

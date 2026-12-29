@@ -1,0 +1,277 @@
+{
+ "schema": "chronos-space/2",
+ "name": "neuralsurgeon-full-disk",
+ "base": {
+  "model": "neuralsurgeon-run-afa2700",
+  "scenario": "generated",
+  "conditions": {
+   "jitter": 0,
+   "loss": 0
+  },
+  "horizon": 1000,
+  "cluster": {
+   "nodes": 3,
+   "steps": 8,
+   "snapshot_every": 2,
+   "keep_snapshots": 2,
+   "flush_every": 3
+  },
+  "workload": []
+ },
+ "seeds": {
+  "from": 1,
+  "to": 1
+ },
+ "axes": [
+  {
+   "name": "commands",
+   "path": "workload",
+   "labels": [
+    "trained-judged-resumed",
+    "resumed",
+    "two-at-once",
+    "analyzed-afterwards"
+   ],
+   "values": [
+    [
+     {
+      "at": 1,
+      "node": "n1",
+      "train": {
+       "run": "r"
+      }
+     },
+     {
+      "at": 201,
+      "node": "n1",
+      "judge": {
+       "run": "r"
+      }
+     },
+     {
+      "at": 301,
+      "node": "n1",
+      "resume": {
+       "from": "r",
+       "run": "again"
+      }
+     }
+    ],
+    [
+     {
+      "at": 1,
+      "node": "n1",
+      "train": {
+       "run": "r",
+       "end": {
+        "after": 4,
+        "by": "stop"
+       }
+      }
+     },
+     {
+      "at": 101,
+      "node": "n1",
+      "resume": {
+       "from": "r",
+       "run": "again"
+      }
+     },
+     {
+      "at": 201,
+      "node": "n1",
+      "judge": {
+       "run": "again"
+      }
+     }
+    ],
+    [
+     {
+      "at": 1,
+      "node": "n1",
+      "train": {
+       "run": "r"
+      }
+     },
+     {
+      "at": 1,
+      "node": "n2",
+      "train": {
+       "run": "q"
+      }
+     },
+     {
+      "at": 201,
+      "node": "n3",
+      "judge": {
+       "run": "r"
+      }
+     },
+     {
+      "at": 202,
+      "node": "n3",
+      "judge": {
+       "run": "q"
+      }
+     }
+    ],
+    [
+     {
+      "at": 1,
+      "node": "n1",
+      "train": {
+       "run": "r"
+      }
+     },
+     {
+      "at": 201,
+      "node": "n1",
+      "analyze": {
+       "run": "r"
+      }
+     },
+     {
+      "at": 301,
+      "node": "n1",
+      "judge": {
+       "run": "r"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "name": "scheduler",
+   "path": "cluster.scheduler",
+   "values": [
+    "none",
+    "cosine"
+   ]
+  }
+ ],
+ "generate": {
+  "events": [
+   {
+    "event": "full",
+    "on": [
+     "n1/write-stats/1",
+     "n1/write-stats/2",
+     "n1/write-scalars/1",
+     "n1/write-scalars/2",
+     "n1/write-meta/2",
+     "n1/write-meta/5",
+     "n1/write-snapshot/2",
+     "n1/write-snapshot/4",
+     "n1/write-snapshot/6",
+     "n1/write-state/2",
+     "n1/write-state/4",
+     "n1/write-state/6",
+     "n1/write-final-meta/8",
+     "n1/write-findings/1",
+     "n1/write-stats/1/write-stats/2",
+     "n1/write-stats/1/write-snapshot/4",
+     "n1/write-stats/1/write-snapshot/6",
+     "n1/write-stats/1/write-final-meta/8",
+     "n1/write-stats/1/write-findings/1",
+     "n1/write-stats/2/write-snapshot/4",
+     "n1/write-stats/2/write-snapshot/6",
+     "n1/write-stats/2/write-final-meta/8",
+     "n1/write-stats/2/write-findings/1",
+     "n1/write-scalars/1/write-stats/2",
+     "n1/write-scalars/1/write-snapshot/4",
+     "n1/write-scalars/1/write-snapshot/6",
+     "n1/write-scalars/1/write-final-meta/8",
+     "n1/write-scalars/1/write-findings/1",
+     "n1/write-scalars/2/write-stats/2",
+     "n1/write-scalars/2/write-snapshot/4",
+     "n1/write-scalars/2/write-snapshot/6",
+     "n1/write-scalars/2/write-final-meta/8",
+     "n1/write-scalars/2/write-findings/1",
+     "n1/write-meta/2/write-stats/2",
+     "n1/write-meta/2/write-snapshot/4",
+     "n1/write-meta/2/write-snapshot/6",
+     "n1/write-meta/2/write-final-meta/8",
+     "n1/write-meta/2/write-findings/1",
+     "n1/write-meta/5/write-stats/2",
+     "n1/write-meta/5/write-snapshot/4",
+     "n1/write-meta/5/write-snapshot/6",
+     "n1/write-meta/5/write-final-meta/8",
+     "n1/write-meta/5/write-findings/1",
+     "n1/write-snapshot/2/write-stats/2",
+     "n1/write-snapshot/2/write-snapshot/4",
+     "n1/write-snapshot/2/write-snapshot/6",
+     "n1/write-snapshot/2/write-final-meta/8",
+     "n1/write-snapshot/2/write-findings/1",
+     "n1/write-snapshot/4/write-stats/2",
+     "n1/write-snapshot/4/write-snapshot/6",
+     "n1/write-snapshot/4/write-final-meta/8",
+     "n1/write-snapshot/4/write-findings/1",
+     "n1/write-snapshot/6/write-stats/2",
+     "n1/write-snapshot/6/write-snapshot/4",
+     "n1/write-snapshot/6/write-final-meta/8",
+     "n1/write-snapshot/6/write-findings/1",
+     "n1/write-state/2/write-stats/2",
+     "n1/write-state/2/write-snapshot/4",
+     "n1/write-state/2/write-snapshot/6",
+     "n1/write-state/2/write-final-meta/8",
+     "n1/write-state/2/write-findings/1",
+     "n1/write-state/4/write-stats/2",
+     "n1/write-state/4/write-snapshot/4",
+     "n1/write-state/4/write-snapshot/6",
+     "n1/write-state/4/write-final-meta/8",
+     "n1/write-state/4/write-findings/1",
+     "n1/write-state/6/write-stats/2",
+     "n1/write-state/6/write-snapshot/4",
+     "n1/write-state/6/write-snapshot/6",
+     "n1/write-state/6/write-final-meta/8",
+     "n1/write-state/6/write-findings/1",
+     "n1/write-final-meta/8/write-stats/2",
+     "n1/write-final-meta/8/write-snapshot/4",
+     "n1/write-final-meta/8/write-snapshot/6",
+     "n1/write-final-meta/8/write-findings/1",
+     "n1/write-findings/1/write-stats/2",
+     "n1/write-findings/1/write-snapshot/4",
+     "n1/write-findings/1/write-snapshot/6",
+     "n1/write-findings/1/write-final-meta/8"
+    ]
+   },
+   {
+    "event": "kill",
+    "on": [
+     "n1/before/write-stats/2",
+     "n1/before/write-snapshot/4",
+     "n1/before/write-state/4",
+     "n1/before/rename-state/6",
+     "n1/before/write-final-meta/8",
+     "n1/before/append-event/2",
+     "n1/before/append-event/4",
+     "n1/before/optimizer-step/6",
+     "n1/before/join/1",
+     "n1/after/write-stats/2",
+     "n1/after/write-snapshot/4",
+     "n1/after/write-state/4",
+     "n1/after/rename-state/6",
+     "n1/after/write-final-meta/8",
+     "n1/after/append-event/2",
+     "n1/after/append-event/4",
+     "n1/after/optimizer-step/6",
+     "n1/after/join/1"
+    ],
+    "at_most": 2
+   }
+  ],
+  "ticks": {
+   "from": 1,
+   "to": 101,
+   "step": 100
+  },
+  "at_most": 2,
+  "sample": {
+   "schedules": 1250,
+   "seed": 2
+  }
+ },
+ "target": "invariants",
+ "keep": 0,
+ "description": "The disk is full from any write, until any other or for good, and the program may be killed too."
+}

@@ -47,6 +47,8 @@ pub enum Strike {
         ticks: i64,
     },
     /// The disk is full from before one step until before another one, or for good.
+    /// The other step has to be one that the program comes to without room. At `afa2700` it does not come to `open-meta` and
+    /// `write-meta` then, so a disk that waits for them stays full.
     Full {
         at: i64,
         before: Place,
@@ -122,6 +124,10 @@ struct Process {
     line: Command,
     todo: VecDeque<Act>,
     result: (i64, Why),
+    /// The number of the last analysis.
+    analyses: i64,
+    /// The command saw a run going on, and looks again when its analysis is over.
+    looks_again: bool,
     /// The file that each thread is writing: its place on the disk and the name it was opened under.
     open: [Option<(usize, String)>; 2],
 
@@ -147,6 +153,12 @@ struct Process {
     snapshots: VecDeque<i64>,
     /// The last snapshot, whose scheduler state is written before the next step.
     state_due: Option<i64>,
+    /// A heartbeat is due when the files of this step are written (`afa2700`).
+    beat_due: bool,
+    /// When the main thread did its last step.
+    main_done: i64,
+    /// It comes before the snapshot of this step.
+    beat_first: bool,
     findings: Vec<Finding>,
     chosen: Option<i64>,
 
@@ -206,6 +218,8 @@ impl Program {
             command,
             todo: VecDeque::new(),
             result: (0, Why::Done),
+            analyses: 0,
+            looks_again: false,
             open: [None, None],
             dir: String::new(),
             training: Training {
@@ -226,6 +240,9 @@ impl Program {
             events_waiting: VecDeque::new(),
             snapshots: VecDeque::new(),
             state_due: None,
+            beat_due: false,
+            main_done: 0,
+            beat_first: false,
             findings: Vec::new(),
             chosen: None,
             cache: Vec::new(),
@@ -234,7 +251,7 @@ impl Program {
             status: None,
             line,
         };
-        process.begin(&self.settings);
+        process.begin(&self.settings, &self.disk.borrow());
         self.process = Some(process);
         self.schedule(context, Thread::Main)
     }
@@ -412,7 +429,7 @@ enum Trouble {
 }
 
 impl Process {
-    fn begin(&mut self, settings: &Settings) {
+    fn begin(&mut self, settings: &Settings, disk: &Disk) {
         match &self.line {
             Command::Train { .. } => self.start_run(settings),
             Command::Resume { .. } => {
@@ -423,6 +440,10 @@ impl Process {
             }
             Command::Analyze { run } => {
                 self.dir = run.clone();
+                // Since the repair of T19 the command looks for itself, if there is a `meta.json` to look at.
+                if settings.version.kept() && disk.exists(&path(run, File::Meta, 0)) {
+                    self.todo.push_back(act(Step::ReadStatus, 4));
+                }
                 self.analyze_and_save(settings);
             }
             Command::Judge { .. } => {
@@ -490,7 +511,9 @@ impl Process {
             _ => k == end.after,
         });
         let asked = end.is_some_and(|end| end.by == Cause::Stop);
-        if asked || settings.snapshot_every > 0 && k % settings.snapshot_every == 0 {
+        let regular = settings.snapshot_every > 0 && k % settings.snapshot_every == 0;
+        self.beat_first = asked && !regular;
+        if asked || regular {
             self.todo.extend(save(File::Snapshot, k));
         }
         if let Some(end) = end {
@@ -518,7 +541,8 @@ impl Process {
     fn close(&mut self, settings: &Settings) {
         self.closing = true;
         self.save_state();
-        if settings.version.settled() {
+        let kept = settings.version.kept();
+        if settings.version.settled() && !kept {
             self.todo.push_back(act(Step::RemoveHeartbeat, 1));
         }
         let last = self.rows_from.map(|_| act(Step::QueueBatch, self.part));
@@ -538,15 +562,18 @@ impl Process {
                 if settled {
                     self.todo.extend(save(File::Tensors, 1));
                 }
+                self.todo.extend(kept.then(|| act(Step::Heartbeat, 1)));
                 self.todo.extend(remove(1));
                 self.todo.extend(end);
                 self.todo.extend(remove(2));
+                self.todo
+                    .extend(kept.then(|| act(Step::RemoveHeartbeat, 1)));
             }
         }
         self.analyze_and_save(settings);
     }
 
-    /// `analyze(path)`. In the last version what is saved depends on what is seen, so that the steps come one by one.
+    /// `analyze(path)`. Since `1c74c4f` what is saved depends on what is seen, so that the steps come one by one.
     fn analyze_and_save(&mut self, settings: &Settings) {
         self.todo.push_back(act(Step::Analyze, 1));
         if !settings.version.settled() {
@@ -556,7 +583,15 @@ impl Process {
 
     fn save_findings(&mut self, number: i64) {
         self.todo.extend(save(File::Findings, number));
-        self.todo.push_back(act(Step::Exit, 1));
+        self.analyzed();
+    }
+
+    /// An analysis is over. A command that saw the run going on before it looks once more.
+    fn analyzed(&mut self) {
+        self.todo.push_back(match self.looks_again {
+            true => act(Step::ReadStatus, 5),
+            false => act(Step::Exit, 1),
+        });
     }
 
     fn todo(&mut self, thread: Thread) -> &mut VecDeque<Act> {
@@ -614,7 +649,54 @@ impl Process {
         if thread == Thread::Writer && self.writer_todo.is_empty() {
             self.batches.pop_front();
         }
+        self.skip_live_meta(world);
+        self.beat_when_due(world);
+        if thread == Thread::Main {
+            self.main_done = world.now;
+        }
         Done::Yes
+    }
+
+    /// While a run goes on, `tensors.json` is written right before `meta.json`. If there is no room for it, the program
+    /// does not come to `meta.json`. The older models write `meta.json` alone, and stay as they were recorded.
+    fn skip_live_meta(&mut self, world: &World<'_>) {
+        let next = self.todo.front().map(|act| act.step);
+        if world.settings.version.kept() && world.disk.full && next == Some(Step::Open(File::Meta))
+        {
+            self.todo.drain(..3);
+        }
+    }
+
+    /// The source writes its heartbeat last, after the numbers and the snapshot of the step; but the snapshot of a run that
+    /// is asked to stop comes after it, unless one was due anyway. The two models that have a heartbeat before `afa2700`
+    /// write it with the step itself, and stay as they were recorded.
+    fn beat_when_due(&mut self, world: &mut World<'_>) {
+        let of_the_step = |act: &Act| {
+            matches!(
+                act.step,
+                Step::Open(File::Snapshot) if !self.beat_first
+            ) || matches!(
+                act.step,
+                Step::QueueBatch
+                    | Step::Open(File::Meta)
+                    | Step::Write(File::Meta | File::Snapshot)
+                    | Step::Rename(File::Meta | File::Snapshot)
+                    | Step::RemoveSnapshot
+                    | Step::RemoveState
+                    | Step::AppendEvent
+            )
+        };
+        if self.beat_due && !self.todo.front().is_some_and(of_the_step) {
+            self.beat_due = false;
+            self.beat(world, None);
+        }
+    }
+
+    /// `taken`: when the source looks at the clock, if that is before this step.
+    fn beat(&self, world: &mut World<'_>, taken: Option<i64>) {
+        world.disk.beat(&self.dir, taken.unwrap_or(world.now));
+        let (command, ok) = (self.command, !world.disk.full);
+        world.notes.push(Note::Beat { command, ok, taken });
     }
 
     fn path(&self, file: File, number: i64) -> String {
@@ -673,6 +755,7 @@ impl Process {
         self.rename(world, from, to)?;
         match file {
             File::Snapshot => self.snapshot_is_there(world.settings, number),
+            File::Meta if world.settings.version.kept() => self.beat_due |= self.done == 0,
             File::Meta => world.disk.beat(&self.dir, world.now),
             _ => {}
         }
@@ -784,6 +867,8 @@ impl Process {
                 true => Unfinished::Missing,
                 false => Unfinished::Unknown,
             }),
+            // Since the repair of T18 an error in what looks like the next iteration is told of from the start.
+            Cause::LateError if settings.version.kept() => Some(Unfinished::Unknown),
             // It looks like a normal end, after which the loop may still have called the scheduler or not.
             _ => (self.done > 2).then_some(Unfinished::Unknown),
         }
@@ -823,7 +908,10 @@ impl Process {
                 self.rows_from.get_or_insert(here.number);
                 self.step += 1;
                 self.done += 1;
-                world.disk.beat(&self.dir, world.now);
+                match settings.version.kept() {
+                    true => self.beat_due = true,
+                    false => world.disk.beat(&self.dir, world.now),
+                }
                 world.notes.push(Note::Stepped {
                     command,
                     step: here.number,
@@ -881,6 +969,7 @@ impl Process {
                 self.dropped.events += lost;
                 world.notes.push(Note::EventsClosed { command, lost });
             }
+            Step::Heartbeat => self.beat(world, Some(self.main_done)),
             Step::RemoveHeartbeat => {
                 world.disk.stop_heartbeat(&self.dir);
                 world.notes.push(Note::HeartbeatGone { command });
@@ -947,6 +1036,7 @@ impl Process {
 
     /// The detectors read the run from the disk.
     fn analyze(&mut self, world: &mut World<'_>, number: i64) -> std::result::Result<(), Trouble> {
+        self.analyses = number;
         let dir = &self.dir;
         let meta = path(dir, File::Meta, 0);
         let Found::Whole(Content::Meta(meta)) = world.disk.read(&meta) else {
@@ -1007,20 +1097,27 @@ impl Process {
             live: (number == 1).then_some(live),
         });
         match (number, running) {
-            (1, true) if live => self.todo.push_back(act(Step::Exit, 1)), // told, and not saved
+            // The analysis itself is in `todo` already.
+            (4, _) => self.looks_again = running,
+            (5, true) => self.todo.push_back(act(Step::Exit, 1)),
+            (5, false) => {
+                self.looks_again = false;
+                self.todo.push_back(act(Step::Analyze, self.analyses + 1));
+            }
+            (1, true) if live => self.analyzed(), // told, and not saved
             (1, _) => self.todo.push_back(act(Step::ReadStatus, 2)),
             (2, true) => {
                 self.todo.extend(save(File::Findings, 1));
                 self.todo.push_back(act(Step::ReadStatus, 3));
             }
-            (3, true) => self.todo.push_back(act(Step::Exit, 1)),
+            (3, true) => self.analyzed(),
             (_, false) => {
                 if number == 3 {
                     self.todo.push_back(act(Step::RemoveFindings, 3));
                 }
-                self.todo.push_back(act(Step::Analyze, 2));
+                self.todo.push_back(act(Step::Analyze, self.analyses + 1));
             }
-            _ => unreachable!("it looks three times"),
+            _ => unreachable!("it looks three times, and the command twice"),
         }
         Ok(())
     }
@@ -1371,7 +1468,10 @@ impl Process {
                     true => self.result.0,
                     false => 0,
                 };
-                self.leave(world, code, Why::Incomplete)
+                self.leave(world, code, Why::Incomplete);
+                if world.settings.version.kept() {
+                    self.first(thread, [act(Step::RemoveHeartbeat, 1)].into_iter());
+                }
             }
             // It is said, and what `findings.json` says stays as it was.
             (File::Findings, true) if self.closing => {}

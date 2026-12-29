@@ -1,0 +1,290 @@
+{
+ "schema": "chronos-space/2",
+ "name": "neuralsurgeon-adapters",
+ "base": {
+  "model": "neuralsurgeon-run-afa2700",
+  "scenario": "generated",
+  "conditions": {
+   "jitter": 0,
+   "loss": 0
+  },
+  "horizon": 1000,
+  "cluster": {
+   "nodes": 3
+  },
+  "workload": []
+ },
+ "seeds": {
+  "from": 1,
+  "to": 1
+ },
+ "axes": [
+  {
+   "name": "commands",
+   "path": "workload",
+   "labels": [
+    "two-adapters-two-names",
+    "two-adapters-one-name",
+    "one-adapter-two-names",
+    "one-adapter-one-name",
+    "three-at-once"
+   ],
+   "values": [
+    [
+     {
+      "at": 1,
+      "node": "n1",
+      "register": {
+       "adapter": "x",
+       "name": "a"
+      }
+     },
+     {
+      "at": 1,
+      "node": "n2",
+      "register": {
+       "adapter": "y",
+       "name": "b"
+      }
+     },
+     {
+      "at": 101,
+      "node": "n3",
+      "register": {
+       "adapter": "x",
+       "name": "a"
+      }
+     }
+    ],
+    [
+     {
+      "at": 1,
+      "node": "n1",
+      "register": {
+       "adapter": "x",
+       "name": "a"
+      }
+     },
+     {
+      "at": 1,
+      "node": "n2",
+      "register": {
+       "adapter": "y",
+       "name": "a"
+      }
+     },
+     {
+      "at": 101,
+      "node": "n3",
+      "register": {
+       "adapter": "y",
+       "name": "a"
+      }
+     }
+    ],
+    [
+     {
+      "at": 1,
+      "node": "n1",
+      "register": {
+       "adapter": "x",
+       "name": "a"
+      }
+     },
+     {
+      "at": 1,
+      "node": "n2",
+      "register": {
+       "adapter": "x",
+       "name": "b"
+      }
+     },
+     {
+      "at": 101,
+      "node": "n3",
+      "register": {
+       "adapter": "x",
+       "name": "a"
+      }
+     }
+    ],
+    [
+     {
+      "at": 1,
+      "node": "n1",
+      "register": {
+       "adapter": "x",
+       "name": "a"
+      }
+     },
+     {
+      "at": 1,
+      "node": "n2",
+      "register": {
+       "adapter": "x",
+       "name": "a"
+      }
+     },
+     {
+      "at": 101,
+      "node": "n3",
+      "register": {
+       "adapter": "x",
+       "name": "a"
+      }
+     }
+    ],
+    [
+     {
+      "at": 1,
+      "node": "n1",
+      "register": {
+       "adapter": "x",
+       "name": "a"
+      }
+     },
+     {
+      "at": 1,
+      "node": "n2",
+      "register": {
+       "adapter": "y",
+       "name": "a"
+      }
+     },
+     {
+      "at": 1,
+      "node": "n3",
+      "register": {
+       "adapter": "x",
+       "name": "a"
+      }
+     }
+    ]
+   ]
+  }
+ ],
+ "generate": {
+  "events": [
+   {
+    "event": "kill",
+    "on": [
+     "n1/before/read-cache/1",
+     "n1/before/open-cache/1",
+     "n1/before/write-cache/1",
+     "n1/before/rename-cache/1",
+     "n1/before/clear-copy/1",
+     "n1/before/make-copy/1",
+     "n1/before/fill-copy/1",
+     "n1/before/remove-files/1",
+     "n1/before/rename-copy/1",
+     "n1/before/read-versions/1",
+     "n1/before/open-record/1",
+     "n1/before/write-record/1",
+     "n1/before/rename-record/1",
+     "n1/before/exit/1",
+     "n1/after/read-cache/1",
+     "n1/after/open-cache/1",
+     "n1/after/write-cache/1",
+     "n1/after/rename-cache/1",
+     "n1/after/clear-copy/1",
+     "n1/after/make-copy/1",
+     "n1/after/fill-copy/1",
+     "n1/after/remove-files/1",
+     "n1/after/rename-copy/1",
+     "n1/after/read-versions/1",
+     "n1/after/open-record/1",
+     "n1/after/write-record/1",
+     "n1/after/rename-record/1",
+     "n2/before/read-cache/1",
+     "n2/before/open-cache/1",
+     "n2/before/write-cache/1",
+     "n2/before/rename-cache/1",
+     "n2/before/clear-copy/1",
+     "n2/before/make-copy/1",
+     "n2/before/fill-copy/1",
+     "n2/before/remove-files/1",
+     "n2/before/rename-copy/1",
+     "n2/before/read-versions/1",
+     "n2/before/open-record/1",
+     "n2/before/write-record/1",
+     "n2/before/rename-record/1",
+     "n2/before/exit/1",
+     "n2/after/read-cache/1",
+     "n2/after/open-cache/1",
+     "n2/after/write-cache/1",
+     "n2/after/rename-cache/1",
+     "n2/after/clear-copy/1",
+     "n2/after/make-copy/1",
+     "n2/after/fill-copy/1",
+     "n2/after/remove-files/1",
+     "n2/after/rename-copy/1",
+     "n2/after/read-versions/1",
+     "n2/after/open-record/1",
+     "n2/after/write-record/1",
+     "n2/after/rename-record/1"
+    ],
+    "at_most": 2
+   },
+   {
+    "event": "pause",
+    "on": [
+     "n1/read-cache/1",
+     "n1/open-cache/1",
+     "n1/write-cache/1",
+     "n1/rename-cache/1",
+     "n1/clear-copy/1",
+     "n1/make-copy/1",
+     "n1/fill-copy/1",
+     "n1/remove-files/1",
+     "n1/rename-copy/1",
+     "n1/read-versions/1",
+     "n1/open-record/1",
+     "n1/write-record/1",
+     "n1/rename-record/1",
+     "n2/read-cache/1",
+     "n2/open-cache/1",
+     "n2/write-cache/1",
+     "n2/rename-cache/1",
+     "n2/clear-copy/1",
+     "n2/make-copy/1",
+     "n2/fill-copy/1",
+     "n2/remove-files/1",
+     "n2/rename-copy/1",
+     "n2/read-versions/1",
+     "n2/open-record/1",
+     "n2/write-record/1",
+     "n2/rename-record/1"
+    ],
+    "for": [
+     5,
+     40
+    ],
+    "at_most": 2
+   },
+   {
+    "event": "full",
+    "on": [
+     "n1/write-cache/1",
+     "n1/fill-copy/1",
+     "n1/write-record/1",
+     "n1/write-cache/1/fill-copy/1",
+     "n1/write-cache/1/write-record/1",
+     "n1/fill-copy/1/write-record/1"
+    ]
+   }
+  ],
+  "ticks": {
+   "from": 1,
+   "to": 1,
+   "step": 1
+  },
+  "at_most": 2,
+  "sample": {
+   "schedules": 2000,
+   "seed": 4
+  }
+ },
+ "target": "invariants",
+ "keep": 0,
+ "description": "Two or three registrations at the same time, of one adapter or two, under one name or two; killed, held up, or without room. A later one registers again."
+}

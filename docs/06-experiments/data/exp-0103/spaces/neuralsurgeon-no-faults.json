@@ -1,0 +1,229 @@
+{
+ "schema": "chronos-space/1",
+ "name": "neuralsurgeon-no-faults",
+ "base": {
+  "model": "neuralsurgeon-run-afa2700",
+  "scenario": "generated",
+  "conditions": {
+   "jitter": 0,
+   "loss": 0
+  },
+  "horizon": 1000,
+  "cluster": {
+   "nodes": 3,
+   "steps": 8,
+   "snapshot_every": 2,
+   "keep_snapshots": 2,
+   "flush_every": 3
+  },
+  "workload": []
+ },
+ "seeds": {
+  "from": 1,
+  "to": 1
+ },
+ "axes": [
+  {
+   "name": "commands",
+   "path": "workload",
+   "labels": [
+    "three-trainings",
+    "two-resumes-two-names",
+    "resumed-three-times",
+    "three-adapters",
+    "analyzed-twice-afterwards",
+    "trained-beside-a-registration"
+   ],
+   "values": [
+    [
+     {
+      "at": 1,
+      "node": "n1",
+      "train": {
+       "run": "r"
+      }
+     },
+     {
+      "at": 1,
+      "node": "n2",
+      "train": {
+       "run": "q"
+      }
+     },
+     {
+      "at": 2,
+      "node": "n3",
+      "train": {
+       "run": "s"
+      }
+     }
+    ],
+    [
+     {
+      "at": 1,
+      "node": "n1",
+      "train": {
+       "run": "r",
+       "end": {
+        "after": 4,
+        "by": "stop"
+       }
+      }
+     },
+     {
+      "at": 101,
+      "node": "n1",
+      "resume": {
+       "from": "r",
+       "run": "again"
+      }
+     },
+     {
+      "at": 101,
+      "node": "n2",
+      "resume": {
+       "from": "r",
+       "run": "other"
+      }
+     }
+    ],
+    [
+     {
+      "at": 1,
+      "node": "n1",
+      "train": {
+       "run": "r",
+       "end": {
+        "after": 2,
+        "by": "stop"
+       }
+      }
+     },
+     {
+      "at": 101,
+      "node": "n1",
+      "resume": {
+       "from": "r",
+       "run": "a2",
+       "end": {
+        "after": 4,
+        "by": "stop"
+       }
+      }
+     },
+     {
+      "at": 201,
+      "node": "n1",
+      "resume": {
+       "from": "a2",
+       "run": "a3",
+       "end": {
+        "after": 6,
+        "by": "stop"
+       }
+      }
+     },
+     {
+      "at": 301,
+      "node": "n1",
+      "resume": {
+       "from": "a3",
+       "run": "a4"
+      }
+     }
+    ],
+    [
+     {
+      "at": 1,
+      "node": "n1",
+      "register": {
+       "adapter": "x",
+       "name": "a"
+      }
+     },
+     {
+      "at": 1,
+      "node": "n2",
+      "register": {
+       "adapter": "y",
+       "name": "b"
+      }
+     },
+     {
+      "at": 1,
+      "node": "n3",
+      "register": {
+       "adapter": "z",
+       "name": "c"
+      }
+     }
+    ],
+    [
+     {
+      "at": 1,
+      "node": "n1",
+      "train": {
+       "run": "r"
+      }
+     },
+     {
+      "at": 101,
+      "node": "n2",
+      "analyze": {
+       "run": "r"
+      }
+     },
+     {
+      "at": 101,
+      "node": "n3",
+      "analyze": {
+       "run": "r"
+      }
+     },
+     {
+      "at": 201,
+      "node": "n1",
+      "judge": {
+       "run": "r"
+      }
+     }
+    ],
+    [
+     {
+      "at": 1,
+      "node": "n1",
+      "train": {
+       "run": "r"
+      }
+     },
+     {
+      "at": 1,
+      "node": "n2",
+      "register": {
+       "adapter": "x",
+       "name": "a"
+      }
+     },
+     {
+      "at": 201,
+      "node": "n3",
+      "judge": {
+       "run": "r"
+      }
+     }
+    ]
+   ]
+  },
+  {
+   "name": "scheduler",
+   "path": "cluster.scheduler",
+   "values": [
+    "none",
+    "cosine"
+   ]
+  }
+ ],
+ "target": "invariants",
+ "keep": 0,
+ "description": "Nothing is placed: what NeuralSurgeon does undisturbed."
+}

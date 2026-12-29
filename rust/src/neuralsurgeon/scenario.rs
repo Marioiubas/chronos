@@ -61,13 +61,20 @@ pub const LIMITATIONS: [&str; 8] = [
 const NOT_MODELED: &str = "Not modeled: tensors.json, ";
 const NOT_MODELED_SETTLED: &str = "Not modeled: histograms, the black box, watching, surgery other than stop, distributed training, experiments, and writing out after a time instead of a number of steps.";
 
-/// What else is said of the last version.
+/// What else is said of the last two versions.
 const LIMITATIONS_SETTLED: [&str; 5] = [
     "A loop calls its scheduler after every step, and not once per epoch. A run has a heartbeat and is analyzed at its end: control=False and analyze=False are not modeled, nor what the command line prints.",
     "Of tensors.json only whether it finds room is modeled.",
     "After an error that follows another forward pass, the real meta.json counts that pass as one more step.",
     "A heartbeat counts as old after 15 ticks, for the 15 seconds in the source. Whether an analysis of a live run finds one is therefore an order that can happen, and says nothing of how often.",
     "Who resumes a training and is warned that a step of the scheduler may be missing goes on without it.",
+];
+
+/// What else is said of `afa2700`.
+const LIMITATIONS_KEPT: [&str; 3] = [
+    "An analysis reads all of its files at one tick. A command that fails has exit status 1, whatever its own is.",
+    "After an error that follows another forward pass, the real numbers have a row for that pass too.",
+    "A heartbeat is written after each step. The source writes at most one in a second.",
 ];
 
 /// A command and the program that runs it.
@@ -574,6 +581,7 @@ pub fn run(scenario: &RunScenario) -> Result<RecordRun> {
         limitations.retain(|text| !text.starts_with(NOT_MODELED));
         limitations.push(NOT_MODELED_SETTLED);
         limitations.extend(LIMITATIONS_SETTLED);
+        limitations.extend(LIMITATIONS_KEPT.iter().filter(|_| version.kept()));
     }
     let report = InvariantReport::from_checks(
         &scenario.name,

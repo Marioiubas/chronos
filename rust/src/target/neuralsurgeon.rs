@@ -1,11 +1,13 @@
 //! NeuralSurgeon's run records and adapter registry, as read from its source at the commits in
 //! `neuralsurgeon::Version` (ADR-0073). A real system stands beside the model; the harness that runs it is in NeuralSurgeon's `tests/chronos-run`.
 
+use super::run_strikes::{strikes, EVENTS};
 use super::{Outputs, Predictable, Round, Scenario, Target, Widened};
 use crate::app::run_file::Provenance;
 use crate::differential::ModelRun;
 use crate::error::{argument, Error, Result};
 use crate::evidence::Json;
+use crate::exploration::generate::EventKind;
 use crate::exploration::minimize::{k, last_event, len, set, Key, Search};
 use crate::neuralsurgeon::outcome::outcome;
 use crate::neuralsurgeon::scenario::{
@@ -65,6 +67,10 @@ impl Target for RunRecord {
 
     fn reductions(&self) -> &'static [Round] {
         &[one_by_one]
+    }
+
+    fn events(&self) -> &'static [EventKind] {
+        &EVENTS
     }
 }
 
@@ -130,7 +136,7 @@ impl Scenario for RunScenario {
             trace_lines: run.trace_lines,
             trace_json,
             events: trace.len(),
-            strikes: Vec::new(),
+            strikes: strikes(trace),
             trace_sha256: run.trace_sha256,
             report: run.report,
         })
