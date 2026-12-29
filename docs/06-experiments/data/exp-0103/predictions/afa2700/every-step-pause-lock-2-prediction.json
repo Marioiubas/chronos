@@ -7,7 +7,7 @@
   "system_revision": "afa2700607fc973e22392ae176049125bf2dc26c5e097710320e804e12c0b590",
   "scenario": {
     "file": "every-step-pause-lock-2.json",
-    "sha256": "62fa4e46872289e84abae423b54e6b0c126ff1a7de7572edd0aef7c90c068442"
+    "sha256": "cf679ff16e8a5f9724e4f6ffb4fbf0fe234523ddd6078da6aef2a944f327d964"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:0 2:0 3:passed r:ok/0-7/lost-0/none a@1=x",
+      "outcome": "1:0 2:0 3:0 a@2=x a@1=y",
       "runs": 10
     }
   ],
@@ -49,26 +49,26 @@
     {
       "id": "n4-missing-steps-are-counted",
       "kind": "invariant",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     },
     {
       "id": "n5-clean-means-all-was-seen",
       "kind": "invariant",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     },
     {
       "id": "n6-one-run-per-directory",
       "kind": "invariant",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     },
     {
       "id": "n7-registered-is-there",
@@ -100,13 +100,13 @@
     },
     {
       "name": "run_directories",
-      "min": 1,
-      "max": 1
+      "min": 0,
+      "max": 0
     },
     {
       "name": "steps_trained",
-      "min": 8,
-      "max": 8
+      "min": 0,
+      "max": 0
     },
     {
       "name": "resumed_steps_unlike",
@@ -115,8 +115,8 @@
     },
     {
       "name": "adapters_registered",
-      "min": 1,
-      "max": 1
+      "min": 2,
+      "max": 2
     },
     {
       "name": "adapters_without_files_at_the_end",

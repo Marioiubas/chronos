@@ -1,0 +1,103 @@
+# Second look at the predictions of EXP-0103 (ADR-0073, N3)
+
+**Who and what.** An AI (Claude) wrote this. It also wrote the first review, but none of the model, rule, scenarios, predictions or harness. It read Chronos `f50420f`, NeuralSurgeon `ba7369e` (the harness), and the NeuralSurgeon sources of `6f4e202` and `afa2700`. None of the 163 scenarios, nor a variant of one, ran on the real program. Both repositories are unchanged.
+
+## Verdict
+
+**The runs may start.** I found no wrong prediction at either commit, and no scenario that can never count. Of the nine findings, seven are corrected and two in part (5 and 9). What is left are statements to correct and one limit of the comparison. None of it needs a new scenario or prediction.
+
+## Findings, the most serious first
+
+### 1. In 12 of the 19 pauses, nothing happens that the pause is there for (medium)
+
+The rule's comment says that the pauses are there "because the repairs order these against another program". EXP-0103 says that an agreement in the 104 "says that a repair withstands one fault at one place". I read the model's traces between the start and end of each pause:
+
+| | Pauses |
+|---|---|
+| Another program works on the same run, or waits for the same lock (7) | `read-status-1`, `-3`, `-4`, `-5`, `remove-findings-3`, `unlock-1`, `unlock-2` |
+| No other program touches the paused run or lock in a way that matters (12) | `claim-dir`, `close-events`, `heartbeat`, `lock-1`, `lock-2`, `open-tensors`, `write-tensors`, `rename-tensors`, `read-status-2`, `remove-findings-1`, `remove-findings-2`, `remove-heartbeat` |
+
+- In `pause-heartbeat` and `pause-remove-heartbeat` nobody analyses the silent run. That a run is taken for dead after 15 seconds plays no part there.
+- In `pause-claim-dir` the two resumes have different names, `again` and `other`, so nobody competes for the directory.
+- In `pause-lock-2` the only other program is a training.
+- "Two programs at work" is true in most of them, but they work on different files.
+
+The predictions are right. The claim is too strong. **Say so in EXP-0103's limits**, or add scenarios later in which the second program works on the same run.
+
+### 2. A check that is `not_observable` in every run still gives `agrees` (medium for the format, no effect with this harness)
+
+I made up observations for all 590 and all 1,630 runs, and ran the new `chronos campaign`:
+
+| Change | Result |
+|---|---|
+| Every check `not_observable`, outcome present | `agrees`, 0 gaps |
+| `n5` alone `not_observable` in every run | `agrees`, 0 gaps |
+| Only the first of several faults in `injected` | `agrees`, 0 gaps |
+
+ADR-0074 allows the first two on purpose. But a campaign in which no check was ever seen would then read as agreement.
+
+NeuralSurgeon's harness does not get there. It writes `not_observable` only for a run it calls inconclusive, which is a gap, and it calls a run with a fault that did not strike inconclusive too. **N4's record should state how often each check was judged**, not only `agrees`.
+
+### 3. "The model of this commit is wrong in three places" leaves out a known fourth (small)
+
+EXP-0103 and the campaign file for `6f4e202` say three. EXP-0100, "Where model and program differ", row 2, has another: on a full disk the real program writes `tensors.json` first and stops there, so it never comes to `meta.json`. The source shows it (`recorder.py` 508-518 at `6f4e202`). In the recorded known run `t3-gap`, the real program goes from `queue-batch 3` at tick 58 straight to `optimizer-step 40` at 59.
+
+I checked what this does to the full-disk scenarios of that commit:
+
+- In the three where the disk has room again, `tensors.json` is written before the disk fills. Real and modelled ticks are then the same.
+- In `full-disk-two-at-once-cosine` the run `q` gets two ticks ahead of the model. Its outcome does not depend on that.
+
+So no prediction changes. The two texts should name the fourth place.
+
+### 4. Statements that are false or too strong (small)
+
+- **EXP-0103, "15 scenarios have two or three faults each":** all 15 two-writers scenarios have exactly two.
+- **EXP-0103, "If a step stands at several places in the source, each place has its own scenario":** true only of the seven steps whose number is a place (`remove-findings`, `read-status`, `analyze`, `read-cache`, `read-record`, `lock`, `unlock`). `append-event`, `remove-heartbeat` and `queue-batch` also stand at several places, and have one scenario for each kind of fault. So does `unlock 2`: a normal end, an early return and an error.
+- **EXP-0103, "Two faults that work together are only in the first 59":** 8 of the 104 have a second fault that comes first, as the same page says.
+- **EXP-0103, "three scenarios could never count":** my first report counted eleven pairs of scenario and commit, 8 of them at `6f4e202`. The answers page has the right number, 110 runs.
+- **ADR-0074, Consequences:** "NeuralSurgeon's harness does not yet write the two digests" is no longer true; `harness.py` 281-284 writes them. "Has no real file with 64 digits until N3 writes one" is out of date too.
+- **ADR-0074, "106 real runs … agree with no gap":** I found neither the data nor the command in the repository, so nobody can repeat it from there.
+
+## Question 1: the nine findings
+
+| | State | How I checked |
+|---|---|---|
+| 1, a training that starts on a full disk | **Corrected** | The rule excludes it, and no trace at `6f4e202` has it |
+| 2, a kill after a write without room | **Corrected** | `witness.py` accepts every such kill in logs made from the traces |
+| 3, a late error | **Corrected** | None is left |
+| 4, two programs in one open file | **Corrected** | No mixed write in the 59 traces |
+| 5, silent checks agree | **Corrected in part** | Silent, missing, no outcome and no fault are gaps now; see finding 2 for what is left |
+| 6, no fault at the repaired steps | **Corrected** | All 60 steps have a kill, 13 a full disk, 19 a pause; see finding 1 for the pauses |
+| 7, groups cover less than they say | **Corrected** | The ten classes left out, with 2,192 runs, are right |
+| 8, "known" by conditions | **Corrected, by its wording** | The rule still decides by conditions, and every text now says so |
+| 9, small errors | **In part** | The old ones are gone; finding 4 has new ones |
+
+The file with my first report is word for word what I handed back.
+
+## What I checked and found right
+
+**Executed:**
+
+- All 222 predictions made again: byte for byte the same.
+- Three tests of the rule pass: it gives exactly these 163 files, and none is a known scenario.
+- The harness's `load` accepts all 163. None equals a known scenario, and no observation of one is on this machine.
+- **Every fault strikes in the model** in all 222 pairs.
+- **The harness's own `witness.py` on evidence made up from the traces:** 348 strikes (230 at `afa2700`, 118 at `6f4e202`, including where a disk fills or has room again). No doubt about any.
+- **A passive look at the known scenarios on the real program:** all 60 steps of `afa2700` occur, and a fault before each can be accepted. At `6f4e202` the only doubts were at `open-meta` and `open-final-meta`, in five known scenarios. No strike of the 59 gave one in the check above.
+- **Real and modelled order in the known runs:** the same ticks in 42 of 43 at `afa2700` and 34 of 36 at `6f4e202`. The three that differ have a full disk, and their outcomes agree.
+- **The comparison:** one silent check, a missing check, no outcome and an empty `injected` each give one gap. All checks silent give 590 and 1,630 gaps. A failing check beside a gap is still counted. **The new gap hides nothing.**
+- The numbers of EXP-0103: both prediction tables, groups, classes, faults, 49,607 and 48,711 runs, 31 kill steps, and scenarios kept and replaced. All right except those in finding 4.
+
+**Worked out from the source, by reading:**
+
+- `afa2700`: `kill-remove-heartbeat`, `kill-analyze-2` and `-3`, `kill-remove-findings-3`, `kill-unlock-2`, `kill-queue-batch`, `full-heartbeat`, `full-write-tensors`, `full-write-scalars`, `full-write-snapshot`, `full-write-findings`, `full-append-event`, `pause-read-status-4`, `pause-remove-findings-3`, `pause-unlock-1`. All agree. In `full-write-findings` the real program should take one step more, a second analysis that writes nothing. That changes no outcome.
+- `6f4e202`: `full-disk-resumed`, its cosine form, `full-disk-analyzed-afterwards` and its cosine forms, both `full-disk-trained-judged-resumed-cosine`, `full-disk-two-at-once-cosine`. All agree.
+- No `resumed-again` scenario has two interrupted scheduler calls in one line of runs, which the harness would refuse to judge.
+
+## What I did not check
+
+- The other scenarios by hand. For them I have only the traces, the witness and the repeated predictions.
+- The harness's own check (`check_harness.py`): I read its recorded results and did not run it again.
+- The 106 real runs of ADR-0074, and the draft in IntelligenceOS.
+- Whether each kill among the 104 is followed by a command that would notice damage. I looked at this only for the pauses.
+- Orders of threads other than the one the harness uses, and other machines.

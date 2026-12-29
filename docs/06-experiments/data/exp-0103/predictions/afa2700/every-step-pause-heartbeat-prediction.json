@@ -7,7 +7,7 @@
   "system_revision": "afa2700607fc973e22392ae176049125bf2dc26c5e097710320e804e12c0b590",
   "scenario": {
     "file": "every-step-pause-heartbeat.json",
-    "sha256": "6715e8cfd59f5cfc4625d19fd18676506b8df706d79876ed282e33a295dbb4f7"
+    "sha256": "9de673b13c6ab2ceb99299e0184f4013a6e61dbe68a1fdebe8998f3766a89627"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:0 2:0 3:0 4:0 again:ok/5-7/lost-0/none again-2:ok/5-7/lost-0/none more:ok/7/lost-0/none r:ok/0-4/lost-0/none",
+      "outcome": "1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7",
       "runs": 10
     }
   ],
@@ -33,10 +33,10 @@
     {
       "id": "n2-resumed-as-uninterrupted",
       "kind": "invariant",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     },
     {
       "id": "n3-newest-complete-snapshot",
@@ -100,13 +100,13 @@
     },
     {
       "name": "run_directories",
-      "min": 4,
-      "max": 4
+      "min": 1,
+      "max": 1
     },
     {
       "name": "steps_trained",
-      "min": 12,
-      "max": 12
+      "min": 8,
+      "max": 8
     },
     {
       "name": "resumed_steps_unlike",

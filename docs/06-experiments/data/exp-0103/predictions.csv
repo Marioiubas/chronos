@@ -102,25 +102,25 @@ every-step-kill-write-snapshot,afa2700,none,n1 n2 n4 n5 n6,1:0 2:killed 3:0 agai
 every-step-kill-write-state,afa2700,none,n1 n4 n5 n6,1:0 2:killed 3:passed 4:inconclusive q:running/-/lost-0/- r:ok/0-7/lost-0/none
 every-step-kill-write-stats,afa2700,none,n1 n4 n5 n6,1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/0-5/lost-0/-
 every-step-kill-write-tensors,afa2700,none,n1 n2 n4 n5 n6,1:0 2:killed 3:0 again:running/5-7/lost-0/- other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none
-every-step-pause-claim-dir,afa2700,none,n1 n2 n4 n5 n6,1:0 2:0 3:0 again:ok/5-7/lost-0/none other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none
-every-step-pause-close-events,afa2700,none,n1 n2 n4 n5 n6,1:0 2:0 3:0 4:0 again:ok/5-7/lost-0/none again-2:ok/5-7/lost-0/none more:ok/7/lost-0/none r:ok/0-4/lost-0/none
-every-step-pause-heartbeat,afa2700,none,n1 n2 n4 n5 n6,1:0 2:0 3:0 4:0 again:ok/5-7/lost-0/none again-2:ok/5-7/lost-0/none more:ok/7/lost-0/none r:ok/0-4/lost-0/none
-every-step-pause-lock-1,afa2700,none,n1 n7 n8,1:0 2:0 3:0 a@1=x b@1=y
-every-step-pause-lock-2,afa2700,none,n1 n4 n5 n6 n7 n8,1:0 2:0 3:passed r:ok/0-7/lost-0/none a@1=x
-every-step-pause-open-tensors,afa2700,none,n1 n2 n4 n5 n6,1:0 2:0 3:0 4:0 again:ok/5-7/lost-0/none again-2:ok/5-7/lost-0/none more:ok/7/lost-0/none r:ok/0-4/lost-0/none
+every-step-pause-claim-dir,afa2700,none,n1 n2 n4 n5 n6,1:0 2:0 3:0 again:ok/7/lost-0/none r:ok/0-7/lost-0/none r-2:ok/0-7/lost-0/none
+every-step-pause-close-events,afa2700,none,n1 n2 n4 n5 n6,1:0 2:0 3:0 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/none
+every-step-pause-heartbeat,afa2700,none,n1 n4 n5 n6,1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7
+every-step-pause-lock-1,afa2700,none,n1 n7 n8,1:0 2:0 3:0 a@1=x
+every-step-pause-lock-2,afa2700,none,n1 n7 n8,1:0 2:0 3:0 a@2=x a@1=y
+every-step-pause-open-tensors,afa2700,none,n1 n2 n4 n5 n6,1:0 2:0 3:0 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/none
 every-step-pause-read-status-1,afa2700,none,n1 n4 n5 n6,1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7
-every-step-pause-read-status-2,afa2700,none,n1 n6,1:killed 2:0 3:inconclusive r:running/0-7/lost-0/none
+every-step-pause-read-status-2,afa2700,none,n1 n6,1:killed 2:0 3:0 4:inconclusive r:running/0-7/lost-0/none
 every-step-pause-read-status-3,afa2700,none,n1 n6,1:killed 2:0 3:0 4:inconclusive r:running/0-7/lost-0/none
 every-step-pause-read-status-4,afa2700,none,n1 n2 n4 n5 n6,1:0 2:0 3:0 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/none
 every-step-pause-read-status-5,afa2700,none,n1 n4 n5 n6,1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7
-every-step-pause-remove-findings-1,afa2700,none,n1 n2 n4 n5 n6,1:0 2:0 3:0 again:ok/5-7/lost-0/none other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none
-every-step-pause-remove-findings-2,afa2700,none,n1 n2 n4 n5 n6,1:0 2:0 3:0 again:ok/7/lost-0/none q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none
+every-step-pause-remove-findings-1,afa2700,none,n1 n4 n5 n6,1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7
+every-step-pause-remove-findings-2,afa2700,none,n1 n4 n5 n6,1:0 2:0 3:failed r:ok/0-7/lost-0/bad-step-7
 every-step-pause-remove-findings-3,afa2700,none,n1 n4 n5 n6,1:0 2:0 3:0 4:passed r:ok/0-7/lost-0/none
-every-step-pause-remove-heartbeat,afa2700,none,n1 n2 n4 n5 n6,1:0 2:0 3:0 4:0 again:ok/5-7/lost-0/none again-2:ok/5-7/lost-0/none more:ok/7/lost-0/none r:ok/0-4/lost-0/none
-every-step-pause-rename-tensors,afa2700,none,n1 n2 n4 n5 n6,1:0 2:0 3:0 again:ok/7/lost-0/none r:ok/0-7/lost-0/none r-2:ok/0-7/lost-0/none
-every-step-pause-unlock-1,afa2700,none,n1 n7 n8,1:0 2:0 3:0 a@1=x b@1=y c@1=z
-every-step-pause-unlock-2,afa2700,none,n1 n7 n8,1:0 2:0 3:0 a@1=x b@1=y c@1=z
-every-step-pause-write-tensors,afa2700,none,n1 n2 n4 n5 n6,1:0 2:0 3:0 again:ok/5-7/lost-0/none other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none
+every-step-pause-remove-heartbeat,afa2700,none,n1 n4 n5 n6,1:0 2:0 3:failed r:ok/0-7/lost-0/bad-step-7
+every-step-pause-rename-tensors,afa2700,none,n1 n4 n5 n6,1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7
+every-step-pause-unlock-1,afa2700,none,n1 n7 n8,1:0 2:0 3:0 a@1=x
+every-step-pause-unlock-2,afa2700,none,n1 n7 n8,1:0 2:0 3:0 a@1=x
+every-step-pause-write-tensors,afa2700,none,n1 n2 n4 n5 n6,1:0 2:0 3:0 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/none
 full-disk-analyzed-afterwards,6f4e202,none,n1 n6,1:killed 2:1 3:inconclusive r:running/0-5/lost-0/-
 full-disk-analyzed-afterwards,afa2700,none,n1 n6,1:killed 2:1 3:inconclusive r:running/0-7/lost-0/-
 full-disk-analyzed-afterwards-cosine,6f4e202,n4 n5,n1 n6,1:killed 2:0 3:passed r:ok/0-2/lost-0/none

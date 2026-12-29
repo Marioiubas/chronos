@@ -7,7 +7,7 @@
   "system_revision": "afa2700607fc973e22392ae176049125bf2dc26c5e097710320e804e12c0b590",
   "scenario": {
     "file": "every-step-pause-remove-findings-2.json",
-    "sha256": "0577af011ff1100cfdadb9cb64adbc9fd41dea6f59d30d95be8684d784e4a190"
+    "sha256": "4f6c484b813a70e01a79f019d55600251365bd83aaa155202991741af0f09628"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:0 2:0 3:0 again:ok/7/lost-0/none q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none",
+      "outcome": "1:0 2:0 3:failed r:ok/0-7/lost-0/bad-step-7",
       "runs": 10
     }
   ],
@@ -33,10 +33,10 @@
     {
       "id": "n2-resumed-as-uninterrupted",
       "kind": "invariant",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     },
     {
       "id": "n3-newest-complete-snapshot",
@@ -100,13 +100,13 @@
     },
     {
       "name": "run_directories",
-      "min": 3,
-      "max": 3
+      "min": 1,
+      "max": 1
     },
     {
       "name": "steps_trained",
-      "min": 17,
-      "max": 17
+      "min": 8,
+      "max": 8
     },
     {
       "name": "resumed_steps_unlike",

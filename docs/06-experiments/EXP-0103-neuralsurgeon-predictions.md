@@ -77,7 +77,7 @@ It is preferred if its result stays the same when each command and each pause co
 ### What the 59 do not cover
 
 - **Ten of the 37 classes,** with 2,192 of the 48,711 runs. In nine of them two programs at `6f4e202` write into the same files at once and damage them. That is T4. The model of that commit cannot say what such a file holds, so there is no prediction to compare. The tenth was seen once, and its result depends on the exact order.
-- **Not every step.** The two-writers space has kills at 31 steps, and 15 scenarios have two or three faults each.
+- **Not every step.** The two-writers space has kills at 31 steps, and its 15 scenarios have two faults each.
 - **A full disk** is met by a stats file, a `meta.json`, a state file or the findings here, never by a snapshot. The 104 have that one.
 - **`n3`** is asked in four of them, because few resumes find a snapshot that is newer and incomplete. **`n7` and `n8`**, the registry, are asked in ten.
 
@@ -91,7 +91,7 @@ Many steps of `afa2700` are the repairs of T1 to T19: a lock, a heartbeat, findi
 | A full disk at it, if it writes | 13 |
 | A pause of 20 ticks before it, if `6f4e202` has no such step | 19 |
 
-If a step stands at several places in the source, each place has its own scenario. Where one is only reached after another fault, that fault comes first (8 scenarios). The rule prefers a run in which two programs are at work, then one whose result does not depend on the exact order; 7 do depend on it. A pause of 20 ticks is longer than the 15 after which a silent run is taken for dead.
+For seven steps the number says at which place in the source it stands (`remove-findings`, `read-status`, `analyze`, `read-cache`, `read-record`, `lock`, `unlock`), and each place has its own scenario. A few others, such as `append-event`, stand at several places too and have one scenario for each kind of fault. Where one is only reached after another fault, that fault comes first (8 scenarios). The rule prefers a run in which two programs are at work, then one whose result does not depend on the exact order; 7 do depend on it. During each of the 19 pauses another program works in the same run or under the same name, or wants the lock.
 
 ## What is predicted
 
@@ -107,7 +107,7 @@ How many predictions ask each check:
 | | `n1` | `n2` | `n3` | `n4` | `n5` | `n6` | `n7` | `n8` |
 |---|---|---|---|---|---|---|---|---|
 | `6f4e202`, of 59 | 59 | 38 | 4 | 47 | 36 | 50 | 10 | 10 |
-| `afa2700`, of 163 | 162 | 78 | 8 | 113 | 107 | 131 | 35 | 35 |
+| `afa2700`, of 163 | 162 | 73 | 8 | 112 | 106 | 130 | 35 | 35 |
 
 ## The campaign files
 
@@ -123,20 +123,25 @@ Two of NeuralSurgeon's four commits are here. The two in between have known scen
 |---|---|
 | 59 scenarios, 118 predictions, 1,180 runs | 163 scenarios, 222 predictions, 2,220 runs |
 | 37 scenarios fail a check at `6f4e202` | 32 |
-| Ten predictions at `6f4e202` were wrong, and three scenarios could never count | A rule leaves such places out; the harness counts a kill after a write without room |
+| Ten predictions at `6f4e202` were wrong, and 110 runs could never have counted | A rule leaves such places out; the harness counts a kill after a write without room |
 | No fault at the repaired steps | 104 scenarios |
 | A silent check agreed | It is a gap |
 
 40 of the first 59 scenarios are the same, and 19 were replaced. **No scenario of either version has run on the real program.** The review itself, with its nine findings, is [here](ai-review-neuralsurgeon-predictions.md).
 
+The same reviewer looked again at `f50420f` and found no wrong prediction and no scenario that cannot count. But in 12 of the 19 pauses no other program had to do with the paused one. The rule asks for that now, and 14 of the 19 scenarios were replaced. In a third look the reviewer worked out those 14 from the source and found no wrong prediction.
+
 ## Limits
 
 - **The harness runs each scenario in one order.** Ten equal runs show that the harness repeats itself, not that another order gives the same.
 - **An agreement at `afa2700` says little about each single scenario.** That no check fails is also what a check would say that sees nothing. So the outcomes are compared too, and the same scenarios run at `6f4e202`, where 32 should fail.
-- **The model of `6f4e202` is wrong in the three places named above.** A rule keeps the scenarios away from them. It was written after they were known, so a fourth place could still be there.
-- **An agreement in the 104 says that a repair withstands one fault at one place,** in one order of steps. Two faults that work together are only in the first 59.
+- **The model of `6f4e202` is wrong in the three places named above.** A rule keeps the scenarios away from them. It was written after they were known, so others could still be there. A fourth is known and does not matter here: on a full disk the real program stops at `tensors.json`, before `meta.json` ([EXP-0100](EXP-0100-neuralsurgeon-harness.md)). One run gets two ticks ahead of the model by it, and no prediction depends on that.
+- **An agreement in the 104 says that a repair withstands one fault at one place,** in one order of steps. Eight of them have a second fault, but only to reach the place. Two faults that work together are in the first 59.
+- **A run that looks dead and then goes on is in only four of the 104:** a pause and a kill before `remove-findings 3`, and a kill before `analyze` 2 and 3. A silent run is taken for dead after more than 15 ticks. In the other pauses of a training the analysis asks before that, finds the run alive and saves nothing. Two of them, `heartbeat` and `rename-tensors`, are asked at exactly 15, which still counts as alive.
+- **In the pause before `claim-dir` the other run has its name already.** So nobody takes the name away during the pause, and the paused run gets `r-2` as it would without it.
+- **`agrees` counts what was seen.** A harness may say `not_observable`, and that is no gap. NeuralSurgeon's harness says it only for runs that do not count. N4's record is to say how often each check was judged.
 - Not here: power loss, a write cut in half, several workers, a GPU, macOS, and T20: it needs a run that stands still and has a heartbeat again, or stands still only after its last one.
-- **The author of the model wrote the rule too.** An AI agent reviewed the first version, and no person has reviewed this.
+- **The author of the model wrote the rule too.** An AI agent reviewed it, and no person has.
 
 ## AI assistance
 

@@ -103,7 +103,7 @@ The [AI review](ai-review-neuralsurgeon-harness.md) has all findings and answers
 |---|---|---|
 | 1 | `t18-late-error` at `6f4e202`: the real run ends the step that was cut short when it closes, and saves one snapshot more. The scenario is for `1c74c4f`, and the model of the oldest commit does not know this | 1, a limit of that model. It stays as published, and the scenario is left out at that commit |
 | 2 | On a full disk the real program writes `tensors.json` first and stops there. The model has `meta.json` first. The outcome is the same, a few ticks apart | 1, too small to matter for a check |
-| 3 | At `6f4e202` a heartbeat that finds a full disk ends the training. That model has no heartbeat | 1. The harness makes a tick a millisecond there, so none is due. NeuralSurgeon has repaired it since |
+| 3 | At `6f4e202` a heartbeat that finds a full disk ends the training. That model has no heartbeat | 1. The harness makes a tick a millisecond there, so that only the first is due (corrected 2026-12-29: this said that none is due). In the known scenarios the disk is not full then. NeuralSurgeon has repaired it since |
 
 ## Limits
 

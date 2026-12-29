@@ -7,7 +7,7 @@
   "system_revision": "afa2700607fc973e22392ae176049125bf2dc26c5e097710320e804e12c0b590",
   "scenario": {
     "file": "every-step-pause-read-status-2.json",
-    "sha256": "8a8b35c9109c5b3970389571511492dc3ae9c36b477a47887c9c7aa5e776cf55"
+    "sha256": "9f44113d32f07072c06d09a5c14a78c5dce7af55d87720f91adaf70c765197ac"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:killed 2:0 3:inconclusive r:running/0-7/lost-0/none",
+      "outcome": "1:killed 2:0 3:0 4:inconclusive r:running/0-7/lost-0/none",
       "runs": 10
     }
   ],
@@ -90,8 +90,8 @@
   "measurements": [
     {
       "name": "commands_started",
-      "min": 3,
-      "max": 3
+      "min": 4,
+      "max": 4
     },
     {
       "name": "processes_killed",

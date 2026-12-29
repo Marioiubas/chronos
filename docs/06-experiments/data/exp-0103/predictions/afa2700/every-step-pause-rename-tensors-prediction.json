@@ -7,7 +7,7 @@
   "system_revision": "afa2700607fc973e22392ae176049125bf2dc26c5e097710320e804e12c0b590",
   "scenario": {
     "file": "every-step-pause-rename-tensors.json",
-    "sha256": "e0253efe836922b73a0095d76e0ac02a228d22e23832915b309f6bef3bab44c3"
+    "sha256": "7c3050f50270ae908b98f58c82ed4120856497e5a06a4097ad190194e0fc37d5"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:0 2:0 3:0 again:ok/7/lost-0/none r:ok/0-7/lost-0/none r-2:ok/0-7/lost-0/none",
+      "outcome": "1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7",
       "runs": 10
     }
   ],
@@ -33,10 +33,10 @@
     {
       "id": "n2-resumed-as-uninterrupted",
       "kind": "invariant",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     },
     {
       "id": "n3-newest-complete-snapshot",
@@ -90,8 +90,8 @@
   "measurements": [
     {
       "name": "commands_started",
-      "min": 3,
-      "max": 3
+      "min": 4,
+      "max": 4
     },
     {
       "name": "processes_killed",
@@ -100,13 +100,13 @@
     },
     {
       "name": "run_directories",
-      "min": 3,
-      "max": 3
+      "min": 1,
+      "max": 1
     },
     {
       "name": "steps_trained",
-      "min": 17,
-      "max": 17
+      "min": 8,
+      "max": 8
     },
     {
       "name": "resumed_steps_unlike",

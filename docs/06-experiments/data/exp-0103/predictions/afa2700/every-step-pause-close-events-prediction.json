@@ -7,7 +7,7 @@
   "system_revision": "afa2700607fc973e22392ae176049125bf2dc26c5e097710320e804e12c0b590",
   "scenario": {
     "file": "every-step-pause-close-events.json",
-    "sha256": "3f82ded739e0da3b706e8e0d77f760b5dd1a9dee30f8637e73c02b983ed7dc38"
+    "sha256": "45578d3a0e9fa8ca4a3efc24e28df7dcc00d75d1085498915ec661c66a12b65a"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:0 2:0 3:0 4:0 again:ok/5-7/lost-0/none again-2:ok/5-7/lost-0/none more:ok/7/lost-0/none r:ok/0-4/lost-0/none",
+      "outcome": "1:0 2:0 3:0 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/none",
       "runs": 10
     }
   ],
@@ -100,13 +100,13 @@
     },
     {
       "name": "run_directories",
-      "min": 4,
-      "max": 4
+      "min": 2,
+      "max": 2
     },
     {
       "name": "steps_trained",
-      "min": 12,
-      "max": 12
+      "min": 8,
+      "max": 8
     },
     {
       "name": "resumed_steps_unlike",

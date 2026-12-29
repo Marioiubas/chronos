@@ -46,14 +46,14 @@ Such a run is still compared, so a discrepancy in it is still shown. As with an 
 ## Consequences
 
 - The readers take two versions. The difference is a flag for the check of a commit's name, and since 2026-12-29 the rule about silent checks.
-- The campaign format's version 2 has no real file with 64 digits until N3 writes one. That file then belongs into the pull request.
-- NeuralSurgeon's harness does not yet write the two digests where `campaign` looks for them. That is a change to its draft pull request, before N4.
+- The first real file with 64 digits is NeuralSurgeon's campaign, written in N3. It is a fixture in the pull request.
+- NeuralSurgeon's harness writes the two digests where `campaign` looks for them, since N3.
 
 ## Validation
 
 `cargo test --release`: for both formats, version 2 takes 40 and 64 digits and refuses 39, 41, 63 and 65; version 1 refuses 64; version 3 is refused; all committed campaign files and corpus entries give the same results as before. In IntelligenceOS, a test shows that the two schemas differ in nothing else.
 
-For the silent checks: 106 real runs of NeuralSurgeon at three commits, read as a campaign of version 2, agree with no gap; a changed copy shows a gap for a silent check, a missing check, a missing outcome and an empty `injected`; and a discrepancy beside a gap is still counted.
+For the silent checks: 106 real runs of NeuralSurgeon at three commits ([EXP-0100](../06-experiments/EXP-0100-neuralsurgeon-harness.md)), read as a campaign of version 2 by the test `version_2_notices_what_has_gone_silent`, agree with no gap; a changed copy shows a gap for a silent check, a missing check, a missing outcome and an empty `injected`; and a discrepancy beside a gap is still counted.
 
 ## Relationships
 

@@ -7,7 +7,7 @@
   "system_revision": "afa2700607fc973e22392ae176049125bf2dc26c5e097710320e804e12c0b590",
   "scenario": {
     "file": "every-step-pause-unlock-1.json",
-    "sha256": "2c7e3ad40aa9311da6f832275b5357883c3d1dd49a1b2a25a33726aff747fb20"
+    "sha256": "c2c57f34f877b039dca703d9d352e3a24075859f06afcafcca64e38887a3110f"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:0 2:0 3:0 a@1=x b@1=y c@1=z",
+      "outcome": "1:0 2:0 3:0 a@1=x",
       "runs": 10
     }
   ],
@@ -115,8 +115,8 @@
     },
     {
       "name": "adapters_registered",
-      "min": 3,
-      "max": 3
+      "min": 1,
+      "max": 1
     },
     {
       "name": "adapters_without_files_at_the_end",

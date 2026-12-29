@@ -23,6 +23,7 @@ tags: [chronos]
 - **A clean result needs a second commit.** At `afa2700` nothing should fail. A blind check would say that too. So the same scenarios also run at the commit before the repairs, where 32 of 59 should fail.
 - **A pass and a silence looked the same.** 590 observations in which no check had anything to judge agreed with the predictions. Only somebody who tried it saw that.
 - **A model that is published with an error can still be used,** if a rule keeps the scenarios away from the error, and the record says so.
+- **A fault in the right place can still test nothing.** In 12 of 19 pauses nobody else worked on the paused run. All predictions were right, and that is why nobody noticed.
 - **Scenarios for two versions cannot test what only one of them has.** The repaired steps needed scenarios of their own.
 
 ## Next

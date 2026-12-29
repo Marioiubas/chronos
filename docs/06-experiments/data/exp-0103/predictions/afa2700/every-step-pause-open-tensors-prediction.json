@@ -7,7 +7,7 @@
   "system_revision": "afa2700607fc973e22392ae176049125bf2dc26c5e097710320e804e12c0b590",
   "scenario": {
     "file": "every-step-pause-open-tensors.json",
-    "sha256": "4a3875248b3718c3d3c7473c1c97089d6626a2def334e25ea475b78b5b7cae09"
+    "sha256": "ef9f5fbafab543bd894a6ca4c8223f6a9321e07d6d39596afab9333abfe350db"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:0 2:0 3:0 4:0 again:ok/5-7/lost-0/none again-2:ok/5-7/lost-0/none more:ok/7/lost-0/none r:ok/0-4/lost-0/none",
+      "outcome": "1:0 2:0 3:0 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/none",
       "runs": 10
     }
   ],
@@ -100,13 +100,13 @@
     },
     {
       "name": "run_directories",
-      "min": 4,
-      "max": 4
+      "min": 2,
+      "max": 2
     },
     {
       "name": "steps_trained",
-      "min": 12,
-      "max": 12
+      "min": 8,
+      "max": 8
     },
     {
       "name": "resumed_steps_unlike",

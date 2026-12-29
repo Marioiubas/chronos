@@ -96,7 +96,7 @@ fn notes(run: &RecordRun) -> impl Iterator<Item = &Note> {
     })
 }
 
-/// The published model of `6f4e202` is wrong in three places, which a review of the first predictions found. A scenario
+/// The published model of `6f4e202` is wrong in these three places, which a review of the first predictions found. A scenario
 /// that comes to one of them is not taken:
 /// - a training that starts on a full disk dies of its first heartbeat, and the model has no heartbeat;
 /// - after a late error the run ends the step that was cut short, and may save a snapshot of it;
@@ -343,9 +343,75 @@ fn at_work(run: &RecordRun) -> Option<usize> {
     last
 }
 
+/// The directory or the registry's name that a note is about, and whose note it is.
+fn about(note: &Note) -> Option<(u64, String)> {
+    let (command, place) = match note {
+        Note::NamePicked { command, dir }
+        | Note::DirReady { command, dir, .. }
+        | Note::Analyzed { command, dir, .. }
+        | Note::StatusRead { command, dir, .. } => (command, dir.as_str()),
+        Note::Opened { command, path }
+        | Note::Wrote { command, path, .. }
+        | Note::Removed { command, path, .. } => (command, path.strip_prefix("runs/")?),
+        _ => return None,
+    };
+    Some((*command, place.split('/').next().unwrap().into()))
+}
+
+/// Whether another program worked on the same run while the last pause went on. In the registry: whether it registered
+/// under the same name, or found the lock taken.
+fn met(run: &RecordRun) -> bool {
+    let events = run.network.trace().iter().filter_map(|event| match event {
+        TraceEvent::Observed(time, _, note) => Some((time.ticks(), note)),
+        _ => None,
+    });
+    let events: Vec<_> = events.collect();
+    let mut pauses = events.iter().filter_map(|(time, note)| match note {
+        Note::Paused {
+            command,
+            before,
+            ticks,
+            ..
+        } => Some((*command, *before, *time, time + *ticks as u64)),
+        _ => None,
+    });
+    let Some((mine, step, from, to)) = pauses.next_back() else {
+        return false;
+    };
+    let places = events.iter().filter_map(|(_, note)| about(note));
+    let mut places: BTreeSet<String> = places.filter(|p| p.0 == mine).map(|p| p.1).collect();
+    // Two runs of one name compete for it, and one of them gets another.
+    let claimed = notes(run).find_map(|note| match note {
+        Note::Started {
+            command,
+            line: Command::Train { run, .. } | Command::Resume { run, .. },
+        } if *command == mine => Some(run.clone()),
+        _ => None,
+    });
+    places.extend(claimed.filter(|_| step == Step::ClaimDir));
+    let name = |command: u64| {
+        notes(run).find_map(|note| match note {
+            Note::Started {
+                command: c,
+                line: Command::Register { name, .. },
+            } if *c == command => Some(name.clone()),
+            _ => None,
+        })
+    };
+    let during = events
+        .iter()
+        .filter(|(time, _)| (from + 1..=to).contains(time));
+    during.into_iter().any(|(_, note)| match note {
+        Note::LockTried { command, taken } if *command != mine => {
+            !taken || name(*command) == name(mine)
+        }
+        _ => about(note).is_some_and(|(c, place)| c != mine && places.contains(&place)),
+    })
+}
+
 /// The rule: for each fault and step the first, in a drawn order of commands, terminals, numbers and times, in which it
-/// strikes. One while two programs are at work comes before one that is alone, and then one whose result holds whatever
-/// happens. A step that has places gets one for each of them, and those that no fault alone leads to get one after another
+/// strikes. A pause during which another program works on the same run comes before all others. Then one while two programs
+/// are at work comes before one that is alone, and then one whose result holds whatever happens. A step that has places gets one for each of them, and those that no fault alone leads to get one after another
 /// fault.
 fn aimed() -> Vec<Aimed> {
     let mut commands: Vec<(String, String)> = Vec::new();
@@ -380,13 +446,13 @@ fn aimed() -> Vec<Aimed> {
             places.swap(i, random.next_bounded(i as i64 + 1).unwrap() as usize);
         }
         type Placed<'a> = (&'a String, &'a String, &'a str, i64, i64);
-        type Best = ((bool, Holds), Aimed);
+        type Best = ((bool, bool, Holds), Aimed);
         let mut best: BTreeMap<i64, Best> = BTreeMap::new();
         let place = |best: &mut BTreeMap<i64, Best>, place: &Placed, earlier: Option<&String>| {
             let (labels, text, node, number, at) = *place;
             let key = has.map_or(0, |_| number);
             let there = best.get(&key).map(|b| b.0);
-            if there == Some((false, Holds::Whatever)) {
+            if there == Some((false, false, Holds::Whatever)) {
                 return;
             }
             let word = step.word();
@@ -408,13 +474,14 @@ fn aimed() -> Vec<Aimed> {
                 return;
             }
             let alone = at_work(&first).unwrap() < 2;
-            if there.is_some_and(|b| !b.0 && alone) {
+            let apart = *kind == "pause" && !met(&first);
+            if there.is_some_and(|b| (b.0, b.1) < (apart, alone)) {
                 return;
             }
             let Some(holds) = holds(&scenario) else {
                 return;
             };
-            if there.is_some_and(|b| b <= (alone, holds)) {
+            if there.is_some_and(|b| b <= (apart, alone, holds)) {
                 return;
             }
             let numbered = match key {
@@ -435,7 +502,7 @@ fn aimed() -> Vec<Aimed> {
                 text,
                 holds,
             };
-            best.insert(key, ((alone, holds), aimed));
+            best.insert(key, ((apart, alone, holds), aimed));
         };
         for p in &places {
             place(&mut best, p, None);
@@ -451,6 +518,7 @@ fn aimed() -> Vec<Aimed> {
         let struck: Vec<i64> = best.keys().copied().collect();
         let wanted: Vec<i64> = has.map_or(vec![0], |n| (1..=n).collect());
         assert_eq!(struck, wanted, "{kind} {step:?}");
+        assert!(best.values().all(|b| !b.0 .0), "nobody meets {step:?}");
         best.into_values()
             .map(|(_, aimed)| aimed)
             .collect::<Vec<_>>()
