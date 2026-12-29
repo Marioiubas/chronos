@@ -166,3 +166,9 @@ of the campaign.
 
 The predictions are in `docs/06-experiments/data/exp-0075/predictions/` and may not change
 ([EXP-0075](../../docs/06-experiments/EXP-0075-codeproof-log-predictions.md)).
+
+## NeuralSurgeon's small failures (ADR-0073 N5)
+
+`neuralsurgeon-run-small/` holds eight failures that `chronos minimize` made from scenarios of the campaign on NeuralSurgeon. All fail at `6f4e202`, and none at
+`afa2700`. Five of them are entries of the [corpus](../corpus/). The predictions are in `docs/06-experiments/data/exp-0105/predictions/`, and neither they nor the scenarios may change
+([EXP-0105](../../docs/06-experiments/EXP-0105-neuralsurgeon-campaign-triage.md)).

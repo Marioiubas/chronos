@@ -145,6 +145,7 @@ explain-back observations separately from generated code explanations.
 - [2026-12-28 — NeuralSurgeon's T17 to T19, tested](2026-12-28-neuralsurgeon-last-steps-tested.md)
 - [2026-12-29 — Predictions for the NeuralSurgeon campaign](2026-12-29-neuralsurgeon-predictions.md)
 - [2026-12-29 — The NeuralSurgeon campaign has run](2026-12-29-neuralsurgeon-campaign-runs.md)
+- [2026-12-29 — What came of the NeuralSurgeon campaign](2026-12-29-neuralsurgeon-campaign-triage.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)

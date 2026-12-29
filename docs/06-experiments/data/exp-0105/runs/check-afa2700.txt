@@ -1,0 +1,231 @@
+ok   wrong: ShortPause in n5-slow-run-read-in-between: fault 1 (pause before open-stats 2): the thread went on at tick 22; fault 2 (pause before rename-findings 1): the thread went on at tick 50
+ok   wrong: AnyHeartbeat in n5-slow-run-old-heartbeat: fault 3 (pause) did not strike; fault 4 (kill) did not strike; fault 1 (pause before heartbeat 1): it was not the last heartbeat of the run
+ok   altered: control-resume-between-changes at rename-snapshot, for n1: fails n1
+ok   altered: control-resume-between-changes at rename-stats, for n1: fails n1 n4
+ok   altered: control-one-after-the-other at rename-final-meta, for n1: fails n1
+ok   altered: control-resume-between-changes at optimizer-step, for n2: fails n2
+ok   altered: control-resume-between-changes at optimizer-step, for n2: fails n2
+ok   altered: control-resume-between-changes at optimizer-step, for n2: fails n2
+ok   altered: control-resume-between-changes at load-state, for n2: fails n2
+ok   altered: fallback-without-state at load-state, for n3: fails n3
+ok   altered: control-resume-between-changes at load-state, for n3: fails n3
+ok   altered: control-one-after-the-other at join, for n4: fails n4 n5
+ok   altered: control-one-after-the-other at join, for n4: fails n4 n5
+ok   altered: control-one-after-the-other at analyze, for n5: fails n5
+ok   altered: control-two-names at make-dir claim-dir, for n6: fails n6
+ok   altered: control-register-in-turn at rename-copy, for n1: fails n1 n8
+ok   altered: control-register-in-turn at rename-copy, for n1: fails n1 n8
+ok   altered: control-register-in-turn at rename-record, for n7: fails n7
+ok   altered: control-register-in-turn at rename-record, for n7: fails n7
+ok   altered: control-register-in-turn at rename-record, for n8: fails n8
+ok   altered: control-register-in-turn at rename-record, for n8: fails n8
+ok   altered: t18-interrupt at optimizer-step, for n2: fails n2
+ok   altered: t13-too-short at load-state, for n2: fails n2
+ok   altered: t18-late-error at load-state, for n2: fails n2
+ok   altered: n5-slow-run-read-in-between at read-status, for n5: fails n5
+ok   altered: n5-slow-run-analysis-killed at read-status, for n5: fails n5
+ok   altered: n5-slow-run-killed at read-status, for n5: fails n5
+ok   altered: n5-slow-run-analysis-killed at rename-meta, for n5: fails n5
+ok   altered: n5-slow-run-analysis-killed at rename-findings, for n5: fails n5
+ok   altered: n5-slow-run-read-in-between at rename-findings, for n5: fails n5
+ok   altered: n5-slow-run-killed at rename-final-meta, for n5: fails n5
+ok   altered: n5-slow-run-analysis-killed at rename-tensors, for n5: fails n5
+ok   altered: t18-late-error-later at load-state, for n2: fails n2
+ok   altered: t18-interrupt at optimizer-step, for n2: fails n2
+ok   altered: t18-late-error-later at optimizer-step, for n2: fails n2
+ok   altered: a training that was never interrupted: step 0 of command 2, never interrupted, is not that of the reference
+ok   altered: NeuralSurgeon, no-last-beat:  fails n5
+ok   altered: NeuralSurgeon, no-last-beat-looks-late:  fails n5
+ok   altered: NeuralSurgeon, leaves-them:  fails n5
+ok   altered: NeuralSurgeon, deaf to a stop: command 1 trained on after step 12, where its scenario ends it
+ok   refused: impossible.json: Ctrl-C comes within a call of the scheduler here, and there is no scheduler
+ok   altered: killed when it has chosen, chosen-unaltered: fails NOTHING
+ok   altered: killed when it has chosen, chosen-silent: fails n3
+ok   altered: killed when it has chosen, chosen-newest_is_complete: fails n3
+ok   whole step: kill after claim-dir: all of it was done
+ok   evidence: kill after claim-dir 1, words: fault 1 (kill after claim-dir 1): the thread was at step elsewhere 1
+ok   evidence: kill after claim-dir 1, due later: fault 1 (kill after claim-dir 1): it was tick 2, and the fault is due at tick 3
+ok   evidence: kill after claim-dir 1, status: fault 1 (kill after claim-dir 1): the process ended with 0
+ok   evidence: kill after claim-dir 1, later calls: fault 1 (kill after claim-dir 1): the process went on
+ok   evidence: kill after claim-dir 1, within the step: fault 1 (kill after claim-dir 1): the step was not over: the thread was at write runs/r/events.jsonl 
+ok   wrong: StopsAtOnce at claim-dir: fault 1 (kill after claim-dir 1): it had made no run directory
+ok   whole step: kill after append-event: all of it was done
+ok   evidence: kill after append-event 0, words: fault 1 (kill after append-event 0): the thread was at step elsewhere 1
+ok   evidence: kill after append-event 0, due later: fault 1 (kill after append-event 0): it was tick 10, and the fault is due at tick 11
+ok   evidence: kill after append-event 0, came before: fault 1 (kill after append-event 0): the thread was at this step at tick 2 already
+ok   evidence: kill after append-event 0, loop: fault 1 (kill after append-event 0): the loop had done step 1
+ok   evidence: kill after append-event 0, status: fault 1 (kill after append-event 0): the process ended with 0
+ok   evidence: kill after append-event 0, later calls: fault 1 (kill after append-event 0): the process went on
+ok   evidence: kill after append-event 0, disk: fault 1 (kill after append-event 0): the event is not the last in events.jsonl
+ok   evidence: kill after append-event 0, within the step: fault 1 (kill after append-event 0): the step was not over: the thread was at write runs/r/events.jsonl 
+ok   wrong: StopsAtOnce at append-event: fault 1 (kill after append-event 0): the step was not over: the thread was at write runs/r/events.jsonl 
+ok   whole step: kill after optimizer-step: all of it was done
+ok   evidence: kill after optimizer-step 2, words: fault 1 (kill after optimizer-step 2): the thread was at step elsewhere 1
+ok   evidence: kill after optimizer-step 2, due later: fault 1 (kill after optimizer-step 2): it was tick 12, and the fault is due at tick 13
+ok   evidence: kill after optimizer-step 2, came before: fault 1 (kill after optimizer-step 2): the thread was at this step at tick 2 already
+ok   evidence: kill after optimizer-step 2, loop: fault 1 (kill after optimizer-step 2): the loop had done step 3
+ok   evidence: kill after optimizer-step 2, status: fault 1 (kill after optimizer-step 2): the process ended with 0
+ok   evidence: kill after optimizer-step 2, later calls: fault 1 (kill after optimizer-step 2): the process went on
+ok   evidence: kill after optimizer-step 2, within the step: fault 1 (kill after optimizer-step 2): the step was not over: the thread was at write runs/r/events.jsonl 
+ok   wrong: StopsAtOnce at optimizer-step: fault 1 (kill after optimizer-step 2): the step was not over: the thread was at open runs/r/control/live.json.11065-dbebdb67.tmp 
+ok   whole step: kill after heartbeat: all of it was done
+ok   evidence: kill after heartbeat 1, words: fault 1 (kill after heartbeat 1): the thread was at step elsewhere 1
+ok   evidence: kill after heartbeat 1, due later: fault 1 (kill after heartbeat 1): it was tick 66, and the fault is due at tick 67
+ok   evidence: kill after heartbeat 1, came before: fault 1 (kill after heartbeat 1): the thread was at this step at tick 2 already
+ok   evidence: kill after heartbeat 1, status: fault 1 (kill after heartbeat 1): the process ended with 0
+ok   evidence: kill after heartbeat 1, later calls: fault 1 (kill after heartbeat 1): the process went on
+ok   evidence: kill after heartbeat 1, call failed: fault 1 (kill after heartbeat 1): no open was done
+ok   evidence: kill after heartbeat 1, still writing: fault 1 (kill after heartbeat 1): it was not the last heartbeat of the run
+ok   evidence: kill after heartbeat 1, no tensors: fault 1 (kill after heartbeat 1): it was not the last heartbeat of the run
+ok   wrong: StopsAtOnce at heartbeat: fault 1 (kill after heartbeat 1): the heartbeat was not over
+ok   evidence: n5-slow-run-analysis-killed: pause before open-stats 2, words: fault 1 (pause before open-stats 2): the thread was at step elsewhere 1
+ok   evidence: n5-slow-run-analysis-killed: pause before open-stats 2, due later: fault 1 (pause before open-stats 2): it was tick 21, and the fault is due at tick 22
+ok   evidence: n5-slow-run-analysis-killed: pause before open-stats 2, came before: fault 1 (pause before open-stats 2): the thread was at this step at tick 2 already
+ok   evidence: n5-slow-run-analysis-killed: pause before open-stats 2, disk: fault 1 (pause before open-stats 2): there is a temporary stats already
+ok   evidence: n5-slow-run-analysis-killed: pause before rename-findings 1, words: fault 2 (pause before rename-findings 1): the thread was at step elsewhere 1
+ok   evidence: n5-slow-run-analysis-killed: pause before rename-findings 1, due later: fault 2 (pause before rename-findings 1): it was tick 51, and the fault is due at tick 52
+ok   evidence: n5-slow-run-analysis-killed: pause before rename-findings 1, call failed: fault 2 (pause before rename-findings 1): the last thing it did to its findings was open
+ok   evidence: n5-slow-run-analysis-killed: pause before rename-findings 1, disk: fault 2 (pause before rename-findings 1): there is no complete temporary findings
+ok   evidence: n5-slow-run-analysis-killed: kill before remove-findings 3, words: fault 3 (kill before remove-findings 3): the thread was at step elsewhere 1
+ok   evidence: n5-slow-run-analysis-killed: kill before remove-findings 3, due later: fault 3 (kill before remove-findings 3): it was tick 88, and the fault is due at tick 89
+ok   evidence: n5-slow-run-analysis-killed: kill before remove-findings 3, status: fault 3 (kill before remove-findings 3): the process ended with 0
+ok   evidence: n5-slow-run-analysis-killed: kill before remove-findings 3, later calls: fault 3 (kill before remove-findings 3): the process went on
+ok   evidence: n5-slow-run-killed: pause before open-stats 2, words: fault 1 (pause before open-stats 2): the thread was at step elsewhere 1
+ok   evidence: n5-slow-run-killed: pause before open-stats 2, due later: fault 1 (pause before open-stats 2): it was tick 21, and the fault is due at tick 22
+ok   evidence: n5-slow-run-killed: pause before open-stats 2, came before: fault 1 (pause before open-stats 2): the thread was at this step at tick 2 already
+ok   evidence: n5-slow-run-killed: pause before open-stats 2, disk: fault 1 (pause before open-stats 2): there is a temporary stats already
+ok   evidence: n5-slow-run-killed: pause before rename-findings 1, words: fault 2 (pause before rename-findings 1): the thread was at step elsewhere 1
+ok   evidence: n5-slow-run-killed: pause before rename-findings 1, due later: fault 2 (pause before rename-findings 1): it was tick 51, and the fault is due at tick 52
+ok   evidence: n5-slow-run-killed: pause before rename-findings 1, call failed: fault 2 (pause before rename-findings 1): the last thing it did to its findings was open
+ok   evidence: n5-slow-run-killed: pause before rename-findings 1, disk: fault 2 (pause before rename-findings 1): there is no complete temporary findings
+ok   evidence: n5-slow-run-killed: kill before remove-findings 2, words: fault 3 (kill before remove-findings 2): the thread was at step elsewhere 1
+ok   evidence: n5-slow-run-killed: kill before remove-findings 2, due later: fault 3 (kill before remove-findings 2): it was tick 76, and the fault is due at tick 77
+ok   evidence: n5-slow-run-killed: kill before remove-findings 2, status: fault 3 (kill before remove-findings 2): the process ended with 0
+ok   evidence: n5-slow-run-killed: kill before remove-findings 2, later calls: fault 3 (kill before remove-findings 2): the process went on
+ok   evidence: n5-slow-run-old-heartbeat: pause before read-status 1, words: fault 2 (pause before read-status 1): the thread was at step elsewhere 1
+ok   evidence: n5-slow-run-old-heartbeat: pause before read-status 1, due later: fault 2 (pause before read-status 1): it was tick 15, and the fault is due at tick 16
+ok   evidence: n5-slow-run-old-heartbeat: pause before heartbeat 1, words: fault 1 (pause before heartbeat 1): the thread was at step elsewhere 1
+ok   evidence: n5-slow-run-old-heartbeat: pause before heartbeat 1, due later: fault 1 (pause before heartbeat 1): it was tick 31, and the fault is due at tick 32
+ok   evidence: n5-slow-run-old-heartbeat: pause before heartbeat 1, came before: fault 1 (pause before heartbeat 1): the thread was at this step at tick 2 already
+ok   evidence: n5-slow-run-old-heartbeat: pause before heartbeat 1, still writing: fault 1 (pause before heartbeat 1): it was not the last heartbeat of the run
+ok   evidence: n5-slow-run-old-heartbeat: pause before heartbeat 1, no tensors: fault 1 (pause before heartbeat 1): it was not the last heartbeat of the run
+ok   evidence: n5-slow-run-old-heartbeat: pause before rename-findings 1, words: fault 3 (pause before rename-findings 1): the thread was at step elsewhere 1
+ok   evidence: n5-slow-run-old-heartbeat: pause before rename-findings 1, due later: fault 3 (pause before rename-findings 1): it was tick 77, and the fault is due at tick 78
+ok   evidence: n5-slow-run-old-heartbeat: pause before rename-findings 1, call failed: fault 3 (pause before rename-findings 1): the last thing it did to its findings was open
+ok   evidence: n5-slow-run-old-heartbeat: pause before rename-findings 1, disk: fault 3 (pause before rename-findings 1): there is no complete temporary findings
+ok   evidence: n5-slow-run-old-heartbeat: kill before remove-findings 3, words: fault 4 (kill before remove-findings 3): the thread was at step elsewhere 1
+ok   evidence: n5-slow-run-old-heartbeat: kill before remove-findings 3, due later: fault 4 (kill before remove-findings 3): it was tick 99, and the fault is due at tick 100
+ok   evidence: n5-slow-run-old-heartbeat: kill before remove-findings 3, status: fault 4 (kill before remove-findings 3): the process ended with 0
+ok   evidence: n5-slow-run-old-heartbeat: kill before remove-findings 3, later calls: fault 4 (kill before remove-findings 3): the process went on
+ok   evidence: n5-slow-run-read-in-between: pause before open-stats 2, words: fault 1 (pause before open-stats 2): the thread was at step elsewhere 1
+ok   evidence: n5-slow-run-read-in-between: pause before open-stats 2, due later: fault 1 (pause before open-stats 2): it was tick 21, and the fault is due at tick 22
+ok   evidence: n5-slow-run-read-in-between: pause before open-stats 2, came before: fault 1 (pause before open-stats 2): the thread was at this step at tick 2 already
+ok   evidence: n5-slow-run-read-in-between: pause before open-stats 2, disk: fault 1 (pause before open-stats 2): there is a temporary stats already
+ok   evidence: n5-slow-run-read-in-between: pause before rename-findings 1, words: fault 2 (pause before rename-findings 1): the thread was at step elsewhere 1
+ok   evidence: n5-slow-run-read-in-between: pause before rename-findings 1, due later: fault 2 (pause before rename-findings 1): it was tick 51, and the fault is due at tick 52
+ok   evidence: n5-slow-run-read-in-between: pause before rename-findings 1, call failed: fault 2 (pause before rename-findings 1): the last thing it did to its findings was open
+ok   evidence: n5-slow-run-read-in-between: pause before rename-findings 1, disk: fault 2 (pause before rename-findings 1): there is no complete temporary findings
+ok   evidence: n5-slow-run-twice: pause before queue-batch 1, words: fault 1 (pause before queue-batch 1): the thread was at step elsewhere 1
+ok   evidence: n5-slow-run-twice: pause before queue-batch 1, due later: fault 1 (pause before queue-batch 1): it was tick 14, and the fault is due at tick 15
+ok   evidence: n5-slow-run-twice: pause before queue-batch 1, came before: fault 1 (pause before queue-batch 1): the thread was at this step at tick 2 already
+ok   evidence: n5-slow-run-twice: pause before rename-findings 1, words: fault 3 (pause before rename-findings 1): the thread was at step elsewhere 1
+ok   evidence: n5-slow-run-twice: pause before rename-findings 1, due later: fault 3 (pause before rename-findings 1): it was tick 39, and the fault is due at tick 40
+ok   evidence: n5-slow-run-twice: pause before rename-findings 1, call failed: fault 3 (pause before rename-findings 1): the last thing it did to its findings was open
+ok   evidence: n5-slow-run-twice: pause before rename-findings 1, disk: fault 3 (pause before rename-findings 1): there is no complete temporary findings
+ok   evidence: n5-slow-run-twice: pause before open-stats 2, words: fault 2 (pause before open-stats 2): the thread was at step elsewhere 1
+ok   evidence: n5-slow-run-twice: pause before open-stats 2, due later: fault 2 (pause before open-stats 2): it was tick 61, and the fault is due at tick 62
+ok   evidence: n5-slow-run-twice: pause before open-stats 2, disk: fault 2 (pause before open-stats 2): there is a temporary stats already
+ok   evidence: n5-slow-run-twice: kill before remove-findings 3, words: fault 4 (kill before remove-findings 3): the thread was at step elsewhere 1
+ok   evidence: n5-slow-run-twice: kill before remove-findings 3, due later: fault 4 (kill before remove-findings 3): it was tick 151, and the fault is due at tick 152
+ok   evidence: n5-slow-run-twice: kill before remove-findings 3, status: fault 4 (kill before remove-findings 3): the process ended with 0
+ok   evidence: n5-slow-run-twice: kill before remove-findings 3, later calls: fault 4 (kill before remove-findings 3): the process went on
+ok   evidence: t20-end-stands-still: pause before read-status 1, words: fault 2 (pause before read-status 1): the thread was at step elsewhere 1
+ok   evidence: t20-end-stands-still: pause before read-status 1, due later: fault 2 (pause before read-status 1): it was tick 21, and the fault is due at tick 22
+ok   evidence: t20-end-stands-still: pause before open-final-meta 6, words: fault 1 (pause before open-final-meta 6): the thread was at step elsewhere 1
+ok   evidence: t20-end-stands-still: pause before open-final-meta 6, due later: fault 1 (pause before open-final-meta 6): it was tick 33, and the fault is due at tick 34
+ok   evidence: t20-end-stands-still: pause before open-final-meta 6, came before: fault 1 (pause before open-final-meta 6): the thread was at this step at tick 2 already
+ok   evidence: t20-end-stands-still: pause before open-final-meta 6, loop: fault 1 (pause before open-final-meta 6): the loop had done step 6
+ok   evidence: t20-end-stands-still: pause before open-final-meta 6, disk: fault 1 (pause before open-final-meta 6): there is a temporary final-meta already
+ok   evidence: t20-end-stands-still: pause before rename-findings 1, words: fault 3 (pause before rename-findings 1): the thread was at step elsewhere 1
+ok   evidence: t20-end-stands-still: pause before rename-findings 1, due later: fault 3 (pause before rename-findings 1): it was tick 60, and the fault is due at tick 61
+ok   evidence: t20-end-stands-still: pause before rename-findings 1, call failed: fault 3 (pause before rename-findings 1): the last thing it did to its findings was open
+ok   evidence: t20-end-stands-still: pause before rename-findings 1, disk: fault 3 (pause before rename-findings 1): there is no complete temporary findings
+ok   evidence: t20-end-stands-still: kill before remove-findings 3, words: fault 4 (kill before remove-findings 3): the thread was at step elsewhere 1
+ok   evidence: t20-end-stands-still: kill before remove-findings 3, due later: fault 4 (kill before remove-findings 3): it was tick 92, and the fault is due at tick 93
+ok   evidence: t20-end-stands-still: kill before remove-findings 3, status: fault 4 (kill before remove-findings 3): the process ended with 0
+ok   evidence: t20-end-stands-still: kill before remove-findings 3, later calls: fault 4 (kill before remove-findings 3): the process went on
+ok   evidence: t20-run-goes-on: pause before queue-batch 1, words: fault 1 (pause before queue-batch 1): the thread was at step elsewhere 1
+ok   evidence: t20-run-goes-on: pause before queue-batch 1, due later: fault 1 (pause before queue-batch 1): it was tick 14, and the fault is due at tick 15
+ok   evidence: t20-run-goes-on: pause before queue-batch 1, came before: fault 1 (pause before queue-batch 1): the thread was at this step at tick 2 already
+ok   evidence: t20-run-goes-on: pause before rename-findings 1, words: fault 2 (pause before rename-findings 1): the thread was at step elsewhere 1
+ok   evidence: t20-run-goes-on: pause before rename-findings 1, due later: fault 2 (pause before rename-findings 1): it was tick 39, and the fault is due at tick 40
+ok   evidence: t20-run-goes-on: pause before rename-findings 1, call failed: fault 2 (pause before rename-findings 1): the last thing it did to its findings was open
+ok   evidence: t20-run-goes-on: pause before rename-findings 1, disk: fault 2 (pause before rename-findings 1): there is no complete temporary findings
+ok   evidence: t20-run-goes-on: kill before remove-findings 3, words: fault 3 (kill before remove-findings 3): the thread was at step elsewhere 1
+ok   evidence: t20-run-goes-on: kill before remove-findings 3, due later: fault 3 (kill before remove-findings 3): it was tick 111, and the fault is due at tick 112
+ok   evidence: t20-run-goes-on: kill before remove-findings 3, status: fault 3 (kill before remove-findings 3): the process ended with 0
+ok   evidence: t20-run-goes-on: kill before remove-findings 3, later calls: fault 3 (kill before remove-findings 3): the process went on
+ok   no room: write-stats 1, then a kill after write-stats 1: it counts
+ok   no room: write-stats 1, then a kill after write-stats 1, something in the file: fault 2 (kill after write-stats 1): there is something in the temporary stats
+ok   no room: write-stats 1, then a kill after write-stats 1, it had room: fault 2 (kill after write-stats 1): there is no complete temporary stats; the disk was full, and the write to runs/r/stats/part-00001.parquet.8127-6b3efb7f.tmp did not say so
+ok   no room: write-stats 1, then a kill after write-stats 1, no write: fault 2 (kill after write-stats 1): the last thing it did to its stats was open
+ok   no room: write-snapshot 10, then a kill after write-snapshot 10: it counts
+ok   no room: write-snapshot 10, then a kill after write-snapshot 10, something in the file: fault 2 (kill after write-snapshot 10): there is something in the temporary snapshot
+ok   no room: write-snapshot 10, then a kill after write-snapshot 10, it had room: fault 2 (kill after write-snapshot 10): there is no complete temporary snapshot; the disk was full, and the write to runs/r/snapshots/step-0000010.pt.8137-8b6f4faf.tmp did not say so
+ok   no room: write-snapshot 10, then a kill after write-snapshot 10, no write: fault 2 (kill after write-snapshot 10): the last thing it did to its snapshot was open
+ok   no room: write-final-meta 20, then a kill after write-final-meta 20: it counts
+ok   no room: write-final-meta 20, then a kill after write-final-meta 20, something in the file: fault 2 (kill after write-final-meta 20): there is something in the temporary final-meta
+ok   no room: write-final-meta 20, then a kill after write-final-meta 20, it had room: fault 2 (kill after write-final-meta 20): there is no complete temporary final-meta; the disk was full, and the write to runs/r/meta.json.8178-eeb9a6a5.tmp did not say so
+ok   no room: write-final-meta 20, then a kill after write-final-meta 20, no write: fault 2 (kill after write-final-meta 20): the last thing it did to its final-meta was open
+ok   no room: write-stats 0, then a kill before open-stats 1: it counts
+ok   no room: write-stats 0, then a kill before open-stats 1, it had room: the disk was full, and the write to runs/r/stats/part-00000.parquet.8185-59b9f3f0.tmp did not say so
+ok   whole step: kill after remove-findings 1, of none: it counts
+ok   misplaced: n5-slow-run-analysis-killed: pause before open-stats 2, struck before rename-scalars 1: fault 1 (pause before open-stats 2): the thread was at rename runs/r/scalars/part-00001.parquet.8625-3728fac0.tmp runs/r/scalars/part-00001.parquet
+ok   misplaced: n5-slow-run-analysis-killed: pause before open-stats 2, struck before write-stats 2: fault 1 (pause before open-stats 2): the thread was at write runs/r/stats/part-00002.parquet.8667-24758125.tmp ; fault 1 (pause before open-stats 2): the thread was at this step at tick 21 already
+ok   misplaced: n5-slow-run-analysis-killed: pause before rename-findings 1, struck before write-findings 1: fault 2 (pause before rename-findings 1): the thread was at write runs/r/findings.json.8723-4eaa2032.tmp 
+ok   misplaced: n5-slow-run-analysis-killed: pause before rename-findings 1, struck before read-status 3: fault 2 (pause before rename-findings 1): the thread was at step read-status 3; fault 2 (pause before rename-findings 1): the thread was at this step at tick 51 already
+ok   misplaced: n5-slow-run-analysis-killed: kill before remove-findings 3, struck before read-status 3: fault 3 (kill before remove-findings 3): the thread was at step read-status 3
+ok   misplaced: n5-slow-run-analysis-killed: kill before remove-findings 3, struck after remove-findings 3: fault 3 (kill before remove-findings 3): the thread was at step analyze 2; fault 3 (kill before remove-findings 3): the thread was at this step at tick 88 already
+ok   misplaced: n5-slow-run-killed: pause before open-stats 2, struck before rename-scalars 1: fault 1 (pause before open-stats 2): the thread was at rename runs/r/scalars/part-00001.parquet.8752-2a11dde2.tmp runs/r/scalars/part-00001.parquet
+ok   misplaced: n5-slow-run-killed: pause before open-stats 2, struck before write-stats 2: fault 1 (pause before open-stats 2): the thread was at write runs/r/stats/part-00002.parquet.8824-15523679.tmp ; fault 1 (pause before open-stats 2): the thread was at this step at tick 21 already
+ok   misplaced: n5-slow-run-killed: pause before rename-findings 1, struck before write-findings 1: fault 2 (pause before rename-findings 1): the thread was at write runs/r/findings.json.8830-1853630e.tmp 
+ok   misplaced: n5-slow-run-killed: pause before rename-findings 1, struck before read-status 3: fault 2 (pause before rename-findings 1): the thread was at step read-status 3; fault 2 (pause before rename-findings 1): the thread was at this step at tick 51 already
+ok   misplaced: n5-slow-run-killed: kill before remove-findings 2, struck before rename-final-meta 6: fault 3 (kill before remove-findings 2): the thread was at rename runs/r/meta.json.8879-148ffb42.tmp runs/r/meta.json
+ok   misplaced: n5-slow-run-killed: kill before remove-findings 2, struck after remove-findings 2: fault 3 (kill before remove-findings 2): the thread was at unlink runs/r/control/live.json ; fault 3 (kill before remove-findings 2): the thread was at this step at tick 76 already
+ok   misplaced: n5-slow-run-old-heartbeat: pause before read-status 1, struck before analyze 1: fault 2 (pause before read-status 1): the thread was at step analyze 1
+ok   misplaced: n5-slow-run-old-heartbeat: pause before read-status 1, struck before read-status 2: fault 2 (pause) did not strike
+ok   misplaced: n5-slow-run-old-heartbeat: pause before heartbeat 1, struck before rename-tensors 1: fault 1 (pause before heartbeat 1): the thread was at rename runs/r/tensors.json.9039-31f2bf18.tmp runs/r/tensors.json
+ok   misplaced: n5-slow-run-old-heartbeat: pause before heartbeat 1, struck before remove-findings 1: fault 1 (pause before heartbeat 1): the thread was at unlink runs/r/findings.json ; fault 1 (pause before heartbeat 1): the thread was at this step at tick 31 already
+ok   misplaced: n5-slow-run-old-heartbeat: pause before rename-findings 1, struck before write-findings 1: fault 3 (pause before rename-findings 1): the thread was at write runs/r/findings.json.9033-7fbd2d2d.tmp 
+ok   misplaced: n5-slow-run-old-heartbeat: pause before rename-findings 1, struck before read-status 3: fault 3 (pause before rename-findings 1): the thread was at step read-status 3; fault 3 (pause before rename-findings 1): the thread was at this step at tick 77 already
+ok   misplaced: n5-slow-run-old-heartbeat: kill before remove-findings 3, struck before read-status 3: fault 4 (kill before remove-findings 3): the thread was at step read-status 3
+ok   misplaced: n5-slow-run-old-heartbeat: kill before remove-findings 3, struck after remove-findings 3: fault 4 (kill before remove-findings 3): the thread was at step analyze 2; fault 4 (kill before remove-findings 3): the thread was at this step at tick 99 already
+ok   misplaced: n5-slow-run-read-in-between: pause before open-stats 2, struck before rename-scalars 1: fault 1 (pause before open-stats 2): the thread was at rename runs/r/scalars/part-00001.parquet.9260-ff3ea834.tmp runs/r/scalars/part-00001.parquet
+ok   misplaced: n5-slow-run-read-in-between: pause before open-stats 2, struck before write-stats 2: fault 1 (pause before open-stats 2): the thread was at write runs/r/stats/part-00002.parquet.9312-d4e95327.tmp ; fault 1 (pause before open-stats 2): the thread was at this step at tick 21 already
+ok   misplaced: n5-slow-run-read-in-between: pause before rename-findings 1, struck before write-findings 1: fault 2 (pause before rename-findings 1): the thread was at write runs/r/findings.json.9322-0feabec8.tmp 
+ok   misplaced: n5-slow-run-read-in-between: pause before rename-findings 1, struck before read-status 3: fault 2 (pause before rename-findings 1): the thread was at step read-status 3; fault 2 (pause before rename-findings 1): the thread was at this step at tick 51 already
+ok   misplaced: n5-slow-run-twice: pause before queue-batch 1, struck before optimizer-step 3: fault 1 (pause before queue-batch 1): the thread was at step optimizer-step 3
+ok   misplaced: n5-slow-run-twice: pause before queue-batch 1, struck before open-meta 3: fault 1 (pause before queue-batch 1): the thread was at open runs/r/meta.json.9509-80a5bdc0.tmp ; fault 1 (pause before queue-batch 1): the thread was at this step at tick 14 already
+ok   misplaced: n5-slow-run-twice: pause before rename-findings 1, struck before write-findings 1: fault 3 (pause before rename-findings 1): the thread was at write runs/r/findings.json.9384-a32fea96.tmp 
+ok   misplaced: n5-slow-run-twice: pause before rename-findings 1, struck before read-status 3: fault 3 (pause before rename-findings 1): the thread was at step read-status 3; fault 3 (pause before rename-findings 1): the thread was at this step at tick 39 already
+ok   misplaced: n5-slow-run-twice: pause before open-stats 2, struck before rename-scalars 1: fault 2 (pause before open-stats 2): the thread was at rename runs/r/scalars/part-00001.parquet.9516-5f83e753.tmp runs/r/scalars/part-00001.parquet
+ok   misplaced: n5-slow-run-twice: pause before open-stats 2, struck before write-stats 2: fault 2 (pause before open-stats 2): the thread was at write runs/r/stats/part-00002.parquet.9577-72079af6.tmp ; fault 2 (pause before open-stats 2): the thread was at this step at tick 61 already
+ok   misplaced: n5-slow-run-twice: kill before remove-findings 3, struck before read-status 3: fault 4 (kill before remove-findings 3): the thread was at step read-status 3
+ok   misplaced: n5-slow-run-twice: kill before remove-findings 3, struck after remove-findings 3: fault 4 (kill before remove-findings 3): the thread was at step analyze 2; fault 4 (kill before remove-findings 3): the thread was at this step at tick 151 already
+ok   misplaced: t20-end-stands-still: pause before read-status 1, struck before analyze 1: fault 2 (pause before read-status 1): the thread was at step analyze 1
+ok   misplaced: t20-end-stands-still: pause before read-status 1, struck before read-status 2: fault 2 (pause) did not strike
+ok   misplaced: t20-end-stands-still: pause before open-final-meta 6, struck before remove-findings 1: fault 1 (pause before open-final-meta 6): the thread was at unlink runs/r/findings.json 
+ok   misplaced: t20-end-stands-still: pause before open-final-meta 6, struck before write-final-meta 6: fault 1 (pause before open-final-meta 6): the thread was at write runs/r/meta.json.9659-ef761451.tmp ; fault 1 (pause before open-final-meta 6): the thread was at this step at tick 33 already
+ok   misplaced: t20-end-stands-still: pause before rename-findings 1, struck before write-findings 1: fault 3 (pause before rename-findings 1): the thread was at write runs/r/findings.json.9776-05de217e.tmp 
+ok   misplaced: t20-end-stands-still: pause before rename-findings 1, struck before read-status 3: fault 3 (pause before rename-findings 1): the thread was at step read-status 3; fault 3 (pause before rename-findings 1): the thread was at this step at tick 60 already
+ok   misplaced: t20-end-stands-still: kill before remove-findings 3, struck before read-status 3: fault 4 (kill before remove-findings 3): the thread was at step read-status 3
+ok   misplaced: t20-end-stands-still: kill before remove-findings 3, struck after remove-findings 3: fault 4 (kill before remove-findings 3): the thread was at step analyze 2; fault 4 (kill before remove-findings 3): the thread was at this step at tick 92 already
+ok   misplaced: t20-run-goes-on: pause before queue-batch 1, struck before optimizer-step 3: fault 1 (pause before queue-batch 1): the thread was at step optimizer-step 3
+ok   misplaced: t20-run-goes-on: pause before queue-batch 1, struck before open-meta 3: fault 1 (pause before queue-batch 1): the thread was at open runs/r/meta.json.10006-75166b05.tmp ; fault 1 (pause before queue-batch 1): the thread was at this step at tick 14 already
+ok   misplaced: t20-run-goes-on: pause before rename-findings 1, struck before write-findings 1: fault 2 (pause before rename-findings 1): the thread was at write runs/r/findings.json.10095-30b64e9e.tmp 
+ok   misplaced: t20-run-goes-on: pause before rename-findings 1, struck before read-status 3: fault 2 (pause before rename-findings 1): the thread was at step read-status 3; fault 2 (pause before rename-findings 1): the thread was at this step at tick 39 already
+ok   misplaced: t20-run-goes-on: kill before remove-findings 3, struck before read-status 3: fault 3 (kill before remove-findings 3): the thread was at step read-status 3
+ok   misplaced: t20-run-goes-on: kill before remove-findings 3, struck after remove-findings 3: fault 3 (kill before remove-findings 3): the thread was at step analyze 2; fault 3 (kill before remove-findings 3): the thread was at this step at tick 111 already
+ok   115 pieces of evidence were altered, of 115
+229 of 229 as they should be
+exit 0

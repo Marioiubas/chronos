@@ -9,13 +9,21 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-29, the NeuralSurgeon campaign has run)
+## Latest (2026-12-29, the NeuralSurgeon campaign is finished)
+
+- **N5 is done,** on the owner's word ([EXP-0105](../06-experiments/EXP-0105-neuralsurgeon-campaign-triage.md)). None of the six differences is a fault of NeuralSurgeon. `NS-1` to `NS-7` are in the corpus, all repaired. No new fault.
+- **An [AI review](../06-experiments/ai-review-neuralsurgeon-campaign-runs.md) supports the runs** and says that most agreements do not show that a repair was tested. EXP-0104 says so now.
+- **The harness is repaired** in the draft [Marioiubas/NeuralSurgeon#16](https://github.com/Marioiubas/NeuralSurgeon/pull/16). Do not merge it without the owner's word.
+- **The owner has a [report](../06-experiments/neuralsurgeon-campaign-report.md) to paste.** T20 is its last, optional part.
+- **Does not change from now on:** the eight scenarios in `rust/differential/neuralsurgeon-run-small/` and `data/exp-0105/`, besides everything of N3 and N4. The four published models still accept Ctrl-C without a scheduler; a later model must refuse it.
+- **Next, each on the owner's word:** a campaign plan for Constellation; missing measurements as gaps in the comparison; CodeProof rc.8 or later.
+
+## Before (2026-12-29, the NeuralSurgeon campaign has run)
 
 - **All three hold at `afa2700`,** NeuralSurgeon's `main` ([EXP-0101](../06-experiments/EXP-0101-neuralsurgeon-last-steps-linux.md)).
 - **The fourth model, `neuralsurgeon-run-afa2700`, is built** ([EXP-0102](../06-experiments/EXP-0102-neuralsurgeon-kept-model.md)) and found T20: an analysis can take a run for dead that was only busy, and save when it has trained on and ended. A run whose end stands still after its last heartbeat gives the same. It is small, and more a gap of `FORMAT.md` than a fault. The owner has not been asked yet whether to report it.
 - **N3 has begun,** on the owner's word: generated schedules, predictions and the campaign file, all committed before any run. First came commits with 64 digits ([ADR-0074](../05-decisions/0074-commit-names-of-64-digits.md)); the draft in IntelligenceOS is [Marioiubas/intelligenceos#20](https://github.com/Marioiubas/intelligenceos/pull/20). Then a fourth model, of `afa2700`, and the harness for it. The first 59 scenarios were reviewed, and ten predictions were wrong ([AI review](../06-experiments/ai-review-neuralsurgeon-predictions.md)). Now there are 163 scenarios, 222 predictions and two campaign files ([EXP-0103](../06-experiments/EXP-0103-neuralsurgeon-predictions.md)), and a silent check is a gap in `chronos-campaign/2`. The reviewer looked twice more: no wrong prediction is left that it could find, and 14 pauses were replaced because nobody met them. **N3 is finished.**
 - **N4 is done,** on the owner's word: 2,220 runs of the real program, all of them count ([EXP-0104](../06-experiments/EXP-0104-neuralsurgeon-campaign-runs.md)). No check fails at `afa2700`. Four scenarios do not agree; the first look says harness or simulator. The predictions, the campaign files and `data/exp-0104/` do not change from now on.
-- **N5, the triage, needs the owner's word.**
 
 ## Before (2026-12-28, a harness for the real NeuralSurgeon)
 

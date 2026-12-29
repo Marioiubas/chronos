@@ -1,0 +1,30 @@
+trial-interrupt-with-scheduler 1: success 1:killed 2:0 3:killed again:ok/3-5/lost-0/none more:running/6-7/lost-0/- r:running/0-2/lost-0/- fails: -
+trial-interrupt-with-scheduler 2: success 1:killed 2:0 3:killed again:ok/3-5/lost-0/none more:running/6-7/lost-0/- r:running/0-2/lost-0/- fails: -
+trial-interrupt-with-scheduler 3: success 1:killed 2:0 3:killed again:ok/3-5/lost-0/none more:running/6-7/lost-0/- r:running/0-2/lost-0/- fails: -
+trial-interrupt-with-scheduler 4: success 1:killed 2:0 3:killed again:ok/3-5/lost-0/none more:running/6-7/lost-0/- r:running/0-2/lost-0/- fails: -
+trial-interrupt-with-scheduler 5: success 1:killed 2:0 3:killed again:ok/3-5/lost-0/none more:running/6-7/lost-0/- r:running/0-2/lost-0/- fails: -
+trial-interrupt-with-scheduler 6: success 1:killed 2:0 3:killed again:ok/3-5/lost-0/none more:running/6-7/lost-0/- r:running/0-2/lost-0/- fails: -
+trial-interrupt-with-scheduler 7: success 1:killed 2:0 3:killed again:ok/3-5/lost-0/none more:running/6-7/lost-0/- r:running/0-2/lost-0/- fails: -
+trial-interrupt-with-scheduler 8: success 1:killed 2:0 3:killed again:ok/3-5/lost-0/none more:running/6-7/lost-0/- r:running/0-2/lost-0/- fails: -
+trial-interrupt-with-scheduler 9: success 1:killed 2:0 3:killed again:ok/3-5/lost-0/none more:running/6-7/lost-0/- r:running/0-2/lost-0/- fails: -
+trial-interrupt-with-scheduler 10: success 1:killed 2:0 3:killed again:ok/3-5/lost-0/none more:running/6-7/lost-0/- r:running/0-2/lost-0/- fails: -
+trial-killed-after-loading 1: success 1:killed 2:killed 3:1 r:running/0-2/lost-0/- fails: -
+trial-killed-after-loading 2: success 1:killed 2:killed 3:1 r:running/0-2/lost-0/- fails: -
+trial-killed-after-loading 3: success 1:killed 2:killed 3:1 r:running/0-2/lost-0/- fails: -
+trial-killed-after-loading 4: success 1:killed 2:killed 3:1 r:running/0-2/lost-0/- fails: -
+trial-killed-after-loading 5: success 1:killed 2:killed 3:1 r:running/0-2/lost-0/- fails: -
+trial-killed-after-loading 6: success 1:killed 2:killed 3:1 r:running/0-2/lost-0/- fails: -
+trial-killed-after-loading 7: success 1:killed 2:killed 3:1 r:running/0-2/lost-0/- fails: -
+trial-killed-after-loading 8: success 1:killed 2:killed 3:1 r:running/0-2/lost-0/- fails: -
+trial-killed-after-loading 9: success 1:killed 2:killed 3:1 r:running/0-2/lost-0/- fails: -
+trial-killed-after-loading 10: success 1:killed 2:killed 3:1 r:running/0-2/lost-0/- fails: -
+trial-no-ending 1: success 1:killed 2:0 3:killed again:ok/5/lost-0/none more:running/6-7/lost-0/- r:running/0-2/lost-0/- fails: -
+trial-no-ending 2: success 1:killed 2:0 3:killed again:ok/5/lost-0/none more:running/6-7/lost-0/- r:running/0-2/lost-0/- fails: -
+trial-no-ending 3: success 1:killed 2:0 3:killed again:ok/5/lost-0/none more:running/6-7/lost-0/- r:running/0-2/lost-0/- fails: -
+trial-no-ending 4: success 1:killed 2:0 3:killed again:ok/5/lost-0/none more:running/6-7/lost-0/- r:running/0-2/lost-0/- fails: -
+trial-no-ending 5: success 1:killed 2:0 3:killed again:ok/5/lost-0/none more:running/6-7/lost-0/- r:running/0-2/lost-0/- fails: -
+trial-no-ending 6: success 1:killed 2:0 3:killed again:ok/5/lost-0/none more:running/6-7/lost-0/- r:running/0-2/lost-0/- fails: -
+trial-no-ending 7: success 1:killed 2:0 3:killed again:ok/5/lost-0/none more:running/6-7/lost-0/- r:running/0-2/lost-0/- fails: -
+trial-no-ending 8: success 1:killed 2:0 3:killed again:ok/5/lost-0/none more:running/6-7/lost-0/- r:running/0-2/lost-0/- fails: -
+trial-no-ending 9: success 1:killed 2:0 3:killed again:ok/5/lost-0/none more:running/6-7/lost-0/- r:running/0-2/lost-0/- fails: -
+trial-no-ending 10: success 1:killed 2:0 3:killed again:ok/5/lost-0/none more:running/6-7/lost-0/- r:running/0-2/lost-0/- fails: -

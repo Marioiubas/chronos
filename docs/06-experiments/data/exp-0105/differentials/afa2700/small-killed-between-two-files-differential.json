@@ -1,0 +1,1782 @@
+{
+  "schema": "chronos-differential/1",
+  "evidence_class": "comparison of a simulated result with an implementation test",
+  "name": "small-killed-between-two-files",
+  "model": "neuralsurgeon-run-afa2700",
+  "model_source": "neuralsurgeon@afa2700607fc973e22392ae176049125bf2dc26c5e097710320e804e12c0b590 (main on 2026-12-28, not released)",
+  "system_revision": "afa2700607fc973e22392ae176049125bf2dc26c5e097710320e804e12c0b590",
+  "prediction": {
+    "file": "small-killed-between-two-files-prediction.json",
+    "sha256": "36d33c17a85bf62e917df7e4ec22c4969fd49046c6bbbc29c70e1094b0c33710",
+    "runs": 10
+  },
+  "observations": [
+    {
+      "name": "small-killed-between-two-files-afa2700-run-1",
+      "file": "run-1.json",
+      "sha256": "5e6522d5389a37d77829d74cb3f46387697ebdd8c2be0027e83da5a4fc73ba5c",
+      "evidence_class": "implementation test (NeuralSurgeon, local host)",
+      "harness": "neuralsurgeon tests/chronos-run",
+      "harness_revision": "bf580dc140ad36f05c0e131ddcc94d532be50d9d4f25a915aa9be09135901d32",
+      "time_mapping": "1 tick = one step of each thread, 1 s on the processes' clock; the coordinator lets one thread at a time go on",
+      "injected": [
+        "kill after open-scalars 2 of command 1 at tick 44"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "small-killed-between-two-files-afa2700-run-10",
+      "file": "run-10.json",
+      "sha256": "6ece7c1eed633e6b5c0b75f109c0ecfc5b0fd82e85061da5bdc91b84a30230c8",
+      "evidence_class": "implementation test (NeuralSurgeon, local host)",
+      "harness": "neuralsurgeon tests/chronos-run",
+      "harness_revision": "bf580dc140ad36f05c0e131ddcc94d532be50d9d4f25a915aa9be09135901d32",
+      "time_mapping": "1 tick = one step of each thread, 1 s on the processes' clock; the coordinator lets one thread at a time go on",
+      "injected": [
+        "kill after open-scalars 2 of command 1 at tick 44"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "small-killed-between-two-files-afa2700-run-2",
+      "file": "run-2.json",
+      "sha256": "1ed72c620d74ebeecf7ddcea3d7ed583d777b0818e4268dea80f8d7cecfe25ce",
+      "evidence_class": "implementation test (NeuralSurgeon, local host)",
+      "harness": "neuralsurgeon tests/chronos-run",
+      "harness_revision": "bf580dc140ad36f05c0e131ddcc94d532be50d9d4f25a915aa9be09135901d32",
+      "time_mapping": "1 tick = one step of each thread, 1 s on the processes' clock; the coordinator lets one thread at a time go on",
+      "injected": [
+        "kill after open-scalars 2 of command 1 at tick 44"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "small-killed-between-two-files-afa2700-run-3",
+      "file": "run-3.json",
+      "sha256": "598483c40ac7bbdb67f9958c3b1180c9229cdf038707da2dc1bf61c818d0fa13",
+      "evidence_class": "implementation test (NeuralSurgeon, local host)",
+      "harness": "neuralsurgeon tests/chronos-run",
+      "harness_revision": "bf580dc140ad36f05c0e131ddcc94d532be50d9d4f25a915aa9be09135901d32",
+      "time_mapping": "1 tick = one step of each thread, 1 s on the processes' clock; the coordinator lets one thread at a time go on",
+      "injected": [
+        "kill after open-scalars 2 of command 1 at tick 44"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "small-killed-between-two-files-afa2700-run-4",
+      "file": "run-4.json",
+      "sha256": "b881934bf6265e6fd49ae26cdbf5d52ec6ed1c2faa2e958cd1fc6319734e1a2f",
+      "evidence_class": "implementation test (NeuralSurgeon, local host)",
+      "harness": "neuralsurgeon tests/chronos-run",
+      "harness_revision": "bf580dc140ad36f05c0e131ddcc94d532be50d9d4f25a915aa9be09135901d32",
+      "time_mapping": "1 tick = one step of each thread, 1 s on the processes' clock; the coordinator lets one thread at a time go on",
+      "injected": [
+        "kill after open-scalars 2 of command 1 at tick 44"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "small-killed-between-two-files-afa2700-run-5",
+      "file": "run-5.json",
+      "sha256": "6af9101a201a7dfc03c9b68ca251a0806fc7b7cd5cfe2eb59501c822ab72039e",
+      "evidence_class": "implementation test (NeuralSurgeon, local host)",
+      "harness": "neuralsurgeon tests/chronos-run",
+      "harness_revision": "bf580dc140ad36f05c0e131ddcc94d532be50d9d4f25a915aa9be09135901d32",
+      "time_mapping": "1 tick = one step of each thread, 1 s on the processes' clock; the coordinator lets one thread at a time go on",
+      "injected": [
+        "kill after open-scalars 2 of command 1 at tick 44"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "small-killed-between-two-files-afa2700-run-6",
+      "file": "run-6.json",
+      "sha256": "de95666b5f4c1b13c474d5ccd30badef1c1865d72b9f28fda4a781362261048b",
+      "evidence_class": "implementation test (NeuralSurgeon, local host)",
+      "harness": "neuralsurgeon tests/chronos-run",
+      "harness_revision": "bf580dc140ad36f05c0e131ddcc94d532be50d9d4f25a915aa9be09135901d32",
+      "time_mapping": "1 tick = one step of each thread, 1 s on the processes' clock; the coordinator lets one thread at a time go on",
+      "injected": [
+        "kill after open-scalars 2 of command 1 at tick 44"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "small-killed-between-two-files-afa2700-run-7",
+      "file": "run-7.json",
+      "sha256": "a6160bd704aa033e01538d9c143c9e2a9e65d05fd2d49f94a8e3d351bdea2b69",
+      "evidence_class": "implementation test (NeuralSurgeon, local host)",
+      "harness": "neuralsurgeon tests/chronos-run",
+      "harness_revision": "bf580dc140ad36f05c0e131ddcc94d532be50d9d4f25a915aa9be09135901d32",
+      "time_mapping": "1 tick = one step of each thread, 1 s on the processes' clock; the coordinator lets one thread at a time go on",
+      "injected": [
+        "kill after open-scalars 2 of command 1 at tick 44"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "small-killed-between-two-files-afa2700-run-8",
+      "file": "run-8.json",
+      "sha256": "6ddde68fee9cd9efa97ac92a2ea7a53e5a548eaf7d44b61f8a5f5d02bf915e13",
+      "evidence_class": "implementation test (NeuralSurgeon, local host)",
+      "harness": "neuralsurgeon tests/chronos-run",
+      "harness_revision": "bf580dc140ad36f05c0e131ddcc94d532be50d9d4f25a915aa9be09135901d32",
+      "time_mapping": "1 tick = one step of each thread, 1 s on the processes' clock; the coordinator lets one thread at a time go on",
+      "injected": [
+        "kill after open-scalars 2 of command 1 at tick 44"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "small-killed-between-two-files-afa2700-run-9",
+      "file": "run-9.json",
+      "sha256": "56844e85ab4746f43e872d92891ac022ca60613403cf5c2a8843b1ad6eab3c69",
+      "evidence_class": "implementation test (NeuralSurgeon, local host)",
+      "harness": "neuralsurgeon tests/chronos-run",
+      "harness_revision": "bf580dc140ad36f05c0e131ddcc94d532be50d9d4f25a915aa9be09135901d32",
+      "time_mapping": "1 tick = one step of each thread, 1 s on the processes' clock; the coordinator lets one thread at a time go on",
+      "injected": [
+        "kill after open-scalars 2 of command 1 at tick 44"
+      ],
+      "runs": 1
+    }
+  ],
+  "summary": {
+    "agree": 120,
+    "reproduced": 0,
+    "discrepancy": 0,
+    "not_observable": 0,
+    "not_exercised": 60
+  },
+  "discrepancies": 0,
+  "verdicts": [
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-1",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:killed q:running/0-5/lost-0/-",
+      "observed": "1:killed q:running/0-5/lost-0/-",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-1",
+      "run": 1,
+      "property": "n1-final-name-is-complete",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-1",
+      "run": 1,
+      "property": "n2-resumed-as-uninterrupted",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-1",
+      "run": 1,
+      "property": "n3-newest-complete-snapshot",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-1",
+      "run": 1,
+      "property": "n4-missing-steps-are-counted",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-1",
+      "run": 1,
+      "property": "n5-clean-means-all-was-seen",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-1",
+      "run": 1,
+      "property": "n6-one-run-per-directory",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-1",
+      "run": 1,
+      "property": "n7-registered-is-there",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-1",
+      "run": 1,
+      "property": "n8-adapter-has-its-files",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-1",
+      "run": 1,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-1",
+      "run": 1,
+      "property": "processes_killed",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-1",
+      "run": 1,
+      "property": "run_directories",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-1",
+      "run": 1,
+      "property": "steps_trained",
+      "kind": "measurement",
+      "predicted": "7..7",
+      "observed": "7",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-1",
+      "run": 1,
+      "property": "resumed_steps_unlike",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-1",
+      "run": 1,
+      "property": "adapters_registered",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-1",
+      "run": 1,
+      "property": "adapters_without_files_at_the_end",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-1",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-1",
+      "run": 1,
+      "property": "partial_findings_excused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-10",
+      "run": 10,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:killed q:running/0-5/lost-0/-",
+      "observed": "1:killed q:running/0-5/lost-0/-",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-10",
+      "run": 10,
+      "property": "n1-final-name-is-complete",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-10",
+      "run": 10,
+      "property": "n2-resumed-as-uninterrupted",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-10",
+      "run": 10,
+      "property": "n3-newest-complete-snapshot",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-10",
+      "run": 10,
+      "property": "n4-missing-steps-are-counted",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-10",
+      "run": 10,
+      "property": "n5-clean-means-all-was-seen",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-10",
+      "run": 10,
+      "property": "n6-one-run-per-directory",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-10",
+      "run": 10,
+      "property": "n7-registered-is-there",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-10",
+      "run": 10,
+      "property": "n8-adapter-has-its-files",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-10",
+      "run": 10,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-10",
+      "run": 10,
+      "property": "processes_killed",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-10",
+      "run": 10,
+      "property": "run_directories",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-10",
+      "run": 10,
+      "property": "steps_trained",
+      "kind": "measurement",
+      "predicted": "7..7",
+      "observed": "7",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-10",
+      "run": 10,
+      "property": "resumed_steps_unlike",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-10",
+      "run": 10,
+      "property": "adapters_registered",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-10",
+      "run": 10,
+      "property": "adapters_without_files_at_the_end",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-10",
+      "run": 10,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-10",
+      "run": 10,
+      "property": "partial_findings_excused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-2",
+      "run": 2,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:killed q:running/0-5/lost-0/-",
+      "observed": "1:killed q:running/0-5/lost-0/-",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-2",
+      "run": 2,
+      "property": "n1-final-name-is-complete",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-2",
+      "run": 2,
+      "property": "n2-resumed-as-uninterrupted",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-2",
+      "run": 2,
+      "property": "n3-newest-complete-snapshot",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-2",
+      "run": 2,
+      "property": "n4-missing-steps-are-counted",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-2",
+      "run": 2,
+      "property": "n5-clean-means-all-was-seen",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-2",
+      "run": 2,
+      "property": "n6-one-run-per-directory",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-2",
+      "run": 2,
+      "property": "n7-registered-is-there",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-2",
+      "run": 2,
+      "property": "n8-adapter-has-its-files",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-2",
+      "run": 2,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-2",
+      "run": 2,
+      "property": "processes_killed",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-2",
+      "run": 2,
+      "property": "run_directories",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-2",
+      "run": 2,
+      "property": "steps_trained",
+      "kind": "measurement",
+      "predicted": "7..7",
+      "observed": "7",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-2",
+      "run": 2,
+      "property": "resumed_steps_unlike",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-2",
+      "run": 2,
+      "property": "adapters_registered",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-2",
+      "run": 2,
+      "property": "adapters_without_files_at_the_end",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-2",
+      "run": 2,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-2",
+      "run": 2,
+      "property": "partial_findings_excused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-3",
+      "run": 3,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:killed q:running/0-5/lost-0/-",
+      "observed": "1:killed q:running/0-5/lost-0/-",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-3",
+      "run": 3,
+      "property": "n1-final-name-is-complete",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-3",
+      "run": 3,
+      "property": "n2-resumed-as-uninterrupted",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-3",
+      "run": 3,
+      "property": "n3-newest-complete-snapshot",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-3",
+      "run": 3,
+      "property": "n4-missing-steps-are-counted",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-3",
+      "run": 3,
+      "property": "n5-clean-means-all-was-seen",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-3",
+      "run": 3,
+      "property": "n6-one-run-per-directory",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-3",
+      "run": 3,
+      "property": "n7-registered-is-there",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-3",
+      "run": 3,
+      "property": "n8-adapter-has-its-files",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-3",
+      "run": 3,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-3",
+      "run": 3,
+      "property": "processes_killed",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-3",
+      "run": 3,
+      "property": "run_directories",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-3",
+      "run": 3,
+      "property": "steps_trained",
+      "kind": "measurement",
+      "predicted": "7..7",
+      "observed": "7",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-3",
+      "run": 3,
+      "property": "resumed_steps_unlike",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-3",
+      "run": 3,
+      "property": "adapters_registered",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-3",
+      "run": 3,
+      "property": "adapters_without_files_at_the_end",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-3",
+      "run": 3,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-3",
+      "run": 3,
+      "property": "partial_findings_excused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-4",
+      "run": 4,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:killed q:running/0-5/lost-0/-",
+      "observed": "1:killed q:running/0-5/lost-0/-",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-4",
+      "run": 4,
+      "property": "n1-final-name-is-complete",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-4",
+      "run": 4,
+      "property": "n2-resumed-as-uninterrupted",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-4",
+      "run": 4,
+      "property": "n3-newest-complete-snapshot",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-4",
+      "run": 4,
+      "property": "n4-missing-steps-are-counted",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-4",
+      "run": 4,
+      "property": "n5-clean-means-all-was-seen",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-4",
+      "run": 4,
+      "property": "n6-one-run-per-directory",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-4",
+      "run": 4,
+      "property": "n7-registered-is-there",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-4",
+      "run": 4,
+      "property": "n8-adapter-has-its-files",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-4",
+      "run": 4,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-4",
+      "run": 4,
+      "property": "processes_killed",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-4",
+      "run": 4,
+      "property": "run_directories",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-4",
+      "run": 4,
+      "property": "steps_trained",
+      "kind": "measurement",
+      "predicted": "7..7",
+      "observed": "7",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-4",
+      "run": 4,
+      "property": "resumed_steps_unlike",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-4",
+      "run": 4,
+      "property": "adapters_registered",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-4",
+      "run": 4,
+      "property": "adapters_without_files_at_the_end",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-4",
+      "run": 4,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-4",
+      "run": 4,
+      "property": "partial_findings_excused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-5",
+      "run": 5,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:killed q:running/0-5/lost-0/-",
+      "observed": "1:killed q:running/0-5/lost-0/-",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-5",
+      "run": 5,
+      "property": "n1-final-name-is-complete",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-5",
+      "run": 5,
+      "property": "n2-resumed-as-uninterrupted",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-5",
+      "run": 5,
+      "property": "n3-newest-complete-snapshot",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-5",
+      "run": 5,
+      "property": "n4-missing-steps-are-counted",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-5",
+      "run": 5,
+      "property": "n5-clean-means-all-was-seen",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-5",
+      "run": 5,
+      "property": "n6-one-run-per-directory",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-5",
+      "run": 5,
+      "property": "n7-registered-is-there",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-5",
+      "run": 5,
+      "property": "n8-adapter-has-its-files",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-5",
+      "run": 5,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-5",
+      "run": 5,
+      "property": "processes_killed",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-5",
+      "run": 5,
+      "property": "run_directories",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-5",
+      "run": 5,
+      "property": "steps_trained",
+      "kind": "measurement",
+      "predicted": "7..7",
+      "observed": "7",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-5",
+      "run": 5,
+      "property": "resumed_steps_unlike",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-5",
+      "run": 5,
+      "property": "adapters_registered",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-5",
+      "run": 5,
+      "property": "adapters_without_files_at_the_end",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-5",
+      "run": 5,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-5",
+      "run": 5,
+      "property": "partial_findings_excused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-6",
+      "run": 6,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:killed q:running/0-5/lost-0/-",
+      "observed": "1:killed q:running/0-5/lost-0/-",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-6",
+      "run": 6,
+      "property": "n1-final-name-is-complete",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-6",
+      "run": 6,
+      "property": "n2-resumed-as-uninterrupted",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-6",
+      "run": 6,
+      "property": "n3-newest-complete-snapshot",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-6",
+      "run": 6,
+      "property": "n4-missing-steps-are-counted",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-6",
+      "run": 6,
+      "property": "n5-clean-means-all-was-seen",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-6",
+      "run": 6,
+      "property": "n6-one-run-per-directory",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-6",
+      "run": 6,
+      "property": "n7-registered-is-there",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-6",
+      "run": 6,
+      "property": "n8-adapter-has-its-files",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-6",
+      "run": 6,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-6",
+      "run": 6,
+      "property": "processes_killed",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-6",
+      "run": 6,
+      "property": "run_directories",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-6",
+      "run": 6,
+      "property": "steps_trained",
+      "kind": "measurement",
+      "predicted": "7..7",
+      "observed": "7",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-6",
+      "run": 6,
+      "property": "resumed_steps_unlike",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-6",
+      "run": 6,
+      "property": "adapters_registered",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-6",
+      "run": 6,
+      "property": "adapters_without_files_at_the_end",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-6",
+      "run": 6,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-6",
+      "run": 6,
+      "property": "partial_findings_excused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-7",
+      "run": 7,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:killed q:running/0-5/lost-0/-",
+      "observed": "1:killed q:running/0-5/lost-0/-",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-7",
+      "run": 7,
+      "property": "n1-final-name-is-complete",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-7",
+      "run": 7,
+      "property": "n2-resumed-as-uninterrupted",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-7",
+      "run": 7,
+      "property": "n3-newest-complete-snapshot",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-7",
+      "run": 7,
+      "property": "n4-missing-steps-are-counted",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-7",
+      "run": 7,
+      "property": "n5-clean-means-all-was-seen",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-7",
+      "run": 7,
+      "property": "n6-one-run-per-directory",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-7",
+      "run": 7,
+      "property": "n7-registered-is-there",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-7",
+      "run": 7,
+      "property": "n8-adapter-has-its-files",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-7",
+      "run": 7,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-7",
+      "run": 7,
+      "property": "processes_killed",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-7",
+      "run": 7,
+      "property": "run_directories",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-7",
+      "run": 7,
+      "property": "steps_trained",
+      "kind": "measurement",
+      "predicted": "7..7",
+      "observed": "7",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-7",
+      "run": 7,
+      "property": "resumed_steps_unlike",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-7",
+      "run": 7,
+      "property": "adapters_registered",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-7",
+      "run": 7,
+      "property": "adapters_without_files_at_the_end",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-7",
+      "run": 7,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-7",
+      "run": 7,
+      "property": "partial_findings_excused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-8",
+      "run": 8,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:killed q:running/0-5/lost-0/-",
+      "observed": "1:killed q:running/0-5/lost-0/-",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-8",
+      "run": 8,
+      "property": "n1-final-name-is-complete",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-8",
+      "run": 8,
+      "property": "n2-resumed-as-uninterrupted",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-8",
+      "run": 8,
+      "property": "n3-newest-complete-snapshot",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-8",
+      "run": 8,
+      "property": "n4-missing-steps-are-counted",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-8",
+      "run": 8,
+      "property": "n5-clean-means-all-was-seen",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-8",
+      "run": 8,
+      "property": "n6-one-run-per-directory",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-8",
+      "run": 8,
+      "property": "n7-registered-is-there",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-8",
+      "run": 8,
+      "property": "n8-adapter-has-its-files",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-8",
+      "run": 8,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-8",
+      "run": 8,
+      "property": "processes_killed",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-8",
+      "run": 8,
+      "property": "run_directories",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-8",
+      "run": 8,
+      "property": "steps_trained",
+      "kind": "measurement",
+      "predicted": "7..7",
+      "observed": "7",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-8",
+      "run": 8,
+      "property": "resumed_steps_unlike",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-8",
+      "run": 8,
+      "property": "adapters_registered",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-8",
+      "run": 8,
+      "property": "adapters_without_files_at_the_end",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-8",
+      "run": 8,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-8",
+      "run": 8,
+      "property": "partial_findings_excused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-9",
+      "run": 9,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:killed q:running/0-5/lost-0/-",
+      "observed": "1:killed q:running/0-5/lost-0/-",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-9",
+      "run": 9,
+      "property": "n1-final-name-is-complete",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-9",
+      "run": 9,
+      "property": "n2-resumed-as-uninterrupted",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-9",
+      "run": 9,
+      "property": "n3-newest-complete-snapshot",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-9",
+      "run": 9,
+      "property": "n4-missing-steps-are-counted",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-9",
+      "run": 9,
+      "property": "n5-clean-means-all-was-seen",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-9",
+      "run": 9,
+      "property": "n6-one-run-per-directory",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-9",
+      "run": 9,
+      "property": "n7-registered-is-there",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-9",
+      "run": 9,
+      "property": "n8-adapter-has-its-files",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-9",
+      "run": 9,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-9",
+      "run": 9,
+      "property": "processes_killed",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-9",
+      "run": 9,
+      "property": "run_directories",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-9",
+      "run": 9,
+      "property": "steps_trained",
+      "kind": "measurement",
+      "predicted": "7..7",
+      "observed": "7",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-9",
+      "run": 9,
+      "property": "resumed_steps_unlike",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-9",
+      "run": 9,
+      "property": "adapters_registered",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-9",
+      "run": 9,
+      "property": "adapters_without_files_at_the_end",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-9",
+      "run": 9,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-killed-between-two-files-afa2700-run-9",
+      "run": 9,
+      "property": "partial_findings_excused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    }
+  ],
+  "limitations": [
+    "Each verdict compares one observed run with the set a finite model sweep produced; agreement is not a proof.",
+    "Observed runs are implementation tests of NeuralSurgeon on one host, not production observations or benchmarks.",
+    "A property the harness could not see is not_observable, never a pass.",
+    "A discrepancy is a reason to triage (ADR-0052 §7): model error, harness error, under-specified prediction, or a real defect; it is not by itself a finding about NeuralSurgeon."
+  ]
+}
+

@@ -1,0 +1,12 @@
+A  6f4e202 full-disk-resumed, a tick is a second: 10 runs differ in nothing
+A' afa2700 full-disk-resumed, a tick is a millisecond: 10 runs differ in outcome; steps_trained: 8 -> 9
+A  6f4e202 full-disk-resumed-cosine, a tick is a second: 10 runs differ in nothing
+A' afa2700 full-disk-resumed-cosine, a tick is a millisecond: 10 runs differ in outcome; steps_trained: 8 -> 9
+B  6f4e202 what the campaign saw in resumed-again-ends-interrupt, against the model without the ending: 10 runs differ in nothing
+6f4e202 trial-interrupt-with-scheduler: 10 runs differ in nothing
+6f4e202 trial-killed-after-loading-found: 10 runs differ in nothing
+6f4e202 trial-no-ending: 10 runs differ in nothing
+B  afa2700 what the campaign saw in resumed-again-ends-interrupt, against the model without the ending: 10 runs differ in nothing
+afa2700 trial-interrupt-with-scheduler: 10 runs differ in nothing
+afa2700 trial-killed-after-loading: 10 runs differ in nothing
+afa2700 trial-no-ending: 10 runs differ in nothing

@@ -1,0 +1,1782 @@
+{
+  "schema": "chronos-differential/1",
+  "evidence_class": "comparison of a simulated result with an implementation test",
+  "name": "small-one-adapter-two-names",
+  "model": "neuralsurgeon-run-afa2700",
+  "model_source": "neuralsurgeon@afa2700607fc973e22392ae176049125bf2dc26c5e097710320e804e12c0b590 (main on 2026-12-28, not released)",
+  "system_revision": "afa2700607fc973e22392ae176049125bf2dc26c5e097710320e804e12c0b590",
+  "prediction": {
+    "file": "small-one-adapter-two-names-prediction.json",
+    "sha256": "3dfb2e60e69155589568d9b178a58e13530f45f7e384d250516ffe33fb878363",
+    "runs": 10
+  },
+  "observations": [
+    {
+      "name": "small-one-adapter-two-names-afa2700-run-1",
+      "file": "run-1.json",
+      "sha256": "89cc244991d64cce027611754e996d3d7df4c04e8f3fbd394db33e3ec90c2ba1",
+      "evidence_class": "implementation test (NeuralSurgeon, local host)",
+      "harness": "neuralsurgeon tests/chronos-run",
+      "harness_revision": "bf580dc140ad36f05c0e131ddcc94d532be50d9d4f25a915aa9be09135901d32",
+      "time_mapping": "1 tick = one step of each thread, 1 s on the processes' clock; the coordinator lets one thread at a time go on",
+      "injected": [
+        "pause for 3 ticks before open-cache 1 of command 2 at tick 10"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "small-one-adapter-two-names-afa2700-run-10",
+      "file": "run-10.json",
+      "sha256": "4a80a2577ed6e6d26ab3d6846f61e02bb416c7a4a629fc05ca2d3fdd25dcc062",
+      "evidence_class": "implementation test (NeuralSurgeon, local host)",
+      "harness": "neuralsurgeon tests/chronos-run",
+      "harness_revision": "bf580dc140ad36f05c0e131ddcc94d532be50d9d4f25a915aa9be09135901d32",
+      "time_mapping": "1 tick = one step of each thread, 1 s on the processes' clock; the coordinator lets one thread at a time go on",
+      "injected": [
+        "pause for 3 ticks before open-cache 1 of command 2 at tick 10"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "small-one-adapter-two-names-afa2700-run-2",
+      "file": "run-2.json",
+      "sha256": "db27c360954b4664aba84150aab7ef54c6d0b396582c0487344d6f227201b287",
+      "evidence_class": "implementation test (NeuralSurgeon, local host)",
+      "harness": "neuralsurgeon tests/chronos-run",
+      "harness_revision": "bf580dc140ad36f05c0e131ddcc94d532be50d9d4f25a915aa9be09135901d32",
+      "time_mapping": "1 tick = one step of each thread, 1 s on the processes' clock; the coordinator lets one thread at a time go on",
+      "injected": [
+        "pause for 3 ticks before open-cache 1 of command 2 at tick 10"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "small-one-adapter-two-names-afa2700-run-3",
+      "file": "run-3.json",
+      "sha256": "021873fb83b671e56031ceb24a5001ea11d99d12018beff749ff496baeaa1f98",
+      "evidence_class": "implementation test (NeuralSurgeon, local host)",
+      "harness": "neuralsurgeon tests/chronos-run",
+      "harness_revision": "bf580dc140ad36f05c0e131ddcc94d532be50d9d4f25a915aa9be09135901d32",
+      "time_mapping": "1 tick = one step of each thread, 1 s on the processes' clock; the coordinator lets one thread at a time go on",
+      "injected": [
+        "pause for 3 ticks before open-cache 1 of command 2 at tick 10"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "small-one-adapter-two-names-afa2700-run-4",
+      "file": "run-4.json",
+      "sha256": "9f712d2ff991fdbe8222e5ee695f3d16d28aa67d6514db7587ac041947a542df",
+      "evidence_class": "implementation test (NeuralSurgeon, local host)",
+      "harness": "neuralsurgeon tests/chronos-run",
+      "harness_revision": "bf580dc140ad36f05c0e131ddcc94d532be50d9d4f25a915aa9be09135901d32",
+      "time_mapping": "1 tick = one step of each thread, 1 s on the processes' clock; the coordinator lets one thread at a time go on",
+      "injected": [
+        "pause for 3 ticks before open-cache 1 of command 2 at tick 10"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "small-one-adapter-two-names-afa2700-run-5",
+      "file": "run-5.json",
+      "sha256": "baae0d1eb6cfe3418e58d17a49215947da2c062119d8b00c7c6890d56cbeb584",
+      "evidence_class": "implementation test (NeuralSurgeon, local host)",
+      "harness": "neuralsurgeon tests/chronos-run",
+      "harness_revision": "bf580dc140ad36f05c0e131ddcc94d532be50d9d4f25a915aa9be09135901d32",
+      "time_mapping": "1 tick = one step of each thread, 1 s on the processes' clock; the coordinator lets one thread at a time go on",
+      "injected": [
+        "pause for 3 ticks before open-cache 1 of command 2 at tick 10"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "small-one-adapter-two-names-afa2700-run-6",
+      "file": "run-6.json",
+      "sha256": "e2279d8a22f76b913384971ea4ebe685c9de65639a4be472983f89d6df6f328a",
+      "evidence_class": "implementation test (NeuralSurgeon, local host)",
+      "harness": "neuralsurgeon tests/chronos-run",
+      "harness_revision": "bf580dc140ad36f05c0e131ddcc94d532be50d9d4f25a915aa9be09135901d32",
+      "time_mapping": "1 tick = one step of each thread, 1 s on the processes' clock; the coordinator lets one thread at a time go on",
+      "injected": [
+        "pause for 3 ticks before open-cache 1 of command 2 at tick 10"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "small-one-adapter-two-names-afa2700-run-7",
+      "file": "run-7.json",
+      "sha256": "3fc647fae247d784a62c6958a070e9ca5949471bab847bff390f33049d67c423",
+      "evidence_class": "implementation test (NeuralSurgeon, local host)",
+      "harness": "neuralsurgeon tests/chronos-run",
+      "harness_revision": "bf580dc140ad36f05c0e131ddcc94d532be50d9d4f25a915aa9be09135901d32",
+      "time_mapping": "1 tick = one step of each thread, 1 s on the processes' clock; the coordinator lets one thread at a time go on",
+      "injected": [
+        "pause for 3 ticks before open-cache 1 of command 2 at tick 10"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "small-one-adapter-two-names-afa2700-run-8",
+      "file": "run-8.json",
+      "sha256": "768436a228dc46c6aef0efd4954f890b8c543e994f96d68994686662770d93cd",
+      "evidence_class": "implementation test (NeuralSurgeon, local host)",
+      "harness": "neuralsurgeon tests/chronos-run",
+      "harness_revision": "bf580dc140ad36f05c0e131ddcc94d532be50d9d4f25a915aa9be09135901d32",
+      "time_mapping": "1 tick = one step of each thread, 1 s on the processes' clock; the coordinator lets one thread at a time go on",
+      "injected": [
+        "pause for 3 ticks before open-cache 1 of command 2 at tick 10"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "small-one-adapter-two-names-afa2700-run-9",
+      "file": "run-9.json",
+      "sha256": "ac7a4c8b66f05e745848a3cfedc451e31b4c1b6f2e3ab376cd0b52210aa5273b",
+      "evidence_class": "implementation test (NeuralSurgeon, local host)",
+      "harness": "neuralsurgeon tests/chronos-run",
+      "harness_revision": "bf580dc140ad36f05c0e131ddcc94d532be50d9d4f25a915aa9be09135901d32",
+      "time_mapping": "1 tick = one step of each thread, 1 s on the processes' clock; the coordinator lets one thread at a time go on",
+      "injected": [
+        "pause for 3 ticks before open-cache 1 of command 2 at tick 10"
+      ],
+      "runs": 1
+    }
+  ],
+  "summary": {
+    "agree": 130,
+    "reproduced": 0,
+    "discrepancy": 0,
+    "not_observable": 0,
+    "not_exercised": 50
+  },
+  "discrepancies": 0,
+  "verdicts": [
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-1",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:0 a@1=x",
+      "observed": "1:0 2:0 a@1=x",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-1",
+      "run": 1,
+      "property": "n1-final-name-is-complete",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-1",
+      "run": 1,
+      "property": "n2-resumed-as-uninterrupted",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-1",
+      "run": 1,
+      "property": "n3-newest-complete-snapshot",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-1",
+      "run": 1,
+      "property": "n4-missing-steps-are-counted",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-1",
+      "run": 1,
+      "property": "n5-clean-means-all-was-seen",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-1",
+      "run": 1,
+      "property": "n6-one-run-per-directory",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-1",
+      "run": 1,
+      "property": "n7-registered-is-there",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-1",
+      "run": 1,
+      "property": "n8-adapter-has-its-files",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-1",
+      "run": 1,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-1",
+      "run": 1,
+      "property": "processes_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-1",
+      "run": 1,
+      "property": "run_directories",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-1",
+      "run": 1,
+      "property": "steps_trained",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-1",
+      "run": 1,
+      "property": "resumed_steps_unlike",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-1",
+      "run": 1,
+      "property": "adapters_registered",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-1",
+      "run": 1,
+      "property": "adapters_without_files_at_the_end",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-1",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-1",
+      "run": 1,
+      "property": "partial_findings_excused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-10",
+      "run": 10,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:0 a@1=x",
+      "observed": "1:0 2:0 a@1=x",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-10",
+      "run": 10,
+      "property": "n1-final-name-is-complete",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-10",
+      "run": 10,
+      "property": "n2-resumed-as-uninterrupted",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-10",
+      "run": 10,
+      "property": "n3-newest-complete-snapshot",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-10",
+      "run": 10,
+      "property": "n4-missing-steps-are-counted",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-10",
+      "run": 10,
+      "property": "n5-clean-means-all-was-seen",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-10",
+      "run": 10,
+      "property": "n6-one-run-per-directory",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-10",
+      "run": 10,
+      "property": "n7-registered-is-there",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-10",
+      "run": 10,
+      "property": "n8-adapter-has-its-files",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-10",
+      "run": 10,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-10",
+      "run": 10,
+      "property": "processes_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-10",
+      "run": 10,
+      "property": "run_directories",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-10",
+      "run": 10,
+      "property": "steps_trained",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-10",
+      "run": 10,
+      "property": "resumed_steps_unlike",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-10",
+      "run": 10,
+      "property": "adapters_registered",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-10",
+      "run": 10,
+      "property": "adapters_without_files_at_the_end",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-10",
+      "run": 10,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-10",
+      "run": 10,
+      "property": "partial_findings_excused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-2",
+      "run": 2,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:0 a@1=x",
+      "observed": "1:0 2:0 a@1=x",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-2",
+      "run": 2,
+      "property": "n1-final-name-is-complete",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-2",
+      "run": 2,
+      "property": "n2-resumed-as-uninterrupted",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-2",
+      "run": 2,
+      "property": "n3-newest-complete-snapshot",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-2",
+      "run": 2,
+      "property": "n4-missing-steps-are-counted",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-2",
+      "run": 2,
+      "property": "n5-clean-means-all-was-seen",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-2",
+      "run": 2,
+      "property": "n6-one-run-per-directory",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-2",
+      "run": 2,
+      "property": "n7-registered-is-there",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-2",
+      "run": 2,
+      "property": "n8-adapter-has-its-files",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-2",
+      "run": 2,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-2",
+      "run": 2,
+      "property": "processes_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-2",
+      "run": 2,
+      "property": "run_directories",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-2",
+      "run": 2,
+      "property": "steps_trained",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-2",
+      "run": 2,
+      "property": "resumed_steps_unlike",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-2",
+      "run": 2,
+      "property": "adapters_registered",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-2",
+      "run": 2,
+      "property": "adapters_without_files_at_the_end",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-2",
+      "run": 2,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-2",
+      "run": 2,
+      "property": "partial_findings_excused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-3",
+      "run": 3,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:0 a@1=x",
+      "observed": "1:0 2:0 a@1=x",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-3",
+      "run": 3,
+      "property": "n1-final-name-is-complete",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-3",
+      "run": 3,
+      "property": "n2-resumed-as-uninterrupted",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-3",
+      "run": 3,
+      "property": "n3-newest-complete-snapshot",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-3",
+      "run": 3,
+      "property": "n4-missing-steps-are-counted",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-3",
+      "run": 3,
+      "property": "n5-clean-means-all-was-seen",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-3",
+      "run": 3,
+      "property": "n6-one-run-per-directory",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-3",
+      "run": 3,
+      "property": "n7-registered-is-there",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-3",
+      "run": 3,
+      "property": "n8-adapter-has-its-files",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-3",
+      "run": 3,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-3",
+      "run": 3,
+      "property": "processes_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-3",
+      "run": 3,
+      "property": "run_directories",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-3",
+      "run": 3,
+      "property": "steps_trained",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-3",
+      "run": 3,
+      "property": "resumed_steps_unlike",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-3",
+      "run": 3,
+      "property": "adapters_registered",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-3",
+      "run": 3,
+      "property": "adapters_without_files_at_the_end",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-3",
+      "run": 3,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-3",
+      "run": 3,
+      "property": "partial_findings_excused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-4",
+      "run": 4,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:0 a@1=x",
+      "observed": "1:0 2:0 a@1=x",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-4",
+      "run": 4,
+      "property": "n1-final-name-is-complete",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-4",
+      "run": 4,
+      "property": "n2-resumed-as-uninterrupted",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-4",
+      "run": 4,
+      "property": "n3-newest-complete-snapshot",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-4",
+      "run": 4,
+      "property": "n4-missing-steps-are-counted",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-4",
+      "run": 4,
+      "property": "n5-clean-means-all-was-seen",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-4",
+      "run": 4,
+      "property": "n6-one-run-per-directory",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-4",
+      "run": 4,
+      "property": "n7-registered-is-there",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-4",
+      "run": 4,
+      "property": "n8-adapter-has-its-files",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-4",
+      "run": 4,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-4",
+      "run": 4,
+      "property": "processes_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-4",
+      "run": 4,
+      "property": "run_directories",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-4",
+      "run": 4,
+      "property": "steps_trained",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-4",
+      "run": 4,
+      "property": "resumed_steps_unlike",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-4",
+      "run": 4,
+      "property": "adapters_registered",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-4",
+      "run": 4,
+      "property": "adapters_without_files_at_the_end",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-4",
+      "run": 4,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-4",
+      "run": 4,
+      "property": "partial_findings_excused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-5",
+      "run": 5,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:0 a@1=x",
+      "observed": "1:0 2:0 a@1=x",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-5",
+      "run": 5,
+      "property": "n1-final-name-is-complete",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-5",
+      "run": 5,
+      "property": "n2-resumed-as-uninterrupted",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-5",
+      "run": 5,
+      "property": "n3-newest-complete-snapshot",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-5",
+      "run": 5,
+      "property": "n4-missing-steps-are-counted",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-5",
+      "run": 5,
+      "property": "n5-clean-means-all-was-seen",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-5",
+      "run": 5,
+      "property": "n6-one-run-per-directory",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-5",
+      "run": 5,
+      "property": "n7-registered-is-there",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-5",
+      "run": 5,
+      "property": "n8-adapter-has-its-files",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-5",
+      "run": 5,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-5",
+      "run": 5,
+      "property": "processes_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-5",
+      "run": 5,
+      "property": "run_directories",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-5",
+      "run": 5,
+      "property": "steps_trained",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-5",
+      "run": 5,
+      "property": "resumed_steps_unlike",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-5",
+      "run": 5,
+      "property": "adapters_registered",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-5",
+      "run": 5,
+      "property": "adapters_without_files_at_the_end",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-5",
+      "run": 5,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-5",
+      "run": 5,
+      "property": "partial_findings_excused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-6",
+      "run": 6,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:0 a@1=x",
+      "observed": "1:0 2:0 a@1=x",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-6",
+      "run": 6,
+      "property": "n1-final-name-is-complete",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-6",
+      "run": 6,
+      "property": "n2-resumed-as-uninterrupted",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-6",
+      "run": 6,
+      "property": "n3-newest-complete-snapshot",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-6",
+      "run": 6,
+      "property": "n4-missing-steps-are-counted",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-6",
+      "run": 6,
+      "property": "n5-clean-means-all-was-seen",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-6",
+      "run": 6,
+      "property": "n6-one-run-per-directory",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-6",
+      "run": 6,
+      "property": "n7-registered-is-there",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-6",
+      "run": 6,
+      "property": "n8-adapter-has-its-files",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-6",
+      "run": 6,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-6",
+      "run": 6,
+      "property": "processes_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-6",
+      "run": 6,
+      "property": "run_directories",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-6",
+      "run": 6,
+      "property": "steps_trained",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-6",
+      "run": 6,
+      "property": "resumed_steps_unlike",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-6",
+      "run": 6,
+      "property": "adapters_registered",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-6",
+      "run": 6,
+      "property": "adapters_without_files_at_the_end",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-6",
+      "run": 6,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-6",
+      "run": 6,
+      "property": "partial_findings_excused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-7",
+      "run": 7,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:0 a@1=x",
+      "observed": "1:0 2:0 a@1=x",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-7",
+      "run": 7,
+      "property": "n1-final-name-is-complete",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-7",
+      "run": 7,
+      "property": "n2-resumed-as-uninterrupted",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-7",
+      "run": 7,
+      "property": "n3-newest-complete-snapshot",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-7",
+      "run": 7,
+      "property": "n4-missing-steps-are-counted",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-7",
+      "run": 7,
+      "property": "n5-clean-means-all-was-seen",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-7",
+      "run": 7,
+      "property": "n6-one-run-per-directory",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-7",
+      "run": 7,
+      "property": "n7-registered-is-there",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-7",
+      "run": 7,
+      "property": "n8-adapter-has-its-files",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-7",
+      "run": 7,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-7",
+      "run": 7,
+      "property": "processes_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-7",
+      "run": 7,
+      "property": "run_directories",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-7",
+      "run": 7,
+      "property": "steps_trained",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-7",
+      "run": 7,
+      "property": "resumed_steps_unlike",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-7",
+      "run": 7,
+      "property": "adapters_registered",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-7",
+      "run": 7,
+      "property": "adapters_without_files_at_the_end",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-7",
+      "run": 7,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-7",
+      "run": 7,
+      "property": "partial_findings_excused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-8",
+      "run": 8,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:0 a@1=x",
+      "observed": "1:0 2:0 a@1=x",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-8",
+      "run": 8,
+      "property": "n1-final-name-is-complete",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-8",
+      "run": 8,
+      "property": "n2-resumed-as-uninterrupted",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-8",
+      "run": 8,
+      "property": "n3-newest-complete-snapshot",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-8",
+      "run": 8,
+      "property": "n4-missing-steps-are-counted",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-8",
+      "run": 8,
+      "property": "n5-clean-means-all-was-seen",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-8",
+      "run": 8,
+      "property": "n6-one-run-per-directory",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-8",
+      "run": 8,
+      "property": "n7-registered-is-there",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-8",
+      "run": 8,
+      "property": "n8-adapter-has-its-files",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-8",
+      "run": 8,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-8",
+      "run": 8,
+      "property": "processes_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-8",
+      "run": 8,
+      "property": "run_directories",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-8",
+      "run": 8,
+      "property": "steps_trained",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-8",
+      "run": 8,
+      "property": "resumed_steps_unlike",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-8",
+      "run": 8,
+      "property": "adapters_registered",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-8",
+      "run": 8,
+      "property": "adapters_without_files_at_the_end",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-8",
+      "run": 8,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-8",
+      "run": 8,
+      "property": "partial_findings_excused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-9",
+      "run": 9,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:0 a@1=x",
+      "observed": "1:0 2:0 a@1=x",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-9",
+      "run": 9,
+      "property": "n1-final-name-is-complete",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-9",
+      "run": 9,
+      "property": "n2-resumed-as-uninterrupted",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-9",
+      "run": 9,
+      "property": "n3-newest-complete-snapshot",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-9",
+      "run": 9,
+      "property": "n4-missing-steps-are-counted",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-9",
+      "run": 9,
+      "property": "n5-clean-means-all-was-seen",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-9",
+      "run": 9,
+      "property": "n6-one-run-per-directory",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-9",
+      "run": 9,
+      "property": "n7-registered-is-there",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-9",
+      "run": 9,
+      "property": "n8-adapter-has-its-files",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-9",
+      "run": 9,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-9",
+      "run": 9,
+      "property": "processes_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-9",
+      "run": 9,
+      "property": "run_directories",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-9",
+      "run": 9,
+      "property": "steps_trained",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-9",
+      "run": 9,
+      "property": "resumed_steps_unlike",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-9",
+      "run": 9,
+      "property": "adapters_registered",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-9",
+      "run": 9,
+      "property": "adapters_without_files_at_the_end",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-9",
+      "run": 9,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-one-adapter-two-names-afa2700-run-9",
+      "run": 9,
+      "property": "partial_findings_excused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    }
+  ],
+  "limitations": [
+    "Each verdict compares one observed run with the set a finite model sweep produced; agreement is not a proof.",
+    "Observed runs are implementation tests of NeuralSurgeon on one host, not production observations or benchmarks.",
+    "A property the harness could not see is not_observable, never a pass.",
+    "A discrepancy is a reason to triage (ADR-0052 §7): model error, harness error, under-specified prediction, or a real defect; it is not by itself a finding about NeuralSurgeon."
+  ]
+}
+

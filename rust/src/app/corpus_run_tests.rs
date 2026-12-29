@@ -45,10 +45,11 @@ fn every_committed_entry_behaves_as_recorded() {
         .iter()
         .filter(|l| l.starts_with("met "))
         .count();
-    // Six defects on two versions each, and three that no version has a fix for.
-    assert_eq!(met, 15);
+    // Thirteen defects on two versions each, and three that no version has a fix for.
+    assert_eq!(met, 29);
     for finding in [
-        "C1-1", "CM13-04", "CM13-05", "CM13-06", "CPL-1", "CPL-2", "SB-1", "SB-2", "SB-3",
+        "C1-1", "CM13-04", "CM13-05", "CM13-06", "CPL-1", "CPL-2", "NS-1", "NS-2", "NS-3", "NS-4",
+        "NS-5", "NS-6", "NS-7", "SB-1", "SB-2", "SB-3",
     ] {
         assert!(checked.lines.iter().any(|l| l.contains(finding)));
     }
@@ -61,6 +62,36 @@ fn a_wrong_digest_is_refused() {
     assert!(scenario.contains("has the SHA-256 dffe3bab"), "{scenario}");
     let evidence = refusal("evidence", "C1-1", "b21fd977", "b21fd978");
     assert!(evidence.contains("has the SHA-256 b21fd977"), "{evidence}");
+}
+
+/// NeuralSurgeon's documents did not promise `n4` to `n6` at the first commit, so its model asks them as hypotheses. There
+/// every check that fails counts: two of them do on the full disk, and an entry names one.
+#[test]
+fn a_check_that_was_not_promised_yet_is_met_only_alone() {
+    let line = |checked: &Checked| checked.lines[0].clone();
+    let alone = check(&format!("{CORPUS}/NS-5.json")).unwrap();
+    assert_eq!(alone.status, 0);
+    let said = "failing checks, promised by this version or not: n6-one-run-per-directory";
+    assert!(line(&alone).ends_with(said), "{}", line(&alone));
+
+    let sha = |file: &str| {
+        let path = format!("{CORPUS}/../differential/{file}");
+        crate::digest::sha256::hex_digest(&fs::read(path).unwrap())
+    };
+    let (one, two) = (
+        "neuralsurgeon-run/two-writers-two-names.json",
+        "neuralsurgeon-run-small/small-gap-on-a-full-disk.json",
+    );
+    let scenario = |file: &str| {
+        format!(
+            "\"file\": \"../differential/{file}\",\n    \"sha256\": \"{}\"",
+            sha(file)
+        )
+    };
+    let both = changed("two-fail", "NS-3", &scenario(one), &scenario(two)).unwrap();
+    assert_eq!(both.status, 1);
+    assert!(line(&both).starts_with("NOT MET NS-3"), "{}", line(&both));
+    assert!(line(&both).contains("n4-missing-steps-are-counted n5-clean-means-all-was-seen"));
 }
 
 #[test]

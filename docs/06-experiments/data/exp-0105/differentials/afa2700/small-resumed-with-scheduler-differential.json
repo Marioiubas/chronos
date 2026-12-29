@@ -1,0 +1,1762 @@
+{
+  "schema": "chronos-differential/1",
+  "evidence_class": "comparison of a simulated result with an implementation test",
+  "name": "small-resumed-with-scheduler",
+  "model": "neuralsurgeon-run-afa2700",
+  "model_source": "neuralsurgeon@afa2700607fc973e22392ae176049125bf2dc26c5e097710320e804e12c0b590 (main on 2026-12-28, not released)",
+  "system_revision": "afa2700607fc973e22392ae176049125bf2dc26c5e097710320e804e12c0b590",
+  "prediction": {
+    "file": "small-resumed-with-scheduler-prediction.json",
+    "sha256": "86266c783a5772c49b97f8cd99e4f7ea6c2ff3a7ca30008d14d562a798feb6ec",
+    "runs": 10
+  },
+  "observations": [
+    {
+      "name": "small-resumed-with-scheduler-afa2700-run-1",
+      "file": "run-1.json",
+      "sha256": "25725aa1ca7ed13a8dcfc06c1a1d61789ba6cbd5f1791645ff24327648cbb5f3",
+      "evidence_class": "implementation test (NeuralSurgeon, local host)",
+      "harness": "neuralsurgeon tests/chronos-run",
+      "harness_revision": "bf580dc140ad36f05c0e131ddcc94d532be50d9d4f25a915aa9be09135901d32",
+      "time_mapping": "1 tick = one step of each thread, 1 s on the processes' clock; the coordinator lets one thread at a time go on",
+      "injected": [],
+      "runs": 1
+    },
+    {
+      "name": "small-resumed-with-scheduler-afa2700-run-10",
+      "file": "run-10.json",
+      "sha256": "37594a4a3cefc43ff1c0536007968878e5cf525e5f17f8caf31858b4b2b29663",
+      "evidence_class": "implementation test (NeuralSurgeon, local host)",
+      "harness": "neuralsurgeon tests/chronos-run",
+      "harness_revision": "bf580dc140ad36f05c0e131ddcc94d532be50d9d4f25a915aa9be09135901d32",
+      "time_mapping": "1 tick = one step of each thread, 1 s on the processes' clock; the coordinator lets one thread at a time go on",
+      "injected": [],
+      "runs": 1
+    },
+    {
+      "name": "small-resumed-with-scheduler-afa2700-run-2",
+      "file": "run-2.json",
+      "sha256": "200b6f34269e2f3099e06cdac9910660ea476b8cbe271f35ec50e0c68e5d2928",
+      "evidence_class": "implementation test (NeuralSurgeon, local host)",
+      "harness": "neuralsurgeon tests/chronos-run",
+      "harness_revision": "bf580dc140ad36f05c0e131ddcc94d532be50d9d4f25a915aa9be09135901d32",
+      "time_mapping": "1 tick = one step of each thread, 1 s on the processes' clock; the coordinator lets one thread at a time go on",
+      "injected": [],
+      "runs": 1
+    },
+    {
+      "name": "small-resumed-with-scheduler-afa2700-run-3",
+      "file": "run-3.json",
+      "sha256": "e5e574219f37831c717c24d3e6914d0daf22cfa17b5042b52360f6f2b891d3ae",
+      "evidence_class": "implementation test (NeuralSurgeon, local host)",
+      "harness": "neuralsurgeon tests/chronos-run",
+      "harness_revision": "bf580dc140ad36f05c0e131ddcc94d532be50d9d4f25a915aa9be09135901d32",
+      "time_mapping": "1 tick = one step of each thread, 1 s on the processes' clock; the coordinator lets one thread at a time go on",
+      "injected": [],
+      "runs": 1
+    },
+    {
+      "name": "small-resumed-with-scheduler-afa2700-run-4",
+      "file": "run-4.json",
+      "sha256": "d155f36f645e4bea7d39a485a4ea90643e73589ead16c45b2dd25d62304626ee",
+      "evidence_class": "implementation test (NeuralSurgeon, local host)",
+      "harness": "neuralsurgeon tests/chronos-run",
+      "harness_revision": "bf580dc140ad36f05c0e131ddcc94d532be50d9d4f25a915aa9be09135901d32",
+      "time_mapping": "1 tick = one step of each thread, 1 s on the processes' clock; the coordinator lets one thread at a time go on",
+      "injected": [],
+      "runs": 1
+    },
+    {
+      "name": "small-resumed-with-scheduler-afa2700-run-5",
+      "file": "run-5.json",
+      "sha256": "cc7dcc7635db5bfa38dac7e30b11db2548e07dfc14045a32115065fc4e5b1079",
+      "evidence_class": "implementation test (NeuralSurgeon, local host)",
+      "harness": "neuralsurgeon tests/chronos-run",
+      "harness_revision": "bf580dc140ad36f05c0e131ddcc94d532be50d9d4f25a915aa9be09135901d32",
+      "time_mapping": "1 tick = one step of each thread, 1 s on the processes' clock; the coordinator lets one thread at a time go on",
+      "injected": [],
+      "runs": 1
+    },
+    {
+      "name": "small-resumed-with-scheduler-afa2700-run-6",
+      "file": "run-6.json",
+      "sha256": "3bae0edf97e3e759c6b472b91f1ae975273ea04b59ff3b133acbb04860540e6b",
+      "evidence_class": "implementation test (NeuralSurgeon, local host)",
+      "harness": "neuralsurgeon tests/chronos-run",
+      "harness_revision": "bf580dc140ad36f05c0e131ddcc94d532be50d9d4f25a915aa9be09135901d32",
+      "time_mapping": "1 tick = one step of each thread, 1 s on the processes' clock; the coordinator lets one thread at a time go on",
+      "injected": [],
+      "runs": 1
+    },
+    {
+      "name": "small-resumed-with-scheduler-afa2700-run-7",
+      "file": "run-7.json",
+      "sha256": "18cc259e10288c0d0b3c136c2427bc4cc227491660bec1a1025ddfdcf3939d8e",
+      "evidence_class": "implementation test (NeuralSurgeon, local host)",
+      "harness": "neuralsurgeon tests/chronos-run",
+      "harness_revision": "bf580dc140ad36f05c0e131ddcc94d532be50d9d4f25a915aa9be09135901d32",
+      "time_mapping": "1 tick = one step of each thread, 1 s on the processes' clock; the coordinator lets one thread at a time go on",
+      "injected": [],
+      "runs": 1
+    },
+    {
+      "name": "small-resumed-with-scheduler-afa2700-run-8",
+      "file": "run-8.json",
+      "sha256": "460e75c2e905d6fe082a7360388917dc4242468d73d6812c27897f602635b015",
+      "evidence_class": "implementation test (NeuralSurgeon, local host)",
+      "harness": "neuralsurgeon tests/chronos-run",
+      "harness_revision": "bf580dc140ad36f05c0e131ddcc94d532be50d9d4f25a915aa9be09135901d32",
+      "time_mapping": "1 tick = one step of each thread, 1 s on the processes' clock; the coordinator lets one thread at a time go on",
+      "injected": [],
+      "runs": 1
+    },
+    {
+      "name": "small-resumed-with-scheduler-afa2700-run-9",
+      "file": "run-9.json",
+      "sha256": "cc68fa2f0b755f583b8c7c2c46251763b8588c3479b9977f5fd9ff81a9e5e303",
+      "evidence_class": "implementation test (NeuralSurgeon, local host)",
+      "harness": "neuralsurgeon tests/chronos-run",
+      "harness_revision": "bf580dc140ad36f05c0e131ddcc94d532be50d9d4f25a915aa9be09135901d32",
+      "time_mapping": "1 tick = one step of each thread, 1 s on the processes' clock; the coordinator lets one thread at a time go on",
+      "injected": [],
+      "runs": 1
+    }
+  ],
+  "summary": {
+    "agree": 150,
+    "reproduced": 0,
+    "discrepancy": 0,
+    "not_observable": 0,
+    "not_exercised": 30
+  },
+  "discrepancies": 0,
+  "verdicts": [
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-1",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:0 more:ok/1/lost-0/none r:ok/0-1/lost-0/none",
+      "observed": "1:0 2:0 more:ok/1/lost-0/none r:ok/0-1/lost-0/none",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-1",
+      "run": 1,
+      "property": "n1-final-name-is-complete",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-1",
+      "run": 1,
+      "property": "n2-resumed-as-uninterrupted",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-1",
+      "run": 1,
+      "property": "n3-newest-complete-snapshot",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-1",
+      "run": 1,
+      "property": "n4-missing-steps-are-counted",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-1",
+      "run": 1,
+      "property": "n5-clean-means-all-was-seen",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-1",
+      "run": 1,
+      "property": "n6-one-run-per-directory",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-1",
+      "run": 1,
+      "property": "n7-registered-is-there",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-1",
+      "run": 1,
+      "property": "n8-adapter-has-its-files",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-1",
+      "run": 1,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-1",
+      "run": 1,
+      "property": "processes_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-1",
+      "run": 1,
+      "property": "run_directories",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-1",
+      "run": 1,
+      "property": "steps_trained",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-1",
+      "run": 1,
+      "property": "resumed_steps_unlike",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-1",
+      "run": 1,
+      "property": "adapters_registered",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-1",
+      "run": 1,
+      "property": "adapters_without_files_at_the_end",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-1",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-1",
+      "run": 1,
+      "property": "partial_findings_excused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-10",
+      "run": 10,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:0 more:ok/1/lost-0/none r:ok/0-1/lost-0/none",
+      "observed": "1:0 2:0 more:ok/1/lost-0/none r:ok/0-1/lost-0/none",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-10",
+      "run": 10,
+      "property": "n1-final-name-is-complete",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-10",
+      "run": 10,
+      "property": "n2-resumed-as-uninterrupted",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-10",
+      "run": 10,
+      "property": "n3-newest-complete-snapshot",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-10",
+      "run": 10,
+      "property": "n4-missing-steps-are-counted",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-10",
+      "run": 10,
+      "property": "n5-clean-means-all-was-seen",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-10",
+      "run": 10,
+      "property": "n6-one-run-per-directory",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-10",
+      "run": 10,
+      "property": "n7-registered-is-there",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-10",
+      "run": 10,
+      "property": "n8-adapter-has-its-files",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-10",
+      "run": 10,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-10",
+      "run": 10,
+      "property": "processes_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-10",
+      "run": 10,
+      "property": "run_directories",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-10",
+      "run": 10,
+      "property": "steps_trained",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-10",
+      "run": 10,
+      "property": "resumed_steps_unlike",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-10",
+      "run": 10,
+      "property": "adapters_registered",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-10",
+      "run": 10,
+      "property": "adapters_without_files_at_the_end",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-10",
+      "run": 10,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-10",
+      "run": 10,
+      "property": "partial_findings_excused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-2",
+      "run": 2,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:0 more:ok/1/lost-0/none r:ok/0-1/lost-0/none",
+      "observed": "1:0 2:0 more:ok/1/lost-0/none r:ok/0-1/lost-0/none",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-2",
+      "run": 2,
+      "property": "n1-final-name-is-complete",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-2",
+      "run": 2,
+      "property": "n2-resumed-as-uninterrupted",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-2",
+      "run": 2,
+      "property": "n3-newest-complete-snapshot",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-2",
+      "run": 2,
+      "property": "n4-missing-steps-are-counted",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-2",
+      "run": 2,
+      "property": "n5-clean-means-all-was-seen",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-2",
+      "run": 2,
+      "property": "n6-one-run-per-directory",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-2",
+      "run": 2,
+      "property": "n7-registered-is-there",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-2",
+      "run": 2,
+      "property": "n8-adapter-has-its-files",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-2",
+      "run": 2,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-2",
+      "run": 2,
+      "property": "processes_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-2",
+      "run": 2,
+      "property": "run_directories",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-2",
+      "run": 2,
+      "property": "steps_trained",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-2",
+      "run": 2,
+      "property": "resumed_steps_unlike",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-2",
+      "run": 2,
+      "property": "adapters_registered",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-2",
+      "run": 2,
+      "property": "adapters_without_files_at_the_end",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-2",
+      "run": 2,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-2",
+      "run": 2,
+      "property": "partial_findings_excused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-3",
+      "run": 3,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:0 more:ok/1/lost-0/none r:ok/0-1/lost-0/none",
+      "observed": "1:0 2:0 more:ok/1/lost-0/none r:ok/0-1/lost-0/none",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-3",
+      "run": 3,
+      "property": "n1-final-name-is-complete",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-3",
+      "run": 3,
+      "property": "n2-resumed-as-uninterrupted",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-3",
+      "run": 3,
+      "property": "n3-newest-complete-snapshot",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-3",
+      "run": 3,
+      "property": "n4-missing-steps-are-counted",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-3",
+      "run": 3,
+      "property": "n5-clean-means-all-was-seen",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-3",
+      "run": 3,
+      "property": "n6-one-run-per-directory",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-3",
+      "run": 3,
+      "property": "n7-registered-is-there",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-3",
+      "run": 3,
+      "property": "n8-adapter-has-its-files",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-3",
+      "run": 3,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-3",
+      "run": 3,
+      "property": "processes_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-3",
+      "run": 3,
+      "property": "run_directories",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-3",
+      "run": 3,
+      "property": "steps_trained",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-3",
+      "run": 3,
+      "property": "resumed_steps_unlike",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-3",
+      "run": 3,
+      "property": "adapters_registered",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-3",
+      "run": 3,
+      "property": "adapters_without_files_at_the_end",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-3",
+      "run": 3,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-3",
+      "run": 3,
+      "property": "partial_findings_excused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-4",
+      "run": 4,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:0 more:ok/1/lost-0/none r:ok/0-1/lost-0/none",
+      "observed": "1:0 2:0 more:ok/1/lost-0/none r:ok/0-1/lost-0/none",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-4",
+      "run": 4,
+      "property": "n1-final-name-is-complete",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-4",
+      "run": 4,
+      "property": "n2-resumed-as-uninterrupted",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-4",
+      "run": 4,
+      "property": "n3-newest-complete-snapshot",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-4",
+      "run": 4,
+      "property": "n4-missing-steps-are-counted",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-4",
+      "run": 4,
+      "property": "n5-clean-means-all-was-seen",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-4",
+      "run": 4,
+      "property": "n6-one-run-per-directory",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-4",
+      "run": 4,
+      "property": "n7-registered-is-there",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-4",
+      "run": 4,
+      "property": "n8-adapter-has-its-files",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-4",
+      "run": 4,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-4",
+      "run": 4,
+      "property": "processes_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-4",
+      "run": 4,
+      "property": "run_directories",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-4",
+      "run": 4,
+      "property": "steps_trained",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-4",
+      "run": 4,
+      "property": "resumed_steps_unlike",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-4",
+      "run": 4,
+      "property": "adapters_registered",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-4",
+      "run": 4,
+      "property": "adapters_without_files_at_the_end",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-4",
+      "run": 4,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-4",
+      "run": 4,
+      "property": "partial_findings_excused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-5",
+      "run": 5,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:0 more:ok/1/lost-0/none r:ok/0-1/lost-0/none",
+      "observed": "1:0 2:0 more:ok/1/lost-0/none r:ok/0-1/lost-0/none",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-5",
+      "run": 5,
+      "property": "n1-final-name-is-complete",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-5",
+      "run": 5,
+      "property": "n2-resumed-as-uninterrupted",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-5",
+      "run": 5,
+      "property": "n3-newest-complete-snapshot",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-5",
+      "run": 5,
+      "property": "n4-missing-steps-are-counted",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-5",
+      "run": 5,
+      "property": "n5-clean-means-all-was-seen",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-5",
+      "run": 5,
+      "property": "n6-one-run-per-directory",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-5",
+      "run": 5,
+      "property": "n7-registered-is-there",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-5",
+      "run": 5,
+      "property": "n8-adapter-has-its-files",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-5",
+      "run": 5,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-5",
+      "run": 5,
+      "property": "processes_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-5",
+      "run": 5,
+      "property": "run_directories",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-5",
+      "run": 5,
+      "property": "steps_trained",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-5",
+      "run": 5,
+      "property": "resumed_steps_unlike",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-5",
+      "run": 5,
+      "property": "adapters_registered",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-5",
+      "run": 5,
+      "property": "adapters_without_files_at_the_end",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-5",
+      "run": 5,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-5",
+      "run": 5,
+      "property": "partial_findings_excused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-6",
+      "run": 6,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:0 more:ok/1/lost-0/none r:ok/0-1/lost-0/none",
+      "observed": "1:0 2:0 more:ok/1/lost-0/none r:ok/0-1/lost-0/none",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-6",
+      "run": 6,
+      "property": "n1-final-name-is-complete",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-6",
+      "run": 6,
+      "property": "n2-resumed-as-uninterrupted",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-6",
+      "run": 6,
+      "property": "n3-newest-complete-snapshot",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-6",
+      "run": 6,
+      "property": "n4-missing-steps-are-counted",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-6",
+      "run": 6,
+      "property": "n5-clean-means-all-was-seen",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-6",
+      "run": 6,
+      "property": "n6-one-run-per-directory",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-6",
+      "run": 6,
+      "property": "n7-registered-is-there",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-6",
+      "run": 6,
+      "property": "n8-adapter-has-its-files",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-6",
+      "run": 6,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-6",
+      "run": 6,
+      "property": "processes_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-6",
+      "run": 6,
+      "property": "run_directories",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-6",
+      "run": 6,
+      "property": "steps_trained",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-6",
+      "run": 6,
+      "property": "resumed_steps_unlike",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-6",
+      "run": 6,
+      "property": "adapters_registered",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-6",
+      "run": 6,
+      "property": "adapters_without_files_at_the_end",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-6",
+      "run": 6,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-6",
+      "run": 6,
+      "property": "partial_findings_excused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-7",
+      "run": 7,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:0 more:ok/1/lost-0/none r:ok/0-1/lost-0/none",
+      "observed": "1:0 2:0 more:ok/1/lost-0/none r:ok/0-1/lost-0/none",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-7",
+      "run": 7,
+      "property": "n1-final-name-is-complete",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-7",
+      "run": 7,
+      "property": "n2-resumed-as-uninterrupted",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-7",
+      "run": 7,
+      "property": "n3-newest-complete-snapshot",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-7",
+      "run": 7,
+      "property": "n4-missing-steps-are-counted",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-7",
+      "run": 7,
+      "property": "n5-clean-means-all-was-seen",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-7",
+      "run": 7,
+      "property": "n6-one-run-per-directory",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-7",
+      "run": 7,
+      "property": "n7-registered-is-there",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-7",
+      "run": 7,
+      "property": "n8-adapter-has-its-files",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-7",
+      "run": 7,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-7",
+      "run": 7,
+      "property": "processes_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-7",
+      "run": 7,
+      "property": "run_directories",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-7",
+      "run": 7,
+      "property": "steps_trained",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-7",
+      "run": 7,
+      "property": "resumed_steps_unlike",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-7",
+      "run": 7,
+      "property": "adapters_registered",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-7",
+      "run": 7,
+      "property": "adapters_without_files_at_the_end",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-7",
+      "run": 7,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-7",
+      "run": 7,
+      "property": "partial_findings_excused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-8",
+      "run": 8,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:0 more:ok/1/lost-0/none r:ok/0-1/lost-0/none",
+      "observed": "1:0 2:0 more:ok/1/lost-0/none r:ok/0-1/lost-0/none",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-8",
+      "run": 8,
+      "property": "n1-final-name-is-complete",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-8",
+      "run": 8,
+      "property": "n2-resumed-as-uninterrupted",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-8",
+      "run": 8,
+      "property": "n3-newest-complete-snapshot",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-8",
+      "run": 8,
+      "property": "n4-missing-steps-are-counted",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-8",
+      "run": 8,
+      "property": "n5-clean-means-all-was-seen",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-8",
+      "run": 8,
+      "property": "n6-one-run-per-directory",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-8",
+      "run": 8,
+      "property": "n7-registered-is-there",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-8",
+      "run": 8,
+      "property": "n8-adapter-has-its-files",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-8",
+      "run": 8,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-8",
+      "run": 8,
+      "property": "processes_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-8",
+      "run": 8,
+      "property": "run_directories",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-8",
+      "run": 8,
+      "property": "steps_trained",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-8",
+      "run": 8,
+      "property": "resumed_steps_unlike",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-8",
+      "run": 8,
+      "property": "adapters_registered",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-8",
+      "run": 8,
+      "property": "adapters_without_files_at_the_end",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-8",
+      "run": 8,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-8",
+      "run": 8,
+      "property": "partial_findings_excused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-9",
+      "run": 9,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:0 more:ok/1/lost-0/none r:ok/0-1/lost-0/none",
+      "observed": "1:0 2:0 more:ok/1/lost-0/none r:ok/0-1/lost-0/none",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-9",
+      "run": 9,
+      "property": "n1-final-name-is-complete",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-9",
+      "run": 9,
+      "property": "n2-resumed-as-uninterrupted",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-9",
+      "run": 9,
+      "property": "n3-newest-complete-snapshot",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-9",
+      "run": 9,
+      "property": "n4-missing-steps-are-counted",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-9",
+      "run": 9,
+      "property": "n5-clean-means-all-was-seen",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-9",
+      "run": 9,
+      "property": "n6-one-run-per-directory",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-9",
+      "run": 9,
+      "property": "n7-registered-is-there",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-9",
+      "run": 9,
+      "property": "n8-adapter-has-its-files",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-9",
+      "run": 9,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-9",
+      "run": 9,
+      "property": "processes_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-9",
+      "run": 9,
+      "property": "run_directories",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-9",
+      "run": 9,
+      "property": "steps_trained",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-9",
+      "run": 9,
+      "property": "resumed_steps_unlike",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-9",
+      "run": 9,
+      "property": "adapters_registered",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-9",
+      "run": 9,
+      "property": "adapters_without_files_at_the_end",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-9",
+      "run": 9,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-resumed-with-scheduler-afa2700-run-9",
+      "run": 9,
+      "property": "partial_findings_excused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    }
+  ],
+  "limitations": [
+    "Each verdict compares one observed run with the set a finite model sweep produced; agreement is not a proof.",
+    "Observed runs are implementation tests of NeuralSurgeon on one host, not production observations or benchmarks.",
+    "A property the harness could not see is not_observable, never a pass.",
+    "A discrepancy is a reason to triage (ADR-0052 §7): model error, harness error, under-specified prediction, or a real defect; it is not by itself a finding about NeuralSurgeon."
+  ]
+}
+

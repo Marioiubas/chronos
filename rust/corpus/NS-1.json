@@ -1,0 +1,77 @@
+{
+  "schema": "chronos-corpus/2",
+  "finding": "NS-1",
+  "title": "Two analyses write findings.json through one temporary file, and it gets its final name before it is whole",
+  "kind": 4,
+  "scenario": {
+    "file": "../differential/neuralsurgeon-run-small/small-two-writers-of-findings.json",
+    "sha256": "5274c4ac4a7aee18db482da2009aa98ad1bcf9531f07cd70812fe81c8dab484a"
+  },
+  "affected": {
+    "model": "neuralsurgeon-run-6f4e202",
+    "revision": "6f4e202382d7b98fb6249fb90953b52b5bff42d5471436ad369a3bf9d4aab941",
+    "fix_commit": "none",
+    "check": "n1-final-name-is-complete"
+  },
+  "fixed": {
+    "model": "neuralsurgeon-run-afa2700",
+    "revision": "afa2700607fc973e22392ae176049125bf2dc26c5e097710320e804e12c0b590",
+    "fix_commit": "1aeae8d4d48ac38d89764378d29b0bcd187209267836762edf1660f6fc4fde29",
+    "check": "n1-final-name-is-complete"
+  },
+  "real_runs": [
+    {
+      "version": "not released",
+      "revision": "6f4e202382d7b98fb6249fb90953b52b5bff42d5471436ad369a3bf9d4aab941",
+      "check": "n1-final-name-is-complete",
+      "result": "fail",
+      "runs": 10,
+      "evidence_class": "implementation test (NeuralSurgeon, local host)",
+      "host": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+      "binary_sha256": "a7e0f09ead2862f301cf8caaaa829aec2f18eedfdf491c1c56da2218000c826f",
+      "archive_sha256": "3dc148815cf969fdf4be613b792eb3105b24125230b31765f52ad53fa976d568",
+      "harness_revision": "bf580dc140ad36f05c0e131ddcc94d532be50d9d4f25a915aa9be09135901d32",
+      "scenario_sha256": "5274c4ac4a7aee18db482da2009aa98ad1bcf9531f07cd70812fe81c8dab484a",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0105/differentials/6f4e202/small-two-writers-of-findings-differential.json",
+        "sha256": "d91adef005066502fac2e105b73205ddaf6bcefa3e8b5685ecfea9b9afbd97d5"
+      }
+    },
+    {
+      "version": "not released",
+      "revision": "afa2700607fc973e22392ae176049125bf2dc26c5e097710320e804e12c0b590",
+      "check": "n1-final-name-is-complete",
+      "result": "pass",
+      "runs": 10,
+      "evidence_class": "implementation test (NeuralSurgeon, local host)",
+      "host": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+      "binary_sha256": "b2d195a2b6e9dc08c82615fcc3840ea0703af5a5f6aad3783f086d6126442141",
+      "archive_sha256": "5cb315599a4209ff7d54f5c61ae4174a1e7a83adff53174f3f32a7515021343b",
+      "harness_revision": "bf580dc140ad36f05c0e131ddcc94d532be50d9d4f25a915aa9be09135901d32",
+      "scenario_sha256": "5274c4ac4a7aee18db482da2009aa98ad1bcf9531f07cd70812fe81c8dab484a",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0105/differentials/afa2700/small-two-writers-of-findings-differential.json",
+        "sha256": "4ab4e5df7b22a2f6bc11f8434e22cd113ea04970448b0da2ce3230d51ecf85ca"
+      }
+    }
+  ],
+  "upstream_tests": [
+    {
+      "revision": "afa2700607fc973e22392ae176049125bf2dc26c5e097710320e804e12c0b590",
+      "file": "tests/test_chronos_report.py",
+      "test": "test_t5_adapters_registered_at_once_get_their_own_versions"
+    }
+  ],
+  "records": [
+    "../../docs/05-decisions/0073-neuralsurgeon-run-record-campaign.md",
+    "../../docs/06-experiments/EXP-0104-neuralsurgeon-campaign-runs.md",
+    "../../docs/06-experiments/EXP-0105-neuralsurgeon-campaign-triage.md"
+  ],
+  "limitations": [
+    "Not a new cause: T5, there for the registry: a temporary name that every program shares",
+    "The revisions are commits of the main branch and carry no release",
+    "No upstream test has two analyses at once. The one named here tests the same repair, a temporary name of its own, at another file"
+  ]
+}

@@ -223,9 +223,16 @@ fn parse(file: &Path) -> Result<Entry> {
     })
 }
 
-/// Runs the entry's scenario with `version` as its model and nothing else changed. Returns the invariants that
-/// failed, and the status of the version's own check.
-fn run(entry: &Entry, version: &Version, build: &BuildProvenance) -> Result<(Vec<String>, String)> {
+/// What came of a scenario on one version.
+struct Ran {
+    /// The invariants that failed, or all checks that did if the version did not promise its own.
+    failed: Vec<String>,
+    status: String,
+    promised: bool,
+}
+
+/// Runs the entry's scenario with `version` as its model and nothing else changed.
+fn run(entry: &Entry, version: &Version, build: &BuildProvenance) -> Result<Ran> {
     let mut json = Json::parse(&entry.text)?;
     if let Json::Object(fields) = &mut json {
         for (_, value) in fields.iter_mut().filter(|(key, _)| key == "model") {
@@ -245,13 +252,19 @@ fn run(entry: &Entry, version: &Version, build: &BuildProvenance) -> Result<(Vec
             version.check
         )));
     };
+    // A version may not have promised yet what a later one repaired. Its check is a hypothesis then, and all checks count.
+    let promised = check.kind == INVARIANT;
     let failed = report
         .checks
         .iter()
-        .filter(|c| c.kind == INVARIANT && c.status() == "fail")
+        .filter(|c| (c.kind == INVARIANT || !promised) && c.status() == "fail")
         .map(|c| c.id.to_string())
         .collect();
-    Ok((failed, check.status().to_string()))
+    Ok(Ran {
+        failed,
+        status: check.status().to_string(),
+        promised,
+    })
 }
 
 /// The entries a path names: one file, or every `.json` file of a directory in the order of their names.
@@ -287,8 +300,13 @@ pub fn corpus_check(path: &str, build: &BuildProvenance) -> Result<Checked> {
     let mut met = 0;
     for entry in &entries {
         let mut holds = true;
-        let mut say = |version: &Version, wanted: &str, failed: Vec<String>, status: String| {
-            // The affected version fails its check and no other; the fixed one exercises its check and fails none.
+        let mut say = |version: &Version, wanted: &str, ran: Ran| {
+            let Ran {
+                failed,
+                status,
+                promised,
+            } = ran;
+            // The affected version fails its check and no other that counts; the fixed one exercises its check and fails none.
             let ok = status == wanted
                 && match wanted {
                     "fail" => failed == [version.check.clone()],
@@ -300,19 +318,21 @@ pub fn corpus_check(path: &str, build: &BuildProvenance) -> Result<Checked> {
                 some => some.join(" "),
             };
             lines.push(format!(
-                "{} {} on {}: {} expected {wanted}, found {status}; failing invariants: {failed}",
+                "{} {} on {}: {} expected {wanted}, found {status}; failing {}: {failed}",
                 if ok { "met" } else { "NOT MET" },
                 entry.finding,
                 version.model,
                 version.check,
+                match promised {
+                    true => "invariants",
+                    false => "checks, promised by this version or not",
+                },
             ));
         };
-        let (failed, status) = run(entry, &entry.affected, build)?;
-        say(&entry.affected, "fail", failed, status);
+        say(&entry.affected, "fail", run(entry, &entry.affected, build)?);
         match &entry.fixed {
             Some(version) => {
-                let (failed, status) = run(entry, version, build)?;
-                say(version, "pass", failed, status);
+                say(version, "pass", run(entry, version, build)?);
             }
             None => lines.push(format!(
                 "# {}: no version has a fix, so only the failure is checked",

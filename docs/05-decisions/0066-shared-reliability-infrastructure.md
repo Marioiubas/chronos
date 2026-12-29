@@ -188,6 +188,8 @@ The test suite checks them on every run.
 - **One scenario, two models.** The same file runs on the affected and the fixed version, with only the model's name changed.
 - **The failure must be the recorded one.** The affected version fails its check and no other. The fixed one fails
   none, and must really exercise its check.
+- **Added on 2026-12-29: a check that the affected version had not promised yet** ([EXP-0105](../06-experiments/EXP-0105-neuralsurgeon-campaign-triage.md)). Its model asks it as a hypothesis, which used to count for nothing here. Such an entry is met if that check fails and no
+  other check does, promised or not. That is stricter than for a promised one, and the output says which was applied.
 - **The revision must be the model's.** An entry that names another source revision than the model was read from is refused.
 - **C1-1 has no fixed version**, so only its failure is checked.
 - **Real runs of rc.4 to rc.7 are not committed.** The entries give the digests of the kept observations, read on

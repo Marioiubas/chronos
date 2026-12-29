@@ -1,0 +1,172 @@
+# chronos-results/1 experiment=adapters-one-adapter-two-names runs=10 revision=96eb9b69e5afb42bbb42792505a88aed284e9dcf tree=clean sources=57015b9b3e825fe9e7fe0ce3c1f11b24ed96baeef9c11526715e526e058fb979 rust=1.97.0
+observation,run,property,kind,predicted,observed,verdict
+adapters-one-adapter-two-names-6f4e202-run-1,1,outcome,outcome,1:0 2:0 3:0 a@1=x,1:0 2:0 3:0 a@1=x,agree
+adapters-one-adapter-two-names-6f4e202-run-1,1,n1-final-name-is-complete,invariant,"holds (10 pass, 0 fail, 0 not exercised)",pass,agree
+adapters-one-adapter-two-names-6f4e202-run-1,1,n2-resumed-as-uninterrupted,invariant,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-1,1,n3-newest-complete-snapshot,invariant,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-1,1,n4-missing-steps-are-counted,hypothesis,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-1,1,n5-clean-means-all-was-seen,hypothesis,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-1,1,n6-one-run-per-directory,hypothesis,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-1,1,n7-registered-is-there,invariant,"holds (10 pass, 0 fail, 0 not exercised)",pass,agree
+adapters-one-adapter-two-names-6f4e202-run-1,1,n8-adapter-has-its-files,invariant,"fails (0 pass, 10 fail, 0 not exercised)",fail,reproduced
+adapters-one-adapter-two-names-6f4e202-run-1,1,commands_started,measurement,3..3,3,agree
+adapters-one-adapter-two-names-6f4e202-run-1,1,processes_killed,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-1,1,run_directories,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-1,1,steps_trained,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-1,1,resumed_steps_unlike,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-1,1,adapters_registered,measurement,1..1,1,agree
+adapters-one-adapter-two-names-6f4e202-run-1,1,adapters_without_files_at_the_end,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-1,1,faults_not_struck,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-10,10,outcome,outcome,1:0 2:0 3:0 a@1=x,1:0 2:0 3:0 a@1=x,agree
+adapters-one-adapter-two-names-6f4e202-run-10,10,n1-final-name-is-complete,invariant,"holds (10 pass, 0 fail, 0 not exercised)",pass,agree
+adapters-one-adapter-two-names-6f4e202-run-10,10,n2-resumed-as-uninterrupted,invariant,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-10,10,n3-newest-complete-snapshot,invariant,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-10,10,n4-missing-steps-are-counted,hypothesis,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-10,10,n5-clean-means-all-was-seen,hypothesis,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-10,10,n6-one-run-per-directory,hypothesis,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-10,10,n7-registered-is-there,invariant,"holds (10 pass, 0 fail, 0 not exercised)",pass,agree
+adapters-one-adapter-two-names-6f4e202-run-10,10,n8-adapter-has-its-files,invariant,"fails (0 pass, 10 fail, 0 not exercised)",fail,reproduced
+adapters-one-adapter-two-names-6f4e202-run-10,10,commands_started,measurement,3..3,3,agree
+adapters-one-adapter-two-names-6f4e202-run-10,10,processes_killed,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-10,10,run_directories,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-10,10,steps_trained,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-10,10,resumed_steps_unlike,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-10,10,adapters_registered,measurement,1..1,1,agree
+adapters-one-adapter-two-names-6f4e202-run-10,10,adapters_without_files_at_the_end,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-10,10,faults_not_struck,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-2,2,outcome,outcome,1:0 2:0 3:0 a@1=x,1:0 2:0 3:0 a@1=x,agree
+adapters-one-adapter-two-names-6f4e202-run-2,2,n1-final-name-is-complete,invariant,"holds (10 pass, 0 fail, 0 not exercised)",pass,agree
+adapters-one-adapter-two-names-6f4e202-run-2,2,n2-resumed-as-uninterrupted,invariant,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-2,2,n3-newest-complete-snapshot,invariant,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-2,2,n4-missing-steps-are-counted,hypothesis,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-2,2,n5-clean-means-all-was-seen,hypothesis,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-2,2,n6-one-run-per-directory,hypothesis,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-2,2,n7-registered-is-there,invariant,"holds (10 pass, 0 fail, 0 not exercised)",pass,agree
+adapters-one-adapter-two-names-6f4e202-run-2,2,n8-adapter-has-its-files,invariant,"fails (0 pass, 10 fail, 0 not exercised)",fail,reproduced
+adapters-one-adapter-two-names-6f4e202-run-2,2,commands_started,measurement,3..3,3,agree
+adapters-one-adapter-two-names-6f4e202-run-2,2,processes_killed,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-2,2,run_directories,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-2,2,steps_trained,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-2,2,resumed_steps_unlike,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-2,2,adapters_registered,measurement,1..1,1,agree
+adapters-one-adapter-two-names-6f4e202-run-2,2,adapters_without_files_at_the_end,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-2,2,faults_not_struck,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-3,3,outcome,outcome,1:0 2:0 3:0 a@1=x,1:0 2:0 3:0 a@1=x,agree
+adapters-one-adapter-two-names-6f4e202-run-3,3,n1-final-name-is-complete,invariant,"holds (10 pass, 0 fail, 0 not exercised)",pass,agree
+adapters-one-adapter-two-names-6f4e202-run-3,3,n2-resumed-as-uninterrupted,invariant,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-3,3,n3-newest-complete-snapshot,invariant,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-3,3,n4-missing-steps-are-counted,hypothesis,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-3,3,n5-clean-means-all-was-seen,hypothesis,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-3,3,n6-one-run-per-directory,hypothesis,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-3,3,n7-registered-is-there,invariant,"holds (10 pass, 0 fail, 0 not exercised)",pass,agree
+adapters-one-adapter-two-names-6f4e202-run-3,3,n8-adapter-has-its-files,invariant,"fails (0 pass, 10 fail, 0 not exercised)",fail,reproduced
+adapters-one-adapter-two-names-6f4e202-run-3,3,commands_started,measurement,3..3,3,agree
+adapters-one-adapter-two-names-6f4e202-run-3,3,processes_killed,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-3,3,run_directories,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-3,3,steps_trained,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-3,3,resumed_steps_unlike,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-3,3,adapters_registered,measurement,1..1,1,agree
+adapters-one-adapter-two-names-6f4e202-run-3,3,adapters_without_files_at_the_end,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-3,3,faults_not_struck,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-4,4,outcome,outcome,1:0 2:0 3:0 a@1=x,1:0 2:0 3:0 a@1=x,agree
+adapters-one-adapter-two-names-6f4e202-run-4,4,n1-final-name-is-complete,invariant,"holds (10 pass, 0 fail, 0 not exercised)",pass,agree
+adapters-one-adapter-two-names-6f4e202-run-4,4,n2-resumed-as-uninterrupted,invariant,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-4,4,n3-newest-complete-snapshot,invariant,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-4,4,n4-missing-steps-are-counted,hypothesis,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-4,4,n5-clean-means-all-was-seen,hypothesis,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-4,4,n6-one-run-per-directory,hypothesis,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-4,4,n7-registered-is-there,invariant,"holds (10 pass, 0 fail, 0 not exercised)",pass,agree
+adapters-one-adapter-two-names-6f4e202-run-4,4,n8-adapter-has-its-files,invariant,"fails (0 pass, 10 fail, 0 not exercised)",fail,reproduced
+adapters-one-adapter-two-names-6f4e202-run-4,4,commands_started,measurement,3..3,3,agree
+adapters-one-adapter-two-names-6f4e202-run-4,4,processes_killed,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-4,4,run_directories,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-4,4,steps_trained,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-4,4,resumed_steps_unlike,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-4,4,adapters_registered,measurement,1..1,1,agree
+adapters-one-adapter-two-names-6f4e202-run-4,4,adapters_without_files_at_the_end,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-4,4,faults_not_struck,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-5,5,outcome,outcome,1:0 2:0 3:0 a@1=x,1:0 2:0 3:0 a@1=x,agree
+adapters-one-adapter-two-names-6f4e202-run-5,5,n1-final-name-is-complete,invariant,"holds (10 pass, 0 fail, 0 not exercised)",pass,agree
+adapters-one-adapter-two-names-6f4e202-run-5,5,n2-resumed-as-uninterrupted,invariant,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-5,5,n3-newest-complete-snapshot,invariant,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-5,5,n4-missing-steps-are-counted,hypothesis,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-5,5,n5-clean-means-all-was-seen,hypothesis,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-5,5,n6-one-run-per-directory,hypothesis,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-5,5,n7-registered-is-there,invariant,"holds (10 pass, 0 fail, 0 not exercised)",pass,agree
+adapters-one-adapter-two-names-6f4e202-run-5,5,n8-adapter-has-its-files,invariant,"fails (0 pass, 10 fail, 0 not exercised)",fail,reproduced
+adapters-one-adapter-two-names-6f4e202-run-5,5,commands_started,measurement,3..3,3,agree
+adapters-one-adapter-two-names-6f4e202-run-5,5,processes_killed,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-5,5,run_directories,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-5,5,steps_trained,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-5,5,resumed_steps_unlike,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-5,5,adapters_registered,measurement,1..1,1,agree
+adapters-one-adapter-two-names-6f4e202-run-5,5,adapters_without_files_at_the_end,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-5,5,faults_not_struck,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-6,6,outcome,outcome,1:0 2:0 3:0 a@1=x,1:0 2:0 3:0 a@1=x,agree
+adapters-one-adapter-two-names-6f4e202-run-6,6,n1-final-name-is-complete,invariant,"holds (10 pass, 0 fail, 0 not exercised)",pass,agree
+adapters-one-adapter-two-names-6f4e202-run-6,6,n2-resumed-as-uninterrupted,invariant,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-6,6,n3-newest-complete-snapshot,invariant,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-6,6,n4-missing-steps-are-counted,hypothesis,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-6,6,n5-clean-means-all-was-seen,hypothesis,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-6,6,n6-one-run-per-directory,hypothesis,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-6,6,n7-registered-is-there,invariant,"holds (10 pass, 0 fail, 0 not exercised)",pass,agree
+adapters-one-adapter-two-names-6f4e202-run-6,6,n8-adapter-has-its-files,invariant,"fails (0 pass, 10 fail, 0 not exercised)",fail,reproduced
+adapters-one-adapter-two-names-6f4e202-run-6,6,commands_started,measurement,3..3,3,agree
+adapters-one-adapter-two-names-6f4e202-run-6,6,processes_killed,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-6,6,run_directories,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-6,6,steps_trained,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-6,6,resumed_steps_unlike,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-6,6,adapters_registered,measurement,1..1,1,agree
+adapters-one-adapter-two-names-6f4e202-run-6,6,adapters_without_files_at_the_end,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-6,6,faults_not_struck,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-7,7,outcome,outcome,1:0 2:0 3:0 a@1=x,1:0 2:0 3:0 a@1=x,agree
+adapters-one-adapter-two-names-6f4e202-run-7,7,n1-final-name-is-complete,invariant,"holds (10 pass, 0 fail, 0 not exercised)",pass,agree
+adapters-one-adapter-two-names-6f4e202-run-7,7,n2-resumed-as-uninterrupted,invariant,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-7,7,n3-newest-complete-snapshot,invariant,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-7,7,n4-missing-steps-are-counted,hypothesis,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-7,7,n5-clean-means-all-was-seen,hypothesis,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-7,7,n6-one-run-per-directory,hypothesis,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-7,7,n7-registered-is-there,invariant,"holds (10 pass, 0 fail, 0 not exercised)",pass,agree
+adapters-one-adapter-two-names-6f4e202-run-7,7,n8-adapter-has-its-files,invariant,"fails (0 pass, 10 fail, 0 not exercised)",fail,reproduced
+adapters-one-adapter-two-names-6f4e202-run-7,7,commands_started,measurement,3..3,3,agree
+adapters-one-adapter-two-names-6f4e202-run-7,7,processes_killed,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-7,7,run_directories,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-7,7,steps_trained,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-7,7,resumed_steps_unlike,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-7,7,adapters_registered,measurement,1..1,1,agree
+adapters-one-adapter-two-names-6f4e202-run-7,7,adapters_without_files_at_the_end,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-7,7,faults_not_struck,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-8,8,outcome,outcome,1:0 2:0 3:0 a@1=x,1:0 2:0 3:0 a@1=x,agree
+adapters-one-adapter-two-names-6f4e202-run-8,8,n1-final-name-is-complete,invariant,"holds (10 pass, 0 fail, 0 not exercised)",pass,agree
+adapters-one-adapter-two-names-6f4e202-run-8,8,n2-resumed-as-uninterrupted,invariant,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-8,8,n3-newest-complete-snapshot,invariant,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-8,8,n4-missing-steps-are-counted,hypothesis,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-8,8,n5-clean-means-all-was-seen,hypothesis,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-8,8,n6-one-run-per-directory,hypothesis,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-8,8,n7-registered-is-there,invariant,"holds (10 pass, 0 fail, 0 not exercised)",pass,agree
+adapters-one-adapter-two-names-6f4e202-run-8,8,n8-adapter-has-its-files,invariant,"fails (0 pass, 10 fail, 0 not exercised)",fail,reproduced
+adapters-one-adapter-two-names-6f4e202-run-8,8,commands_started,measurement,3..3,3,agree
+adapters-one-adapter-two-names-6f4e202-run-8,8,processes_killed,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-8,8,run_directories,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-8,8,steps_trained,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-8,8,resumed_steps_unlike,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-8,8,adapters_registered,measurement,1..1,1,agree
+adapters-one-adapter-two-names-6f4e202-run-8,8,adapters_without_files_at_the_end,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-8,8,faults_not_struck,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-9,9,outcome,outcome,1:0 2:0 3:0 a@1=x,1:0 2:0 3:0 a@1=x,agree
+adapters-one-adapter-two-names-6f4e202-run-9,9,n1-final-name-is-complete,invariant,"holds (10 pass, 0 fail, 0 not exercised)",pass,agree
+adapters-one-adapter-two-names-6f4e202-run-9,9,n2-resumed-as-uninterrupted,invariant,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-9,9,n3-newest-complete-snapshot,invariant,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-9,9,n4-missing-steps-are-counted,hypothesis,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-9,9,n5-clean-means-all-was-seen,hypothesis,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-9,9,n6-one-run-per-directory,hypothesis,"not_exercised (0 pass, 0 fail, 10 not exercised)",not_exercised,not_exercised
+adapters-one-adapter-two-names-6f4e202-run-9,9,n7-registered-is-there,invariant,"holds (10 pass, 0 fail, 0 not exercised)",pass,agree
+adapters-one-adapter-two-names-6f4e202-run-9,9,n8-adapter-has-its-files,invariant,"fails (0 pass, 10 fail, 0 not exercised)",fail,reproduced
+adapters-one-adapter-two-names-6f4e202-run-9,9,commands_started,measurement,3..3,3,agree
+adapters-one-adapter-two-names-6f4e202-run-9,9,processes_killed,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-9,9,run_directories,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-9,9,steps_trained,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-9,9,resumed_steps_unlike,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-9,9,adapters_registered,measurement,1..1,1,agree
+adapters-one-adapter-two-names-6f4e202-run-9,9,adapters_without_files_at_the_end,measurement,0..0,0,agree
+adapters-one-adapter-two-names-6f4e202-run-9,9,faults_not_struck,measurement,0..0,0,agree

@@ -1,0 +1,62 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "trial-killed-after-loading-found",
+  "model": "neuralsurgeon-run-6f4e202",
+  "scenario": "trial-killed-after-loading-found",
+  "seed": 1,
+  "conditions": {
+    "jitter": 0,
+    "loss": 0
+  },
+  "cluster": {
+    "nodes": 3,
+    "steps": 8,
+    "snapshot_every": 2,
+    "keep_snapshots": 2,
+    "flush_every": 3,
+    "scheduler": "cosine"
+  },
+  "horizon": 1000,
+  "workload": [
+    {
+      "at": 1,
+      "node": "n1",
+      "train": {
+        "run": "r"
+      }
+    },
+    {
+      "at": 41,
+      "node": "n2",
+      "resume": {
+        "from": "r",
+        "run": "again"
+      }
+    },
+    {
+      "at": 201,
+      "node": "n1",
+      "resume": {
+        "from": "again",
+        "run": "more"
+      }
+    }
+  ],
+  "faults": [
+    {
+      "at": 1,
+      "kind": "kill",
+      "node": "n1",
+      "after": "open-state",
+      "number": 4
+    },
+    {
+      "at": 1,
+      "kind": "kill",
+      "node": "n2",
+      "number": 1,
+      "before": "pick-name"
+    }
+  ],
+  "description": "A trial of a cause (EXP-0105), not part of the campaign. two-writers-resumed-while-it-trains-cosine, with the resume killed when it has loaded its snapshot and before it has a directory."
+}

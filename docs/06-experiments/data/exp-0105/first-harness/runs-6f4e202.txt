@@ -1,0 +1,81 @@
+small-analyzed-while-it-trains 1: success 1:0 2:0 r:ok/0-7/lost-0/bad-step-7 fails: n5
+small-analyzed-while-it-trains 2: success 1:0 2:0 r:ok/0-7/lost-0/bad-step-7 fails: n5
+small-analyzed-while-it-trains 3: success 1:0 2:0 r:ok/0-7/lost-0/bad-step-7 fails: n5
+small-analyzed-while-it-trains 4: success 1:0 2:0 r:ok/0-7/lost-0/bad-step-7 fails: n5
+small-analyzed-while-it-trains 5: success 1:0 2:0 r:ok/0-7/lost-0/bad-step-7 fails: n5
+small-analyzed-while-it-trains 6: success 1:0 2:0 r:ok/0-7/lost-0/bad-step-7 fails: n5
+small-analyzed-while-it-trains 7: success 1:0 2:0 r:ok/0-7/lost-0/bad-step-7 fails: n5
+small-analyzed-while-it-trains 8: success 1:0 2:0 r:ok/0-7/lost-0/bad-step-7 fails: n5
+small-analyzed-while-it-trains 9: success 1:0 2:0 r:ok/0-7/lost-0/bad-step-7 fails: n5
+small-analyzed-while-it-trains 10: success 1:0 2:0 r:ok/0-7/lost-0/bad-step-7 fails: n5
+small-gap-on-a-full-disk 1: success 1:0 r:ok/0-2,6/lost-0/none fails: n4 n5
+small-gap-on-a-full-disk 2: success 1:0 r:ok/0-2,6/lost-0/none fails: n4 n5
+small-gap-on-a-full-disk 3: success 1:0 r:ok/0-2,6/lost-0/none fails: n4 n5
+small-gap-on-a-full-disk 4: success 1:0 r:ok/0-2,6/lost-0/none fails: n4 n5
+small-gap-on-a-full-disk 5: success 1:0 r:ok/0-2,6/lost-0/none fails: n4 n5
+small-gap-on-a-full-disk 6: success 1:0 r:ok/0-2,6/lost-0/none fails: n4 n5
+small-gap-on-a-full-disk 7: success 1:0 r:ok/0-2,6/lost-0/none fails: n4 n5
+small-gap-on-a-full-disk 8: success 1:0 r:ok/0-2,6/lost-0/none fails: n4 n5
+small-gap-on-a-full-disk 9: success 1:0 r:ok/0-2,6/lost-0/none fails: n4 n5
+small-gap-on-a-full-disk 10: success 1:0 r:ok/0-2,6/lost-0/none fails: n4 n5
+small-killed-between-two-files 1: success 1:killed q:ok/0-5/lost-0/- fails: n4
+small-killed-between-two-files 2: success 1:killed q:ok/0-5/lost-0/- fails: n4
+small-killed-between-two-files 3: success 1:killed q:ok/0-5/lost-0/- fails: n4
+small-killed-between-two-files 4: success 1:killed q:ok/0-5/lost-0/- fails: n4
+small-killed-between-two-files 5: success 1:killed q:ok/0-5/lost-0/- fails: n4
+small-killed-between-two-files 6: success 1:killed q:ok/0-5/lost-0/- fails: n4
+small-killed-between-two-files 7: success 1:killed q:ok/0-5/lost-0/- fails: n4
+small-killed-between-two-files 8: success 1:killed q:ok/0-5/lost-0/- fails: n4
+small-killed-between-two-files 9: success 1:killed q:ok/0-5/lost-0/- fails: n4
+small-killed-between-two-files 10: success 1:killed q:ok/0-5/lost-0/- fails: n4
+small-one-adapter-two-names 1: success 1:0 2:1 a@1=x fails: n8
+small-one-adapter-two-names 2: success 1:0 2:1 a@1=x fails: n8
+small-one-adapter-two-names 3: success 1:0 2:1 a@1=x fails: n8
+small-one-adapter-two-names 4: success 1:0 2:1 a@1=x fails: n8
+small-one-adapter-two-names 5: success 1:0 2:1 a@1=x fails: n8
+small-one-adapter-two-names 6: success 1:0 2:1 a@1=x fails: n8
+small-one-adapter-two-names 7: success 1:0 2:1 a@1=x fails: n8
+small-one-adapter-two-names 8: success 1:0 2:1 a@1=x fails: n8
+small-one-adapter-two-names 9: success 1:0 2:1 a@1=x fails: n8
+small-one-adapter-two-names 10: success 1:0 2:1 a@1=x fails: n8
+small-resumed-with-scheduler 1: success 1:0 2:0 more:ok/1/lost-0/none r:ok/0-1/lost-0/none fails: n2
+small-resumed-with-scheduler 2: success 1:0 2:0 more:ok/1/lost-0/none r:ok/0-1/lost-0/none fails: n2
+small-resumed-with-scheduler 3: success 1:0 2:0 more:ok/1/lost-0/none r:ok/0-1/lost-0/none fails: n2
+small-resumed-with-scheduler 4: success 1:0 2:0 more:ok/1/lost-0/none r:ok/0-1/lost-0/none fails: n2
+small-resumed-with-scheduler 5: success 1:0 2:0 more:ok/1/lost-0/none r:ok/0-1/lost-0/none fails: n2
+small-resumed-with-scheduler 6: success 1:0 2:0 more:ok/1/lost-0/none r:ok/0-1/lost-0/none fails: n2
+small-resumed-with-scheduler 7: success 1:0 2:0 more:ok/1/lost-0/none r:ok/0-1/lost-0/none fails: n2
+small-resumed-with-scheduler 8: success 1:0 2:0 more:ok/1/lost-0/none r:ok/0-1/lost-0/none fails: n2
+small-resumed-with-scheduler 9: success 1:0 2:0 more:ok/1/lost-0/none r:ok/0-1/lost-0/none fails: n2
+small-resumed-with-scheduler 10: success 1:0 2:0 more:ok/1/lost-0/none r:ok/0-1/lost-0/none fails: n2
+small-two-adapters-one-name 1: success 1:0 2:0 a@1=x a@1=y fails: n7
+small-two-adapters-one-name 2: success 1:0 2:0 a@1=x a@1=y fails: n7
+small-two-adapters-one-name 3: success 1:0 2:0 a@1=x a@1=y fails: n7
+small-two-adapters-one-name 4: success 1:0 2:0 a@1=x a@1=y fails: n7
+small-two-adapters-one-name 5: success 1:0 2:0 a@1=x a@1=y fails: n7
+small-two-adapters-one-name 6: success 1:0 2:0 a@1=x a@1=y fails: n7
+small-two-adapters-one-name 7: success 1:0 2:0 a@1=x a@1=y fails: n7
+small-two-adapters-one-name 8: success 1:0 2:0 a@1=x a@1=y fails: n7
+small-two-adapters-one-name 9: success 1:0 2:0 a@1=x a@1=y fails: n7
+small-two-adapters-one-name 10: success 1:0 2:0 a@1=x a@1=y fails: n7
+small-two-resumes-one-name 1: success 1:0 2:0 3:1 again:ok/-/lost-0/none r:ok/0/lost-0/none fails: n6
+small-two-resumes-one-name 2: success 1:0 2:0 3:1 again:ok/-/lost-0/none r:ok/0/lost-0/none fails: n6
+small-two-resumes-one-name 3: success 1:0 2:0 3:1 again:ok/-/lost-0/none r:ok/0/lost-0/none fails: n6
+small-two-resumes-one-name 4: success 1:0 2:0 3:1 again:ok/-/lost-0/none r:ok/0/lost-0/none fails: n6
+small-two-resumes-one-name 5: success 1:0 2:0 3:1 again:ok/-/lost-0/none r:ok/0/lost-0/none fails: n6
+small-two-resumes-one-name 6: success 1:0 2:0 3:1 again:ok/-/lost-0/none r:ok/0/lost-0/none fails: n6
+small-two-resumes-one-name 7: success 1:0 2:0 3:1 again:ok/-/lost-0/none r:ok/0/lost-0/none fails: n6
+small-two-resumes-one-name 8: success 1:0 2:0 3:1 again:ok/-/lost-0/none r:ok/0/lost-0/none fails: n6
+small-two-resumes-one-name 9: success 1:0 2:0 3:1 again:ok/-/lost-0/none r:ok/0/lost-0/none fails: n6
+small-two-resumes-one-name 10: success 1:0 2:0 3:1 again:ok/-/lost-0/none r:ok/0/lost-0/none fails: n6
+small-two-writers-of-findings 1: success 1:0 2:1 r:ok/0-7/lost-0/bad-step-7 fails: n1
+small-two-writers-of-findings 2: success 1:0 2:1 r:ok/0-7/lost-0/bad-step-7 fails: n1
+small-two-writers-of-findings 3: success 1:0 2:1 r:ok/0-7/lost-0/bad-step-7 fails: n1
+small-two-writers-of-findings 4: success 1:0 2:1 r:ok/0-7/lost-0/bad-step-7 fails: n1
+small-two-writers-of-findings 5: success 1:0 2:1 r:ok/0-7/lost-0/bad-step-7 fails: n1
+small-two-writers-of-findings 6: success 1:0 2:1 r:ok/0-7/lost-0/bad-step-7 fails: n1
+small-two-writers-of-findings 7: success 1:0 2:1 r:ok/0-7/lost-0/bad-step-7 fails: n1
+small-two-writers-of-findings 8: success 1:0 2:1 r:ok/0-7/lost-0/bad-step-7 fails: n1
+small-two-writers-of-findings 9: success 1:0 2:1 r:ok/0-7/lost-0/bad-step-7 fails: n1
+small-two-writers-of-findings 10: success 1:0 2:1 r:ok/0-7/lost-0/bad-step-7 fails: n1
+exit 0

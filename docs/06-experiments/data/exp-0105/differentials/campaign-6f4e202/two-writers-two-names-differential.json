@@ -1,0 +1,1702 @@
+{
+  "schema": "chronos-differential/1",
+  "evidence_class": "comparison of a simulated result with an implementation test",
+  "name": "two-writers-two-names",
+  "model": "neuralsurgeon-run-6f4e202",
+  "model_source": "neuralsurgeon@6f4e202382d7b98fb6249fb90953b52b5bff42d5471436ad369a3bf9d4aab941 (main on 2026-12-20, not released)",
+  "system_revision": "6f4e202382d7b98fb6249fb90953b52b5bff42d5471436ad369a3bf9d4aab941",
+  "prediction": {
+    "file": "two-writers-two-names-prediction.json",
+    "sha256": "66b891878eb4f7af828e54448ea5dd07ba5f3f37acfa19a1a8820a1b915eb5ab",
+    "runs": 10
+  },
+  "observations": [
+    {
+      "name": "two-writers-two-names-6f4e202-run-1",
+      "file": "run-1.json",
+      "sha256": "257c85579ef9ab3386214054f9d213239cd7c6ceff4af5d685c39eb2fc01d6f8",
+      "evidence_class": "implementation test (NeuralSurgeon, local host)",
+      "harness": "neuralsurgeon tests/chronos-run",
+      "harness_revision": "ba7369e2171161b165c14fc17083ce2eeb5cba788bda43e8b32c378372beb6a5",
+      "time_mapping": "1 tick = one step of each thread, 1 s on the processes' clock; the coordinator lets one thread at a time go on",
+      "injected": [
+        "kill before write-snapshot 4 of command 1 at tick 25",
+        "kill after open-scalars 2 of command 2 at tick 48"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "two-writers-two-names-6f4e202-run-10",
+      "file": "run-10.json",
+      "sha256": "22b039a7a8b649e3a1fd99dd14eb40866393f688dadfac9e3ab7d6537be5b8c3",
+      "evidence_class": "implementation test (NeuralSurgeon, local host)",
+      "harness": "neuralsurgeon tests/chronos-run",
+      "harness_revision": "ba7369e2171161b165c14fc17083ce2eeb5cba788bda43e8b32c378372beb6a5",
+      "time_mapping": "1 tick = one step of each thread, 1 s on the processes' clock; the coordinator lets one thread at a time go on",
+      "injected": [
+        "kill before write-snapshot 4 of command 1 at tick 25",
+        "kill after open-scalars 2 of command 2 at tick 48"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "two-writers-two-names-6f4e202-run-2",
+      "file": "run-2.json",
+      "sha256": "14cba3042938e33d766333dbc412ef5ee956c620bf9fd86bb083895e54e0bb29",
+      "evidence_class": "implementation test (NeuralSurgeon, local host)",
+      "harness": "neuralsurgeon tests/chronos-run",
+      "harness_revision": "ba7369e2171161b165c14fc17083ce2eeb5cba788bda43e8b32c378372beb6a5",
+      "time_mapping": "1 tick = one step of each thread, 1 s on the processes' clock; the coordinator lets one thread at a time go on",
+      "injected": [
+        "kill before write-snapshot 4 of command 1 at tick 25",
+        "kill after open-scalars 2 of command 2 at tick 48"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "two-writers-two-names-6f4e202-run-3",
+      "file": "run-3.json",
+      "sha256": "73a859c5e3cb1e4132bb418eb183e275888be4f0894ec99d4c4bc441b40328d5",
+      "evidence_class": "implementation test (NeuralSurgeon, local host)",
+      "harness": "neuralsurgeon tests/chronos-run",
+      "harness_revision": "ba7369e2171161b165c14fc17083ce2eeb5cba788bda43e8b32c378372beb6a5",
+      "time_mapping": "1 tick = one step of each thread, 1 s on the processes' clock; the coordinator lets one thread at a time go on",
+      "injected": [
+        "kill before write-snapshot 4 of command 1 at tick 25",
+        "kill after open-scalars 2 of command 2 at tick 48"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "two-writers-two-names-6f4e202-run-4",
+      "file": "run-4.json",
+      "sha256": "c3adeba092b7bedc62a1f70b59433694b6a5e427ae5e0bcfa5babdcf548e08db",
+      "evidence_class": "implementation test (NeuralSurgeon, local host)",
+      "harness": "neuralsurgeon tests/chronos-run",
+      "harness_revision": "ba7369e2171161b165c14fc17083ce2eeb5cba788bda43e8b32c378372beb6a5",
+      "time_mapping": "1 tick = one step of each thread, 1 s on the processes' clock; the coordinator lets one thread at a time go on",
+      "injected": [
+        "kill before write-snapshot 4 of command 1 at tick 25",
+        "kill after open-scalars 2 of command 2 at tick 48"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "two-writers-two-names-6f4e202-run-5",
+      "file": "run-5.json",
+      "sha256": "861b5e3631d1597c4d43c08f5c1634030a84fcb51784f6b8a8c90c667b25e7c1",
+      "evidence_class": "implementation test (NeuralSurgeon, local host)",
+      "harness": "neuralsurgeon tests/chronos-run",
+      "harness_revision": "ba7369e2171161b165c14fc17083ce2eeb5cba788bda43e8b32c378372beb6a5",
+      "time_mapping": "1 tick = one step of each thread, 1 s on the processes' clock; the coordinator lets one thread at a time go on",
+      "injected": [
+        "kill before write-snapshot 4 of command 1 at tick 25",
+        "kill after open-scalars 2 of command 2 at tick 48"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "two-writers-two-names-6f4e202-run-6",
+      "file": "run-6.json",
+      "sha256": "5edd2873a1cc514aa0a36adbbfe15977dd887ae47011173b4f436703247dcab6",
+      "evidence_class": "implementation test (NeuralSurgeon, local host)",
+      "harness": "neuralsurgeon tests/chronos-run",
+      "harness_revision": "ba7369e2171161b165c14fc17083ce2eeb5cba788bda43e8b32c378372beb6a5",
+      "time_mapping": "1 tick = one step of each thread, 1 s on the processes' clock; the coordinator lets one thread at a time go on",
+      "injected": [
+        "kill before write-snapshot 4 of command 1 at tick 25",
+        "kill after open-scalars 2 of command 2 at tick 48"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "two-writers-two-names-6f4e202-run-7",
+      "file": "run-7.json",
+      "sha256": "e32a46453ebfc43c4d15876baf09541eab4951b36002b1c6de36c59cb0ec43aa",
+      "evidence_class": "implementation test (NeuralSurgeon, local host)",
+      "harness": "neuralsurgeon tests/chronos-run",
+      "harness_revision": "ba7369e2171161b165c14fc17083ce2eeb5cba788bda43e8b32c378372beb6a5",
+      "time_mapping": "1 tick = one step of each thread, 1 s on the processes' clock; the coordinator lets one thread at a time go on",
+      "injected": [
+        "kill before write-snapshot 4 of command 1 at tick 25",
+        "kill after open-scalars 2 of command 2 at tick 48"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "two-writers-two-names-6f4e202-run-8",
+      "file": "run-8.json",
+      "sha256": "f09c18bf12319cca09c53e345e479071d8f28eb1025e83dda1423b9af901222b",
+      "evidence_class": "implementation test (NeuralSurgeon, local host)",
+      "harness": "neuralsurgeon tests/chronos-run",
+      "harness_revision": "ba7369e2171161b165c14fc17083ce2eeb5cba788bda43e8b32c378372beb6a5",
+      "time_mapping": "1 tick = one step of each thread, 1 s on the processes' clock; the coordinator lets one thread at a time go on",
+      "injected": [
+        "kill before write-snapshot 4 of command 1 at tick 25",
+        "kill after open-scalars 2 of command 2 at tick 48"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "two-writers-two-names-6f4e202-run-9",
+      "file": "run-9.json",
+      "sha256": "32fef125de0ad81a42ff1f17670cbab11d8445a07589d5a78f4105fb529cb96a",
+      "evidence_class": "implementation test (NeuralSurgeon, local host)",
+      "harness": "neuralsurgeon tests/chronos-run",
+      "harness_revision": "ba7369e2171161b165c14fc17083ce2eeb5cba788bda43e8b32c378372beb6a5",
+      "time_mapping": "1 tick = one step of each thread, 1 s on the processes' clock; the coordinator lets one thread at a time go on",
+      "injected": [
+        "kill before write-snapshot 4 of command 1 at tick 25",
+        "kill after open-scalars 2 of command 2 at tick 48"
+      ],
+      "runs": 1
+    }
+  ],
+  "summary": {
+    "agree": 130,
+    "reproduced": 10,
+    "discrepancy": 0,
+    "not_observable": 0,
+    "not_exercised": 30
+  },
+  "discrepancies": 0,
+  "verdicts": [
+    {
+      "observation": "two-writers-two-names-6f4e202-run-1",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:killed 2:killed 3:0 again:ok/3-7/lost-0/none q:ok/0-5/lost-0/- r:running/0-2/lost-0/-",
+      "observed": "1:killed 2:killed 3:0 again:ok/3-7/lost-0/none q:ok/0-5/lost-0/- r:running/0-2/lost-0/-",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-1",
+      "run": 1,
+      "property": "n1-final-name-is-complete",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-1",
+      "run": 1,
+      "property": "n2-resumed-as-uninterrupted",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-1",
+      "run": 1,
+      "property": "n3-newest-complete-snapshot",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-1",
+      "run": 1,
+      "property": "n4-missing-steps-are-counted",
+      "kind": "hypothesis",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-1",
+      "run": 1,
+      "property": "n5-clean-means-all-was-seen",
+      "kind": "hypothesis",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-1",
+      "run": 1,
+      "property": "n6-one-run-per-directory",
+      "kind": "hypothesis",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-1",
+      "run": 1,
+      "property": "n7-registered-is-there",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-1",
+      "run": 1,
+      "property": "n8-adapter-has-its-files",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-1",
+      "run": 1,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-1",
+      "run": 1,
+      "property": "processes_killed",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-1",
+      "run": 1,
+      "property": "run_directories",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-1",
+      "run": 1,
+      "property": "steps_trained",
+      "kind": "measurement",
+      "predicted": "18..18",
+      "observed": "18",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-1",
+      "run": 1,
+      "property": "resumed_steps_unlike",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-1",
+      "run": 1,
+      "property": "adapters_registered",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-1",
+      "run": 1,
+      "property": "adapters_without_files_at_the_end",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-1",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-10",
+      "run": 10,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:killed 2:killed 3:0 again:ok/3-7/lost-0/none q:ok/0-5/lost-0/- r:running/0-2/lost-0/-",
+      "observed": "1:killed 2:killed 3:0 again:ok/3-7/lost-0/none q:ok/0-5/lost-0/- r:running/0-2/lost-0/-",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-10",
+      "run": 10,
+      "property": "n1-final-name-is-complete",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-10",
+      "run": 10,
+      "property": "n2-resumed-as-uninterrupted",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-10",
+      "run": 10,
+      "property": "n3-newest-complete-snapshot",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-10",
+      "run": 10,
+      "property": "n4-missing-steps-are-counted",
+      "kind": "hypothesis",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-10",
+      "run": 10,
+      "property": "n5-clean-means-all-was-seen",
+      "kind": "hypothesis",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-10",
+      "run": 10,
+      "property": "n6-one-run-per-directory",
+      "kind": "hypothesis",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-10",
+      "run": 10,
+      "property": "n7-registered-is-there",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-10",
+      "run": 10,
+      "property": "n8-adapter-has-its-files",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-10",
+      "run": 10,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-10",
+      "run": 10,
+      "property": "processes_killed",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-10",
+      "run": 10,
+      "property": "run_directories",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-10",
+      "run": 10,
+      "property": "steps_trained",
+      "kind": "measurement",
+      "predicted": "18..18",
+      "observed": "18",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-10",
+      "run": 10,
+      "property": "resumed_steps_unlike",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-10",
+      "run": 10,
+      "property": "adapters_registered",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-10",
+      "run": 10,
+      "property": "adapters_without_files_at_the_end",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-10",
+      "run": 10,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-2",
+      "run": 2,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:killed 2:killed 3:0 again:ok/3-7/lost-0/none q:ok/0-5/lost-0/- r:running/0-2/lost-0/-",
+      "observed": "1:killed 2:killed 3:0 again:ok/3-7/lost-0/none q:ok/0-5/lost-0/- r:running/0-2/lost-0/-",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-2",
+      "run": 2,
+      "property": "n1-final-name-is-complete",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-2",
+      "run": 2,
+      "property": "n2-resumed-as-uninterrupted",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-2",
+      "run": 2,
+      "property": "n3-newest-complete-snapshot",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-2",
+      "run": 2,
+      "property": "n4-missing-steps-are-counted",
+      "kind": "hypothesis",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-2",
+      "run": 2,
+      "property": "n5-clean-means-all-was-seen",
+      "kind": "hypothesis",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-2",
+      "run": 2,
+      "property": "n6-one-run-per-directory",
+      "kind": "hypothesis",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-2",
+      "run": 2,
+      "property": "n7-registered-is-there",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-2",
+      "run": 2,
+      "property": "n8-adapter-has-its-files",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-2",
+      "run": 2,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-2",
+      "run": 2,
+      "property": "processes_killed",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-2",
+      "run": 2,
+      "property": "run_directories",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-2",
+      "run": 2,
+      "property": "steps_trained",
+      "kind": "measurement",
+      "predicted": "18..18",
+      "observed": "18",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-2",
+      "run": 2,
+      "property": "resumed_steps_unlike",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-2",
+      "run": 2,
+      "property": "adapters_registered",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-2",
+      "run": 2,
+      "property": "adapters_without_files_at_the_end",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-2",
+      "run": 2,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-3",
+      "run": 3,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:killed 2:killed 3:0 again:ok/3-7/lost-0/none q:ok/0-5/lost-0/- r:running/0-2/lost-0/-",
+      "observed": "1:killed 2:killed 3:0 again:ok/3-7/lost-0/none q:ok/0-5/lost-0/- r:running/0-2/lost-0/-",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-3",
+      "run": 3,
+      "property": "n1-final-name-is-complete",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-3",
+      "run": 3,
+      "property": "n2-resumed-as-uninterrupted",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-3",
+      "run": 3,
+      "property": "n3-newest-complete-snapshot",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-3",
+      "run": 3,
+      "property": "n4-missing-steps-are-counted",
+      "kind": "hypothesis",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-3",
+      "run": 3,
+      "property": "n5-clean-means-all-was-seen",
+      "kind": "hypothesis",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-3",
+      "run": 3,
+      "property": "n6-one-run-per-directory",
+      "kind": "hypothesis",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-3",
+      "run": 3,
+      "property": "n7-registered-is-there",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-3",
+      "run": 3,
+      "property": "n8-adapter-has-its-files",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-3",
+      "run": 3,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-3",
+      "run": 3,
+      "property": "processes_killed",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-3",
+      "run": 3,
+      "property": "run_directories",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-3",
+      "run": 3,
+      "property": "steps_trained",
+      "kind": "measurement",
+      "predicted": "18..18",
+      "observed": "18",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-3",
+      "run": 3,
+      "property": "resumed_steps_unlike",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-3",
+      "run": 3,
+      "property": "adapters_registered",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-3",
+      "run": 3,
+      "property": "adapters_without_files_at_the_end",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-3",
+      "run": 3,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-4",
+      "run": 4,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:killed 2:killed 3:0 again:ok/3-7/lost-0/none q:ok/0-5/lost-0/- r:running/0-2/lost-0/-",
+      "observed": "1:killed 2:killed 3:0 again:ok/3-7/lost-0/none q:ok/0-5/lost-0/- r:running/0-2/lost-0/-",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-4",
+      "run": 4,
+      "property": "n1-final-name-is-complete",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-4",
+      "run": 4,
+      "property": "n2-resumed-as-uninterrupted",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-4",
+      "run": 4,
+      "property": "n3-newest-complete-snapshot",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-4",
+      "run": 4,
+      "property": "n4-missing-steps-are-counted",
+      "kind": "hypothesis",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-4",
+      "run": 4,
+      "property": "n5-clean-means-all-was-seen",
+      "kind": "hypothesis",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-4",
+      "run": 4,
+      "property": "n6-one-run-per-directory",
+      "kind": "hypothesis",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-4",
+      "run": 4,
+      "property": "n7-registered-is-there",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-4",
+      "run": 4,
+      "property": "n8-adapter-has-its-files",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-4",
+      "run": 4,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-4",
+      "run": 4,
+      "property": "processes_killed",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-4",
+      "run": 4,
+      "property": "run_directories",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-4",
+      "run": 4,
+      "property": "steps_trained",
+      "kind": "measurement",
+      "predicted": "18..18",
+      "observed": "18",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-4",
+      "run": 4,
+      "property": "resumed_steps_unlike",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-4",
+      "run": 4,
+      "property": "adapters_registered",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-4",
+      "run": 4,
+      "property": "adapters_without_files_at_the_end",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-4",
+      "run": 4,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-5",
+      "run": 5,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:killed 2:killed 3:0 again:ok/3-7/lost-0/none q:ok/0-5/lost-0/- r:running/0-2/lost-0/-",
+      "observed": "1:killed 2:killed 3:0 again:ok/3-7/lost-0/none q:ok/0-5/lost-0/- r:running/0-2/lost-0/-",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-5",
+      "run": 5,
+      "property": "n1-final-name-is-complete",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-5",
+      "run": 5,
+      "property": "n2-resumed-as-uninterrupted",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-5",
+      "run": 5,
+      "property": "n3-newest-complete-snapshot",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-5",
+      "run": 5,
+      "property": "n4-missing-steps-are-counted",
+      "kind": "hypothesis",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-5",
+      "run": 5,
+      "property": "n5-clean-means-all-was-seen",
+      "kind": "hypothesis",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-5",
+      "run": 5,
+      "property": "n6-one-run-per-directory",
+      "kind": "hypothesis",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-5",
+      "run": 5,
+      "property": "n7-registered-is-there",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-5",
+      "run": 5,
+      "property": "n8-adapter-has-its-files",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-5",
+      "run": 5,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-5",
+      "run": 5,
+      "property": "processes_killed",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-5",
+      "run": 5,
+      "property": "run_directories",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-5",
+      "run": 5,
+      "property": "steps_trained",
+      "kind": "measurement",
+      "predicted": "18..18",
+      "observed": "18",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-5",
+      "run": 5,
+      "property": "resumed_steps_unlike",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-5",
+      "run": 5,
+      "property": "adapters_registered",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-5",
+      "run": 5,
+      "property": "adapters_without_files_at_the_end",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-5",
+      "run": 5,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-6",
+      "run": 6,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:killed 2:killed 3:0 again:ok/3-7/lost-0/none q:ok/0-5/lost-0/- r:running/0-2/lost-0/-",
+      "observed": "1:killed 2:killed 3:0 again:ok/3-7/lost-0/none q:ok/0-5/lost-0/- r:running/0-2/lost-0/-",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-6",
+      "run": 6,
+      "property": "n1-final-name-is-complete",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-6",
+      "run": 6,
+      "property": "n2-resumed-as-uninterrupted",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-6",
+      "run": 6,
+      "property": "n3-newest-complete-snapshot",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-6",
+      "run": 6,
+      "property": "n4-missing-steps-are-counted",
+      "kind": "hypothesis",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-6",
+      "run": 6,
+      "property": "n5-clean-means-all-was-seen",
+      "kind": "hypothesis",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-6",
+      "run": 6,
+      "property": "n6-one-run-per-directory",
+      "kind": "hypothesis",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-6",
+      "run": 6,
+      "property": "n7-registered-is-there",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-6",
+      "run": 6,
+      "property": "n8-adapter-has-its-files",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-6",
+      "run": 6,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-6",
+      "run": 6,
+      "property": "processes_killed",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-6",
+      "run": 6,
+      "property": "run_directories",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-6",
+      "run": 6,
+      "property": "steps_trained",
+      "kind": "measurement",
+      "predicted": "18..18",
+      "observed": "18",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-6",
+      "run": 6,
+      "property": "resumed_steps_unlike",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-6",
+      "run": 6,
+      "property": "adapters_registered",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-6",
+      "run": 6,
+      "property": "adapters_without_files_at_the_end",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-6",
+      "run": 6,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-7",
+      "run": 7,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:killed 2:killed 3:0 again:ok/3-7/lost-0/none q:ok/0-5/lost-0/- r:running/0-2/lost-0/-",
+      "observed": "1:killed 2:killed 3:0 again:ok/3-7/lost-0/none q:ok/0-5/lost-0/- r:running/0-2/lost-0/-",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-7",
+      "run": 7,
+      "property": "n1-final-name-is-complete",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-7",
+      "run": 7,
+      "property": "n2-resumed-as-uninterrupted",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-7",
+      "run": 7,
+      "property": "n3-newest-complete-snapshot",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-7",
+      "run": 7,
+      "property": "n4-missing-steps-are-counted",
+      "kind": "hypothesis",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-7",
+      "run": 7,
+      "property": "n5-clean-means-all-was-seen",
+      "kind": "hypothesis",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-7",
+      "run": 7,
+      "property": "n6-one-run-per-directory",
+      "kind": "hypothesis",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-7",
+      "run": 7,
+      "property": "n7-registered-is-there",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-7",
+      "run": 7,
+      "property": "n8-adapter-has-its-files",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-7",
+      "run": 7,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-7",
+      "run": 7,
+      "property": "processes_killed",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-7",
+      "run": 7,
+      "property": "run_directories",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-7",
+      "run": 7,
+      "property": "steps_trained",
+      "kind": "measurement",
+      "predicted": "18..18",
+      "observed": "18",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-7",
+      "run": 7,
+      "property": "resumed_steps_unlike",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-7",
+      "run": 7,
+      "property": "adapters_registered",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-7",
+      "run": 7,
+      "property": "adapters_without_files_at_the_end",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-7",
+      "run": 7,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-8",
+      "run": 8,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:killed 2:killed 3:0 again:ok/3-7/lost-0/none q:ok/0-5/lost-0/- r:running/0-2/lost-0/-",
+      "observed": "1:killed 2:killed 3:0 again:ok/3-7/lost-0/none q:ok/0-5/lost-0/- r:running/0-2/lost-0/-",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-8",
+      "run": 8,
+      "property": "n1-final-name-is-complete",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-8",
+      "run": 8,
+      "property": "n2-resumed-as-uninterrupted",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-8",
+      "run": 8,
+      "property": "n3-newest-complete-snapshot",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-8",
+      "run": 8,
+      "property": "n4-missing-steps-are-counted",
+      "kind": "hypothesis",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-8",
+      "run": 8,
+      "property": "n5-clean-means-all-was-seen",
+      "kind": "hypothesis",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-8",
+      "run": 8,
+      "property": "n6-one-run-per-directory",
+      "kind": "hypothesis",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-8",
+      "run": 8,
+      "property": "n7-registered-is-there",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-8",
+      "run": 8,
+      "property": "n8-adapter-has-its-files",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-8",
+      "run": 8,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-8",
+      "run": 8,
+      "property": "processes_killed",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-8",
+      "run": 8,
+      "property": "run_directories",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-8",
+      "run": 8,
+      "property": "steps_trained",
+      "kind": "measurement",
+      "predicted": "18..18",
+      "observed": "18",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-8",
+      "run": 8,
+      "property": "resumed_steps_unlike",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-8",
+      "run": 8,
+      "property": "adapters_registered",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-8",
+      "run": 8,
+      "property": "adapters_without_files_at_the_end",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-8",
+      "run": 8,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-9",
+      "run": 9,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:killed 2:killed 3:0 again:ok/3-7/lost-0/none q:ok/0-5/lost-0/- r:running/0-2/lost-0/-",
+      "observed": "1:killed 2:killed 3:0 again:ok/3-7/lost-0/none q:ok/0-5/lost-0/- r:running/0-2/lost-0/-",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-9",
+      "run": 9,
+      "property": "n1-final-name-is-complete",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-9",
+      "run": 9,
+      "property": "n2-resumed-as-uninterrupted",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-9",
+      "run": 9,
+      "property": "n3-newest-complete-snapshot",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-9",
+      "run": 9,
+      "property": "n4-missing-steps-are-counted",
+      "kind": "hypothesis",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-9",
+      "run": 9,
+      "property": "n5-clean-means-all-was-seen",
+      "kind": "hypothesis",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-9",
+      "run": 9,
+      "property": "n6-one-run-per-directory",
+      "kind": "hypothesis",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-9",
+      "run": 9,
+      "property": "n7-registered-is-there",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-9",
+      "run": 9,
+      "property": "n8-adapter-has-its-files",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-9",
+      "run": 9,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-9",
+      "run": 9,
+      "property": "processes_killed",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-9",
+      "run": 9,
+      "property": "run_directories",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-9",
+      "run": 9,
+      "property": "steps_trained",
+      "kind": "measurement",
+      "predicted": "18..18",
+      "observed": "18",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-9",
+      "run": 9,
+      "property": "resumed_steps_unlike",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-9",
+      "run": 9,
+      "property": "adapters_registered",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-9",
+      "run": 9,
+      "property": "adapters_without_files_at_the_end",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "two-writers-two-names-6f4e202-run-9",
+      "run": 9,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    }
+  ],
+  "limitations": [
+    "Each verdict compares one observed run with the set a finite model sweep produced; agreement is not a proof.",
+    "Observed runs are implementation tests of NeuralSurgeon on one host, not production observations or benchmarks.",
+    "A property the harness could not see is not_observable, never a pass.",
+    "A discrepancy is a reason to triage (ADR-0052 §7): model error, harness error, under-specified prediction, or a real defect; it is not by itself a finding about NeuralSurgeon."
+  ]
+}
+

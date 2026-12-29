@@ -1,0 +1,164 @@
+REVIEW OF THE NEURALSURGEON CAMPAIGN RUNS (N4, EXP-0104)
+Made on 2026-12-29 by an AI (Claude), as an independent reviewer. It wrote none of Chronos, the harness or NeuralSurgeon.
+No person has reviewed this. "found" is commit 6f4e202, "kept" is commit afa2700.
+
+
+VERDICT
+
+Yes, with limits. The numbers are right. The observations are what the runs gave. The predictions were not changed after the runs began.
+216 of 222 cases agree, and the six that do not are shown as such. I found no run counted as "agree" whose result was really different.
+None of the six is a fault of NeuralSurgeon. I confirmed the causes, two of them by a new run.
+
+But "agree" often means less than it looks:
+- n5 at kept passes even if NeuralSurgeon has no detectors at all. It does not test what its name says.
+- n4 at kept had missing steps to count in one scenario of 112.
+- In 21 of the 157 scenarios with a fault, the compared result is the same without the fault. In 20 more only an exit status or a count differs.
+- Repairs can be taken out of NeuralSurgeon, and most scenarios named after them still agree.
+- The harness does not check that a training ended as its scenario says. Four of the six differences come from that.
+The runs support: "in these 222 forced orders the real program ended as the model said". They do not support: "the repairs were each put to the test".
+
+
+WHAT I READ
+
+- The two campaign files, the 163 scenarios, the 222 predictions, all 2,220 observations, the two result files, records-*.sha256, runs-*.txt, steps.txt, counts.txt, build-*.json.
+- The raw run directories in the scratchpad (n4/found, n4/kept) and the model's traces (n4/m).
+- The harness (harness.py, worker.py, witness.py, checks.py), NeuralSurgeon at both commits where a cause needed it, and the comparison (rust/src/differential/mod.rs, rust/src/app/campaign_run.rs).
+- ADR-0071, 0073, 0074. EXP-0104 and EXP-0103 only after I had my own view.
+
+
+WHAT I RAN
+
+Everything is in /tmp/claude-0/s/881417319849/scratchpad/review-ns4/. The scripts are in work/.
+- recount.py, ends.py, risk.py, risk2.py, why.py, verify.py, every.py, calls.py, names2.py: read the raw data only.
+- alter.py: "chronos campaign" on changed copies of the committed observations.
+- "chronos campaign" on the committed observations, both commits.
+- 465 runs with a copy of the harness (git archive of ba7369e), at most two at a time:
+    6 repeats at kept and 8 at found
+    157 scenarios at kept with their faults taken out (MY MUTATION of the scenarios)
+    272 runs of 19 damaged copies of NeuralSurgeon (kept), and 20 runs of four of them on the harness's older scenarios
+    2 runs at found with --tick 1
+- The harness needs a git repository. So I made one in my copy, and my observations name another harness revision. I updated source_sha256 in build.json of each damaged copy. "chronos campaign" would refuse these runs. I used "chronos compare", and my own test for silent checks.
+- No run of mine is evidence for the campaign.
+
+
+WHAT I CONFIRMED
+
+1. 590 and 1,630 observations. The committed files equal the raw ones byte for byte. All digests match: scenarios, predictions, binaries, builds, records. All runs have the status success.
+2. Scenarios, predictions and campaign files last changed in 96eb9b6, 03:33 UTC. The first run began at 07:48. Only the clock of this machine says so.
+3. My count of the verdicts equals the published one. found: 7,350 agree, 420 reproduced, 70 discrepancies, 2,190 not exercised. kept: 22,890, 0, 10, 6,440. "chronos campaign" writes both result files again byte for byte.
+4. For runs 1, 5 and 10 of all 222 cases (666 runs) I built the outcome again from exit codes, the files in the run directories and the registry. It is the same every time. I compared the weights of the remaining snapshots with the uninterrupted training. That fits n2 every time, with one exception (finding 7).
+5. All ten runs of a case have the same calls, steps and strikes.
+6. All 14 repeats gave the same result, steps and strikes as the campaign.
+7. The checks can fail. n2, n3, n4, n7 and n8 failed on a damaged NeuralSurgeon where they should. n5 failed on a damaged one only in the harness's older scenarios, never in those of the campaign. n1 and n6 failed on none of mine. n1, n5 and n6 did fail at found.
+
+
+THE SIX DIFFERENCES
+
+a. full-disk-resumed and full-disk-resumed-cosine at found. The training does not obey the stop.
+   Cause: the harness makes a tick a millisecond there. NeuralSurgeon looks for a stop every 0.25 seconds. That time never passes.
+   CONFIRMED BY A RUN: with --tick 1 both agree with the prediction in everything.
+b. resumed-again-ends-interrupt at both commits. Ctrl-C never comes.
+   Cause: worker.py raises it inside scheduler.step(), and this training has no scheduler. The same scenario with a cosine scheduler is in the campaign and agrees, which confirms it.
+c. two-writers-resumed-while-it-trains-cosine at both commits. n3 has nothing to judge.
+   Cause: the program is killed after it listed the snapshots and before it opened one. Model and harness mean different moments by "chosen".
+All six are visible in the result files. Both campaigns are "incomplete", which is right.
+
+
+FINDINGS, THE HEAVIEST FIRST
+
+1. n5 ("clean means all was seen") does not test the detectors.
+   Evidence: I made NeuralSurgeon write no findings ever. n5 passed in 9 of 9 runs. In four of them a trained step had the bad value and the findings were empty. With detectors that read only the first file of a run, n5 passed in 13 runs and was silent in one.
+   Why: the harness takes "seen" from the rows on the disk when the analysis begins. It does not know what the detectors read.
+   What noticed it: the outcome, and only where the scenario has a bad step (22 scenarios at kept, 9 at found). Without one, everything agreed.
+   Also: in 82 of the 106 passes at kept no other analysis runs, only the training's own at its end.
+   Correct: say in EXP-0104 that n5 is about the moment of the analysis, not about what it finds. Give more scenarios a bad step.
+
+2. Most scenarios named after a repair agree without that repair.
+   Evidence, on all 35 scenarios with an analysis as a command of its own (and up to two others):
+     heartbeat removed early again (T17):               35 of 37 agree, 1 differs, 1 fault did not strike
+     first removal of partial findings taken out:       35 of 37 agree, 2 did not strike
+     both removals by the run taken out:                32 of 35 agree, 1 differs, 2 did not strike
+     removal by the analysis taken out:                 33 of 35 agree, 2 did not strike
+   "Did not strike" only says that the step is gone. It says nothing of what the step was for.
+   With the lock taken out (13 scenarios about adapters and the lock), 3 differ and 10 agree. Among the ten are every-step-pause-lock-1, -lock-2 and -unlock-1.
+   The harness's older scenarios are better at this. With the heartbeat removed early, n5 fails in n5-analysis-killed, n5-read-in-between and n5-run-killed.
+   Correct: EXP-0103 says "an agreement in the 104 says that a repair withstands one fault at one place". Often it says only that the fault did no harm. For each repair, name a scenario that fails without it, or say that there is none.
+
+3. Some faults strike and change nothing.
+   Evidence: I took the faults out of the 157 scenarios that have one and ran the real program. In 21 the outcome, the checks and the measurements are the same as in the campaign. 16 of these are among the 19 every-step-pause scenarios. The others are adapters-one-adapter-two-names, adapters-two-adapters-one-name, adapters-two-adapters-two-names, adapters-two-adapters-two-names-2 and readers-analyzed-then-resumed-2.
+   In 20 more only an exit status or a count differs. That is the killed command itself.
+   The model says the same of the 21.
+   every-step-kill-read-meta and every-step-kill-read-findings kill the harness's own reader, not NeuralSurgeon.
+   This is not worthless. An unharmed pause is a result. And finding 2 shows that some of these do notice a missing lock. But "agree" alone cannot show that the fault mattered.
+   Correct: add to EXP-0104 how many results depend on their fault. "chronos predict" without the faults gives it.
+
+4. n4 at kept is hardly at risk.
+   Evidence: 112 scenarios pass. In one, full-disk-trained-judged-resumed-cosine, steps were missing (3, and 3 were counted). I took the counting out of NeuralSurgeon and ran 13 full-disk scenarios. Only that one noticed. The other 12 agree.
+   The rest do test something else: with the last meta.json written too early (T6), n4 failed in 4 of 10.
+   At found n4 is well tested: it failed in 14 scenarios, and those are the ones with missing steps.
+   Correct: publish how many passes had something missing.
+
+5. The harness checks the faults and not the workload.
+   Evidence: in four of the six differing cases the training did not end as the scenario says. All 40 runs were "success". I looked at every "end" in all 222 cases. These are the only ones not reached, apart from trainings killed before.
+   The comparison noticed because the outcome differed. In a scenario where it does not differ, nobody would know.
+   At found, n2 in full-disk-resumed-cosine is counted as "reproduced" though the scenario did not happen (10 of the 420). In resumed-again-ends-interrupt all agreeing checks at both commits have the same weakness.
+   Correct: let the harness call a run inconclusive if an ending was not reached. Let it and the model refuse an interrupt without a scheduler. EXP-0104 says both already. It is still to be done.
+
+6. The page claims too much in one sentence.
+   "The same scenarios fail before the repairs. So a pass at afa2700 is not blindness, at least in the 59 that ran at both."
+   31 of the 59 fail a check at found. 28 do not. In these 59 there are 252 passes at kept, and in 37 of them the same check failed at found. Of all 660 passes it is 37. n3 failed nowhere.
+   Correct: "in 31 of the 59, and only for the check that failed".
+
+7. One pass of n2 rests on an exemption that the page does not name.
+   no-faults-resumed-three-times-cosine at kept: three resumed steps have another learning rate, and the last weights are not those of an uninterrupted training. n2 passes because NeuralSurgeon warns that it cannot tell. It was predicted, and resumed_steps_unlike is 3. But the page says of this group "At afa2700 nothing fails", next to T1.
+   The other 72 passes of n2 have no such step.
+   Correct: name it.
+
+8. The comparison is silent about some things that are missing.
+   Evidence, on changed copies of the kept observations:
+     all measurements deleted: 14,670 agreements vanish, no gap, same status
+     "injected" replaced by other words: nothing changes
+     every check set to not_observable: the gaps go from 10 to 0, and the status from "incomplete" to "differs"
+   None of this happened in the campaign. All measurements are there, and I checked the strikes in the records.
+   Correct: make a missing predicted measurement a gap, and a check that is not observable too.
+
+9. Nobody looks at what NeuralSurgeon records.
+   I made every recorded number 0.5. I left out the histograms. I gave every adapter a parent that does not exist. In 4 runs each, everything agreed.
+   So the campaign says nothing about whether the recorded values, the histograms or the lineage are right. The page does not claim it, but its limits should say so.
+
+10. More checks that could not fail where they passed.
+   n6: two commands ask for the same name in 20 of 130 passes at kept, and in 9 of 50 judged at found.
+   n7 and n8: registrations overlap in 29 of 35 at kept, and in 7 of 10 at found.
+   n3: judged in 7 and 3 scenarios, as the page says. It does have teeth: with the warning about a skipped snapshot taken out, it failed in 7 of 7.
+   n1 watches renames. When I made NeuralSurgeon write straight to the final name, n1 did not fail. It was silent in 8 runs, and that is a gap in the campaign. 5 runs were inconclusive. So it was noticed, but only thanks to ADR-0074.
+
+11. "The same steps at the same ticks" is true, but the script does not show it.
+   steps.py compares tick, node and thread, not which step it was. I compared the kind of step and its file too. It holds: other steps appear only in the ten cases that steps.txt names.
+   The harness gives out the turns and the ticks. So the order is imposed. What agrees is which steps each command takes and how many.
+   Correct: say both.
+
+12. Small things.
+   "4 runs at a time" holds until 08:34. After that only kept ran, two at a time.
+   full-disk-two-at-once-cosine at found agrees for another reason: the real training fails at tensors.json, the model at meta.json. The page names this.
+   record.json does not keep the rates and weights of each step. So n2 can be checked again only from the snapshots that remain.
+   "No independent review of these runs has been made yet" is out of date with this one.
+
+
+THE PAGE, STATEMENT BY STATEMENT
+
+Right: 216 of 222; 42 of 43 failures in 31 of 32 scenarios; no failed check at kept; the results table; the table of the checks; two thirds of the agreements are measurements; 40 runs with a discrepancy and 20 silent; 2,120 of 2,220 and how the other 100 divide; the causes of the six; "these are the only two scenarios there with both"; 222 kinds and not 2,220; the limits it gives.
+Too much: finding 6. Missing: findings 1 to 4, 7 and 9.
+"No fault of NeuralSurgeon was found that was not predicted" is true. By finding 1 and 9 it covers less than a reader may think.
+
+
+WHAT I DID NOT CHECK
+
+- Other orders of steps, macOS, a GPU, power loss, a write cut in half. One of my damaged copies ignores a short write to events.jsonl. All 5 runs agreed, but no scenario makes a short write, so that says nothing.
+- Each damaged copy ran on scenarios I chose, one run each. The numbers above are about those and not about all 163.
+- One copy undoes T1 only in part: after a stop the rate comes by another way. 7 of 15 runs noticed it, and I draw nothing from the other 8.
+- I did not damage the claim of a directory (n6), and I damaged nothing at found.
+- I did not check that the model follows from the source. That was the review of EXP-0103.
+- I did not run the Rust tests, and I did not build Chronos.
+- I read the authors' newer trials (n5) only as a list of names.
+- The time of the push comes from the local reflog.
+- I changed nothing outside my folder, and committed and pushed nothing.

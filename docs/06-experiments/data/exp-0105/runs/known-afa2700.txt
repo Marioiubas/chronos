@@ -1,0 +1,44 @@
+control-analyzed-while-training 1: success 1:0 2:0 3:failed r:ok/0-39/lost-0/bad-step-25 fails: -
+control-fault-found 1: success 1:0 2:failed r:ok/0-59/lost-0/bad-step-25 fails: -
+control-one-after-the-other 1: success 1:0 2:0 r:ok/0-19/lost-0/none r-2:ok/0-19/lost-0/none fails: -
+control-register-in-turn 1: success 1:0 2:0 3:0 a@1=x a@2=y fails: -
+control-resume-between-changes 1: success 1:0 2:0 again:ok/23-39/lost-0/none r:ok/0-39/lost-0/none fails: -
+control-resume-no-scheduler 1: success 1:0 2:0 again:ok/20-39/lost-0/none r:ok/0-39/lost-0/none fails: -
+control-stopped-no-scheduler 1: success 1:0 2:0 again:ok/13-19/lost-0/none r:ok/0-12/lost-0/none fails: -
+control-two-names 1: success 1:0 2:0 q:ok/0-19/lost-0/none r:ok/0-19/lost-0/none fails: -
+ended-between-snapshots 1: success 1:0 2:0 again:ok/11-19/lost-0/none r:ok/0-12/lost-0/none fails: -
+fallback-without-state 1: success 1:killed 2:0 again:ok/6-19/lost-0/none r:running/0-9/lost-0/- fails: -
+killed-while-two-train 1: success 1:killed 2:0 3:0 again:ok/1-19/lost-0/none r:running/0-4/lost-0/- r-2:ok/0-19/lost-0/none fails: -
+n1-two-write-one-cache 1: success 1:0 2:0 a@1=x a@2=y fails: -
+n5-run-killed 1: success 1:killed 2:0 3:inconclusive r:ok/0-5/lost-0/- fails: -
+n5-slow-run-analysis-killed 1: success 1:0 2:killed 3:passed r:ok/0-5/lost-0/none fails: -
+n5-slow-run-killed 1: success 1:killed 2:0 3:passed r:ok/0-5/lost-0/none fails: -
+n5-slow-run-old-heartbeat 1: success 1:0 2:killed 3:passed r:ok/0-5/lost-0/none fails: -
+n5-slow-run-read-in-between 1: success 1:0 2:0 3:passed r:ok/0-5/lost-0/bad-step-5 fails: -
+n5-slow-run-twice 1: success 1:0 2:killed 3:passed r:ok/0-5/lost-0/none fails: -
+queue-too-long 1: success 1:0 2:failed r:ok/0-5,8-19/lost-2/lost-records fails: -
+resumed-run-resumed 1: success 1:0 2:0 3:0 again:ok/10-39/lost-0/none more:ok/25-39/lost-0/none r:ok/0-39/lost-0/none fails: -
+t1-cosine 1: success 1:0 2:0 again:ok/20-39/lost-0/none r:ok/0-39/lost-0/none fails: -
+t1-lambda 1: success 1:0 2:0 again:ok/20-39/lost-0/none r:ok/0-39/lost-0/none fails: -
+t1-step 1: success 1:0 2:0 again:ok/21-39/lost-0/none r:ok/0-39/lost-0/none fails: -
+t13-error 1: success 1:1 2:0 again:ok/11-19/lost-0/none r:error/0-10/lost-0/none fails: -
+t13-max-steps 1: success 1:0 2:0 again:ok/11-19/lost-0/none r:ok/0-10/lost-0/none fails: -
+t13-stop 1: success 1:0 2:0 again:ok/13-19/lost-0/none r:ok/0-12/lost-0/none fails: -
+t13-too-short 1: success 1:0 2:0 again:ok/2-19/lost-0/none r:ok/0-1/lost-0/none fails: -
+t14-analyzed-then-killed 1: success 1:killed 2:0 3:inconclusive r:ok/0-39/lost-0/- fails: -
+t14-analyzed-then-no-room 1: success 1:0 2:0 3:inconclusive r:ok/0-39/lost-0/- fails: -
+t18-break 1: success 1:0 2:0 again:ok/2-19/lost-0/none r:ok/0-1/lost-0/none fails: -
+t18-interrupt 1: success 1:1 2:0 again:ok/10-19/lost-0/none r:error/0-9/lost-0/none fails: -
+t18-late-error-later 1: success 1:1 2:0 again:ok/7-19/lost-0/none r:error/0-6/lost-0/none fails: -
+t18-late-error 1: success 1:1 2:0 again:ok/2-19/lost-0/none r:error/0-1/lost-0/none fails: -
+t20-end-stands-still 1: success 1:0 2:killed 3:passed r:ok/0-5/lost-0/none fails: n5
+t20-run-goes-on 1: success 1:0 2:killed 3:passed r:ok/0-5/lost-0/none fails: n5
+t3-full-for-good 1: success 1:0 2:inconclusive r:running/0-19/lost-0/- fails: -
+t3-gap 1: success 1:0 2:failed r:ok/0-19,40-59/lost-20/lost-records fails: -
+t3-hidden-fault 1: success 1:0 2:failed r:ok/0-19,40-59/lost-20/lost-records fails: -
+t4-same-name-later 1: success 1:0 2:0 r:ok/0-19/lost-0/none r-2:ok/0-19/lost-0/none fails: -
+t4-same-name 1: success 1:0 2:0 r:ok/0-19/lost-0/none r-2:ok/0-19/lost-0/none fails: -
+t5-digests-known 1: success 1:0 2:0 3:0 4:0 a@1=x a@2=y fails: -
+t5-first-time 1: success 1:0 2:0 a@1=x a@2=y fails: -
+t6-killed-before-the-last-batch 1: success 1:killed 2:inconclusive r:ok/0-39/lost-0/- fails: -
+exit 0

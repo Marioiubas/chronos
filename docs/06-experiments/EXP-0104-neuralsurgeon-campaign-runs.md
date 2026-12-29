@@ -18,17 +18,19 @@ tags: [chronos]
 - **At `afa2700`, after the repairs of T1 to T19, no check failed** in 1,630 runs.
 - **At `6f4e202`, before them, 42 of the 43 predicted failures were seen,** in 31 of 32 scenarios.
 - **No fault of NeuralSurgeon was found that was not predicted.**
-- **The six cases come from four scenarios.** At first sight all of them are errors of the harness or of the simulator, and none is one of NeuralSurgeon. That is for N5 to confirm. No prediction was changed.
+- **The six cases come from four scenarios.** All of them are errors of the harness or of the simulator, and none is one of NeuralSurgeon. [EXP-0105](EXP-0105-neuralsurgeon-campaign-triage.md) confirmed that by trials. No prediction was changed.
 
 **Both campaigns have the status `incomplete`,** because of 20 runs in which a check was silent. They do not count as agreement.
 
-These are tests of the real program on one Linux host. They are neither simulated results nor observations of a system in use, and they accept nothing. No independent review of these runs has been made yet.
+These are tests of the real program on one Linux host. They are neither simulated results nor observations of a system in use, and they accept nothing.
+
+> **Corrected on 2026-12-29, after an [independent AI review](ai-review-neuralsurgeon-campaign-runs.md).** It found the numbers right and one sentence too strong. The sentence is corrected below, and "What an agreement does not say" is new. No run, prediction or verdict was changed.
 
 ## Setup
 
 | Item | Value |
 |---|---|
-| Runs | 2026-12-29, 07:48 to 09:37 UTC, a Linux container on x86-64 with 4 cores, 4 runs at a time |
+| Runs | 2026-12-29, 07:48 to 09:37 UTC, a Linux container on x86-64 with 4 cores, 4 runs at a time until 08:34 and then 2 |
 | Harness | NeuralSurgeon `ba7369e`, as in the campaign files, clean |
 | Program | Built from the two pins, with the digests of the campaign files ([`build-6f4e202.json`](data/exp-0104/build-6f4e202.json), [`build-afa2700.json`](data/exp-0104/build-afa2700.json)). Python 3.13.18, torch 2.16.0, CPU |
 | Predictions | Chronos `96eb9b6`, pushed before the runs and unchanged since |
@@ -70,6 +72,8 @@ Agreements, failures and discrepancies count single results: outcomes, checks an
 
 ## What does not agree
 
+What caused each, with trials: [EXP-0105](EXP-0105-neuralsurgeon-campaign-triage.md).
+
 | Scenario | Commit | Predicted | Seen | First look |
 |---|---|---|---|---|
 | `full-disk-resumed` and `full-disk-resumed-cosine` | `6f4e202` | The training is stopped after step 4 | It trains all 8 steps | **The harness.** NeuralSurgeon looks for a stop request at most every 0.25 seconds. For a full disk at this commit the harness makes a tick a millisecond, so that time never passes. These are the only two scenarios there with both |
@@ -86,8 +90,20 @@ Agreements, failures and discrepancies count single results: outcomes, checks an
 - **The comparison objects when it should.** It did in 40 runs, and called 20 others silent.
 - **It is not only the results that agree.** In 2,120 of the 2,220 runs the real program took the same steps at the same ticks as the simulator, from the first to the last ([`steps.txt`](data/exp-0104/steps.txt)). The campaign does not ask for that.
 - **The other 100:** 40 are three of the scenarios above. In 60 one or two steps are a tick apart, with the same result: after findings that found no room, `afa2700` reads the run once more to print them, and the simulator does not (40); an error is reported a tick earlier (10); the known fourth place of EXP-0103, `tensors.json` before `meta.json` (10).
-- **The same scenarios fail before the repairs.** So a pass at `afa2700` is not blindness, at least in the 59 that ran at both. The other 104 have no such counterpart.
+- **Some of the same scenarios fail before the repairs:** 31 of the 59 that ran at both. That speaks only for the check that failed. It is so for 37 of the 660 passes at `afa2700`. For the others these runs do not show that the check could have failed.
 - **All ten runs of a scenario gave the same,** steps included. So this is evidence of 222 kinds, not of 2,220.
+
+## What an agreement does not say
+
+The review looked for this, partly with a NeuralSurgeon that it had damaged on purpose.
+
+- **Not that each repair was tested.** With the later heartbeat of T17 taken out, 35 of 37 scenarios still agree; without the lock, 10 of 13. EXP-0105 names a scenario for each repair that does need it.
+- **Not that the fault mattered.** In 21 of 157 scenarios the result is the same without it, and in 20 more only an exit status or a count differs.
+- **Not that the detectors find anything.** `n5` asks when a run was analyzed. Only the outcome shows a finding, in the 22 scenarios with a bad step.
+- **Not that missing steps are counted at `afa2700`,** except in one scenario of 112.
+- **Not that recorded values are right.** Nobody looks at the numbers, the histograms or an adapter's parent.
+- **Not that no two runs ever share a directory.** Two commands ask for one name in 20 of the 130 passes of `n6`.
+- **One pass of `n2` is an exemption:** in `no-faults-resumed-three-times-cosine` three steps have another learning rate, and NeuralSurgeon warns that this can be.
 
 ## Limits
 
@@ -95,7 +111,7 @@ Agreements, failures and discrepancies count single results: outcomes, checks an
 - **104 scenarios ran only at `afa2700`,** where nothing was predicted to fail and nothing did.
 - **A run that looks dead and then goes on is in four of them,** and T20 is in none.
 - Not tried: power loss, a write cut in half, several workers, a GPU, macOS, one order of threads against another.
-- **The causes in the table above are a first look.** They come from reading the source and the steps, not from a trial that removes the cause.
+- **The causes in the table above were a first look,** from reading the source and the steps. The trials are in EXP-0105.
 
 ## Data
 

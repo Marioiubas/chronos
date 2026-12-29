@@ -912,3 +912,59 @@ fn the_runs_are_as_recorded() {
         assert_eq!(failed, if model == PINS[0] { 420 } else { 0 }, "{model}");
     }
 }
+
+/// The eight small failures that `chronos minimize` found in the campaign's scenarios (EXP-0105): the committed predictions
+/// are still what the models say, something fails at the first commit and nothing at the last, and ten runs of each on the
+/// real program, compared again, agree.
+#[test]
+fn the_small_failures_are_as_recorded() {
+    let small = "rust/differential/neuralsurgeon-run-small";
+    let data = "docs/06-experiments/data/exp-0105";
+    let mut names: Vec<String> = std::fs::read_dir(root().join(small))
+        .unwrap()
+        .map(|e| e.unwrap().file_name().into_string().unwrap())
+        .map(|name| name.strip_suffix(".json").unwrap().to_string())
+        .collect();
+    names.sort();
+    assert_eq!(names.len(), 8);
+    let kept = |file: String| std::fs::read_to_string(root().join(file)).unwrap();
+    for model in PINS {
+        let pin = pin(model);
+        let out = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("neuralsurgeon-small-{pin}"));
+        std::fs::create_dir_all(&out).unwrap();
+        let folder = out.to_str().unwrap();
+        for name in &names {
+            let scenario = format!("{small}/{name}.json");
+            let s = read(&kept(scenario.clone()), model);
+            assert_eq!(
+                failing(&run(&s).unwrap()).is_empty(),
+                model != PINS[0],
+                "{name}"
+            );
+            let prediction = format!("{data}/predictions/{pin}/{name}-prediction.json");
+            let of = format!("model={model}");
+            let done = chronos(&["predict", &scenario, folder, "runs=10", &of]);
+            assert!(done.status.success(), "{name}: {done:?}");
+            let made =
+                std::fs::read_to_string(out.join(format!("{name}-prediction.json"))).unwrap();
+            assert_eq!(made, kept(prediction.clone()), "{name} at {pin}");
+            // In the order in which they were compared.
+            let mut runs: Vec<String> = (1..=10)
+                .map(|i| format!("{data}/observations/{pin}/{name}/run-{i}.json"))
+                .collect();
+            runs.sort();
+            let mut args = vec!["compare", &prediction];
+            args.extend(runs.iter().map(String::as_str));
+            args.push(folder);
+            let done = chronos(&args);
+            assert!(done.status.success(), "{name} at {pin}: {done:?}");
+            let file = format!("{name}-differential.json");
+            let made = std::fs::read_to_string(out.join(&file)).unwrap();
+            assert_eq!(
+                made,
+                kept(format!("{data}/differentials/{pin}/{file}")),
+                "{name} at {pin}"
+            );
+        }
+    }
+}

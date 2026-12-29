@@ -1,0 +1,66 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "trial-no-ending",
+  "model": "neuralsurgeon-run-afa2700",
+  "scenario": "trial-no-ending",
+  "seed": 1,
+  "conditions": {
+    "jitter": 0,
+    "loss": 0
+  },
+  "cluster": {
+    "nodes": 3,
+    "steps": 8,
+    "snapshot_every": 2,
+    "keep_snapshots": 2,
+    "flush_every": 3,
+    "scheduler": "none"
+  },
+  "horizon": 1000,
+  "workload": [
+    {
+      "at": 1,
+      "node": "n1",
+      "train": {
+        "run": "r"
+      }
+    },
+    {
+      "at": 101,
+      "node": "n1",
+      "resume": {
+        "from": "r",
+        "run": "again",
+        "end": {
+          "after": 5,
+          "by": "stop"
+        }
+      }
+    },
+    {
+      "at": 201,
+      "node": "n1",
+      "resume": {
+        "from": "again",
+        "run": "more"
+      }
+    }
+  ],
+  "faults": [
+    {
+      "at": 101,
+      "kind": "kill",
+      "node": "n1",
+      "before": "open-final-meta",
+      "number": 8
+    },
+    {
+      "at": 1,
+      "kind": "kill",
+      "node": "n1",
+      "after": "open-stats",
+      "number": 1
+    }
+  ],
+  "description": "A trial of a cause (EXP-0105), not part of the campaign. resumed-again-ends-interrupt without the ending that cannot happen: the first training goes on until it is killed."
+}

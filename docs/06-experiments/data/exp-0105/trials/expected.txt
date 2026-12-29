@@ -1,0 +1,7 @@
+Written before the trials ran. Harness ba7369e, unchanged.
+A  full-disk-resumed, full-disk-resumed-cosine at 6f4e202 with --tick 1: as the campaign predicted; the training stops after step 4.
+A' the same at afa2700 with --tick 0.001: the training does NOT stop, and all 8 steps are trained. With the campaign's tick it stopped there.
+B  trial-no-ending, both commits: the model without the ending gives what the campaign SAW in resumed-again-ends-interrupt, and the real program agrees.
+B' trial-interrupt-with-scheduler, both commits: the real program does what the model says.
+C  trial-killed-after-loading at afa2700: n3 is judged, and holds, in the model and in the real program.
+C' trial-killed-after-loading-found at 6f4e202 (the step there is called pick-name): the same as C.

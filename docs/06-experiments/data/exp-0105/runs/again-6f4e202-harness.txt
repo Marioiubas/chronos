@@ -1,0 +1,59 @@
+adapters-one-adapter-one-name-2 1: success 1:killed 2:killed 3:0 a@1=x fails: -
+adapters-one-adapter-one-name 1: success 1:killed 2:0 3:0 a@1=x fails: -
+adapters-one-adapter-two-names 1: success 1:0 2:0 3:0 a@1=x fails: n8
+adapters-three-at-once 1: success 1:killed 2:killed 3:0 a@1=x fails: -
+adapters-two-adapters-one-name-2 1: success 1:0 2:killed 3:0 a@1=x a@2=y fails: -
+adapters-two-adapters-one-name-3 1: success 1:killed 2:0 3:0 a@1=y fails: -
+adapters-two-adapters-one-name 1: success 1:0 2:0 3:0 a@1=x a@1=y fails: n7
+adapters-two-adapters-two-names-2 1: success 1:0 2:0 3:0 a@1=x b@1=y fails: -
+adapters-two-adapters-two-names 1: success 1:0 2:0 3:0 a@1=x b@1=y fails: -
+full-disk-analyzed-afterwards-cosine-2 1: success 1:killed 2:1 3:inconclusive r:ok/0-5/lost-0/- fails: n4
+full-disk-analyzed-afterwards-cosine-3 1: success 1:killed 2:1 3:inconclusive r:ok/0-7/lost-0/- fails: -
+full-disk-analyzed-afterwards-cosine 1: success 1:killed 2:0 3:passed r:ok/0-2/lost-0/none fails: n4 n5
+full-disk-analyzed-afterwards 1: success 1:killed 2:1 3:inconclusive r:running/0-5/lost-0/- fails: -
+full-disk-resumed-cosine 1: success 1:killed 2:1 3:inconclusive again:ok/5-7/lost-0/- r:ok/0-4/lost-0/- fails: n2
+full-disk-resumed 1: success 1:killed 2:1 3:inconclusive again:ok/5-7/lost-0/- r:ok/0-4/lost-0/- fails: -
+full-disk-trained-judged-resumed-cosine-2 1: success 1:killed 2:inconclusive 3:0 again:ok/7/lost-0/none r:ok/0-2/lost-0/- fails: n2 n4
+full-disk-trained-judged-resumed-cosine 1: success 1:killed 2:inconclusive 3:0 again:ok/6-7/lost-0/none r:running/0-2/lost-0/- fails: n2 n4 n5
+full-disk-trained-judged-resumed 1: success 1:killed 2:inconclusive 3:1 again:ok/7/lost-0/- r:running/0-5/lost-0/- fails: -
+full-disk-two-at-once-cosine 1: success 1:killed 2:1 3:inconclusive 4:inconclusive q:running/0-2/lost-0/- r:running/0-2/lost-0/- fails: -
+no-faults-resumed-three-times-cosine 1: success 1:0 2:0 3:0 4:0 a2:ok/3-4/lost-0/none a3:ok/5-6/lost-0/none a4:ok/7/lost-0/none r:ok/0-2/lost-0/none fails: n2
+no-faults-resumed-three-times 1: success 1:0 2:0 3:0 4:0 a2:ok/3-4/lost-0/none a3:ok/5-6/lost-0/none a4:ok/7/lost-0/none r:ok/0-2/lost-0/none fails: -
+no-faults-three-trainings-cosine 1: success 1:0 2:0 3:0 q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+no-faults-trained-beside-a-registration-cosine 1: success 1:0 2:0 3:passed r:ok/0-7/lost-0/none a@1=x fails: -
+no-faults-two-resumes-two-names-cosine 1: success 1:0 2:0 3:0 again:ok/5-7/lost-0/none other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: n2
+no-faults-two-resumes-two-names 1: success 1:0 2:0 3:0 again:ok/5-7/lost-0/none other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+readers-a-resumed-run-analyzed 1: success 1:killed 2:0 3:killed 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/- fails: -
+readers-analyzed-near-the-end 1: success 1:0 2:0 3:passed r:ok/0-7/lost-0/bad-step-7 fails: -
+readers-analyzed-then-resumed-2 1: success 1:0 2:1 3:failed 4:0 again:ok/7/lost-0/bad-step-7 r:ok/0-7/lost-0/bad-step-7 fails: n1
+readers-analyzed-then-resumed-3 1: success 1:killed 2:killed 3:inconclusive 4:killed again:ok/7/lost-0/- r:ok/0-5/lost-0/- fails: n4
+readers-analyzed-then-resumed-4 1: success 1:killed 2:0 3:passed 4:0 again:ok/7/lost-0/bad-step-7 r:ok/0-5/lost-0/none fails: n4 n5
+readers-analyzed-then-resumed-5 1: success 1:killed 2:0 3:passed 4:0 again:ok/7/lost-0/bad-step-7 r:ok/0-7/lost-0/none fails: n5
+readers-analyzed-then-resumed 1: success 1:0 2:killed 3:1 4:killed again:ok/-/lost-0/- r:ok/0-7/lost-0/- fails: n1 n4
+readers-analyzed-while-it-trains 1: success 1:killed 2:0 3:passed r:ok/0-7/lost-0/none fails: n5
+readers-two-analyses 1: success 1:killed 2:0 3:0 4:passed r:ok/0-7/lost-0/none fails: n5
+resumed-again-ends-error-cosine 1: success 1:1 2:killed 3:killed again:running/-/lost-0/- more:running/-/lost-0/- r:error/0-3/lost-0/none fails: n2
+resumed-again-ends-interrupt-cosine 1: success 1:1 2:killed 3:killed again:ok/3-5/lost-0/none more:running/-/lost-0/- r:error/0-3/lost-0/none fails: n2
+resumed-again-ends-max-steps 1: success 1:0 2:killed 3:killed again:running/-/lost-0/- more:ok/5-7/lost-0/- r:ok/0-3/lost-0/none fails: -
+resumed-again-from-the-first-again-cosine 1: success 1:killed 2:killed 3:0 again:ok/3-7/lost-0/- more:ok/3-7/lost-0/none r:running/0-2/lost-0/- fails: n2
+resumed-again-from-the-first-again 1: success 1:killed 2:killed 3:0 again:running/-/lost-0/- more:ok/5-7/lost-0/none r:running/0-2/lost-0/- fails: -
+resumed-again-not-ended-cosine 1: success 1:killed 2:killed 3:0 again:running/1-3/lost-0/- more:ok/5-7/lost-0/none r:running/-/lost-0/- fails: n2
+resumed-again-not-ended-from-a-step-cosine 1: success 1:killed 2:0 3:killed again:ok/5-7/lost-0/none more:running/-/lost-0/- r:ok/0-5/lost-0/- fails: n2 n4
+resumed-again-not-ended-from-a-step 1: success 1:killed 2:killed 3:0 again:ok/3-7/lost-0/- more:ok/7/lost-0/none r:running/0-2/lost-0/- fails: -
+resumed-again-not-ended 1: success 1:killed 2:killed 3:0 again:ok/3-7/lost-0/- more:ok/7/lost-0/none r:running/0-2/lost-0/- fails: -
+two-writers-one-name-a-little-later-2 1: success 1:killed 2:0 3:killed again:ok/1-7/lost-0/none r:running/-/lost-0/- r-2:ok/0-7/lost-0/none fails: -
+two-writers-one-name-a-little-later-3 1: success 1:killed 2:killed 3:0 again:ok/5-7/lost-0/none r:running/0-2/lost-0/- r-2:ok/0-5/lost-0/- fails: n4
+two-writers-one-name-a-little-later-cosine-2 1: success 1:killed 2:killed 3:0 again:ok/7/lost-0/none r:ok/0-5/lost-0/- r-2:ok/0-5/lost-0/- fails: n2 n4
+two-writers-one-name-a-little-later-cosine-3 1: success 1:killed 2:0 3:killed again:ok/3-5/lost-0/- r:running/0-2/lost-0/- r-2:ok/0-7/lost-0/none fails: n2 n4
+two-writers-one-name-a-little-later-cosine-4 1: success 1:killed 2:killed 3:0 again:ok/1-7/lost-0/none r:running/-/lost-0/- r-2:ok/0-7/lost-0/- fails: n2
+two-writers-one-name-a-little-later-cosine 1: success 1:killed 2:killed 3:0 again:ok/1-7/lost-0/none r:running/0-2/lost-0/- r-2:running/0-2/lost-0/- fails: n2
+two-writers-one-name-a-little-later 1: success 1:killed 2:killed 3:0 again:ok/5-7/lost-0/none r:running/0-2/lost-0/- r-2:ok/0-5/lost-0/- fails: n4
+two-writers-resumed-while-it-trains-cosine 1: success 1:killed 2:killed 3:1 r:running/0-2/lost-0/- fails: -
+two-writers-resumed-while-it-trains 1: success 1:killed 2:0 3:killed again:ok/5-7/lost-0/none more:ok/7/lost-0/- r:running/0-2/lost-0/- fails: -
+two-writers-two-names-cosine-2 1: success 1:killed 2:0 3:killed q:ok/0-7/lost-0/none r:running/0-5/lost-0/- fails: -
+two-writers-two-names-cosine-3 1: success 1:0 2:killed 3:killed q:running/-/lost-0/- r:ok/0-7/lost-0/none fails: -
+two-writers-two-names-cosine 1: success 1:killed 2:killed 3:0 again:ok/7/lost-0/none q:running/0-2/lost-0/- r:ok/0-5/lost-0/- fails: n2 n4
+two-writers-two-names 1: success 1:killed 2:killed 3:0 again:ok/3-7/lost-0/none q:ok/0-5/lost-0/- r:running/0-2/lost-0/- fails: n4
+two-writers-two-resumes-of-one-run-cosine 1: success 1:0 2:0 3:killed 4:killed again:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: n2 n6
+two-writers-two-resumes-of-one-run 1: success 1:0 2:killed 3:killed 4:1 again:running/-/lost-0/- r:ok/0-4/lost-0/none fails: n6
+exit 0
