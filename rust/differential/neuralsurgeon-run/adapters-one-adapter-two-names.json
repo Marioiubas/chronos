@@ -16,5 +16,5 @@
     {"at":1,"kind":"pause","node":"n2","before":"open-cache","number":1,"ticks":5},
     {"at":1,"kind":"pause","node":"n2","before":"rename-cache","number":1,"ticks":5}
   ],
-  "description": "Not tried. Generated from the space neuralsurgeon-adapters: one-adapter-two-names, events pause:n2/open-cache/1@1+5 pause:n2/rename-cache/1@1+5. Checks predicted to fail, and the trials that showed such a failure before, or new: n8 (EXP-0100) at 6f4e202; none at afa2700. The result depends on the exact order of the steps."
+  "description": "Not tried. Generated from the space neuralsurgeon-adapters: one-adapter-two-names, events pause:n2/open-cache/1@1+5 pause:n2/rename-cache/1@1+5. Checks predicted to fail, with the earlier trials in which such a check failed under one of these conditions: n8 (EXP-0100) at 6f4e202; none at afa2700. The result depends on the exact order of the steps."
 }

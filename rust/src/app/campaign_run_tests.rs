@@ -1,8 +1,11 @@
 //! EXP-0069 as a campaign, and the same campaign with one thing wrong at a time.
 
 use super::campaign_run::{campaign, Done};
+use super::differential_run::predict_as;
+use crate::digest::sha256;
 use crate::error::Result;
 use crate::evidence::{verify, Json};
+use crate::exploration::set_path;
 use crate::provenance;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -533,7 +536,151 @@ fn a_changed_codeproof_outcome_is_a_discrepancy() {
     );
 }
 
-/// Version 2 differs in the length of a commit's name alone (ADR-0074).
+const REAL: &str = "../docs/06-experiments/data/exp-0100/observations";
+
+/// The runs of EXP-0100 at one commit of NeuralSurgeon as a campaign of version 2, which it was not. The predictions are
+/// made here, and the digests of what ran are put where a campaign has them.
+fn known_runs(commit: &str) -> (Dir, PathBuf) {
+    let dir = Dir::new(&format!("known-{commit}"));
+    let runs = dir.file("runs/linux/observations");
+    let (a, b) = ("a".repeat(64), "b".repeat(64));
+    let binary = format!(
+        r#""volatile": {{ "binary": {{ "binary_sha256": "{a}", "archive_sha256": "{b}" }},"#
+    );
+    let (mut scenarios, mut about) = (Vec::new(), None);
+    for item in fs::read_dir(at(REAL).join(commit)).unwrap() {
+        let path = item.unwrap().path();
+        let short = path.file_stem().unwrap().to_str().unwrap().to_string();
+        let scenario = at("scenarios/neuralsurgeon").join(format!("{short}.json"));
+        let text = |p: &Path| p.to_string_lossy().to_string();
+        let model = format!("neuralsurgeon-run-{commit}");
+        let build = provenance::current();
+        predict_as(&text(&scenario), &text(&dir.0), 2, Some(&model), &build).unwrap();
+        let name = format!("neuralsurgeon-{short}");
+        let to = runs.join(&name);
+        fs::create_dir_all(&to).unwrap();
+        let seen = fs::read_to_string(&path).unwrap();
+        assert!(seen.contains("\"volatile\": {"));
+        fs::write(
+            to.join("run-1.json"),
+            seen.replace("\"volatile\": {", &binary),
+        )
+        .unwrap();
+        let seen = Json::parse(&seen).unwrap();
+        let of = |a: &str, b: &str| {
+            let field = seen.get(a).and_then(|f| f.get(b));
+            field.and_then(Json::as_str).unwrap().to_string()
+        };
+        about = Some((of("system", "revision"), of("harness", "revision")));
+        let pinned = |file: &str, path: &Path| {
+            let sha = sha256::hex_digest(&fs::read(path).unwrap());
+            Json::object([("file", Json::str(file)), ("sha256", Json::str(sha))])
+        };
+        // A campaign names its files from where it lies.
+        let prediction = format!("{name}-prediction.json");
+        let copy = format!("{name}.json");
+        fs::copy(&scenario, dir.file(&copy)).unwrap();
+        scenarios.push(Json::object([
+            ("name", Json::str(&name)),
+            ("scenario", pinned(&copy, &scenario)),
+            ("prediction", pinned(&prediction, &dir.file(&prediction))),
+        ]));
+    }
+    let (revision, harness) = about.unwrap();
+    let mut json =
+        Json::parse(&fs::read_to_string(at("campaigns/neuralsurgeon-run-6f4e202.json")).unwrap())
+            .unwrap();
+    for (path, value) in [
+        ("target.revision", Json::str(revision)),
+        ("harness.revision", Json::str(harness)),
+        ("runs_per_scenario", Json::int(1u64)),
+        ("scenarios", Json::Array(scenarios)),
+        ("name", Json::str(NAME)),
+        (
+            "platforms",
+            Json::Array(vec![Json::object([
+                ("name", Json::str("linux")),
+                ("observations", Json::str("linux/observations")),
+                ("binary_sha256", Json::str(a)),
+                ("archive_sha256", Json::str(b)),
+            ])]),
+        ),
+    ] {
+        let path: Vec<String> = path.split('.').map(String::from).collect();
+        set_path(&mut json, &path, value).unwrap();
+    }
+    let file = dir.file("campaign.json");
+    fs::write(&file, json.pretty()).unwrap();
+    (dir, file)
+}
+
+/// In version 2 a run that lacks what the model always shows leaves a gap. No real run of NeuralSurgeon lacks any of it.
+#[test]
+fn version_2_notices_what_has_gone_silent() {
+    for (commit, wanted) in [
+        ("6f4e202", "agrees: 35 of 35 runs compared, 0 gaps"),
+        ("de4f368", "agrees: 34 of 34 runs compared, 0 gaps"),
+    ] {
+        let (dir, file) = known_runs(commit);
+        let done = run(&file, &dir.file("runs"), &dir.file("out")).unwrap();
+        let last = done.lines.last().unwrap();
+        assert!(last.starts_with(wanted), "{commit}: {last}");
+    }
+    let (dir, file) = known_runs("1c74c4f");
+    let changed = "linux/observations/neuralsurgeon-t3-gap/run-1.json";
+    let path = dir.file("runs").join(changed);
+    let real = fs::read_to_string(&path).unwrap();
+    let told = |changes: &[(&str, &str)]| {
+        let mut text = real.clone();
+        for (from, to) in changes {
+            assert_eq!(real.matches(from).count(), 1, "{from}");
+            text = text.replace(from, to);
+        }
+        fs::write(&path, text).unwrap();
+        run(&file, &dir.file("runs"), &dir.file("out")).unwrap()
+    };
+    let same = told(&[]);
+    let last = same.lines.last().unwrap();
+    assert!(
+        last.starts_with("agrees: 37 of 37 runs compared, 0 gaps"),
+        "{last}"
+    );
+    let check = r#""n4-missing-steps-are-counted": "pass","#;
+    let outcome = r#""outcome": "1:0 2:failed r:ok/0-19,40-59/lost-20/lost-records""#;
+    let i = real.find("\"injected\"").unwrap();
+    let injected = &real[i..i + real[i..].find(']').unwrap()];
+    for (what, from, to) in [
+        ("n4-missing-steps-are-counted", check, ""),
+        (
+            "n4-missing-steps-are-counted",
+            check,
+            r#""n4-missing-steps-are-counted": "not_exercised","#,
+        ),
+        ("an outcome", outcome, r#""outcome": null"#),
+        ("a fault that was injected", injected, r#""injected": ["#),
+    ] {
+        let done = told(&[(from, to)]);
+        assert_eq!(done.status, 1, "{what}");
+        let gap = format!(
+            "silent {changed}: the model always has these here, and the run does not: {what}"
+        );
+        assert!(done.lines.contains(&gap), "{what}: {:#?}", done.lines);
+        let last = done.lines.last().unwrap();
+        assert!(
+            last.starts_with("incomplete: 37 of 37 runs compared, 1 gaps"),
+            "{last}"
+        );
+    }
+    // A harness that cannot see something says so, and that is counted and leaves no gap.
+    let said = r#""n4-missing-steps-are-counted": "not_observable","#;
+    assert_eq!(told(&[(check, said)]).status, 0);
+    // Such a gap does not hide a discrepancy in the same run.
+    let done = told(&[(check, ""), (outcome, r#""outcome": "1:0""#)]);
+    let last = done.lines.last().unwrap();
+    assert!(last.contains("1 gaps, 1 discrepancies"), "{last}");
+}
+
+/// Version 2 takes a commit's name of either length (ADR-0074).
 #[test]
 fn version_2_takes_a_commit_of_64_digits_and_version_1_does_not() {
     let one = "chronos-campaign/1";
@@ -553,7 +700,13 @@ fn version_2_takes_a_commit_of_64_digits_and_version_1_does_not() {
         fs::write(&file, text.replace(one, schema).replace(commit, &long)).unwrap();
         run(&file, &dir.file("runs"), &dir.file("out"))
     };
-    assert_eq!(with(two, &commits[0], 40).unwrap().status, 0);
+    let same = with(two, &commits[0], 40).unwrap();
+    let last = same.lines.last().unwrap();
+    // These runs leave out what their harness cannot see. In version 2 it would have to say so.
+    assert!(
+        last.starts_with("incomplete: 8 of 8 runs compared, 8 gaps, 0 disc"),
+        "{last}"
+    );
     let error = |r: Result<Done>| r.unwrap_err().to_string();
     for commit in &commits {
         assert!(error(with(one, commit, 64)).contains("is not 40 lowercase hex digits"));

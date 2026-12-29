@@ -1,0 +1,20 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "every-step-pause-read-status-1",
+  "model": "neuralsurgeon-run-afa2700",
+  "scenario": "every-step-pause-read-status-1",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"nodes":3,"steps":8,"snapshot_every":2,"keep_snapshots":2,"flush_every":3,"bad_step":7},
+  "horizon": 1000,
+  "workload": [
+    {"at":1,"node":"n1","train":{"run":"r"}},
+    {"at":41,"node":"n2","analyze":{"run":"r"}},
+    {"at":51,"node":"n3","analyze":{"run":"r"}},
+    {"at":201,"node":"n3","judge":{"run":"r"}}
+  ],
+  "faults": [
+    {"at":1,"kind":"pause","node":"n3","before":"read-status","number":1,"ticks":20}
+  ],
+  "description": "Not tried. A fault for this step: neuralsurgeon-readers two-analyses, events pause before read-status 1 on n3 from tick 1. Checks predicted to fail, with the earlier trials in which such a check failed under one of these conditions: none at afa2700."
+}

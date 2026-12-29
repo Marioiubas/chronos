@@ -7,7 +7,7 @@
   "system_revision": "6f4e202382d7b98fb6249fb90953b52b5bff42d5471436ad369a3bf9d4aab941",
   "scenario": {
     "file": "full-disk-trained-judged-resumed.json",
-    "sha256": "3d958abb2d32e64ca8a2b6fd660c5ef7bfe27b5927c2d3fd67ec428a47c3c921"
+    "sha256": "e9f8ee3b941d498a0cc07dc834b05fb14e3d0bd2f594040407252da035bc27ff"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:killed 2:inconclusive 3:1 again:-/-/-/- r:running/0-5/lost-0/-",
+      "outcome": "1:killed 2:inconclusive 3:1 again:ok/7/lost-0/- r:running/0-5/lost-0/-",
       "runs": 10
     }
   ],
@@ -49,10 +49,10 @@
     {
       "id": "n4-missing-steps-are-counted",
       "kind": "hypothesis",
-      "predicted": "not_exercised",
-      "pass": 0,
+      "predicted": "holds",
+      "pass": 10,
       "fail": 0,
-      "not_exercised": 10
+      "not_exercised": 0
     },
     {
       "id": "n5-clean-means-all-was-seen",

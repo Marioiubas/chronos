@@ -16,5 +16,5 @@
     {"at":1,"kind":"kill","node":"n1","before":"fill-copy","number":1},
     {"at":1,"kind":"kill","node":"n2","before":"open-cache","number":1}
   ],
-  "description": "Not tried. Generated from the space neuralsurgeon-adapters: one-adapter-one-name, events kill:n1/before/fill-copy/1@1 kill:n2/before/open-cache/1@1. Checks predicted to fail, and the trials that showed such a failure before, or new: none at 6f4e202; none at afa2700."
+  "description": "Not tried. Generated from the space neuralsurgeon-adapters: one-adapter-one-name, events kill:n1/before/fill-copy/1@1 kill:n2/before/open-cache/1@1. Checks predicted to fail, with the earlier trials in which such a check failed under one of these conditions: none at 6f4e202; none at afa2700."
 }

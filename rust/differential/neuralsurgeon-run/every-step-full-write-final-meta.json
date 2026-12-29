@@ -1,0 +1,20 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "every-step-full-write-final-meta",
+  "model": "neuralsurgeon-run-afa2700",
+  "scenario": "every-step-full-write-final-meta",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"nodes":3,"steps":8,"snapshot_every":2,"keep_snapshots":2,"flush_every":3,"scheduler":"none"},
+  "horizon": 1000,
+  "workload": [
+    {"at":1,"node":"n1","train":{"run":"r"}},
+    {"at":1,"node":"n2","train":{"run":"q"}},
+    {"at":201,"node":"n3","judge":{"run":"r"}},
+    {"at":202,"node":"n3","judge":{"run":"q"}}
+  ],
+  "faults": [
+    {"at":1,"kind":"full","node":"n1","before":"write-final-meta","number":8}
+  ],
+  "description": "Not tried. A fault for this step: neuralsurgeon-full-disk two-at-once none, events full before write-final-meta 8 on n1 from tick 1. Checks predicted to fail, with the earlier trials in which such a check failed under one of these conditions: none at afa2700. The result depends on the exact order of the steps."
+}

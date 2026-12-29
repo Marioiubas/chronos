@@ -7,7 +7,7 @@
   "system_revision": "afa2700607fc973e22392ae176049125bf2dc26c5e097710320e804e12c0b590",
   "scenario": {
     "file": "resumed-again-not-ended-cosine.json",
-    "sha256": "710f387647ee7dd1347167c3b4397e0d58abecc22901df5a485f51a1c1330810"
+    "sha256": "a47d5be99d6e84b1da4eaad39db9811097b06e84be4f23a5e16242bd3b567dd3"
   },
   "sweep": {
     "seed_from": 1,

@@ -7,7 +7,7 @@
   "system_revision": "6f4e202382d7b98fb6249fb90953b52b5bff42d5471436ad369a3bf9d4aab941",
   "scenario": {
     "file": "no-faults-three-trainings-cosine.json",
-    "sha256": "9c2e5cce2ff7658c650226d86843b79e201b6b7345ffb8ed5856478526e71c7d"
+    "sha256": "4f461e7db7cd2ad21558bd74b4b966b541894e1944efb20a736419a661d7b1d2"
   },
   "sweep": {
     "seed_from": 1,

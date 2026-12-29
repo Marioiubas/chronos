@@ -7,7 +7,7 @@
   "system_revision": "6f4e202382d7b98fb6249fb90953b52b5bff42d5471436ad369a3bf9d4aab941",
   "scenario": {
     "file": "resumed-again-from-the-first-again-cosine.json",
-    "sha256": "4389e8dbee1b39586f09445c37b7fc3d9d101f3c4ebf6a036a93b7a99996db99"
+    "sha256": "6c929bd7b7261f2f7f52eb9cc4f0045b97af0310073ce475c1af04d97b501e36"
   },
   "sweep": {
     "seed_from": 1,

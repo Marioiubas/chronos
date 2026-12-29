@@ -7,7 +7,7 @@
   "system_revision": "afa2700607fc973e22392ae176049125bf2dc26c5e097710320e804e12c0b590",
   "scenario": {
     "file": "no-faults-trained-beside-a-registration-cosine.json",
-    "sha256": "f74a1d0c6249fab27fa669d6d94db5e1917020b78fbb100eb9365b92798fa779"
+    "sha256": "3ca0c9b69abc0a9312677f66cfa735bdf9f3d7bf17cdce9c573117e4bb7bfa7e"
   },
   "sweep": {
     "seed_from": 1,

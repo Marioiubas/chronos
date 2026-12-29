@@ -1,0 +1,20 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "full-disk-analyzed-afterwards-cosine-3",
+  "model": "neuralsurgeon-run-afa2700",
+  "scenario": "full-disk-analyzed-afterwards-cosine-3",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"nodes":3,"steps":8,"snapshot_every":2,"keep_snapshots":2,"flush_every":3,"scheduler":"cosine"},
+  "horizon": 1000,
+  "workload": [
+    {"at":1,"node":"n1","train":{"run":"r"}},
+    {"at":201,"node":"n1","analyze":{"run":"r"}},
+    {"at":301,"node":"n1","judge":{"run":"r"}}
+  ],
+  "faults": [
+    {"at":1,"kind":"full","node":"n1","before":"write-findings","number":1},
+    {"at":1,"kind":"kill","node":"n1","after":"join","number":1}
+  ],
+  "description": "Not tried. Generated from the space neuralsurgeon-full-disk: analyzed-afterwards cosine, events full:n1/write-findings/1@1 kill:n1/after/join/1@1. Checks predicted to fail, with the earlier trials in which such a check failed under one of these conditions: none at 6f4e202; none at afa2700."
+}

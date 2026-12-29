@@ -1,0 +1,139 @@
+{
+  "schema": "chronos-prediction/1",
+  "evidence_class": "simulated result",
+  "name": "two-writers-one-name-a-little-later-cosine-3",
+  "model": "neuralsurgeon-run-6f4e202",
+  "model_source": "neuralsurgeon@6f4e202382d7b98fb6249fb90953b52b5bff42d5471436ad369a3bf9d4aab941 (main on 2026-12-20, not released)",
+  "system_revision": "6f4e202382d7b98fb6249fb90953b52b5bff42d5471436ad369a3bf9d4aab941",
+  "scenario": {
+    "file": "two-writers-one-name-a-little-later-cosine-3.json",
+    "sha256": "6f9596f6190bf2a9be4a7a56014c8f1fc744aada942cfe636c354fa1f7845aa0"
+  },
+  "sweep": {
+    "seed_from": 1,
+    "seed_to": 10,
+    "runs": 10,
+    "varied": "seed"
+  },
+  "outcomes": [
+    {
+      "outcome": "1:killed 2:0 3:killed again:ok/3-5/lost-0/- r:running/0-2/lost-0/- r-2:ok/0-7/lost-0/none",
+      "runs": 10
+    }
+  ],
+  "properties": [
+    {
+      "id": "n1-final-name-is-complete",
+      "kind": "invariant",
+      "predicted": "holds",
+      "pass": 10,
+      "fail": 0,
+      "not_exercised": 0
+    },
+    {
+      "id": "n2-resumed-as-uninterrupted",
+      "kind": "invariant",
+      "predicted": "fails",
+      "pass": 0,
+      "fail": 10,
+      "not_exercised": 0
+    },
+    {
+      "id": "n3-newest-complete-snapshot",
+      "kind": "invariant",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 10
+    },
+    {
+      "id": "n4-missing-steps-are-counted",
+      "kind": "hypothesis",
+      "predicted": "fails",
+      "pass": 0,
+      "fail": 10,
+      "not_exercised": 0
+    },
+    {
+      "id": "n5-clean-means-all-was-seen",
+      "kind": "hypothesis",
+      "predicted": "holds",
+      "pass": 10,
+      "fail": 0,
+      "not_exercised": 0
+    },
+    {
+      "id": "n6-one-run-per-directory",
+      "kind": "hypothesis",
+      "predicted": "holds",
+      "pass": 10,
+      "fail": 0,
+      "not_exercised": 0
+    },
+    {
+      "id": "n7-registered-is-there",
+      "kind": "invariant",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 10
+    },
+    {
+      "id": "n8-adapter-has-its-files",
+      "kind": "invariant",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 10
+    }
+  ],
+  "measurements": [
+    {
+      "name": "commands_started",
+      "min": 3,
+      "max": 3
+    },
+    {
+      "name": "processes_killed",
+      "min": 2,
+      "max": 2
+    },
+    {
+      "name": "run_directories",
+      "min": 3,
+      "max": 3
+    },
+    {
+      "name": "steps_trained",
+      "min": 18,
+      "max": 18
+    },
+    {
+      "name": "resumed_steps_unlike",
+      "min": 5,
+      "max": 5
+    },
+    {
+      "name": "adapters_registered",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "name": "adapters_without_files_at_the_end",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "name": "faults_not_struck",
+      "min": 0,
+      "max": 0
+    }
+  ],
+  "limitations": [
+    "A prediction is the set of what finite seeded runs of a model produced: simulated results, not a proof and not a measurement.",
+    "The sweep varies the seed only; the scenario's own jitter and loss apply to every run.",
+    "The outcome is how each command ended, what each run directory says of itself (status, steps with recorded numbers, steps counted as lost, findings), and the registered adapters, rebuilt from the trace's notes.",
+    "The model is a reading of NeuralSurgeon's source at the named revision, not its code (ADR-0047)."
+  ]
+}
+

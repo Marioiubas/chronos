@@ -1,0 +1,19 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "every-step-kill-rename-stats",
+  "model": "neuralsurgeon-run-afa2700",
+  "scenario": "every-step-kill-rename-stats",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"nodes":3,"steps":8,"snapshot_every":2,"keep_snapshots":2,"flush_every":3,"scheduler":"none"},
+  "horizon": 1000,
+  "workload": [
+    {"at":1,"node":"n1","train":{"run":"r"}},
+    {"at":1,"node":"n2","train":{"run":"q"}},
+    {"at":201,"node":"n1","resume":{"from":"r","run":"again"}}
+  ],
+  "faults": [
+    {"at":1,"kind":"kill","node":"n2","before":"rename-stats","number":2}
+  ],
+  "description": "Not tried. A fault for this step: neuralsurgeon-two-writers two-names none, events kill before rename-stats 2 on n2 from tick 1. Checks predicted to fail, with the earlier trials in which such a check failed under one of these conditions: none at afa2700."
+}

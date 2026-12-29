@@ -7,7 +7,7 @@
   "system_revision": "6f4e202382d7b98fb6249fb90953b52b5bff42d5471436ad369a3bf9d4aab941",
   "scenario": {
     "file": "no-faults-resumed-three-times-cosine.json",
-    "sha256": "2e6656e3e537e23e17f82baa8e769d289dda0b6049bde042df33178e733f05ad"
+    "sha256": "27e1594a85cad3c61c3d0b4f3ef0b07aa6922348e9c0c23856ecc45ab5071db6"
   },
   "sweep": {
     "seed_from": 1,

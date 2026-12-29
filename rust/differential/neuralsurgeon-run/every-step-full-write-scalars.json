@@ -1,0 +1,19 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "every-step-full-write-scalars",
+  "model": "neuralsurgeon-run-afa2700",
+  "scenario": "every-step-full-write-scalars",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"nodes":3,"steps":8,"snapshot_every":2,"keep_snapshots":2,"flush_every":3,"scheduler":"cosine"},
+  "horizon": 1000,
+  "workload": [
+    {"at":1,"node":"n1","train":{"run":"r"}},
+    {"at":9,"node":"n2","train":{"run":"r"}},
+    {"at":201,"node":"n1","resume":{"from":"r","run":"again"}}
+  ],
+  "faults": [
+    {"at":1,"kind":"full","node":"n2","before":"write-scalars","number":0}
+  ],
+  "description": "Not tried. A fault for this step: neuralsurgeon-two-writers one-name-a-little-later cosine, events full before write-scalars 0 on n2 from tick 1. Checks predicted to fail, with the earlier trials in which such a check failed under one of these conditions: none at afa2700."
+}

@@ -7,7 +7,7 @@
   "system_revision": "afa2700607fc973e22392ae176049125bf2dc26c5e097710320e804e12c0b590",
   "scenario": {
     "file": "full-disk-trained-judged-resumed-cosine.json",
-    "sha256": "2b4296c503dea82ae7009d90e074956483c1111dc088a8b68cea34a89009f86b"
+    "sha256": "1f98470c438e20c553f6bd933412cc5f400bf3903d617f844a50c4378abafd78"
   },
   "sweep": {
     "seed_from": 1,

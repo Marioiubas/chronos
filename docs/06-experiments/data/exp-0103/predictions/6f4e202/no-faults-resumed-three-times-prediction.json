@@ -7,7 +7,7 @@
   "system_revision": "6f4e202382d7b98fb6249fb90953b52b5bff42d5471436ad369a3bf9d4aab941",
   "scenario": {
     "file": "no-faults-resumed-three-times.json",
-    "sha256": "0227fd8625595aa37eb4201d4f121400e83cb6c2919620f16c4ae1814287532c"
+    "sha256": "2c335cd232857ae89d0e84eea689972f92b3802afee1533375fc53737d9e16d0"
   },
   "sweep": {
     "seed_from": 1,

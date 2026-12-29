@@ -7,7 +7,7 @@
   "system_revision": "6f4e202382d7b98fb6249fb90953b52b5bff42d5471436ad369a3bf9d4aab941",
   "scenario": {
     "file": "full-disk-analyzed-afterwards-cosine.json",
-    "sha256": "8ed2726ccd84dbe6960d5bb903765c3bda928be051e5d57b3ea041d2a5673fb7"
+    "sha256": "00a03cd3058c18680d3dca4bc0463944a252057113ac642badccc5e5331fafd8"
   },
   "sweep": {
     "seed_from": 1,

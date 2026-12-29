@@ -7,7 +7,7 @@
   "system_revision": "afa2700607fc973e22392ae176049125bf2dc26c5e097710320e804e12c0b590",
   "scenario": {
     "file": "two-writers-two-names.json",
-    "sha256": "450e9dc5e5fff40c788469790c39ac741cd251a4f7202c06b7936177d4002e54"
+    "sha256": "2726e206078c11385e25ddc11f7638bca17d7661387b7d62eab3973734032944"
   },
   "sweep": {
     "seed_from": 1,

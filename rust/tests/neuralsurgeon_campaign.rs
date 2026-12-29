@@ -3,11 +3,12 @@
 
 use chronos::differential::Prediction;
 use chronos::evidence::Json;
-use chronos::exploration::{Point, Space};
+use chronos::exploration::{set_path, Point, Space};
+use chronos::network::TraceEvent;
 use chronos::neuralsurgeon::outcome::outcome;
 use chronos::neuralsurgeon::program::Strike;
 use chronos::neuralsurgeon::scenario::{run, Fault, RecordRun, RunScenario};
-use chronos::neuralsurgeon::{Command, Scheduler, Version};
+use chronos::neuralsurgeon::{Cause, Command, Content, Note, Scheduler, Step, Version};
 use chronos::simulation::SplitMix64;
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -88,6 +89,62 @@ fn moved(s: &RunScenario) -> Vec<RunScenario> {
     all
 }
 
+fn notes(run: &RecordRun) -> impl Iterator<Item = &Note> {
+    run.network.trace().iter().filter_map(|event| match event {
+        TraceEvent::Observed(_, _, note) => Some(note),
+        _ => None,
+    })
+}
+
+/// The published model of `6f4e202` is wrong in three places, which a review of the first predictions found. A scenario
+/// that comes to one of them is not taken:
+/// - a training that starts on a full disk dies of its first heartbeat, and the model has no heartbeat;
+/// - after a late error the run ends the step that was cut short, and may save a snapshot of it;
+/// - two programs that write into one open file leave a mixture, and the model keeps what was written last.
+fn the_oldest_model_knows(s: &RunScenario, run: &RecordRun) -> bool {
+    let late = |line: &Command| line.end().is_some_and(|e| e.by == Cause::LateError);
+    let (mut full, mut starting) = (false, BTreeSet::new());
+    let mut written: BTreeMap<&str, (u64, &Content)> = BTreeMap::new();
+    for note in notes(run) {
+        match note {
+            Note::DiskFull { full: now } => full = *now,
+            Note::Started { command, line } if trains(line) => {
+                starting.insert(*command);
+            }
+            Note::Stepped { command, .. }
+            | Note::Killed { command, .. }
+            | Note::Exited { command, .. } => {
+                starting.remove(command);
+            }
+            Note::Opened { path, .. } => {
+                written.remove(path.as_str());
+            }
+            Note::Wrote {
+                command,
+                path,
+                content,
+                ok: true,
+            } => {
+                let before = written.insert(path, (*command, content));
+                // Each meta.json has a time in it, so two of them may differ in length.
+                let same = |c: &Content| c == content && !path.contains("/meta.json");
+                if before.is_some_and(|(other, c)| other != *command && !same(c)) {
+                    return false;
+                }
+            }
+            _ => {}
+        }
+        if full && !starting.is_empty() {
+            return false;
+        }
+    }
+    !s.workload.iter().any(|w| late(&w.line))
+}
+
+fn trains(line: &Command) -> bool {
+    matches!(line, Command::Train { .. } | Command::Resume { .. })
+}
+
 /// How far a result stays the same.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 enum Holds {
@@ -102,8 +159,15 @@ fn full(s: &RunScenario) -> bool {
     s.faults.iter().any(full)
 }
 
-/// `None` if a fault does not strike, or if the harness cannot be trusted to give the order.
+/// `None` if a fault does not strike, if no check is asked, or if the harness cannot be trusted to give the order.
 fn holds(s: &RunScenario) -> Option<Holds> {
+    let checks = &run(s).unwrap().report.checks;
+    if !checks
+        .iter()
+        .any(|c| ["pass", "fail"].contains(&c.status()))
+    {
+        return None;
+    }
     let first = told(s);
     if first.2 != 0 {
         return None;
@@ -123,6 +187,10 @@ fn holds(s: &RunScenario) -> Option<Holds> {
 
 /// At both commits: the weaker of the two.
 fn both_hold(text: &str) -> Option<Holds> {
+    let oldest = read(text, PINS[0]);
+    if !the_oldest_model_knows(&oldest, &run(&oldest).unwrap()) {
+        return None;
+    }
     let [a, b] = PINS.map(|model| holds(&read(text, model)));
     Some(a?.max(b?))
 }
@@ -206,7 +274,205 @@ fn choose(name: &str, gives: usize) -> Vec<(Candidate, Holds)> {
     chosen
 }
 
-/// The trials in which a check failed on the real program at the pin before this campaign, or `new`. T1 to T19 are those
+/// A fault for every step that the newest commit has, which the oldest mostly has not. So these are for that commit alone.
+struct Aimed {
+    name: String,
+    text: String,
+    fault: String,
+    commands: String,
+    holds: Holds,
+}
+
+/// Steps whose number is another place in the source, and how many places each has.
+const PLACES: [(Step, i64); 7] = [
+    (Step::RemoveFindings, 3),
+    (Step::ReadStatus, 5),
+    (Step::Analyze, 3),
+    (Step::ReadCache, 2),
+    (Step::ReadRecord, 2),
+    (Step::Lock, 2),
+    (Step::Unlock, 2),
+];
+
+/// The faults to place: a kill before every step; no room from every step that needs some; and a pause before every step
+/// that the oldest commit does not have, because the repairs order these against another program.
+fn faults_to_place() -> Vec<(&'static str, Step)> {
+    let steps = Step::of(Version::Kept);
+    let old = Step::of(Version::Found);
+    let needs_room = |s: &Step| {
+        let others = [Step::AppendEvent, Step::Heartbeat, Step::FillCopy];
+        matches!(s, Step::Write(_)) || others.contains(s)
+    };
+    let kills = steps.iter().map(|s| ("kill", *s));
+    let full = steps.iter().filter(|s| needs_room(s)).map(|s| ("full", *s));
+    let pauses = steps.iter().filter(|s| !old.contains(s));
+    kills
+        .chain(full)
+        .chain(pauses.map(|s| ("pause", *s)))
+        .collect()
+}
+
+/// What comes before, for a place to which no single fault leads: an analysis looks again only at a run that seems dead.
+/// So the run is killed right before it ends, or stands still there for so many ticks.
+fn first_faults() -> Vec<String> {
+    let place = r#""node":"n1","before":"open-final-meta","number":8"#;
+    let kill = format!(r#"{{"at":1,"kind":"kill",{place}}}"#);
+    let pause = |ticks: i64| format!(r#"{{"at":1,"kind":"pause",{place},"ticks":{ticks}}}"#);
+    std::iter::once(kill)
+        .chain((20..=60).step_by(4).map(pause))
+        .collect()
+}
+
+/// How many programs were at work when the last fault struck, or `None` if none did.
+fn at_work(run: &RecordRun) -> Option<usize> {
+    let (mut at_work, mut last) = (BTreeSet::new(), None);
+    for note in notes(run) {
+        match note {
+            Note::Killed { .. } | Note::Paused { .. } | Note::DiskFull { full: true } => {
+                last = Some(at_work.len())
+            }
+            Note::Started { command, .. } => {
+                at_work.insert(*command);
+            }
+            Note::Exited { command, .. } => {
+                at_work.remove(command);
+            }
+            _ => {}
+        }
+    }
+    last
+}
+
+/// The rule: for each fault and step the first, in a drawn order of commands, terminals, numbers and times, in which it
+/// strikes. One while two programs are at work comes before one that is alone, and then one whose result holds whatever
+/// happens. A step that has places gets one for each of them, and those that no fault alone leads to get one after another
+/// fault.
+fn aimed() -> Vec<Aimed> {
+    let mut commands: Vec<(String, String)> = Vec::new();
+    for (name, _) in GIVES {
+        let text = std::fs::read_to_string(root().join(format!("{SPACES}/{name}.json"))).unwrap();
+        let space = Space::parse(&text).unwrap();
+        for point in space.points() {
+            // A sample of the schedules may not have the one without faults, so the faults are taken away.
+            let labels = format!("{name} {}", space.labels(&point).join(" "));
+            if !commands.iter().any(|(there, _)| *there == labels) {
+                let mut json = Json::parse(&space.scenario(&point).unwrap()).unwrap();
+                set_path(&mut json, &["faults".to_string()], Json::Array(vec![])).unwrap();
+                commands.push((labels, json.compact()));
+            }
+        }
+    }
+    let earlier = first_faults();
+    let one = |(i, (kind, step)): (usize, &(&'static str, Step))| {
+        let has = PLACES.iter().find(|(s, _)| s == step).map(|p| p.1);
+        let mut places = Vec::new();
+        for (labels, text) in &commands {
+            for node in ["n1", "n2", "n3"] {
+                for number in 0..=8 {
+                    for at in [1, 101, 201] {
+                        places.push((labels, text, node, number, at));
+                    }
+                }
+            }
+        }
+        let mut random = SplitMix64::stream(ORDER_SEED, &[ORDER_KEY, 1 + i as i64]);
+        for i in (1..places.len()).rev() {
+            places.swap(i, random.next_bounded(i as i64 + 1).unwrap() as usize);
+        }
+        type Placed<'a> = (&'a String, &'a String, &'a str, i64, i64);
+        type Best = ((bool, Holds), Aimed);
+        let mut best: BTreeMap<i64, Best> = BTreeMap::new();
+        let place = |best: &mut BTreeMap<i64, Best>, place: &Placed, earlier: Option<&String>| {
+            let (labels, text, node, number, at) = *place;
+            let key = has.map_or(0, |_| number);
+            let there = best.get(&key).map(|b| b.0);
+            if there == Some((false, Holds::Whatever)) {
+                return;
+            }
+            let word = step.word();
+            let ticks = match *kind {
+                "pause" => r#","ticks":20"#,
+                _ => "",
+            };
+            let mut faults = earlier.map(|f| format!("{f},")).unwrap_or_default();
+            faults += &format!(
+                r#"{{"at":{at},"kind":"{kind}","node":"{node}","before":"{word}","number":{number}{ticks}}}"#
+            );
+            let mut json = Json::parse(text).unwrap();
+            let faults = Json::parse(&format!("[{faults}]")).unwrap();
+            set_path(&mut json, &["faults".to_string()], faults).unwrap();
+            let text = json.compact();
+            let scenario = read(&text, PINS[1]);
+            let first = run(&scenario).unwrap();
+            if measured(&first, "faults_not_struck") != 0 {
+                return;
+            }
+            let alone = at_work(&first).unwrap() < 2;
+            if there.is_some_and(|b| !b.0 && alone) {
+                return;
+            }
+            let Some(holds) = holds(&scenario) else {
+                return;
+            };
+            if there.is_some_and(|b| b <= (alone, holds)) {
+                return;
+            }
+            let numbered = match key {
+                0 => String::new(),
+                n => format!("-{n}"),
+            };
+            let then = earlier.map_or(String::new(), |_| {
+                let first = match &scenario.faults[0].strike {
+                    Strike::Pause { ticks, .. } => format!("stands still for {ticks} ticks"),
+                    _ => "is killed".into(),
+                };
+                format!("n1 {first} before open-final-meta 8, ")
+            });
+            let aimed = Aimed {
+                name: format!("every-step-{kind}-{word}{numbered}"),
+                fault: format!("{then}{kind} before {word} {number} on {node} from tick {at}"),
+                commands: labels.clone(),
+                text,
+                holds,
+            };
+            best.insert(key, ((alone, holds), aimed));
+        };
+        for p in &places {
+            place(&mut best, p, None);
+        }
+        if has.is_some() {
+            let alone: BTreeSet<i64> = best.keys().copied().collect();
+            for p in places.iter().filter(|p| !alone.contains(&p.3)) {
+                for first in &earlier {
+                    place(&mut best, p, Some(first));
+                }
+            }
+        }
+        let struck: Vec<i64> = best.keys().copied().collect();
+        let wanted: Vec<i64> = has.map_or(vec![0], |n| (1..=n).collect());
+        assert_eq!(struck, wanted, "{kind} {step:?}");
+        best.into_values()
+            .map(|(_, aimed)| aimed)
+            .collect::<Vec<_>>()
+    };
+    let all = faults_to_place();
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let done = std::sync::Mutex::new(BTreeMap::new());
+    std::thread::scope(|scope| {
+        for _ in 0..4 {
+            scope.spawn(|| loop {
+                let i = next.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                let Some(fault) = all.get(i) else { break };
+                let found = one((i, fault));
+                done.lock().unwrap().insert(i, found);
+            });
+        }
+    });
+    done.into_inner().unwrap().into_values().flatten().collect()
+}
+
+/// The trials in which a check failed on the real program at the pin before this campaign and that have one of this
+/// scenario's conditions, or `new`. It does not look for the cause: that is for whoever reads a run. T1 to T19 are those
 /// of the repair requests; EXP-0100 has the run of `n8-same-adapter`.
 fn known(s: &RunScenario, check: &str) -> String {
     let lines = || s.workload.iter().map(|w| &w.line);
@@ -223,7 +489,10 @@ fn known(s: &RunScenario, check: &str) -> String {
     let killed = s.faults.iter().any(killed);
     let scheduled = s.settings.scheduler != Scheduler::None;
     let trials: Vec<(&str, bool)> = match check {
-        "n1" => vec![("T4", one_name)],
+        "n1" => vec![
+            ("T4", one_name),
+            ("T4 in another file", !one_name && analyzed),
+        ],
         "n2" => vec![
             ("T1", resumed && scheduled),
             ("T4", one_name),
@@ -245,32 +514,36 @@ fn known(s: &RunScenario, check: &str) -> String {
 }
 
 /// What a scenario says of itself: that it was not tried, and which of its failures were seen before in another one.
-fn description(text: &str, made: &str, holds: Holds) -> String {
-    let fails = PINS.map(|model| {
-        let scenario = read(text, model);
-        let class = failing(&run(&scenario).unwrap());
-        let checks = class.split('+').filter(|c| !c.is_empty());
-        let checks: Vec<String> = checks
-            .map(|c| format!("{c} ({})", known(&scenario, c)))
-            .collect();
-        let pin = model.rsplit('-').next().unwrap();
-        match checks.is_empty() {
-            true => format!("none at {pin}"),
-            false => format!("{} at {pin}", checks.join(", ")),
-        }
-    });
+fn description(text: &str, made: &str, holds: Holds, pins: &[&str]) -> String {
+    let fails: Vec<String> = pins
+        .iter()
+        .map(|model| {
+            let scenario = read(text, model);
+            let class = failing(&run(&scenario).unwrap());
+            let checks = class.split('+').filter(|c| !c.is_empty());
+            let checks: Vec<String> = checks
+                .map(|c| format!("{c} ({})", known(&scenario, c)))
+                .collect();
+            let pin = model.rsplit('-').next().unwrap();
+            match checks.is_empty() {
+                true => format!("none at {pin}"),
+                false => format!("{} at {pin}", checks.join(", ")),
+            }
+        })
+        .collect();
     let order = match holds {
         Holds::Whatever => "",
         Holds::InThisOrder => " The result depends on the exact order of the steps.",
     };
     format!(
-        "Not tried. {made} Checks predicted to fail, and the trials that showed such a failure before, or new: {}.{order}",
+        "Not tried. {made} Checks predicted to fail, with the earlier trials in which such a check failed under one of these conditions: {}.{order}",
         fails.join("; ")
     )
 }
 
 /// The file of a scenario, one command or fault in each line.
 fn file(text: &str, name: &str, made: &str, holds: Holds) -> String {
+    let pins = pins_of(name);
     let json = Json::parse(text).unwrap();
     let list = |key: &str| {
         let items = json.get(key).and_then(Json::as_array).unwrap_or_default();
@@ -290,11 +563,16 @@ fn file(text: &str, name: &str, made: &str, holds: Holds) -> String {
         json.get("horizon").unwrap().compact(),
         list("workload"),
         list("faults"),
-        Json::str(description(text, made, holds)).compact(),
+        Json::str(description(text, made, holds, pins)).compact(),
     )
 }
 
-/// Every scenario of the campaign, by name.
+/// The commits at which a scenario is to run.
+fn pins_of(name: &str) -> &'static [&'static str] {
+    &PINS[usize::from(name.starts_with("every-step-"))..]
+}
+
+/// Every scenario of the campaigns, by name.
 fn scenarios() -> BTreeMap<String, String> {
     let chosen: Vec<(&str, Vec<(Candidate, Holds)>)> = std::thread::scope(|scope| {
         let threads = GIVES.map(|(name, gives)| scope.spawn(move || (name, choose(name, gives))));
@@ -323,6 +601,15 @@ fn scenarios() -> BTreeMap<String, String> {
             all.insert(name.clone(), file(&c.text, &name, &made, holds));
         }
     }
+    for a in aimed() {
+        let made = format!("A fault for this step: {}, events {}.", a.commands, a.fault);
+        let text = file(&a.text, &a.name, &made, a.holds);
+        assert!(
+            all.insert(a.name.clone(), text).is_none(),
+            "{} twice",
+            a.name
+        );
+    }
     all
 }
 
@@ -335,6 +622,36 @@ fn write_the_scenarios() {
         let path = root().join(format!("{SCENARIOS}/{name}.json"));
         assert!(!path.exists(), "{name} is there already");
         std::fs::write(path, text).unwrap();
+    }
+}
+
+/// What a scenario does, without its name and what it says of itself.
+fn does(text: &str) -> String {
+    let json = Json::parse(text).unwrap();
+    let s = RunScenario::from_json(&json).unwrap().resolved();
+    let part = |key: &str| s.get(key).map(Json::compact).unwrap_or_default();
+    ["cluster", "workload", "faults"].map(part).join(" ")
+}
+
+/// The harness has run the known ones, so none of these may be one of them under another name, or be there twice.
+#[test]
+fn none_is_a_known_scenario() {
+    let all = |folder: &str| -> Vec<(String, String)> {
+        let files = std::fs::read_dir(root().join(folder)).unwrap();
+        let read = |e: std::io::Result<std::fs::DirEntry>| {
+            let path = e.unwrap().path();
+            let name = path.file_stem().unwrap().to_string_lossy().to_string();
+            (does(&std::fs::read_to_string(path).unwrap()), name)
+        };
+        files.map(read).collect()
+    };
+    let mut seen: BTreeMap<String, String> =
+        all("rust/scenarios/neuralsurgeon").into_iter().collect();
+    assert!(seen.len() >= 47);
+    for (does, name) in all(SCENARIOS) {
+        if let Some(other) = seen.insert(does, name.clone()) {
+            panic!("{name} is {other}");
+        }
     }
 }
 
@@ -383,14 +700,15 @@ fn chronos(args: &[&str]) -> std::process::Output {
 /// They are committed before any run of these scenarios on the real program, so a change here would move a prediction
 /// after the fact: a new model name is needed instead.
 #[test]
-fn the_118_committed_predictions() {
+fn the_222_committed_predictions() {
     std::thread::scope(|scope| {
         for model in PINS {
             scope.spawn(move || {
                 let out = Path::new(env!("CARGO_TARGET_TMPDIR")).join(model);
                 std::fs::create_dir_all(&out).unwrap();
                 let all = committed(model);
-                assert_eq!(all.len(), 59, "{model}");
+                let wanted = if model == PINS[0] { 59 } else { 163 };
+                assert_eq!(all.len(), wanted, "{model}");
                 for (name, committed) in all {
                     let scenario = format!("{SCENARIOS}/{name}.json");
                     let run = chronos(&[
@@ -413,7 +731,7 @@ fn the_118_committed_predictions() {
 /// One result each, and every fault strikes. The description says which checks fail and where.
 #[test]
 fn a_prediction_has_one_result_and_its_scenario_says_what_was_known() {
-    let mut new = Vec::new();
+    let mut findings = Vec::new();
     for model in PINS {
         let pin = pin(model);
         for (name, text) in committed(model) {
@@ -429,8 +747,9 @@ fn a_prediction_has_one_result_and_its_scenario_says_what_was_known() {
                 if property.predicted() == "fails" {
                     let id = property.id.split('-').next().unwrap();
                     let trial = known(&read(&scenario, model), id);
-                    if trial == "new" {
-                        new.push(format!("{name} {pin} {id}"));
+                    assert_ne!(trial, "new", "{model} {name} {id}");
+                    if trial == "T4 in another file" {
+                        findings.push(format!("{name} {pin} {id}"));
                     }
                     fails.push(format!("{id} ({trial})"));
                 }
@@ -447,12 +766,13 @@ fn a_prediction_has_one_result_and_its_scenario_says_what_was_known() {
             assert!(scenario.contains(&said), "{name} does not say {said}");
         }
     }
-    // Written by hand from the records of the trials, so that `known` does not only agree with itself.
+    // Written by hand from the traces, so that `known` does not only agree with itself: two analyses write one
+    // `findings.json` at once. The trials of T4 damaged other files in that way.
     let by_hand = [
         "readers-analyzed-then-resumed 6f4e202 n1",
         "readers-analyzed-then-resumed-2 6f4e202 n1",
     ];
-    assert_eq!(new, by_hand);
+    assert_eq!(findings, by_hand);
 }
 
 /// Each campaign file is read, with every scenario and prediction it names, and has no run yet to compare.
@@ -461,7 +781,7 @@ fn the_two_campaigns_are_whole() {
     let out = Path::new(env!("CARGO_TARGET_TMPDIR")).join("neuralsurgeon-campaigns");
     let nothing = out.join("nothing");
     std::fs::create_dir_all(nothing.join("linux/observations")).unwrap();
-    for model in PINS {
+    for (model, runs) in PINS.into_iter().zip([590, 1630]) {
         let file = format!("rust/campaigns/{model}.json");
         let folder = out.join(model);
         let run = chronos(&[
@@ -471,8 +791,8 @@ fn the_two_campaigns_are_whole() {
             folder.to_str().unwrap(),
         ]);
         let said = String::from_utf8(run.stdout).unwrap();
-        let wanted = "incomplete: 0 of 590 runs compared, 590 gaps, 0 discrepancies";
-        assert!(said.contains(wanted), "{model}: {said} {:?}", run.stderr);
+        let wanted = format!("incomplete: 0 of {runs} runs compared, {runs} gaps, 0 discrepancies");
+        assert!(said.contains(&wanted), "{model}: {said} {:?}", run.stderr);
         let text = std::fs::read_to_string(root().join(file)).unwrap();
         for (name, _) in committed(model) {
             assert!(

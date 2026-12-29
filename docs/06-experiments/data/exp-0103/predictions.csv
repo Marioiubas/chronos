@@ -13,28 +13,132 @@ adapters-two-adapters-one-name-2,6f4e202,none,n1 n7 n8,1:0 2:killed 3:0 a@1=x a@
 adapters-two-adapters-one-name-2,afa2700,none,n1 n7 n8,1:0 2:killed 3:0 a@1=x a@2=y
 adapters-two-adapters-one-name-3,6f4e202,none,n1 n7 n8,1:killed 2:0 3:0 a@1=y
 adapters-two-adapters-one-name-3,afa2700,none,n1 n7 n8,1:killed 2:0 3:0 a@1=y
-adapters-two-adapters-one-name-4,6f4e202,none,none,1:1 2:1 3:1
-adapters-two-adapters-one-name-4,afa2700,none,none,1:1 2:1 3:1
 adapters-two-adapters-two-names,6f4e202,none,n1 n7 n8,1:0 2:0 3:0 a@1=x b@1=y
 adapters-two-adapters-two-names,afa2700,none,n1 n7 n8,1:0 2:0 3:0 a@1=x b@1=y
+adapters-two-adapters-two-names-2,6f4e202,none,n1 n7 n8,1:0 2:0 3:0 a@1=x b@1=y
+adapters-two-adapters-two-names-2,afa2700,none,n1 n7 n8,1:0 2:0 3:0 a@1=x b@1=y
+every-step-full-append-event,afa2700,none,n1 n2 n4 n5 n6,1:0 2:0 3:0 4:1 again:running/-/lost-0/- again-2:running/-/lost-0/- r:ok/0-4/lost-0/none
+every-step-full-fill-copy,afa2700,none,n1 n6,1:0 2:1 3:inconclusive r:running/-/lost-0/-
+every-step-full-heartbeat,afa2700,none,n1 n2 n4 n5 n6,1:0 2:0 3:0 again:running/5-7/lost-0/- other:running/5-7/lost-0/- r:ok/0-4/lost-0/none
+every-step-full-write-cache,afa2700,none,n1 n6,1:0 2:1 3:inconclusive r:running/-/lost-0/-
+every-step-full-write-final-meta,afa2700,none,n1 n6,1:0 2:0 3:inconclusive 4:inconclusive q:running/0-7/lost-0/- r:running/0-7/lost-0/-
+every-step-full-write-findings,afa2700,none,n1 n2 n4 n5 n6,1:0 2:0 3:0 4:0 again:ok/5-7/lost-0/none again-2:ok/5-7/lost-0/- more:-/-/-/- r:ok/0-4/lost-0/none
+every-step-full-write-meta,afa2700,none,n6,1:0 2:1 3:1 r:-/-/-/-
+every-step-full-write-record,afa2700,none,n1,1:1 2:1 3:1
+every-step-full-write-scalars,afa2700,none,n1 n2 n6,1:0 2:0 3:0 again:-/-/-/- r:running/0-2/lost-0/- r-2:running/-/lost-0/-
+every-step-full-write-snapshot,afa2700,none,n1 n6,1:0 2:0 3:0 q:running/-/lost-0/- r:running/-/lost-0/- s:running/-/lost-0/-
+every-step-full-write-state,afa2700,none,n1 n2 n3 n6,1:0 2:0 3:0 again:-/-/-/- r:running/0-2/lost-0/- r-2:running/0-2/lost-0/-
+every-step-full-write-stats,afa2700,none,n1 n2 n6,1:0 2:0 3:0 again:-/-/-/- q:running/-/lost-0/- r:running/-/lost-0/-
+every-step-full-write-tensors,afa2700,none,n1 n2 n4 n5 n6,1:0 2:0 3:0 4:0 again:running/5-7/lost-0/- again-2:running/5-7/lost-0/- more:-/-/-/- r:ok/0-4/lost-0/none
+every-step-kill-analyze-1,afa2700,none,n1 n2 n4 n5 n6,1:0 2:killed 3:0 again:ok/7/lost-0/none q:ok/0-7/lost-0/- r:ok/0-7/lost-0/none
+every-step-kill-analyze-2,afa2700,none,n1 n4 n5 n6,1:0 2:killed 3:0 4:passed r:ok/0-7/lost-0/none
+every-step-kill-analyze-3,afa2700,none,n1 n4 n5 n6,1:0 2:0 3:killed 4:passed r:ok/0-7/lost-0/none
+every-step-kill-append-event,afa2700,none,n1 n2 n3 n4 n5 n6,1:killed 2:0 3:0 again:ok/3-7/lost-0/none q:ok/0-7/lost-0/none r:running/0-2/lost-0/-
+every-step-kill-claim-dir,afa2700,none,n1 n2 n4 n5 n6,1:0 2:killed 3:0 4:0 again:ok/5-7/lost-0/none more:ok/7/lost-0/none r:ok/0-4/lost-0/none
+every-step-kill-clear-copy,afa2700,none,n1 n7 n8,1:0 2:killed 3:0 a@1=x c@1=z
+every-step-kill-close-events,afa2700,none,n1 n2 n4 n5 n6,1:0 2:killed 3:0 again:ok/7/lost-0/none r:ok/0-7/lost-0/none r-2:running/0-7/lost-0/-
+every-step-kill-exit,afa2700,none,n1 n7 n8,1:killed 2:0 3:0 a@1=x b@1=y
+every-step-kill-fill-copy,afa2700,none,n1 n4 n5 n6,1:0 2:killed 3:passed r:ok/0-7/lost-0/none
+every-step-kill-heartbeat,afa2700,none,n1 n2 n4 n5 n6,1:0 2:killed 3:0 again:ok/7/lost-0/none q:running/0-7/lost-0/- r:ok/0-7/lost-0/none
+every-step-kill-join,afa2700,none,n1 n4 n5 n6,1:killed 2:0 3:0 q:ok/0-7/lost-0/none r:running/0-5/lost-0/- s:ok/0-7/lost-0/none
+every-step-kill-list-snapshots,afa2700,none,n1 n4 n5 n6,1:0 2:killed 3:1 r:ok/0-7/lost-0/none
+every-step-kill-load-snapshot,afa2700,none,n1 n2 n4 n5 n6,1:0 2:0 3:killed again:ok/5-7/lost-0/none r:ok/0-4/lost-0/none
+every-step-kill-load-state,afa2700,none,n1 n2 n4 n5 n6,1:0 2:0 3:killed 4:0 again:ok/5-7/lost-0/none more:ok/7/lost-0/none r:ok/0-4/lost-0/none
+every-step-kill-lock-1,afa2700,none,n1 n7 n8,1:killed 2:0 3:0 a@1=x
+every-step-kill-lock-2,afa2700,none,n1 n7 n8,1:killed 2:0 3:0 b@1=x
+every-step-kill-make-copy,afa2700,none,n1 n7 n8,1:0 2:killed 3:0 a@1=x c@1=z
+every-step-kill-open-cache,afa2700,none,n1 n7 n8,1:killed 2:0 3:0 a@1=x
+every-step-kill-open-final-meta,afa2700,none,n1 n2 n4 n5 n6,1:0 2:killed 3:0 again:running/5-7/lost-0/- other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none
+every-step-kill-open-findings,afa2700,none,n1 n2 n4 n5 n6,1:0 2:0 3:killed again:ok/5-7/lost-0/none other:ok/5-7/lost-0/- r:ok/0-4/lost-0/none
+every-step-kill-open-meta,afa2700,none,n1 n2 n4 n5 n6,1:0 2:0 3:killed again:ok/5-7/lost-0/none other:-/-/-/- r:ok/0-4/lost-0/none
+every-step-kill-open-record,afa2700,none,n1 n7 n8,1:killed 2:0 3:0 a@1=x b@1=y
+every-step-kill-open-scalars,afa2700,none,n1 n4 n5 n6,1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/-/lost-0/-
+every-step-kill-open-snapshot,afa2700,none,n1 n4 n5 n6,1:killed 2:0 3:0 q:ok/0-7/lost-0/none r:running/-/lost-0/- s:ok/0-7/lost-0/none
+every-step-kill-open-state,afa2700,none,n1 n4 n5 n6,1:0 2:killed 3:0 q:running/0-2/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none
+every-step-kill-open-stats,afa2700,none,n1 n4 n5 n6,1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/-/lost-0/-
+every-step-kill-open-tensors,afa2700,none,n1 n2 n4 n5 n6,1:0 2:killed 3:0 again:ok/7/lost-0/none q:running/0-7/lost-0/- r:ok/0-7/lost-0/none
+every-step-kill-optimizer-step,afa2700,none,n1 n4 n5 n6,1:0 2:killed 3:0 q:running/0-2/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none
+every-step-kill-queue-batch,afa2700,none,n1 n2 n4 n5 n6,1:0 2:0 3:killed again:ok/5-7/lost-0/none other:running/-/lost-0/- r:ok/0-4/lost-0/none
+every-step-kill-read-cache-1,afa2700,none,n1 n7 n8,1:0 2:killed 3:0 a@1=x
+every-step-kill-read-cache-2,afa2700,none,n1 n7 n8,1:killed 2:0 3:0 a@1=x b@1=y
+every-step-kill-read-findings,afa2700,none,n1 n4 n5 n6 n7 n8,1:0 2:0 3:killed r:ok/0-7/lost-0/none a@1=x
+every-step-kill-read-meta,afa2700,none,n1 n4 n5 n6 n7 n8,1:0 2:0 3:killed r:ok/0-7/lost-0/none a@1=x
+every-step-kill-read-record-1,afa2700,none,n1 n7 n8,1:killed 2:0 3:0 b@1=x
+every-step-kill-read-record-2,afa2700,none,n1 n7 n8,1:killed 2:0 3:0 a@1=x b@1=y
+every-step-kill-read-status-1,afa2700,none,n1 n4 n5 n6,1:0 2:killed 3:failed r:ok/0-7/lost-0/bad-step-7
+every-step-kill-read-status-2,afa2700,none,n1 n6,1:killed 2:killed 3:inconclusive r:running/0-7/lost-0/-
+every-step-kill-read-status-3,afa2700,none,n1 n6,1:killed 2:killed 3:inconclusive r:running/0-7/lost-0/none
+every-step-kill-read-status-4,afa2700,none,n1 n4 n5 n6,1:0 2:killed 3:0 4:passed r:ok/0-7/lost-0/none
+every-step-kill-read-status-5,afa2700,none,n1 n4 n5 n6,1:0 2:0 3:killed 4:failed r:ok/0-7/lost-0/bad-step-7
+every-step-kill-read-versions,afa2700,none,n1 n7 n8,1:killed 2:0 3:0 b@1=y c@1=z
+every-step-kill-remove-files,afa2700,none,n1 n7 n8,1:0 2:killed 3:0 a@1=x c@1=z
+every-step-kill-remove-findings-1,afa2700,none,n1 n2 n4 n5 n6,1:killed 2:0 3:0 again:ok/7/lost-0/none r:running/0-7/lost-0/- r-2:ok/0-7/lost-0/none
+every-step-kill-remove-findings-2,afa2700,none,n1 n4 n5 n6,1:0 2:killed 3:0 q:ok/0-7/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none
+every-step-kill-remove-findings-3,afa2700,none,n1 n4 n5 n6,1:0 2:0 3:killed 4:passed r:ok/0-7/lost-0/none
+every-step-kill-remove-heartbeat,afa2700,none,n1 n4 n5 n6,1:killed 2:0 3:inconclusive 4:passed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/-
+every-step-kill-remove-snapshot,afa2700,none,n1 n2 n3 n4 n5 n6,1:killed 2:0 3:0 again:ok/3-7/lost-0/none q:ok/0-7/lost-0/none r:running/0-2/lost-0/-
+every-step-kill-remove-state,afa2700,none,n1 n4 n5 n6,1:0 2:killed 3:0 q:running/0-5/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none
+every-step-kill-rename-cache,afa2700,none,n1 n7 n8,1:0 2:0 3:killed a@1=x b@1=y
+every-step-kill-rename-copy,afa2700,none,n1 n7 n8,1:killed 2:0 3:0 b@1=y c@1=z
+every-step-kill-rename-final-meta,afa2700,none,n1 n4 n5 n6,1:0 2:killed 3:passed 4:inconclusive q:running/0-7/lost-0/- r:ok/0-7/lost-0/none
+every-step-kill-rename-findings,afa2700,none,n1 n2 n4 n5 n6,1:0 2:killed 3:0 again:ok/5-7/lost-0/- other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none
+every-step-kill-rename-meta,afa2700,none,n1 n4 n5 n6,1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/0-2/lost-0/-
+every-step-kill-rename-record,afa2700,none,n1 n7 n8,1:0 2:killed 3:0 a@1=x c@1=z
+every-step-kill-rename-scalars,afa2700,none,n1 n4 n5 n6,1:killed 2:0 3:0 q:ok/0-7/lost-0/none r:running/0-2/lost-0/- s:ok/0-7/lost-0/none
+every-step-kill-rename-snapshot,afa2700,none,n1 n2 n4 n5 n6,1:0 2:killed 3:0 again:ok/7/lost-0/none r:ok/0-7/lost-0/none r-2:running/-/lost-0/-
+every-step-kill-rename-state,afa2700,none,n1 n2 n3 n4 n5 n6,1:killed 2:0 3:0 again:ok/3-7/lost-0/none q:ok/0-7/lost-0/none r:running/0-2/lost-0/-
+every-step-kill-rename-stats,afa2700,none,n1 n2 n4 n5 n6,1:0 2:killed 3:0 again:ok/7/lost-0/none q:running/0-5/lost-0/- r:ok/0-7/lost-0/none
+every-step-kill-rename-tensors,afa2700,none,n1 n2 n4 n5 n6,1:0 2:0 3:killed again:ok/5-7/lost-0/none other:running/5-7/lost-0/- r:ok/0-4/lost-0/none
+every-step-kill-scheduler-step,afa2700,none,n1 n4 n5 n6,1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/0-5/lost-0/-
+every-step-kill-unlock-1,afa2700,none,n1 n7 n8,1:0 2:0 3:killed a@1=x b@1=y
+every-step-kill-unlock-2,afa2700,none,n1 n7 n8,1:killed 2:0 3:0 a@1=x b@1=y c@1=z
+every-step-kill-write-cache,afa2700,none,n1 n4 n5 n6,1:0 2:killed 3:passed r:ok/0-7/lost-0/none
+every-step-kill-write-final-meta,afa2700,none,n1 n2 n4 n5 n6,1:0 2:0 3:killed again:ok/5-7/lost-0/none other:running/5-7/lost-0/- r:ok/0-4/lost-0/none
+every-step-kill-write-findings,afa2700,none,n1 n4 n5 n6,1:0 2:killed 3:0 q:ok/0-7/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none
+every-step-kill-write-meta,afa2700,none,n1 n4 n5 n6,1:killed 2:0 3:inconclusive 4:passed q:ok/0-7/lost-0/none r:running/0-2/lost-0/-
+every-step-kill-write-record,afa2700,none,n1 n7 n8,1:0 2:killed 3:0 a@1=x c@1=z
+every-step-kill-write-scalars,afa2700,none,n1 n2 n4 n5 n6,1:0 2:killed 3:0 again:ok/7/lost-0/none q:running/0-2/lost-0/- r:ok/0-7/lost-0/none
+every-step-kill-write-snapshot,afa2700,none,n1 n2 n4 n5 n6,1:0 2:killed 3:0 again:running/-/lost-0/- other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none
+every-step-kill-write-state,afa2700,none,n1 n4 n5 n6,1:0 2:killed 3:passed 4:inconclusive q:running/-/lost-0/- r:ok/0-7/lost-0/none
+every-step-kill-write-stats,afa2700,none,n1 n4 n5 n6,1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/0-5/lost-0/-
+every-step-kill-write-tensors,afa2700,none,n1 n2 n4 n5 n6,1:0 2:killed 3:0 again:running/5-7/lost-0/- other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none
+every-step-pause-claim-dir,afa2700,none,n1 n2 n4 n5 n6,1:0 2:0 3:0 again:ok/5-7/lost-0/none other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none
+every-step-pause-close-events,afa2700,none,n1 n2 n4 n5 n6,1:0 2:0 3:0 4:0 again:ok/5-7/lost-0/none again-2:ok/5-7/lost-0/none more:ok/7/lost-0/none r:ok/0-4/lost-0/none
+every-step-pause-heartbeat,afa2700,none,n1 n2 n4 n5 n6,1:0 2:0 3:0 4:0 again:ok/5-7/lost-0/none again-2:ok/5-7/lost-0/none more:ok/7/lost-0/none r:ok/0-4/lost-0/none
+every-step-pause-lock-1,afa2700,none,n1 n7 n8,1:0 2:0 3:0 a@1=x b@1=y
+every-step-pause-lock-2,afa2700,none,n1 n4 n5 n6 n7 n8,1:0 2:0 3:passed r:ok/0-7/lost-0/none a@1=x
+every-step-pause-open-tensors,afa2700,none,n1 n2 n4 n5 n6,1:0 2:0 3:0 4:0 again:ok/5-7/lost-0/none again-2:ok/5-7/lost-0/none more:ok/7/lost-0/none r:ok/0-4/lost-0/none
+every-step-pause-read-status-1,afa2700,none,n1 n4 n5 n6,1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7
+every-step-pause-read-status-2,afa2700,none,n1 n6,1:killed 2:0 3:inconclusive r:running/0-7/lost-0/none
+every-step-pause-read-status-3,afa2700,none,n1 n6,1:killed 2:0 3:0 4:inconclusive r:running/0-7/lost-0/none
+every-step-pause-read-status-4,afa2700,none,n1 n2 n4 n5 n6,1:0 2:0 3:0 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/none
+every-step-pause-read-status-5,afa2700,none,n1 n4 n5 n6,1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7
+every-step-pause-remove-findings-1,afa2700,none,n1 n2 n4 n5 n6,1:0 2:0 3:0 again:ok/5-7/lost-0/none other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none
+every-step-pause-remove-findings-2,afa2700,none,n1 n2 n4 n5 n6,1:0 2:0 3:0 again:ok/7/lost-0/none q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none
+every-step-pause-remove-findings-3,afa2700,none,n1 n4 n5 n6,1:0 2:0 3:0 4:passed r:ok/0-7/lost-0/none
+every-step-pause-remove-heartbeat,afa2700,none,n1 n2 n4 n5 n6,1:0 2:0 3:0 4:0 again:ok/5-7/lost-0/none again-2:ok/5-7/lost-0/none more:ok/7/lost-0/none r:ok/0-4/lost-0/none
+every-step-pause-rename-tensors,afa2700,none,n1 n2 n4 n5 n6,1:0 2:0 3:0 again:ok/7/lost-0/none r:ok/0-7/lost-0/none r-2:ok/0-7/lost-0/none
+every-step-pause-unlock-1,afa2700,none,n1 n7 n8,1:0 2:0 3:0 a@1=x b@1=y c@1=z
+every-step-pause-unlock-2,afa2700,none,n1 n7 n8,1:0 2:0 3:0 a@1=x b@1=y c@1=z
+every-step-pause-write-tensors,afa2700,none,n1 n2 n4 n5 n6,1:0 2:0 3:0 again:ok/5-7/lost-0/none other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none
 full-disk-analyzed-afterwards,6f4e202,none,n1 n6,1:killed 2:1 3:inconclusive r:running/0-5/lost-0/-
 full-disk-analyzed-afterwards,afa2700,none,n1 n6,1:killed 2:1 3:inconclusive r:running/0-7/lost-0/-
 full-disk-analyzed-afterwards-cosine,6f4e202,n4 n5,n1 n6,1:killed 2:0 3:passed r:ok/0-2/lost-0/none
 full-disk-analyzed-afterwards-cosine,afa2700,none,n1 n6,1:killed 2:0 3:inconclusive r:running/0-2/lost-0/none
 full-disk-analyzed-afterwards-cosine-2,6f4e202,n4,n1 n6,1:killed 2:1 3:inconclusive r:ok/0-5/lost-0/-
 full-disk-analyzed-afterwards-cosine-2,afa2700,none,n1 n6,1:killed 2:1 3:inconclusive r:running/0-5/lost-0/-
-full-disk-resumed,6f4e202,none,n1 n2 n4 n5 n6,1:killed 2:0 3:passed again:ok/5-7/lost-0/none r:running/0-2/lost-0/-
-full-disk-resumed,afa2700,none,n1 n2 n4 n5 n6,1:killed 2:0 3:passed again:ok/5-7/lost-0/none r:running/0-2/lost-0/-
-full-disk-resumed-2,6f4e202,n4,n1 n2 n6,1:1 2:killed 3:1 again:-/-/-/- r:ok/0-2/lost-0/-
-full-disk-resumed-2,afa2700,none,n1 n2 n6,1:0 2:killed 3:1 again:-/-/-/- r:running/0-2/lost-0/-
-full-disk-resumed-cosine,6f4e202,n2 n4,n1 n6,1:1 2:killed 3:1 again:-/-/-/- r:ok/0-2/lost-0/-
-full-disk-resumed-cosine,afa2700,none,n1 n2 n6,1:0 2:killed 3:1 again:-/-/-/- r:running/0-2/lost-0/-
-full-disk-resumed-cosine-2,6f4e202,n2,n1 n3 n6,1:1 2:killed 3:1 again:-/-/-/- r:running/0-2/lost-0/-
-full-disk-resumed-cosine-2,afa2700,none,n1 n2 n3 n6,1:0 2:killed 3:1 again:-/-/-/- r:running/0-2/lost-0/-
-full-disk-trained-judged-resumed,6f4e202,none,n1 n2 n6,1:killed 2:inconclusive 3:1 again:-/-/-/- r:running/0-5/lost-0/-
-full-disk-trained-judged-resumed,afa2700,none,n1 n2 n6,1:killed 2:inconclusive 3:0 again:-/-/-/- r:running/0-7/lost-0/-
+full-disk-analyzed-afterwards-cosine-3,6f4e202,none,n1 n4 n6,1:killed 2:1 3:inconclusive r:ok/0-7/lost-0/-
+full-disk-analyzed-afterwards-cosine-3,afa2700,none,n1 n6,1:killed 2:1 3:inconclusive r:running/0-7/lost-0/-
+full-disk-resumed,6f4e202,none,n1 n2 n4 n6,1:killed 2:1 3:inconclusive again:ok/5-7/lost-0/- r:ok/0-4/lost-0/-
+full-disk-resumed,afa2700,none,n1 n2 n4 n6,1:killed 2:0 3:inconclusive again:ok/5-7/lost-0/- r:running/0-4/lost-0/-
+full-disk-resumed-cosine,6f4e202,n2,n1 n4 n6,1:killed 2:1 3:inconclusive again:ok/5-7/lost-0/- r:ok/0-4/lost-0/-
+full-disk-resumed-cosine,afa2700,none,n1 n2 n4 n6,1:killed 2:0 3:inconclusive again:ok/5-7/lost-0/- r:running/0-4/lost-0/-
+full-disk-trained-judged-resumed,6f4e202,none,n1 n2 n4 n6,1:killed 2:inconclusive 3:1 again:ok/7/lost-0/- r:running/0-5/lost-0/-
+full-disk-trained-judged-resumed,afa2700,none,n1 n2 n4 n6,1:killed 2:inconclusive 3:0 again:ok/7/lost-0/- r:running/0-7/lost-0/-
 full-disk-trained-judged-resumed-cosine,6f4e202,n2 n4 n5,n1 n3 n6,1:killed 2:inconclusive 3:0 again:ok/6-7/lost-0/none r:running/0-2/lost-0/-
 full-disk-trained-judged-resumed-cosine,afa2700,none,n1 n2 n3 n4 n5 n6,1:killed 2:inconclusive 3:0 again:ok/6-7/lost-3/lost-records r:running/0-2/lost-0/-
+full-disk-trained-judged-resumed-cosine-2,6f4e202,n2 n4,n1 n5 n6,1:killed 2:inconclusive 3:0 again:ok/7/lost-0/none r:ok/0-2/lost-0/-
+full-disk-trained-judged-resumed-cosine-2,afa2700,none,n1 n2 n4 n5 n6,1:killed 2:inconclusive 3:0 again:ok/7/lost-0/none r:running/0-2/lost-0/-
 full-disk-two-at-once-cosine,6f4e202,none,n1 n6,1:killed 2:1 3:inconclusive 4:inconclusive q:running/0-2/lost-0/- r:running/0-2/lost-0/-
 full-disk-two-at-once-cosine,afa2700,none,n1 n6,1:killed 2:0 3:inconclusive 4:inconclusive q:running/0-2/lost-0/- r:running/0-2/lost-0/-
 no-faults-resumed-three-times,6f4e202,none,n1 n2 n4 n5 n6,1:0 2:0 3:0 4:0 a2:ok/3-4/lost-0/none a3:ok/5-6/lost-0/none a4:ok/7/lost-0/none r:ok/0-2/lost-0/none
@@ -67,53 +171,53 @@ readers-analyzed-while-it-trains,6f4e202,n5,n1 n4 n6,1:killed 2:0 3:passed r:ok/
 readers-analyzed-while-it-trains,afa2700,none,n1 n4 n6,1:killed 2:0 3:inconclusive r:ok/0-7/lost-0/-
 readers-two-analyses,6f4e202,n5,n1 n4 n6,1:killed 2:0 3:0 4:passed r:ok/0-7/lost-0/none
 readers-two-analyses,afa2700,none,n1 n4 n6,1:killed 2:0 3:0 4:inconclusive r:ok/0-7/lost-0/-
+resumed-again-ends-error-cosine,6f4e202,n2,n1 n4 n6,1:1 2:killed 3:killed again:running/-/lost-0/- more:running/-/lost-0/- r:error/0-3/lost-0/none
+resumed-again-ends-error-cosine,afa2700,none,n1 n2 n4 n5 n6,1:1 2:killed 3:killed again:running/-/lost-0/- more:running/-/lost-0/- r:error/0-3/lost-0/none
 resumed-again-ends-interrupt,6f4e202,n4,n1 n2 n5 n6,1:killed 2:0 3:killed again:ok/3-5/lost-0/none more:running/-/lost-0/- r:error/0-2/lost-0/-
 resumed-again-ends-interrupt,afa2700,none,n1 n2 n4 n5 n6,1:killed 2:0 3:killed again:ok/3-5/lost-0/none more:running/6-7/lost-0/- r:running/0-2/lost-0/-
 resumed-again-ends-interrupt-cosine,6f4e202,n2,n1 n4 n5 n6,1:1 2:killed 3:killed again:ok/3-5/lost-0/none more:running/-/lost-0/- r:error/0-3/lost-0/none
 resumed-again-ends-interrupt-cosine,afa2700,none,n1 n2 n4 n5 n6,1:1 2:killed 3:killed again:ok/3-5/lost-0/none more:running/-/lost-0/- r:error/0-3/lost-0/none
-resumed-again-ends-late-error,6f4e202,none,n1 n2 n4 n6,1:1 2:killed 3:killed again:running/-/lost-0/- more:ok/5-7/lost-0/- r:error/0-3/lost-0/none
-resumed-again-ends-late-error,afa2700,none,n1 n2 n4 n5 n6,1:1 2:killed 3:killed again:running/-/lost-0/- more:ok/5-7/lost-0/- r:error/0-3/lost-0/none
-resumed-again-ends-late-error-cosine,6f4e202,n2,n1 n4 n5 n6,1:killed 2:0 3:killed again:ok/3-5/lost-0/none more:running/-/lost-0/- r:error/0-3/lost-0/none
-resumed-again-ends-late-error-cosine,afa2700,none,n1 n2 n4 n5 n6,1:killed 2:0 3:killed again:ok/3-5/lost-0/none more:running/-/lost-0/- r:error/0-3/lost-0/none
 resumed-again-ends-max-steps,6f4e202,none,n1 n2 n4 n5 n6,1:0 2:killed 3:killed again:running/-/lost-0/- more:ok/5-7/lost-0/- r:ok/0-3/lost-0/none
 resumed-again-ends-max-steps,afa2700,none,n1 n2 n4 n5 n6,1:0 2:killed 3:killed again:running/-/lost-0/- more:ok/5-7/lost-0/- r:ok/0-3/lost-0/none
 resumed-again-from-the-first-again,6f4e202,none,n1 n2 n4 n5 n6,1:killed 2:killed 3:0 again:running/-/lost-0/- more:ok/5-7/lost-0/none r:running/0-2/lost-0/-
 resumed-again-from-the-first-again,afa2700,none,n1 n2 n4 n5 n6,1:killed 2:killed 3:0 again:running/-/lost-0/- more:ok/5-7/lost-0/none r:running/0-2/lost-0/-
 resumed-again-from-the-first-again-cosine,6f4e202,n2,n1 n3 n4 n5 n6,1:killed 2:killed 3:0 again:ok/3-7/lost-0/- more:ok/3-7/lost-0/none r:running/0-2/lost-0/-
 resumed-again-from-the-first-again-cosine,afa2700,none,n1 n2 n3 n4 n5 n6,1:killed 2:killed 3:0 again:ok/3-7/lost-0/- more:ok/3-7/lost-0/none r:running/0-2/lost-0/-
+resumed-again-not-ended,6f4e202,none,n1 n2 n4 n5 n6,1:killed 2:killed 3:0 again:ok/3-7/lost-0/- more:ok/7/lost-0/none r:running/0-2/lost-0/-
+resumed-again-not-ended,afa2700,none,n1 n2 n4 n5 n6,1:killed 2:killed 3:0 again:ok/3-7/lost-0/- more:ok/7/lost-0/none r:running/0-2/lost-0/-
 resumed-again-not-ended-cosine,6f4e202,n2,n1 n4 n5 n6,1:killed 2:killed 3:0 again:running/1-3/lost-0/- more:ok/5-7/lost-0/none r:running/-/lost-0/-
 resumed-again-not-ended-cosine,afa2700,none,n1 n2 n4 n5 n6,1:killed 2:killed 3:0 again:running/1-3/lost-0/- more:ok/5-7/lost-0/none r:running/-/lost-0/-
 resumed-again-not-ended-from-a-step,6f4e202,none,n1 n2 n4 n5 n6,1:killed 2:killed 3:0 again:ok/3-7/lost-0/- more:ok/7/lost-0/none r:running/0-2/lost-0/-
 resumed-again-not-ended-from-a-step,afa2700,none,n1 n2 n4 n5 n6,1:killed 2:killed 3:0 again:ok/3-7/lost-0/- more:ok/7/lost-0/none r:running/0-2/lost-0/-
 resumed-again-not-ended-from-a-step-cosine,6f4e202,n2 n4,n1 n5 n6,1:killed 2:0 3:killed again:ok/5-7/lost-0/none more:running/-/lost-0/- r:ok/0-5/lost-0/-
 resumed-again-not-ended-from-a-step-cosine,afa2700,none,n1 n2 n4 n5 n6,1:killed 2:0 3:killed again:ok/5-7/lost-0/none more:running/7/lost-0/- r:running/0-5/lost-0/-
-two-writers-one-name,6f4e202,n4 n6,n1 n2,1:killed 2:1 3:killed again:ok/3-5/lost-0/- r:running/-/lost-0/none
-two-writers-one-name,afa2700,none,n1 n2 n4 n5 n6,1:killed 2:0 3:killed again:running/3-5/lost-0/- r:running/0-2/lost-0/- r-2:ok/0-7/lost-0/none
-two-writers-one-name-2,6f4e202,n6,n1 n2 n4,1:killed 2:1 3:killed again:ok/3-7/lost-0/- r:running/-/lost-0/none
-two-writers-one-name-2,afa2700,none,n1 n2 n4 n5 n6,1:killed 2:0 3:killed again:ok/3-7/lost-0/- r:running/0-2/lost-0/- r-2:ok/0-7/lost-0/none
-two-writers-one-name-3,6f4e202,n4 n5 n6,n1 n2,1:killed 2:1 3:killed r:ok/3-5/lost-0/none
-two-writers-one-name-3,afa2700,none,n1 n2 n4 n5 n6,1:killed 2:0 3:killed r:running/0-5/lost-0/- r-2:ok/0-7/lost-0/none
+two-writers-one-name-a-little-later,6f4e202,n4,n1 n2 n5 n6,1:killed 2:killed 3:0 again:ok/5-7/lost-0/none r:running/0-2/lost-0/- r-2:ok/0-5/lost-0/-
+two-writers-one-name-a-little-later,afa2700,none,n1 n2 n4 n5 n6,1:killed 2:killed 3:0 again:ok/5-7/lost-0/none r:running/0-2/lost-0/- r-2:running/0-5/lost-0/-
+two-writers-one-name-a-little-later-2,6f4e202,none,n1 n2 n4 n5 n6,1:killed 2:0 3:killed again:ok/1-7/lost-0/none r:running/-/lost-0/- r-2:ok/0-7/lost-0/none
+two-writers-one-name-a-little-later-2,afa2700,none,n1 n2 n4 n5 n6,1:killed 2:0 3:killed again:ok/1-7/lost-0/none r:running/-/lost-0/- r-2:ok/0-7/lost-0/none
+two-writers-one-name-a-little-later-3,6f4e202,n4,n1 n2 n5 n6,1:killed 2:killed 3:0 again:ok/5-7/lost-0/none r:running/0-2/lost-0/- r-2:ok/0-5/lost-0/-
+two-writers-one-name-a-little-later-3,afa2700,none,n1 n2 n4 n5 n6,1:killed 2:killed 3:0 again:ok/5-7/lost-0/none r:running/0-2/lost-0/- r-2:running/0-5/lost-0/-
 two-writers-one-name-a-little-later-cosine,6f4e202,n2,n1 n3 n4 n5 n6,1:killed 2:killed 3:0 again:ok/1-7/lost-0/none r:running/0-2/lost-0/- r-2:running/0-2/lost-0/-
 two-writers-one-name-a-little-later-cosine,afa2700,none,n1 n2 n3 n4 n5 n6,1:killed 2:killed 3:0 again:ok/1-7/lost-0/none r:running/0-2/lost-0/- r-2:running/0-2/lost-0/-
-two-writers-one-name-cosine,6f4e202,n5 n6,n1 n4,1:killed 2:1 3:killed r:ok/0-7/lost-0/none
-two-writers-one-name-cosine,afa2700,none,n1 n4 n5 n6,1:killed 2:0 3:killed r:running/0-7/lost-0/- r-2:ok/0-7/lost-0/none
-two-writers-one-name-cosine-2,6f4e202,n2 n4 n6,n1,1:killed 2:1 3:killed again:ok/-/lost-0/- r:running/0-5/lost-0/none
-two-writers-one-name-cosine-2,afa2700,none,n1 n2 n4 n5 n6,1:killed 2:0 3:killed again:running/-/lost-0/- r:running/0-5/lost-0/- r-2:ok/0-7/lost-0/none
-two-writers-one-name-cosine-3,6f4e202,n2 n4 n5 n6,n1,1:killed 2:1 3:killed again:ok/7/lost-0/- r:ok/0-5/lost-0/none
-two-writers-one-name-cosine-3,afa2700,none,n1 n2 n4 n5 n6,1:killed 2:0 3:killed again:ok/7/lost-0/- r:running/0-5/lost-0/- r-2:ok/0-7/lost-0/none
+two-writers-one-name-a-little-later-cosine-2,6f4e202,n2 n4,n1 n5 n6,1:killed 2:killed 3:0 again:ok/7/lost-0/none r:ok/0-5/lost-0/- r-2:ok/0-5/lost-0/-
+two-writers-one-name-a-little-later-cosine-2,afa2700,none,n1 n2 n4 n5 n6,1:killed 2:killed 3:0 again:ok/7/lost-0/none r:running/0-5/lost-0/- r-2:running/0-5/lost-0/-
+two-writers-one-name-a-little-later-cosine-3,6f4e202,n2 n4,n1 n5 n6,1:killed 2:0 3:killed again:ok/3-5/lost-0/- r:running/0-2/lost-0/- r-2:ok/0-7/lost-0/none
+two-writers-one-name-a-little-later-cosine-3,afa2700,none,n1 n2 n4 n5 n6,1:killed 2:0 3:killed again:running/3-5/lost-0/- r:running/0-2/lost-0/- r-2:ok/0-7/lost-0/none
+two-writers-one-name-a-little-later-cosine-4,6f4e202,n2,n1 n4 n5 n6,1:killed 2:killed 3:0 again:ok/1-7/lost-0/none r:running/-/lost-0/- r-2:ok/0-7/lost-0/-
+two-writers-one-name-a-little-later-cosine-4,afa2700,none,n1 n2 n4 n5 n6,1:killed 2:killed 3:0 again:ok/1-7/lost-0/none r:running/-/lost-0/- r-2:ok/0-7/lost-0/-
+two-writers-resumed-while-it-trains,6f4e202,none,n1 n2 n4 n5 n6,1:killed 2:0 3:killed again:ok/5-7/lost-0/none more:ok/7/lost-0/- r:running/0-2/lost-0/-
+two-writers-resumed-while-it-trains,afa2700,none,n1 n2 n4 n5 n6,1:killed 2:0 3:killed again:ok/5-7/lost-0/none more:running/7/lost-0/- r:running/0-2/lost-0/-
+two-writers-resumed-while-it-trains-cosine,6f4e202,none,n1 n3 n6,1:killed 2:killed 3:1 r:running/0-2/lost-0/-
+two-writers-resumed-while-it-trains-cosine,afa2700,none,n1 n3 n6,1:killed 2:killed 3:1 r:running/0-2/lost-0/-
 two-writers-two-names,6f4e202,n4,n1 n2 n5 n6,1:killed 2:killed 3:0 again:ok/3-7/lost-0/none q:ok/0-5/lost-0/- r:running/0-2/lost-0/-
 two-writers-two-names,afa2700,none,n1 n2 n4 n5 n6,1:killed 2:killed 3:0 again:ok/3-7/lost-0/none q:running/0-5/lost-0/- r:running/0-2/lost-0/-
 two-writers-two-names-cosine,6f4e202,n2 n4,n1 n5 n6,1:killed 2:killed 3:0 again:ok/7/lost-0/none q:running/0-2/lost-0/- r:ok/0-5/lost-0/-
 two-writers-two-names-cosine,afa2700,none,n1 n2 n4 n5 n6,1:killed 2:killed 3:0 again:ok/7/lost-0/none q:running/0-2/lost-0/- r:running/0-5/lost-0/-
 two-writers-two-names-cosine-2,6f4e202,none,n1 n2 n4 n5 n6,1:killed 2:0 3:killed q:ok/0-7/lost-0/none r:running/0-5/lost-0/-
 two-writers-two-names-cosine-2,afa2700,none,n1 n2 n4 n5 n6,1:killed 2:0 3:killed q:ok/0-7/lost-0/none r:running/0-7/lost-0/-
-two-writers-two-resumes-of-one-run,6f4e202,n1 n4 n6,n2 n5,1:0 2:killed 3:killed 4:0 again:ok/-/lost-0/- more:ok/7/lost-0/none r:ok/0-4/lost-0/none
-two-writers-two-resumes-of-one-run,afa2700,none,n1 n2 n4 n5 n6,1:0 2:killed 3:killed 4:0 again:running/5-7/lost-0/- again-2:ok/5-7/lost-0/- more:ok/7/lost-0/none r:ok/0-4/lost-0/none
-two-writers-two-resumes-of-one-run-2,6f4e202,n1 n6,n2 n4 n5,1:0 2:killed 3:killed 4:0 again:running/-/lost-0/- more:ok/7/lost-0/none r:ok/0-4/lost-0/none
-two-writers-two-resumes-of-one-run-2,afa2700,none,n1 n2 n4 n5 n6,1:0 2:killed 3:killed 4:0 again:running/5-7/lost-0/- again-2:ok/5-7/lost-0/- more:ok/7/lost-0/none r:ok/0-4/lost-0/none
-two-writers-two-resumes-of-one-run-3,6f4e202,n1 n4 n5 n6,n2,1:0 2:killed 3:1 4:killed again:ok/-/lost-0/none more:ok/7/lost-0/- r:ok/0-4/lost-0/none
-two-writers-two-resumes-of-one-run-3,afa2700,none,n1 n2 n4 n5 n6,1:0 2:killed 3:0 4:killed again:running/5-7/lost-0/- again-2:ok/5-7/lost-0/none more:ok/7/lost-0/- r:ok/0-4/lost-0/none
-two-writers-two-resumes-of-one-run-cosine,6f4e202,n2 n5 n6,n1 n4,1:0 2:killed 3:1 4:0 again:ok/5-7/lost-0/none more:ok/7/lost-0/none r:ok/0-4/lost-0/none
-two-writers-two-resumes-of-one-run-cosine,afa2700,none,n1 n2 n4 n5 n6,1:0 2:killed 3:0 4:0 again:ok/5-7/lost-0/- again-2:ok/5-7/lost-0/none more:ok/7/lost-0/none r:ok/0-4/lost-0/none
-two-writers-two-resumes-of-one-run-cosine-2,6f4e202,n2 n6,n1 n4 n5,1:0 2:killed 3:1 4:killed again:running/5-7/lost-0/none r:ok/0-4/lost-0/none
-two-writers-two-resumes-of-one-run-cosine-2,afa2700,none,n1 n2 n4 n5 n6,1:0 2:killed 3:0 4:killed again:running/5-7/lost-0/- again-2:ok/5-7/lost-0/none r:ok/0-4/lost-0/none
+two-writers-two-names-cosine-3,6f4e202,none,n1 n4 n5 n6,1:0 2:killed 3:killed q:running/-/lost-0/- r:ok/0-7/lost-0/none
+two-writers-two-names-cosine-3,afa2700,none,n1 n4 n5 n6,1:0 2:killed 3:killed q:running/-/lost-0/- r:ok/0-7/lost-0/none
+two-writers-two-resumes-of-one-run,6f4e202,n6,n1 n2 n4 n5,1:0 2:killed 3:killed 4:1 again:running/-/lost-0/- r:ok/0-4/lost-0/none
+two-writers-two-resumes-of-one-run,afa2700,none,n1 n2 n4 n5 n6,1:0 2:killed 3:killed 4:1 again:running/-/lost-0/- again-2:-/-/-/- r:ok/0-4/lost-0/none
+two-writers-two-resumes-of-one-run-cosine,6f4e202,n2 n6,n1 n4 n5,1:0 2:0 3:killed 4:killed again:ok/5-7/lost-0/none r:ok/0-4/lost-0/none
+two-writers-two-resumes-of-one-run-cosine,afa2700,none,n1 n2 n4 n5 n6,1:0 2:0 3:killed 4:killed again:ok/5-7/lost-0/none again-2:-/-/-/- r:ok/0-4/lost-0/none

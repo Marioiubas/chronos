@@ -13,8 +13,8 @@
     {"at":201,"node":"n1","judge":{"run":"again"}}
   ],
   "faults": [
-    {"at":1,"kind":"full","node":"n1","before":"write-stats","number":1},
-    {"at":1,"kind":"kill","node":"n1","before":"optimizer-step","number":6}
+    {"at":1,"kind":"full","node":"n1","before":"write-findings","number":1},
+    {"at":1,"kind":"kill","node":"n1","after":"join","number":1}
   ],
-  "description": "Not tried. Generated from the space neuralsurgeon-full-disk: resumed cosine, events full:n1/write-stats/1@1 kill:n1/before/optimizer-step/6@1. Checks predicted to fail, and the trials that showed such a failure before, or new: n2 (T1 or T13 or T18), n4 (T3 or T6) at 6f4e202; none at afa2700."
+  "description": "Not tried. Generated from the space neuralsurgeon-full-disk: resumed cosine, events full:n1/write-findings/1@1 kill:n1/after/join/1@1. Checks predicted to fail, with the earlier trials in which such a check failed under one of these conditions: n2 (T1 or T13 or T18) at 6f4e202; none at afa2700."
 }

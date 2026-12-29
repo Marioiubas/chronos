@@ -1,0 +1,21 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "every-step-kill-analyze-3",
+  "model": "neuralsurgeon-run-afa2700",
+  "scenario": "every-step-kill-analyze-3",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"nodes":3,"steps":8,"snapshot_every":2,"keep_snapshots":2,"flush_every":3,"scheduler":"cosine"},
+  "horizon": 1000,
+  "workload": [
+    {"at":1,"node":"n1","train":{"run":"r"}},
+    {"at":101,"node":"n2","analyze":{"run":"r"}},
+    {"at":101,"node":"n3","analyze":{"run":"r"}},
+    {"at":201,"node":"n1","judge":{"run":"r"}}
+  ],
+  "faults": [
+    {"at":1,"kind":"pause","node":"n1","before":"open-final-meta","number":8,"ticks":28},
+    {"at":101,"kind":"kill","node":"n3","before":"analyze","number":3}
+  ],
+  "description": "Not tried. A fault for this step: neuralsurgeon-no-faults analyzed-twice-afterwards cosine, events n1 stands still for 28 ticks before open-final-meta 8, kill before analyze 3 on n3 from tick 101. Checks predicted to fail, with the earlier trials in which such a check failed under one of these conditions: none at afa2700. The result depends on the exact order of the steps."
+}

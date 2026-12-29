@@ -7,7 +7,7 @@
   "system_revision": "afa2700607fc973e22392ae176049125bf2dc26c5e097710320e804e12c0b590",
   "scenario": {
     "file": "full-disk-resumed.json",
-    "sha256": "f1bfb233dfe9c58b54ea00b4ea13ef809deed52afaee1f38e2c46415b4f9c869"
+    "sha256": "8ed849efe95db9b6ecc7edb480647f7ce60f5d07249ecbc668402b2d1533d157"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:killed 2:0 3:passed again:ok/5-7/lost-0/none r:running/0-2/lost-0/-",
+      "outcome": "1:killed 2:0 3:inconclusive again:ok/5-7/lost-0/- r:running/0-4/lost-0/-",
       "runs": 10
     }
   ],
@@ -57,10 +57,10 @@
     {
       "id": "n5-clean-means-all-was-seen",
       "kind": "invariant",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     },
     {
       "id": "n6-one-run-per-directory",

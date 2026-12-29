@@ -7,7 +7,7 @@
   "system_revision": "6f4e202382d7b98fb6249fb90953b52b5bff42d5471436ad369a3bf9d4aab941",
   "scenario": {
     "file": "no-faults-two-resumes-two-names.json",
-    "sha256": "a1923e3e68f8671c6bd411ffb78865dd6c47817ef4842fbbfaf46cb83c5ef469"
+    "sha256": "781ab991a4fcc2aab19eedea2648be5493daca77a42fbc352a0bc862f9fc1330"
   },
   "sweep": {
     "seed_from": 1,

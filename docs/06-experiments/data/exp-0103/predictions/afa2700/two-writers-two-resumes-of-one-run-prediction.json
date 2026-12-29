@@ -7,7 +7,7 @@
   "system_revision": "afa2700607fc973e22392ae176049125bf2dc26c5e097710320e804e12c0b590",
   "scenario": {
     "file": "two-writers-two-resumes-of-one-run.json",
-    "sha256": "b138b0bebbe6683ce5e6ebe9ecd169dfbbe47a8be705f4c45a01424a8fcada27"
+    "sha256": "561c98339ca3ac246b3bad8bcfbc2ef7b70f1bfc5a7b5422c2721700c2de556d"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:0 2:killed 3:killed 4:0 again:running/5-7/lost-0/- again-2:ok/5-7/lost-0/- more:ok/7/lost-0/none r:ok/0-4/lost-0/none",
+      "outcome": "1:0 2:killed 3:killed 4:1 again:running/-/lost-0/- again-2:-/-/-/- r:ok/0-4/lost-0/none",
       "runs": 10
     }
   ],
@@ -100,13 +100,13 @@
     },
     {
       "name": "run_directories",
-      "min": 4,
-      "max": 4
+      "min": 3,
+      "max": 3
     },
     {
       "name": "steps_trained",
-      "min": 12,
-      "max": 12
+      "min": 6,
+      "max": 6
     },
     {
       "name": "resumed_steps_unlike",

@@ -7,7 +7,7 @@
   "system_revision": "afa2700607fc973e22392ae176049125bf2dc26c5e097710320e804e12c0b590",
   "scenario": {
     "file": "two-writers-two-resumes-of-one-run-cosine.json",
-    "sha256": "2e69e9b87b455823cde47b6d9acecd65332646d690b6266f30b45f5d1ae33d15"
+    "sha256": "c5148bd39b34f3316dcd324a340b74e5bd44b9010507290cefc13092a4065464"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:0 2:killed 3:0 4:0 again:ok/5-7/lost-0/- again-2:ok/5-7/lost-0/none more:ok/7/lost-0/none r:ok/0-4/lost-0/none",
+      "outcome": "1:0 2:0 3:killed 4:killed again:ok/5-7/lost-0/none again-2:-/-/-/- r:ok/0-4/lost-0/none",
       "runs": 10
     }
   ],
@@ -95,18 +95,18 @@
     },
     {
       "name": "processes_killed",
-      "min": 1,
-      "max": 1
+      "min": 2,
+      "max": 2
     },
     {
       "name": "run_directories",
-      "min": 4,
-      "max": 4
+      "min": 3,
+      "max": 3
     },
     {
       "name": "steps_trained",
-      "min": 12,
-      "max": 12
+      "min": 8,
+      "max": 8
     },
     {
       "name": "resumed_steps_unlike",

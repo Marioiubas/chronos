@@ -16,5 +16,5 @@
     {"at":101,"kind":"kill","node":"n1","before":"open-findings","number":1},
     {"at":1,"kind":"kill","node":"n1","after":"rename-snapshot","number":4}
   ],
-  "description": "Not tried. Generated from the space neuralsurgeon-resumed-again: from-the-first-again cosine, events kill:n1/before/open-findings/1@101 kill:n1/after/rename-snapshot/4@1. Checks predicted to fail, and the trials that showed such a failure before, or new: n2 (T1) at 6f4e202; none at afa2700."
+  "description": "Not tried. Generated from the space neuralsurgeon-resumed-again: from-the-first-again cosine, events kill:n1/before/open-findings/1@101 kill:n1/after/rename-snapshot/4@1. Checks predicted to fail, with the earlier trials in which such a check failed under one of these conditions: n2 (T1) at 6f4e202; none at afa2700."
 }

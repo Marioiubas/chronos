@@ -18,5 +18,5 @@
     {"at":1,"kind":"pause","node":"n1","before":"queue-batch","number":2,"ticks":60},
     {"at":1,"kind":"pause","node":"n1","before":"analyze","number":1,"ticks":20}
   ],
-  "description": "Not tried. Generated from the space neuralsurgeon-readers: analyzed-then-resumed, events kill:n1/after/analyze/1@101 pause:n1/queue-batch/2@1+60 pause:n1/analyze/1@1+20. Checks predicted to fail, and the trials that showed such a failure before, or new: n5 (T14) at 6f4e202; none at afa2700."
+  "description": "Not tried. Generated from the space neuralsurgeon-readers: analyzed-then-resumed, events kill:n1/after/analyze/1@101 pause:n1/queue-batch/2@1+60 pause:n1/analyze/1@1+20. Checks predicted to fail, with the earlier trials in which such a check failed under one of these conditions: n5 (T14) at 6f4e202; none at afa2700."
 }

@@ -7,7 +7,7 @@
   "system_revision": "afa2700607fc973e22392ae176049125bf2dc26c5e097710320e804e12c0b590",
   "scenario": {
     "file": "adapters-two-adapters-two-names.json",
-    "sha256": "3ee4972105d27c3467da420e3c73661cbeb73c5b1ea0d086e20e07e58f55bbf2"
+    "sha256": "5bb31bae281df259dc2f7e7e1d0f43d9030d8e23349e222978f170e1b307fe41"
   },
   "sweep": {
     "seed_from": 1,

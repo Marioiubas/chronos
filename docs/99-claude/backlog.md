@@ -3,7 +3,7 @@ title: "Scoped development backlog"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-12-26
+updated: 2026-12-29
 tags: [chronos]
 ---
 
@@ -589,7 +589,7 @@ plans record.
           - [x] Commits with 64 digits in campaign files and in the regression corpus: second versions of both formats ([ADR-0074](../05-decisions/0074-commit-names-of-64-digits.md)), and the draft pull request [Marioiubas/intelligenceos#20](https://github.com/Marioiubas/intelligenceos/pull/20).
           - [x] A fourth model, `neuralsurgeon-run-afa2700`, reviewed and corrected ([EXP-0102](../06-experiments/EXP-0102-neuralsurgeon-kept-model.md)). It found T20.
           - [ ] Tell NeuralSurgeon about T20, if the owner wants to. A sentence in its `FORMAT.md` would do.
-          - [ ] N3: 59 scenarios, 118 predictions and two campaign files, committed before any run ([EXP-0103](../06-experiments/EXP-0103-neuralsurgeon-predictions.md)). Open: the AI review of them, and the campaign file as a fixture in [Marioiubas/intelligenceos#20](https://github.com/Marioiubas/intelligenceos/pull/20).
+          - [ ] N3: 163 scenarios, 222 predictions and two campaign files, committed before any run ([EXP-0103](../06-experiments/EXP-0103-neuralsurgeon-predictions.md)), corrected after an [AI review](../06-experiments/ai-review-neuralsurgeon-predictions.md). Open: a second look, and the campaign file as a fixture in [Marioiubas/intelligenceos#20](https://github.com/Marioiubas/intelligenceos/pull/20).
           - [ ] N4, the runs, and N5, on the owner's word.
         - [ ] The owner decides whether the Chronos repository stays public.
         - [ ] CodeProof says that 1.0.0-rc.8 repairs the four log faults of EXP-0077. Not tested here. On the owner's word: a new model, predictions and runs at rc.8 or later. The rc.5 model stays as it is.

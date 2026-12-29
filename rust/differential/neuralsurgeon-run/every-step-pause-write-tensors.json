@@ -1,0 +1,19 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "every-step-pause-write-tensors",
+  "model": "neuralsurgeon-run-afa2700",
+  "scenario": "every-step-pause-write-tensors",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"nodes":3,"steps":8,"snapshot_every":2,"keep_snapshots":2,"flush_every":3,"scheduler":"none"},
+  "horizon": 1000,
+  "workload": [
+    {"at":1,"node":"n1","train":{"run":"r","end":{"after":4,"by":"stop"}}},
+    {"at":101,"node":"n1","resume":{"from":"r","run":"again"}},
+    {"at":101,"node":"n2","resume":{"from":"r","run":"other"}}
+  ],
+  "faults": [
+    {"at":101,"kind":"pause","node":"n2","before":"write-tensors","number":1,"ticks":20}
+  ],
+  "description": "Not tried. A fault for this step: neuralsurgeon-no-faults two-resumes-two-names none, events pause before write-tensors 1 on n2 from tick 101. Checks predicted to fail, with the earlier trials in which such a check failed under one of these conditions: none at afa2700."
+}

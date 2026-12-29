@@ -7,7 +7,7 @@
   "system_revision": "6f4e202382d7b98fb6249fb90953b52b5bff42d5471436ad369a3bf9d4aab941",
   "scenario": {
     "file": "resumed-again-ends-interrupt.json",
-    "sha256": "c50f986591f98ed44e0b2f9edc3ad3e868cac6eddb61a0c90b74dbcaa1298794"
+    "sha256": "a8a260f424e0783b3104af4c96b9b56de04441f8389c24ac8a1712073cf91969"
   },
   "sweep": {
     "seed_from": 1,

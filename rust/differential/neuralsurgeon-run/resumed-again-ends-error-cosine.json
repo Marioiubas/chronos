@@ -1,0 +1,20 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "resumed-again-ends-error-cosine",
+  "model": "neuralsurgeon-run-afa2700",
+  "scenario": "resumed-again-ends-error-cosine",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"nodes":3,"steps":8,"snapshot_every":2,"keep_snapshots":2,"flush_every":3,"scheduler":"cosine"},
+  "horizon": 1000,
+  "workload": [
+    {"at":1,"node":"n1","train":{"run":"r","end":{"after":3,"by":"error"}}},
+    {"at":101,"node":"n1","resume":{"from":"r","run":"again","end":{"after":5,"by":"stop"}}},
+    {"at":201,"node":"n1","resume":{"from":"again","run":"more"}}
+  ],
+  "faults": [
+    {"at":101,"kind":"kill","node":"n1","after":"open-snapshot","number":6},
+    {"at":1,"kind":"kill","node":"n1","after":"rename-state","number":4}
+  ],
+  "description": "Not tried. Generated from the space neuralsurgeon-resumed-again: ends-error cosine, events kill:n1/after/open-snapshot/6@101 kill:n1/after/rename-state/4@1. Checks predicted to fail, with the earlier trials in which such a check failed under one of these conditions: n2 (T1 or T13 or T18) at 6f4e202; none at afa2700."
+}

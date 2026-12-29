@@ -16,5 +16,5 @@
     {"at":1,"kind":"kill","node":"n1","after":"write-snapshot","number":4},
     {"at":1,"kind":"kill","node":"n1","after":"open-findings","number":1}
   ],
-  "description": "Not tried. Generated from the space neuralsurgeon-resumed-again: not-ended-from-a-step none, events kill:n1/after/write-snapshot/4@1 kill:n1/after/open-findings/1@1. Checks predicted to fail, and the trials that showed such a failure before, or new: none at 6f4e202; none at afa2700."
+  "description": "Not tried. Generated from the space neuralsurgeon-resumed-again: not-ended-from-a-step none, events kill:n1/after/write-snapshot/4@1 kill:n1/after/open-findings/1@1. Checks predicted to fail, with the earlier trials in which such a check failed under one of these conditions: none at 6f4e202; none at afa2700."
 }

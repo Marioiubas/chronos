@@ -14,8 +14,8 @@
     {"at":301,"node":"n1","resume":{"from":"again","run":"more"}}
   ],
   "faults": [
-    {"at":1,"kind":"kill","node":"n1","after":"join","number":1},
-    {"at":101,"kind":"kill","node":"n2","before":"open-findings","number":1}
+    {"at":1,"kind":"kill","node":"n1","before":"optimizer-step","number":6},
+    {"at":1,"kind":"kill","node":"n2","before":"write-meta","number":5}
   ],
-  "description": "Not tried. Generated from the space neuralsurgeon-two-writers: two-resumes-of-one-run none, events kill:n1/after/join/1@1 kill:n2/before/open-findings/1@101. Checks predicted to fail, and the trials that showed such a failure before, or new: n1 (T4), n4 (T4 or T6), n6 (T4) at 6f4e202; none at afa2700. The result depends on the exact order of the steps."
+  "description": "Not tried. Generated from the space neuralsurgeon-two-writers: two-resumes-of-one-run none, events kill:n1/before/optimizer-step/6@1 kill:n2/before/write-meta/5@1. Checks predicted to fail, with the earlier trials in which such a check failed under one of these conditions: n6 (T4) at 6f4e202; none at afa2700. The result depends on the exact order of the steps."
 }

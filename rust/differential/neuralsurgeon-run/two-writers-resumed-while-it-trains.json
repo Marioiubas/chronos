@@ -1,0 +1,20 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "two-writers-resumed-while-it-trains",
+  "model": "neuralsurgeon-run-afa2700",
+  "scenario": "two-writers-resumed-while-it-trains",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"nodes":3,"steps":8,"snapshot_every":2,"keep_snapshots":2,"flush_every":3,"scheduler":"none"},
+  "horizon": 1000,
+  "workload": [
+    {"at":1,"node":"n1","train":{"run":"r"}},
+    {"at":41,"node":"n2","resume":{"from":"r","run":"again"}},
+    {"at":201,"node":"n1","resume":{"from":"again","run":"more"}}
+  ],
+  "faults": [
+    {"at":1,"kind":"kill","node":"n1","before":"write-scalars","number":1},
+    {"at":101,"kind":"kill","node":"n1","after":"join","number":1}
+  ],
+  "description": "Not tried. Generated from the space neuralsurgeon-two-writers: resumed-while-it-trains none, events kill:n1/before/write-scalars/1@1 kill:n1/after/join/1@101. Checks predicted to fail, with the earlier trials in which such a check failed under one of these conditions: none at 6f4e202; none at afa2700."
+}

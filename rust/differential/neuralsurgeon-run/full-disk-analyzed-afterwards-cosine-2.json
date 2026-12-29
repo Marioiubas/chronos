@@ -16,5 +16,5 @@
     {"at":1,"kind":"full","node":"n1","before":"write-findings","number":1},
     {"at":1,"kind":"kill","node":"n1","after":"write-stats","number":2}
   ],
-  "description": "Not tried. Generated from the space neuralsurgeon-full-disk: analyzed-afterwards cosine, events full:n1/write-findings/1@1 kill:n1/after/write-stats/2@1. Checks predicted to fail, and the trials that showed such a failure before, or new: n4 (T3 or T6) at 6f4e202; none at afa2700."
+  "description": "Not tried. Generated from the space neuralsurgeon-full-disk: analyzed-afterwards cosine, events full:n1/write-findings/1@1 kill:n1/after/write-stats/2@1. Checks predicted to fail, with the earlier trials in which such a check failed under one of these conditions: n4 (T3 or T6) at 6f4e202; none at afa2700."
 }

@@ -1,0 +1,19 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "every-step-kill-open-record",
+  "model": "neuralsurgeon-run-afa2700",
+  "scenario": "every-step-kill-open-record",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"nodes":3},
+  "horizon": 1000,
+  "workload": [
+    {"at":1,"node":"n1","register":{"adapter":"x","name":"a"}},
+    {"at":1,"node":"n2","register":{"adapter":"y","name":"b"}},
+    {"at":101,"node":"n3","register":{"adapter":"x","name":"a"}}
+  ],
+  "faults": [
+    {"at":1,"kind":"kill","node":"n1","before":"open-record","number":1}
+  ],
+  "description": "Not tried. A fault for this step: neuralsurgeon-adapters two-adapters-two-names, events kill before open-record 1 on n1 from tick 1. Checks predicted to fail, with the earlier trials in which such a check failed under one of these conditions: none at afa2700."
+}

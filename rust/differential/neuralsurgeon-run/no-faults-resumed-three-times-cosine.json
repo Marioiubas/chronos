@@ -14,5 +14,5 @@
     {"at":301,"node":"n1","resume":{"from":"a3","run":"a4"}}
   ],
   "faults": [],
-  "description": "Not tried. Generated from the space neuralsurgeon-no-faults: resumed-three-times cosine, events none. Checks predicted to fail, and the trials that showed such a failure before, or new: n2 (T1 or T13 or T18) at 6f4e202; none at afa2700."
+  "description": "Not tried. Generated from the space neuralsurgeon-no-faults: resumed-three-times cosine, events none. Checks predicted to fail, with the earlier trials in which such a check failed under one of these conditions: n2 (T1 or T13 or T18) at 6f4e202; none at afa2700."
 }

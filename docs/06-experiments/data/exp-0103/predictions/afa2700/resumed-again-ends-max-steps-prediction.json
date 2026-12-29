@@ -7,7 +7,7 @@
   "system_revision": "afa2700607fc973e22392ae176049125bf2dc26c5e097710320e804e12c0b590",
   "scenario": {
     "file": "resumed-again-ends-max-steps.json",
-    "sha256": "467722eab3e819f253bbfc4142696ad7e9d0add5d540bca7fca3e9a411167995"
+    "sha256": "215697b2d01c16497e1527b975b259a28ef480d4fd3579ff58a09756aef4079a"
   },
   "sweep": {
     "seed_from": 1,

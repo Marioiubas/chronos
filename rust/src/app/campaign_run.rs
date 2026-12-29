@@ -5,7 +5,9 @@
 use super::files;
 use super::strict::Reader;
 use crate::differential::campaign::{status, NOTHING, REPORT};
-use crate::differential::{self, observed_class, Observation, Prediction, Verdict};
+use crate::differential::{
+    self, observed_class, Observation, PredictedProperty, Prediction, Verdict,
+};
 use crate::digest::sha256;
 use crate::error::{Error, Result};
 use crate::evidence::bundle::{Artifact, Bundle, Runs, CAMPAIGN_REPORT_KIND, CAMPAIGN_TABLE_KIND};
@@ -64,10 +66,13 @@ struct Platform {
 struct Planned {
     name: String,
     scenario_sha256: String,
+    has_faults: bool,
     prediction: Prediction,
 }
 
 struct Campaign {
+    /// 1 or 2.
+    version: u8,
     name: String,
     text: String,
     system: &'static dyn target::Target,
@@ -156,7 +161,11 @@ fn planned(r: &mut Reader, json: &Json, place: &str) -> Result<Planned> {
     r.object(json, place, &["name", "scenario", "prediction"])?;
     let name = r.known(json, place, "name")?;
     let scenario = json.get("scenario").unwrap();
-    r.pinned(scenario, &format!("scenario in {place}"))?;
+    let path = r.pinned(scenario, &format!("scenario in {place}"))?;
+    let text = files::read_text("scenario", &path.to_string_lossy())?;
+    let faults = Json::parse(&text)?;
+    let faults = faults.get("faults").and_then(Json::as_array);
+    let has_faults = faults.is_some_and(|f| !f.is_empty());
     let path = r.pinned(
         json.get("prediction").unwrap(),
         &format!("prediction in {place}"),
@@ -181,6 +190,7 @@ fn planned(r: &mut Reader, json: &Json, place: &str) -> Result<Planned> {
     Ok(Planned {
         name,
         scenario_sha256,
+        has_faults,
         prediction,
     })
 }
@@ -195,11 +205,12 @@ fn parse(file: &Path) -> Result<Campaign> {
         not_recorded: 0,
     };
     let r = &mut reader;
-    let sha256 = match json.get("schema").and_then(Json::as_str) {
-        Some(SCHEMA) => false,
-        Some(SCHEMA_2) => true,
+    let version = match json.get("schema").and_then(Json::as_str) {
+        Some(SCHEMA) => 1,
+        Some(SCHEMA_2) => 2,
         _ => return r.refuse(format!("schema is neither {SCHEMA} nor {SCHEMA_2}")),
     };
+    let sha256 = version == 2;
     let top = "the campaign";
     r.object(&json, top, &KEYS)?;
     let name = r.known(&json, top, "name")?;
@@ -305,6 +316,7 @@ fn parse(file: &Path) -> Result<Campaign> {
         }
     }
     Ok(Campaign {
+        version,
         name,
         system,
         revision,
@@ -389,7 +401,34 @@ fn noted(json: &Json) -> Noted {
 
 type Refusal = (&'static str, String);
 
-/// The verdicts of one run, or why it cannot count.
+/// What the model always shows in this scenario and this run does not (version 2 of the format). A check that has gone
+/// silent agrees with everything, so a harness that lost it would look as good as one that has it.
+fn silent(planned: &Planned, o: &Observation) -> Option<String> {
+    let seen = &o.runs[0];
+    let shown = |id: &str| {
+        let status = seen.properties.iter().find(|(p, _)| p == id);
+        status.is_some_and(|(_, s)| s != "not_exercised")
+    };
+    let always = |p: &&PredictedProperty| p.not_exercised == 0 && p.pass + p.fail > 0;
+    let checks = planned.prediction.properties.iter().filter(always);
+    let checks = checks.filter(|p| !shown(&p.id)).map(|p| p.id.as_str());
+    let mut missing: Vec<&str> = checks.collect();
+    if seen.outcome.is_none() && !planned.prediction.outcomes.is_empty() {
+        missing.push("an outcome");
+    }
+    if planned.has_faults && o.injected.is_empty() {
+        missing.push("a fault that was injected");
+    }
+    let told = || {
+        format!(
+            "the model always has these here, and the run does not: {}",
+            missing.join(", ")
+        )
+    };
+    (!missing.is_empty()).then(told)
+}
+
+/// The verdicts of one run and what it does not show, or why it cannot count.
 fn judge(
     c: &Campaign,
     platform: &Platform,
@@ -397,7 +436,7 @@ fn judge(
     run: u64,
     text: &str,
     names: &mut BTreeSet<String>,
-) -> std::result::Result<Vec<Verdict>, Refusal> {
+) -> std::result::Result<(Vec<Verdict>, Option<String>), Refusal> {
     let refused = |why: String| Err(("refused", why));
     let parsed = Observation::parse(text).and_then(|o| Ok((o, Json::parse(text)?)));
     let (o, json) = match parsed {
@@ -442,8 +481,9 @@ fn judge(
     if nothing {
         return Err(("inconclusive", "it holds no result".into()));
     }
+    let silent = (c.version > 1).then(|| silent(planned, &o)).flatten();
     match differential::compare(&planned.prediction, &[o]) {
-        Ok(compared) => Ok(compared.verdicts),
+        Ok(compared) => Ok((compared.verdicts, silent)),
         Err(e) => refused(e.to_string()),
     }
 }
@@ -507,7 +547,11 @@ fn compare_all(c: &Campaign, observations: &Path) -> Result<Compared> {
                 }
                 match judge(c, platform, planned, run, &text, &mut names) {
                     Err((kind, why)) => gap(kind, why),
-                    Ok(verdicts) => {
+                    Ok((verdicts, silent)) => {
+                        // The run is compared all the same, so that this hides no discrepancy.
+                        if let Some(why) = silent {
+                            gap("silent", why);
+                        }
                         *all.runs.entry((p, s)).or_default() += 1;
                         all.verdicts.extend(verdicts.into_iter().map(|v| (p, s, v)));
                     }

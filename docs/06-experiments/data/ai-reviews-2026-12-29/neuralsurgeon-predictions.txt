@@ -1,0 +1,141 @@
+# AI review of the predictions of EXP-0103 (ADR-0073, N3)
+
+**Who and what.** An AI (Claude) wrote this review. It wrote none of the model, scenarios, predictions or harness. It read Chronos `2b296eb`, NeuralSurgeon `7c7d0b5` (harness), and NeuralSurgeon's sources at `6f4e202` and `afa2700`. During the review the Chronos branch moved to `876a2bc`, which changes only EXP-0102. No scenario of the 59, and no variant of one, was run on the real program.
+
+## Verdict
+
+**Do not start N4 yet.**
+
+- **Ten of the 59 predictions at `6f4e202` do not follow from the source.**
+- **Eleven pairs of scenario and commit can never give a run that counts:** 8 at `6f4e202` and 3 at `afa2700`, so 110 of the 1,180 runs. Both campaigns would end `incomplete`.
+- **The comparison says `agrees` when every check is silent in every run.**
+
+I found no wrong prediction at `afa2700`. But no fault there is aimed at the repaired code. None of the 59 has run, so all of this can still be corrected openly.
+
+## Findings, most serious first
+
+### 1. `6f4e202`: a training that starts on a full disk dies at once (5 wrong predictions)
+
+- **Source:** `surgery.py:172` sets `_last_beat = 0.0`. `recorder.py:417-418` writes the live meta and then calls `surgeon.boundary()`. Lines 256-260 beat if a second has passed since `_last_beat`, and the clock says 2027. `heartbeat()` (445-461) writes `live.json.tmp` and catches nothing. So `ENOSPC` leaves `inspect()` before the first step.
+- **Evidence from known runs:** the call logs of `t3-gap`, `t3-full-for-good`, `t3-hidden-fault` and `t14-analyzed-then-no-room` at `6f4e202`, with millisecond ticks, show this first heartbeat right after the first `meta.json`. In those four the disk was not yet full.
+- **False statements:** "no heartbeat is due" (campaign limitations, harness README). Also EXP-0103, Limits: "Only scenarios whose results do not depend on it were chosen".
+
+| Scenario at `6f4e202` | Predicted | Should be | Effect |
+|---|---|---|---|
+| `full-disk-resumed` | `2:0 3:passed again:ok/5-7` | `2:1 3:1 again:-/-/-/-` | The disk never has room again: inconclusive |
+| `full-disk-trained-judged-resumed-cosine` | `3:0 again:ok/6-7`; `n2 n4 n5` fail | `3:1 again:-/-/-/-`; no step is trained, so `n4` and `n5` have nothing to judge | The same |
+| `full-disk-resumed-2`, `full-disk-resumed-cosine` | `2:killed` | `2:1` | The kill before `optimizer-step 6` never strikes: inconclusive |
+| `full-disk-resumed-cosine-2` | `2:killed` | `2:1` | The kill never strikes; see also finding 2 |
+
+`full-disk-trained-judged-resumed` also starts a training on a full disk, but its predicted outcome stays the same.
+
+### 2. A kill after a write that failed for lack of room is always inconclusive (3 scenarios, both commits, 60 runs)
+
+- `witness.py:143-146` looks for the last *successful* call on the file. After `ENOSPC` that is `open`, not `write`.
+- **Executed:** `witness.place()` with made-up logs. Error 0 gives no doubt. Error 28 gives "the last thing it did to its final-meta was open", with both kinds of temporary name.
+- **Affected:** `full-disk-analyzed-afterwards`, `full-disk-trained-judged-resumed` and `full-disk-resumed-cosine-2`. The model's traces show the failed write right before the kill.
+- A repair of `witness.py` changes the harness revision that both campaign files name.
+
+### 3. `6f4e202`: two `late-error` scenarios use a model known to be wrong there (2 wrong predictions)
+
+- **Source:** `recorder.py:437-438` runs a full `_end_step()` at close for the forward pass that was cut short. Lines 992-993 then save a snapshot at even steps. Both scenarios end after step 3 with a forward pass of step 4, so **snapshot 4 is saved, with weights that never saw step 4.** `afa2700` passes `partial=True` and does not do this.
+- **Already recorded:** EXP-0100, "Where model and program differ", row 1. The harness README and `known.json` leave `t18-late-error` out at this commit for that reason. EXP-0103 does not mention it.
+- `resumed-again-ends-late-error`: predicted no failure. The resume starts at step 5, so `n2` should fail. The kill after `rename-snapshot 4` at tick 101 or later then has nothing to strike, so all ten runs are inconclusive.
+- `resumed-again-ends-late-error-cosine`: predicted `again:ok/3-5`, should be `again:ok/5`. `n2` still fails. Ten discrepancies in the outcome.
+
+### 4. `6f4e202`: three scenarios with two writers should fail `n1`, and are predicted to pass it
+
+- **Scenarios:** `two-writers-one-name`, `-2`, `-3`.
+- **What happens:** at tick 15 both commands open `stats/part-00000.parquet.tmp`. At tick 16 command 1 writes steps 0–2, and command 2 writes step 0 over it from the start. At tick 17 command 1 renames it.
+- **The model's gap:** `disk.rs:72-77` keeps only the last content, so it calls the file whole. The real file is the shorter one with the tail of the longer.
+- **Executed, with pyarrow alone:** I cut the stats table of a known control run to those steps and laid the two files over each other. 3,685 bytes over 4,260 cannot be read ("Couldn't deserialize thrift").
+- **Consequence:** command 2's own analysis reads that file (`store.py:365-369`, `396`) and raises, so it writes no findings.
+
+| Scenario | Should be |
+|---|---|
+| `two-writers-one-name`, `-2` | `n1` fails too; `r:running/-/lost-0/-` instead of `.../none` |
+| `two-writers-one-name-3` | `n1` fails too; `r:ok/3-5/lost-0/-`; `n5` is not exercised, not failed |
+
+EXP-0100 and the harness README describe this same mechanism for snapshots. I looked for other overlaps in all 59 model traces. The rest are first `meta.json` files and equal snapshots, of equal length as far as I can tell.
+
+### 5. The comparison does not notice a check that has gone silent
+
+**Executed:** I made 590 matching observations for each campaign and altered them.
+
+| Change | `chronos campaign` |
+|---|---|
+| **All eight checks `not_exercised` in all 590 runs, either commit** | **`agrees: 590 of 590`, exit 0, `notable` empty** |
+| A predicted failure, or a predicted hold, `not_exercised` in one run | `agrees`, exit 0 |
+| A check left out of the observation, or `injected` emptied | `agrees`, exit 0 |
+| Another outcome, a predicted failure that passes, an unasked check that fails, `n1` failing at `afa2700`, a measurement outside its range | `differs`, exit 1 |
+| Inconclusive; another revision, harness, program or scenario digest; an unknown check; a run missing or extra | `incomplete`, exit 1 |
+
+`chronos compare` also gave exit 0 with a predicted `n4` and `n5` silent. EXP-0103 itself says that a pass is "what a check would say that sees nothing". 63 failures are predicted at `6f4e202`, and none has to be seen. The outcome strings are the only protection. N4 needs a rule that a check predicted to pass or fail must be exercised.
+
+### 6. No fault is aimed at the repaired code
+
+- `claim-dir`, `lock`, `unlock`, `close-events`, `heartbeat`, `remove-heartbeat`, `remove-findings` and `read-status` appear in none of the six spaces and none of the 59 scenarios. The rule needs every fault to strike at both commits, so they cannot.
+- These steps are the repairs of T1 to T19. "At `afa2700` no check fails" is therefore least tested where it matters most. EXP-0103 does not say so.
+
+### 7. The groups cover less than their descriptions
+
+- **"A kill at any step while two processes write":** the space has 31 steps. In the 59, a training is killed while another one runs in 10 scenarios at `6f4e202` and 16 at `afa2700`, one step each. No scenario comes from "resumed while it trains".
+- **"A full disk at any write":** `write-snapshot` is in the space and in no chosen scenario. With findings 1 and 2, only 3 of the 10 full-disk scenarios can count at `6f4e202`, and 7 at `afa2700`.
+- **`n8`:** exercised in 9 scenarios, predicted to fail in one.
+- **Resumed again:** none of the ten starts from a run ended by `stop`, `error` or `break`. The two `late-error` ones are wrong (finding 3).
+- `adapters-two-adapters-one-name-4` exercises no check at either commit. Its 20 runs test exit statuses only.
+
+### 8. "Known" and "new" are not derived from the cause
+
+- `known()` in `neuralsurgeon_campaign.rs` looks at conditions, not causes. Any scenario with a kill gets "T6" for `n4`. `n7` and `n8` can never be "new", and `n6` can only be if no two runs share a name.
+- **Wrong examples:** `full-disk-resumed-2` says `n4 (T3 or T6)`, but its kill hits the other command, so only T3 fits. In `full-disk-analyzed-afterwards-cosine-2` the disk fills only during the later analysis, so only T6 fits.
+- **"One kind is new" is too strong.** The damaged `findings.json` has T4's cause, a shared temporary name. `n1-two-write-one-cache` had shown the same in another file. The file is new, the fault is not.
+
+### 9. Smaller errors in the records
+
+- EXP-0103 calls the 37 classes and 48,711 runs "runs with a fault". Two classes and 12 runs are from the space without faults.
+- "The review" says a review is still to come. "Limits" says it was made. ADR-0073, line 12, says N2 to N5 are not started. The harness README says 46 scenarios in one line and 47 in others.
+- After findings 1, 3 and 4 the table of predicted failures must be made again. `n1` is 8, not 5.
+
+## Checked and found right
+
+**Worked out by hand from the source,** using the model's trace only for the order of steps:
+
+| Group | Scenarios | Found |
+|---|---|---|
+| Two writers | `one-name`, `-2`, `-3` at `6f4e202` | Wrong (4) |
+| Full disk | The six with a resume, at `6f4e202` | Five wrong (1) |
+| Full disk | `analyzed-afterwards` | Follows, cannot count (2) |
+| Full disk | `analyzed-afterwards-cosine` at `afa2700` | Follows |
+| Resumed again | `ends-late-error`, `-cosine` | Wrong at `6f4e202`, follows at `afa2700` |
+| Resumed again | `ends-interrupt-cosine` at `afa2700` | Follows |
+| Adapters | `one-adapter-two-names` at `6f4e202` | Follows: `adapters.py:101` removes files already registered |
+| Adapters | `two-adapters-one-name`, both commits | Follows: both read version 1; the lock prevents it |
+| Readers | `analyzed-then-resumed`, `-2`, `-4`, `near-the-end`, `two-analyses` at `6f4e202` | Follows |
+| Readers | `a-resumed-run-analyzed` at `afa2700` | Follows |
+| No faults | `resumed-three-times-cosine` at `6f4e202` | Follows: the old rate is loaded (T1) |
+
+**Executed:**
+
+- The model gives all 118 prediction files again, byte for byte.
+- The harness's `load()` accepts all 59.
+- The 118 scenario and prediction digests in each campaign file match. So do the revisions, the harness commit, and the source and archive digests, recomputed with the harness's `digests()`.
+- The counts in EXP-0103 match its own files, apart from finding 9: 59/118, 37 and 22, each check, `n3` in four, 12 order-dependent, the groups, 49,607 runs, 305 left out, 1,180.
+- **No sign that any of the 59 has run.** None equals a known scenario in commands, faults and settings. None of about 11,600 observations, in the repository and left on this machine, has the digest of one. The only equal scenario files outside the repository are working copies in the author's folder, which has no observations.
+
+**Read only:** the other limitations in the campaign files are true, apart from the heartbeat.
+
+## Not checked
+
+- The other scenarios by hand, including `two-resumes-of-one-run` and most at `afa2700`.
+- Whether real detectors report anything else on runs of one to three steps.
+- The search tables beyond their totals, and the 1.97.0 build. I used the binary built at `5c84786`; `rust/src` is the same at `2b296eb`.
+- The older trials by hand (T1 to T9) have no scenario files, so only their descriptions could be compared.
+- Findings 1, 3 and 4 are readings of the source. Finding 1 has support from known runs, and finding 4 from pyarrow. The real program has not confirmed them.
+
+## Before N4
+
+1. Correct or replace the ten wrong predictions, and say so in EXP-0103.
+2. Repair `witness.py`, or replace the three scenarios. Then name the new harness revision in both campaign files.
+3. Make a silent check visible in the comparison.
+4. Add scenarios for `afa2700` alone, with faults at the repaired steps.

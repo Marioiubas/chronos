@@ -7,7 +7,7 @@
   "system_revision": "6f4e202382d7b98fb6249fb90953b52b5bff42d5471436ad369a3bf9d4aab941",
   "scenario": {
     "file": "resumed-again-not-ended-from-a-step.json",
-    "sha256": "7858c38410121abbbe9628121231d0fbb68ca18f0129aa9cdd751ee46f78cc27"
+    "sha256": "c10661d02a5fce341d26499bb1c65ab5a82e7bb43e513ec8bc8f4d02db3f4fdd"
   },
   "sweep": {
     "seed_from": 1,

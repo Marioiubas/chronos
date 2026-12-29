@@ -7,7 +7,7 @@
   "system_revision": "6f4e202382d7b98fb6249fb90953b52b5bff42d5471436ad369a3bf9d4aab941",
   "scenario": {
     "file": "readers-analyzed-then-resumed-5.json",
-    "sha256": "ef2620ea2c45e02cb94db2ac42cfbe077701587e1f7addba59861f42a57f3d2c"
+    "sha256": "24849aaf3c99f84e268f66f058cb24dca8979ac4089dd07096f6ea25cd5a167e"
   },
   "sweep": {
     "seed_from": 1,

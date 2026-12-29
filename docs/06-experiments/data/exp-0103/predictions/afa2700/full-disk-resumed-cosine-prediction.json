@@ -7,7 +7,7 @@
   "system_revision": "afa2700607fc973e22392ae176049125bf2dc26c5e097710320e804e12c0b590",
   "scenario": {
     "file": "full-disk-resumed-cosine.json",
-    "sha256": "8b55044d1ccdde69571742a4e369dff50969f9c9890edd16e56960a8069a59f9"
+    "sha256": "e0fe4eff5fe98f2b30a3cdc10e649ec7ad38e247b6881fc0a29746f4bba71141"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:0 2:killed 3:1 again:-/-/-/- r:running/0-2/lost-0/-",
+      "outcome": "1:killed 2:0 3:inconclusive again:ok/5-7/lost-0/- r:running/0-4/lost-0/-",
       "runs": 10
     }
   ],
@@ -49,10 +49,10 @@
     {
       "id": "n4-missing-steps-are-counted",
       "kind": "invariant",
-      "predicted": "not_exercised",
-      "pass": 0,
+      "predicted": "holds",
+      "pass": 10,
       "fail": 0,
-      "not_exercised": 10
+      "not_exercised": 0
     },
     {
       "id": "n5-clean-means-all-was-seen",
@@ -105,8 +105,8 @@
     },
     {
       "name": "steps_trained",
-      "min": 6,
-      "max": 6
+      "min": 8,
+      "max": 8
     },
     {
       "name": "resumed_steps_unlike",

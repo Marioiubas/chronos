@@ -16,5 +16,5 @@
     {"at":1,"kind":"kill","node":"n1","after":"write-state","number":2},
     {"at":1,"kind":"kill","node":"n2","before":"remove-state","number":0}
   ],
-  "description": "Not tried. Generated from the space neuralsurgeon-two-writers: one-name-a-little-later cosine, events kill:n1/after/write-state/2@1 kill:n2/before/remove-state/0@1. Checks predicted to fail, and the trials that showed such a failure before, or new: n2 (T1 or T4) at 6f4e202; none at afa2700."
+  "description": "Not tried. Generated from the space neuralsurgeon-two-writers: one-name-a-little-later cosine, events kill:n1/after/write-state/2@1 kill:n2/before/remove-state/0@1. Checks predicted to fail, with the earlier trials in which such a check failed under one of these conditions: n2 (T1 or T4) at 6f4e202; none at afa2700."
 }

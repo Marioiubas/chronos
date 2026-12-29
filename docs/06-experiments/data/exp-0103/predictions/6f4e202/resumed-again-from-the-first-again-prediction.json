@@ -7,7 +7,7 @@
   "system_revision": "6f4e202382d7b98fb6249fb90953b52b5bff42d5471436ad369a3bf9d4aab941",
   "scenario": {
     "file": "resumed-again-from-the-first-again.json",
-    "sha256": "c145209ff58064bed451865601756dc9c04b6451c85a54f931c3b1b2010881a4"
+    "sha256": "c62b4f056998f8f738ad0d2263411313c9f7be49a144702a7423478ae7b69200"
   },
   "sweep": {
     "seed_from": 1,

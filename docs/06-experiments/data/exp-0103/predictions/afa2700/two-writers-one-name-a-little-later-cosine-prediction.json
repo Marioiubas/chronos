@@ -7,7 +7,7 @@
   "system_revision": "afa2700607fc973e22392ae176049125bf2dc26c5e097710320e804e12c0b590",
   "scenario": {
     "file": "two-writers-one-name-a-little-later-cosine.json",
-    "sha256": "c1df136af324ede40f1f994bf13a7754239d648bc72e6c80918c4a4fdaa78933"
+    "sha256": "4062fff24a73f186d3c4089477612f4e4a453578442816e354e1c8308443dee3"
   },
   "sweep": {
     "seed_from": 1,
