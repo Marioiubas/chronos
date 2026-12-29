@@ -1,0 +1,200 @@
+{"schema":"chronos-trace-json/1","trace_schema":"chronos-trace/4","evidence_class":"simulated result","name":"neuralsurgeon-n5-slow-run-twice","model":"neuralsurgeon-run-afa2700","seed":1,"events":199,"trace_lines":201,"trace_sha256":"29eb865381a1955cce7ee25ec4be79a0746bb48d99d98db8ebb5935c52c29b98"}
+{"seq":0,"tick":1,"event":"INPUT","node":"n1","kind":"Run","body":"Run[command=1, line=train r]","delivered":true,"line":"t=1 INPUT n1 Run[command=1, line=train r]"}
+{"seq":1,"tick":1,"event":"NOTE","node":"n1","kind":"Started","note":"Started[command=1, line=train r]","line":"t=1 NOTE n1 Started[command=1, line=train r]"}
+{"seq":2,"tick":2,"event":"TIMER","node":"n1","timer":"main","line":"t=2 TIMER n1 main"}
+{"seq":3,"tick":2,"event":"NOTE","node":"n1","kind":"DirReady","note":"DirReady[command=1, dir=r, made=true]","line":"t=2 NOTE n1 DirReady[command=1, dir=r, made=true]"}
+{"seq":4,"tick":3,"event":"TIMER","node":"n1","timer":"main","line":"t=3 TIMER n1 main"}
+{"seq":5,"tick":3,"event":"NOTE","node":"n1","kind":"Opened","note":"Opened[command=1, path=runs/r/meta.json.1.tmp]","line":"t=3 NOTE n1 Opened[command=1, path=runs/r/meta.json.1.tmp]"}
+{"seq":6,"tick":4,"event":"TIMER","node":"n1","timer":"main","line":"t=4 TIMER n1 main"}
+{"seq":7,"tick":4,"event":"NOTE","node":"n1","kind":"Wrote","note":"Wrote[command=1, path=runs/r/meta.json.1.tmp, content=running 0 steps of 1, dropped 0/0/0, ok=true]","line":"t=4 NOTE n1 Wrote[command=1, path=runs/r/meta.json.1.tmp, content=running 0 steps of 1, dropped 0/0/0, ok=true]"}
+{"seq":8,"tick":5,"event":"TIMER","node":"n1","timer":"main","line":"t=5 TIMER n1 main"}
+{"seq":9,"tick":5,"event":"NOTE","node":"n1","kind":"Renamed","note":"Renamed[command=1, from=runs/r/meta.json.1.tmp, to=runs/r/meta.json, ok=true]","line":"t=5 NOTE n1 Renamed[command=1, from=runs/r/meta.json.1.tmp, to=runs/r/meta.json, ok=true]"}
+{"seq":10,"tick":5,"event":"NOTE","node":"n1","kind":"Beat","note":"Beat[command=1, ok=true]","line":"t=5 NOTE n1 Beat[command=1, ok=true]"}
+{"seq":11,"tick":6,"event":"TIMER","node":"n1","timer":"main","line":"t=6 TIMER n1 main"}
+{"seq":12,"tick":6,"event":"NOTE","node":"n1","kind":"Stepped","note":"Stepped[command=1, step=0, data=0, rate=first, random=0]","line":"t=6 NOTE n1 Stepped[command=1, step=0, data=0, rate=first, random=0]"}
+{"seq":13,"tick":6,"event":"NOTE","node":"n1","kind":"Beat","note":"Beat[command=1, ok=true]","line":"t=6 NOTE n1 Beat[command=1, ok=true]"}
+{"seq":14,"tick":7,"event":"TIMER","node":"n1","timer":"main","line":"t=7 TIMER n1 main"}
+{"seq":15,"tick":7,"event":"NOTE","node":"n1","kind":"Stepped","note":"Stepped[command=1, step=1, data=1, rate=first, random=1]","line":"t=7 NOTE n1 Stepped[command=1, step=1, data=1, rate=first, random=1]"}
+{"seq":16,"tick":8,"event":"TIMER","node":"n1","timer":"main","line":"t=8 TIMER n1 main"}
+{"seq":17,"tick":8,"event":"NOTE","node":"n1","kind":"Queued","note":"Queued[command=1, part=0, rows=0-1, dropped=false]","line":"t=8 NOTE n1 Queued[command=1, part=0, rows=0-1, dropped=false]"}
+{"seq":18,"tick":9,"event":"TIMER","node":"n1","timer":"writer","line":"t=9 TIMER n1 writer"}
+{"seq":19,"tick":9,"event":"NOTE","node":"n1","kind":"Opened","note":"Opened[command=1, path=runs/r/stats/part-0.1.tmp]","line":"t=9 NOTE n1 Opened[command=1, path=runs/r/stats/part-0.1.tmp]"}
+{"seq":20,"tick":9,"event":"TIMER","node":"n1","timer":"main","line":"t=9 TIMER n1 main"}
+{"seq":21,"tick":9,"event":"NOTE","node":"n1","kind":"Opened","note":"Opened[command=1, path=runs/r/meta.json.1.tmp]","line":"t=9 NOTE n1 Opened[command=1, path=runs/r/meta.json.1.tmp]"}
+{"seq":22,"tick":10,"event":"TIMER","node":"n1","timer":"writer","line":"t=10 TIMER n1 writer"}
+{"seq":23,"tick":10,"event":"NOTE","node":"n1","kind":"Wrote","note":"Wrote[command=1, path=runs/r/stats/part-0.1.tmp, content=rows 0-1 of 1, ok=true]","line":"t=10 NOTE n1 Wrote[command=1, path=runs/r/stats/part-0.1.tmp, content=rows 0-1 of 1, ok=true]"}
+{"seq":24,"tick":10,"event":"TIMER","node":"n1","timer":"main","line":"t=10 TIMER n1 main"}
+{"seq":25,"tick":10,"event":"NOTE","node":"n1","kind":"Wrote","note":"Wrote[command=1, path=runs/r/meta.json.1.tmp, content=running 1 steps of 1, dropped 0/0/0, ok=true]","line":"t=10 NOTE n1 Wrote[command=1, path=runs/r/meta.json.1.tmp, content=running 1 steps of 1, dropped 0/0/0, ok=true]"}
+{"seq":26,"tick":11,"event":"TIMER","node":"n1","timer":"writer","line":"t=11 TIMER n1 writer"}
+{"seq":27,"tick":11,"event":"NOTE","node":"n1","kind":"Renamed","note":"Renamed[command=1, from=runs/r/stats/part-0.1.tmp, to=runs/r/stats/part-0, ok=true]","line":"t=11 NOTE n1 Renamed[command=1, from=runs/r/stats/part-0.1.tmp, to=runs/r/stats/part-0, ok=true]"}
+{"seq":28,"tick":11,"event":"TIMER","node":"n1","timer":"main","line":"t=11 TIMER n1 main"}
+{"seq":29,"tick":11,"event":"NOTE","node":"n1","kind":"Renamed","note":"Renamed[command=1, from=runs/r/meta.json.1.tmp, to=runs/r/meta.json, ok=true]","line":"t=11 NOTE n1 Renamed[command=1, from=runs/r/meta.json.1.tmp, to=runs/r/meta.json, ok=true]"}
+{"seq":30,"tick":11,"event":"NOTE","node":"n1","kind":"Beat","note":"Beat[command=1, ok=true]","line":"t=11 NOTE n1 Beat[command=1, ok=true]"}
+{"seq":31,"tick":12,"event":"TIMER","node":"n1","timer":"writer","line":"t=12 TIMER n1 writer"}
+{"seq":32,"tick":12,"event":"NOTE","node":"n1","kind":"Opened","note":"Opened[command=1, path=runs/r/scalars/part-0.1.tmp]","line":"t=12 NOTE n1 Opened[command=1, path=runs/r/scalars/part-0.1.tmp]"}
+{"seq":33,"tick":12,"event":"TIMER","node":"n1","timer":"main","line":"t=12 TIMER n1 main"}
+{"seq":34,"tick":12,"event":"NOTE","node":"n1","kind":"Stepped","note":"Stepped[command=1, step=2, data=2, rate=first, random=2]","line":"t=12 NOTE n1 Stepped[command=1, step=2, data=2, rate=first, random=2]"}
+{"seq":35,"tick":12,"event":"NOTE","node":"n1","kind":"Beat","note":"Beat[command=1, ok=true]","line":"t=12 NOTE n1 Beat[command=1, ok=true]"}
+{"seq":36,"tick":13,"event":"TIMER","node":"n1","timer":"writer","line":"t=13 TIMER n1 writer"}
+{"seq":37,"tick":13,"event":"NOTE","node":"n1","kind":"Wrote","note":"Wrote[command=1, path=runs/r/scalars/part-0.1.tmp, content=rows 0-1 of 1, ok=true]","line":"t=13 NOTE n1 Wrote[command=1, path=runs/r/scalars/part-0.1.tmp, content=rows 0-1 of 1, ok=true]"}
+{"seq":38,"tick":13,"event":"TIMER","node":"n1","timer":"main","line":"t=13 TIMER n1 main"}
+{"seq":39,"tick":13,"event":"NOTE","node":"n1","kind":"Stepped","note":"Stepped[command=1, step=3, data=3, rate=first, random=3]","line":"t=13 NOTE n1 Stepped[command=1, step=3, data=3, rate=first, random=3]"}
+{"seq":40,"tick":14,"event":"TIMER","node":"n1","timer":"writer","line":"t=14 TIMER n1 writer"}
+{"seq":41,"tick":14,"event":"NOTE","node":"n1","kind":"Renamed","note":"Renamed[command=1, from=runs/r/scalars/part-0.1.tmp, to=runs/r/scalars/part-0, ok=true]","line":"t=14 NOTE n1 Renamed[command=1, from=runs/r/scalars/part-0.1.tmp, to=runs/r/scalars/part-0, ok=true]"}
+{"seq":42,"tick":14,"event":"TIMER","node":"n1","timer":"main","line":"t=14 TIMER n1 main"}
+{"seq":43,"tick":14,"event":"NOTE","node":"n1","kind":"Paused","note":"Paused[command=1, before=queue-batch 1, ticks=40]","line":"t=14 NOTE n1 Paused[command=1, before=queue-batch 1, ticks=40]"}
+{"seq":44,"tick":32,"event":"INPUT","node":"n2","kind":"Run","body":"Run[command=2, line=analyze r]","delivered":true,"line":"t=32 INPUT n2 Run[command=2, line=analyze r]"}
+{"seq":45,"tick":32,"event":"NOTE","node":"n2","kind":"Started","note":"Started[command=2, line=analyze r]","line":"t=32 NOTE n2 Started[command=2, line=analyze r]"}
+{"seq":46,"tick":33,"event":"TIMER","node":"n2","timer":"main","line":"t=33 TIMER n2 main"}
+{"seq":47,"tick":33,"event":"NOTE","node":"n2","kind":"StatusRead","note":"StatusRead[command=2, dir=r, status=running]","line":"t=33 NOTE n2 StatusRead[command=2, dir=r, status=running]"}
+{"seq":48,"tick":34,"event":"TIMER","node":"n2","timer":"main","line":"t=34 TIMER n2 main"}
+{"seq":49,"tick":34,"event":"NOTE","node":"n2","kind":"Analyzed","note":"Analyzed[command=2, dir=r, findings=none]","line":"t=34 NOTE n2 Analyzed[command=2, dir=r, findings=none]"}
+{"seq":50,"tick":35,"event":"TIMER","node":"n2","timer":"main","line":"t=35 TIMER n2 main"}
+{"seq":51,"tick":35,"event":"NOTE","node":"n2","kind":"StatusRead","note":"StatusRead[command=2, dir=r, status=running, live=false]","line":"t=35 NOTE n2 StatusRead[command=2, dir=r, status=running, live=false]"}
+{"seq":52,"tick":36,"event":"TIMER","node":"n2","timer":"main","line":"t=36 TIMER n2 main"}
+{"seq":53,"tick":36,"event":"NOTE","node":"n2","kind":"StatusRead","note":"StatusRead[command=2, dir=r, status=running]","line":"t=36 NOTE n2 StatusRead[command=2, dir=r, status=running]"}
+{"seq":54,"tick":37,"event":"TIMER","node":"n2","timer":"main","line":"t=37 TIMER n2 main"}
+{"seq":55,"tick":37,"event":"NOTE","node":"n2","kind":"Opened","note":"Opened[command=2, path=runs/r/findings.json.2.tmp]","line":"t=37 NOTE n2 Opened[command=2, path=runs/r/findings.json.2.tmp]"}
+{"seq":56,"tick":38,"event":"TIMER","node":"n2","timer":"main","line":"t=38 TIMER n2 main"}
+{"seq":57,"tick":38,"event":"NOTE","node":"n2","kind":"Wrote","note":"Wrote[command=2, path=runs/r/findings.json.2.tmp, content=findings none, ok=true]","line":"t=38 NOTE n2 Wrote[command=2, path=runs/r/findings.json.2.tmp, content=findings none, ok=true]"}
+{"seq":58,"tick":39,"event":"TIMER","node":"n2","timer":"main","line":"t=39 TIMER n2 main"}
+{"seq":59,"tick":39,"event":"NOTE","node":"n2","kind":"Paused","note":"Paused[command=2, before=rename-findings 1, ticks=110]","line":"t=39 NOTE n2 Paused[command=2, before=rename-findings 1, ticks=110]"}
+{"seq":60,"tick":54,"event":"TIMER","node":"n1","timer":"main","line":"t=54 TIMER n1 main"}
+{"seq":61,"tick":54,"event":"NOTE","node":"n1","kind":"Queued","note":"Queued[command=1, part=1, rows=2-3, dropped=false]","line":"t=54 NOTE n1 Queued[command=1, part=1, rows=2-3, dropped=false]"}
+{"seq":62,"tick":55,"event":"TIMER","node":"n1","timer":"writer","line":"t=55 TIMER n1 writer"}
+{"seq":63,"tick":55,"event":"NOTE","node":"n1","kind":"Opened","note":"Opened[command=1, path=runs/r/stats/part-1.1.tmp]","line":"t=55 NOTE n1 Opened[command=1, path=runs/r/stats/part-1.1.tmp]"}
+{"seq":64,"tick":55,"event":"TIMER","node":"n1","timer":"main","line":"t=55 TIMER n1 main"}
+{"seq":65,"tick":55,"event":"NOTE","node":"n1","kind":"Opened","note":"Opened[command=1, path=runs/r/meta.json.1.tmp]","line":"t=55 NOTE n1 Opened[command=1, path=runs/r/meta.json.1.tmp]"}
+{"seq":66,"tick":56,"event":"TIMER","node":"n1","timer":"writer","line":"t=56 TIMER n1 writer"}
+{"seq":67,"tick":56,"event":"NOTE","node":"n1","kind":"Wrote","note":"Wrote[command=1, path=runs/r/stats/part-1.1.tmp, content=rows 2-3 of 1, ok=true]","line":"t=56 NOTE n1 Wrote[command=1, path=runs/r/stats/part-1.1.tmp, content=rows 2-3 of 1, ok=true]"}
+{"seq":68,"tick":56,"event":"TIMER","node":"n1","timer":"main","line":"t=56 TIMER n1 main"}
+{"seq":69,"tick":56,"event":"NOTE","node":"n1","kind":"Wrote","note":"Wrote[command=1, path=runs/r/meta.json.1.tmp, content=running 3 steps of 1, dropped 0/0/0, ok=true]","line":"t=56 NOTE n1 Wrote[command=1, path=runs/r/meta.json.1.tmp, content=running 3 steps of 1, dropped 0/0/0, ok=true]"}
+{"seq":70,"tick":57,"event":"TIMER","node":"n1","timer":"writer","line":"t=57 TIMER n1 writer"}
+{"seq":71,"tick":57,"event":"NOTE","node":"n1","kind":"Renamed","note":"Renamed[command=1, from=runs/r/stats/part-1.1.tmp, to=runs/r/stats/part-1, ok=true]","line":"t=57 NOTE n1 Renamed[command=1, from=runs/r/stats/part-1.1.tmp, to=runs/r/stats/part-1, ok=true]"}
+{"seq":72,"tick":57,"event":"TIMER","node":"n1","timer":"main","line":"t=57 TIMER n1 main"}
+{"seq":73,"tick":57,"event":"NOTE","node":"n1","kind":"Renamed","note":"Renamed[command=1, from=runs/r/meta.json.1.tmp, to=runs/r/meta.json, ok=true]","line":"t=57 NOTE n1 Renamed[command=1, from=runs/r/meta.json.1.tmp, to=runs/r/meta.json, ok=true]"}
+{"seq":74,"tick":57,"event":"NOTE","node":"n1","kind":"Beat","note":"Beat[command=1, ok=true]","line":"t=57 NOTE n1 Beat[command=1, ok=true]"}
+{"seq":75,"tick":58,"event":"TIMER","node":"n1","timer":"writer","line":"t=58 TIMER n1 writer"}
+{"seq":76,"tick":58,"event":"NOTE","node":"n1","kind":"Opened","note":"Opened[command=1, path=runs/r/scalars/part-1.1.tmp]","line":"t=58 NOTE n1 Opened[command=1, path=runs/r/scalars/part-1.1.tmp]"}
+{"seq":77,"tick":58,"event":"TIMER","node":"n1","timer":"main","line":"t=58 TIMER n1 main"}
+{"seq":78,"tick":58,"event":"NOTE","node":"n1","kind":"Stepped","note":"Stepped[command=1, step=4, data=4, rate=first, random=4]","line":"t=58 NOTE n1 Stepped[command=1, step=4, data=4, rate=first, random=4]"}
+{"seq":79,"tick":58,"event":"NOTE","node":"n1","kind":"Beat","note":"Beat[command=1, ok=true]","line":"t=58 NOTE n1 Beat[command=1, ok=true]"}
+{"seq":80,"tick":59,"event":"TIMER","node":"n1","timer":"writer","line":"t=59 TIMER n1 writer"}
+{"seq":81,"tick":59,"event":"NOTE","node":"n1","kind":"Wrote","note":"Wrote[command=1, path=runs/r/scalars/part-1.1.tmp, content=rows 2-3 of 1, ok=true]","line":"t=59 NOTE n1 Wrote[command=1, path=runs/r/scalars/part-1.1.tmp, content=rows 2-3 of 1, ok=true]"}
+{"seq":82,"tick":59,"event":"TIMER","node":"n1","timer":"main","line":"t=59 TIMER n1 main"}
+{"seq":83,"tick":59,"event":"NOTE","node":"n1","kind":"Stepped","note":"Stepped[command=1, step=5, data=5, rate=first, random=5]","line":"t=59 NOTE n1 Stepped[command=1, step=5, data=5, rate=first, random=5]"}
+{"seq":84,"tick":60,"event":"TIMER","node":"n1","timer":"writer","line":"t=60 TIMER n1 writer"}
+{"seq":85,"tick":60,"event":"NOTE","node":"n1","kind":"Renamed","note":"Renamed[command=1, from=runs/r/scalars/part-1.1.tmp, to=runs/r/scalars/part-1, ok=true]","line":"t=60 NOTE n1 Renamed[command=1, from=runs/r/scalars/part-1.1.tmp, to=runs/r/scalars/part-1, ok=true]"}
+{"seq":86,"tick":60,"event":"TIMER","node":"n1","timer":"main","line":"t=60 TIMER n1 main"}
+{"seq":87,"tick":60,"event":"NOTE","node":"n1","kind":"Queued","note":"Queued[command=1, part=2, rows=4-5, dropped=false]","line":"t=60 NOTE n1 Queued[command=1, part=2, rows=4-5, dropped=false]"}
+{"seq":88,"tick":61,"event":"TIMER","node":"n1","timer":"writer","line":"t=61 TIMER n1 writer"}
+{"seq":89,"tick":61,"event":"NOTE","node":"n1","kind":"Paused","note":"Paused[command=1, before=open-stats 2, ticks=40]","line":"t=61 NOTE n1 Paused[command=1, before=open-stats 2, ticks=40]"}
+{"seq":90,"tick":61,"event":"TIMER","node":"n1","timer":"main","line":"t=61 TIMER n1 main"}
+{"seq":91,"tick":61,"event":"NOTE","node":"n1","kind":"Opened","note":"Opened[command=1, path=runs/r/meta.json.1.tmp]","line":"t=61 NOTE n1 Opened[command=1, path=runs/r/meta.json.1.tmp]"}
+{"seq":92,"tick":62,"event":"TIMER","node":"n1","timer":"main","line":"t=62 TIMER n1 main"}
+{"seq":93,"tick":62,"event":"NOTE","node":"n1","kind":"Wrote","note":"Wrote[command=1, path=runs/r/meta.json.1.tmp, content=running 5 steps of 1, dropped 0/0/0, ok=true]","line":"t=62 NOTE n1 Wrote[command=1, path=runs/r/meta.json.1.tmp, content=running 5 steps of 1, dropped 0/0/0, ok=true]"}
+{"seq":94,"tick":63,"event":"TIMER","node":"n1","timer":"main","line":"t=63 TIMER n1 main"}
+{"seq":95,"tick":63,"event":"NOTE","node":"n1","kind":"Renamed","note":"Renamed[command=1, from=runs/r/meta.json.1.tmp, to=runs/r/meta.json, ok=true]","line":"t=63 NOTE n1 Renamed[command=1, from=runs/r/meta.json.1.tmp, to=runs/r/meta.json, ok=true]"}
+{"seq":96,"tick":63,"event":"NOTE","node":"n1","kind":"Beat","note":"Beat[command=1, ok=true]","line":"t=63 NOTE n1 Beat[command=1, ok=true]"}
+{"seq":97,"tick":64,"event":"TIMER","node":"n1","timer":"main","line":"t=64 TIMER n1 main"}
+{"seq":98,"tick":65,"event":"TIMER","node":"n1","timer":"main","line":"t=65 TIMER n1 main"}
+{"seq":99,"tick":66,"event":"TIMER","node":"n1","timer":"main","line":"t=66 TIMER n1 main"}
+{"seq":100,"tick":67,"event":"TIMER","node":"n1","timer":"main","line":"t=67 TIMER n1 main"}
+{"seq":101,"tick":68,"event":"TIMER","node":"n1","timer":"main","line":"t=68 TIMER n1 main"}
+{"seq":102,"tick":69,"event":"TIMER","node":"n1","timer":"main","line":"t=69 TIMER n1 main"}
+{"seq":103,"tick":70,"event":"TIMER","node":"n1","timer":"main","line":"t=70 TIMER n1 main"}
+{"seq":104,"tick":71,"event":"TIMER","node":"n1","timer":"main","line":"t=71 TIMER n1 main"}
+{"seq":105,"tick":72,"event":"TIMER","node":"n1","timer":"main","line":"t=72 TIMER n1 main"}
+{"seq":106,"tick":73,"event":"TIMER","node":"n1","timer":"main","line":"t=73 TIMER n1 main"}
+{"seq":107,"tick":74,"event":"TIMER","node":"n1","timer":"main","line":"t=74 TIMER n1 main"}
+{"seq":108,"tick":75,"event":"TIMER","node":"n1","timer":"main","line":"t=75 TIMER n1 main"}
+{"seq":109,"tick":76,"event":"TIMER","node":"n1","timer":"main","line":"t=76 TIMER n1 main"}
+{"seq":110,"tick":77,"event":"TIMER","node":"n1","timer":"main","line":"t=77 TIMER n1 main"}
+{"seq":111,"tick":78,"event":"TIMER","node":"n1","timer":"main","line":"t=78 TIMER n1 main"}
+{"seq":112,"tick":79,"event":"TIMER","node":"n1","timer":"main","line":"t=79 TIMER n1 main"}
+{"seq":113,"tick":80,"event":"TIMER","node":"n1","timer":"main","line":"t=80 TIMER n1 main"}
+{"seq":114,"tick":81,"event":"TIMER","node":"n1","timer":"main","line":"t=81 TIMER n1 main"}
+{"seq":115,"tick":82,"event":"TIMER","node":"n1","timer":"main","line":"t=82 TIMER n1 main"}
+{"seq":116,"tick":83,"event":"TIMER","node":"n1","timer":"main","line":"t=83 TIMER n1 main"}
+{"seq":117,"tick":84,"event":"TIMER","node":"n1","timer":"main","line":"t=84 TIMER n1 main"}
+{"seq":118,"tick":85,"event":"TIMER","node":"n1","timer":"main","line":"t=85 TIMER n1 main"}
+{"seq":119,"tick":86,"event":"TIMER","node":"n1","timer":"main","line":"t=86 TIMER n1 main"}
+{"seq":120,"tick":87,"event":"TIMER","node":"n1","timer":"main","line":"t=87 TIMER n1 main"}
+{"seq":121,"tick":88,"event":"TIMER","node":"n1","timer":"main","line":"t=88 TIMER n1 main"}
+{"seq":122,"tick":89,"event":"TIMER","node":"n1","timer":"main","line":"t=89 TIMER n1 main"}
+{"seq":123,"tick":90,"event":"TIMER","node":"n1","timer":"main","line":"t=90 TIMER n1 main"}
+{"seq":124,"tick":91,"event":"TIMER","node":"n1","timer":"main","line":"t=91 TIMER n1 main"}
+{"seq":125,"tick":92,"event":"TIMER","node":"n1","timer":"main","line":"t=92 TIMER n1 main"}
+{"seq":126,"tick":93,"event":"TIMER","node":"n1","timer":"main","line":"t=93 TIMER n1 main"}
+{"seq":127,"tick":94,"event":"TIMER","node":"n1","timer":"main","line":"t=94 TIMER n1 main"}
+{"seq":128,"tick":95,"event":"TIMER","node":"n1","timer":"main","line":"t=95 TIMER n1 main"}
+{"seq":129,"tick":96,"event":"TIMER","node":"n1","timer":"main","line":"t=96 TIMER n1 main"}
+{"seq":130,"tick":97,"event":"TIMER","node":"n1","timer":"main","line":"t=97 TIMER n1 main"}
+{"seq":131,"tick":98,"event":"TIMER","node":"n1","timer":"main","line":"t=98 TIMER n1 main"}
+{"seq":132,"tick":99,"event":"TIMER","node":"n1","timer":"main","line":"t=99 TIMER n1 main"}
+{"seq":133,"tick":100,"event":"TIMER","node":"n1","timer":"main","line":"t=100 TIMER n1 main"}
+{"seq":134,"tick":101,"event":"TIMER","node":"n1","timer":"writer","line":"t=101 TIMER n1 writer"}
+{"seq":135,"tick":101,"event":"NOTE","node":"n1","kind":"Opened","note":"Opened[command=1, path=runs/r/stats/part-2.1.tmp]","line":"t=101 NOTE n1 Opened[command=1, path=runs/r/stats/part-2.1.tmp]"}
+{"seq":136,"tick":101,"event":"TIMER","node":"n1","timer":"main","line":"t=101 TIMER n1 main"}
+{"seq":137,"tick":102,"event":"TIMER","node":"n1","timer":"writer","line":"t=102 TIMER n1 writer"}
+{"seq":138,"tick":102,"event":"NOTE","node":"n1","kind":"Wrote","note":"Wrote[command=1, path=runs/r/stats/part-2.1.tmp, content=rows 4-5 of 1, ok=true]","line":"t=102 NOTE n1 Wrote[command=1, path=runs/r/stats/part-2.1.tmp, content=rows 4-5 of 1, ok=true]"}
+{"seq":139,"tick":102,"event":"TIMER","node":"n1","timer":"main","line":"t=102 TIMER n1 main"}
+{"seq":140,"tick":103,"event":"TIMER","node":"n1","timer":"writer","line":"t=103 TIMER n1 writer"}
+{"seq":141,"tick":103,"event":"NOTE","node":"n1","kind":"Renamed","note":"Renamed[command=1, from=runs/r/stats/part-2.1.tmp, to=runs/r/stats/part-2, ok=true]","line":"t=103 NOTE n1 Renamed[command=1, from=runs/r/stats/part-2.1.tmp, to=runs/r/stats/part-2, ok=true]"}
+{"seq":142,"tick":103,"event":"TIMER","node":"n1","timer":"main","line":"t=103 TIMER n1 main"}
+{"seq":143,"tick":104,"event":"TIMER","node":"n1","timer":"writer","line":"t=104 TIMER n1 writer"}
+{"seq":144,"tick":104,"event":"NOTE","node":"n1","kind":"Opened","note":"Opened[command=1, path=runs/r/scalars/part-2.1.tmp]","line":"t=104 NOTE n1 Opened[command=1, path=runs/r/scalars/part-2.1.tmp]"}
+{"seq":145,"tick":104,"event":"TIMER","node":"n1","timer":"main","line":"t=104 TIMER n1 main"}
+{"seq":146,"tick":105,"event":"TIMER","node":"n1","timer":"writer","line":"t=105 TIMER n1 writer"}
+{"seq":147,"tick":105,"event":"NOTE","node":"n1","kind":"Wrote","note":"Wrote[command=1, path=runs/r/scalars/part-2.1.tmp, content=rows 4-5 of 1, ok=true]","line":"t=105 NOTE n1 Wrote[command=1, path=runs/r/scalars/part-2.1.tmp, content=rows 4-5 of 1, ok=true]"}
+{"seq":148,"tick":105,"event":"TIMER","node":"n1","timer":"main","line":"t=105 TIMER n1 main"}
+{"seq":149,"tick":106,"event":"TIMER","node":"n1","timer":"writer","line":"t=106 TIMER n1 writer"}
+{"seq":150,"tick":106,"event":"NOTE","node":"n1","kind":"Renamed","note":"Renamed[command=1, from=runs/r/scalars/part-2.1.tmp, to=runs/r/scalars/part-2, ok=true]","line":"t=106 NOTE n1 Renamed[command=1, from=runs/r/scalars/part-2.1.tmp, to=runs/r/scalars/part-2, ok=true]"}
+{"seq":151,"tick":106,"event":"TIMER","node":"n1","timer":"main","line":"t=106 TIMER n1 main"}
+{"seq":152,"tick":106,"event":"NOTE","node":"n1","kind":"Joined","note":"Joined[command=1]","line":"t=106 NOTE n1 Joined[command=1]"}
+{"seq":153,"tick":107,"event":"TIMER","node":"n1","timer":"main","line":"t=107 TIMER n1 main"}
+{"seq":154,"tick":107,"event":"NOTE","node":"n1","kind":"EventsClosed","note":"EventsClosed[command=1, lost=0]","line":"t=107 NOTE n1 EventsClosed[command=1, lost=0]"}
+{"seq":155,"tick":108,"event":"TIMER","node":"n1","timer":"main","line":"t=108 TIMER n1 main"}
+{"seq":156,"tick":108,"event":"NOTE","node":"n1","kind":"Opened","note":"Opened[command=1, path=runs/r/tensors.json.1.tmp]","line":"t=108 NOTE n1 Opened[command=1, path=runs/r/tensors.json.1.tmp]"}
+{"seq":157,"tick":109,"event":"TIMER","node":"n1","timer":"main","line":"t=109 TIMER n1 main"}
+{"seq":158,"tick":109,"event":"NOTE","node":"n1","kind":"Wrote","note":"Wrote[command=1, path=runs/r/tensors.json.1.tmp, content=tensors, ok=true]","line":"t=109 NOTE n1 Wrote[command=1, path=runs/r/tensors.json.1.tmp, content=tensors, ok=true]"}
+{"seq":159,"tick":110,"event":"TIMER","node":"n1","timer":"main","line":"t=110 TIMER n1 main"}
+{"seq":160,"tick":110,"event":"NOTE","node":"n1","kind":"Renamed","note":"Renamed[command=1, from=runs/r/tensors.json.1.tmp, to=runs/r/tensors.json, ok=true]","line":"t=110 NOTE n1 Renamed[command=1, from=runs/r/tensors.json.1.tmp, to=runs/r/tensors.json, ok=true]"}
+{"seq":161,"tick":111,"event":"TIMER","node":"n1","timer":"main","line":"t=111 TIMER n1 main"}
+{"seq":162,"tick":111,"event":"NOTE","node":"n1","kind":"Beat","note":"Beat[command=1, ok=true, taken=110]","line":"t=111 NOTE n1 Beat[command=1, ok=true, taken=110]"}
+{"seq":163,"tick":112,"event":"TIMER","node":"n1","timer":"main","line":"t=112 TIMER n1 main"}
+{"seq":164,"tick":112,"event":"NOTE","node":"n1","kind":"Removed","note":"Removed[command=1, path=runs/r/findings.json, there=false]","line":"t=112 NOTE n1 Removed[command=1, path=runs/r/findings.json, there=false]"}
+{"seq":165,"tick":113,"event":"TIMER","node":"n1","timer":"main","line":"t=113 TIMER n1 main"}
+{"seq":166,"tick":113,"event":"NOTE","node":"n1","kind":"Opened","note":"Opened[command=1, path=runs/r/meta.json.1.tmp]","line":"t=113 NOTE n1 Opened[command=1, path=runs/r/meta.json.1.tmp]"}
+{"seq":167,"tick":114,"event":"TIMER","node":"n1","timer":"main","line":"t=114 TIMER n1 main"}
+{"seq":168,"tick":114,"event":"NOTE","node":"n1","kind":"Wrote","note":"Wrote[command=1, path=runs/r/meta.json.1.tmp, content=ok 6 steps of 1, dropped 0/0/0, ok=true]","line":"t=114 NOTE n1 Wrote[command=1, path=runs/r/meta.json.1.tmp, content=ok 6 steps of 1, dropped 0/0/0, ok=true]"}
+{"seq":169,"tick":115,"event":"TIMER","node":"n1","timer":"main","line":"t=115 TIMER n1 main"}
+{"seq":170,"tick":115,"event":"NOTE","node":"n1","kind":"Renamed","note":"Renamed[command=1, from=runs/r/meta.json.1.tmp, to=runs/r/meta.json, ok=true]","line":"t=115 NOTE n1 Renamed[command=1, from=runs/r/meta.json.1.tmp, to=runs/r/meta.json, ok=true]"}
+{"seq":171,"tick":116,"event":"TIMER","node":"n1","timer":"main","line":"t=116 TIMER n1 main"}
+{"seq":172,"tick":116,"event":"NOTE","node":"n1","kind":"Removed","note":"Removed[command=1, path=runs/r/findings.json, there=false]","line":"t=116 NOTE n1 Removed[command=1, path=runs/r/findings.json, there=false]"}
+{"seq":173,"tick":117,"event":"TIMER","node":"n1","timer":"main","line":"t=117 TIMER n1 main"}
+{"seq":174,"tick":117,"event":"NOTE","node":"n1","kind":"HeartbeatGone","note":"HeartbeatGone[command=1]","line":"t=117 NOTE n1 HeartbeatGone[command=1]"}
+{"seq":175,"tick":118,"event":"TIMER","node":"n1","timer":"main","line":"t=118 TIMER n1 main"}
+{"seq":176,"tick":118,"event":"NOTE","node":"n1","kind":"Analyzed","note":"Analyzed[command=1, dir=r, findings=bad-step-5]","line":"t=118 NOTE n1 Analyzed[command=1, dir=r, findings=bad-step-5]"}
+{"seq":177,"tick":119,"event":"TIMER","node":"n1","timer":"main","line":"t=119 TIMER n1 main"}
+{"seq":178,"tick":119,"event":"NOTE","node":"n1","kind":"Opened","note":"Opened[command=1, path=runs/r/findings.json.1.tmp]","line":"t=119 NOTE n1 Opened[command=1, path=runs/r/findings.json.1.tmp]"}
+{"seq":179,"tick":120,"event":"TIMER","node":"n1","timer":"main","line":"t=120 TIMER n1 main"}
+{"seq":180,"tick":120,"event":"NOTE","node":"n1","kind":"Wrote","note":"Wrote[command=1, path=runs/r/findings.json.1.tmp, content=findings bad-step-5, ok=true]","line":"t=120 NOTE n1 Wrote[command=1, path=runs/r/findings.json.1.tmp, content=findings bad-step-5, ok=true]"}
+{"seq":181,"tick":121,"event":"TIMER","node":"n1","timer":"main","line":"t=121 TIMER n1 main"}
+{"seq":182,"tick":121,"event":"NOTE","node":"n1","kind":"Renamed","note":"Renamed[command=1, from=runs/r/findings.json.1.tmp, to=runs/r/findings.json, ok=true]","line":"t=121 NOTE n1 Renamed[command=1, from=runs/r/findings.json.1.tmp, to=runs/r/findings.json, ok=true]"}
+{"seq":183,"tick":122,"event":"TIMER","node":"n1","timer":"main","line":"t=122 TIMER n1 main"}
+{"seq":184,"tick":122,"event":"NOTE","node":"n1","kind":"Exited","note":"Exited[command=1, code=0, why=done]","line":"t=122 NOTE n1 Exited[command=1, code=0, why=done]"}
+{"seq":185,"tick":149,"event":"TIMER","node":"n2","timer":"main","line":"t=149 TIMER n2 main"}
+{"seq":186,"tick":149,"event":"NOTE","node":"n2","kind":"Renamed","note":"Renamed[command=2, from=runs/r/findings.json.2.tmp, to=runs/r/findings.json, ok=true]","line":"t=149 NOTE n2 Renamed[command=2, from=runs/r/findings.json.2.tmp, to=runs/r/findings.json, ok=true]"}
+{"seq":187,"tick":150,"event":"TIMER","node":"n2","timer":"main","line":"t=150 TIMER n2 main"}
+{"seq":188,"tick":150,"event":"NOTE","node":"n2","kind":"StatusRead","note":"StatusRead[command=2, dir=r, status=ok]","line":"t=150 NOTE n2 StatusRead[command=2, dir=r, status=ok]"}
+{"seq":189,"tick":151,"event":"TIMER","node":"n2","timer":"main","line":"t=151 TIMER n2 main"}
+{"seq":190,"tick":151,"event":"NOTE","node":"n2","kind":"Killed","note":"Killed[command=2, before=remove-findings 3]","line":"t=151 NOTE n2 Killed[command=2, before=remove-findings 3]"}
+{"seq":191,"tick":250,"event":"INPUT","node":"n3","kind":"Run","body":"Run[command=3, line=judge r]","delivered":true,"line":"t=250 INPUT n3 Run[command=3, line=judge r]"}
+{"seq":192,"tick":250,"event":"NOTE","node":"n3","kind":"Started","note":"Started[command=3, line=judge r]","line":"t=250 NOTE n3 Started[command=3, line=judge r]"}
+{"seq":193,"tick":251,"event":"TIMER","node":"n3","timer":"main","line":"t=251 TIMER n3 main"}
+{"seq":194,"tick":251,"event":"NOTE","node":"n3","kind":"ReadBack","note":"ReadBack[command=3, path=runs/r/meta.json, there=true]","line":"t=251 NOTE n3 ReadBack[command=3, path=runs/r/meta.json, there=true]"}
+{"seq":195,"tick":252,"event":"TIMER","node":"n3","timer":"main","line":"t=252 TIMER n3 main"}
+{"seq":196,"tick":252,"event":"NOTE","node":"n3","kind":"ReadBack","note":"ReadBack[command=3, path=runs/r/findings.json, there=true]","line":"t=252 NOTE n3 ReadBack[command=3, path=runs/r/findings.json, there=true]"}
+{"seq":197,"tick":253,"event":"TIMER","node":"n3","timer":"main","line":"t=253 TIMER n3 main"}
+{"seq":198,"tick":253,"event":"NOTE","node":"n3","kind":"Exited","note":"Exited[command=3, code=0, why=passed]","line":"t=253 NOTE n3 Exited[command=3, code=0, why=passed]"}

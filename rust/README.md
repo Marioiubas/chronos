@@ -142,7 +142,8 @@ rust/target/release/chronos predict rust/scenarios/neuralsurgeon/t1-cosine.json 
 A scenario file with `"model": "neuralsurgeon-run-6f4e202"` runs a model of NeuralSurgeon's run directory, snapshots and adapter
 registry on one disk, as read from its source at `6f4e202` (`src/neuralsurgeon/`). `neuralsurgeon-run-de4f368` is its `main` after the
 first repairs, and `neuralsurgeon-run-1c74c4f` after the later ones: a missing scheduler step is made at the resume, and findings are about the whole run
-([EXP-0099](../docs/06-experiments/EXP-0099-neuralsurgeon-settled-model.md)). A tick is one step of a thread. The workload is `train` and `resume`, which may end early in six ways, `analyze`, `hash`, `register` and `judge` (what IntelligenceOS makes of the
+([EXP-0099](../docs/06-experiments/EXP-0099-neuralsurgeon-settled-model.md)). `neuralsurgeon-run-afa2700` is the one after that: a run keeps its heartbeat until it has ended
+([EXP-0102](../docs/06-experiments/EXP-0102-neuralsurgeon-kept-model.md)). A tick is one step of a thread. The workload is `train` and `resume`, which may end early in six ways, `analyze`, `hash`, `register` and `judge` (what IntelligenceOS makes of the
 run); the faults are `kill`, `pause` and `full`, a disk without room, and each names its step. The mathematics of training is not modelled: two trainings are
 the same if the same went into them. It is a simulated result, not NeuralSurgeon's code
 ([EXP-0096](../docs/06-experiments/EXP-0096-neuralsurgeon-run-record-model.md)). A harness in NeuralSurgeon runs the real program in the same scenarios

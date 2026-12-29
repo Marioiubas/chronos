@@ -9,6 +9,8 @@ tags: [chronos]
 
 # Sixth request for the NeuralSurgeon session: the end of a run, a late error, and the command line
 
+**Repaired at `afa2700`, and the repairs hold on Linux** ([EXP-0101](EXP-0101-neuralsurgeon-last-steps-linux.md)). The text below is as it was sent.
+
 **For the owner to paste,** the whole block. It is small and not urgent. The evidence is in [EXP-0099](EXP-0099-neuralsurgeon-settled-model.md) and in the [correction of EXP-0098](EXP-0098-neuralsurgeon-findings-file-linux.md#correction). T18 and T19 were found by an [AI review](ai-review-neuralsurgeon-settled-model.md).
 
 ```text

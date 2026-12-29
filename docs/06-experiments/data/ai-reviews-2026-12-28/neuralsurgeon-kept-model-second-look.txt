@@ -1,0 +1,126 @@
+VERDICT
+
+Four of my seven findings are corrected (1, 2, 5, 6; in 6 one kind of step is still wrong), and 3, 4 and 7 only partly; the older versions still give the same bytes, and the real program does what t20-run-goes-on.json says. The new rule of n5 draws its line at "another step" where FORMAT.md speaks of the heartbeat, so it still hides one kind of case and fails in one that the document names. Most of the newly modeled behaviour (place of the heartbeat, the command `analyze`) is tested by nothing.
+
+"Run" means I ran it, "read" that I only read it. Paths without a folder are under rust/src/neuralsurgeon/.
+
+MY EARLIER FINDINGS
+
+| # | State | How known |
+|---|---|---|
+| 1. n5 excused T17 | Corrected | Run: with T17 put back, n5-run-killed, n5-analysis-killed and n5-read-in-between all fail n5, excused 0 |
+| 2. n2 false alarm | Corrected | Run: my hand-made case and my draw pass. In 1,650,000 draws from 5,000,000 on nothing fails (11 failed before) |
+| 3. Excuse without a limit | Partly | Run: s-recover.json now fails n5. See finding 1 below |
+| 4. The command `analyze` | Partly: now modeled, but the texts deny it | See finding 2 |
+| 5. Rows after a late error | Corrected | Read: LIMITATIONS_KEPT names them |
+| 6. Place of the heartbeat | Corrected except for a stop by request | See finding 4 |
+| 7. Texts | Mostly | See finding 6 |
+
+FINDINGS, most serious first
+
+1. The rule of n5 does not separate what FORMAT.md separates. Place: check.rs:178-181 (`Stepped` takes the excuse back).
+FORMAT.md:43 excuses "a run without a heartbeat for longer than that, whose end begins just while an analysis saves its findings".
+
+a) It still hides cases with a fresh heartbeat. If the run stands still inside its last step, after the optimizer, it writes a heartbeat when it goes on, and only then does its end begin. That is what t20 calls "not named", yet it is excused.
+- Run: the author's own n5-slow-run-analysis-killed has a look at tick 47, a good heartbeat at 63, joined at 66, and is excused twice. The other two slow scenarios use the same standstill (read).
+- Run: move the standstill one step earlier, before the last optimizer step, and the same schedule fails n5 (p-before-last.json).
+- Run on the real program (two processes, a real standstill of 20 seconds, the analysis killed by SIGKILL): standing still within the last step and before the last step give the same result. The heartbeat is 0.3 s old when the end begins, and a reader finds ok with no findings.
+
+b) It fails where the document does name the moment. On a full disk a run takes steps but can write no heartbeat.
+- Run, w468571.json: last good heartbeat at tick 24, disk full at 37, the look finds nothing fresh at 41, one more step at 41 whose heartbeat finds no room, joined at 48. This run never had a heartbeat again before its end began, and n5 fails.
+
+How often (run): 1,500,000 random schedules of mine, judged separately from the trace.
+
+| n5 says | No heartbeat again before the end | Heartbeat again before the end |
+|---|---|---|
+| excused | 237 | 73 (case a) |
+| fails | 9 (case b) | 189 |
+
+Correction: take the excuse back when a heartbeat is written (`Beat` with ok) before the run has joined, not at a step. I tried it: four tests then fail, because the three slow scenarios are of kind a. Their standstill would have to move into the end of the run, for example before `join`. The other way is to have FORMAT.md say "had no fresh heartbeat when the analysis looked"; then t20 is documented too and must not fail.
+
+2. The texts say that the command is not modeled, but it is. Places: mod.rs:279-280, scenario.rs:75 (this one is printed in every report of this version).
+Both say of the second analysis "that is not modeled". program.rs:435-438 and 1064 ff. do model it, and mod.rs:441-446 describes it.
+- Run, s-cli2.json: the run ends between the analysis and the command's second look. The model analyzes again and saves `bad-step-5`, as the real command does.
+- What is no longer modeled is the bare function `analyze(path)`.
+Correction: turn both texts around.
+
+3. The records contradict t20. Place: docs/05-decisions/0073, lines 148-149.
+- "`n5` excuses the one moment that `FORMAT.md` names, and nothing else": not so, see 1a.
+- "At the newest commit, none is [predicted to fail]": t20-run-goes-on.json is for the newest commit and predicts that n5 fails, and a test demands it.
+- EXP-0102, which tests, README and this record cite for "the real program does the same", is not in the material. I could not check it, only repeat the trial.
+
+4. After a stop by request the heartbeat comes too late. Place: program.rs:506 with 657-659 ("The source writes its heartbeat last, after the numbers and the snapshot of the step").
+The source writes the heartbeat first and the snapshot after it, if that step has no regular snapshot (recorder.py, `_between_steps`).
+- Run on the real program, stop at step 3: `tensors.json meta.json live.json step-0000003.pt`. With a regular snapshot in the same step, the snapshot comes first.
+- Run in the model: snapshot at ticks 18-20, heartbeat at 21.
+Effect: small, since only the moment shifts.
+Correction: for such a stop, beat before the snapshot, or name it as a limitation.
+
+5. The strikes for generated schedules. Place: src/target/run_strikes.rs:48.
+A full disk counts as lasting for ever, even if the schedule says at which step it ends. So two full disks one after the other can never be in one generated schedule, and nothing says so (read: `occupies` "disk" with `Lasts::Moment` and no end, against `overlaps` in generate.rs).
+Correction: say it in the text of the event, or allow a second one after an end.
+
+6. Smaller things (read)
+- tests.rs:1868 ignores a failure of n5 if any analysis found that run dead and it trained on, even if the findings come from another analysis. It should ask about the analysis that saved. In 1,650,000 draws the case never came (run), so this general search does not reach the moment at all.
+- skip_live_meta drops the writing of meta.json as soon as the disk is full at the end of any step, also one of the writing thread. If the main thread is paused right before meta.json, and room comes back in that pause, the model leaves out a file that the source would write. Very rare.
+- A disk that is to have room again "at open-meta" or "write-meta" may now stay full for ever, because that step is left out. A test says so, the scenario documentation does not.
+
+CHECKED AND FOUND RIGHT
+
+- Unmodified behaviour (run): 55 tests with "neuralsurgeon" in their name and the 3 of run_strikes pass. My build had the planted errors in it, switched off.
+- Older versions (run): 167,040 runs as last time and 180,000 new ones with stops, rotations, pauses in every kind of step and full disks. The digests over trace, report and outcome equal those of r5/chronos for all three.
+- Heartbeat (run, 100,000 random schedules): after each step exactly one, after its meta.json, snapshot and rotation; none is lost, none comes after the last one is removed. On a full disk it is noted as failed. At the start it follows the first meta.json, as in the source.
+- The end of an analysis (read against analysis.py and cli.py, and run): all five looks at the status match the source, including the second analysis and the removal.
+- skip_live_meta (read): right. The source writes tensors.json first and gives up both if there is no room.
+- run_strikes.rs (read, and its tests run): steps, counts and the full disk are told as they were before the fault.
+- t20-run-goes-on.json (run on the real program): two processes, 20 seconds of standstill, more steps with fresh heartbeats, the analysis saves after the end and is killed by SIGKILL. A reader finds status ok and empty findings although the last step has a NaN.
+
+PLANTED ERRORS (run)
+
+One at a time. Each first met 44 of the 55 tests; those that passed then met all 55. Errors in run_strikes.rs met its three tests.
+
+The eight that nobody noticed last time
+- Six are noticed now: heartbeat noted as written on a full disk; last heartbeat makes room; fresh for 14 ticks; heartbeat counts on a full disk; lost call not passed on; step `heartbeat` refused.
+- One no longer exists: the rule that a periodic meta.json is a heartbeat is gone.
+- One is still NOT noticed: the checker takes each meta.json for a heartbeat. This now matters: in p-metabeat.json the right code excuses 2, the planted code fails n5.
+
+New ones, noticed
+- meta.json tried although the disk is full
+- the same rule applied to 1c74c4f
+- the command never looks at the status
+- a step does not take the excuse back
+- lost call excused after any end
+- lost call excused for any step
+- the warning in the state file ignored
+- strikes: a killed program still counts as at work
+
+New ones that NO test notices
+- Heartbeat before the numbers of its step
+- Heartbeat before the snapshot of its step
+- Heartbeat before the rotation
+- No heartbeat at the start
+- No heartbeat after the last step of a loop that is left early
+- The command does not analyze again although the run ended (changes the outcome in s-cli2.json)
+- The command does not look again after a live run (changes the outcome in s-cli2.json)
+- The command does not look again after it saved next to "running" (changes the outcome in s-cli3.json)
+- The command always looks again
+- The command does not look again if its first analysis already saw the end
+- A step of any run takes the excuse back (p-two-runs.json: right code excuses 2, planted code fails n5)
+- Strikes: a program that ended still counts as at work
+- Strikes: a full disk is never told as having room again
+- Strikes: two full disks may overlap
+- Strikes: any two pauses exclude each other
+- Heartbeat due after each periodic meta.json: cannot show, since one is due there anyway
+
+So 16 of 24 new errors go unnoticed, one of them harmless. My test `zz_beats` in extra_new.rs finds four of the five misplaced heartbeats (not the one at the start) and could be taken over. s-cli2.json, s-cli3.json, p-two-runs.json and p-metabeat.json would close the gaps for the command and for n5.
+
+NOT CHECKED
+
+- EXP-0102 and the author's own digests, which are not in the material.
+- The whole test suite and the integration tests under rust/tests; only the tests named above.
+- An exploration from a space file through the built program, with the new events.
+- A really full disk on the real program; case 1b is from the model and from reading `heartbeat()`.
+- A real run in which the heartbeat's limit of one a second matters. It is now named as a limitation.
+- GPU, other operating systems, distributed runs.
+
+State left behind: nothing in r6/chronos was changed, nothing committed, the build folder and the built programs are deleted. Scripts, scenarios and outputs are in /tmp/claude-0/s/881417319849/scratchpad/r6/out (two_train.py, two_analyze.py, two.sh, stop.py, extra.rs, extra_new.rs, mutate.py, mutants.txt, words.txt, long.txt, dig-old.txt, dig-new.txt and the .json files named here).

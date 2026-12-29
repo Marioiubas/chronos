@@ -1,0 +1,169 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "neuralsurgeon-n5-slow-run-twice",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "n5-slow-run-twice.json",
+      "bytes": 1263,
+      "sha256": "88750a92c5f00485e58bc6c038d798eb7bf86c64b94e3195955f4511e4993b62",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"neuralsurgeon-n5-slow-run-twice\",\n  \"model\": \"neuralsurgeon-run-afa2700\",\n  \"scenario\": \"n5-slow-run-twice\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"nodes\": 3, \"steps\": 6, \"snapshot_every\": 0, \"flush_every\": 2, \"bad_step\": 5},\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"train\": {\"run\": \"r\"}},\n    {\"at\": 32, \"node\": \"n2\", \"analyze\": {\"run\": \"r\"}},\n    {\"at\": 250, \"node\": \"n3\", \"judge\": {\"run\": \"r\"}}\n  ],\n  \"faults\": [\n    {\"at\": 1, \"kind\": \"pause\", \"node\": \"n1\", \"before\": \"queue-batch\", \"number\": 1, \"ticks\": 40},\n    {\"at\": 1, \"kind\": \"pause\", \"node\": \"n1\", \"before\": \"open-stats\", \"number\": 2, \"ticks\": 40},\n    {\"at\": 1, \"kind\": \"pause\", \"node\": \"n2\", \"before\": \"rename-findings\", \"number\": 1, \"ticks\": 110},\n    {\"at\": 1, \"kind\": \"kill\", \"node\": \"n2\", \"before\": \"remove-findings\", \"number\": 3}\n  ],\n  \"description\": \"A run stands still, and an analysis takes it for a dead one. It has a heartbeat again, and then its last numbers take longer to write than a heartbeat lasts. So it comes to its end without a fresh one, just while the analysis is about to save, which is killed before it removes that: the moment that docs/FORMAT.md names, as in n5-slow-run-analysis-killed.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "neuralsurgeon-n5-slow-run-twice",
+      "model": "neuralsurgeon-run-afa2700",
+      "scenario": "n5-slow-run-twice",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "nodes": 3,
+        "steps": 6,
+        "scheduler": "none",
+        "snapshot_every": 0,
+        "keep_snapshots": 3,
+        "flush_every": 2,
+        "queue": 100,
+        "bad_step": 5
+      },
+      "horizon": 2000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "train": {
+            "run": "r"
+          }
+        },
+        {
+          "at": 32,
+          "node": "n2",
+          "analyze": {
+            "run": "r"
+          }
+        },
+        {
+          "at": 250,
+          "node": "n3",
+          "judge": {
+            "run": "r"
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 1,
+          "kind": "pause",
+          "node": "n1",
+          "before": "queue-batch",
+          "number": 1,
+          "ticks": 40
+        },
+        {
+          "at": 1,
+          "kind": "pause",
+          "node": "n1",
+          "before": "open-stats",
+          "number": 2,
+          "ticks": 40
+        },
+        {
+          "at": 1,
+          "kind": "pause",
+          "node": "n2",
+          "before": "rename-findings",
+          "number": 1,
+          "ticks": 110
+        },
+        {
+          "at": 1,
+          "kind": "kill",
+          "node": "n2",
+          "before": "remove-findings",
+          "number": 3
+        }
+      ],
+      "description": "A run stands still, and an analysis takes it for a dead one. It has a heartbeat again, and then its last numbers take longer to write than a heartbeat lasts. So it comes to its end without a fresh one, just while the analysis is about to save, which is killed before it removes that: the moment that docs/FORMAT.md names, as in n5-slow-run-analysis-killed."
+    },
+    "model_source": "neuralsurgeon@afa2700607fc973e22392ae176049125bf2dc26c5e097710320e804e12c0b590 (main on 2026-12-28, not released)",
+    "randomness": "SplitMix64 keyed streams, one per program, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a thread and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0073)"
+  },
+  "identity_sha256": "9b25477ce628f9c8f17caa56edb71a585ea3a3fc5515d2aa1bcd4846c76ae070",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "neuralsurgeon-n5-slow-run-twice-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 8,
+        "passed": 4,
+        "failed": 0,
+        "not_exercised": 4,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "neuralsurgeon-n5-slow-run-twice-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "d7625c09e3e0df9419e7b076078ca4f468466a2840685f90631fe469839e36af",
+        "events": 199
+      },
+      {
+        "path": "neuralsurgeon-n5-slow-run-twice-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "8eadd913d52d0037a30872f8442d28ad1343d80fdc014ec59914e322e76698f1",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "fa1fe195083f3e12a8714797aab84697af3c7810fb3f28463c11a30211bd20be",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "5c847865da22035d73ca9b3a6907a0b02b8bde76",
+    "tree": "clean",
+    "sources": "4ea44bc2aacfcb157d13c48d88decd9aae56720e6092782e109901cc6079ce08",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "neuralsurgeon-n5-slow-run-twice-trace.jsonl",
+      "bytes": 28954,
+      "sha256": "d7625c09e3e0df9419e7b076078ca4f468466a2840685f90631fe469839e36af"
+    },
+    {
+      "path": "neuralsurgeon-n5-slow-run-twice-invariants.json",
+      "bytes": 6130,
+      "sha256": "8eadd913d52d0037a30872f8442d28ad1343d80fdc014ec59914e322e76698f1"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "97dd5fcb24b1511c9fed334c1d5f551af409bfab2e34dcccfc600dc5e50cf9a4",
+    "execution_sha256": "37975fbe6cecee6e50e301dd32c415fc642bd0c5d87613a0806e3e55a7d99a54",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

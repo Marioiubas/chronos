@@ -1,0 +1,153 @@
+== the early ends of a training of up to 17 more steps, resumed; afa2700. ?: told that it is unfinished, m: the missing call was made, X: wrong and silent, .: right, -: not possible
+none    max_steps ..................
+none    stop      -.................
+none    error     ..................
+cosine  max_steps ??mmmmmmmmmmmmmmmm
+cosine  stop      -?mmmmmmmmmmmmmmmm
+cosine  error     ??mmmmmmmmmmmmmmmm
+cosine  resumed at 6, ended after 6 to 11: ??mmmm
+warmup  max_steps ??mmmmmmmmmmmmmmmm
+warmup  stop      -?mmmmmmmmmmmmmmmm
+warmup  error     ??mmmmmmmmmmmmmmmm
+warmup  resumed at 6, ended after 6 to 11: ??mmmm
+step    max_steps ??mmmmmmmmmmmmmmmm
+step    stop      -?mmmmmmmmmmmmmmmm
+step    error     ??mmmmmmmmmmmmmmmm
+step    resumed at 6, ended after 6 to 11: ??mmmm
+
+== the same at 1c74c4f
+none    max_steps ..................
+none    stop      -.................
+none    error     ..................
+cosine  max_steps ??mmmmmmmmmmmmmmmm
+cosine  stop      -?mmmmmmmmmmmmmmmm
+cosine  error     ??mmmmmmmmmmmmmmmm
+cosine  resumed at 6, ended after 6 to 11: ??mmmm
+warmup  max_steps ??mmmmmmmmmmmmmmmm
+warmup  stop      -?mmmmmmmmmmmmmmmm
+warmup  error     ??mmmmmmmmmmmmmmmm
+warmup  resumed at 6, ended after 6 to 11: ??mmmm
+step    max_steps ??mmmmmmmmmmmmmmmm
+step    stop      -?mmmmmmmmmmmmmmmm
+step    error     ??mmmmmmmmmmmmmmmm
+step    resumed at 6, ended after 6 to 11: ??mmmm
+
+== ends that are easy to miss; afa2700
+cosine  error                        ??mmmmmmmmmm
+cosine  break                        XX??????????
+cosine  forward, then error          ????????????
+cosine  interrupt in scheduler.step  XXXXXXXXXXXX
+warmup  error                        ??mmmmmmmmmm
+warmup  break                        XX??????????
+warmup  forward, then error          ????????????
+warmup  interrupt in scheduler.step  XXXXXXXXXXXX
+step    error                        ??mmmmmmmmmm
+step    break                        XX??????????
+step    forward, then error          ????????????
+step    interrupt in scheduler.step  ....X....X..
+
+== the same at 1c74c4f
+cosine  error                        ??mmmmmmmmmm
+cosine  break                        XX??????????
+cosine  forward, then error          XX??????????
+cosine  interrupt in scheduler.step  XXXXXXXXXXXX
+warmup  error                        ??mmmmmmmmmm
+warmup  break                        XX??????????
+warmup  forward, then error          XX??????????
+warmup  interrupt in scheduler.step  XXXXXXXXXXXX
+step    error                        ??mmmmmmmmmm
+step    break                        XX??????????
+step    forward, then error          XX??????????
+step    interrupt in scheduler.step  ....X....X..
+
+== 500 random training loops on both versions: how it ended, how the resumed training did, what was said; the number of snapshots
+loops that differ: 5 (which, before, after, end, last step)
+('e901', 1, [['last', 'exact', 'silent']], [['last', 'exact', '+unknown']], 'raise', 1)
+('e901', 75, [['last', 'exact', 'silent'], ['earlier', 'exact', 'silent']], [['last', 'exact', '+unknown'], ['earlier', 'exact', 'silent']], 'raise', 2)
+('e901', 210, [['last', 'exact', 'silent']], [['last', 'exact', '+unknown']], 'raise', 1)
+('e902', 40, [['last', 'exact', 'silent']], [['last', 'exact', '+unknown']], 'raise', 1)
+('e902', 206, [['last', 'exact', 'silent'], ['earlier', 'exact', 'silent']], [['last', 'exact', '+unknown'], ['earlier', 'exact', 'silent']], 'raise', 2)
+new
+   break WRONG +unknown 13
+   break WRONG silent 5
+   break exact +unknown 2
+   break exact silent 119
+   end exact +unknown 1
+   end exact silent 152
+   max WRONG +unknown 8
+   max WRONG made 1
+   max exact +unknown 10
+   max exact made 13
+   max exact made+unknown 5
+   max exact silent 90
+   raise - - 2
+   raise WRONG +unknown 12
+   raise WRONG made 1
+   raise WRONG made+unknown 3
+   raise exact +unknown 12
+   raise exact made 18
+   raise exact made+unknown 5
+   raise exact silent 348
+   stop WRONG +unknown 22
+   stop WRONG made 2
+   stop WRONG made+unknown 2
+   stop exact +unknown 8
+   stop exact made 22
+   stop exact made+unknown 9
+   stop exact silent 65
+old
+   break WRONG +unknown 13
+   break WRONG silent 5
+   break exact +unknown 2
+   break exact silent 119
+   end exact +unknown 1
+   end exact silent 152
+   max WRONG +unknown 8
+   max WRONG made 1
+   max exact +unknown 10
+   max exact made 13
+   max exact made+unknown 5
+   max exact silent 90
+   raise - - 2
+   raise WRONG +unknown 12
+   raise WRONG made 1
+   raise WRONG made+unknown 3
+   raise exact +unknown 7
+   raise exact made 18
+   raise exact made+unknown 5
+   raise exact silent 353
+   stop WRONG +unknown 22
+   stop WRONG made 2
+   stop WRONG made+unknown 2
+   stop exact +unknown 8
+   stop exact made 22
+   stop exact made+unknown 9
+   stop exact silent 65
+
+== the command 'neuralsurgeon analyze --fail-on error': first afa2700, then 1c74c4f (exit status, output, stderr)
+1 ends in between: (1, ['RUN:', '  ✖ [error] NaN/Inf first appears in the loss  (step 45, loss)  [nonfinite]'], '')
+  the same again:   (1, ['RUN:', '  ✖ [error] NaN/Inf first appears in the loss  (step 45, loss)  [nonfinite]'], '')
+2 Run opened before: [] the file: True
+3 busy: (0, ['RUN (steps recorded so far):', '  ✔ no problems found'], 'RUN has not ended and shows no sign of life: it was killed, or is busy. These findings cover the steps recorded so far')
+4 busy, with the NaN: (1, ['RUN (steps recorded so far):', '  ✖ [error] NaN/Inf first appears in the loss  (step 45, loss)  [nonfinite]'], 'RUN has not ended and shows no sign of life: it was killed, or is busy. These findings cover the steps recorded so far')
+5 running: (0, ['RUN (steps recorded so far):', '  ✔ no problems found'], 'RUN is still running: these findings cover its steps so far and are not saved')
+
+1 ends in between: (0, ['RUN:', '  ✔ no problems found'], '')
+  the same again:   (1, ['RUN:', '  ✖ [error] NaN/Inf first appears in the loss  (step 45, loss)  [nonfinite]'], '')
+2 Run opened before: [] the file: True
+3 busy: (0, ['RUN:', '  ✔ no problems found'], '')
+4 busy, with the NaN: (1, ['RUN:', '  ✖ [error] NaN/Inf first appears in the loss  (step 45, loss)  [nonfinite]'], '')
+5 running: (0, ['RUN:', '  ✔ no problems found'], 'RUN is still running: these findings cover its steps so far and are not saved')
+
+
+== the bug zoo at afa2700: torch 2.16, then torch 2.1
+healthy controls with no warnings: 13/13
+35/35 passed under strict scoring
+healthy controls with no warnings: 12/12
+32/32 passed under strict scoring; 3 skipped
+
+
+== two real processes at afa2700, for 50 seconds: one makes short runs with a NaN in the last step, one analyzes the newest without a pause
+runs 543
+analyses 1500; from an analysis's last look at the run to its file: median 26.108 ms, p95 50.108 ms (a busy machine)
+ended with ok: {'names the NaN': 543}

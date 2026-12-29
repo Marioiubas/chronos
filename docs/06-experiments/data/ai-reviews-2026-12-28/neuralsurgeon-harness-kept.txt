@@ -1,0 +1,132 @@
+VERDICT
+The three older commits behave as before. The placement of known faults is mostly sound. Three things need work:
+- check_harness.py fails in the current tree at afa2700, so CI would be red.
+- The new n5 excuse is wider than docs/FORMAT.md in one direction and narrower in another. Its second half is tested by nothing.
+- witness.py cannot tell the new step `heartbeat` from any other heartbeat.
+Two README sentences are also untrue.
+
+STATES REVIEWED
+"Old" is the tree as I first found it. "New" is the tree after your change (`ending`, `open-stats` 2). At my last look, your current files differed from my "new" copy by one comment in checks.py only. Each finding says where it holds.
+
+FINDINGS
+
+1. check_harness.py fails at afa2700 (new only; run in full)
+- Place: check_harness.py:194, `CASES["kept"] = 66`.
+- Result: "BAD 69 pieces of evidence were altered, of 66", "124 of 125 as they should be", exit status 1.
+- Cause: the three n5-slow-run-* now pause before `open-stats`, which is a file step. Each therefore has one more piece of evidence.
+- Correction: 69.
+
+2. n5 stays silent when the run's last heartbeat is missing (old and new; run)
+- FORMAT.md promises that a run that ends "beats once more before, so that it is not taken for a dead one".
+- I removed that `self.surgeon.heartbeat()` from a copy of afa2700's recorder.py.
+- Scenario: the writer pauses 40 ticks before `rename-stats` 2. The analysis starts at 40 and pauses before `read-status` 1, so that it looks after the place of the last heartbeat. It then pauses before `rename-findings` and is killed before `remove-findings` 3.
+- The broken NeuralSurgeon left an ok run with a fault in step 5 and an empty findings.json, and `judge` passed it. The harness said success, n5 pass, `partial_findings_excused` 2.
+- The unbroken source does not save in this scenario.
+- Of the 8 known scenarios I ran on the broken source (new tree), only n5-slow-run-killed differed. That was because everything shifts by one tick, and no check failed.
+- Cause: `before()` puts an analysis into `alone` however late in the run's end it looks.
+- Correction: an analysis that looks after the run has passed its last heartbeat (for example at the run's `remove-findings` 1) must not enter `alone`. Add this scenario with a planted fault to check_harness.
+
+3. The new rule does not say what FORMAT.md says (new; run)
+- FORMAT.md: "a run without a heartbeat for longer than that, whose end begins just while an analysis saves its findings". That is about the run's state when its end begins.
+- The harness asks instead whether the run was still when the analysis looked, and whether it had no heartbeat between then and `join`.
+- Counterexample on the real afa2700:
+  - Pause n1 before `queue-batch` 1 for 40 ticks, with the analysis at 32.
+  - The run beats again at about 63.
+  - Pause n1 before `open-stats` 2 for 40 ticks. The end begins at 106, more than 40 s after the last heartbeat.
+  - The analysis is still saving, and is killed before it removes.
+- Read literally, this is the named moment. The harness fails n5.
+- Correction: judge at the run's `join` by `clock - last heartbeat > 15`, together with "the analysis had looked and not yet finished". Otherwise the README should say that this is the harness's narrower reading. It now says "the one that docs/FORMAT.md names".
+- The new rule is still better than the old one. In the old n5-slow-run-* the run did beat after the pause, in the same step as `rename-meta` 5, about 10 ticks before the save. They were therefore not the named moment. The new scenarios are.
+- `join` is a sound mark for the begin of the end. I read `close()` and `_end_step(partial=True)`, and nothing beats in between.
+
+4. `beats` holds the wrong time (old and new; run)
+- Place: checks.py, `self.beats[m[1]] = self.clock()` at the rename. `live()` uses the `time` inside live.json, which is taken before the open.
+- For the last heartbeat the two differ by at least one tick, and by any amount if the run is paused before `heartbeat`.
+- Pause before `heartbeat` for 20 ticks, and the analysis looks right after the rename. NeuralSurgeon sees an age of about 22 s and saves. The harness takes the heartbeat for fresh and fails n5.
+- Correction: read `time` from the renamed file.
+
+5. The witness cannot tell which heartbeat was struck (old; witness.py and coordinator.py are unchanged in new; run)
+- I planted `return ("heartbeat", 1)` for every heartbeat in coordinator.py.
+- "kill before heartbeat 1" and "kill after heartbeat 1" then struck at tick 6, before any training step. Both runs were "success" with no doubt.
+- check_harness's own whole-step test for `heartbeat` passed all 8 of its cases.
+- The known n5 scenarios do notice the plant (run on new), but only because their timing shifts.
+- Cause: every heartbeat asks with the same words, `heartbeat` is not in `REACHED`, and `last_beat` ("one tick before") is also true for the first one. The comment in `is_step` says that the last one "follows the rename of tensors.json", but nothing checks it.
+- Correction: in `place()`, require that this command's last successful rename before the strike, other than live.json, is tensors.json, and that its join is done. Add this plant to `WRONG`.
+
+6. Half of the excuse is tested by nothing (old and new; run)
+These plants passed all known n5-* and t20 scenarios and all n5 cases of check_harness for afa2700:
+- `(cut or not stays)` replaced by `True`
+- `swept` never filled
+- `beats` never filled. The `fresh` alteration writes `w.beats` itself, so it does not test the recording.
+So the README's "What was saved may stay only if one of the two was killed before it could remove it" is not verified.
+Correction: alter a good run so that findings stay although nobody was killed, and one in which a real heartbeat file makes the look fresh.
+
+7. `cut` accepts the death of the wrong process (old; `excuses` has the same condition in new; run)
+- I took both corrections out of a copy of NeuralSurgeon: the second look in `analyze()`, and the repeat in `_cmd_analyze`.
+- The run was killed before `remove-findings` 2. The analysis saved after that, survived, and left its partial findings.
+- The harness excused it (2), because the run was dead. FORMAT.md says that an analysis overtaken by the end "starts again".
+- Correction: if the findings were saved after the last meta.json, only the death of the analysis excuses them. If they were saved before, the death of the run does, or that of the analysis if it had looked after the end and not yet removed.
+
+8. n2 checks no weights once a rate differs (old and new, same code; run)
+- I altered the weights of every resumed step.
+- t18-interrupt and t13-too-short: no failure. t13-error: n2 fails, as it should.
+- Before this change t18-interrupt failed n2 at 1c74c4f, so the gap now covers a scenario that passes. The README says "the rate, and with it the weights, may be … behind", which does not say that the weights are then not looked at.
+- Correction: also compare the weights of the first step with a different rate, because they are taken before that step. For later steps let `without_call` record weights as well, or say it under Limits.
+
+9. The README is wrong about exit status 2 (old and new; run)
+- It says "that number is in its notes under `logs/`". It is not.
+- `note(status=code)` goes to the coordinator's socket. `Watcher.take` has no branch for it, and `p.notes` is cleared.
+- With an analysis of a missing run, the 2 appears nowhere in `logs/`, record.json or observation.json. Only the error text is in `logs/2-analyze.txt`.
+- "What it keeps" also says observation.json has "every exit status". For analyze it shows 1 where the program gives 2.
+- What it hides: a handled error (2) and a crash with a traceback (1) can no longer be told apart in the results.
+- Correction: keep the real status in `exit_statuses` or a field beside it, and reduce it to 1 only in the outcome.
+
+10. The digests (old and new)
+- `binary_sha256` is the digest of a list of source files. Only a comment in harness.py says so; the README and the observation do not. Someone who has only the JSON is misled. Keep `source_sha256` as well, or explain the name in the README.
+- `archive_sha256` is copied from build.json and never checked. I replaced source.tar with other content, and the run succeeded with the old digest (run). In your four builds the archives do match both their digest and `source/` (run).
+- `digests()` leaves out `__pycache__`, but Python reads it. A planted .pyc changed what ran, and the digest stayed the same (run). This is contrived, and there is none in your builds. Refuse a source folder that has one.
+- A build folder made before this change passes `revision_of` and then dies with `KeyError: 'archive_sha256'` after the first run (run). Check it at the start.
+
+11. Two n2 excuses are not covered by a known scenario (old; same code in new; run)
+- Letting `lost` apply to any end instead of only `interrupt`: all known t13/t18 scenarios and their alterations still pass.
+- Removing "late-error" from `untold`: likewise, because t18-late-error has only two steps.
+- A late error after 6 steps does work at afa2700. I ran it once and it passed. Consider adding it.
+
+CHECKED AND FOUND RIGHT
+- Older commits: I compared old HEAD with the first state of the change on every scenario known to both: 35 at 6f4e202, 34 at de4f368, 37 at 1c74c4f. Steps, results, measurements, exit statuses, violations and injected faults are identical.
+- `--known`: at afa2700, all 39 pass with the old tree. With the new tree I ran the three n5-slow-run-* and t20 there, and the slow scenarios known at each older commit. All are as known.
+- Counts: 43 scenarios, and 36, 35, 41 and 39 known. The scenario files are byte-equal to Chronos's rust/scenarios/neuralsurgeon (old tree against Chronos at that time, and new against new).
+- The three README claims about n2 match NeuralSurgeon's README. The Ctrl-C sentence is there at afa2700 and not at 1c74c4f.
+- `read-status` 4 and 5 strike where named: kill before 4, kill after 5, and pause before 5. `heartbeat` does too: kill before and after, and full disk before.
+- Two interrupted scheduler calls give "inconclusive", as intended. An interrupt with LambdaLR and one after step 1 behave.
+- No NeuralSurgeon run can beat between the begin of `close()` and its last heartbeat (read).
+
+PLANTED ERRORS IN THE HARNESS
+Tested against the relevant known scenarios and the parts of check_harness that concern them, not the full suite.
+
+Noticed:
+- The command's looks counted as 1, 2, … instead of 4 and 5.
+- `FRESH` = 0.
+- `FRESH` = 27, in new only.
+- `ending` ignored, `ending` set too early, and any heartbeat allowed after the look.
+- `no_heartbeat` always content.
+- `lost` accepting any rate.
+
+Not noticed:
+- `FRESH` = 27, in old.
+- The heartbeat strike at any heartbeat: missed by the witness and by check_harness's heartbeat test, seen only through known timings.
+- `cut or not stays` always true.
+- `swept` empty.
+- `beats` never recorded.
+- `lost` for every end.
+- "late-error" not allowed.
+
+NOT CHECKED
+- check_harness.py in full on the three older commits, and on the old tree at afa2700.
+- All 39 at afa2700 with the new tree, `--runs` above 1, and the known.json that you will regenerate.
+- build.sh and the workflow: read, not run.
+- gate.c: read only.
+- Whether Chronos's model agrees with the new rule.
+- I did not open rust/differential/neuralsurgeon-run.
+
+My folder r7 is deleted. Nothing was changed in any repository. The scenarios in 2, 3, 4 and 7 are described closely enough to write again.

@@ -1,0 +1,161 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "neuralsurgeon-t20-run-goes-on",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "t20-run-goes-on.json",
+      "bytes": 1205,
+      "sha256": "fa6fdade9cdc66a2112df38e1cc493503e3016fb4b7d0a9ffe83d5c3da41513c",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"neuralsurgeon-t20-run-goes-on\",\n  \"model\": \"neuralsurgeon-run-afa2700\",\n  \"scenario\": \"t20-run-goes-on\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"nodes\": 3, \"steps\": 6, \"snapshot_every\": 0, \"flush_every\": 2, \"bad_step\": 5},\n  \"workload\": [\n    {\"at\": 1, \"node\": \"n1\", \"train\": {\"run\": \"r\"}},\n    {\"at\": 32, \"node\": \"n2\", \"analyze\": {\"run\": \"r\"}},\n    {\"at\": 150, \"node\": \"n3\", \"judge\": {\"run\": \"r\"}}\n  ],\n  \"faults\": [\n    {\"at\": 1, \"kind\": \"pause\", \"node\": \"n1\", \"before\": \"queue-batch\", \"number\": 1, \"ticks\": 40},\n    {\"at\": 1, \"kind\": \"pause\", \"node\": \"n2\", \"before\": \"rename-findings\", \"number\": 1, \"ticks\": 70},\n    {\"at\": 1, \"kind\": \"kill\", \"node\": \"n2\", \"before\": \"remove-findings\", \"number\": 3}\n  ],\n  \"description\": \"A run stands still for longer than a heartbeat lasts, and an analysis takes it for a dead one. The run trains on and has a heartbeat again, but the analysis looks no more before it saves, which is after the run ended. It is killed before it removes that. The run is ok, has a fault in its last step, and its findings name none. docs/FORMAT.md names this only for a run that ends without a heartbeat.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "neuralsurgeon-t20-run-goes-on",
+      "model": "neuralsurgeon-run-afa2700",
+      "scenario": "t20-run-goes-on",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "nodes": 3,
+        "steps": 6,
+        "scheduler": "none",
+        "snapshot_every": 0,
+        "keep_snapshots": 3,
+        "flush_every": 2,
+        "queue": 100,
+        "bad_step": 5
+      },
+      "horizon": 2000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "train": {
+            "run": "r"
+          }
+        },
+        {
+          "at": 32,
+          "node": "n2",
+          "analyze": {
+            "run": "r"
+          }
+        },
+        {
+          "at": 150,
+          "node": "n3",
+          "judge": {
+            "run": "r"
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 1,
+          "kind": "pause",
+          "node": "n1",
+          "before": "queue-batch",
+          "number": 1,
+          "ticks": 40
+        },
+        {
+          "at": 1,
+          "kind": "pause",
+          "node": "n2",
+          "before": "rename-findings",
+          "number": 1,
+          "ticks": 70
+        },
+        {
+          "at": 1,
+          "kind": "kill",
+          "node": "n2",
+          "before": "remove-findings",
+          "number": 3
+        }
+      ],
+      "description": "A run stands still for longer than a heartbeat lasts, and an analysis takes it for a dead one. The run trains on and has a heartbeat again, but the analysis looks no more before it saves, which is after the run ended. It is killed before it removes that. The run is ok, has a fault in its last step, and its findings name none. docs/FORMAT.md names this only for a run that ends without a heartbeat."
+    },
+    "model_source": "neuralsurgeon@afa2700607fc973e22392ae176049125bf2dc26c5e097710320e804e12c0b590 (main on 2026-12-28, not released)",
+    "randomness": "SplitMix64 keyed streams, one per program, seeded from the run's seed (ADR-0007): the extra ticks of each step",
+    "scheduler": "logical ticks, each one step of a thread and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0073)"
+  },
+  "identity_sha256": "1f9e982185cf3f31803154d297ede558363c1f4706e5c0dc44122b2af5ae847f",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "neuralsurgeon-t20-run-goes-on-invariants.json",
+      "verdict": "fail",
+      "summary": {
+        "checks": 8,
+        "passed": 3,
+        "failed": 1,
+        "not_exercised": 4,
+        "violations": 1,
+        "hypothesis_violations": 0
+      },
+      "passed": false
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "neuralsurgeon-t20-run-goes-on-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "24a509607e4cd03f30c9bc07e5c0905dbc8d241b903957a62a2cfa974332b56e",
+        "events": 157
+      },
+      {
+        "path": "neuralsurgeon-t20-run-goes-on-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "65d79f24c0b86386fb69b9214a08d2ce87aa35e78b0813c169a8c0294e1c3971",
+        "verdict": "fail",
+        "violations": 1
+      }
+    ]
+  },
+  "results_sha256": "d1cbf3dd76ef639a0189dfbba51d5371ee622f1b00253bf6b3fd0558a1d75e21",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "5c847865da22035d73ca9b3a6907a0b02b8bde76",
+    "tree": "clean",
+    "sources": "4ea44bc2aacfcb157d13c48d88decd9aae56720e6092782e109901cc6079ce08",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "neuralsurgeon-t20-run-goes-on-trace.jsonl",
+      "bytes": 24833,
+      "sha256": "24a509607e4cd03f30c9bc07e5c0905dbc8d241b903957a62a2cfa974332b56e"
+    },
+    {
+      "path": "neuralsurgeon-t20-run-goes-on-invariants.json",
+      "bytes": 6353,
+      "sha256": "65d79f24c0b86386fb69b9214a08d2ce87aa35e78b0813c169a8c0294e1c3971"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "97dd5fcb24b1511c9fed334c1d5f551af409bfab2e34dcccfc600dc5e50cf9a4",
+    "execution_sha256": "aec5aef67a174e1158df9f41bf25163d2a2c82378e2700cc5a2acf6c2c7b0399",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

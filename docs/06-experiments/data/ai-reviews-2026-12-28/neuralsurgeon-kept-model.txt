@@ -1,0 +1,144 @@
+VERDICT
+
+The new version does what the source at afa2700 does in the order of the end of a run, on a full disk, and after each modeled way to leave a loop, and the three older versions give the same bytes as before. The checks are weaker than the program: n5 stays silent on the very fault (T17) that this version is there to show as repaired, n2 reports a fault where nothing undocumented happened, and eight of 39 planted errors are noticed by no test.
+
+"Run" below means that I ran it, "read" that I only read it. Paths without a folder are under rust/src/neuralsurgeon/.
+
+FINDINGS, most serious first
+
+1. n5 excuses T17 itself. Place: check.rs:185-190 (`HeartbeatGone` forgets the last beat) with check.rs:198 and 226.
+What is wrong: when a run removes its heartbeat too early, the checker forgets when it last beat. An analysis that looks just after counts as one that "rightly found no fresh heartbeat", and its partial findings are excused. docs/FORMAT.md:43 excuses only "a run without a heartbeat for longer than that" (15 seconds). The CHANGELOG (line 29) promises that a run keeps its heartbeat until its last meta.json is written.
+How known (run): I put T17 back into the new version (heartbeat removed before the last files).
+- n5-analysis-killed: partial findings stay, the reader says "passed", failed [], excused 2.
+- n5-read-in-between: the reader says "passed", failed [], excused 1.
+- The same two scenarios under 1c74c4f fail n5, as they should.
+Two tests do notice T17 put back (tests::a_run_with_a_heartbeat_gets_no_findings_about_a_part and tests::the_end_of_a_run_goes_in_the_order_of_the_source), but the check does not. A control test even demands the wrong answer: control_tests.rs:1138, `assert!(excused(2, false, taken(), ended(), gone()))`.
+Correction: drop the `HeartbeatGone` arm, so that only the age of the last beat counts, and turn line 1138 around. I tried it (together with the correction of finding 2). Of the 51 tests I left out 3 slow groups. Of the rest, only the two control tests whose assertions have to change failed.
+
+2. n2 fails although nothing undocumented happened. Place: check.rs:326-337.
+What is wrong: the lost call of a Ctrl-C inside `scheduler.step()` is excused only if the state file is already there when the snapshot file is loaded. The program looks for the state file after that. If the interrupted run writes it in between, the resume uses it, and the excuse is missing.
+How known (run):
+- The author's own test no_drawn_schedule_breaks_the_last_program, started at draw 5,000,000, fails at draw 5,141,283: "command 5 goes on from snapshot 0 and does step 1 with data 1, rate first, random 1; an uninterrupted training has 1, first*1, 1".
+- In 1,641,283 draws from there, 11 fail, all in n2: 5141283, 5239140, 5280582, 5585206, 5592783, 5661076, 5750240, 5770118, 5895271, 6229015, 6591916.
+- By hand: end by interrupt after step 0, a pause of 12 before rename-state, and a resume paused 20 before load-state. This fails n2; the same with break, late-error or error does not.
+- The real program can do it. With the state file put in place between the two loads, load_snapshot gave no warning, last_epoch 1 and rate 0.1 where 0.0997 is right. The README names this Ctrl-C as "Not noticed", so by n2's own title it is documented.
+Under 1c74c4f the same schedules fail too, but there the README does not name it.
+Correction: note the lost call when the state file is loaded (`Loaded` of `state-N`), not when the snapshot is. With that, all 11 draws and the hand-made case pass. control_tests.rs:1020 then has to put a `Loaded` of the state file into its trace.
+
+3. The excuse of n5 has no limit in time. Place: check.rs:198-199 and 226.
+What is wrong: `alone` is never taken back. An analysis that once looked at a stale heartbeat is excused for good, even if the run then beats for a long time and its end begins with a fresh heartbeat. FORMAT.md:43 speaks of a run without a heartbeat for longer than 15 seconds "whose end begins just while an analysis saves its findings".
+How known (run):
+- Model: an analysis looks at tick 47, the run ends at 179, the analysis saves at 451. Result: failed [], excused 2, reader "passed".
+- Real program: after the stale look the run did 30 more steps with `live` true, then ended. The analysis saved, and a reader found status ok with empty findings.
+So the program really does this, and the documents describe it too narrowly.
+Correction: say it in FORMAT.md ("had no heartbeat when the analysis looked"), or have the program look again before it saves. Until then n5 should count this case apart from the documented one.
+
+4. The command `analyze` is not what the comment says. Place: mod.rs:278 ("`neuralsurgeon analyze RUN`"), scenario.rs:66.
+What is wrong: the model has the library function `analyze()`. The command line does more: if the run ended meanwhile, it analyzes a second time and saves (cli.py, `_cmd_analyze`). The limitation says only that "what the command line prints" is not modeled, which is too little.
+How known (run): a run that ends while it is analyzed, and is killed before its own analysis. With the library no findings.json is left; with the command there is one (`nonfinite`). The model predicts no findings and "inconclusive".
+Correction: change the comment to `analyze(path)`, and add to the limitation that the command analyzes again and may save.
+
+5. The limitation about late errors says too little. Place: scenario.rs:68.
+What is wrong: it says that meta.json counts one more step. The real statistics and scalars get one more row too.
+How known (run): four optimizer steps and a late error gave meta.steps 5 and rows 0 to 4 in both files. The model has rows only for steps that were done.
+Correction: name the rows. Outcomes that list steps differ here from the real files unless the comparison allows for it.
+
+6. Heartbeats beat at places where the source has none. Place: program.rs:680 and program.rs:832.
+- The model beats at `optimizer-step`, before the snapshot. The source beats after it (recorder.py:1405-1410).
+- The model also beats at each periodic meta.json. In the real program that does not renew live.json.
+- The source writes at most one heartbeat a second; the model has no such limit, and no text says so.
+How known (run): while the snapshot of step 3 was written, the real live.json was still that of the boundary before. In a model run an analysis found a heartbeat exactly 15 ticks after step 3; by the source's order it would have been about 5 ticks older and taken for dead.
+Effect: small, since only the moment shifts.
+Correction: beat after the snapshot, take the beat out of `File::Meta` (and out of check.rs `Renamed`), or state it as a limitation.
+
+7. Texts (read)
+- mod.rs:366: "Only the last version of the model has it" (tensors.json). Two versions have it now.
+- program.rs:556, check.rs:429, check.rs:579: "last version" and "last repair" mean 1c74c4f and are now wrong or unclear.
+- tests.rs:674-675 is garbled. It can be read as if the heartbeat came back after its removal; in fact it beats once more, then comes the last meta.json, then the removal.
+- tests.rs:517 cites EXP-0101, which is not in the copy I was given.
+- rust/README.md:144 stops at 1c74c4f and does not name afa2700.
+- n5-slow-run-analysis-killed.json: "stays without findings" sounds as if the file were missing. An empty findings.json is there, which is worse, because a reader passes the run.
+- tests.rs:997 says "only if the run stood still", but the test never tries the new version without the standstill.
+- `partial_findings_excused` counts the same leftover several times (2 in both kill scenarios). It is a number of observations, not of cases, and should say so.
+- The analysis reads all its files in one tick; the real one does not. By reading I found no harm, but it is not stated.
+
+CHECKED AND FOUND RIGHT
+
+- Unmodified copy (run): 51 tests passed, 0 failed.
+- Older versions (run): old and new code compared over 167,040 runs with seeds and faults of my own, including kills and full disks at the last files. The digest over trace, whole report and outcome is identical for each of the three. By reading, the only outside difference is that the error for an unknown model name now lists four names.
+- Order of the end (run on the real program): state, statistics, histograms, scalars, tensors.json, heartbeat, remove findings, meta.json, remove findings, remove heartbeat, findings.json. Same as the model, with and without an error.
+- Full disk (run on the real program) at statistics, scalars, tensors.json, live.json, meta.json and findings.json: as modeled. In all but the last case the status stays "running" and live.json is removed.
+- Early ends (run on the real program): stop, max_steps, error, break, late error and interrupt, each after 0 to 11 steps, with three schedulers. Exactly the table in tests.rs.
+- Other ends (run on the real program): errors after `scheduler.step()`, in the next forward and in the next backward resume exactly and silently. They are not modeled, and that does no harm.
+- The three new scenarios (run in the model): outcomes as described, every fault strikes, excused 1, 2 and 2. I ran the killed-run one with the real program too: with a stale heartbeat, status ok and empty findings stay; with a fresh one, no findings.json.
+- False alarms of n5 (run): 400,000 random schedules with two analyses, a reader, kills, pauses and a full disk gave no failure of any check, and 41 used the excuse.
+
+PLANTED ERRORS (run)
+
+39 different errors, one at a time. Each first met 39 of the 51 tests (12 slow ones left out); those that passed then met all 51. So the tests named may not be all that notice.
+Short names: ORDER = the_end_of_a_run_goes_in_the_order_of_the_source; MOMENT = the_moment_that_the_documents_leave; DRAWN = a_drawn_analysis_goes_wrong_only_where_the_documents_say; STOOD = only_a_run_that_stood_still_leaves_wrong_findings_after_a_kill; ROOM = a_run_without_room_for_its_last_files_stays_unfinished; EARLY = each_early_end_is_resumed_as_by_the_real_program; LAST = no_drawn_schedule_breaks_the_last_program; FRESHRUN = a_run_with_a_heartbeat_gets_no_findings_about_a_part; C5 = n5_excuses_only_the_moment_that_the_documents_name; C2 = n2_excuses_only_the_call_that_was_interrupted.
+
+Program
+- Heartbeat also removed before the last files (T17): FRESHRUN, ORDER
+- No last heartbeat: ORDER, MOMENT
+- Heartbeat not removed at the end: ORDER
+- Last heartbeat after the first removal of findings: ORDER
+- Heartbeat removed before the second removal of findings: ORDER, STOOD
+- Last heartbeat before tensors.json: ORDER
+- Heartbeat stays if the last files find no room: ROOM
+- The same for tensors.json only: ROOM
+- Late error silent in the first two steps (T18): EARLY, LAST, what_ends_a_training_unseen
+- Late error told as "missing" after more steps: EARLY
+- Heartbeat noted as written on a full disk: NONE
+- Last heartbeat finds room on a full disk (and frees it): NONE
+- Last heartbeat noted but not written: DRAWN
+- No first removal of findings: ROOM, ORDER, MOMENT
+- No second removal of findings: FRESHRUN, DRAWN, ORDER, MOMENT, STOOD
+- Periodic meta.json does not beat: DRAWN
+
+Checker
+- Fresh for 16 ticks: DRAWN
+- Fresh for 14 ticks: NONE
+- Fresh for 25 ticks: C5, DRAWN
+- Fresh for 100 ticks: C5, DRAWN, STOOD, MOMENT
+- Excuse without a stale look: C5, n5_asks_what_a_reader_finds_and_what_stays, what_the_last_repair_leaves
+- Leftover findings excused without a kill: C5
+- Excuse although findings had been removed: C5
+- Kill of the analysis does not excuse: C5, DRAWN, MOMENT, STOOD
+- Kill of the run does not excuse: C5, MOMENT, STOOD
+- Heartbeat counts on a full disk: NONE
+- Periodic meta.json is no beat: NONE
+- Last meta.json is a beat too: NONE
+- Removal of the heartbeat ignored (my correction of finding 1): C5
+- Last heartbeat is no beat: C5
+- A step is no beat: C5
+- Removal while still running counts: STOOD, MOMENT
+- Lost call not passed on to a second resume: NONE
+- Lost call excused after any end: C2
+- Warning after a late error counts as a fault: n2_asks_whether_the_warning_was_needed, EARLY, LAST
+- Lost call not excused at all: EARLY, LAST
+- Exact rate refused after a lost call: C2
+- Excuses not counted: DRAWN, MOMENT
+
+Scenario reader
+- Step `heartbeat` refused in a scenario: NONE
+
+What the eight unnoticed ones mean
+- Lost call not passed on: a real gap (run). A run ended by interrupt, its resume ended by error, and a second resume: right code failed [], planted code fails n2.
+- Heartbeat counts on a full disk: a real gap (run). A disk full from step 2 to step 32 and an analysis meanwhile: right code excused 2, planted code fails n5.
+- The two about the last heartbeat on a full disk: no test looks at a disk that is full at that moment.
+- Step `heartbeat`: no test or scenario puts a fault there.
+- Fresh for 14 ticks: makes the checker one tick too mild. It would matter only if the program were wrong by that tick.
+- Periodic meta.json is no beat: not tested on the checker's side, and see finding 6.
+- Last meta.json is a beat too: by reading it cannot change a result, since the run is over by then.
+
+NOT CHECKED
+
+- No room for the state file on the real program: my attempt used a wrong file name, so it did not exercise this.
+- Real kills by signal. I imitated kills with exceptions and threads in one process.
+- The real program with more than one process on one directory, on another operating system, or on a GPU.
+- The author's own digest comparison and the comparison harness, which were not in the material.
+- Registry and adapter checks (n7, n8) beyond the existing tests and my runs, since nothing changed there.
+- The full test suite with my two corrections together: 3 slow groups were left out.
+
+State left behind: the given copy of chronos is unchanged, the target folder is deleted, nothing was committed. My scripts, scenarios and outputs are in /tmp/claude-0/s/881417319849/scratchpad/r5/out (race-interrupt.json, draw.json, s-chain.json, s-full.json, s-recover.json, race.py, recover.py, runkilled.py, mutants.txt); I deleted the built programs there.

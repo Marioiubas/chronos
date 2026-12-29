@@ -134,13 +134,19 @@ Each is finished and reported before the next. N1 and N3 change only Chronos.
 - **Two more commands, found missing by the [AI review](../06-experiments/ai-review-neuralsurgeon-model.md):** a training that ends early (`stop`, `max_steps`, an error), and an analysis of a live run. With them the model of `de4f368` breaks `n2` (T13, a defect) and `n5` (T14, a question), as the real program does. So "breaks no check in the fault-free controls" holds, and the merged commit is not free of faults.
 - **T6 breaks `n4` as well** as being inconclusive. The table above does not say so.
 - **A commit's name may have 64 hex digits.** NeuralSurgeon's repository uses SHA-256, and Chronos's readers of predictions and observations took only 40. They now take either, and nothing between. This widens no format's meaning. The campaign schema in IntelligenceOS
-  (`contracts/chronos/campaign/1`) still takes only 40, and so do Chronos's readers of campaign files and of the regression corpus. `ADR-0066` asks for a new version to be proposed first. **That is to be settled before N3,** which writes the campaign file.
+  (`contracts/chronos/campaign/1`) still takes only 40, and so do Chronos's readers of campaign files and of the regression corpus. `ADR-0066` asks for a new version to be proposed first. **That is to be settled before N3,** which writes the campaign file. Settled on 2026-12-28 by [ADR-0074](0074-commit-names-of-64-digits.md).
 
 **A third name, added on 2026-12-28:** `neuralsurgeon-run-1c74c4f`, NeuralSurgeon's `main` after the repair of T13 to T16. The other two stay as recorded.
 
 - **`n5` is a promise there.** `FORMAT.md` now says that next to `ok` or `error` the findings are about the whole run. So it is asked of both, and of findings that are not empty.
 - **`n2` excuses the learning rate alone,** and only where a warning or the README says that it may be wrong. Everything else has to be exact.
 - **It needs six ways to leave a loop,** because the program sees only three of them.
+
+**A fourth name, added on 2026-12-28:** `neuralsurgeon-run-afa2700`, NeuralSurgeon's `main` after the repair of T17 to T19 ([EXP-0102](../06-experiments/EXP-0102-neuralsurgeon-kept-model.md)). The other three stay as recorded.
+
+- **A run keeps its heartbeat until its last `meta.json`,** so an analysis can take it for dead only if it stood still for longer than 15 ticks.
+- **`n5` excuses the one moment that `FORMAT.md` names,** and nothing else: the run had no fresh heartbeat when the analysis looked, and none when it came to its last one. Findings that stay are excused only if the one who had to remove them was killed first. A run that was only busy has a fresh one again, and one that stands still only after its last had that in time. Both are T20, and `n5` fails.
+- **N3 uses the pin and this name.** At the pin, failures are predicted; at the newest commit, none is for the scenarios of the campaign. The two `t20-*`, where `n5` fails, are known already and not among them.
 
 ### N2 as built
 
