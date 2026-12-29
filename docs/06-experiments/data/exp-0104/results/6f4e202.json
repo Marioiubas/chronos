@@ -1,0 +1,1805 @@
+{
+  "schema": "chronos-campaign-report/1",
+  "evidence_class": "comparison of a simulated result with an implementation test",
+  "name": "neuralsurgeon-run-6f4e202",
+  "campaign": {
+    "file": "neuralsurgeon-run-6f4e202.json",
+    "sha256": "faaa1ca675e0ffea639a334af213ff2c5c036e7aab04bd6494744bfcd4e637d9"
+  },
+  "written": {
+    "when": "before any run",
+    "note": "Written on 2026-12-29, before any run of these scenarios on the real program (EXP-0103). The harness had run 47 other scenarios, whose results the models had given, and cases made to test the harness itself, here and in CI (EXP-0100, EXP-0102, EXP-0103). Those runs are not part of the campaign."
+  },
+  "accepts": "nothing",
+  "system": "neuralsurgeon",
+  "system_revision": "6f4e202382d7b98fb6249fb90953b52b5bff42d5471436ad369a3bf9d4aab941",
+  "harness": "neuralsurgeon tests/chronos-run",
+  "harness_revision": "ba7369e2171161b165c14fc17083ce2eeb5cba788bda43e8b32c378372beb6a5",
+  "status": "incomplete",
+  "runs_expected": 590,
+  "runs_compared": 590,
+  "gaps": [
+    {
+      "kind": "silent",
+      "file": "linux/observations/two-writers-resumed-while-it-trains-cosine/run-1.json",
+      "why": "the model always has these here, and the run does not: n3-newest-complete-snapshot"
+    },
+    {
+      "kind": "silent",
+      "file": "linux/observations/two-writers-resumed-while-it-trains-cosine/run-2.json",
+      "why": "the model always has these here, and the run does not: n3-newest-complete-snapshot"
+    },
+    {
+      "kind": "silent",
+      "file": "linux/observations/two-writers-resumed-while-it-trains-cosine/run-3.json",
+      "why": "the model always has these here, and the run does not: n3-newest-complete-snapshot"
+    },
+    {
+      "kind": "silent",
+      "file": "linux/observations/two-writers-resumed-while-it-trains-cosine/run-4.json",
+      "why": "the model always has these here, and the run does not: n3-newest-complete-snapshot"
+    },
+    {
+      "kind": "silent",
+      "file": "linux/observations/two-writers-resumed-while-it-trains-cosine/run-5.json",
+      "why": "the model always has these here, and the run does not: n3-newest-complete-snapshot"
+    },
+    {
+      "kind": "silent",
+      "file": "linux/observations/two-writers-resumed-while-it-trains-cosine/run-6.json",
+      "why": "the model always has these here, and the run does not: n3-newest-complete-snapshot"
+    },
+    {
+      "kind": "silent",
+      "file": "linux/observations/two-writers-resumed-while-it-trains-cosine/run-7.json",
+      "why": "the model always has these here, and the run does not: n3-newest-complete-snapshot"
+    },
+    {
+      "kind": "silent",
+      "file": "linux/observations/two-writers-resumed-while-it-trains-cosine/run-8.json",
+      "why": "the model always has these here, and the run does not: n3-newest-complete-snapshot"
+    },
+    {
+      "kind": "silent",
+      "file": "linux/observations/two-writers-resumed-while-it-trains-cosine/run-9.json",
+      "why": "the model always has these here, and the run does not: n3-newest-complete-snapshot"
+    },
+    {
+      "kind": "silent",
+      "file": "linux/observations/two-writers-resumed-while-it-trains-cosine/run-10.json",
+      "why": "the model always has these here, and the run does not: n3-newest-complete-snapshot"
+    }
+  ],
+  "verdicts": {
+    "agree": 7350,
+    "reproduced": 420,
+    "discrepancy": 70,
+    "not_observable": 0,
+    "not_exercised": 2190
+  },
+  "discrepancies": 70,
+  "notable": [
+    {
+      "platform": "linux-x86_64",
+      "scenario": "adapters-one-adapter-two-names",
+      "property": "n8-adapter-has-its-files",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "adapters-one-adapter-two-names-6f4e202-run-1",
+        "adapters-one-adapter-two-names-6f4e202-run-2",
+        "adapters-one-adapter-two-names-6f4e202-run-3",
+        "adapters-one-adapter-two-names-6f4e202-run-4",
+        "adapters-one-adapter-two-names-6f4e202-run-5",
+        "adapters-one-adapter-two-names-6f4e202-run-6",
+        "adapters-one-adapter-two-names-6f4e202-run-7",
+        "adapters-one-adapter-two-names-6f4e202-run-8",
+        "adapters-one-adapter-two-names-6f4e202-run-9",
+        "adapters-one-adapter-two-names-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "adapters-two-adapters-one-name",
+      "property": "n7-registered-is-there",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "adapters-two-adapters-one-name-6f4e202-run-1",
+        "adapters-two-adapters-one-name-6f4e202-run-2",
+        "adapters-two-adapters-one-name-6f4e202-run-3",
+        "adapters-two-adapters-one-name-6f4e202-run-4",
+        "adapters-two-adapters-one-name-6f4e202-run-5",
+        "adapters-two-adapters-one-name-6f4e202-run-6",
+        "adapters-two-adapters-one-name-6f4e202-run-7",
+        "adapters-two-adapters-one-name-6f4e202-run-8",
+        "adapters-two-adapters-one-name-6f4e202-run-9",
+        "adapters-two-adapters-one-name-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "full-disk-analyzed-afterwards-cosine-2",
+      "property": "n4-missing-steps-are-counted",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "full-disk-analyzed-afterwards-cosine-2-6f4e202-run-1",
+        "full-disk-analyzed-afterwards-cosine-2-6f4e202-run-2",
+        "full-disk-analyzed-afterwards-cosine-2-6f4e202-run-3",
+        "full-disk-analyzed-afterwards-cosine-2-6f4e202-run-4",
+        "full-disk-analyzed-afterwards-cosine-2-6f4e202-run-5",
+        "full-disk-analyzed-afterwards-cosine-2-6f4e202-run-6",
+        "full-disk-analyzed-afterwards-cosine-2-6f4e202-run-7",
+        "full-disk-analyzed-afterwards-cosine-2-6f4e202-run-8",
+        "full-disk-analyzed-afterwards-cosine-2-6f4e202-run-9",
+        "full-disk-analyzed-afterwards-cosine-2-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "full-disk-analyzed-afterwards-cosine",
+      "property": "n4-missing-steps-are-counted",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "full-disk-analyzed-afterwards-cosine-6f4e202-run-1",
+        "full-disk-analyzed-afterwards-cosine-6f4e202-run-2",
+        "full-disk-analyzed-afterwards-cosine-6f4e202-run-3",
+        "full-disk-analyzed-afterwards-cosine-6f4e202-run-4",
+        "full-disk-analyzed-afterwards-cosine-6f4e202-run-5",
+        "full-disk-analyzed-afterwards-cosine-6f4e202-run-6",
+        "full-disk-analyzed-afterwards-cosine-6f4e202-run-7",
+        "full-disk-analyzed-afterwards-cosine-6f4e202-run-8",
+        "full-disk-analyzed-afterwards-cosine-6f4e202-run-9",
+        "full-disk-analyzed-afterwards-cosine-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "full-disk-analyzed-afterwards-cosine",
+      "property": "n5-clean-means-all-was-seen",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "full-disk-analyzed-afterwards-cosine-6f4e202-run-1",
+        "full-disk-analyzed-afterwards-cosine-6f4e202-run-2",
+        "full-disk-analyzed-afterwards-cosine-6f4e202-run-3",
+        "full-disk-analyzed-afterwards-cosine-6f4e202-run-4",
+        "full-disk-analyzed-afterwards-cosine-6f4e202-run-5",
+        "full-disk-analyzed-afterwards-cosine-6f4e202-run-6",
+        "full-disk-analyzed-afterwards-cosine-6f4e202-run-7",
+        "full-disk-analyzed-afterwards-cosine-6f4e202-run-8",
+        "full-disk-analyzed-afterwards-cosine-6f4e202-run-9",
+        "full-disk-analyzed-afterwards-cosine-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "full-disk-resumed-cosine",
+      "property": "n2-resumed-as-uninterrupted",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "full-disk-resumed-cosine-6f4e202-run-1",
+        "full-disk-resumed-cosine-6f4e202-run-2",
+        "full-disk-resumed-cosine-6f4e202-run-3",
+        "full-disk-resumed-cosine-6f4e202-run-4",
+        "full-disk-resumed-cosine-6f4e202-run-5",
+        "full-disk-resumed-cosine-6f4e202-run-6",
+        "full-disk-resumed-cosine-6f4e202-run-7",
+        "full-disk-resumed-cosine-6f4e202-run-8",
+        "full-disk-resumed-cosine-6f4e202-run-9",
+        "full-disk-resumed-cosine-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "full-disk-resumed-cosine",
+      "property": "outcome",
+      "verdict": "discrepancy",
+      "predicted": "1:killed 2:1 3:inconclusive again:ok/5-7/lost-0/- r:ok/0-4/lost-0/-",
+      "observed": "1:killed 2:1 3:inconclusive again:ok/7/lost-0/- r:ok/0-7/lost-0/-",
+      "observations": [
+        "full-disk-resumed-cosine-6f4e202-run-1",
+        "full-disk-resumed-cosine-6f4e202-run-2",
+        "full-disk-resumed-cosine-6f4e202-run-3",
+        "full-disk-resumed-cosine-6f4e202-run-4",
+        "full-disk-resumed-cosine-6f4e202-run-5",
+        "full-disk-resumed-cosine-6f4e202-run-6",
+        "full-disk-resumed-cosine-6f4e202-run-7",
+        "full-disk-resumed-cosine-6f4e202-run-8",
+        "full-disk-resumed-cosine-6f4e202-run-9",
+        "full-disk-resumed-cosine-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "full-disk-resumed-cosine",
+      "property": "resumed_steps_unlike",
+      "verdict": "discrepancy",
+      "predicted": "3..3",
+      "observed": "1",
+      "observations": [
+        "full-disk-resumed-cosine-6f4e202-run-1",
+        "full-disk-resumed-cosine-6f4e202-run-2",
+        "full-disk-resumed-cosine-6f4e202-run-3",
+        "full-disk-resumed-cosine-6f4e202-run-4",
+        "full-disk-resumed-cosine-6f4e202-run-5",
+        "full-disk-resumed-cosine-6f4e202-run-6",
+        "full-disk-resumed-cosine-6f4e202-run-7",
+        "full-disk-resumed-cosine-6f4e202-run-8",
+        "full-disk-resumed-cosine-6f4e202-run-9",
+        "full-disk-resumed-cosine-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "full-disk-resumed-cosine",
+      "property": "steps_trained",
+      "verdict": "discrepancy",
+      "predicted": "8..8",
+      "observed": "9",
+      "observations": [
+        "full-disk-resumed-cosine-6f4e202-run-1",
+        "full-disk-resumed-cosine-6f4e202-run-2",
+        "full-disk-resumed-cosine-6f4e202-run-3",
+        "full-disk-resumed-cosine-6f4e202-run-4",
+        "full-disk-resumed-cosine-6f4e202-run-5",
+        "full-disk-resumed-cosine-6f4e202-run-6",
+        "full-disk-resumed-cosine-6f4e202-run-7",
+        "full-disk-resumed-cosine-6f4e202-run-8",
+        "full-disk-resumed-cosine-6f4e202-run-9",
+        "full-disk-resumed-cosine-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "full-disk-resumed",
+      "property": "outcome",
+      "verdict": "discrepancy",
+      "predicted": "1:killed 2:1 3:inconclusive again:ok/5-7/lost-0/- r:ok/0-4/lost-0/-",
+      "observed": "1:killed 2:1 3:inconclusive again:ok/7/lost-0/- r:ok/0-7/lost-0/-",
+      "observations": [
+        "full-disk-resumed-6f4e202-run-1",
+        "full-disk-resumed-6f4e202-run-2",
+        "full-disk-resumed-6f4e202-run-3",
+        "full-disk-resumed-6f4e202-run-4",
+        "full-disk-resumed-6f4e202-run-5",
+        "full-disk-resumed-6f4e202-run-6",
+        "full-disk-resumed-6f4e202-run-7",
+        "full-disk-resumed-6f4e202-run-8",
+        "full-disk-resumed-6f4e202-run-9",
+        "full-disk-resumed-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "full-disk-resumed",
+      "property": "steps_trained",
+      "verdict": "discrepancy",
+      "predicted": "8..8",
+      "observed": "9",
+      "observations": [
+        "full-disk-resumed-6f4e202-run-1",
+        "full-disk-resumed-6f4e202-run-2",
+        "full-disk-resumed-6f4e202-run-3",
+        "full-disk-resumed-6f4e202-run-4",
+        "full-disk-resumed-6f4e202-run-5",
+        "full-disk-resumed-6f4e202-run-6",
+        "full-disk-resumed-6f4e202-run-7",
+        "full-disk-resumed-6f4e202-run-8",
+        "full-disk-resumed-6f4e202-run-9",
+        "full-disk-resumed-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "full-disk-trained-judged-resumed-cosine-2",
+      "property": "n2-resumed-as-uninterrupted",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "full-disk-trained-judged-resumed-cosine-2-6f4e202-run-1",
+        "full-disk-trained-judged-resumed-cosine-2-6f4e202-run-2",
+        "full-disk-trained-judged-resumed-cosine-2-6f4e202-run-3",
+        "full-disk-trained-judged-resumed-cosine-2-6f4e202-run-4",
+        "full-disk-trained-judged-resumed-cosine-2-6f4e202-run-5",
+        "full-disk-trained-judged-resumed-cosine-2-6f4e202-run-6",
+        "full-disk-trained-judged-resumed-cosine-2-6f4e202-run-7",
+        "full-disk-trained-judged-resumed-cosine-2-6f4e202-run-8",
+        "full-disk-trained-judged-resumed-cosine-2-6f4e202-run-9",
+        "full-disk-trained-judged-resumed-cosine-2-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "full-disk-trained-judged-resumed-cosine-2",
+      "property": "n4-missing-steps-are-counted",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "full-disk-trained-judged-resumed-cosine-2-6f4e202-run-1",
+        "full-disk-trained-judged-resumed-cosine-2-6f4e202-run-2",
+        "full-disk-trained-judged-resumed-cosine-2-6f4e202-run-3",
+        "full-disk-trained-judged-resumed-cosine-2-6f4e202-run-4",
+        "full-disk-trained-judged-resumed-cosine-2-6f4e202-run-5",
+        "full-disk-trained-judged-resumed-cosine-2-6f4e202-run-6",
+        "full-disk-trained-judged-resumed-cosine-2-6f4e202-run-7",
+        "full-disk-trained-judged-resumed-cosine-2-6f4e202-run-8",
+        "full-disk-trained-judged-resumed-cosine-2-6f4e202-run-9",
+        "full-disk-trained-judged-resumed-cosine-2-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "full-disk-trained-judged-resumed-cosine",
+      "property": "n2-resumed-as-uninterrupted",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "full-disk-trained-judged-resumed-cosine-6f4e202-run-1",
+        "full-disk-trained-judged-resumed-cosine-6f4e202-run-2",
+        "full-disk-trained-judged-resumed-cosine-6f4e202-run-3",
+        "full-disk-trained-judged-resumed-cosine-6f4e202-run-4",
+        "full-disk-trained-judged-resumed-cosine-6f4e202-run-5",
+        "full-disk-trained-judged-resumed-cosine-6f4e202-run-6",
+        "full-disk-trained-judged-resumed-cosine-6f4e202-run-7",
+        "full-disk-trained-judged-resumed-cosine-6f4e202-run-8",
+        "full-disk-trained-judged-resumed-cosine-6f4e202-run-9",
+        "full-disk-trained-judged-resumed-cosine-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "full-disk-trained-judged-resumed-cosine",
+      "property": "n4-missing-steps-are-counted",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "full-disk-trained-judged-resumed-cosine-6f4e202-run-1",
+        "full-disk-trained-judged-resumed-cosine-6f4e202-run-2",
+        "full-disk-trained-judged-resumed-cosine-6f4e202-run-3",
+        "full-disk-trained-judged-resumed-cosine-6f4e202-run-4",
+        "full-disk-trained-judged-resumed-cosine-6f4e202-run-5",
+        "full-disk-trained-judged-resumed-cosine-6f4e202-run-6",
+        "full-disk-trained-judged-resumed-cosine-6f4e202-run-7",
+        "full-disk-trained-judged-resumed-cosine-6f4e202-run-8",
+        "full-disk-trained-judged-resumed-cosine-6f4e202-run-9",
+        "full-disk-trained-judged-resumed-cosine-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "full-disk-trained-judged-resumed-cosine",
+      "property": "n5-clean-means-all-was-seen",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "full-disk-trained-judged-resumed-cosine-6f4e202-run-1",
+        "full-disk-trained-judged-resumed-cosine-6f4e202-run-2",
+        "full-disk-trained-judged-resumed-cosine-6f4e202-run-3",
+        "full-disk-trained-judged-resumed-cosine-6f4e202-run-4",
+        "full-disk-trained-judged-resumed-cosine-6f4e202-run-5",
+        "full-disk-trained-judged-resumed-cosine-6f4e202-run-6",
+        "full-disk-trained-judged-resumed-cosine-6f4e202-run-7",
+        "full-disk-trained-judged-resumed-cosine-6f4e202-run-8",
+        "full-disk-trained-judged-resumed-cosine-6f4e202-run-9",
+        "full-disk-trained-judged-resumed-cosine-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "no-faults-resumed-three-times-cosine",
+      "property": "n2-resumed-as-uninterrupted",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "no-faults-resumed-three-times-cosine-6f4e202-run-1",
+        "no-faults-resumed-three-times-cosine-6f4e202-run-2",
+        "no-faults-resumed-three-times-cosine-6f4e202-run-3",
+        "no-faults-resumed-three-times-cosine-6f4e202-run-4",
+        "no-faults-resumed-three-times-cosine-6f4e202-run-5",
+        "no-faults-resumed-three-times-cosine-6f4e202-run-6",
+        "no-faults-resumed-three-times-cosine-6f4e202-run-7",
+        "no-faults-resumed-three-times-cosine-6f4e202-run-8",
+        "no-faults-resumed-three-times-cosine-6f4e202-run-9",
+        "no-faults-resumed-three-times-cosine-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "no-faults-two-resumes-two-names-cosine",
+      "property": "n2-resumed-as-uninterrupted",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "no-faults-two-resumes-two-names-cosine-6f4e202-run-1",
+        "no-faults-two-resumes-two-names-cosine-6f4e202-run-2",
+        "no-faults-two-resumes-two-names-cosine-6f4e202-run-3",
+        "no-faults-two-resumes-two-names-cosine-6f4e202-run-4",
+        "no-faults-two-resumes-two-names-cosine-6f4e202-run-5",
+        "no-faults-two-resumes-two-names-cosine-6f4e202-run-6",
+        "no-faults-two-resumes-two-names-cosine-6f4e202-run-7",
+        "no-faults-two-resumes-two-names-cosine-6f4e202-run-8",
+        "no-faults-two-resumes-two-names-cosine-6f4e202-run-9",
+        "no-faults-two-resumes-two-names-cosine-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "readers-analyzed-then-resumed-2",
+      "property": "n1-final-name-is-complete",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "readers-analyzed-then-resumed-2-6f4e202-run-1",
+        "readers-analyzed-then-resumed-2-6f4e202-run-2",
+        "readers-analyzed-then-resumed-2-6f4e202-run-3",
+        "readers-analyzed-then-resumed-2-6f4e202-run-4",
+        "readers-analyzed-then-resumed-2-6f4e202-run-5",
+        "readers-analyzed-then-resumed-2-6f4e202-run-6",
+        "readers-analyzed-then-resumed-2-6f4e202-run-7",
+        "readers-analyzed-then-resumed-2-6f4e202-run-8",
+        "readers-analyzed-then-resumed-2-6f4e202-run-9",
+        "readers-analyzed-then-resumed-2-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "readers-analyzed-then-resumed-3",
+      "property": "n4-missing-steps-are-counted",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "readers-analyzed-then-resumed-3-6f4e202-run-1",
+        "readers-analyzed-then-resumed-3-6f4e202-run-2",
+        "readers-analyzed-then-resumed-3-6f4e202-run-3",
+        "readers-analyzed-then-resumed-3-6f4e202-run-4",
+        "readers-analyzed-then-resumed-3-6f4e202-run-5",
+        "readers-analyzed-then-resumed-3-6f4e202-run-6",
+        "readers-analyzed-then-resumed-3-6f4e202-run-7",
+        "readers-analyzed-then-resumed-3-6f4e202-run-8",
+        "readers-analyzed-then-resumed-3-6f4e202-run-9",
+        "readers-analyzed-then-resumed-3-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "readers-analyzed-then-resumed-4",
+      "property": "n4-missing-steps-are-counted",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "readers-analyzed-then-resumed-4-6f4e202-run-1",
+        "readers-analyzed-then-resumed-4-6f4e202-run-2",
+        "readers-analyzed-then-resumed-4-6f4e202-run-3",
+        "readers-analyzed-then-resumed-4-6f4e202-run-4",
+        "readers-analyzed-then-resumed-4-6f4e202-run-5",
+        "readers-analyzed-then-resumed-4-6f4e202-run-6",
+        "readers-analyzed-then-resumed-4-6f4e202-run-7",
+        "readers-analyzed-then-resumed-4-6f4e202-run-8",
+        "readers-analyzed-then-resumed-4-6f4e202-run-9",
+        "readers-analyzed-then-resumed-4-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "readers-analyzed-then-resumed-4",
+      "property": "n5-clean-means-all-was-seen",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "readers-analyzed-then-resumed-4-6f4e202-run-1",
+        "readers-analyzed-then-resumed-4-6f4e202-run-2",
+        "readers-analyzed-then-resumed-4-6f4e202-run-3",
+        "readers-analyzed-then-resumed-4-6f4e202-run-4",
+        "readers-analyzed-then-resumed-4-6f4e202-run-5",
+        "readers-analyzed-then-resumed-4-6f4e202-run-6",
+        "readers-analyzed-then-resumed-4-6f4e202-run-7",
+        "readers-analyzed-then-resumed-4-6f4e202-run-8",
+        "readers-analyzed-then-resumed-4-6f4e202-run-9",
+        "readers-analyzed-then-resumed-4-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "readers-analyzed-then-resumed-5",
+      "property": "n5-clean-means-all-was-seen",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "readers-analyzed-then-resumed-5-6f4e202-run-1",
+        "readers-analyzed-then-resumed-5-6f4e202-run-2",
+        "readers-analyzed-then-resumed-5-6f4e202-run-3",
+        "readers-analyzed-then-resumed-5-6f4e202-run-4",
+        "readers-analyzed-then-resumed-5-6f4e202-run-5",
+        "readers-analyzed-then-resumed-5-6f4e202-run-6",
+        "readers-analyzed-then-resumed-5-6f4e202-run-7",
+        "readers-analyzed-then-resumed-5-6f4e202-run-8",
+        "readers-analyzed-then-resumed-5-6f4e202-run-9",
+        "readers-analyzed-then-resumed-5-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "readers-analyzed-then-resumed",
+      "property": "n1-final-name-is-complete",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "readers-analyzed-then-resumed-6f4e202-run-1",
+        "readers-analyzed-then-resumed-6f4e202-run-2",
+        "readers-analyzed-then-resumed-6f4e202-run-3",
+        "readers-analyzed-then-resumed-6f4e202-run-4",
+        "readers-analyzed-then-resumed-6f4e202-run-5",
+        "readers-analyzed-then-resumed-6f4e202-run-6",
+        "readers-analyzed-then-resumed-6f4e202-run-7",
+        "readers-analyzed-then-resumed-6f4e202-run-8",
+        "readers-analyzed-then-resumed-6f4e202-run-9",
+        "readers-analyzed-then-resumed-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "readers-analyzed-then-resumed",
+      "property": "n4-missing-steps-are-counted",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "readers-analyzed-then-resumed-6f4e202-run-1",
+        "readers-analyzed-then-resumed-6f4e202-run-2",
+        "readers-analyzed-then-resumed-6f4e202-run-3",
+        "readers-analyzed-then-resumed-6f4e202-run-4",
+        "readers-analyzed-then-resumed-6f4e202-run-5",
+        "readers-analyzed-then-resumed-6f4e202-run-6",
+        "readers-analyzed-then-resumed-6f4e202-run-7",
+        "readers-analyzed-then-resumed-6f4e202-run-8",
+        "readers-analyzed-then-resumed-6f4e202-run-9",
+        "readers-analyzed-then-resumed-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "readers-analyzed-while-it-trains",
+      "property": "n5-clean-means-all-was-seen",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "readers-analyzed-while-it-trains-6f4e202-run-1",
+        "readers-analyzed-while-it-trains-6f4e202-run-2",
+        "readers-analyzed-while-it-trains-6f4e202-run-3",
+        "readers-analyzed-while-it-trains-6f4e202-run-4",
+        "readers-analyzed-while-it-trains-6f4e202-run-5",
+        "readers-analyzed-while-it-trains-6f4e202-run-6",
+        "readers-analyzed-while-it-trains-6f4e202-run-7",
+        "readers-analyzed-while-it-trains-6f4e202-run-8",
+        "readers-analyzed-while-it-trains-6f4e202-run-9",
+        "readers-analyzed-while-it-trains-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "readers-two-analyses",
+      "property": "n5-clean-means-all-was-seen",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "readers-two-analyses-6f4e202-run-1",
+        "readers-two-analyses-6f4e202-run-2",
+        "readers-two-analyses-6f4e202-run-3",
+        "readers-two-analyses-6f4e202-run-4",
+        "readers-two-analyses-6f4e202-run-5",
+        "readers-two-analyses-6f4e202-run-6",
+        "readers-two-analyses-6f4e202-run-7",
+        "readers-two-analyses-6f4e202-run-8",
+        "readers-two-analyses-6f4e202-run-9",
+        "readers-two-analyses-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "resumed-again-ends-error-cosine",
+      "property": "n2-resumed-as-uninterrupted",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "resumed-again-ends-error-cosine-6f4e202-run-1",
+        "resumed-again-ends-error-cosine-6f4e202-run-2",
+        "resumed-again-ends-error-cosine-6f4e202-run-3",
+        "resumed-again-ends-error-cosine-6f4e202-run-4",
+        "resumed-again-ends-error-cosine-6f4e202-run-5",
+        "resumed-again-ends-error-cosine-6f4e202-run-6",
+        "resumed-again-ends-error-cosine-6f4e202-run-7",
+        "resumed-again-ends-error-cosine-6f4e202-run-8",
+        "resumed-again-ends-error-cosine-6f4e202-run-9",
+        "resumed-again-ends-error-cosine-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "resumed-again-ends-interrupt-cosine",
+      "property": "n2-resumed-as-uninterrupted",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "resumed-again-ends-interrupt-cosine-6f4e202-run-1",
+        "resumed-again-ends-interrupt-cosine-6f4e202-run-2",
+        "resumed-again-ends-interrupt-cosine-6f4e202-run-3",
+        "resumed-again-ends-interrupt-cosine-6f4e202-run-4",
+        "resumed-again-ends-interrupt-cosine-6f4e202-run-5",
+        "resumed-again-ends-interrupt-cosine-6f4e202-run-6",
+        "resumed-again-ends-interrupt-cosine-6f4e202-run-7",
+        "resumed-again-ends-interrupt-cosine-6f4e202-run-8",
+        "resumed-again-ends-interrupt-cosine-6f4e202-run-9",
+        "resumed-again-ends-interrupt-cosine-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "resumed-again-ends-interrupt",
+      "property": "n4-missing-steps-are-counted",
+      "verdict": "discrepancy",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "pass",
+      "observations": [
+        "resumed-again-ends-interrupt-6f4e202-run-1",
+        "resumed-again-ends-interrupt-6f4e202-run-2",
+        "resumed-again-ends-interrupt-6f4e202-run-3",
+        "resumed-again-ends-interrupt-6f4e202-run-4",
+        "resumed-again-ends-interrupt-6f4e202-run-5",
+        "resumed-again-ends-interrupt-6f4e202-run-6",
+        "resumed-again-ends-interrupt-6f4e202-run-7",
+        "resumed-again-ends-interrupt-6f4e202-run-8",
+        "resumed-again-ends-interrupt-6f4e202-run-9",
+        "resumed-again-ends-interrupt-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "resumed-again-ends-interrupt",
+      "property": "outcome",
+      "verdict": "discrepancy",
+      "predicted": "1:killed 2:0 3:killed again:ok/3-5/lost-0/none more:running/-/lost-0/- r:error/0-2/lost-0/-",
+      "observed": "1:killed 2:0 3:killed again:ok/5/lost-0/none more:running/-/lost-0/- r:running/0-2/lost-0/-",
+      "observations": [
+        "resumed-again-ends-interrupt-6f4e202-run-1",
+        "resumed-again-ends-interrupt-6f4e202-run-2",
+        "resumed-again-ends-interrupt-6f4e202-run-3",
+        "resumed-again-ends-interrupt-6f4e202-run-4",
+        "resumed-again-ends-interrupt-6f4e202-run-5",
+        "resumed-again-ends-interrupt-6f4e202-run-6",
+        "resumed-again-ends-interrupt-6f4e202-run-7",
+        "resumed-again-ends-interrupt-6f4e202-run-8",
+        "resumed-again-ends-interrupt-6f4e202-run-9",
+        "resumed-again-ends-interrupt-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "resumed-again-from-the-first-again-cosine",
+      "property": "n2-resumed-as-uninterrupted",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "resumed-again-from-the-first-again-cosine-6f4e202-run-1",
+        "resumed-again-from-the-first-again-cosine-6f4e202-run-2",
+        "resumed-again-from-the-first-again-cosine-6f4e202-run-3",
+        "resumed-again-from-the-first-again-cosine-6f4e202-run-4",
+        "resumed-again-from-the-first-again-cosine-6f4e202-run-5",
+        "resumed-again-from-the-first-again-cosine-6f4e202-run-6",
+        "resumed-again-from-the-first-again-cosine-6f4e202-run-7",
+        "resumed-again-from-the-first-again-cosine-6f4e202-run-8",
+        "resumed-again-from-the-first-again-cosine-6f4e202-run-9",
+        "resumed-again-from-the-first-again-cosine-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "resumed-again-not-ended-cosine",
+      "property": "n2-resumed-as-uninterrupted",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "resumed-again-not-ended-cosine-6f4e202-run-1",
+        "resumed-again-not-ended-cosine-6f4e202-run-2",
+        "resumed-again-not-ended-cosine-6f4e202-run-3",
+        "resumed-again-not-ended-cosine-6f4e202-run-4",
+        "resumed-again-not-ended-cosine-6f4e202-run-5",
+        "resumed-again-not-ended-cosine-6f4e202-run-6",
+        "resumed-again-not-ended-cosine-6f4e202-run-7",
+        "resumed-again-not-ended-cosine-6f4e202-run-8",
+        "resumed-again-not-ended-cosine-6f4e202-run-9",
+        "resumed-again-not-ended-cosine-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "resumed-again-not-ended-from-a-step-cosine",
+      "property": "n2-resumed-as-uninterrupted",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "resumed-again-not-ended-from-a-step-cosine-6f4e202-run-1",
+        "resumed-again-not-ended-from-a-step-cosine-6f4e202-run-2",
+        "resumed-again-not-ended-from-a-step-cosine-6f4e202-run-3",
+        "resumed-again-not-ended-from-a-step-cosine-6f4e202-run-4",
+        "resumed-again-not-ended-from-a-step-cosine-6f4e202-run-5",
+        "resumed-again-not-ended-from-a-step-cosine-6f4e202-run-6",
+        "resumed-again-not-ended-from-a-step-cosine-6f4e202-run-7",
+        "resumed-again-not-ended-from-a-step-cosine-6f4e202-run-8",
+        "resumed-again-not-ended-from-a-step-cosine-6f4e202-run-9",
+        "resumed-again-not-ended-from-a-step-cosine-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "resumed-again-not-ended-from-a-step-cosine",
+      "property": "n4-missing-steps-are-counted",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "resumed-again-not-ended-from-a-step-cosine-6f4e202-run-1",
+        "resumed-again-not-ended-from-a-step-cosine-6f4e202-run-2",
+        "resumed-again-not-ended-from-a-step-cosine-6f4e202-run-3",
+        "resumed-again-not-ended-from-a-step-cosine-6f4e202-run-4",
+        "resumed-again-not-ended-from-a-step-cosine-6f4e202-run-5",
+        "resumed-again-not-ended-from-a-step-cosine-6f4e202-run-6",
+        "resumed-again-not-ended-from-a-step-cosine-6f4e202-run-7",
+        "resumed-again-not-ended-from-a-step-cosine-6f4e202-run-8",
+        "resumed-again-not-ended-from-a-step-cosine-6f4e202-run-9",
+        "resumed-again-not-ended-from-a-step-cosine-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "two-writers-one-name-a-little-later-3",
+      "property": "n4-missing-steps-are-counted",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "two-writers-one-name-a-little-later-3-6f4e202-run-1",
+        "two-writers-one-name-a-little-later-3-6f4e202-run-2",
+        "two-writers-one-name-a-little-later-3-6f4e202-run-3",
+        "two-writers-one-name-a-little-later-3-6f4e202-run-4",
+        "two-writers-one-name-a-little-later-3-6f4e202-run-5",
+        "two-writers-one-name-a-little-later-3-6f4e202-run-6",
+        "two-writers-one-name-a-little-later-3-6f4e202-run-7",
+        "two-writers-one-name-a-little-later-3-6f4e202-run-8",
+        "two-writers-one-name-a-little-later-3-6f4e202-run-9",
+        "two-writers-one-name-a-little-later-3-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "two-writers-one-name-a-little-later-cosine-2",
+      "property": "n2-resumed-as-uninterrupted",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "two-writers-one-name-a-little-later-cosine-2-6f4e202-run-1",
+        "two-writers-one-name-a-little-later-cosine-2-6f4e202-run-2",
+        "two-writers-one-name-a-little-later-cosine-2-6f4e202-run-3",
+        "two-writers-one-name-a-little-later-cosine-2-6f4e202-run-4",
+        "two-writers-one-name-a-little-later-cosine-2-6f4e202-run-5",
+        "two-writers-one-name-a-little-later-cosine-2-6f4e202-run-6",
+        "two-writers-one-name-a-little-later-cosine-2-6f4e202-run-7",
+        "two-writers-one-name-a-little-later-cosine-2-6f4e202-run-8",
+        "two-writers-one-name-a-little-later-cosine-2-6f4e202-run-9",
+        "two-writers-one-name-a-little-later-cosine-2-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "two-writers-one-name-a-little-later-cosine-2",
+      "property": "n4-missing-steps-are-counted",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "two-writers-one-name-a-little-later-cosine-2-6f4e202-run-1",
+        "two-writers-one-name-a-little-later-cosine-2-6f4e202-run-2",
+        "two-writers-one-name-a-little-later-cosine-2-6f4e202-run-3",
+        "two-writers-one-name-a-little-later-cosine-2-6f4e202-run-4",
+        "two-writers-one-name-a-little-later-cosine-2-6f4e202-run-5",
+        "two-writers-one-name-a-little-later-cosine-2-6f4e202-run-6",
+        "two-writers-one-name-a-little-later-cosine-2-6f4e202-run-7",
+        "two-writers-one-name-a-little-later-cosine-2-6f4e202-run-8",
+        "two-writers-one-name-a-little-later-cosine-2-6f4e202-run-9",
+        "two-writers-one-name-a-little-later-cosine-2-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "two-writers-one-name-a-little-later-cosine-3",
+      "property": "n2-resumed-as-uninterrupted",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "two-writers-one-name-a-little-later-cosine-3-6f4e202-run-1",
+        "two-writers-one-name-a-little-later-cosine-3-6f4e202-run-2",
+        "two-writers-one-name-a-little-later-cosine-3-6f4e202-run-3",
+        "two-writers-one-name-a-little-later-cosine-3-6f4e202-run-4",
+        "two-writers-one-name-a-little-later-cosine-3-6f4e202-run-5",
+        "two-writers-one-name-a-little-later-cosine-3-6f4e202-run-6",
+        "two-writers-one-name-a-little-later-cosine-3-6f4e202-run-7",
+        "two-writers-one-name-a-little-later-cosine-3-6f4e202-run-8",
+        "two-writers-one-name-a-little-later-cosine-3-6f4e202-run-9",
+        "two-writers-one-name-a-little-later-cosine-3-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "two-writers-one-name-a-little-later-cosine-3",
+      "property": "n4-missing-steps-are-counted",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "two-writers-one-name-a-little-later-cosine-3-6f4e202-run-1",
+        "two-writers-one-name-a-little-later-cosine-3-6f4e202-run-2",
+        "two-writers-one-name-a-little-later-cosine-3-6f4e202-run-3",
+        "two-writers-one-name-a-little-later-cosine-3-6f4e202-run-4",
+        "two-writers-one-name-a-little-later-cosine-3-6f4e202-run-5",
+        "two-writers-one-name-a-little-later-cosine-3-6f4e202-run-6",
+        "two-writers-one-name-a-little-later-cosine-3-6f4e202-run-7",
+        "two-writers-one-name-a-little-later-cosine-3-6f4e202-run-8",
+        "two-writers-one-name-a-little-later-cosine-3-6f4e202-run-9",
+        "two-writers-one-name-a-little-later-cosine-3-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "two-writers-one-name-a-little-later-cosine-4",
+      "property": "n2-resumed-as-uninterrupted",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "two-writers-one-name-a-little-later-cosine-4-6f4e202-run-1",
+        "two-writers-one-name-a-little-later-cosine-4-6f4e202-run-2",
+        "two-writers-one-name-a-little-later-cosine-4-6f4e202-run-3",
+        "two-writers-one-name-a-little-later-cosine-4-6f4e202-run-4",
+        "two-writers-one-name-a-little-later-cosine-4-6f4e202-run-5",
+        "two-writers-one-name-a-little-later-cosine-4-6f4e202-run-6",
+        "two-writers-one-name-a-little-later-cosine-4-6f4e202-run-7",
+        "two-writers-one-name-a-little-later-cosine-4-6f4e202-run-8",
+        "two-writers-one-name-a-little-later-cosine-4-6f4e202-run-9",
+        "two-writers-one-name-a-little-later-cosine-4-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "two-writers-one-name-a-little-later-cosine",
+      "property": "n2-resumed-as-uninterrupted",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "two-writers-one-name-a-little-later-cosine-6f4e202-run-1",
+        "two-writers-one-name-a-little-later-cosine-6f4e202-run-2",
+        "two-writers-one-name-a-little-later-cosine-6f4e202-run-3",
+        "two-writers-one-name-a-little-later-cosine-6f4e202-run-4",
+        "two-writers-one-name-a-little-later-cosine-6f4e202-run-5",
+        "two-writers-one-name-a-little-later-cosine-6f4e202-run-6",
+        "two-writers-one-name-a-little-later-cosine-6f4e202-run-7",
+        "two-writers-one-name-a-little-later-cosine-6f4e202-run-8",
+        "two-writers-one-name-a-little-later-cosine-6f4e202-run-9",
+        "two-writers-one-name-a-little-later-cosine-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "two-writers-one-name-a-little-later",
+      "property": "n4-missing-steps-are-counted",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "two-writers-one-name-a-little-later-6f4e202-run-1",
+        "two-writers-one-name-a-little-later-6f4e202-run-2",
+        "two-writers-one-name-a-little-later-6f4e202-run-3",
+        "two-writers-one-name-a-little-later-6f4e202-run-4",
+        "two-writers-one-name-a-little-later-6f4e202-run-5",
+        "two-writers-one-name-a-little-later-6f4e202-run-6",
+        "two-writers-one-name-a-little-later-6f4e202-run-7",
+        "two-writers-one-name-a-little-later-6f4e202-run-8",
+        "two-writers-one-name-a-little-later-6f4e202-run-9",
+        "two-writers-one-name-a-little-later-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "two-writers-two-names-cosine",
+      "property": "n2-resumed-as-uninterrupted",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "two-writers-two-names-cosine-6f4e202-run-1",
+        "two-writers-two-names-cosine-6f4e202-run-2",
+        "two-writers-two-names-cosine-6f4e202-run-3",
+        "two-writers-two-names-cosine-6f4e202-run-4",
+        "two-writers-two-names-cosine-6f4e202-run-5",
+        "two-writers-two-names-cosine-6f4e202-run-6",
+        "two-writers-two-names-cosine-6f4e202-run-7",
+        "two-writers-two-names-cosine-6f4e202-run-8",
+        "two-writers-two-names-cosine-6f4e202-run-9",
+        "two-writers-two-names-cosine-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "two-writers-two-names-cosine",
+      "property": "n4-missing-steps-are-counted",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "two-writers-two-names-cosine-6f4e202-run-1",
+        "two-writers-two-names-cosine-6f4e202-run-2",
+        "two-writers-two-names-cosine-6f4e202-run-3",
+        "two-writers-two-names-cosine-6f4e202-run-4",
+        "two-writers-two-names-cosine-6f4e202-run-5",
+        "two-writers-two-names-cosine-6f4e202-run-6",
+        "two-writers-two-names-cosine-6f4e202-run-7",
+        "two-writers-two-names-cosine-6f4e202-run-8",
+        "two-writers-two-names-cosine-6f4e202-run-9",
+        "two-writers-two-names-cosine-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "two-writers-two-names",
+      "property": "n4-missing-steps-are-counted",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "two-writers-two-names-6f4e202-run-1",
+        "two-writers-two-names-6f4e202-run-2",
+        "two-writers-two-names-6f4e202-run-3",
+        "two-writers-two-names-6f4e202-run-4",
+        "two-writers-two-names-6f4e202-run-5",
+        "two-writers-two-names-6f4e202-run-6",
+        "two-writers-two-names-6f4e202-run-7",
+        "two-writers-two-names-6f4e202-run-8",
+        "two-writers-two-names-6f4e202-run-9",
+        "two-writers-two-names-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "two-writers-two-resumes-of-one-run-cosine",
+      "property": "n2-resumed-as-uninterrupted",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "two-writers-two-resumes-of-one-run-cosine-6f4e202-run-1",
+        "two-writers-two-resumes-of-one-run-cosine-6f4e202-run-2",
+        "two-writers-two-resumes-of-one-run-cosine-6f4e202-run-3",
+        "two-writers-two-resumes-of-one-run-cosine-6f4e202-run-4",
+        "two-writers-two-resumes-of-one-run-cosine-6f4e202-run-5",
+        "two-writers-two-resumes-of-one-run-cosine-6f4e202-run-6",
+        "two-writers-two-resumes-of-one-run-cosine-6f4e202-run-7",
+        "two-writers-two-resumes-of-one-run-cosine-6f4e202-run-8",
+        "two-writers-two-resumes-of-one-run-cosine-6f4e202-run-9",
+        "two-writers-two-resumes-of-one-run-cosine-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "two-writers-two-resumes-of-one-run-cosine",
+      "property": "n6-one-run-per-directory",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "two-writers-two-resumes-of-one-run-cosine-6f4e202-run-1",
+        "two-writers-two-resumes-of-one-run-cosine-6f4e202-run-2",
+        "two-writers-two-resumes-of-one-run-cosine-6f4e202-run-3",
+        "two-writers-two-resumes-of-one-run-cosine-6f4e202-run-4",
+        "two-writers-two-resumes-of-one-run-cosine-6f4e202-run-5",
+        "two-writers-two-resumes-of-one-run-cosine-6f4e202-run-6",
+        "two-writers-two-resumes-of-one-run-cosine-6f4e202-run-7",
+        "two-writers-two-resumes-of-one-run-cosine-6f4e202-run-8",
+        "two-writers-two-resumes-of-one-run-cosine-6f4e202-run-9",
+        "two-writers-two-resumes-of-one-run-cosine-6f4e202-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "two-writers-two-resumes-of-one-run",
+      "property": "n6-one-run-per-directory",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "two-writers-two-resumes-of-one-run-6f4e202-run-1",
+        "two-writers-two-resumes-of-one-run-6f4e202-run-2",
+        "two-writers-two-resumes-of-one-run-6f4e202-run-3",
+        "two-writers-two-resumes-of-one-run-6f4e202-run-4",
+        "two-writers-two-resumes-of-one-run-6f4e202-run-5",
+        "two-writers-two-resumes-of-one-run-6f4e202-run-6",
+        "two-writers-two-resumes-of-one-run-6f4e202-run-7",
+        "two-writers-two-resumes-of-one-run-6f4e202-run-8",
+        "two-writers-two-resumes-of-one-run-6f4e202-run-9",
+        "two-writers-two-resumes-of-one-run-6f4e202-run-10"
+      ]
+    }
+  ],
+  "platforms": [
+    {
+      "platform": "linux-x86_64",
+      "binary_sha256": "a7e0f09ead2862f301cf8caaaa829aec2f18eedfdf491c1c56da2218000c826f",
+      "archive_sha256": "3dc148815cf969fdf4be613b792eb3105b24125230b31765f52ad53fa976d568",
+      "runs_expected": 590,
+      "runs_compared": 590,
+      "verdicts": {
+        "agree": 7350,
+        "reproduced": 420,
+        "discrepancy": 70,
+        "not_observable": 0,
+        "not_exercised": 2190
+      },
+      "scenarios": [
+        {
+          "scenario": "adapters-one-adapter-one-name-2",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "adapters-one-adapter-one-name",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "adapters-one-adapter-two-names",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 110,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "adapters-three-at-once",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "adapters-two-adapters-one-name-2",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "adapters-two-adapters-one-name-3",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "adapters-two-adapters-one-name",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 110,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "adapters-two-adapters-two-names-2",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "adapters-two-adapters-two-names",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "full-disk-analyzed-afterwards-cosine-2",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 110,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "full-disk-analyzed-afterwards-cosine-3",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "full-disk-analyzed-afterwards-cosine",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 110,
+            "reproduced": 20,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "full-disk-analyzed-afterwards",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 110,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 60
+          }
+        },
+        {
+          "scenario": "full-disk-resumed-cosine",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 90,
+            "reproduced": 10,
+            "discrepancy": 30,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "full-disk-resumed",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 110,
+            "reproduced": 0,
+            "discrepancy": 20,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "full-disk-trained-judged-resumed-cosine-2",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 20,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "full-disk-trained-judged-resumed-cosine",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 30,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "full-disk-trained-judged-resumed",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "full-disk-two-at-once-cosine",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 110,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 60
+          }
+        },
+        {
+          "scenario": "no-faults-resumed-three-times-cosine",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "no-faults-resumed-three-times",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "no-faults-three-trainings-cosine",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "no-faults-trained-beside-a-registration-cosine",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "no-faults-two-resumes-two-names-cosine",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "no-faults-two-resumes-two-names",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "readers-a-resumed-run-analyzed",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "readers-analyzed-near-the-end",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "readers-analyzed-then-resumed-2",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "readers-analyzed-then-resumed-3",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "readers-analyzed-then-resumed-4",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 20,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "readers-analyzed-then-resumed-5",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "readers-analyzed-then-resumed",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 110,
+            "reproduced": 20,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "readers-analyzed-while-it-trains",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "readers-two-analyses",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "resumed-again-ends-error-cosine",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "resumed-again-ends-interrupt-cosine",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "resumed-again-ends-interrupt",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 20,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "resumed-again-ends-max-steps",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "resumed-again-from-the-first-again-cosine",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "resumed-again-from-the-first-again",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "resumed-again-not-ended-cosine",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "resumed-again-not-ended-from-a-step-cosine",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 20,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "resumed-again-not-ended-from-a-step",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "resumed-again-not-ended",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "two-writers-one-name-a-little-later-2",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "two-writers-one-name-a-little-later-3",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "two-writers-one-name-a-little-later-cosine-2",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 20,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "two-writers-one-name-a-little-later-cosine-3",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 20,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "two-writers-one-name-a-little-later-cosine-4",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "two-writers-one-name-a-little-later-cosine",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-writers-one-name-a-little-later",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "two-writers-resumed-while-it-trains-cosine",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 110,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 60
+          }
+        },
+        {
+          "scenario": "two-writers-resumed-while-it-trains",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "two-writers-two-names-cosine-2",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "two-writers-two-names-cosine-3",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "two-writers-two-names-cosine",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 20,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "two-writers-two-names",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "two-writers-two-resumes-of-one-run-cosine",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 20,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "two-writers-two-resumes-of-one-run",
+          "model": "neuralsurgeon-run-6f4e202",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        }
+      ]
+    }
+  ],
+  "review_required": [
+    {
+      "who": "the NeuralSurgeon maintainer",
+      "what": "whether each predicted behaviour is the intended one, above all where a check is predicted to fail"
+    },
+    {
+      "who": "an AI agent that wrote neither the model nor the harness nor NeuralSurgeon (ADR-0071)",
+      "what": "that the runs can be reproduced, that the evidence is intact, and that the harness detects the faults it claims to"
+    }
+  ],
+  "limitations": [
+    "No status accepts a release or replaces a review. The reviews the campaign requires are not recorded here.",
+    "agrees means that every stated run is there and none differs from its prediction. It is not a proof.",
+    "A binary's digest is what the harness wrote in the observation. Nothing here ran or hashed a binary.",
+    "Observed runs are implementation tests on the stated platforms, not production observations or benchmarks."
+  ]
+}

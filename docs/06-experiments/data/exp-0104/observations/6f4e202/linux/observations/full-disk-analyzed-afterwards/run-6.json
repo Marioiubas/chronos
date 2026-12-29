@@ -1,0 +1,71 @@
+{
+ "schema": "chronos-observation/1",
+ "evidence_class": "implementation test (NeuralSurgeon, local host)",
+ "name": "full-disk-analyzed-afterwards-6f4e202-run-6",
+ "system": {
+  "name": "neuralsurgeon",
+  "revision": "6f4e202382d7b98fb6249fb90953b52b5bff42d5471436ad369a3bf9d4aab941"
+ },
+ "harness": {
+  "name": "neuralsurgeon tests/chronos-run",
+  "revision": "ba7369e2171161b165c14fc17083ce2eeb5cba788bda43e8b32c378372beb6a5"
+ },
+ "scenario": {
+  "file": "full-disk-analyzed-afterwards.json",
+  "sha256": "b4d23beb0cef68d47c6466679bae79f26d8e23ed9bf356864ea94ea656fc8f49"
+ },
+ "time_mapping": "1 tick = one step of each thread, 0.001 s on the processes' clock; the coordinator lets one thread at a time go on",
+ "injected": [
+  "full before write-final-meta 8 of command 1 at tick 42",
+  "kill after write-final-meta 8 of command 1 at tick 42"
+ ],
+ "runs": [
+  {
+   "run": 6,
+   "outcome": "1:killed 2:1 3:inconclusive r:running/0-5/lost-0/-",
+   "properties": {
+    "n1-final-name-is-complete": "pass",
+    "n2-resumed-as-uninterrupted": "not_exercised",
+    "n3-newest-complete-snapshot": "not_exercised",
+    "n4-missing-steps-are-counted": "not_exercised",
+    "n5-clean-means-all-was-seen": "not_exercised",
+    "n6-one-run-per-directory": "pass",
+    "n7-registered-is-there": "not_exercised",
+    "n8-adapter-has-its-files": "not_exercised"
+   },
+   "measurements": {
+    "commands_started": 3,
+    "processes_killed": 1,
+    "run_directories": 1,
+    "steps_trained": 8,
+    "resumed_steps_unlike": 0,
+    "adapters_registered": 0,
+    "adapters_without_files_at_the_end": 0,
+    "faults_not_struck": 0
+   }
+  }
+ ],
+ "volatile": {
+  "run_status": "success",
+  "inconclusive_because": [],
+  "outcome_seen": "1:killed 2:1 3:inconclusive r:running/0-5/lost-0/-",
+  "violations": {},
+  "exit_statuses": {
+   "1": -9,
+   "2": 1,
+   "3": 0
+  },
+  "ticks": 304,
+  "elapsed_ms": 6402,
+  "host": {
+   "system": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+   "python": "3.13.18",
+   "torch": "2.16.0+cpu"
+  },
+  "binary": {
+   "binary_sha256": "a7e0f09ead2862f301cf8caaaa829aec2f18eedfdf491c1c56da2218000c826f",
+   "archive_sha256": "3dc148815cf969fdf4be613b792eb3105b24125230b31765f52ad53fa976d568"
+  },
+  "gate_sha256": "611af103e37b94a4dab7c8541d60abe6688e1e6df6defd174587616a90303ab7"
+ }
+}

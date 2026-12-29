@@ -1,0 +1,8 @@
+{
+ "revision": "6f4e202382d7b98fb6249fb90953b52b5bff42d5471436ad369a3bf9d4aab941",
+ "source_sha256": "a7e0f09ead2862f301cf8caaaa829aec2f18eedfdf491c1c56da2218000c826f",
+ "gate_sha256": "611af103e37b94a4dab7c8541d60abe6688e1e6df6defd174587616a90303ab7",
+ "archive_sha256": "3dc148815cf969fdf4be613b792eb3105b24125230b31765f52ad53fa976d568",
+ "python": "3.13.18",
+ "torch": "2.16.0+cpu"
+}
