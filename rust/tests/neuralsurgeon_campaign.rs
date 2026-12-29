@@ -870,3 +870,45 @@ fn the_two_campaigns_are_whole() {
         }
     }
 }
+
+/// The runs of 2026-12-29 on the real program (EXP-0104), compared again with the predictions that were made before them. This
+/// holds only as long as nobody changes a prediction, a scenario, a campaign file or a run.
+#[test]
+fn the_runs_are_as_recorded() {
+    let data = "docs/06-experiments/data/exp-0104";
+    let out = Path::new(env!("CARGO_TARGET_TMPDIR")).join("neuralsurgeon-runs");
+    for (model, all) in PINS.into_iter().zip([
+        "incomplete: 590 of 590 runs compared, 10 gaps, 70 discrepancies",
+        "incomplete: 1630 of 1630 runs compared, 10 gaps, 10 discrepancies",
+    ]) {
+        let pin = pin(model);
+        let file = format!("rust/campaigns/{model}.json");
+        let observations = format!("{data}/observations/{pin}");
+        let folder = out.join(pin);
+        let done = chronos(&["campaign", &file, &observations, folder.to_str().unwrap()]);
+        let said = String::from_utf8(done.stdout).unwrap();
+        assert_eq!(done.status.code(), Some(1), "{model}: {said}");
+        assert_eq!(said.lines().last(), Some(all));
+        let made = std::fs::read_to_string(folder.join(format!("{model}-campaign.json"))).unwrap();
+        let kept = root().join(format!("{data}/results/{pin}.json"));
+        assert_eq!(made, std::fs::read_to_string(kept).unwrap(), "{model}");
+        // Every difference is in one of these scenarios, and no check fails after the repairs.
+        let differing: BTreeSet<&str> = said
+            .lines()
+            .filter(|line| line.contains(" discrepancy in "))
+            .map(|line| line.split([' ', ':']).nth(2).unwrap())
+            .collect();
+        let wanted: &[&str] = match model == PINS[0] {
+            true => &[
+                "full-disk-resumed",
+                "full-disk-resumed-cosine",
+                "resumed-again-ends-interrupt",
+            ],
+            false => &["resumed-again-ends-interrupt"],
+        };
+        assert_eq!(differing, wanted.iter().copied().collect(), "{model}");
+        let table = std::fs::read_to_string(folder.join(format!("{model}-verdicts.csv"))).unwrap();
+        let failed = table.lines().filter(|line| line.contains(",fail,")).count();
+        assert_eq!(failed, if model == PINS[0] { 420 } else { 0 }, "{model}");
+    }
+}

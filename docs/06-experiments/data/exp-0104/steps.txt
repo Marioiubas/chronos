@@ -1,0 +1,32 @@
+found same steps at the same ticks in 550 runs; not in 40
+  full-disk-resumed 10 ((31, 'n1', 'writer'), 14, 18)
+     model [((30, 'n1', 'main'), ['Wrote[command=1, path=runs/r/meta.json.tmp, content=ok 5 steps of 1, dropped 0/0/0, ok=true]']), ((31, 'n1', 'main'), ['Renamed[command=1, from=runs/r/meta.json.tmp, to=runs/r/meta.json, ok=true]']), ((32, 'n1', 'main'), ['Queued[command=1, part=1, rows=3-4, dropped=false]'])]
+     real  ['30 n1 main 1 queue-batch 1', '31 n1 writer 1 open-stats 1', '31 n1 main 1 open-meta 5', '32 n1 writer 1 write-stats 1', '32 n1 main 1 write-meta 5']
+  full-disk-resumed-cosine 10 ((46, 'n1', 'writer'), 21, 28)
+     model [((45, 'n1', 'main'), ['Renamed[command=1, from=runs/r/meta.json.tmp, to=runs/r/meta.json, ok=true]']), ((46, 'n1', 'main'), ['Queued[command=1, part=1, rows=3-4, dropped=false]']), ((47, 'n1', 'writer'), ['Opened[command=1, path=runs/r/stats/part-1.tmp]']), ((47, 'n1', 'main'), [])]
+     real  ['45 n1 main 1 queue-batch 1', '46 n1 writer 1 open-stats 1', '46 n1 main 1 open-meta 5', '47 n1 writer 1 write-stats 1', '47 n1 main 1 write-meta 5']
+  full-disk-two-at-once-cosine 10 ((44, 'n2', 'writer'), 1, 1)
+     model [((43, 'n2', 'main'), ['Opened[command=2, path=runs/q/meta.json.tmp]']), ((44, 'n2', 'main'), ['Wrote[command=2, path=runs/q/meta.json.tmp, content=error 5 steps of 2, dropped 0/0/0, ok=false]']), ((45, 'n2', 'main'), ['Exited[command=2, code=1, why=failed-at-write-final-meta]'])]
+     real  ['43 n2 main 2 queue-batch 1', '44 n2 writer 2 open-stats 1', '44 n2 main 2 exit 1']
+  resumed-again-ends-interrupt 10 ((27, 'n1', 'main'), 11, 6)
+     model [((26, 'n1', 'main'), ['Queued[command=1, part=1, rows=3-3, dropped=false]']), ((27, 'n1', 'writer'), ['Opened[command=1, path=runs/r/stats/part-1.tmp]'])]
+     real  ['26 n1 main 1 rename-snapshot 4', '27 n1 main 1 remove-snapshot 0', '28 n1 main 1 append-event 4']
+kept same steps at the same ticks in 1570 runs; not in 60
+  every-step-full-append-event 10 ((305, 'n1', 'main'), 1, 0)
+     model [((304, 'n1', 'main'), ['Loaded[command=4, path=runs/again/snapshots/state-6, ok=false]']), ((305, 'n1', 'main'), ['Exited[command=4, code=1, why=no-state-for-6]'])]
+     real  ['304 n1 main 4 exit 1']
+  every-step-full-write-findings 10 ((137, 'n2', 'main'), 0, 1)
+     model [((136, 'n1', 'main'), ['Renamed[command=2, from=runs/again/findings.json.2.tmp, to=runs/again/findings.json, ok=true]']), ((136, 'n2', 'main'), ['Exited[command=3, code=0, why=done]']), ((137, 'n1', 'main'), ['Exited[command=2, code=0, why=done]'])]
+     real  ['136 n1 main 2 rename-findings 1', '136 n2 main 3 analyze 2', '137 n1 main 2 exit 1', '137 n2 main 3 exit 1']
+  full-disk-resumed 10 ((137, 'n1', 'main'), 0, 1)
+     model [((136, 'n1', 'main'), ['Exited[command=2, code=0, why=done]'])]
+     real  ['136 n1 main 2 analyze 2', '137 n1 main 2 exit 1']
+  full-disk-resumed-cosine 10 ((143, 'n1', 'main'), 0, 1)
+     model [((142, 'n1', 'main'), ['Exited[command=2, code=0, why=done]'])]
+     real  ['142 n1 main 2 analyze 2', '143 n1 main 2 exit 1']
+  full-disk-trained-judged-resumed 10 ((331, 'n1', 'main'), 0, 1)
+     model [((330, 'n1', 'main'), ['Exited[command=3, code=0, why=done]'])]
+     real  ['330 n1 main 3 analyze 2', '331 n1 main 3 exit 1']
+  resumed-again-ends-interrupt 10 ((23, 'n1', 'main'), 12, 10)
+     model [((22, 'n1', 'main'), ['Queued[command=1, part=1, rows=3-3, dropped=false]']), ((23, 'n1', 'writer'), ['Opened[command=1, path=runs/r/stats/part-1.1.tmp]'])]
+     real  ['22 n1 main 1 optimizer-step 4', '23 n1 main 1 open-snapshot 4', '24 n1 main 1 write-snapshot 4']

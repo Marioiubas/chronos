@@ -1,0 +1,24 @@
+6f4e202 10030 Counter({'agree': 7350, 'not_exercised': 2190, 'reproduced': 420, 'discrepancy': 70}) Counter({('measurement', 'agree'): 4690, ('check', 'not_exercised'): 2190, ('check', 'agree'): 2100, ('outcome', 'agree'): 560, ('check', 'reproduced'): 420, ('outcome', 'discrepancy'): 30, ('measurement', 'discrepancy'): 30, ('check', 'discrepancy'): 10})
+   n1 {'pass': (570, 57), 'fail': (20, 2)}
+   n2 {'not_exercised': (210, 21), 'fail': (160, 16), 'pass': (220, 22)}
+   n3 {'not_exercised': (560, 56), 'pass': (30, 3)}
+   n4 {'not_exercised': (120, 12), 'fail': (140, 14), 'pass': (330, 33)}
+   n5 {'not_exercised': (230, 23), 'fail': (60, 6), 'pass': (300, 30)}
+   n6 {'not_exercised': (90, 9), 'pass': (480, 48), 'fail': (20, 2)}
+   n7 {'pass': (90, 9), 'fail': (10, 1), 'not_exercised': (490, 49)}
+   n8 {'pass': (90, 9), 'fail': (10, 1), 'not_exercised': (490, 49)}
+  failing scenarios 31
+  differ between runs []
+  no fault 6 {'no-faults-two-resumes-two-names-cosine': {'n2'}, 'no-faults-resumed-three-times-cosine': {'n2'}}
+afa2700 29340 Counter({'agree': 22890, 'not_exercised': 6440, 'discrepancy': 10}) Counter({('measurement', 'agree'): 14670, ('check', 'agree'): 6600, ('check', 'not_exercised'): 6440, ('outcome', 'agree'): 1620, ('outcome', 'discrepancy'): 10})
+   n1 {'pass': (1620, 162), 'not_exercised': (10, 1)}
+   n2 {'not_exercised': (900, 90), 'pass': (730, 73)}
+   n3 {'not_exercised': (1560, 156), 'pass': (70, 7)}
+   n4 {'not_exercised': (510, 51), 'pass': (1120, 112)}
+   n5 {'not_exercised': (570, 57), 'pass': (1060, 106)}
+   n6 {'not_exercised': (330, 33), 'pass': (1300, 130)}
+   n7 {'pass': (350, 35), 'not_exercised': (1280, 128)}
+   n8 {'pass': (350, 35), 'not_exercised': (1280, 128)}
+  failing scenarios 0
+  differ between runs []
+  no fault 6 {}

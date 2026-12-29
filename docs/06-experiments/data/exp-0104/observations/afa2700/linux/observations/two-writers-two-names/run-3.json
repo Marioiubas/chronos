@@ -1,0 +1,72 @@
+{
+ "schema": "chronos-observation/1",
+ "evidence_class": "implementation test (NeuralSurgeon, local host)",
+ "name": "two-writers-two-names-afa2700-run-3",
+ "system": {
+  "name": "neuralsurgeon",
+  "revision": "afa2700607fc973e22392ae176049125bf2dc26c5e097710320e804e12c0b590"
+ },
+ "harness": {
+  "name": "neuralsurgeon tests/chronos-run",
+  "revision": "ba7369e2171161b165c14fc17083ce2eeb5cba788bda43e8b32c378372beb6a5"
+ },
+ "scenario": {
+  "file": "two-writers-two-names.json",
+  "sha256": "2726e206078c11385e25ddc11f7638bca17d7661387b7d62eab3973734032944"
+ },
+ "time_mapping": "1 tick = one step of each thread, 1 s on the processes' clock; the coordinator lets one thread at a time go on",
+ "injected": [
+  "kill before write-snapshot 4 of command 1 at tick 24",
+  "kill after open-scalars 2 of command 2 at tick 44"
+ ],
+ "runs": [
+  {
+   "run": 3,
+   "outcome": "1:killed 2:killed 3:0 again:ok/3-7/lost-0/none q:running/0-5/lost-0/- r:running/0-2/lost-0/-",
+   "properties": {
+    "n1-final-name-is-complete": "pass",
+    "n2-resumed-as-uninterrupted": "pass",
+    "n3-newest-complete-snapshot": "not_exercised",
+    "n4-missing-steps-are-counted": "pass",
+    "n5-clean-means-all-was-seen": "pass",
+    "n6-one-run-per-directory": "pass",
+    "n7-registered-is-there": "not_exercised",
+    "n8-adapter-has-its-files": "not_exercised"
+   },
+   "measurements": {
+    "commands_started": 3,
+    "processes_killed": 2,
+    "run_directories": 3,
+    "steps_trained": 18,
+    "resumed_steps_unlike": 0,
+    "adapters_registered": 0,
+    "adapters_without_files_at_the_end": 0,
+    "faults_not_struck": 0,
+    "partial_findings_excused": 0
+   }
+  }
+ ],
+ "volatile": {
+  "run_status": "success",
+  "inconclusive_because": [],
+  "outcome_seen": "1:killed 2:killed 3:0 again:ok/3-7/lost-0/none q:running/0-5/lost-0/- r:running/0-2/lost-0/-",
+  "violations": {},
+  "exit_statuses": {
+   "1": -9,
+   "2": -9,
+   "3": 0
+  },
+  "ticks": 247,
+  "elapsed_ms": 8716,
+  "host": {
+   "system": "Linux-6.18.44-fc-v5796-x86_64-with-glibc2.39",
+   "python": "3.13.18",
+   "torch": "2.16.0+cpu"
+  },
+  "binary": {
+   "binary_sha256": "b2d195a2b6e9dc08c82615fcc3840ea0703af5a5f6aad3783f086d6126442141",
+   "archive_sha256": "5cb315599a4209ff7d54f5c61ae4174a1e7a83adff53174f3f32a7515021343b"
+  },
+  "gate_sha256": "611af103e37b94a4dab7c8541d60abe6688e1e6df6defd174587616a90303ab7"
+ }
+}

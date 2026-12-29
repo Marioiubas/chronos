@@ -1,0 +1,2093 @@
+{
+  "schema": "chronos-campaign-report/1",
+  "evidence_class": "comparison of a simulated result with an implementation test",
+  "name": "neuralsurgeon-run-afa2700",
+  "campaign": {
+    "file": "neuralsurgeon-run-afa2700.json",
+    "sha256": "681398e02c0f1ceb93ab9ea955896af2851d94f665861b45ed4bbc5ca858f479"
+  },
+  "written": {
+    "when": "before any run",
+    "note": "Written on 2026-12-29, before any run of these scenarios on the real program (EXP-0103). The harness had run 47 other scenarios, whose results the models had given, and cases made to test the harness itself, here and in CI (EXP-0100, EXP-0102, EXP-0103). Those runs are not part of the campaign."
+  },
+  "accepts": "nothing",
+  "system": "neuralsurgeon",
+  "system_revision": "afa2700607fc973e22392ae176049125bf2dc26c5e097710320e804e12c0b590",
+  "harness": "neuralsurgeon tests/chronos-run",
+  "harness_revision": "ba7369e2171161b165c14fc17083ce2eeb5cba788bda43e8b32c378372beb6a5",
+  "status": "incomplete",
+  "runs_expected": 1630,
+  "runs_compared": 1630,
+  "gaps": [
+    {
+      "kind": "silent",
+      "file": "linux/observations/two-writers-resumed-while-it-trains-cosine/run-1.json",
+      "why": "the model always has these here, and the run does not: n3-newest-complete-snapshot"
+    },
+    {
+      "kind": "silent",
+      "file": "linux/observations/two-writers-resumed-while-it-trains-cosine/run-2.json",
+      "why": "the model always has these here, and the run does not: n3-newest-complete-snapshot"
+    },
+    {
+      "kind": "silent",
+      "file": "linux/observations/two-writers-resumed-while-it-trains-cosine/run-3.json",
+      "why": "the model always has these here, and the run does not: n3-newest-complete-snapshot"
+    },
+    {
+      "kind": "silent",
+      "file": "linux/observations/two-writers-resumed-while-it-trains-cosine/run-4.json",
+      "why": "the model always has these here, and the run does not: n3-newest-complete-snapshot"
+    },
+    {
+      "kind": "silent",
+      "file": "linux/observations/two-writers-resumed-while-it-trains-cosine/run-5.json",
+      "why": "the model always has these here, and the run does not: n3-newest-complete-snapshot"
+    },
+    {
+      "kind": "silent",
+      "file": "linux/observations/two-writers-resumed-while-it-trains-cosine/run-6.json",
+      "why": "the model always has these here, and the run does not: n3-newest-complete-snapshot"
+    },
+    {
+      "kind": "silent",
+      "file": "linux/observations/two-writers-resumed-while-it-trains-cosine/run-7.json",
+      "why": "the model always has these here, and the run does not: n3-newest-complete-snapshot"
+    },
+    {
+      "kind": "silent",
+      "file": "linux/observations/two-writers-resumed-while-it-trains-cosine/run-8.json",
+      "why": "the model always has these here, and the run does not: n3-newest-complete-snapshot"
+    },
+    {
+      "kind": "silent",
+      "file": "linux/observations/two-writers-resumed-while-it-trains-cosine/run-9.json",
+      "why": "the model always has these here, and the run does not: n3-newest-complete-snapshot"
+    },
+    {
+      "kind": "silent",
+      "file": "linux/observations/two-writers-resumed-while-it-trains-cosine/run-10.json",
+      "why": "the model always has these here, and the run does not: n3-newest-complete-snapshot"
+    }
+  ],
+  "verdicts": {
+    "agree": 22890,
+    "reproduced": 0,
+    "discrepancy": 10,
+    "not_observable": 0,
+    "not_exercised": 6440
+  },
+  "discrepancies": 10,
+  "notable": [
+    {
+      "platform": "linux-x86_64",
+      "scenario": "resumed-again-ends-interrupt",
+      "property": "outcome",
+      "verdict": "discrepancy",
+      "predicted": "1:killed 2:0 3:killed again:ok/3-5/lost-0/none more:running/6-7/lost-0/- r:running/0-2/lost-0/-",
+      "observed": "1:killed 2:0 3:killed again:ok/5/lost-0/none more:running/6-7/lost-0/- r:running/0-2/lost-0/-",
+      "observations": [
+        "resumed-again-ends-interrupt-afa2700-run-1",
+        "resumed-again-ends-interrupt-afa2700-run-2",
+        "resumed-again-ends-interrupt-afa2700-run-3",
+        "resumed-again-ends-interrupt-afa2700-run-4",
+        "resumed-again-ends-interrupt-afa2700-run-5",
+        "resumed-again-ends-interrupt-afa2700-run-6",
+        "resumed-again-ends-interrupt-afa2700-run-7",
+        "resumed-again-ends-interrupt-afa2700-run-8",
+        "resumed-again-ends-interrupt-afa2700-run-9",
+        "resumed-again-ends-interrupt-afa2700-run-10"
+      ]
+    }
+  ],
+  "platforms": [
+    {
+      "platform": "linux-x86_64",
+      "binary_sha256": "b2d195a2b6e9dc08c82615fcc3840ea0703af5a5f6aad3783f086d6126442141",
+      "archive_sha256": "5cb315599a4209ff7d54f5c61ae4174a1e7a83adff53174f3f32a7515021343b",
+      "runs_expected": 1630,
+      "runs_compared": 1630,
+      "verdicts": {
+        "agree": 22890,
+        "reproduced": 0,
+        "discrepancy": 10,
+        "not_observable": 0,
+        "not_exercised": 6440
+      },
+      "scenarios": [
+        {
+          "scenario": "adapters-one-adapter-one-name-2",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "adapters-one-adapter-one-name",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "adapters-one-adapter-two-names",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "adapters-three-at-once",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "adapters-two-adapters-one-name-2",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "adapters-two-adapters-one-name-3",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "adapters-two-adapters-one-name",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "adapters-two-adapters-two-names-2",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "adapters-two-adapters-two-names",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "every-step-full-append-event",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "every-step-full-fill-copy",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 60
+          }
+        },
+        {
+          "scenario": "every-step-full-heartbeat",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "every-step-full-write-cache",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 60
+          }
+        },
+        {
+          "scenario": "every-step-full-write-final-meta",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 60
+          }
+        },
+        {
+          "scenario": "every-step-full-write-findings",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "every-step-full-write-meta",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 110,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 70
+          }
+        },
+        {
+          "scenario": "every-step-full-write-record",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 110,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 70
+          }
+        },
+        {
+          "scenario": "every-step-full-write-scalars",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "every-step-full-write-snapshot",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 60
+          }
+        },
+        {
+          "scenario": "every-step-full-write-state",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "every-step-full-write-stats",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "every-step-full-write-tensors",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "every-step-kill-analyze-1",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "every-step-kill-analyze-2",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "every-step-kill-analyze-3",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "every-step-kill-append-event",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "every-step-kill-claim-dir",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "every-step-kill-clear-copy",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "every-step-kill-close-events",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "every-step-kill-exit",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "every-step-kill-fill-copy",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "every-step-kill-heartbeat",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "every-step-kill-join",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "every-step-kill-list-snapshots",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "every-step-kill-load-snapshot",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "every-step-kill-load-state",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "every-step-kill-lock-1",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "every-step-kill-lock-2",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "every-step-kill-make-copy",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "every-step-kill-open-cache",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "every-step-kill-open-final-meta",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "every-step-kill-open-findings",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "every-step-kill-open-meta",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "every-step-kill-open-record",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "every-step-kill-open-scalars",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "every-step-kill-open-snapshot",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "every-step-kill-open-state",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "every-step-kill-open-stats",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "every-step-kill-open-tensors",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "every-step-kill-optimizer-step",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "every-step-kill-queue-batch",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "every-step-kill-read-cache-1",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "every-step-kill-read-cache-2",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "every-step-kill-read-findings",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "every-step-kill-read-meta",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "every-step-kill-read-record-1",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "every-step-kill-read-record-2",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "every-step-kill-read-status-1",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "every-step-kill-read-status-2",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 60
+          }
+        },
+        {
+          "scenario": "every-step-kill-read-status-3",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 60
+          }
+        },
+        {
+          "scenario": "every-step-kill-read-status-4",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "every-step-kill-read-status-5",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "every-step-kill-read-versions",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "every-step-kill-remove-files",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "every-step-kill-remove-findings-1",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "every-step-kill-remove-findings-2",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "every-step-kill-remove-findings-3",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "every-step-kill-remove-heartbeat",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "every-step-kill-remove-snapshot",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "every-step-kill-remove-state",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "every-step-kill-rename-cache",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "every-step-kill-rename-copy",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "every-step-kill-rename-final-meta",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "every-step-kill-rename-findings",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "every-step-kill-rename-meta",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "every-step-kill-rename-record",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "every-step-kill-rename-scalars",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "every-step-kill-rename-snapshot",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "every-step-kill-rename-state",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "every-step-kill-rename-stats",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "every-step-kill-rename-tensors",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "every-step-kill-scheduler-step",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "every-step-kill-unlock-1",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "every-step-kill-unlock-2",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "every-step-kill-write-cache",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "every-step-kill-write-final-meta",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "every-step-kill-write-findings",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "every-step-kill-write-meta",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "every-step-kill-write-record",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "every-step-kill-write-scalars",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "every-step-kill-write-snapshot",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "every-step-kill-write-state",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "every-step-kill-write-stats",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "every-step-kill-write-tensors",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "every-step-pause-claim-dir",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "every-step-pause-close-events",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "every-step-pause-heartbeat",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "every-step-pause-lock-1",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "every-step-pause-lock-2",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "every-step-pause-open-tensors",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "every-step-pause-read-status-1",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "every-step-pause-read-status-2",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 60
+          }
+        },
+        {
+          "scenario": "every-step-pause-read-status-3",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 60
+          }
+        },
+        {
+          "scenario": "every-step-pause-read-status-4",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "every-step-pause-read-status-5",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "every-step-pause-remove-findings-1",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "every-step-pause-remove-findings-2",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "every-step-pause-remove-findings-3",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "every-step-pause-remove-heartbeat",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "every-step-pause-rename-tensors",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "every-step-pause-unlock-1",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "every-step-pause-unlock-2",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "every-step-pause-write-tensors",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "full-disk-analyzed-afterwards-cosine-2",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 60
+          }
+        },
+        {
+          "scenario": "full-disk-analyzed-afterwards-cosine-3",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 60
+          }
+        },
+        {
+          "scenario": "full-disk-analyzed-afterwards-cosine",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 60
+          }
+        },
+        {
+          "scenario": "full-disk-analyzed-afterwards",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 60
+          }
+        },
+        {
+          "scenario": "full-disk-resumed-cosine",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "full-disk-resumed",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "full-disk-trained-judged-resumed-cosine-2",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "full-disk-trained-judged-resumed-cosine",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "full-disk-trained-judged-resumed",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "full-disk-two-at-once-cosine",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 60
+          }
+        },
+        {
+          "scenario": "no-faults-resumed-three-times-cosine",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "no-faults-resumed-three-times",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "no-faults-three-trainings-cosine",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "no-faults-trained-beside-a-registration-cosine",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "no-faults-two-resumes-two-names-cosine",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "no-faults-two-resumes-two-names",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "readers-a-resumed-run-analyzed",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "readers-analyzed-near-the-end",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "readers-analyzed-then-resumed-2",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "readers-analyzed-then-resumed-3",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "readers-analyzed-then-resumed-4",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "readers-analyzed-then-resumed-5",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "readers-analyzed-then-resumed",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "readers-analyzed-while-it-trains",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "readers-two-analyses",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "resumed-again-ends-error-cosine",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "resumed-again-ends-interrupt-cosine",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "resumed-again-ends-interrupt",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 10,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "resumed-again-ends-max-steps",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "resumed-again-from-the-first-again-cosine",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "resumed-again-from-the-first-again",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "resumed-again-not-ended-cosine",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "resumed-again-not-ended-from-a-step-cosine",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "resumed-again-not-ended-from-a-step",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "resumed-again-not-ended",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "two-writers-one-name-a-little-later-2",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "two-writers-one-name-a-little-later-3",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "two-writers-one-name-a-little-later-cosine-2",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "two-writers-one-name-a-little-later-cosine-3",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "two-writers-one-name-a-little-later-cosine-4",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "two-writers-one-name-a-little-later-cosine",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-writers-one-name-a-little-later",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "two-writers-resumed-while-it-trains-cosine",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 60
+          }
+        },
+        {
+          "scenario": "two-writers-resumed-while-it-trains",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "two-writers-two-names-cosine-2",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "two-writers-two-names-cosine-3",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "two-writers-two-names-cosine",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "two-writers-two-names",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "two-writers-two-resumes-of-one-run-cosine",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "two-writers-two-resumes-of-one-run",
+          "model": "neuralsurgeon-run-afa2700",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        }
+      ]
+    }
+  ],
+  "review_required": [
+    {
+      "who": "the NeuralSurgeon maintainer",
+      "what": "whether each predicted behaviour is the intended one, above all where a check is predicted to fail"
+    },
+    {
+      "who": "an AI agent that wrote neither the model nor the harness nor NeuralSurgeon (ADR-0071)",
+      "what": "that the runs can be reproduced, that the evidence is intact, and that the harness detects the faults it claims to"
+    }
+  ],
+  "limitations": [
+    "No status accepts a release or replaces a review. The reviews the campaign requires are not recorded here.",
+    "agrees means that every stated run is there and none differs from its prediction. It is not a proof.",
+    "A binary's digest is what the harness wrote in the observation. Nothing here ran or hashed a binary.",
+    "Observed runs are implementation tests on the stated platforms, not production observations or benchmarks."
+  ]
+}

@@ -590,7 +590,8 @@ plans record.
           - [x] A fourth model, `neuralsurgeon-run-afa2700`, reviewed and corrected ([EXP-0102](../06-experiments/EXP-0102-neuralsurgeon-kept-model.md)). It found T20.
           - [ ] Tell NeuralSurgeon about T20, if the owner wants to. A sentence in its `FORMAT.md` would do.
           - [x] N3: 163 scenarios, 222 predictions and two campaign files, committed before any run ([EXP-0103](../06-experiments/EXP-0103-neuralsurgeon-predictions.md)), corrected after an [AI review](../06-experiments/ai-review-neuralsurgeon-predictions.md). The reviewer looked three times and says that the runs may start. The campaign file is a fixture in [Marioiubas/intelligenceos#20](https://github.com/Marioiubas/intelligenceos/pull/20).
-          - [ ] N4, the runs, and N5, on the owner's word.
+          - [x] N4: 2,220 runs of the real program ([EXP-0104](../06-experiments/EXP-0104-neuralsurgeon-campaign-runs.md)). No check fails at `afa2700`; four scenarios do not agree with their predictions.
+          - [ ] N5, on the owner's word: confirm the cause of each of the four by a trial that removes it; the harness and the simulator refuse an ending that cannot happen, and the harness looks whether a training ended as its scenario says; an independent AI review of the runs; small counterexamples for the corpus; a report to the maintainer, with T20 if the owner wants to.
         - [ ] The owner decides whether the Chronos repository stays public.
         - [ ] CodeProof says that 1.0.0-rc.8 repairs the four log faults of EXP-0077. Not tested here. On the owner's word: a new model, predictions and runs at rc.8 or later. The rc.5 model stays as it is.
         - [ ] After AegisQ passes gate P0a and has gateway or vault code: an ADR for it.

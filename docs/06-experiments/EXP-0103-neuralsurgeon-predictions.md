@@ -131,6 +131,8 @@ Two of NeuralSurgeon's four commits are here. The two in between have known scen
 
 The same reviewer looked again at `f50420f` and found no wrong prediction and no scenario that cannot count. But in 12 of the 19 pauses no other program had to do with the paused one. The rule asks for that now, and 14 of the 19 scenarios were replaced. In a third look the reviewer worked out those 14 from the source and found no wrong prediction.
 
+**They have run since: [EXP-0104](EXP-0104-neuralsurgeon-campaign-runs.md).** Nothing on this page or in the predictions was changed after that. One scenario, `resumed-again-ends-interrupt`, turned out to be impossible.
+
 ## Limits
 
 - **The harness runs each scenario in one order.** Ten equal runs show that the harness repeats itself, not that another order gives the same.

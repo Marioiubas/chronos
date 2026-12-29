@@ -1,0 +1,1631 @@
+adapters-one-adapter-one-name-2 1: success 1:killed 2:killed 3:0 a@1=x fails: -
+adapters-one-adapter-one-name-2 2: success 1:killed 2:killed 3:0 a@1=x fails: -
+adapters-one-adapter-one-name-2 3: success 1:killed 2:killed 3:0 a@1=x fails: -
+adapters-one-adapter-one-name-2 4: success 1:killed 2:killed 3:0 a@1=x fails: -
+adapters-one-adapter-one-name-2 5: success 1:killed 2:killed 3:0 a@1=x fails: -
+adapters-one-adapter-one-name-2 6: success 1:killed 2:killed 3:0 a@1=x fails: -
+adapters-one-adapter-one-name-2 7: success 1:killed 2:killed 3:0 a@1=x fails: -
+adapters-one-adapter-one-name-2 8: success 1:killed 2:killed 3:0 a@1=x fails: -
+adapters-one-adapter-one-name-2 9: success 1:killed 2:killed 3:0 a@1=x fails: -
+adapters-one-adapter-one-name-2 10: success 1:killed 2:killed 3:0 a@1=x fails: -
+adapters-one-adapter-one-name 1: success 1:killed 2:0 3:0 a@1=x fails: -
+adapters-one-adapter-one-name 2: success 1:killed 2:0 3:0 a@1=x fails: -
+adapters-one-adapter-one-name 3: success 1:killed 2:0 3:0 a@1=x fails: -
+adapters-one-adapter-one-name 4: success 1:killed 2:0 3:0 a@1=x fails: -
+adapters-one-adapter-one-name 5: success 1:killed 2:0 3:0 a@1=x fails: -
+adapters-one-adapter-one-name 6: success 1:killed 2:0 3:0 a@1=x fails: -
+adapters-one-adapter-one-name 7: success 1:killed 2:0 3:0 a@1=x fails: -
+adapters-one-adapter-one-name 8: success 1:killed 2:0 3:0 a@1=x fails: -
+adapters-one-adapter-one-name 9: success 1:killed 2:0 3:0 a@1=x fails: -
+adapters-one-adapter-one-name 10: success 1:killed 2:0 3:0 a@1=x fails: -
+adapters-one-adapter-two-names 1: success 1:0 2:0 3:0 a@1=x fails: -
+adapters-one-adapter-two-names 2: success 1:0 2:0 3:0 a@1=x fails: -
+adapters-one-adapter-two-names 3: success 1:0 2:0 3:0 a@1=x fails: -
+adapters-one-adapter-two-names 4: success 1:0 2:0 3:0 a@1=x fails: -
+adapters-one-adapter-two-names 5: success 1:0 2:0 3:0 a@1=x fails: -
+adapters-one-adapter-two-names 6: success 1:0 2:0 3:0 a@1=x fails: -
+adapters-one-adapter-two-names 7: success 1:0 2:0 3:0 a@1=x fails: -
+adapters-one-adapter-two-names 8: success 1:0 2:0 3:0 a@1=x fails: -
+adapters-one-adapter-two-names 9: success 1:0 2:0 3:0 a@1=x fails: -
+adapters-one-adapter-two-names 10: success 1:0 2:0 3:0 a@1=x fails: -
+adapters-three-at-once 1: success 1:killed 2:killed 3:0 a@1=x fails: -
+adapters-three-at-once 2: success 1:killed 2:killed 3:0 a@1=x fails: -
+adapters-three-at-once 3: success 1:killed 2:killed 3:0 a@1=x fails: -
+adapters-three-at-once 4: success 1:killed 2:killed 3:0 a@1=x fails: -
+adapters-three-at-once 5: success 1:killed 2:killed 3:0 a@1=x fails: -
+adapters-three-at-once 6: success 1:killed 2:killed 3:0 a@1=x fails: -
+adapters-three-at-once 7: success 1:killed 2:killed 3:0 a@1=x fails: -
+adapters-three-at-once 8: success 1:killed 2:killed 3:0 a@1=x fails: -
+adapters-three-at-once 9: success 1:killed 2:killed 3:0 a@1=x fails: -
+adapters-three-at-once 10: success 1:killed 2:killed 3:0 a@1=x fails: -
+adapters-two-adapters-one-name-2 1: success 1:0 2:killed 3:0 a@1=x a@2=y fails: -
+adapters-two-adapters-one-name-2 2: success 1:0 2:killed 3:0 a@1=x a@2=y fails: -
+adapters-two-adapters-one-name-2 3: success 1:0 2:killed 3:0 a@1=x a@2=y fails: -
+adapters-two-adapters-one-name-2 4: success 1:0 2:killed 3:0 a@1=x a@2=y fails: -
+adapters-two-adapters-one-name-2 5: success 1:0 2:killed 3:0 a@1=x a@2=y fails: -
+adapters-two-adapters-one-name-2 6: success 1:0 2:killed 3:0 a@1=x a@2=y fails: -
+adapters-two-adapters-one-name-2 7: success 1:0 2:killed 3:0 a@1=x a@2=y fails: -
+adapters-two-adapters-one-name-2 8: success 1:0 2:killed 3:0 a@1=x a@2=y fails: -
+adapters-two-adapters-one-name-2 9: success 1:0 2:killed 3:0 a@1=x a@2=y fails: -
+adapters-two-adapters-one-name-2 10: success 1:0 2:killed 3:0 a@1=x a@2=y fails: -
+adapters-two-adapters-one-name-3 1: success 1:killed 2:0 3:0 a@1=y fails: -
+adapters-two-adapters-one-name-3 2: success 1:killed 2:0 3:0 a@1=y fails: -
+adapters-two-adapters-one-name-3 3: success 1:killed 2:0 3:0 a@1=y fails: -
+adapters-two-adapters-one-name-3 4: success 1:killed 2:0 3:0 a@1=y fails: -
+adapters-two-adapters-one-name-3 5: success 1:killed 2:0 3:0 a@1=y fails: -
+adapters-two-adapters-one-name-3 6: success 1:killed 2:0 3:0 a@1=y fails: -
+adapters-two-adapters-one-name-3 7: success 1:killed 2:0 3:0 a@1=y fails: -
+adapters-two-adapters-one-name-3 8: success 1:killed 2:0 3:0 a@1=y fails: -
+adapters-two-adapters-one-name-3 9: success 1:killed 2:0 3:0 a@1=y fails: -
+adapters-two-adapters-one-name-3 10: success 1:killed 2:0 3:0 a@1=y fails: -
+adapters-two-adapters-one-name 1: success 1:0 2:0 3:0 a@1=x a@2=y fails: -
+adapters-two-adapters-one-name 2: success 1:0 2:0 3:0 a@1=x a@2=y fails: -
+adapters-two-adapters-one-name 3: success 1:0 2:0 3:0 a@1=x a@2=y fails: -
+adapters-two-adapters-one-name 4: success 1:0 2:0 3:0 a@1=x a@2=y fails: -
+adapters-two-adapters-one-name 5: success 1:0 2:0 3:0 a@1=x a@2=y fails: -
+adapters-two-adapters-one-name 6: success 1:0 2:0 3:0 a@1=x a@2=y fails: -
+adapters-two-adapters-one-name 7: success 1:0 2:0 3:0 a@1=x a@2=y fails: -
+adapters-two-adapters-one-name 8: success 1:0 2:0 3:0 a@1=x a@2=y fails: -
+adapters-two-adapters-one-name 9: success 1:0 2:0 3:0 a@1=x a@2=y fails: -
+adapters-two-adapters-one-name 10: success 1:0 2:0 3:0 a@1=x a@2=y fails: -
+adapters-two-adapters-two-names-2 1: success 1:0 2:0 3:0 a@1=x b@1=y fails: -
+adapters-two-adapters-two-names-2 2: success 1:0 2:0 3:0 a@1=x b@1=y fails: -
+adapters-two-adapters-two-names-2 3: success 1:0 2:0 3:0 a@1=x b@1=y fails: -
+adapters-two-adapters-two-names-2 4: success 1:0 2:0 3:0 a@1=x b@1=y fails: -
+adapters-two-adapters-two-names-2 5: success 1:0 2:0 3:0 a@1=x b@1=y fails: -
+adapters-two-adapters-two-names-2 6: success 1:0 2:0 3:0 a@1=x b@1=y fails: -
+adapters-two-adapters-two-names-2 7: success 1:0 2:0 3:0 a@1=x b@1=y fails: -
+adapters-two-adapters-two-names-2 8: success 1:0 2:0 3:0 a@1=x b@1=y fails: -
+adapters-two-adapters-two-names-2 9: success 1:0 2:0 3:0 a@1=x b@1=y fails: -
+adapters-two-adapters-two-names-2 10: success 1:0 2:0 3:0 a@1=x b@1=y fails: -
+adapters-two-adapters-two-names 1: success 1:0 2:0 3:0 a@1=x b@1=y fails: -
+adapters-two-adapters-two-names 2: success 1:0 2:0 3:0 a@1=x b@1=y fails: -
+adapters-two-adapters-two-names 3: success 1:0 2:0 3:0 a@1=x b@1=y fails: -
+adapters-two-adapters-two-names 4: success 1:0 2:0 3:0 a@1=x b@1=y fails: -
+adapters-two-adapters-two-names 5: success 1:0 2:0 3:0 a@1=x b@1=y fails: -
+adapters-two-adapters-two-names 6: success 1:0 2:0 3:0 a@1=x b@1=y fails: -
+adapters-two-adapters-two-names 7: success 1:0 2:0 3:0 a@1=x b@1=y fails: -
+adapters-two-adapters-two-names 8: success 1:0 2:0 3:0 a@1=x b@1=y fails: -
+adapters-two-adapters-two-names 9: success 1:0 2:0 3:0 a@1=x b@1=y fails: -
+adapters-two-adapters-two-names 10: success 1:0 2:0 3:0 a@1=x b@1=y fails: -
+every-step-full-append-event 1: success 1:0 2:0 3:0 4:1 again:running/-/lost-0/- again-2:running/-/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-full-append-event 2: success 1:0 2:0 3:0 4:1 again:running/-/lost-0/- again-2:running/-/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-full-append-event 3: success 1:0 2:0 3:0 4:1 again:running/-/lost-0/- again-2:running/-/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-full-append-event 4: success 1:0 2:0 3:0 4:1 again:running/-/lost-0/- again-2:running/-/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-full-append-event 5: success 1:0 2:0 3:0 4:1 again:running/-/lost-0/- again-2:running/-/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-full-append-event 6: success 1:0 2:0 3:0 4:1 again:running/-/lost-0/- again-2:running/-/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-full-append-event 7: success 1:0 2:0 3:0 4:1 again:running/-/lost-0/- again-2:running/-/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-full-append-event 8: success 1:0 2:0 3:0 4:1 again:running/-/lost-0/- again-2:running/-/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-full-append-event 9: success 1:0 2:0 3:0 4:1 again:running/-/lost-0/- again-2:running/-/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-full-append-event 10: success 1:0 2:0 3:0 4:1 again:running/-/lost-0/- again-2:running/-/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-full-fill-copy 1: success 1:0 2:1 3:inconclusive r:running/-/lost-0/- fails: -
+every-step-full-fill-copy 2: success 1:0 2:1 3:inconclusive r:running/-/lost-0/- fails: -
+every-step-full-fill-copy 3: success 1:0 2:1 3:inconclusive r:running/-/lost-0/- fails: -
+every-step-full-fill-copy 4: success 1:0 2:1 3:inconclusive r:running/-/lost-0/- fails: -
+every-step-full-fill-copy 5: success 1:0 2:1 3:inconclusive r:running/-/lost-0/- fails: -
+every-step-full-fill-copy 6: success 1:0 2:1 3:inconclusive r:running/-/lost-0/- fails: -
+every-step-full-fill-copy 7: success 1:0 2:1 3:inconclusive r:running/-/lost-0/- fails: -
+every-step-full-fill-copy 8: success 1:0 2:1 3:inconclusive r:running/-/lost-0/- fails: -
+every-step-full-fill-copy 9: success 1:0 2:1 3:inconclusive r:running/-/lost-0/- fails: -
+every-step-full-fill-copy 10: success 1:0 2:1 3:inconclusive r:running/-/lost-0/- fails: -
+every-step-full-heartbeat 1: success 1:0 2:0 3:0 again:running/5-7/lost-0/- other:running/5-7/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-full-heartbeat 2: success 1:0 2:0 3:0 again:running/5-7/lost-0/- other:running/5-7/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-full-heartbeat 3: success 1:0 2:0 3:0 again:running/5-7/lost-0/- other:running/5-7/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-full-heartbeat 4: success 1:0 2:0 3:0 again:running/5-7/lost-0/- other:running/5-7/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-full-heartbeat 5: success 1:0 2:0 3:0 again:running/5-7/lost-0/- other:running/5-7/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-full-heartbeat 6: success 1:0 2:0 3:0 again:running/5-7/lost-0/- other:running/5-7/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-full-heartbeat 7: success 1:0 2:0 3:0 again:running/5-7/lost-0/- other:running/5-7/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-full-heartbeat 8: success 1:0 2:0 3:0 again:running/5-7/lost-0/- other:running/5-7/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-full-heartbeat 9: success 1:0 2:0 3:0 again:running/5-7/lost-0/- other:running/5-7/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-full-heartbeat 10: success 1:0 2:0 3:0 again:running/5-7/lost-0/- other:running/5-7/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-full-write-cache 1: success 1:0 2:1 3:inconclusive r:running/-/lost-0/- fails: -
+every-step-full-write-cache 2: success 1:0 2:1 3:inconclusive r:running/-/lost-0/- fails: -
+every-step-full-write-cache 3: success 1:0 2:1 3:inconclusive r:running/-/lost-0/- fails: -
+every-step-full-write-cache 4: success 1:0 2:1 3:inconclusive r:running/-/lost-0/- fails: -
+every-step-full-write-cache 5: success 1:0 2:1 3:inconclusive r:running/-/lost-0/- fails: -
+every-step-full-write-cache 6: success 1:0 2:1 3:inconclusive r:running/-/lost-0/- fails: -
+every-step-full-write-cache 7: success 1:0 2:1 3:inconclusive r:running/-/lost-0/- fails: -
+every-step-full-write-cache 8: success 1:0 2:1 3:inconclusive r:running/-/lost-0/- fails: -
+every-step-full-write-cache 9: success 1:0 2:1 3:inconclusive r:running/-/lost-0/- fails: -
+every-step-full-write-cache 10: success 1:0 2:1 3:inconclusive r:running/-/lost-0/- fails: -
+every-step-full-write-final-meta 1: success 1:0 2:0 3:inconclusive 4:inconclusive q:running/0-7/lost-0/- r:running/0-7/lost-0/- fails: -
+every-step-full-write-final-meta 2: success 1:0 2:0 3:inconclusive 4:inconclusive q:running/0-7/lost-0/- r:running/0-7/lost-0/- fails: -
+every-step-full-write-final-meta 3: success 1:0 2:0 3:inconclusive 4:inconclusive q:running/0-7/lost-0/- r:running/0-7/lost-0/- fails: -
+every-step-full-write-final-meta 4: success 1:0 2:0 3:inconclusive 4:inconclusive q:running/0-7/lost-0/- r:running/0-7/lost-0/- fails: -
+every-step-full-write-final-meta 5: success 1:0 2:0 3:inconclusive 4:inconclusive q:running/0-7/lost-0/- r:running/0-7/lost-0/- fails: -
+every-step-full-write-final-meta 6: success 1:0 2:0 3:inconclusive 4:inconclusive q:running/0-7/lost-0/- r:running/0-7/lost-0/- fails: -
+every-step-full-write-final-meta 7: success 1:0 2:0 3:inconclusive 4:inconclusive q:running/0-7/lost-0/- r:running/0-7/lost-0/- fails: -
+every-step-full-write-final-meta 8: success 1:0 2:0 3:inconclusive 4:inconclusive q:running/0-7/lost-0/- r:running/0-7/lost-0/- fails: -
+every-step-full-write-final-meta 9: success 1:0 2:0 3:inconclusive 4:inconclusive q:running/0-7/lost-0/- r:running/0-7/lost-0/- fails: -
+every-step-full-write-final-meta 10: success 1:0 2:0 3:inconclusive 4:inconclusive q:running/0-7/lost-0/- r:running/0-7/lost-0/- fails: -
+every-step-full-write-findings 1: success 1:0 2:0 3:0 4:0 again:ok/5-7/lost-0/none again-2:ok/5-7/lost-0/- more:-/-/-/- r:ok/0-4/lost-0/none fails: -
+every-step-full-write-findings 2: success 1:0 2:0 3:0 4:0 again:ok/5-7/lost-0/none again-2:ok/5-7/lost-0/- more:-/-/-/- r:ok/0-4/lost-0/none fails: -
+every-step-full-write-findings 3: success 1:0 2:0 3:0 4:0 again:ok/5-7/lost-0/none again-2:ok/5-7/lost-0/- more:-/-/-/- r:ok/0-4/lost-0/none fails: -
+every-step-full-write-findings 4: success 1:0 2:0 3:0 4:0 again:ok/5-7/lost-0/none again-2:ok/5-7/lost-0/- more:-/-/-/- r:ok/0-4/lost-0/none fails: -
+every-step-full-write-findings 5: success 1:0 2:0 3:0 4:0 again:ok/5-7/lost-0/none again-2:ok/5-7/lost-0/- more:-/-/-/- r:ok/0-4/lost-0/none fails: -
+every-step-full-write-findings 6: success 1:0 2:0 3:0 4:0 again:ok/5-7/lost-0/none again-2:ok/5-7/lost-0/- more:-/-/-/- r:ok/0-4/lost-0/none fails: -
+every-step-full-write-findings 7: success 1:0 2:0 3:0 4:0 again:ok/5-7/lost-0/none again-2:ok/5-7/lost-0/- more:-/-/-/- r:ok/0-4/lost-0/none fails: -
+every-step-full-write-findings 8: success 1:0 2:0 3:0 4:0 again:ok/5-7/lost-0/none again-2:ok/5-7/lost-0/- more:-/-/-/- r:ok/0-4/lost-0/none fails: -
+every-step-full-write-findings 9: success 1:0 2:0 3:0 4:0 again:ok/5-7/lost-0/none again-2:ok/5-7/lost-0/- more:-/-/-/- r:ok/0-4/lost-0/none fails: -
+every-step-full-write-findings 10: success 1:0 2:0 3:0 4:0 again:ok/5-7/lost-0/none again-2:ok/5-7/lost-0/- more:-/-/-/- r:ok/0-4/lost-0/none fails: -
+every-step-full-write-meta 1: success 1:0 2:1 3:1 r:-/-/-/- fails: -
+every-step-full-write-meta 2: success 1:0 2:1 3:1 r:-/-/-/- fails: -
+every-step-full-write-meta 3: success 1:0 2:1 3:1 r:-/-/-/- fails: -
+every-step-full-write-meta 4: success 1:0 2:1 3:1 r:-/-/-/- fails: -
+every-step-full-write-meta 5: success 1:0 2:1 3:1 r:-/-/-/- fails: -
+every-step-full-write-meta 6: success 1:0 2:1 3:1 r:-/-/-/- fails: -
+every-step-full-write-meta 7: success 1:0 2:1 3:1 r:-/-/-/- fails: -
+every-step-full-write-meta 8: success 1:0 2:1 3:1 r:-/-/-/- fails: -
+every-step-full-write-meta 9: success 1:0 2:1 3:1 r:-/-/-/- fails: -
+every-step-full-write-meta 10: success 1:0 2:1 3:1 r:-/-/-/- fails: -
+every-step-full-write-record 1: success 1:1 2:1 3:1 fails: -
+every-step-full-write-record 2: success 1:1 2:1 3:1 fails: -
+every-step-full-write-record 3: success 1:1 2:1 3:1 fails: -
+every-step-full-write-record 4: success 1:1 2:1 3:1 fails: -
+every-step-full-write-record 5: success 1:1 2:1 3:1 fails: -
+every-step-full-write-record 6: success 1:1 2:1 3:1 fails: -
+every-step-full-write-record 7: success 1:1 2:1 3:1 fails: -
+every-step-full-write-record 8: success 1:1 2:1 3:1 fails: -
+every-step-full-write-record 9: success 1:1 2:1 3:1 fails: -
+every-step-full-write-record 10: success 1:1 2:1 3:1 fails: -
+every-step-full-write-scalars 1: success 1:0 2:0 3:0 again:-/-/-/- r:running/0-2/lost-0/- r-2:running/-/lost-0/- fails: -
+every-step-full-write-scalars 2: success 1:0 2:0 3:0 again:-/-/-/- r:running/0-2/lost-0/- r-2:running/-/lost-0/- fails: -
+every-step-full-write-scalars 3: success 1:0 2:0 3:0 again:-/-/-/- r:running/0-2/lost-0/- r-2:running/-/lost-0/- fails: -
+every-step-full-write-scalars 4: success 1:0 2:0 3:0 again:-/-/-/- r:running/0-2/lost-0/- r-2:running/-/lost-0/- fails: -
+every-step-full-write-scalars 5: success 1:0 2:0 3:0 again:-/-/-/- r:running/0-2/lost-0/- r-2:running/-/lost-0/- fails: -
+every-step-full-write-scalars 6: success 1:0 2:0 3:0 again:-/-/-/- r:running/0-2/lost-0/- r-2:running/-/lost-0/- fails: -
+every-step-full-write-scalars 7: success 1:0 2:0 3:0 again:-/-/-/- r:running/0-2/lost-0/- r-2:running/-/lost-0/- fails: -
+every-step-full-write-scalars 8: success 1:0 2:0 3:0 again:-/-/-/- r:running/0-2/lost-0/- r-2:running/-/lost-0/- fails: -
+every-step-full-write-scalars 9: success 1:0 2:0 3:0 again:-/-/-/- r:running/0-2/lost-0/- r-2:running/-/lost-0/- fails: -
+every-step-full-write-scalars 10: success 1:0 2:0 3:0 again:-/-/-/- r:running/0-2/lost-0/- r-2:running/-/lost-0/- fails: -
+every-step-full-write-snapshot 1: success 1:0 2:0 3:0 q:running/-/lost-0/- r:running/-/lost-0/- s:running/-/lost-0/- fails: -
+every-step-full-write-snapshot 2: success 1:0 2:0 3:0 q:running/-/lost-0/- r:running/-/lost-0/- s:running/-/lost-0/- fails: -
+every-step-full-write-snapshot 3: success 1:0 2:0 3:0 q:running/-/lost-0/- r:running/-/lost-0/- s:running/-/lost-0/- fails: -
+every-step-full-write-snapshot 4: success 1:0 2:0 3:0 q:running/-/lost-0/- r:running/-/lost-0/- s:running/-/lost-0/- fails: -
+every-step-full-write-snapshot 5: success 1:0 2:0 3:0 q:running/-/lost-0/- r:running/-/lost-0/- s:running/-/lost-0/- fails: -
+every-step-full-write-snapshot 6: success 1:0 2:0 3:0 q:running/-/lost-0/- r:running/-/lost-0/- s:running/-/lost-0/- fails: -
+every-step-full-write-snapshot 7: success 1:0 2:0 3:0 q:running/-/lost-0/- r:running/-/lost-0/- s:running/-/lost-0/- fails: -
+every-step-full-write-snapshot 8: success 1:0 2:0 3:0 q:running/-/lost-0/- r:running/-/lost-0/- s:running/-/lost-0/- fails: -
+every-step-full-write-snapshot 9: success 1:0 2:0 3:0 q:running/-/lost-0/- r:running/-/lost-0/- s:running/-/lost-0/- fails: -
+every-step-full-write-snapshot 10: success 1:0 2:0 3:0 q:running/-/lost-0/- r:running/-/lost-0/- s:running/-/lost-0/- fails: -
+every-step-full-write-state 1: success 1:0 2:0 3:0 again:-/-/-/- r:running/0-2/lost-0/- r-2:running/0-2/lost-0/- fails: -
+every-step-full-write-state 2: success 1:0 2:0 3:0 again:-/-/-/- r:running/0-2/lost-0/- r-2:running/0-2/lost-0/- fails: -
+every-step-full-write-state 3: success 1:0 2:0 3:0 again:-/-/-/- r:running/0-2/lost-0/- r-2:running/0-2/lost-0/- fails: -
+every-step-full-write-state 4: success 1:0 2:0 3:0 again:-/-/-/- r:running/0-2/lost-0/- r-2:running/0-2/lost-0/- fails: -
+every-step-full-write-state 5: success 1:0 2:0 3:0 again:-/-/-/- r:running/0-2/lost-0/- r-2:running/0-2/lost-0/- fails: -
+every-step-full-write-state 6: success 1:0 2:0 3:0 again:-/-/-/- r:running/0-2/lost-0/- r-2:running/0-2/lost-0/- fails: -
+every-step-full-write-state 7: success 1:0 2:0 3:0 again:-/-/-/- r:running/0-2/lost-0/- r-2:running/0-2/lost-0/- fails: -
+every-step-full-write-state 8: success 1:0 2:0 3:0 again:-/-/-/- r:running/0-2/lost-0/- r-2:running/0-2/lost-0/- fails: -
+every-step-full-write-state 9: success 1:0 2:0 3:0 again:-/-/-/- r:running/0-2/lost-0/- r-2:running/0-2/lost-0/- fails: -
+every-step-full-write-state 10: success 1:0 2:0 3:0 again:-/-/-/- r:running/0-2/lost-0/- r-2:running/0-2/lost-0/- fails: -
+every-step-full-write-stats 1: success 1:0 2:0 3:0 again:-/-/-/- q:running/-/lost-0/- r:running/-/lost-0/- fails: -
+every-step-full-write-stats 2: success 1:0 2:0 3:0 again:-/-/-/- q:running/-/lost-0/- r:running/-/lost-0/- fails: -
+every-step-full-write-stats 3: success 1:0 2:0 3:0 again:-/-/-/- q:running/-/lost-0/- r:running/-/lost-0/- fails: -
+every-step-full-write-stats 4: success 1:0 2:0 3:0 again:-/-/-/- q:running/-/lost-0/- r:running/-/lost-0/- fails: -
+every-step-full-write-stats 5: success 1:0 2:0 3:0 again:-/-/-/- q:running/-/lost-0/- r:running/-/lost-0/- fails: -
+every-step-full-write-stats 6: success 1:0 2:0 3:0 again:-/-/-/- q:running/-/lost-0/- r:running/-/lost-0/- fails: -
+every-step-full-write-stats 7: success 1:0 2:0 3:0 again:-/-/-/- q:running/-/lost-0/- r:running/-/lost-0/- fails: -
+every-step-full-write-stats 8: success 1:0 2:0 3:0 again:-/-/-/- q:running/-/lost-0/- r:running/-/lost-0/- fails: -
+every-step-full-write-stats 9: success 1:0 2:0 3:0 again:-/-/-/- q:running/-/lost-0/- r:running/-/lost-0/- fails: -
+every-step-full-write-stats 10: success 1:0 2:0 3:0 again:-/-/-/- q:running/-/lost-0/- r:running/-/lost-0/- fails: -
+every-step-full-write-tensors 1: success 1:0 2:0 3:0 4:0 again:running/5-7/lost-0/- again-2:running/5-7/lost-0/- more:-/-/-/- r:ok/0-4/lost-0/none fails: -
+every-step-full-write-tensors 2: success 1:0 2:0 3:0 4:0 again:running/5-7/lost-0/- again-2:running/5-7/lost-0/- more:-/-/-/- r:ok/0-4/lost-0/none fails: -
+every-step-full-write-tensors 3: success 1:0 2:0 3:0 4:0 again:running/5-7/lost-0/- again-2:running/5-7/lost-0/- more:-/-/-/- r:ok/0-4/lost-0/none fails: -
+every-step-full-write-tensors 4: success 1:0 2:0 3:0 4:0 again:running/5-7/lost-0/- again-2:running/5-7/lost-0/- more:-/-/-/- r:ok/0-4/lost-0/none fails: -
+every-step-full-write-tensors 5: success 1:0 2:0 3:0 4:0 again:running/5-7/lost-0/- again-2:running/5-7/lost-0/- more:-/-/-/- r:ok/0-4/lost-0/none fails: -
+every-step-full-write-tensors 6: success 1:0 2:0 3:0 4:0 again:running/5-7/lost-0/- again-2:running/5-7/lost-0/- more:-/-/-/- r:ok/0-4/lost-0/none fails: -
+every-step-full-write-tensors 7: success 1:0 2:0 3:0 4:0 again:running/5-7/lost-0/- again-2:running/5-7/lost-0/- more:-/-/-/- r:ok/0-4/lost-0/none fails: -
+every-step-full-write-tensors 8: success 1:0 2:0 3:0 4:0 again:running/5-7/lost-0/- again-2:running/5-7/lost-0/- more:-/-/-/- r:ok/0-4/lost-0/none fails: -
+every-step-full-write-tensors 9: success 1:0 2:0 3:0 4:0 again:running/5-7/lost-0/- again-2:running/5-7/lost-0/- more:-/-/-/- r:ok/0-4/lost-0/none fails: -
+every-step-full-write-tensors 10: success 1:0 2:0 3:0 4:0 again:running/5-7/lost-0/- again-2:running/5-7/lost-0/- more:-/-/-/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-analyze-1 1: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:ok/0-7/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-analyze-1 2: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:ok/0-7/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-analyze-1 3: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:ok/0-7/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-analyze-1 4: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:ok/0-7/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-analyze-1 5: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:ok/0-7/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-analyze-1 6: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:ok/0-7/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-analyze-1 7: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:ok/0-7/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-analyze-1 8: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:ok/0-7/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-analyze-1 9: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:ok/0-7/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-analyze-1 10: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:ok/0-7/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-analyze-2 1: success 1:0 2:killed 3:0 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-analyze-2 2: success 1:0 2:killed 3:0 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-analyze-2 3: success 1:0 2:killed 3:0 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-analyze-2 4: success 1:0 2:killed 3:0 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-analyze-2 5: success 1:0 2:killed 3:0 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-analyze-2 6: success 1:0 2:killed 3:0 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-analyze-2 7: success 1:0 2:killed 3:0 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-analyze-2 8: success 1:0 2:killed 3:0 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-analyze-2 9: success 1:0 2:killed 3:0 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-analyze-2 10: success 1:0 2:killed 3:0 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-analyze-3 1: success 1:0 2:0 3:killed 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-analyze-3 2: success 1:0 2:0 3:killed 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-analyze-3 3: success 1:0 2:0 3:killed 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-analyze-3 4: success 1:0 2:0 3:killed 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-analyze-3 5: success 1:0 2:0 3:killed 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-analyze-3 6: success 1:0 2:0 3:killed 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-analyze-3 7: success 1:0 2:0 3:killed 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-analyze-3 8: success 1:0 2:0 3:killed 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-analyze-3 9: success 1:0 2:0 3:killed 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-analyze-3 10: success 1:0 2:0 3:killed 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-append-event 1: success 1:killed 2:0 3:0 again:ok/3-7/lost-0/none q:ok/0-7/lost-0/none r:running/0-2/lost-0/- fails: -
+every-step-kill-append-event 2: success 1:killed 2:0 3:0 again:ok/3-7/lost-0/none q:ok/0-7/lost-0/none r:running/0-2/lost-0/- fails: -
+every-step-kill-append-event 3: success 1:killed 2:0 3:0 again:ok/3-7/lost-0/none q:ok/0-7/lost-0/none r:running/0-2/lost-0/- fails: -
+every-step-kill-append-event 4: success 1:killed 2:0 3:0 again:ok/3-7/lost-0/none q:ok/0-7/lost-0/none r:running/0-2/lost-0/- fails: -
+every-step-kill-append-event 5: success 1:killed 2:0 3:0 again:ok/3-7/lost-0/none q:ok/0-7/lost-0/none r:running/0-2/lost-0/- fails: -
+every-step-kill-append-event 6: success 1:killed 2:0 3:0 again:ok/3-7/lost-0/none q:ok/0-7/lost-0/none r:running/0-2/lost-0/- fails: -
+every-step-kill-append-event 7: success 1:killed 2:0 3:0 again:ok/3-7/lost-0/none q:ok/0-7/lost-0/none r:running/0-2/lost-0/- fails: -
+every-step-kill-append-event 8: success 1:killed 2:0 3:0 again:ok/3-7/lost-0/none q:ok/0-7/lost-0/none r:running/0-2/lost-0/- fails: -
+every-step-kill-append-event 9: success 1:killed 2:0 3:0 again:ok/3-7/lost-0/none q:ok/0-7/lost-0/none r:running/0-2/lost-0/- fails: -
+every-step-kill-append-event 10: success 1:killed 2:0 3:0 again:ok/3-7/lost-0/none q:ok/0-7/lost-0/none r:running/0-2/lost-0/- fails: -
+every-step-kill-claim-dir 1: success 1:0 2:killed 3:0 4:0 again:ok/5-7/lost-0/none more:ok/7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-claim-dir 2: success 1:0 2:killed 3:0 4:0 again:ok/5-7/lost-0/none more:ok/7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-claim-dir 3: success 1:0 2:killed 3:0 4:0 again:ok/5-7/lost-0/none more:ok/7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-claim-dir 4: success 1:0 2:killed 3:0 4:0 again:ok/5-7/lost-0/none more:ok/7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-claim-dir 5: success 1:0 2:killed 3:0 4:0 again:ok/5-7/lost-0/none more:ok/7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-claim-dir 6: success 1:0 2:killed 3:0 4:0 again:ok/5-7/lost-0/none more:ok/7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-claim-dir 7: success 1:0 2:killed 3:0 4:0 again:ok/5-7/lost-0/none more:ok/7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-claim-dir 8: success 1:0 2:killed 3:0 4:0 again:ok/5-7/lost-0/none more:ok/7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-claim-dir 9: success 1:0 2:killed 3:0 4:0 again:ok/5-7/lost-0/none more:ok/7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-claim-dir 10: success 1:0 2:killed 3:0 4:0 again:ok/5-7/lost-0/none more:ok/7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-clear-copy 1: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-clear-copy 2: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-clear-copy 3: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-clear-copy 4: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-clear-copy 5: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-clear-copy 6: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-clear-copy 7: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-clear-copy 8: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-clear-copy 9: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-clear-copy 10: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-close-events 1: success 1:0 2:killed 3:0 again:ok/7/lost-0/none r:ok/0-7/lost-0/none r-2:running/0-7/lost-0/- fails: -
+every-step-kill-close-events 2: success 1:0 2:killed 3:0 again:ok/7/lost-0/none r:ok/0-7/lost-0/none r-2:running/0-7/lost-0/- fails: -
+every-step-kill-close-events 3: success 1:0 2:killed 3:0 again:ok/7/lost-0/none r:ok/0-7/lost-0/none r-2:running/0-7/lost-0/- fails: -
+every-step-kill-close-events 4: success 1:0 2:killed 3:0 again:ok/7/lost-0/none r:ok/0-7/lost-0/none r-2:running/0-7/lost-0/- fails: -
+every-step-kill-close-events 5: success 1:0 2:killed 3:0 again:ok/7/lost-0/none r:ok/0-7/lost-0/none r-2:running/0-7/lost-0/- fails: -
+every-step-kill-close-events 6: success 1:0 2:killed 3:0 again:ok/7/lost-0/none r:ok/0-7/lost-0/none r-2:running/0-7/lost-0/- fails: -
+every-step-kill-close-events 7: success 1:0 2:killed 3:0 again:ok/7/lost-0/none r:ok/0-7/lost-0/none r-2:running/0-7/lost-0/- fails: -
+every-step-kill-close-events 8: success 1:0 2:killed 3:0 again:ok/7/lost-0/none r:ok/0-7/lost-0/none r-2:running/0-7/lost-0/- fails: -
+every-step-kill-close-events 9: success 1:0 2:killed 3:0 again:ok/7/lost-0/none r:ok/0-7/lost-0/none r-2:running/0-7/lost-0/- fails: -
+every-step-kill-close-events 10: success 1:0 2:killed 3:0 again:ok/7/lost-0/none r:ok/0-7/lost-0/none r-2:running/0-7/lost-0/- fails: -
+every-step-kill-exit 1: success 1:killed 2:0 3:0 a@1=x b@1=y fails: -
+every-step-kill-exit 2: success 1:killed 2:0 3:0 a@1=x b@1=y fails: -
+every-step-kill-exit 3: success 1:killed 2:0 3:0 a@1=x b@1=y fails: -
+every-step-kill-exit 4: success 1:killed 2:0 3:0 a@1=x b@1=y fails: -
+every-step-kill-exit 5: success 1:killed 2:0 3:0 a@1=x b@1=y fails: -
+every-step-kill-exit 6: success 1:killed 2:0 3:0 a@1=x b@1=y fails: -
+every-step-kill-exit 7: success 1:killed 2:0 3:0 a@1=x b@1=y fails: -
+every-step-kill-exit 8: success 1:killed 2:0 3:0 a@1=x b@1=y fails: -
+every-step-kill-exit 9: success 1:killed 2:0 3:0 a@1=x b@1=y fails: -
+every-step-kill-exit 10: success 1:killed 2:0 3:0 a@1=x b@1=y fails: -
+every-step-kill-fill-copy 1: success 1:0 2:killed 3:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-fill-copy 2: success 1:0 2:killed 3:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-fill-copy 3: success 1:0 2:killed 3:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-fill-copy 4: success 1:0 2:killed 3:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-fill-copy 5: success 1:0 2:killed 3:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-fill-copy 6: success 1:0 2:killed 3:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-fill-copy 7: success 1:0 2:killed 3:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-fill-copy 8: success 1:0 2:killed 3:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-fill-copy 9: success 1:0 2:killed 3:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-fill-copy 10: success 1:0 2:killed 3:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-heartbeat 1: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:running/0-7/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-heartbeat 2: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:running/0-7/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-heartbeat 3: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:running/0-7/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-heartbeat 4: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:running/0-7/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-heartbeat 5: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:running/0-7/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-heartbeat 6: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:running/0-7/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-heartbeat 7: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:running/0-7/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-heartbeat 8: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:running/0-7/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-heartbeat 9: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:running/0-7/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-heartbeat 10: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:running/0-7/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-join 1: success 1:killed 2:0 3:0 q:ok/0-7/lost-0/none r:running/0-5/lost-0/- s:ok/0-7/lost-0/none fails: -
+every-step-kill-join 2: success 1:killed 2:0 3:0 q:ok/0-7/lost-0/none r:running/0-5/lost-0/- s:ok/0-7/lost-0/none fails: -
+every-step-kill-join 3: success 1:killed 2:0 3:0 q:ok/0-7/lost-0/none r:running/0-5/lost-0/- s:ok/0-7/lost-0/none fails: -
+every-step-kill-join 4: success 1:killed 2:0 3:0 q:ok/0-7/lost-0/none r:running/0-5/lost-0/- s:ok/0-7/lost-0/none fails: -
+every-step-kill-join 5: success 1:killed 2:0 3:0 q:ok/0-7/lost-0/none r:running/0-5/lost-0/- s:ok/0-7/lost-0/none fails: -
+every-step-kill-join 6: success 1:killed 2:0 3:0 q:ok/0-7/lost-0/none r:running/0-5/lost-0/- s:ok/0-7/lost-0/none fails: -
+every-step-kill-join 7: success 1:killed 2:0 3:0 q:ok/0-7/lost-0/none r:running/0-5/lost-0/- s:ok/0-7/lost-0/none fails: -
+every-step-kill-join 8: success 1:killed 2:0 3:0 q:ok/0-7/lost-0/none r:running/0-5/lost-0/- s:ok/0-7/lost-0/none fails: -
+every-step-kill-join 9: success 1:killed 2:0 3:0 q:ok/0-7/lost-0/none r:running/0-5/lost-0/- s:ok/0-7/lost-0/none fails: -
+every-step-kill-join 10: success 1:killed 2:0 3:0 q:ok/0-7/lost-0/none r:running/0-5/lost-0/- s:ok/0-7/lost-0/none fails: -
+every-step-kill-list-snapshots 1: success 1:0 2:killed 3:1 r:ok/0-7/lost-0/none fails: -
+every-step-kill-list-snapshots 2: success 1:0 2:killed 3:1 r:ok/0-7/lost-0/none fails: -
+every-step-kill-list-snapshots 3: success 1:0 2:killed 3:1 r:ok/0-7/lost-0/none fails: -
+every-step-kill-list-snapshots 4: success 1:0 2:killed 3:1 r:ok/0-7/lost-0/none fails: -
+every-step-kill-list-snapshots 5: success 1:0 2:killed 3:1 r:ok/0-7/lost-0/none fails: -
+every-step-kill-list-snapshots 6: success 1:0 2:killed 3:1 r:ok/0-7/lost-0/none fails: -
+every-step-kill-list-snapshots 7: success 1:0 2:killed 3:1 r:ok/0-7/lost-0/none fails: -
+every-step-kill-list-snapshots 8: success 1:0 2:killed 3:1 r:ok/0-7/lost-0/none fails: -
+every-step-kill-list-snapshots 9: success 1:0 2:killed 3:1 r:ok/0-7/lost-0/none fails: -
+every-step-kill-list-snapshots 10: success 1:0 2:killed 3:1 r:ok/0-7/lost-0/none fails: -
+every-step-kill-load-snapshot 1: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-load-snapshot 2: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-load-snapshot 3: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-load-snapshot 4: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-load-snapshot 5: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-load-snapshot 6: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-load-snapshot 7: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-load-snapshot 8: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-load-snapshot 9: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-load-snapshot 10: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-load-state 1: success 1:0 2:0 3:killed 4:0 again:ok/5-7/lost-0/none more:ok/7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-load-state 2: success 1:0 2:0 3:killed 4:0 again:ok/5-7/lost-0/none more:ok/7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-load-state 3: success 1:0 2:0 3:killed 4:0 again:ok/5-7/lost-0/none more:ok/7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-load-state 4: success 1:0 2:0 3:killed 4:0 again:ok/5-7/lost-0/none more:ok/7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-load-state 5: success 1:0 2:0 3:killed 4:0 again:ok/5-7/lost-0/none more:ok/7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-load-state 6: success 1:0 2:0 3:killed 4:0 again:ok/5-7/lost-0/none more:ok/7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-load-state 7: success 1:0 2:0 3:killed 4:0 again:ok/5-7/lost-0/none more:ok/7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-load-state 8: success 1:0 2:0 3:killed 4:0 again:ok/5-7/lost-0/none more:ok/7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-load-state 9: success 1:0 2:0 3:killed 4:0 again:ok/5-7/lost-0/none more:ok/7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-load-state 10: success 1:0 2:0 3:killed 4:0 again:ok/5-7/lost-0/none more:ok/7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-lock-1 1: success 1:killed 2:0 3:0 a@1=x fails: -
+every-step-kill-lock-1 2: success 1:killed 2:0 3:0 a@1=x fails: -
+every-step-kill-lock-1 3: success 1:killed 2:0 3:0 a@1=x fails: -
+every-step-kill-lock-1 4: success 1:killed 2:0 3:0 a@1=x fails: -
+every-step-kill-lock-1 5: success 1:killed 2:0 3:0 a@1=x fails: -
+every-step-kill-lock-1 6: success 1:killed 2:0 3:0 a@1=x fails: -
+every-step-kill-lock-1 7: success 1:killed 2:0 3:0 a@1=x fails: -
+every-step-kill-lock-1 8: success 1:killed 2:0 3:0 a@1=x fails: -
+every-step-kill-lock-1 9: success 1:killed 2:0 3:0 a@1=x fails: -
+every-step-kill-lock-1 10: success 1:killed 2:0 3:0 a@1=x fails: -
+every-step-kill-lock-2 1: success 1:killed 2:0 3:0 b@1=x fails: -
+every-step-kill-lock-2 2: success 1:killed 2:0 3:0 b@1=x fails: -
+every-step-kill-lock-2 3: success 1:killed 2:0 3:0 b@1=x fails: -
+every-step-kill-lock-2 4: success 1:killed 2:0 3:0 b@1=x fails: -
+every-step-kill-lock-2 5: success 1:killed 2:0 3:0 b@1=x fails: -
+every-step-kill-lock-2 6: success 1:killed 2:0 3:0 b@1=x fails: -
+every-step-kill-lock-2 7: success 1:killed 2:0 3:0 b@1=x fails: -
+every-step-kill-lock-2 8: success 1:killed 2:0 3:0 b@1=x fails: -
+every-step-kill-lock-2 9: success 1:killed 2:0 3:0 b@1=x fails: -
+every-step-kill-lock-2 10: success 1:killed 2:0 3:0 b@1=x fails: -
+every-step-kill-make-copy 1: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-make-copy 2: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-make-copy 3: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-make-copy 4: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-make-copy 5: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-make-copy 6: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-make-copy 7: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-make-copy 8: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-make-copy 9: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-make-copy 10: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-open-cache 1: success 1:killed 2:0 3:0 a@1=x fails: -
+every-step-kill-open-cache 2: success 1:killed 2:0 3:0 a@1=x fails: -
+every-step-kill-open-cache 3: success 1:killed 2:0 3:0 a@1=x fails: -
+every-step-kill-open-cache 4: success 1:killed 2:0 3:0 a@1=x fails: -
+every-step-kill-open-cache 5: success 1:killed 2:0 3:0 a@1=x fails: -
+every-step-kill-open-cache 6: success 1:killed 2:0 3:0 a@1=x fails: -
+every-step-kill-open-cache 7: success 1:killed 2:0 3:0 a@1=x fails: -
+every-step-kill-open-cache 8: success 1:killed 2:0 3:0 a@1=x fails: -
+every-step-kill-open-cache 9: success 1:killed 2:0 3:0 a@1=x fails: -
+every-step-kill-open-cache 10: success 1:killed 2:0 3:0 a@1=x fails: -
+every-step-kill-open-final-meta 1: success 1:0 2:killed 3:0 again:running/5-7/lost-0/- other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-open-final-meta 2: success 1:0 2:killed 3:0 again:running/5-7/lost-0/- other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-open-final-meta 3: success 1:0 2:killed 3:0 again:running/5-7/lost-0/- other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-open-final-meta 4: success 1:0 2:killed 3:0 again:running/5-7/lost-0/- other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-open-final-meta 5: success 1:0 2:killed 3:0 again:running/5-7/lost-0/- other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-open-final-meta 6: success 1:0 2:killed 3:0 again:running/5-7/lost-0/- other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-open-final-meta 7: success 1:0 2:killed 3:0 again:running/5-7/lost-0/- other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-open-final-meta 8: success 1:0 2:killed 3:0 again:running/5-7/lost-0/- other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-open-final-meta 9: success 1:0 2:killed 3:0 again:running/5-7/lost-0/- other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-open-final-meta 10: success 1:0 2:killed 3:0 again:running/5-7/lost-0/- other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-open-findings 1: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:ok/5-7/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-open-findings 2: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:ok/5-7/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-open-findings 3: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:ok/5-7/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-open-findings 4: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:ok/5-7/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-open-findings 5: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:ok/5-7/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-open-findings 6: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:ok/5-7/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-open-findings 7: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:ok/5-7/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-open-findings 8: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:ok/5-7/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-open-findings 9: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:ok/5-7/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-open-findings 10: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:ok/5-7/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-open-meta 1: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:-/-/-/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-open-meta 2: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:-/-/-/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-open-meta 3: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:-/-/-/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-open-meta 4: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:-/-/-/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-open-meta 5: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:-/-/-/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-open-meta 6: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:-/-/-/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-open-meta 7: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:-/-/-/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-open-meta 8: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:-/-/-/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-open-meta 9: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:-/-/-/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-open-meta 10: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:-/-/-/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-open-record 1: success 1:killed 2:0 3:0 a@1=x b@1=y fails: -
+every-step-kill-open-record 2: success 1:killed 2:0 3:0 a@1=x b@1=y fails: -
+every-step-kill-open-record 3: success 1:killed 2:0 3:0 a@1=x b@1=y fails: -
+every-step-kill-open-record 4: success 1:killed 2:0 3:0 a@1=x b@1=y fails: -
+every-step-kill-open-record 5: success 1:killed 2:0 3:0 a@1=x b@1=y fails: -
+every-step-kill-open-record 6: success 1:killed 2:0 3:0 a@1=x b@1=y fails: -
+every-step-kill-open-record 7: success 1:killed 2:0 3:0 a@1=x b@1=y fails: -
+every-step-kill-open-record 8: success 1:killed 2:0 3:0 a@1=x b@1=y fails: -
+every-step-kill-open-record 9: success 1:killed 2:0 3:0 a@1=x b@1=y fails: -
+every-step-kill-open-record 10: success 1:killed 2:0 3:0 a@1=x b@1=y fails: -
+every-step-kill-open-scalars 1: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/-/lost-0/- fails: -
+every-step-kill-open-scalars 2: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/-/lost-0/- fails: -
+every-step-kill-open-scalars 3: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/-/lost-0/- fails: -
+every-step-kill-open-scalars 4: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/-/lost-0/- fails: -
+every-step-kill-open-scalars 5: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/-/lost-0/- fails: -
+every-step-kill-open-scalars 6: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/-/lost-0/- fails: -
+every-step-kill-open-scalars 7: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/-/lost-0/- fails: -
+every-step-kill-open-scalars 8: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/-/lost-0/- fails: -
+every-step-kill-open-scalars 9: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/-/lost-0/- fails: -
+every-step-kill-open-scalars 10: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/-/lost-0/- fails: -
+every-step-kill-open-snapshot 1: success 1:killed 2:0 3:0 q:ok/0-7/lost-0/none r:running/-/lost-0/- s:ok/0-7/lost-0/none fails: -
+every-step-kill-open-snapshot 2: success 1:killed 2:0 3:0 q:ok/0-7/lost-0/none r:running/-/lost-0/- s:ok/0-7/lost-0/none fails: -
+every-step-kill-open-snapshot 3: success 1:killed 2:0 3:0 q:ok/0-7/lost-0/none r:running/-/lost-0/- s:ok/0-7/lost-0/none fails: -
+every-step-kill-open-snapshot 4: success 1:killed 2:0 3:0 q:ok/0-7/lost-0/none r:running/-/lost-0/- s:ok/0-7/lost-0/none fails: -
+every-step-kill-open-snapshot 5: success 1:killed 2:0 3:0 q:ok/0-7/lost-0/none r:running/-/lost-0/- s:ok/0-7/lost-0/none fails: -
+every-step-kill-open-snapshot 6: success 1:killed 2:0 3:0 q:ok/0-7/lost-0/none r:running/-/lost-0/- s:ok/0-7/lost-0/none fails: -
+every-step-kill-open-snapshot 7: success 1:killed 2:0 3:0 q:ok/0-7/lost-0/none r:running/-/lost-0/- s:ok/0-7/lost-0/none fails: -
+every-step-kill-open-snapshot 8: success 1:killed 2:0 3:0 q:ok/0-7/lost-0/none r:running/-/lost-0/- s:ok/0-7/lost-0/none fails: -
+every-step-kill-open-snapshot 9: success 1:killed 2:0 3:0 q:ok/0-7/lost-0/none r:running/-/lost-0/- s:ok/0-7/lost-0/none fails: -
+every-step-kill-open-snapshot 10: success 1:killed 2:0 3:0 q:ok/0-7/lost-0/none r:running/-/lost-0/- s:ok/0-7/lost-0/none fails: -
+every-step-kill-open-state 1: success 1:0 2:killed 3:0 q:running/0-2/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-open-state 2: success 1:0 2:killed 3:0 q:running/0-2/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-open-state 3: success 1:0 2:killed 3:0 q:running/0-2/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-open-state 4: success 1:0 2:killed 3:0 q:running/0-2/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-open-state 5: success 1:0 2:killed 3:0 q:running/0-2/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-open-state 6: success 1:0 2:killed 3:0 q:running/0-2/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-open-state 7: success 1:0 2:killed 3:0 q:running/0-2/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-open-state 8: success 1:0 2:killed 3:0 q:running/0-2/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-open-state 9: success 1:0 2:killed 3:0 q:running/0-2/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-open-state 10: success 1:0 2:killed 3:0 q:running/0-2/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-open-stats 1: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/-/lost-0/- fails: -
+every-step-kill-open-stats 2: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/-/lost-0/- fails: -
+every-step-kill-open-stats 3: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/-/lost-0/- fails: -
+every-step-kill-open-stats 4: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/-/lost-0/- fails: -
+every-step-kill-open-stats 5: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/-/lost-0/- fails: -
+every-step-kill-open-stats 6: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/-/lost-0/- fails: -
+every-step-kill-open-stats 7: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/-/lost-0/- fails: -
+every-step-kill-open-stats 8: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/-/lost-0/- fails: -
+every-step-kill-open-stats 9: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/-/lost-0/- fails: -
+every-step-kill-open-stats 10: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/-/lost-0/- fails: -
+every-step-kill-open-tensors 1: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:running/0-7/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-open-tensors 2: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:running/0-7/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-open-tensors 3: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:running/0-7/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-open-tensors 4: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:running/0-7/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-open-tensors 5: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:running/0-7/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-open-tensors 6: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:running/0-7/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-open-tensors 7: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:running/0-7/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-open-tensors 8: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:running/0-7/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-open-tensors 9: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:running/0-7/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-open-tensors 10: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:running/0-7/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-optimizer-step 1: success 1:0 2:killed 3:0 q:running/0-2/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-optimizer-step 2: success 1:0 2:killed 3:0 q:running/0-2/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-optimizer-step 3: success 1:0 2:killed 3:0 q:running/0-2/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-optimizer-step 4: success 1:0 2:killed 3:0 q:running/0-2/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-optimizer-step 5: success 1:0 2:killed 3:0 q:running/0-2/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-optimizer-step 6: success 1:0 2:killed 3:0 q:running/0-2/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-optimizer-step 7: success 1:0 2:killed 3:0 q:running/0-2/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-optimizer-step 8: success 1:0 2:killed 3:0 q:running/0-2/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-optimizer-step 9: success 1:0 2:killed 3:0 q:running/0-2/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-optimizer-step 10: success 1:0 2:killed 3:0 q:running/0-2/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-queue-batch 1: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:running/-/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-queue-batch 2: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:running/-/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-queue-batch 3: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:running/-/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-queue-batch 4: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:running/-/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-queue-batch 5: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:running/-/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-queue-batch 6: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:running/-/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-queue-batch 7: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:running/-/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-queue-batch 8: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:running/-/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-queue-batch 9: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:running/-/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-queue-batch 10: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:running/-/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-read-cache-1 1: success 1:0 2:killed 3:0 a@1=x fails: -
+every-step-kill-read-cache-1 2: success 1:0 2:killed 3:0 a@1=x fails: -
+every-step-kill-read-cache-1 3: success 1:0 2:killed 3:0 a@1=x fails: -
+every-step-kill-read-cache-1 4: success 1:0 2:killed 3:0 a@1=x fails: -
+every-step-kill-read-cache-1 5: success 1:0 2:killed 3:0 a@1=x fails: -
+every-step-kill-read-cache-1 6: success 1:0 2:killed 3:0 a@1=x fails: -
+every-step-kill-read-cache-1 7: success 1:0 2:killed 3:0 a@1=x fails: -
+every-step-kill-read-cache-1 8: success 1:0 2:killed 3:0 a@1=x fails: -
+every-step-kill-read-cache-1 9: success 1:0 2:killed 3:0 a@1=x fails: -
+every-step-kill-read-cache-1 10: success 1:0 2:killed 3:0 a@1=x fails: -
+every-step-kill-read-cache-2 1: success 1:killed 2:0 3:0 a@1=x b@1=y fails: -
+every-step-kill-read-cache-2 2: success 1:killed 2:0 3:0 a@1=x b@1=y fails: -
+every-step-kill-read-cache-2 3: success 1:killed 2:0 3:0 a@1=x b@1=y fails: -
+every-step-kill-read-cache-2 4: success 1:killed 2:0 3:0 a@1=x b@1=y fails: -
+every-step-kill-read-cache-2 5: success 1:killed 2:0 3:0 a@1=x b@1=y fails: -
+every-step-kill-read-cache-2 6: success 1:killed 2:0 3:0 a@1=x b@1=y fails: -
+every-step-kill-read-cache-2 7: success 1:killed 2:0 3:0 a@1=x b@1=y fails: -
+every-step-kill-read-cache-2 8: success 1:killed 2:0 3:0 a@1=x b@1=y fails: -
+every-step-kill-read-cache-2 9: success 1:killed 2:0 3:0 a@1=x b@1=y fails: -
+every-step-kill-read-cache-2 10: success 1:killed 2:0 3:0 a@1=x b@1=y fails: -
+every-step-kill-read-findings 1: success 1:0 2:0 3:killed r:ok/0-7/lost-0/none a@1=x fails: -
+every-step-kill-read-findings 2: success 1:0 2:0 3:killed r:ok/0-7/lost-0/none a@1=x fails: -
+every-step-kill-read-findings 3: success 1:0 2:0 3:killed r:ok/0-7/lost-0/none a@1=x fails: -
+every-step-kill-read-findings 4: success 1:0 2:0 3:killed r:ok/0-7/lost-0/none a@1=x fails: -
+every-step-kill-read-findings 5: success 1:0 2:0 3:killed r:ok/0-7/lost-0/none a@1=x fails: -
+every-step-kill-read-findings 6: success 1:0 2:0 3:killed r:ok/0-7/lost-0/none a@1=x fails: -
+every-step-kill-read-findings 7: success 1:0 2:0 3:killed r:ok/0-7/lost-0/none a@1=x fails: -
+every-step-kill-read-findings 8: success 1:0 2:0 3:killed r:ok/0-7/lost-0/none a@1=x fails: -
+every-step-kill-read-findings 9: success 1:0 2:0 3:killed r:ok/0-7/lost-0/none a@1=x fails: -
+every-step-kill-read-findings 10: success 1:0 2:0 3:killed r:ok/0-7/lost-0/none a@1=x fails: -
+every-step-kill-read-meta 1: success 1:0 2:0 3:killed r:ok/0-7/lost-0/none a@1=x fails: -
+every-step-kill-read-meta 2: success 1:0 2:0 3:killed r:ok/0-7/lost-0/none a@1=x fails: -
+every-step-kill-read-meta 3: success 1:0 2:0 3:killed r:ok/0-7/lost-0/none a@1=x fails: -
+every-step-kill-read-meta 4: success 1:0 2:0 3:killed r:ok/0-7/lost-0/none a@1=x fails: -
+every-step-kill-read-meta 5: success 1:0 2:0 3:killed r:ok/0-7/lost-0/none a@1=x fails: -
+every-step-kill-read-meta 6: success 1:0 2:0 3:killed r:ok/0-7/lost-0/none a@1=x fails: -
+every-step-kill-read-meta 7: success 1:0 2:0 3:killed r:ok/0-7/lost-0/none a@1=x fails: -
+every-step-kill-read-meta 8: success 1:0 2:0 3:killed r:ok/0-7/lost-0/none a@1=x fails: -
+every-step-kill-read-meta 9: success 1:0 2:0 3:killed r:ok/0-7/lost-0/none a@1=x fails: -
+every-step-kill-read-meta 10: success 1:0 2:0 3:killed r:ok/0-7/lost-0/none a@1=x fails: -
+every-step-kill-read-record-1 1: success 1:killed 2:0 3:0 b@1=x fails: -
+every-step-kill-read-record-1 2: success 1:killed 2:0 3:0 b@1=x fails: -
+every-step-kill-read-record-1 3: success 1:killed 2:0 3:0 b@1=x fails: -
+every-step-kill-read-record-1 4: success 1:killed 2:0 3:0 b@1=x fails: -
+every-step-kill-read-record-1 5: success 1:killed 2:0 3:0 b@1=x fails: -
+every-step-kill-read-record-1 6: success 1:killed 2:0 3:0 b@1=x fails: -
+every-step-kill-read-record-1 7: success 1:killed 2:0 3:0 b@1=x fails: -
+every-step-kill-read-record-1 8: success 1:killed 2:0 3:0 b@1=x fails: -
+every-step-kill-read-record-1 9: success 1:killed 2:0 3:0 b@1=x fails: -
+every-step-kill-read-record-1 10: success 1:killed 2:0 3:0 b@1=x fails: -
+every-step-kill-read-record-2 1: success 1:killed 2:0 3:0 a@1=x b@1=y fails: -
+every-step-kill-read-record-2 2: success 1:killed 2:0 3:0 a@1=x b@1=y fails: -
+every-step-kill-read-record-2 3: success 1:killed 2:0 3:0 a@1=x b@1=y fails: -
+every-step-kill-read-record-2 4: success 1:killed 2:0 3:0 a@1=x b@1=y fails: -
+every-step-kill-read-record-2 5: success 1:killed 2:0 3:0 a@1=x b@1=y fails: -
+every-step-kill-read-record-2 6: success 1:killed 2:0 3:0 a@1=x b@1=y fails: -
+every-step-kill-read-record-2 7: success 1:killed 2:0 3:0 a@1=x b@1=y fails: -
+every-step-kill-read-record-2 8: success 1:killed 2:0 3:0 a@1=x b@1=y fails: -
+every-step-kill-read-record-2 9: success 1:killed 2:0 3:0 a@1=x b@1=y fails: -
+every-step-kill-read-record-2 10: success 1:killed 2:0 3:0 a@1=x b@1=y fails: -
+every-step-kill-read-status-1 1: success 1:0 2:killed 3:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-kill-read-status-1 2: success 1:0 2:killed 3:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-kill-read-status-1 3: success 1:0 2:killed 3:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-kill-read-status-1 4: success 1:0 2:killed 3:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-kill-read-status-1 5: success 1:0 2:killed 3:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-kill-read-status-1 6: success 1:0 2:killed 3:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-kill-read-status-1 7: success 1:0 2:killed 3:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-kill-read-status-1 8: success 1:0 2:killed 3:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-kill-read-status-1 9: success 1:0 2:killed 3:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-kill-read-status-1 10: success 1:0 2:killed 3:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-kill-read-status-2 1: success 1:killed 2:killed 3:inconclusive r:running/0-7/lost-0/- fails: -
+every-step-kill-read-status-2 2: success 1:killed 2:killed 3:inconclusive r:running/0-7/lost-0/- fails: -
+every-step-kill-read-status-2 3: success 1:killed 2:killed 3:inconclusive r:running/0-7/lost-0/- fails: -
+every-step-kill-read-status-2 4: success 1:killed 2:killed 3:inconclusive r:running/0-7/lost-0/- fails: -
+every-step-kill-read-status-2 5: success 1:killed 2:killed 3:inconclusive r:running/0-7/lost-0/- fails: -
+every-step-kill-read-status-2 6: success 1:killed 2:killed 3:inconclusive r:running/0-7/lost-0/- fails: -
+every-step-kill-read-status-2 7: success 1:killed 2:killed 3:inconclusive r:running/0-7/lost-0/- fails: -
+every-step-kill-read-status-2 8: success 1:killed 2:killed 3:inconclusive r:running/0-7/lost-0/- fails: -
+every-step-kill-read-status-2 9: success 1:killed 2:killed 3:inconclusive r:running/0-7/lost-0/- fails: -
+every-step-kill-read-status-2 10: success 1:killed 2:killed 3:inconclusive r:running/0-7/lost-0/- fails: -
+every-step-kill-read-status-3 1: success 1:killed 2:killed 3:inconclusive r:running/0-7/lost-0/none fails: -
+every-step-kill-read-status-3 2: success 1:killed 2:killed 3:inconclusive r:running/0-7/lost-0/none fails: -
+every-step-kill-read-status-3 3: success 1:killed 2:killed 3:inconclusive r:running/0-7/lost-0/none fails: -
+every-step-kill-read-status-3 4: success 1:killed 2:killed 3:inconclusive r:running/0-7/lost-0/none fails: -
+every-step-kill-read-status-3 5: success 1:killed 2:killed 3:inconclusive r:running/0-7/lost-0/none fails: -
+every-step-kill-read-status-3 6: success 1:killed 2:killed 3:inconclusive r:running/0-7/lost-0/none fails: -
+every-step-kill-read-status-3 7: success 1:killed 2:killed 3:inconclusive r:running/0-7/lost-0/none fails: -
+every-step-kill-read-status-3 8: success 1:killed 2:killed 3:inconclusive r:running/0-7/lost-0/none fails: -
+every-step-kill-read-status-3 9: success 1:killed 2:killed 3:inconclusive r:running/0-7/lost-0/none fails: -
+every-step-kill-read-status-3 10: success 1:killed 2:killed 3:inconclusive r:running/0-7/lost-0/none fails: -
+every-step-kill-read-status-4 1: success 1:0 2:killed 3:0 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-read-status-4 2: success 1:0 2:killed 3:0 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-read-status-4 3: success 1:0 2:killed 3:0 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-read-status-4 4: success 1:0 2:killed 3:0 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-read-status-4 5: success 1:0 2:killed 3:0 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-read-status-4 6: success 1:0 2:killed 3:0 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-read-status-4 7: success 1:0 2:killed 3:0 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-read-status-4 8: success 1:0 2:killed 3:0 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-read-status-4 9: success 1:0 2:killed 3:0 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-read-status-4 10: success 1:0 2:killed 3:0 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-read-status-5 1: success 1:0 2:0 3:killed 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-kill-read-status-5 2: success 1:0 2:0 3:killed 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-kill-read-status-5 3: success 1:0 2:0 3:killed 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-kill-read-status-5 4: success 1:0 2:0 3:killed 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-kill-read-status-5 5: success 1:0 2:0 3:killed 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-kill-read-status-5 6: success 1:0 2:0 3:killed 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-kill-read-status-5 7: success 1:0 2:0 3:killed 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-kill-read-status-5 8: success 1:0 2:0 3:killed 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-kill-read-status-5 9: success 1:0 2:0 3:killed 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-kill-read-status-5 10: success 1:0 2:0 3:killed 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-kill-read-versions 1: success 1:killed 2:0 3:0 b@1=y c@1=z fails: -
+every-step-kill-read-versions 2: success 1:killed 2:0 3:0 b@1=y c@1=z fails: -
+every-step-kill-read-versions 3: success 1:killed 2:0 3:0 b@1=y c@1=z fails: -
+every-step-kill-read-versions 4: success 1:killed 2:0 3:0 b@1=y c@1=z fails: -
+every-step-kill-read-versions 5: success 1:killed 2:0 3:0 b@1=y c@1=z fails: -
+every-step-kill-read-versions 6: success 1:killed 2:0 3:0 b@1=y c@1=z fails: -
+every-step-kill-read-versions 7: success 1:killed 2:0 3:0 b@1=y c@1=z fails: -
+every-step-kill-read-versions 8: success 1:killed 2:0 3:0 b@1=y c@1=z fails: -
+every-step-kill-read-versions 9: success 1:killed 2:0 3:0 b@1=y c@1=z fails: -
+every-step-kill-read-versions 10: success 1:killed 2:0 3:0 b@1=y c@1=z fails: -
+every-step-kill-remove-files 1: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-remove-files 2: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-remove-files 3: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-remove-files 4: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-remove-files 5: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-remove-files 6: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-remove-files 7: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-remove-files 8: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-remove-files 9: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-remove-files 10: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-remove-findings-1 1: success 1:killed 2:0 3:0 again:ok/7/lost-0/none r:running/0-7/lost-0/- r-2:ok/0-7/lost-0/none fails: -
+every-step-kill-remove-findings-1 2: success 1:killed 2:0 3:0 again:ok/7/lost-0/none r:running/0-7/lost-0/- r-2:ok/0-7/lost-0/none fails: -
+every-step-kill-remove-findings-1 3: success 1:killed 2:0 3:0 again:ok/7/lost-0/none r:running/0-7/lost-0/- r-2:ok/0-7/lost-0/none fails: -
+every-step-kill-remove-findings-1 4: success 1:killed 2:0 3:0 again:ok/7/lost-0/none r:running/0-7/lost-0/- r-2:ok/0-7/lost-0/none fails: -
+every-step-kill-remove-findings-1 5: success 1:killed 2:0 3:0 again:ok/7/lost-0/none r:running/0-7/lost-0/- r-2:ok/0-7/lost-0/none fails: -
+every-step-kill-remove-findings-1 6: success 1:killed 2:0 3:0 again:ok/7/lost-0/none r:running/0-7/lost-0/- r-2:ok/0-7/lost-0/none fails: -
+every-step-kill-remove-findings-1 7: success 1:killed 2:0 3:0 again:ok/7/lost-0/none r:running/0-7/lost-0/- r-2:ok/0-7/lost-0/none fails: -
+every-step-kill-remove-findings-1 8: success 1:killed 2:0 3:0 again:ok/7/lost-0/none r:running/0-7/lost-0/- r-2:ok/0-7/lost-0/none fails: -
+every-step-kill-remove-findings-1 9: success 1:killed 2:0 3:0 again:ok/7/lost-0/none r:running/0-7/lost-0/- r-2:ok/0-7/lost-0/none fails: -
+every-step-kill-remove-findings-1 10: success 1:killed 2:0 3:0 again:ok/7/lost-0/none r:running/0-7/lost-0/- r-2:ok/0-7/lost-0/none fails: -
+every-step-kill-remove-findings-2 1: success 1:0 2:killed 3:0 q:ok/0-7/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-remove-findings-2 2: success 1:0 2:killed 3:0 q:ok/0-7/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-remove-findings-2 3: success 1:0 2:killed 3:0 q:ok/0-7/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-remove-findings-2 4: success 1:0 2:killed 3:0 q:ok/0-7/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-remove-findings-2 5: success 1:0 2:killed 3:0 q:ok/0-7/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-remove-findings-2 6: success 1:0 2:killed 3:0 q:ok/0-7/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-remove-findings-2 7: success 1:0 2:killed 3:0 q:ok/0-7/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-remove-findings-2 8: success 1:0 2:killed 3:0 q:ok/0-7/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-remove-findings-2 9: success 1:0 2:killed 3:0 q:ok/0-7/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-remove-findings-2 10: success 1:0 2:killed 3:0 q:ok/0-7/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-remove-findings-3 1: success 1:0 2:0 3:killed 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-remove-findings-3 2: success 1:0 2:0 3:killed 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-remove-findings-3 3: success 1:0 2:0 3:killed 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-remove-findings-3 4: success 1:0 2:0 3:killed 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-remove-findings-3 5: success 1:0 2:0 3:killed 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-remove-findings-3 6: success 1:0 2:0 3:killed 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-remove-findings-3 7: success 1:0 2:0 3:killed 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-remove-findings-3 8: success 1:0 2:0 3:killed 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-remove-findings-3 9: success 1:0 2:0 3:killed 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-remove-findings-3 10: success 1:0 2:0 3:killed 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-remove-heartbeat 1: success 1:killed 2:0 3:inconclusive 4:passed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/- fails: -
+every-step-kill-remove-heartbeat 2: success 1:killed 2:0 3:inconclusive 4:passed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/- fails: -
+every-step-kill-remove-heartbeat 3: success 1:killed 2:0 3:inconclusive 4:passed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/- fails: -
+every-step-kill-remove-heartbeat 4: success 1:killed 2:0 3:inconclusive 4:passed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/- fails: -
+every-step-kill-remove-heartbeat 5: success 1:killed 2:0 3:inconclusive 4:passed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/- fails: -
+every-step-kill-remove-heartbeat 6: success 1:killed 2:0 3:inconclusive 4:passed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/- fails: -
+every-step-kill-remove-heartbeat 7: success 1:killed 2:0 3:inconclusive 4:passed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/- fails: -
+every-step-kill-remove-heartbeat 8: success 1:killed 2:0 3:inconclusive 4:passed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/- fails: -
+every-step-kill-remove-heartbeat 9: success 1:killed 2:0 3:inconclusive 4:passed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/- fails: -
+every-step-kill-remove-heartbeat 10: success 1:killed 2:0 3:inconclusive 4:passed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/- fails: -
+every-step-kill-remove-snapshot 1: success 1:killed 2:0 3:0 again:ok/3-7/lost-0/none q:ok/0-7/lost-0/none r:running/0-2/lost-0/- fails: -
+every-step-kill-remove-snapshot 2: success 1:killed 2:0 3:0 again:ok/3-7/lost-0/none q:ok/0-7/lost-0/none r:running/0-2/lost-0/- fails: -
+every-step-kill-remove-snapshot 3: success 1:killed 2:0 3:0 again:ok/3-7/lost-0/none q:ok/0-7/lost-0/none r:running/0-2/lost-0/- fails: -
+every-step-kill-remove-snapshot 4: success 1:killed 2:0 3:0 again:ok/3-7/lost-0/none q:ok/0-7/lost-0/none r:running/0-2/lost-0/- fails: -
+every-step-kill-remove-snapshot 5: success 1:killed 2:0 3:0 again:ok/3-7/lost-0/none q:ok/0-7/lost-0/none r:running/0-2/lost-0/- fails: -
+every-step-kill-remove-snapshot 6: success 1:killed 2:0 3:0 again:ok/3-7/lost-0/none q:ok/0-7/lost-0/none r:running/0-2/lost-0/- fails: -
+every-step-kill-remove-snapshot 7: success 1:killed 2:0 3:0 again:ok/3-7/lost-0/none q:ok/0-7/lost-0/none r:running/0-2/lost-0/- fails: -
+every-step-kill-remove-snapshot 8: success 1:killed 2:0 3:0 again:ok/3-7/lost-0/none q:ok/0-7/lost-0/none r:running/0-2/lost-0/- fails: -
+every-step-kill-remove-snapshot 9: success 1:killed 2:0 3:0 again:ok/3-7/lost-0/none q:ok/0-7/lost-0/none r:running/0-2/lost-0/- fails: -
+every-step-kill-remove-snapshot 10: success 1:killed 2:0 3:0 again:ok/3-7/lost-0/none q:ok/0-7/lost-0/none r:running/0-2/lost-0/- fails: -
+every-step-kill-remove-state 1: success 1:0 2:killed 3:0 q:running/0-5/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-remove-state 2: success 1:0 2:killed 3:0 q:running/0-5/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-remove-state 3: success 1:0 2:killed 3:0 q:running/0-5/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-remove-state 4: success 1:0 2:killed 3:0 q:running/0-5/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-remove-state 5: success 1:0 2:killed 3:0 q:running/0-5/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-remove-state 6: success 1:0 2:killed 3:0 q:running/0-5/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-remove-state 7: success 1:0 2:killed 3:0 q:running/0-5/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-remove-state 8: success 1:0 2:killed 3:0 q:running/0-5/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-remove-state 9: success 1:0 2:killed 3:0 q:running/0-5/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-remove-state 10: success 1:0 2:killed 3:0 q:running/0-5/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-rename-cache 1: success 1:0 2:0 3:killed a@1=x b@1=y fails: -
+every-step-kill-rename-cache 2: success 1:0 2:0 3:killed a@1=x b@1=y fails: -
+every-step-kill-rename-cache 3: success 1:0 2:0 3:killed a@1=x b@1=y fails: -
+every-step-kill-rename-cache 4: success 1:0 2:0 3:killed a@1=x b@1=y fails: -
+every-step-kill-rename-cache 5: success 1:0 2:0 3:killed a@1=x b@1=y fails: -
+every-step-kill-rename-cache 6: success 1:0 2:0 3:killed a@1=x b@1=y fails: -
+every-step-kill-rename-cache 7: success 1:0 2:0 3:killed a@1=x b@1=y fails: -
+every-step-kill-rename-cache 8: success 1:0 2:0 3:killed a@1=x b@1=y fails: -
+every-step-kill-rename-cache 9: success 1:0 2:0 3:killed a@1=x b@1=y fails: -
+every-step-kill-rename-cache 10: success 1:0 2:0 3:killed a@1=x b@1=y fails: -
+every-step-kill-rename-copy 1: success 1:killed 2:0 3:0 b@1=y c@1=z fails: -
+every-step-kill-rename-copy 2: success 1:killed 2:0 3:0 b@1=y c@1=z fails: -
+every-step-kill-rename-copy 3: success 1:killed 2:0 3:0 b@1=y c@1=z fails: -
+every-step-kill-rename-copy 4: success 1:killed 2:0 3:0 b@1=y c@1=z fails: -
+every-step-kill-rename-copy 5: success 1:killed 2:0 3:0 b@1=y c@1=z fails: -
+every-step-kill-rename-copy 6: success 1:killed 2:0 3:0 b@1=y c@1=z fails: -
+every-step-kill-rename-copy 7: success 1:killed 2:0 3:0 b@1=y c@1=z fails: -
+every-step-kill-rename-copy 8: success 1:killed 2:0 3:0 b@1=y c@1=z fails: -
+every-step-kill-rename-copy 9: success 1:killed 2:0 3:0 b@1=y c@1=z fails: -
+every-step-kill-rename-copy 10: success 1:killed 2:0 3:0 b@1=y c@1=z fails: -
+every-step-kill-rename-final-meta 1: success 1:0 2:killed 3:passed 4:inconclusive q:running/0-7/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-rename-final-meta 2: success 1:0 2:killed 3:passed 4:inconclusive q:running/0-7/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-rename-final-meta 3: success 1:0 2:killed 3:passed 4:inconclusive q:running/0-7/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-rename-final-meta 4: success 1:0 2:killed 3:passed 4:inconclusive q:running/0-7/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-rename-final-meta 5: success 1:0 2:killed 3:passed 4:inconclusive q:running/0-7/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-rename-final-meta 6: success 1:0 2:killed 3:passed 4:inconclusive q:running/0-7/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-rename-final-meta 7: success 1:0 2:killed 3:passed 4:inconclusive q:running/0-7/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-rename-final-meta 8: success 1:0 2:killed 3:passed 4:inconclusive q:running/0-7/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-rename-final-meta 9: success 1:0 2:killed 3:passed 4:inconclusive q:running/0-7/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-rename-final-meta 10: success 1:0 2:killed 3:passed 4:inconclusive q:running/0-7/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-rename-findings 1: success 1:0 2:killed 3:0 again:ok/5-7/lost-0/- other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-rename-findings 2: success 1:0 2:killed 3:0 again:ok/5-7/lost-0/- other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-rename-findings 3: success 1:0 2:killed 3:0 again:ok/5-7/lost-0/- other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-rename-findings 4: success 1:0 2:killed 3:0 again:ok/5-7/lost-0/- other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-rename-findings 5: success 1:0 2:killed 3:0 again:ok/5-7/lost-0/- other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-rename-findings 6: success 1:0 2:killed 3:0 again:ok/5-7/lost-0/- other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-rename-findings 7: success 1:0 2:killed 3:0 again:ok/5-7/lost-0/- other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-rename-findings 8: success 1:0 2:killed 3:0 again:ok/5-7/lost-0/- other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-rename-findings 9: success 1:0 2:killed 3:0 again:ok/5-7/lost-0/- other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-rename-findings 10: success 1:0 2:killed 3:0 again:ok/5-7/lost-0/- other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-rename-meta 1: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/0-2/lost-0/- fails: -
+every-step-kill-rename-meta 2: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/0-2/lost-0/- fails: -
+every-step-kill-rename-meta 3: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/0-2/lost-0/- fails: -
+every-step-kill-rename-meta 4: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/0-2/lost-0/- fails: -
+every-step-kill-rename-meta 5: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/0-2/lost-0/- fails: -
+every-step-kill-rename-meta 6: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/0-2/lost-0/- fails: -
+every-step-kill-rename-meta 7: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/0-2/lost-0/- fails: -
+every-step-kill-rename-meta 8: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/0-2/lost-0/- fails: -
+every-step-kill-rename-meta 9: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/0-2/lost-0/- fails: -
+every-step-kill-rename-meta 10: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/0-2/lost-0/- fails: -
+every-step-kill-rename-record 1: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-rename-record 2: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-rename-record 3: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-rename-record 4: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-rename-record 5: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-rename-record 6: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-rename-record 7: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-rename-record 8: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-rename-record 9: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-rename-record 10: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-rename-scalars 1: success 1:killed 2:0 3:0 q:ok/0-7/lost-0/none r:running/0-2/lost-0/- s:ok/0-7/lost-0/none fails: -
+every-step-kill-rename-scalars 2: success 1:killed 2:0 3:0 q:ok/0-7/lost-0/none r:running/0-2/lost-0/- s:ok/0-7/lost-0/none fails: -
+every-step-kill-rename-scalars 3: success 1:killed 2:0 3:0 q:ok/0-7/lost-0/none r:running/0-2/lost-0/- s:ok/0-7/lost-0/none fails: -
+every-step-kill-rename-scalars 4: success 1:killed 2:0 3:0 q:ok/0-7/lost-0/none r:running/0-2/lost-0/- s:ok/0-7/lost-0/none fails: -
+every-step-kill-rename-scalars 5: success 1:killed 2:0 3:0 q:ok/0-7/lost-0/none r:running/0-2/lost-0/- s:ok/0-7/lost-0/none fails: -
+every-step-kill-rename-scalars 6: success 1:killed 2:0 3:0 q:ok/0-7/lost-0/none r:running/0-2/lost-0/- s:ok/0-7/lost-0/none fails: -
+every-step-kill-rename-scalars 7: success 1:killed 2:0 3:0 q:ok/0-7/lost-0/none r:running/0-2/lost-0/- s:ok/0-7/lost-0/none fails: -
+every-step-kill-rename-scalars 8: success 1:killed 2:0 3:0 q:ok/0-7/lost-0/none r:running/0-2/lost-0/- s:ok/0-7/lost-0/none fails: -
+every-step-kill-rename-scalars 9: success 1:killed 2:0 3:0 q:ok/0-7/lost-0/none r:running/0-2/lost-0/- s:ok/0-7/lost-0/none fails: -
+every-step-kill-rename-scalars 10: success 1:killed 2:0 3:0 q:ok/0-7/lost-0/none r:running/0-2/lost-0/- s:ok/0-7/lost-0/none fails: -
+every-step-kill-rename-snapshot 1: success 1:0 2:killed 3:0 again:ok/7/lost-0/none r:ok/0-7/lost-0/none r-2:running/-/lost-0/- fails: -
+every-step-kill-rename-snapshot 2: success 1:0 2:killed 3:0 again:ok/7/lost-0/none r:ok/0-7/lost-0/none r-2:running/-/lost-0/- fails: -
+every-step-kill-rename-snapshot 3: success 1:0 2:killed 3:0 again:ok/7/lost-0/none r:ok/0-7/lost-0/none r-2:running/-/lost-0/- fails: -
+every-step-kill-rename-snapshot 4: success 1:0 2:killed 3:0 again:ok/7/lost-0/none r:ok/0-7/lost-0/none r-2:running/-/lost-0/- fails: -
+every-step-kill-rename-snapshot 5: success 1:0 2:killed 3:0 again:ok/7/lost-0/none r:ok/0-7/lost-0/none r-2:running/-/lost-0/- fails: -
+every-step-kill-rename-snapshot 6: success 1:0 2:killed 3:0 again:ok/7/lost-0/none r:ok/0-7/lost-0/none r-2:running/-/lost-0/- fails: -
+every-step-kill-rename-snapshot 7: success 1:0 2:killed 3:0 again:ok/7/lost-0/none r:ok/0-7/lost-0/none r-2:running/-/lost-0/- fails: -
+every-step-kill-rename-snapshot 8: success 1:0 2:killed 3:0 again:ok/7/lost-0/none r:ok/0-7/lost-0/none r-2:running/-/lost-0/- fails: -
+every-step-kill-rename-snapshot 9: success 1:0 2:killed 3:0 again:ok/7/lost-0/none r:ok/0-7/lost-0/none r-2:running/-/lost-0/- fails: -
+every-step-kill-rename-snapshot 10: success 1:0 2:killed 3:0 again:ok/7/lost-0/none r:ok/0-7/lost-0/none r-2:running/-/lost-0/- fails: -
+every-step-kill-rename-state 1: success 1:killed 2:0 3:0 again:ok/3-7/lost-0/none q:ok/0-7/lost-0/none r:running/0-2/lost-0/- fails: -
+every-step-kill-rename-state 2: success 1:killed 2:0 3:0 again:ok/3-7/lost-0/none q:ok/0-7/lost-0/none r:running/0-2/lost-0/- fails: -
+every-step-kill-rename-state 3: success 1:killed 2:0 3:0 again:ok/3-7/lost-0/none q:ok/0-7/lost-0/none r:running/0-2/lost-0/- fails: -
+every-step-kill-rename-state 4: success 1:killed 2:0 3:0 again:ok/3-7/lost-0/none q:ok/0-7/lost-0/none r:running/0-2/lost-0/- fails: -
+every-step-kill-rename-state 5: success 1:killed 2:0 3:0 again:ok/3-7/lost-0/none q:ok/0-7/lost-0/none r:running/0-2/lost-0/- fails: -
+every-step-kill-rename-state 6: success 1:killed 2:0 3:0 again:ok/3-7/lost-0/none q:ok/0-7/lost-0/none r:running/0-2/lost-0/- fails: -
+every-step-kill-rename-state 7: success 1:killed 2:0 3:0 again:ok/3-7/lost-0/none q:ok/0-7/lost-0/none r:running/0-2/lost-0/- fails: -
+every-step-kill-rename-state 8: success 1:killed 2:0 3:0 again:ok/3-7/lost-0/none q:ok/0-7/lost-0/none r:running/0-2/lost-0/- fails: -
+every-step-kill-rename-state 9: success 1:killed 2:0 3:0 again:ok/3-7/lost-0/none q:ok/0-7/lost-0/none r:running/0-2/lost-0/- fails: -
+every-step-kill-rename-state 10: success 1:killed 2:0 3:0 again:ok/3-7/lost-0/none q:ok/0-7/lost-0/none r:running/0-2/lost-0/- fails: -
+every-step-kill-rename-stats 1: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:running/0-5/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-rename-stats 2: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:running/0-5/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-rename-stats 3: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:running/0-5/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-rename-stats 4: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:running/0-5/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-rename-stats 5: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:running/0-5/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-rename-stats 6: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:running/0-5/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-rename-stats 7: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:running/0-5/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-rename-stats 8: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:running/0-5/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-rename-stats 9: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:running/0-5/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-rename-stats 10: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:running/0-5/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-rename-tensors 1: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:running/5-7/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-rename-tensors 2: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:running/5-7/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-rename-tensors 3: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:running/5-7/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-rename-tensors 4: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:running/5-7/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-rename-tensors 5: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:running/5-7/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-rename-tensors 6: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:running/5-7/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-rename-tensors 7: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:running/5-7/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-rename-tensors 8: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:running/5-7/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-rename-tensors 9: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:running/5-7/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-rename-tensors 10: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:running/5-7/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-scheduler-step 1: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/0-5/lost-0/- fails: -
+every-step-kill-scheduler-step 2: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/0-5/lost-0/- fails: -
+every-step-kill-scheduler-step 3: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/0-5/lost-0/- fails: -
+every-step-kill-scheduler-step 4: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/0-5/lost-0/- fails: -
+every-step-kill-scheduler-step 5: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/0-5/lost-0/- fails: -
+every-step-kill-scheduler-step 6: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/0-5/lost-0/- fails: -
+every-step-kill-scheduler-step 7: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/0-5/lost-0/- fails: -
+every-step-kill-scheduler-step 8: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/0-5/lost-0/- fails: -
+every-step-kill-scheduler-step 9: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/0-5/lost-0/- fails: -
+every-step-kill-scheduler-step 10: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/0-5/lost-0/- fails: -
+every-step-kill-unlock-1 1: success 1:0 2:0 3:killed a@1=x b@1=y fails: -
+every-step-kill-unlock-1 2: success 1:0 2:0 3:killed a@1=x b@1=y fails: -
+every-step-kill-unlock-1 3: success 1:0 2:0 3:killed a@1=x b@1=y fails: -
+every-step-kill-unlock-1 4: success 1:0 2:0 3:killed a@1=x b@1=y fails: -
+every-step-kill-unlock-1 5: success 1:0 2:0 3:killed a@1=x b@1=y fails: -
+every-step-kill-unlock-1 6: success 1:0 2:0 3:killed a@1=x b@1=y fails: -
+every-step-kill-unlock-1 7: success 1:0 2:0 3:killed a@1=x b@1=y fails: -
+every-step-kill-unlock-1 8: success 1:0 2:0 3:killed a@1=x b@1=y fails: -
+every-step-kill-unlock-1 9: success 1:0 2:0 3:killed a@1=x b@1=y fails: -
+every-step-kill-unlock-1 10: success 1:0 2:0 3:killed a@1=x b@1=y fails: -
+every-step-kill-unlock-2 1: success 1:killed 2:0 3:0 a@1=x b@1=y c@1=z fails: -
+every-step-kill-unlock-2 2: success 1:killed 2:0 3:0 a@1=x b@1=y c@1=z fails: -
+every-step-kill-unlock-2 3: success 1:killed 2:0 3:0 a@1=x b@1=y c@1=z fails: -
+every-step-kill-unlock-2 4: success 1:killed 2:0 3:0 a@1=x b@1=y c@1=z fails: -
+every-step-kill-unlock-2 5: success 1:killed 2:0 3:0 a@1=x b@1=y c@1=z fails: -
+every-step-kill-unlock-2 6: success 1:killed 2:0 3:0 a@1=x b@1=y c@1=z fails: -
+every-step-kill-unlock-2 7: success 1:killed 2:0 3:0 a@1=x b@1=y c@1=z fails: -
+every-step-kill-unlock-2 8: success 1:killed 2:0 3:0 a@1=x b@1=y c@1=z fails: -
+every-step-kill-unlock-2 9: success 1:killed 2:0 3:0 a@1=x b@1=y c@1=z fails: -
+every-step-kill-unlock-2 10: success 1:killed 2:0 3:0 a@1=x b@1=y c@1=z fails: -
+every-step-kill-write-cache 1: success 1:0 2:killed 3:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-write-cache 2: success 1:0 2:killed 3:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-write-cache 3: success 1:0 2:killed 3:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-write-cache 4: success 1:0 2:killed 3:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-write-cache 5: success 1:0 2:killed 3:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-write-cache 6: success 1:0 2:killed 3:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-write-cache 7: success 1:0 2:killed 3:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-write-cache 8: success 1:0 2:killed 3:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-write-cache 9: success 1:0 2:killed 3:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-write-cache 10: success 1:0 2:killed 3:passed r:ok/0-7/lost-0/none fails: -
+every-step-kill-write-final-meta 1: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:running/5-7/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-write-final-meta 2: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:running/5-7/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-write-final-meta 3: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:running/5-7/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-write-final-meta 4: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:running/5-7/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-write-final-meta 5: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:running/5-7/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-write-final-meta 6: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:running/5-7/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-write-final-meta 7: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:running/5-7/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-write-final-meta 8: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:running/5-7/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-write-final-meta 9: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:running/5-7/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-write-final-meta 10: success 1:0 2:0 3:killed again:ok/5-7/lost-0/none other:running/5-7/lost-0/- r:ok/0-4/lost-0/none fails: -
+every-step-kill-write-findings 1: success 1:0 2:killed 3:0 q:ok/0-7/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-write-findings 2: success 1:0 2:killed 3:0 q:ok/0-7/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-write-findings 3: success 1:0 2:killed 3:0 q:ok/0-7/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-write-findings 4: success 1:0 2:killed 3:0 q:ok/0-7/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-write-findings 5: success 1:0 2:killed 3:0 q:ok/0-7/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-write-findings 6: success 1:0 2:killed 3:0 q:ok/0-7/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-write-findings 7: success 1:0 2:killed 3:0 q:ok/0-7/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-write-findings 8: success 1:0 2:killed 3:0 q:ok/0-7/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-write-findings 9: success 1:0 2:killed 3:0 q:ok/0-7/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-write-findings 10: success 1:0 2:killed 3:0 q:ok/0-7/lost-0/- r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+every-step-kill-write-meta 1: success 1:killed 2:0 3:inconclusive 4:passed q:ok/0-7/lost-0/none r:running/0-2/lost-0/- fails: -
+every-step-kill-write-meta 2: success 1:killed 2:0 3:inconclusive 4:passed q:ok/0-7/lost-0/none r:running/0-2/lost-0/- fails: -
+every-step-kill-write-meta 3: success 1:killed 2:0 3:inconclusive 4:passed q:ok/0-7/lost-0/none r:running/0-2/lost-0/- fails: -
+every-step-kill-write-meta 4: success 1:killed 2:0 3:inconclusive 4:passed q:ok/0-7/lost-0/none r:running/0-2/lost-0/- fails: -
+every-step-kill-write-meta 5: success 1:killed 2:0 3:inconclusive 4:passed q:ok/0-7/lost-0/none r:running/0-2/lost-0/- fails: -
+every-step-kill-write-meta 6: success 1:killed 2:0 3:inconclusive 4:passed q:ok/0-7/lost-0/none r:running/0-2/lost-0/- fails: -
+every-step-kill-write-meta 7: success 1:killed 2:0 3:inconclusive 4:passed q:ok/0-7/lost-0/none r:running/0-2/lost-0/- fails: -
+every-step-kill-write-meta 8: success 1:killed 2:0 3:inconclusive 4:passed q:ok/0-7/lost-0/none r:running/0-2/lost-0/- fails: -
+every-step-kill-write-meta 9: success 1:killed 2:0 3:inconclusive 4:passed q:ok/0-7/lost-0/none r:running/0-2/lost-0/- fails: -
+every-step-kill-write-meta 10: success 1:killed 2:0 3:inconclusive 4:passed q:ok/0-7/lost-0/none r:running/0-2/lost-0/- fails: -
+every-step-kill-write-record 1: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-write-record 2: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-write-record 3: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-write-record 4: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-write-record 5: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-write-record 6: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-write-record 7: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-write-record 8: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-write-record 9: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-write-record 10: success 1:0 2:killed 3:0 a@1=x c@1=z fails: -
+every-step-kill-write-scalars 1: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:running/0-2/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-write-scalars 2: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:running/0-2/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-write-scalars 3: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:running/0-2/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-write-scalars 4: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:running/0-2/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-write-scalars 5: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:running/0-2/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-write-scalars 6: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:running/0-2/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-write-scalars 7: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:running/0-2/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-write-scalars 8: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:running/0-2/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-write-scalars 9: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:running/0-2/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-write-scalars 10: success 1:0 2:killed 3:0 again:ok/7/lost-0/none q:running/0-2/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-write-snapshot 1: success 1:0 2:killed 3:0 again:running/-/lost-0/- other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-write-snapshot 2: success 1:0 2:killed 3:0 again:running/-/lost-0/- other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-write-snapshot 3: success 1:0 2:killed 3:0 again:running/-/lost-0/- other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-write-snapshot 4: success 1:0 2:killed 3:0 again:running/-/lost-0/- other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-write-snapshot 5: success 1:0 2:killed 3:0 again:running/-/lost-0/- other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-write-snapshot 6: success 1:0 2:killed 3:0 again:running/-/lost-0/- other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-write-snapshot 7: success 1:0 2:killed 3:0 again:running/-/lost-0/- other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-write-snapshot 8: success 1:0 2:killed 3:0 again:running/-/lost-0/- other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-write-snapshot 9: success 1:0 2:killed 3:0 again:running/-/lost-0/- other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-write-snapshot 10: success 1:0 2:killed 3:0 again:running/-/lost-0/- other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-write-state 1: success 1:0 2:killed 3:passed 4:inconclusive q:running/-/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-write-state 2: success 1:0 2:killed 3:passed 4:inconclusive q:running/-/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-write-state 3: success 1:0 2:killed 3:passed 4:inconclusive q:running/-/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-write-state 4: success 1:0 2:killed 3:passed 4:inconclusive q:running/-/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-write-state 5: success 1:0 2:killed 3:passed 4:inconclusive q:running/-/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-write-state 6: success 1:0 2:killed 3:passed 4:inconclusive q:running/-/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-write-state 7: success 1:0 2:killed 3:passed 4:inconclusive q:running/-/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-write-state 8: success 1:0 2:killed 3:passed 4:inconclusive q:running/-/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-write-state 9: success 1:0 2:killed 3:passed 4:inconclusive q:running/-/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-write-state 10: success 1:0 2:killed 3:passed 4:inconclusive q:running/-/lost-0/- r:ok/0-7/lost-0/none fails: -
+every-step-kill-write-stats 1: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/0-5/lost-0/- fails: -
+every-step-kill-write-stats 2: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/0-5/lost-0/- fails: -
+every-step-kill-write-stats 3: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/0-5/lost-0/- fails: -
+every-step-kill-write-stats 4: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/0-5/lost-0/- fails: -
+every-step-kill-write-stats 5: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/0-5/lost-0/- fails: -
+every-step-kill-write-stats 6: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/0-5/lost-0/- fails: -
+every-step-kill-write-stats 7: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/0-5/lost-0/- fails: -
+every-step-kill-write-stats 8: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/0-5/lost-0/- fails: -
+every-step-kill-write-stats 9: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/0-5/lost-0/- fails: -
+every-step-kill-write-stats 10: success 1:0 2:0 3:killed q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:running/0-5/lost-0/- fails: -
+every-step-kill-write-tensors 1: success 1:0 2:killed 3:0 again:running/5-7/lost-0/- other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-write-tensors 2: success 1:0 2:killed 3:0 again:running/5-7/lost-0/- other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-write-tensors 3: success 1:0 2:killed 3:0 again:running/5-7/lost-0/- other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-write-tensors 4: success 1:0 2:killed 3:0 again:running/5-7/lost-0/- other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-write-tensors 5: success 1:0 2:killed 3:0 again:running/5-7/lost-0/- other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-write-tensors 6: success 1:0 2:killed 3:0 again:running/5-7/lost-0/- other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-write-tensors 7: success 1:0 2:killed 3:0 again:running/5-7/lost-0/- other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-write-tensors 8: success 1:0 2:killed 3:0 again:running/5-7/lost-0/- other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-write-tensors 9: success 1:0 2:killed 3:0 again:running/5-7/lost-0/- other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-kill-write-tensors 10: success 1:0 2:killed 3:0 again:running/5-7/lost-0/- other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+every-step-pause-claim-dir 1: success 1:0 2:0 3:0 again:ok/7/lost-0/none r:ok/0-7/lost-0/none r-2:ok/0-7/lost-0/none fails: -
+every-step-pause-claim-dir 2: success 1:0 2:0 3:0 again:ok/7/lost-0/none r:ok/0-7/lost-0/none r-2:ok/0-7/lost-0/none fails: -
+every-step-pause-claim-dir 3: success 1:0 2:0 3:0 again:ok/7/lost-0/none r:ok/0-7/lost-0/none r-2:ok/0-7/lost-0/none fails: -
+every-step-pause-claim-dir 4: success 1:0 2:0 3:0 again:ok/7/lost-0/none r:ok/0-7/lost-0/none r-2:ok/0-7/lost-0/none fails: -
+every-step-pause-claim-dir 5: success 1:0 2:0 3:0 again:ok/7/lost-0/none r:ok/0-7/lost-0/none r-2:ok/0-7/lost-0/none fails: -
+every-step-pause-claim-dir 6: success 1:0 2:0 3:0 again:ok/7/lost-0/none r:ok/0-7/lost-0/none r-2:ok/0-7/lost-0/none fails: -
+every-step-pause-claim-dir 7: success 1:0 2:0 3:0 again:ok/7/lost-0/none r:ok/0-7/lost-0/none r-2:ok/0-7/lost-0/none fails: -
+every-step-pause-claim-dir 8: success 1:0 2:0 3:0 again:ok/7/lost-0/none r:ok/0-7/lost-0/none r-2:ok/0-7/lost-0/none fails: -
+every-step-pause-claim-dir 9: success 1:0 2:0 3:0 again:ok/7/lost-0/none r:ok/0-7/lost-0/none r-2:ok/0-7/lost-0/none fails: -
+every-step-pause-claim-dir 10: success 1:0 2:0 3:0 again:ok/7/lost-0/none r:ok/0-7/lost-0/none r-2:ok/0-7/lost-0/none fails: -
+every-step-pause-close-events 1: success 1:0 2:0 3:0 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/none fails: -
+every-step-pause-close-events 2: success 1:0 2:0 3:0 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/none fails: -
+every-step-pause-close-events 3: success 1:0 2:0 3:0 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/none fails: -
+every-step-pause-close-events 4: success 1:0 2:0 3:0 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/none fails: -
+every-step-pause-close-events 5: success 1:0 2:0 3:0 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/none fails: -
+every-step-pause-close-events 6: success 1:0 2:0 3:0 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/none fails: -
+every-step-pause-close-events 7: success 1:0 2:0 3:0 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/none fails: -
+every-step-pause-close-events 8: success 1:0 2:0 3:0 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/none fails: -
+every-step-pause-close-events 9: success 1:0 2:0 3:0 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/none fails: -
+every-step-pause-close-events 10: success 1:0 2:0 3:0 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/none fails: -
+every-step-pause-heartbeat 1: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-heartbeat 2: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-heartbeat 3: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-heartbeat 4: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-heartbeat 5: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-heartbeat 6: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-heartbeat 7: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-heartbeat 8: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-heartbeat 9: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-heartbeat 10: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-lock-1 1: success 1:0 2:0 3:0 a@1=x fails: -
+every-step-pause-lock-1 2: success 1:0 2:0 3:0 a@1=x fails: -
+every-step-pause-lock-1 3: success 1:0 2:0 3:0 a@1=x fails: -
+every-step-pause-lock-1 4: success 1:0 2:0 3:0 a@1=x fails: -
+every-step-pause-lock-1 5: success 1:0 2:0 3:0 a@1=x fails: -
+every-step-pause-lock-1 6: success 1:0 2:0 3:0 a@1=x fails: -
+every-step-pause-lock-1 7: success 1:0 2:0 3:0 a@1=x fails: -
+every-step-pause-lock-1 8: success 1:0 2:0 3:0 a@1=x fails: -
+every-step-pause-lock-1 9: success 1:0 2:0 3:0 a@1=x fails: -
+every-step-pause-lock-1 10: success 1:0 2:0 3:0 a@1=x fails: -
+every-step-pause-lock-2 1: success 1:0 2:0 3:0 a@2=x a@1=y fails: -
+every-step-pause-lock-2 2: success 1:0 2:0 3:0 a@2=x a@1=y fails: -
+every-step-pause-lock-2 3: success 1:0 2:0 3:0 a@2=x a@1=y fails: -
+every-step-pause-lock-2 4: success 1:0 2:0 3:0 a@2=x a@1=y fails: -
+every-step-pause-lock-2 5: success 1:0 2:0 3:0 a@2=x a@1=y fails: -
+every-step-pause-lock-2 6: success 1:0 2:0 3:0 a@2=x a@1=y fails: -
+every-step-pause-lock-2 7: success 1:0 2:0 3:0 a@2=x a@1=y fails: -
+every-step-pause-lock-2 8: success 1:0 2:0 3:0 a@2=x a@1=y fails: -
+every-step-pause-lock-2 9: success 1:0 2:0 3:0 a@2=x a@1=y fails: -
+every-step-pause-lock-2 10: success 1:0 2:0 3:0 a@2=x a@1=y fails: -
+every-step-pause-open-tensors 1: success 1:0 2:0 3:0 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/none fails: -
+every-step-pause-open-tensors 2: success 1:0 2:0 3:0 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/none fails: -
+every-step-pause-open-tensors 3: success 1:0 2:0 3:0 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/none fails: -
+every-step-pause-open-tensors 4: success 1:0 2:0 3:0 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/none fails: -
+every-step-pause-open-tensors 5: success 1:0 2:0 3:0 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/none fails: -
+every-step-pause-open-tensors 6: success 1:0 2:0 3:0 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/none fails: -
+every-step-pause-open-tensors 7: success 1:0 2:0 3:0 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/none fails: -
+every-step-pause-open-tensors 8: success 1:0 2:0 3:0 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/none fails: -
+every-step-pause-open-tensors 9: success 1:0 2:0 3:0 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/none fails: -
+every-step-pause-open-tensors 10: success 1:0 2:0 3:0 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/none fails: -
+every-step-pause-read-status-1 1: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-read-status-1 2: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-read-status-1 3: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-read-status-1 4: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-read-status-1 5: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-read-status-1 6: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-read-status-1 7: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-read-status-1 8: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-read-status-1 9: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-read-status-1 10: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-read-status-2 1: success 1:killed 2:0 3:0 4:inconclusive r:running/0-7/lost-0/none fails: -
+every-step-pause-read-status-2 2: success 1:killed 2:0 3:0 4:inconclusive r:running/0-7/lost-0/none fails: -
+every-step-pause-read-status-2 3: success 1:killed 2:0 3:0 4:inconclusive r:running/0-7/lost-0/none fails: -
+every-step-pause-read-status-2 4: success 1:killed 2:0 3:0 4:inconclusive r:running/0-7/lost-0/none fails: -
+every-step-pause-read-status-2 5: success 1:killed 2:0 3:0 4:inconclusive r:running/0-7/lost-0/none fails: -
+every-step-pause-read-status-2 6: success 1:killed 2:0 3:0 4:inconclusive r:running/0-7/lost-0/none fails: -
+every-step-pause-read-status-2 7: success 1:killed 2:0 3:0 4:inconclusive r:running/0-7/lost-0/none fails: -
+every-step-pause-read-status-2 8: success 1:killed 2:0 3:0 4:inconclusive r:running/0-7/lost-0/none fails: -
+every-step-pause-read-status-2 9: success 1:killed 2:0 3:0 4:inconclusive r:running/0-7/lost-0/none fails: -
+every-step-pause-read-status-2 10: success 1:killed 2:0 3:0 4:inconclusive r:running/0-7/lost-0/none fails: -
+every-step-pause-read-status-3 1: success 1:killed 2:0 3:0 4:inconclusive r:running/0-7/lost-0/none fails: -
+every-step-pause-read-status-3 2: success 1:killed 2:0 3:0 4:inconclusive r:running/0-7/lost-0/none fails: -
+every-step-pause-read-status-3 3: success 1:killed 2:0 3:0 4:inconclusive r:running/0-7/lost-0/none fails: -
+every-step-pause-read-status-3 4: success 1:killed 2:0 3:0 4:inconclusive r:running/0-7/lost-0/none fails: -
+every-step-pause-read-status-3 5: success 1:killed 2:0 3:0 4:inconclusive r:running/0-7/lost-0/none fails: -
+every-step-pause-read-status-3 6: success 1:killed 2:0 3:0 4:inconclusive r:running/0-7/lost-0/none fails: -
+every-step-pause-read-status-3 7: success 1:killed 2:0 3:0 4:inconclusive r:running/0-7/lost-0/none fails: -
+every-step-pause-read-status-3 8: success 1:killed 2:0 3:0 4:inconclusive r:running/0-7/lost-0/none fails: -
+every-step-pause-read-status-3 9: success 1:killed 2:0 3:0 4:inconclusive r:running/0-7/lost-0/none fails: -
+every-step-pause-read-status-3 10: success 1:killed 2:0 3:0 4:inconclusive r:running/0-7/lost-0/none fails: -
+every-step-pause-read-status-4 1: success 1:0 2:0 3:0 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/none fails: -
+every-step-pause-read-status-4 2: success 1:0 2:0 3:0 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/none fails: -
+every-step-pause-read-status-4 3: success 1:0 2:0 3:0 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/none fails: -
+every-step-pause-read-status-4 4: success 1:0 2:0 3:0 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/none fails: -
+every-step-pause-read-status-4 5: success 1:0 2:0 3:0 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/none fails: -
+every-step-pause-read-status-4 6: success 1:0 2:0 3:0 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/none fails: -
+every-step-pause-read-status-4 7: success 1:0 2:0 3:0 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/none fails: -
+every-step-pause-read-status-4 8: success 1:0 2:0 3:0 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/none fails: -
+every-step-pause-read-status-4 9: success 1:0 2:0 3:0 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/none fails: -
+every-step-pause-read-status-4 10: success 1:0 2:0 3:0 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/none fails: -
+every-step-pause-read-status-5 1: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-read-status-5 2: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-read-status-5 3: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-read-status-5 4: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-read-status-5 5: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-read-status-5 6: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-read-status-5 7: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-read-status-5 8: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-read-status-5 9: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-read-status-5 10: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-remove-findings-1 1: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-remove-findings-1 2: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-remove-findings-1 3: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-remove-findings-1 4: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-remove-findings-1 5: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-remove-findings-1 6: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-remove-findings-1 7: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-remove-findings-1 8: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-remove-findings-1 9: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-remove-findings-1 10: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-remove-findings-2 1: success 1:0 2:0 3:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-remove-findings-2 2: success 1:0 2:0 3:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-remove-findings-2 3: success 1:0 2:0 3:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-remove-findings-2 4: success 1:0 2:0 3:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-remove-findings-2 5: success 1:0 2:0 3:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-remove-findings-2 6: success 1:0 2:0 3:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-remove-findings-2 7: success 1:0 2:0 3:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-remove-findings-2 8: success 1:0 2:0 3:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-remove-findings-2 9: success 1:0 2:0 3:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-remove-findings-2 10: success 1:0 2:0 3:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-remove-findings-3 1: success 1:0 2:0 3:0 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-pause-remove-findings-3 2: success 1:0 2:0 3:0 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-pause-remove-findings-3 3: success 1:0 2:0 3:0 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-pause-remove-findings-3 4: success 1:0 2:0 3:0 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-pause-remove-findings-3 5: success 1:0 2:0 3:0 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-pause-remove-findings-3 6: success 1:0 2:0 3:0 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-pause-remove-findings-3 7: success 1:0 2:0 3:0 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-pause-remove-findings-3 8: success 1:0 2:0 3:0 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-pause-remove-findings-3 9: success 1:0 2:0 3:0 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-pause-remove-findings-3 10: success 1:0 2:0 3:0 4:passed r:ok/0-7/lost-0/none fails: -
+every-step-pause-remove-heartbeat 1: success 1:0 2:0 3:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-remove-heartbeat 2: success 1:0 2:0 3:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-remove-heartbeat 3: success 1:0 2:0 3:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-remove-heartbeat 4: success 1:0 2:0 3:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-remove-heartbeat 5: success 1:0 2:0 3:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-remove-heartbeat 6: success 1:0 2:0 3:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-remove-heartbeat 7: success 1:0 2:0 3:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-remove-heartbeat 8: success 1:0 2:0 3:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-remove-heartbeat 9: success 1:0 2:0 3:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-remove-heartbeat 10: success 1:0 2:0 3:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-rename-tensors 1: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-rename-tensors 2: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-rename-tensors 3: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-rename-tensors 4: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-rename-tensors 5: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-rename-tensors 6: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-rename-tensors 7: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-rename-tensors 8: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-rename-tensors 9: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-rename-tensors 10: success 1:0 2:0 3:0 4:failed r:ok/0-7/lost-0/bad-step-7 fails: -
+every-step-pause-unlock-1 1: success 1:0 2:0 3:0 a@1=x fails: -
+every-step-pause-unlock-1 2: success 1:0 2:0 3:0 a@1=x fails: -
+every-step-pause-unlock-1 3: success 1:0 2:0 3:0 a@1=x fails: -
+every-step-pause-unlock-1 4: success 1:0 2:0 3:0 a@1=x fails: -
+every-step-pause-unlock-1 5: success 1:0 2:0 3:0 a@1=x fails: -
+every-step-pause-unlock-1 6: success 1:0 2:0 3:0 a@1=x fails: -
+every-step-pause-unlock-1 7: success 1:0 2:0 3:0 a@1=x fails: -
+every-step-pause-unlock-1 8: success 1:0 2:0 3:0 a@1=x fails: -
+every-step-pause-unlock-1 9: success 1:0 2:0 3:0 a@1=x fails: -
+every-step-pause-unlock-1 10: success 1:0 2:0 3:0 a@1=x fails: -
+every-step-pause-unlock-2 1: success 1:0 2:0 3:0 a@1=x fails: -
+every-step-pause-unlock-2 2: success 1:0 2:0 3:0 a@1=x fails: -
+every-step-pause-unlock-2 3: success 1:0 2:0 3:0 a@1=x fails: -
+every-step-pause-unlock-2 4: success 1:0 2:0 3:0 a@1=x fails: -
+every-step-pause-unlock-2 5: success 1:0 2:0 3:0 a@1=x fails: -
+every-step-pause-unlock-2 6: success 1:0 2:0 3:0 a@1=x fails: -
+every-step-pause-unlock-2 7: success 1:0 2:0 3:0 a@1=x fails: -
+every-step-pause-unlock-2 8: success 1:0 2:0 3:0 a@1=x fails: -
+every-step-pause-unlock-2 9: success 1:0 2:0 3:0 a@1=x fails: -
+every-step-pause-unlock-2 10: success 1:0 2:0 3:0 a@1=x fails: -
+every-step-pause-write-tensors 1: success 1:0 2:0 3:0 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/none fails: -
+every-step-pause-write-tensors 2: success 1:0 2:0 3:0 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/none fails: -
+every-step-pause-write-tensors 3: success 1:0 2:0 3:0 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/none fails: -
+every-step-pause-write-tensors 4: success 1:0 2:0 3:0 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/none fails: -
+every-step-pause-write-tensors 5: success 1:0 2:0 3:0 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/none fails: -
+every-step-pause-write-tensors 6: success 1:0 2:0 3:0 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/none fails: -
+every-step-pause-write-tensors 7: success 1:0 2:0 3:0 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/none fails: -
+every-step-pause-write-tensors 8: success 1:0 2:0 3:0 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/none fails: -
+every-step-pause-write-tensors 9: success 1:0 2:0 3:0 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/none fails: -
+every-step-pause-write-tensors 10: success 1:0 2:0 3:0 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/none fails: -
+full-disk-analyzed-afterwards-cosine-2 1: success 1:killed 2:1 3:inconclusive r:running/0-5/lost-0/- fails: -
+full-disk-analyzed-afterwards-cosine-2 2: success 1:killed 2:1 3:inconclusive r:running/0-5/lost-0/- fails: -
+full-disk-analyzed-afterwards-cosine-2 3: success 1:killed 2:1 3:inconclusive r:running/0-5/lost-0/- fails: -
+full-disk-analyzed-afterwards-cosine-2 4: success 1:killed 2:1 3:inconclusive r:running/0-5/lost-0/- fails: -
+full-disk-analyzed-afterwards-cosine-2 5: success 1:killed 2:1 3:inconclusive r:running/0-5/lost-0/- fails: -
+full-disk-analyzed-afterwards-cosine-2 6: success 1:killed 2:1 3:inconclusive r:running/0-5/lost-0/- fails: -
+full-disk-analyzed-afterwards-cosine-2 7: success 1:killed 2:1 3:inconclusive r:running/0-5/lost-0/- fails: -
+full-disk-analyzed-afterwards-cosine-2 8: success 1:killed 2:1 3:inconclusive r:running/0-5/lost-0/- fails: -
+full-disk-analyzed-afterwards-cosine-2 9: success 1:killed 2:1 3:inconclusive r:running/0-5/lost-0/- fails: -
+full-disk-analyzed-afterwards-cosine-2 10: success 1:killed 2:1 3:inconclusive r:running/0-5/lost-0/- fails: -
+full-disk-analyzed-afterwards-cosine-3 1: success 1:killed 2:1 3:inconclusive r:running/0-7/lost-0/- fails: -
+full-disk-analyzed-afterwards-cosine-3 2: success 1:killed 2:1 3:inconclusive r:running/0-7/lost-0/- fails: -
+full-disk-analyzed-afterwards-cosine-3 3: success 1:killed 2:1 3:inconclusive r:running/0-7/lost-0/- fails: -
+full-disk-analyzed-afterwards-cosine-3 4: success 1:killed 2:1 3:inconclusive r:running/0-7/lost-0/- fails: -
+full-disk-analyzed-afterwards-cosine-3 5: success 1:killed 2:1 3:inconclusive r:running/0-7/lost-0/- fails: -
+full-disk-analyzed-afterwards-cosine-3 6: success 1:killed 2:1 3:inconclusive r:running/0-7/lost-0/- fails: -
+full-disk-analyzed-afterwards-cosine-3 7: success 1:killed 2:1 3:inconclusive r:running/0-7/lost-0/- fails: -
+full-disk-analyzed-afterwards-cosine-3 8: success 1:killed 2:1 3:inconclusive r:running/0-7/lost-0/- fails: -
+full-disk-analyzed-afterwards-cosine-3 9: success 1:killed 2:1 3:inconclusive r:running/0-7/lost-0/- fails: -
+full-disk-analyzed-afterwards-cosine-3 10: success 1:killed 2:1 3:inconclusive r:running/0-7/lost-0/- fails: -
+full-disk-analyzed-afterwards-cosine 1: success 1:killed 2:0 3:inconclusive r:running/0-2/lost-0/none fails: -
+full-disk-analyzed-afterwards-cosine 2: success 1:killed 2:0 3:inconclusive r:running/0-2/lost-0/none fails: -
+full-disk-analyzed-afterwards-cosine 3: success 1:killed 2:0 3:inconclusive r:running/0-2/lost-0/none fails: -
+full-disk-analyzed-afterwards-cosine 4: success 1:killed 2:0 3:inconclusive r:running/0-2/lost-0/none fails: -
+full-disk-analyzed-afterwards-cosine 5: success 1:killed 2:0 3:inconclusive r:running/0-2/lost-0/none fails: -
+full-disk-analyzed-afterwards-cosine 6: success 1:killed 2:0 3:inconclusive r:running/0-2/lost-0/none fails: -
+full-disk-analyzed-afterwards-cosine 7: success 1:killed 2:0 3:inconclusive r:running/0-2/lost-0/none fails: -
+full-disk-analyzed-afterwards-cosine 8: success 1:killed 2:0 3:inconclusive r:running/0-2/lost-0/none fails: -
+full-disk-analyzed-afterwards-cosine 9: success 1:killed 2:0 3:inconclusive r:running/0-2/lost-0/none fails: -
+full-disk-analyzed-afterwards-cosine 10: success 1:killed 2:0 3:inconclusive r:running/0-2/lost-0/none fails: -
+full-disk-analyzed-afterwards 1: success 1:killed 2:1 3:inconclusive r:running/0-7/lost-0/- fails: -
+full-disk-analyzed-afterwards 2: success 1:killed 2:1 3:inconclusive r:running/0-7/lost-0/- fails: -
+full-disk-analyzed-afterwards 3: success 1:killed 2:1 3:inconclusive r:running/0-7/lost-0/- fails: -
+full-disk-analyzed-afterwards 4: success 1:killed 2:1 3:inconclusive r:running/0-7/lost-0/- fails: -
+full-disk-analyzed-afterwards 5: success 1:killed 2:1 3:inconclusive r:running/0-7/lost-0/- fails: -
+full-disk-analyzed-afterwards 6: success 1:killed 2:1 3:inconclusive r:running/0-7/lost-0/- fails: -
+full-disk-analyzed-afterwards 7: success 1:killed 2:1 3:inconclusive r:running/0-7/lost-0/- fails: -
+full-disk-analyzed-afterwards 8: success 1:killed 2:1 3:inconclusive r:running/0-7/lost-0/- fails: -
+full-disk-analyzed-afterwards 9: success 1:killed 2:1 3:inconclusive r:running/0-7/lost-0/- fails: -
+full-disk-analyzed-afterwards 10: success 1:killed 2:1 3:inconclusive r:running/0-7/lost-0/- fails: -
+full-disk-resumed-cosine 1: success 1:killed 2:0 3:inconclusive again:ok/5-7/lost-0/- r:running/0-4/lost-0/- fails: -
+full-disk-resumed-cosine 2: success 1:killed 2:0 3:inconclusive again:ok/5-7/lost-0/- r:running/0-4/lost-0/- fails: -
+full-disk-resumed-cosine 3: success 1:killed 2:0 3:inconclusive again:ok/5-7/lost-0/- r:running/0-4/lost-0/- fails: -
+full-disk-resumed-cosine 4: success 1:killed 2:0 3:inconclusive again:ok/5-7/lost-0/- r:running/0-4/lost-0/- fails: -
+full-disk-resumed-cosine 5: success 1:killed 2:0 3:inconclusive again:ok/5-7/lost-0/- r:running/0-4/lost-0/- fails: -
+full-disk-resumed-cosine 6: success 1:killed 2:0 3:inconclusive again:ok/5-7/lost-0/- r:running/0-4/lost-0/- fails: -
+full-disk-resumed-cosine 7: success 1:killed 2:0 3:inconclusive again:ok/5-7/lost-0/- r:running/0-4/lost-0/- fails: -
+full-disk-resumed-cosine 8: success 1:killed 2:0 3:inconclusive again:ok/5-7/lost-0/- r:running/0-4/lost-0/- fails: -
+full-disk-resumed-cosine 9: success 1:killed 2:0 3:inconclusive again:ok/5-7/lost-0/- r:running/0-4/lost-0/- fails: -
+full-disk-resumed-cosine 10: success 1:killed 2:0 3:inconclusive again:ok/5-7/lost-0/- r:running/0-4/lost-0/- fails: -
+full-disk-resumed 1: success 1:killed 2:0 3:inconclusive again:ok/5-7/lost-0/- r:running/0-4/lost-0/- fails: -
+full-disk-resumed 2: success 1:killed 2:0 3:inconclusive again:ok/5-7/lost-0/- r:running/0-4/lost-0/- fails: -
+full-disk-resumed 3: success 1:killed 2:0 3:inconclusive again:ok/5-7/lost-0/- r:running/0-4/lost-0/- fails: -
+full-disk-resumed 4: success 1:killed 2:0 3:inconclusive again:ok/5-7/lost-0/- r:running/0-4/lost-0/- fails: -
+full-disk-resumed 5: success 1:killed 2:0 3:inconclusive again:ok/5-7/lost-0/- r:running/0-4/lost-0/- fails: -
+full-disk-resumed 6: success 1:killed 2:0 3:inconclusive again:ok/5-7/lost-0/- r:running/0-4/lost-0/- fails: -
+full-disk-resumed 7: success 1:killed 2:0 3:inconclusive again:ok/5-7/lost-0/- r:running/0-4/lost-0/- fails: -
+full-disk-resumed 8: success 1:killed 2:0 3:inconclusive again:ok/5-7/lost-0/- r:running/0-4/lost-0/- fails: -
+full-disk-resumed 9: success 1:killed 2:0 3:inconclusive again:ok/5-7/lost-0/- r:running/0-4/lost-0/- fails: -
+full-disk-resumed 10: success 1:killed 2:0 3:inconclusive again:ok/5-7/lost-0/- r:running/0-4/lost-0/- fails: -
+full-disk-trained-judged-resumed-cosine-2 1: success 1:killed 2:inconclusive 3:0 again:ok/7/lost-0/none r:running/0-2/lost-0/- fails: -
+full-disk-trained-judged-resumed-cosine-2 2: success 1:killed 2:inconclusive 3:0 again:ok/7/lost-0/none r:running/0-2/lost-0/- fails: -
+full-disk-trained-judged-resumed-cosine-2 3: success 1:killed 2:inconclusive 3:0 again:ok/7/lost-0/none r:running/0-2/lost-0/- fails: -
+full-disk-trained-judged-resumed-cosine-2 4: success 1:killed 2:inconclusive 3:0 again:ok/7/lost-0/none r:running/0-2/lost-0/- fails: -
+full-disk-trained-judged-resumed-cosine-2 5: success 1:killed 2:inconclusive 3:0 again:ok/7/lost-0/none r:running/0-2/lost-0/- fails: -
+full-disk-trained-judged-resumed-cosine-2 6: success 1:killed 2:inconclusive 3:0 again:ok/7/lost-0/none r:running/0-2/lost-0/- fails: -
+full-disk-trained-judged-resumed-cosine-2 7: success 1:killed 2:inconclusive 3:0 again:ok/7/lost-0/none r:running/0-2/lost-0/- fails: -
+full-disk-trained-judged-resumed-cosine-2 8: success 1:killed 2:inconclusive 3:0 again:ok/7/lost-0/none r:running/0-2/lost-0/- fails: -
+full-disk-trained-judged-resumed-cosine-2 9: success 1:killed 2:inconclusive 3:0 again:ok/7/lost-0/none r:running/0-2/lost-0/- fails: -
+full-disk-trained-judged-resumed-cosine-2 10: success 1:killed 2:inconclusive 3:0 again:ok/7/lost-0/none r:running/0-2/lost-0/- fails: -
+full-disk-trained-judged-resumed-cosine 1: success 1:killed 2:inconclusive 3:0 again:ok/6-7/lost-3/lost-records r:running/0-2/lost-0/- fails: -
+full-disk-trained-judged-resumed-cosine 2: success 1:killed 2:inconclusive 3:0 again:ok/6-7/lost-3/lost-records r:running/0-2/lost-0/- fails: -
+full-disk-trained-judged-resumed-cosine 3: success 1:killed 2:inconclusive 3:0 again:ok/6-7/lost-3/lost-records r:running/0-2/lost-0/- fails: -
+full-disk-trained-judged-resumed-cosine 4: success 1:killed 2:inconclusive 3:0 again:ok/6-7/lost-3/lost-records r:running/0-2/lost-0/- fails: -
+full-disk-trained-judged-resumed-cosine 5: success 1:killed 2:inconclusive 3:0 again:ok/6-7/lost-3/lost-records r:running/0-2/lost-0/- fails: -
+full-disk-trained-judged-resumed-cosine 6: success 1:killed 2:inconclusive 3:0 again:ok/6-7/lost-3/lost-records r:running/0-2/lost-0/- fails: -
+full-disk-trained-judged-resumed-cosine 7: success 1:killed 2:inconclusive 3:0 again:ok/6-7/lost-3/lost-records r:running/0-2/lost-0/- fails: -
+full-disk-trained-judged-resumed-cosine 8: success 1:killed 2:inconclusive 3:0 again:ok/6-7/lost-3/lost-records r:running/0-2/lost-0/- fails: -
+full-disk-trained-judged-resumed-cosine 9: success 1:killed 2:inconclusive 3:0 again:ok/6-7/lost-3/lost-records r:running/0-2/lost-0/- fails: -
+full-disk-trained-judged-resumed-cosine 10: success 1:killed 2:inconclusive 3:0 again:ok/6-7/lost-3/lost-records r:running/0-2/lost-0/- fails: -
+full-disk-trained-judged-resumed 1: success 1:killed 2:inconclusive 3:0 again:ok/7/lost-0/- r:running/0-7/lost-0/- fails: -
+full-disk-trained-judged-resumed 2: success 1:killed 2:inconclusive 3:0 again:ok/7/lost-0/- r:running/0-7/lost-0/- fails: -
+full-disk-trained-judged-resumed 3: success 1:killed 2:inconclusive 3:0 again:ok/7/lost-0/- r:running/0-7/lost-0/- fails: -
+full-disk-trained-judged-resumed 4: success 1:killed 2:inconclusive 3:0 again:ok/7/lost-0/- r:running/0-7/lost-0/- fails: -
+full-disk-trained-judged-resumed 5: success 1:killed 2:inconclusive 3:0 again:ok/7/lost-0/- r:running/0-7/lost-0/- fails: -
+full-disk-trained-judged-resumed 6: success 1:killed 2:inconclusive 3:0 again:ok/7/lost-0/- r:running/0-7/lost-0/- fails: -
+full-disk-trained-judged-resumed 7: success 1:killed 2:inconclusive 3:0 again:ok/7/lost-0/- r:running/0-7/lost-0/- fails: -
+full-disk-trained-judged-resumed 8: success 1:killed 2:inconclusive 3:0 again:ok/7/lost-0/- r:running/0-7/lost-0/- fails: -
+full-disk-trained-judged-resumed 9: success 1:killed 2:inconclusive 3:0 again:ok/7/lost-0/- r:running/0-7/lost-0/- fails: -
+full-disk-trained-judged-resumed 10: success 1:killed 2:inconclusive 3:0 again:ok/7/lost-0/- r:running/0-7/lost-0/- fails: -
+full-disk-two-at-once-cosine 1: success 1:killed 2:0 3:inconclusive 4:inconclusive q:running/0-2/lost-0/- r:running/0-2/lost-0/- fails: -
+full-disk-two-at-once-cosine 2: success 1:killed 2:0 3:inconclusive 4:inconclusive q:running/0-2/lost-0/- r:running/0-2/lost-0/- fails: -
+full-disk-two-at-once-cosine 3: success 1:killed 2:0 3:inconclusive 4:inconclusive q:running/0-2/lost-0/- r:running/0-2/lost-0/- fails: -
+full-disk-two-at-once-cosine 4: success 1:killed 2:0 3:inconclusive 4:inconclusive q:running/0-2/lost-0/- r:running/0-2/lost-0/- fails: -
+full-disk-two-at-once-cosine 5: success 1:killed 2:0 3:inconclusive 4:inconclusive q:running/0-2/lost-0/- r:running/0-2/lost-0/- fails: -
+full-disk-two-at-once-cosine 6: success 1:killed 2:0 3:inconclusive 4:inconclusive q:running/0-2/lost-0/- r:running/0-2/lost-0/- fails: -
+full-disk-two-at-once-cosine 7: success 1:killed 2:0 3:inconclusive 4:inconclusive q:running/0-2/lost-0/- r:running/0-2/lost-0/- fails: -
+full-disk-two-at-once-cosine 8: success 1:killed 2:0 3:inconclusive 4:inconclusive q:running/0-2/lost-0/- r:running/0-2/lost-0/- fails: -
+full-disk-two-at-once-cosine 9: success 1:killed 2:0 3:inconclusive 4:inconclusive q:running/0-2/lost-0/- r:running/0-2/lost-0/- fails: -
+full-disk-two-at-once-cosine 10: success 1:killed 2:0 3:inconclusive 4:inconclusive q:running/0-2/lost-0/- r:running/0-2/lost-0/- fails: -
+no-faults-resumed-three-times-cosine 1: success 1:0 2:0 3:0 4:0 a2:ok/3-4/lost-0/none a3:ok/5-6/lost-0/none a4:ok/7/lost-0/none r:ok/0-2/lost-0/none fails: -
+no-faults-resumed-three-times-cosine 2: success 1:0 2:0 3:0 4:0 a2:ok/3-4/lost-0/none a3:ok/5-6/lost-0/none a4:ok/7/lost-0/none r:ok/0-2/lost-0/none fails: -
+no-faults-resumed-three-times-cosine 3: success 1:0 2:0 3:0 4:0 a2:ok/3-4/lost-0/none a3:ok/5-6/lost-0/none a4:ok/7/lost-0/none r:ok/0-2/lost-0/none fails: -
+no-faults-resumed-three-times-cosine 4: success 1:0 2:0 3:0 4:0 a2:ok/3-4/lost-0/none a3:ok/5-6/lost-0/none a4:ok/7/lost-0/none r:ok/0-2/lost-0/none fails: -
+no-faults-resumed-three-times-cosine 5: success 1:0 2:0 3:0 4:0 a2:ok/3-4/lost-0/none a3:ok/5-6/lost-0/none a4:ok/7/lost-0/none r:ok/0-2/lost-0/none fails: -
+no-faults-resumed-three-times-cosine 6: success 1:0 2:0 3:0 4:0 a2:ok/3-4/lost-0/none a3:ok/5-6/lost-0/none a4:ok/7/lost-0/none r:ok/0-2/lost-0/none fails: -
+no-faults-resumed-three-times-cosine 7: success 1:0 2:0 3:0 4:0 a2:ok/3-4/lost-0/none a3:ok/5-6/lost-0/none a4:ok/7/lost-0/none r:ok/0-2/lost-0/none fails: -
+no-faults-resumed-three-times-cosine 8: success 1:0 2:0 3:0 4:0 a2:ok/3-4/lost-0/none a3:ok/5-6/lost-0/none a4:ok/7/lost-0/none r:ok/0-2/lost-0/none fails: -
+no-faults-resumed-three-times-cosine 9: success 1:0 2:0 3:0 4:0 a2:ok/3-4/lost-0/none a3:ok/5-6/lost-0/none a4:ok/7/lost-0/none r:ok/0-2/lost-0/none fails: -
+no-faults-resumed-three-times-cosine 10: success 1:0 2:0 3:0 4:0 a2:ok/3-4/lost-0/none a3:ok/5-6/lost-0/none a4:ok/7/lost-0/none r:ok/0-2/lost-0/none fails: -
+no-faults-resumed-three-times 1: success 1:0 2:0 3:0 4:0 a2:ok/3-4/lost-0/none a3:ok/5-6/lost-0/none a4:ok/7/lost-0/none r:ok/0-2/lost-0/none fails: -
+no-faults-resumed-three-times 2: success 1:0 2:0 3:0 4:0 a2:ok/3-4/lost-0/none a3:ok/5-6/lost-0/none a4:ok/7/lost-0/none r:ok/0-2/lost-0/none fails: -
+no-faults-resumed-three-times 3: success 1:0 2:0 3:0 4:0 a2:ok/3-4/lost-0/none a3:ok/5-6/lost-0/none a4:ok/7/lost-0/none r:ok/0-2/lost-0/none fails: -
+no-faults-resumed-three-times 4: success 1:0 2:0 3:0 4:0 a2:ok/3-4/lost-0/none a3:ok/5-6/lost-0/none a4:ok/7/lost-0/none r:ok/0-2/lost-0/none fails: -
+no-faults-resumed-three-times 5: success 1:0 2:0 3:0 4:0 a2:ok/3-4/lost-0/none a3:ok/5-6/lost-0/none a4:ok/7/lost-0/none r:ok/0-2/lost-0/none fails: -
+no-faults-resumed-three-times 6: success 1:0 2:0 3:0 4:0 a2:ok/3-4/lost-0/none a3:ok/5-6/lost-0/none a4:ok/7/lost-0/none r:ok/0-2/lost-0/none fails: -
+no-faults-resumed-three-times 7: success 1:0 2:0 3:0 4:0 a2:ok/3-4/lost-0/none a3:ok/5-6/lost-0/none a4:ok/7/lost-0/none r:ok/0-2/lost-0/none fails: -
+no-faults-resumed-three-times 8: success 1:0 2:0 3:0 4:0 a2:ok/3-4/lost-0/none a3:ok/5-6/lost-0/none a4:ok/7/lost-0/none r:ok/0-2/lost-0/none fails: -
+no-faults-resumed-three-times 9: success 1:0 2:0 3:0 4:0 a2:ok/3-4/lost-0/none a3:ok/5-6/lost-0/none a4:ok/7/lost-0/none r:ok/0-2/lost-0/none fails: -
+no-faults-resumed-three-times 10: success 1:0 2:0 3:0 4:0 a2:ok/3-4/lost-0/none a3:ok/5-6/lost-0/none a4:ok/7/lost-0/none r:ok/0-2/lost-0/none fails: -
+no-faults-three-trainings-cosine 1: success 1:0 2:0 3:0 q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+no-faults-three-trainings-cosine 2: success 1:0 2:0 3:0 q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+no-faults-three-trainings-cosine 3: success 1:0 2:0 3:0 q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+no-faults-three-trainings-cosine 4: success 1:0 2:0 3:0 q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+no-faults-three-trainings-cosine 5: success 1:0 2:0 3:0 q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+no-faults-three-trainings-cosine 6: success 1:0 2:0 3:0 q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+no-faults-three-trainings-cosine 7: success 1:0 2:0 3:0 q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+no-faults-three-trainings-cosine 8: success 1:0 2:0 3:0 q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+no-faults-three-trainings-cosine 9: success 1:0 2:0 3:0 q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+no-faults-three-trainings-cosine 10: success 1:0 2:0 3:0 q:ok/0-7/lost-0/none r:ok/0-7/lost-0/none s:ok/0-7/lost-0/none fails: -
+no-faults-trained-beside-a-registration-cosine 1: success 1:0 2:0 3:passed r:ok/0-7/lost-0/none a@1=x fails: -
+no-faults-trained-beside-a-registration-cosine 2: success 1:0 2:0 3:passed r:ok/0-7/lost-0/none a@1=x fails: -
+no-faults-trained-beside-a-registration-cosine 3: success 1:0 2:0 3:passed r:ok/0-7/lost-0/none a@1=x fails: -
+no-faults-trained-beside-a-registration-cosine 4: success 1:0 2:0 3:passed r:ok/0-7/lost-0/none a@1=x fails: -
+no-faults-trained-beside-a-registration-cosine 5: success 1:0 2:0 3:passed r:ok/0-7/lost-0/none a@1=x fails: -
+no-faults-trained-beside-a-registration-cosine 6: success 1:0 2:0 3:passed r:ok/0-7/lost-0/none a@1=x fails: -
+no-faults-trained-beside-a-registration-cosine 7: success 1:0 2:0 3:passed r:ok/0-7/lost-0/none a@1=x fails: -
+no-faults-trained-beside-a-registration-cosine 8: success 1:0 2:0 3:passed r:ok/0-7/lost-0/none a@1=x fails: -
+no-faults-trained-beside-a-registration-cosine 9: success 1:0 2:0 3:passed r:ok/0-7/lost-0/none a@1=x fails: -
+no-faults-trained-beside-a-registration-cosine 10: success 1:0 2:0 3:passed r:ok/0-7/lost-0/none a@1=x fails: -
+no-faults-two-resumes-two-names-cosine 1: success 1:0 2:0 3:0 again:ok/5-7/lost-0/none other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+no-faults-two-resumes-two-names-cosine 2: success 1:0 2:0 3:0 again:ok/5-7/lost-0/none other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+no-faults-two-resumes-two-names-cosine 3: success 1:0 2:0 3:0 again:ok/5-7/lost-0/none other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+no-faults-two-resumes-two-names-cosine 4: success 1:0 2:0 3:0 again:ok/5-7/lost-0/none other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+no-faults-two-resumes-two-names-cosine 5: success 1:0 2:0 3:0 again:ok/5-7/lost-0/none other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+no-faults-two-resumes-two-names-cosine 6: success 1:0 2:0 3:0 again:ok/5-7/lost-0/none other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+no-faults-two-resumes-two-names-cosine 7: success 1:0 2:0 3:0 again:ok/5-7/lost-0/none other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+no-faults-two-resumes-two-names-cosine 8: success 1:0 2:0 3:0 again:ok/5-7/lost-0/none other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+no-faults-two-resumes-two-names-cosine 9: success 1:0 2:0 3:0 again:ok/5-7/lost-0/none other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+no-faults-two-resumes-two-names-cosine 10: success 1:0 2:0 3:0 again:ok/5-7/lost-0/none other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+no-faults-two-resumes-two-names 1: success 1:0 2:0 3:0 again:ok/5-7/lost-0/none other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+no-faults-two-resumes-two-names 2: success 1:0 2:0 3:0 again:ok/5-7/lost-0/none other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+no-faults-two-resumes-two-names 3: success 1:0 2:0 3:0 again:ok/5-7/lost-0/none other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+no-faults-two-resumes-two-names 4: success 1:0 2:0 3:0 again:ok/5-7/lost-0/none other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+no-faults-two-resumes-two-names 5: success 1:0 2:0 3:0 again:ok/5-7/lost-0/none other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+no-faults-two-resumes-two-names 6: success 1:0 2:0 3:0 again:ok/5-7/lost-0/none other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+no-faults-two-resumes-two-names 7: success 1:0 2:0 3:0 again:ok/5-7/lost-0/none other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+no-faults-two-resumes-two-names 8: success 1:0 2:0 3:0 again:ok/5-7/lost-0/none other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+no-faults-two-resumes-two-names 9: success 1:0 2:0 3:0 again:ok/5-7/lost-0/none other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+no-faults-two-resumes-two-names 10: success 1:0 2:0 3:0 again:ok/5-7/lost-0/none other:ok/5-7/lost-0/none r:ok/0-4/lost-0/none fails: -
+readers-a-resumed-run-analyzed 1: success 1:killed 2:0 3:killed 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/- fails: -
+readers-a-resumed-run-analyzed 2: success 1:killed 2:0 3:killed 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/- fails: -
+readers-a-resumed-run-analyzed 3: success 1:killed 2:0 3:killed 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/- fails: -
+readers-a-resumed-run-analyzed 4: success 1:killed 2:0 3:killed 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/- fails: -
+readers-a-resumed-run-analyzed 5: success 1:killed 2:0 3:killed 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/- fails: -
+readers-a-resumed-run-analyzed 6: success 1:killed 2:0 3:killed 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/- fails: -
+readers-a-resumed-run-analyzed 7: success 1:killed 2:0 3:killed 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/- fails: -
+readers-a-resumed-run-analyzed 8: success 1:killed 2:0 3:killed 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/- fails: -
+readers-a-resumed-run-analyzed 9: success 1:killed 2:0 3:killed 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/- fails: -
+readers-a-resumed-run-analyzed 10: success 1:killed 2:0 3:killed 4:failed again:ok/5-7/lost-0/bad-step-7 r:ok/0-4/lost-0/- fails: -
+readers-analyzed-near-the-end 1: success 1:0 2:0 3:inconclusive r:ok/0-7/lost-0/bad-step-7 fails: -
+readers-analyzed-near-the-end 2: success 1:0 2:0 3:inconclusive r:ok/0-7/lost-0/bad-step-7 fails: -
+readers-analyzed-near-the-end 3: success 1:0 2:0 3:inconclusive r:ok/0-7/lost-0/bad-step-7 fails: -
+readers-analyzed-near-the-end 4: success 1:0 2:0 3:inconclusive r:ok/0-7/lost-0/bad-step-7 fails: -
+readers-analyzed-near-the-end 5: success 1:0 2:0 3:inconclusive r:ok/0-7/lost-0/bad-step-7 fails: -
+readers-analyzed-near-the-end 6: success 1:0 2:0 3:inconclusive r:ok/0-7/lost-0/bad-step-7 fails: -
+readers-analyzed-near-the-end 7: success 1:0 2:0 3:inconclusive r:ok/0-7/lost-0/bad-step-7 fails: -
+readers-analyzed-near-the-end 8: success 1:0 2:0 3:inconclusive r:ok/0-7/lost-0/bad-step-7 fails: -
+readers-analyzed-near-the-end 9: success 1:0 2:0 3:inconclusive r:ok/0-7/lost-0/bad-step-7 fails: -
+readers-analyzed-near-the-end 10: success 1:0 2:0 3:inconclusive r:ok/0-7/lost-0/bad-step-7 fails: -
+readers-analyzed-then-resumed-2 1: success 1:0 2:0 3:failed 4:0 again:ok/7/lost-0/bad-step-7 r:ok/0-7/lost-0/bad-step-7 fails: -
+readers-analyzed-then-resumed-2 2: success 1:0 2:0 3:failed 4:0 again:ok/7/lost-0/bad-step-7 r:ok/0-7/lost-0/bad-step-7 fails: -
+readers-analyzed-then-resumed-2 3: success 1:0 2:0 3:failed 4:0 again:ok/7/lost-0/bad-step-7 r:ok/0-7/lost-0/bad-step-7 fails: -
+readers-analyzed-then-resumed-2 4: success 1:0 2:0 3:failed 4:0 again:ok/7/lost-0/bad-step-7 r:ok/0-7/lost-0/bad-step-7 fails: -
+readers-analyzed-then-resumed-2 5: success 1:0 2:0 3:failed 4:0 again:ok/7/lost-0/bad-step-7 r:ok/0-7/lost-0/bad-step-7 fails: -
+readers-analyzed-then-resumed-2 6: success 1:0 2:0 3:failed 4:0 again:ok/7/lost-0/bad-step-7 r:ok/0-7/lost-0/bad-step-7 fails: -
+readers-analyzed-then-resumed-2 7: success 1:0 2:0 3:failed 4:0 again:ok/7/lost-0/bad-step-7 r:ok/0-7/lost-0/bad-step-7 fails: -
+readers-analyzed-then-resumed-2 8: success 1:0 2:0 3:failed 4:0 again:ok/7/lost-0/bad-step-7 r:ok/0-7/lost-0/bad-step-7 fails: -
+readers-analyzed-then-resumed-2 9: success 1:0 2:0 3:failed 4:0 again:ok/7/lost-0/bad-step-7 r:ok/0-7/lost-0/bad-step-7 fails: -
+readers-analyzed-then-resumed-2 10: success 1:0 2:0 3:failed 4:0 again:ok/7/lost-0/bad-step-7 r:ok/0-7/lost-0/bad-step-7 fails: -
+readers-analyzed-then-resumed-3 1: success 1:killed 2:killed 3:inconclusive 4:killed again:ok/7/lost-0/- r:running/0-5/lost-0/- fails: -
+readers-analyzed-then-resumed-3 2: success 1:killed 2:killed 3:inconclusive 4:killed again:ok/7/lost-0/- r:running/0-5/lost-0/- fails: -
+readers-analyzed-then-resumed-3 3: success 1:killed 2:killed 3:inconclusive 4:killed again:ok/7/lost-0/- r:running/0-5/lost-0/- fails: -
+readers-analyzed-then-resumed-3 4: success 1:killed 2:killed 3:inconclusive 4:killed again:ok/7/lost-0/- r:running/0-5/lost-0/- fails: -
+readers-analyzed-then-resumed-3 5: success 1:killed 2:killed 3:inconclusive 4:killed again:ok/7/lost-0/- r:running/0-5/lost-0/- fails: -
+readers-analyzed-then-resumed-3 6: success 1:killed 2:killed 3:inconclusive 4:killed again:ok/7/lost-0/- r:running/0-5/lost-0/- fails: -
+readers-analyzed-then-resumed-3 7: success 1:killed 2:killed 3:inconclusive 4:killed again:ok/7/lost-0/- r:running/0-5/lost-0/- fails: -
+readers-analyzed-then-resumed-3 8: success 1:killed 2:killed 3:inconclusive 4:killed again:ok/7/lost-0/- r:running/0-5/lost-0/- fails: -
+readers-analyzed-then-resumed-3 9: success 1:killed 2:killed 3:inconclusive 4:killed again:ok/7/lost-0/- r:running/0-5/lost-0/- fails: -
+readers-analyzed-then-resumed-3 10: success 1:killed 2:killed 3:inconclusive 4:killed again:ok/7/lost-0/- r:running/0-5/lost-0/- fails: -
+readers-analyzed-then-resumed-4 1: success 1:killed 2:0 3:inconclusive 4:0 again:ok/7/lost-0/bad-step-7 r:running/0-5/lost-0/none fails: -
+readers-analyzed-then-resumed-4 2: success 1:killed 2:0 3:inconclusive 4:0 again:ok/7/lost-0/bad-step-7 r:running/0-5/lost-0/none fails: -
+readers-analyzed-then-resumed-4 3: success 1:killed 2:0 3:inconclusive 4:0 again:ok/7/lost-0/bad-step-7 r:running/0-5/lost-0/none fails: -
+readers-analyzed-then-resumed-4 4: success 1:killed 2:0 3:inconclusive 4:0 again:ok/7/lost-0/bad-step-7 r:running/0-5/lost-0/none fails: -
+readers-analyzed-then-resumed-4 5: success 1:killed 2:0 3:inconclusive 4:0 again:ok/7/lost-0/bad-step-7 r:running/0-5/lost-0/none fails: -
+readers-analyzed-then-resumed-4 6: success 1:killed 2:0 3:inconclusive 4:0 again:ok/7/lost-0/bad-step-7 r:running/0-5/lost-0/none fails: -
+readers-analyzed-then-resumed-4 7: success 1:killed 2:0 3:inconclusive 4:0 again:ok/7/lost-0/bad-step-7 r:running/0-5/lost-0/none fails: -
+readers-analyzed-then-resumed-4 8: success 1:killed 2:0 3:inconclusive 4:0 again:ok/7/lost-0/bad-step-7 r:running/0-5/lost-0/none fails: -
+readers-analyzed-then-resumed-4 9: success 1:killed 2:0 3:inconclusive 4:0 again:ok/7/lost-0/bad-step-7 r:running/0-5/lost-0/none fails: -
+readers-analyzed-then-resumed-4 10: success 1:killed 2:0 3:inconclusive 4:0 again:ok/7/lost-0/bad-step-7 r:running/0-5/lost-0/none fails: -
+readers-analyzed-then-resumed-5 1: success 1:killed 2:0 3:inconclusive 4:0 again:ok/7/lost-0/bad-step-7 r:ok/0-7/lost-0/- fails: -
+readers-analyzed-then-resumed-5 2: success 1:killed 2:0 3:inconclusive 4:0 again:ok/7/lost-0/bad-step-7 r:ok/0-7/lost-0/- fails: -
+readers-analyzed-then-resumed-5 3: success 1:killed 2:0 3:inconclusive 4:0 again:ok/7/lost-0/bad-step-7 r:ok/0-7/lost-0/- fails: -
+readers-analyzed-then-resumed-5 4: success 1:killed 2:0 3:inconclusive 4:0 again:ok/7/lost-0/bad-step-7 r:ok/0-7/lost-0/- fails: -
+readers-analyzed-then-resumed-5 5: success 1:killed 2:0 3:inconclusive 4:0 again:ok/7/lost-0/bad-step-7 r:ok/0-7/lost-0/- fails: -
+readers-analyzed-then-resumed-5 6: success 1:killed 2:0 3:inconclusive 4:0 again:ok/7/lost-0/bad-step-7 r:ok/0-7/lost-0/- fails: -
+readers-analyzed-then-resumed-5 7: success 1:killed 2:0 3:inconclusive 4:0 again:ok/7/lost-0/bad-step-7 r:ok/0-7/lost-0/- fails: -
+readers-analyzed-then-resumed-5 8: success 1:killed 2:0 3:inconclusive 4:0 again:ok/7/lost-0/bad-step-7 r:ok/0-7/lost-0/- fails: -
+readers-analyzed-then-resumed-5 9: success 1:killed 2:0 3:inconclusive 4:0 again:ok/7/lost-0/bad-step-7 r:ok/0-7/lost-0/- fails: -
+readers-analyzed-then-resumed-5 10: success 1:killed 2:0 3:inconclusive 4:0 again:ok/7/lost-0/bad-step-7 r:ok/0-7/lost-0/- fails: -
+readers-analyzed-then-resumed 1: success 1:0 2:killed 3:failed 4:killed again:running/-/lost-0/- r:ok/0-7/lost-0/bad-step-7 fails: -
+readers-analyzed-then-resumed 2: success 1:0 2:killed 3:failed 4:killed again:running/-/lost-0/- r:ok/0-7/lost-0/bad-step-7 fails: -
+readers-analyzed-then-resumed 3: success 1:0 2:killed 3:failed 4:killed again:running/-/lost-0/- r:ok/0-7/lost-0/bad-step-7 fails: -
+readers-analyzed-then-resumed 4: success 1:0 2:killed 3:failed 4:killed again:running/-/lost-0/- r:ok/0-7/lost-0/bad-step-7 fails: -
+readers-analyzed-then-resumed 5: success 1:0 2:killed 3:failed 4:killed again:running/-/lost-0/- r:ok/0-7/lost-0/bad-step-7 fails: -
+readers-analyzed-then-resumed 6: success 1:0 2:killed 3:failed 4:killed again:running/-/lost-0/- r:ok/0-7/lost-0/bad-step-7 fails: -
+readers-analyzed-then-resumed 7: success 1:0 2:killed 3:failed 4:killed again:running/-/lost-0/- r:ok/0-7/lost-0/bad-step-7 fails: -
+readers-analyzed-then-resumed 8: success 1:0 2:killed 3:failed 4:killed again:running/-/lost-0/- r:ok/0-7/lost-0/bad-step-7 fails: -
+readers-analyzed-then-resumed 9: success 1:0 2:killed 3:failed 4:killed again:running/-/lost-0/- r:ok/0-7/lost-0/bad-step-7 fails: -
+readers-analyzed-then-resumed 10: success 1:0 2:killed 3:failed 4:killed again:running/-/lost-0/- r:ok/0-7/lost-0/bad-step-7 fails: -
+readers-analyzed-while-it-trains 1: success 1:killed 2:0 3:inconclusive r:ok/0-7/lost-0/- fails: -
+readers-analyzed-while-it-trains 2: success 1:killed 2:0 3:inconclusive r:ok/0-7/lost-0/- fails: -
+readers-analyzed-while-it-trains 3: success 1:killed 2:0 3:inconclusive r:ok/0-7/lost-0/- fails: -
+readers-analyzed-while-it-trains 4: success 1:killed 2:0 3:inconclusive r:ok/0-7/lost-0/- fails: -
+readers-analyzed-while-it-trains 5: success 1:killed 2:0 3:inconclusive r:ok/0-7/lost-0/- fails: -
+readers-analyzed-while-it-trains 6: success 1:killed 2:0 3:inconclusive r:ok/0-7/lost-0/- fails: -
+readers-analyzed-while-it-trains 7: success 1:killed 2:0 3:inconclusive r:ok/0-7/lost-0/- fails: -
+readers-analyzed-while-it-trains 8: success 1:killed 2:0 3:inconclusive r:ok/0-7/lost-0/- fails: -
+readers-analyzed-while-it-trains 9: success 1:killed 2:0 3:inconclusive r:ok/0-7/lost-0/- fails: -
+readers-analyzed-while-it-trains 10: success 1:killed 2:0 3:inconclusive r:ok/0-7/lost-0/- fails: -
+readers-two-analyses 1: success 1:killed 2:0 3:0 4:inconclusive r:ok/0-7/lost-0/- fails: -
+readers-two-analyses 2: success 1:killed 2:0 3:0 4:inconclusive r:ok/0-7/lost-0/- fails: -
+readers-two-analyses 3: success 1:killed 2:0 3:0 4:inconclusive r:ok/0-7/lost-0/- fails: -
+readers-two-analyses 4: success 1:killed 2:0 3:0 4:inconclusive r:ok/0-7/lost-0/- fails: -
+readers-two-analyses 5: success 1:killed 2:0 3:0 4:inconclusive r:ok/0-7/lost-0/- fails: -
+readers-two-analyses 6: success 1:killed 2:0 3:0 4:inconclusive r:ok/0-7/lost-0/- fails: -
+readers-two-analyses 7: success 1:killed 2:0 3:0 4:inconclusive r:ok/0-7/lost-0/- fails: -
+readers-two-analyses 8: success 1:killed 2:0 3:0 4:inconclusive r:ok/0-7/lost-0/- fails: -
+readers-two-analyses 9: success 1:killed 2:0 3:0 4:inconclusive r:ok/0-7/lost-0/- fails: -
+readers-two-analyses 10: success 1:killed 2:0 3:0 4:inconclusive r:ok/0-7/lost-0/- fails: -
+resumed-again-ends-error-cosine 1: success 1:1 2:killed 3:killed again:running/-/lost-0/- more:running/-/lost-0/- r:error/0-3/lost-0/none fails: -
+resumed-again-ends-error-cosine 2: success 1:1 2:killed 3:killed again:running/-/lost-0/- more:running/-/lost-0/- r:error/0-3/lost-0/none fails: -
+resumed-again-ends-error-cosine 3: success 1:1 2:killed 3:killed again:running/-/lost-0/- more:running/-/lost-0/- r:error/0-3/lost-0/none fails: -
+resumed-again-ends-error-cosine 4: success 1:1 2:killed 3:killed again:running/-/lost-0/- more:running/-/lost-0/- r:error/0-3/lost-0/none fails: -
+resumed-again-ends-error-cosine 5: success 1:1 2:killed 3:killed again:running/-/lost-0/- more:running/-/lost-0/- r:error/0-3/lost-0/none fails: -
+resumed-again-ends-error-cosine 6: success 1:1 2:killed 3:killed again:running/-/lost-0/- more:running/-/lost-0/- r:error/0-3/lost-0/none fails: -
+resumed-again-ends-error-cosine 7: success 1:1 2:killed 3:killed again:running/-/lost-0/- more:running/-/lost-0/- r:error/0-3/lost-0/none fails: -
+resumed-again-ends-error-cosine 8: success 1:1 2:killed 3:killed again:running/-/lost-0/- more:running/-/lost-0/- r:error/0-3/lost-0/none fails: -
+resumed-again-ends-error-cosine 9: success 1:1 2:killed 3:killed again:running/-/lost-0/- more:running/-/lost-0/- r:error/0-3/lost-0/none fails: -
+resumed-again-ends-error-cosine 10: success 1:1 2:killed 3:killed again:running/-/lost-0/- more:running/-/lost-0/- r:error/0-3/lost-0/none fails: -
+resumed-again-ends-interrupt-cosine 1: success 1:1 2:killed 3:killed again:ok/3-5/lost-0/none more:running/-/lost-0/- r:error/0-3/lost-0/none fails: -
+resumed-again-ends-interrupt-cosine 2: success 1:1 2:killed 3:killed again:ok/3-5/lost-0/none more:running/-/lost-0/- r:error/0-3/lost-0/none fails: -
+resumed-again-ends-interrupt-cosine 3: success 1:1 2:killed 3:killed again:ok/3-5/lost-0/none more:running/-/lost-0/- r:error/0-3/lost-0/none fails: -
+resumed-again-ends-interrupt-cosine 4: success 1:1 2:killed 3:killed again:ok/3-5/lost-0/none more:running/-/lost-0/- r:error/0-3/lost-0/none fails: -
+resumed-again-ends-interrupt-cosine 5: success 1:1 2:killed 3:killed again:ok/3-5/lost-0/none more:running/-/lost-0/- r:error/0-3/lost-0/none fails: -
+resumed-again-ends-interrupt-cosine 6: success 1:1 2:killed 3:killed again:ok/3-5/lost-0/none more:running/-/lost-0/- r:error/0-3/lost-0/none fails: -
+resumed-again-ends-interrupt-cosine 7: success 1:1 2:killed 3:killed again:ok/3-5/lost-0/none more:running/-/lost-0/- r:error/0-3/lost-0/none fails: -
+resumed-again-ends-interrupt-cosine 8: success 1:1 2:killed 3:killed again:ok/3-5/lost-0/none more:running/-/lost-0/- r:error/0-3/lost-0/none fails: -
+resumed-again-ends-interrupt-cosine 9: success 1:1 2:killed 3:killed again:ok/3-5/lost-0/none more:running/-/lost-0/- r:error/0-3/lost-0/none fails: -
+resumed-again-ends-interrupt-cosine 10: success 1:1 2:killed 3:killed again:ok/3-5/lost-0/none more:running/-/lost-0/- r:error/0-3/lost-0/none fails: -
+resumed-again-ends-interrupt 1: success 1:killed 2:0 3:killed again:ok/5/lost-0/none more:running/6-7/lost-0/- r:running/0-2/lost-0/- fails: -
+resumed-again-ends-interrupt 2: success 1:killed 2:0 3:killed again:ok/5/lost-0/none more:running/6-7/lost-0/- r:running/0-2/lost-0/- fails: -
+resumed-again-ends-interrupt 3: success 1:killed 2:0 3:killed again:ok/5/lost-0/none more:running/6-7/lost-0/- r:running/0-2/lost-0/- fails: -
+resumed-again-ends-interrupt 4: success 1:killed 2:0 3:killed again:ok/5/lost-0/none more:running/6-7/lost-0/- r:running/0-2/lost-0/- fails: -
+resumed-again-ends-interrupt 5: success 1:killed 2:0 3:killed again:ok/5/lost-0/none more:running/6-7/lost-0/- r:running/0-2/lost-0/- fails: -
+resumed-again-ends-interrupt 6: success 1:killed 2:0 3:killed again:ok/5/lost-0/none more:running/6-7/lost-0/- r:running/0-2/lost-0/- fails: -
+resumed-again-ends-interrupt 7: success 1:killed 2:0 3:killed again:ok/5/lost-0/none more:running/6-7/lost-0/- r:running/0-2/lost-0/- fails: -
+resumed-again-ends-interrupt 8: success 1:killed 2:0 3:killed again:ok/5/lost-0/none more:running/6-7/lost-0/- r:running/0-2/lost-0/- fails: -
+resumed-again-ends-interrupt 9: success 1:killed 2:0 3:killed again:ok/5/lost-0/none more:running/6-7/lost-0/- r:running/0-2/lost-0/- fails: -
+resumed-again-ends-interrupt 10: success 1:killed 2:0 3:killed again:ok/5/lost-0/none more:running/6-7/lost-0/- r:running/0-2/lost-0/- fails: -
+resumed-again-ends-max-steps 1: success 1:0 2:killed 3:killed again:running/-/lost-0/- more:ok/5-7/lost-0/- r:ok/0-3/lost-0/none fails: -
+resumed-again-ends-max-steps 2: success 1:0 2:killed 3:killed again:running/-/lost-0/- more:ok/5-7/lost-0/- r:ok/0-3/lost-0/none fails: -
+resumed-again-ends-max-steps 3: success 1:0 2:killed 3:killed again:running/-/lost-0/- more:ok/5-7/lost-0/- r:ok/0-3/lost-0/none fails: -
+resumed-again-ends-max-steps 4: success 1:0 2:killed 3:killed again:running/-/lost-0/- more:ok/5-7/lost-0/- r:ok/0-3/lost-0/none fails: -
+resumed-again-ends-max-steps 5: success 1:0 2:killed 3:killed again:running/-/lost-0/- more:ok/5-7/lost-0/- r:ok/0-3/lost-0/none fails: -
+resumed-again-ends-max-steps 6: success 1:0 2:killed 3:killed again:running/-/lost-0/- more:ok/5-7/lost-0/- r:ok/0-3/lost-0/none fails: -
+resumed-again-ends-max-steps 7: success 1:0 2:killed 3:killed again:running/-/lost-0/- more:ok/5-7/lost-0/- r:ok/0-3/lost-0/none fails: -
+resumed-again-ends-max-steps 8: success 1:0 2:killed 3:killed again:running/-/lost-0/- more:ok/5-7/lost-0/- r:ok/0-3/lost-0/none fails: -
+resumed-again-ends-max-steps 9: success 1:0 2:killed 3:killed again:running/-/lost-0/- more:ok/5-7/lost-0/- r:ok/0-3/lost-0/none fails: -
+resumed-again-ends-max-steps 10: success 1:0 2:killed 3:killed again:running/-/lost-0/- more:ok/5-7/lost-0/- r:ok/0-3/lost-0/none fails: -
+resumed-again-from-the-first-again-cosine 1: success 1:killed 2:killed 3:0 again:ok/3-7/lost-0/- more:ok/3-7/lost-0/none r:running/0-2/lost-0/- fails: -
+resumed-again-from-the-first-again-cosine 2: success 1:killed 2:killed 3:0 again:ok/3-7/lost-0/- more:ok/3-7/lost-0/none r:running/0-2/lost-0/- fails: -
+resumed-again-from-the-first-again-cosine 3: success 1:killed 2:killed 3:0 again:ok/3-7/lost-0/- more:ok/3-7/lost-0/none r:running/0-2/lost-0/- fails: -
+resumed-again-from-the-first-again-cosine 4: success 1:killed 2:killed 3:0 again:ok/3-7/lost-0/- more:ok/3-7/lost-0/none r:running/0-2/lost-0/- fails: -
+resumed-again-from-the-first-again-cosine 5: success 1:killed 2:killed 3:0 again:ok/3-7/lost-0/- more:ok/3-7/lost-0/none r:running/0-2/lost-0/- fails: -
+resumed-again-from-the-first-again-cosine 6: success 1:killed 2:killed 3:0 again:ok/3-7/lost-0/- more:ok/3-7/lost-0/none r:running/0-2/lost-0/- fails: -
+resumed-again-from-the-first-again-cosine 7: success 1:killed 2:killed 3:0 again:ok/3-7/lost-0/- more:ok/3-7/lost-0/none r:running/0-2/lost-0/- fails: -
+resumed-again-from-the-first-again-cosine 8: success 1:killed 2:killed 3:0 again:ok/3-7/lost-0/- more:ok/3-7/lost-0/none r:running/0-2/lost-0/- fails: -
+resumed-again-from-the-first-again-cosine 9: success 1:killed 2:killed 3:0 again:ok/3-7/lost-0/- more:ok/3-7/lost-0/none r:running/0-2/lost-0/- fails: -
+resumed-again-from-the-first-again-cosine 10: success 1:killed 2:killed 3:0 again:ok/3-7/lost-0/- more:ok/3-7/lost-0/none r:running/0-2/lost-0/- fails: -
+resumed-again-from-the-first-again 1: success 1:killed 2:killed 3:0 again:running/-/lost-0/- more:ok/5-7/lost-0/none r:running/0-2/lost-0/- fails: -
+resumed-again-from-the-first-again 2: success 1:killed 2:killed 3:0 again:running/-/lost-0/- more:ok/5-7/lost-0/none r:running/0-2/lost-0/- fails: -
+resumed-again-from-the-first-again 3: success 1:killed 2:killed 3:0 again:running/-/lost-0/- more:ok/5-7/lost-0/none r:running/0-2/lost-0/- fails: -
+resumed-again-from-the-first-again 4: success 1:killed 2:killed 3:0 again:running/-/lost-0/- more:ok/5-7/lost-0/none r:running/0-2/lost-0/- fails: -
+resumed-again-from-the-first-again 5: success 1:killed 2:killed 3:0 again:running/-/lost-0/- more:ok/5-7/lost-0/none r:running/0-2/lost-0/- fails: -
+resumed-again-from-the-first-again 6: success 1:killed 2:killed 3:0 again:running/-/lost-0/- more:ok/5-7/lost-0/none r:running/0-2/lost-0/- fails: -
+resumed-again-from-the-first-again 7: success 1:killed 2:killed 3:0 again:running/-/lost-0/- more:ok/5-7/lost-0/none r:running/0-2/lost-0/- fails: -
+resumed-again-from-the-first-again 8: success 1:killed 2:killed 3:0 again:running/-/lost-0/- more:ok/5-7/lost-0/none r:running/0-2/lost-0/- fails: -
+resumed-again-from-the-first-again 9: success 1:killed 2:killed 3:0 again:running/-/lost-0/- more:ok/5-7/lost-0/none r:running/0-2/lost-0/- fails: -
+resumed-again-from-the-first-again 10: success 1:killed 2:killed 3:0 again:running/-/lost-0/- more:ok/5-7/lost-0/none r:running/0-2/lost-0/- fails: -
+resumed-again-not-ended-cosine 1: success 1:killed 2:killed 3:0 again:running/1-3/lost-0/- more:ok/5-7/lost-0/none r:running/-/lost-0/- fails: -
+resumed-again-not-ended-cosine 2: success 1:killed 2:killed 3:0 again:running/1-3/lost-0/- more:ok/5-7/lost-0/none r:running/-/lost-0/- fails: -
+resumed-again-not-ended-cosine 3: success 1:killed 2:killed 3:0 again:running/1-3/lost-0/- more:ok/5-7/lost-0/none r:running/-/lost-0/- fails: -
+resumed-again-not-ended-cosine 4: success 1:killed 2:killed 3:0 again:running/1-3/lost-0/- more:ok/5-7/lost-0/none r:running/-/lost-0/- fails: -
+resumed-again-not-ended-cosine 5: success 1:killed 2:killed 3:0 again:running/1-3/lost-0/- more:ok/5-7/lost-0/none r:running/-/lost-0/- fails: -
+resumed-again-not-ended-cosine 6: success 1:killed 2:killed 3:0 again:running/1-3/lost-0/- more:ok/5-7/lost-0/none r:running/-/lost-0/- fails: -
+resumed-again-not-ended-cosine 7: success 1:killed 2:killed 3:0 again:running/1-3/lost-0/- more:ok/5-7/lost-0/none r:running/-/lost-0/- fails: -
+resumed-again-not-ended-cosine 8: success 1:killed 2:killed 3:0 again:running/1-3/lost-0/- more:ok/5-7/lost-0/none r:running/-/lost-0/- fails: -
+resumed-again-not-ended-cosine 9: success 1:killed 2:killed 3:0 again:running/1-3/lost-0/- more:ok/5-7/lost-0/none r:running/-/lost-0/- fails: -
+resumed-again-not-ended-cosine 10: success 1:killed 2:killed 3:0 again:running/1-3/lost-0/- more:ok/5-7/lost-0/none r:running/-/lost-0/- fails: -
+resumed-again-not-ended-from-a-step-cosine 1: success 1:killed 2:0 3:killed again:ok/5-7/lost-0/none more:running/7/lost-0/- r:running/0-5/lost-0/- fails: -
+resumed-again-not-ended-from-a-step-cosine 2: success 1:killed 2:0 3:killed again:ok/5-7/lost-0/none more:running/7/lost-0/- r:running/0-5/lost-0/- fails: -
+resumed-again-not-ended-from-a-step-cosine 3: success 1:killed 2:0 3:killed again:ok/5-7/lost-0/none more:running/7/lost-0/- r:running/0-5/lost-0/- fails: -
+resumed-again-not-ended-from-a-step-cosine 4: success 1:killed 2:0 3:killed again:ok/5-7/lost-0/none more:running/7/lost-0/- r:running/0-5/lost-0/- fails: -
+resumed-again-not-ended-from-a-step-cosine 5: success 1:killed 2:0 3:killed again:ok/5-7/lost-0/none more:running/7/lost-0/- r:running/0-5/lost-0/- fails: -
+resumed-again-not-ended-from-a-step-cosine 6: success 1:killed 2:0 3:killed again:ok/5-7/lost-0/none more:running/7/lost-0/- r:running/0-5/lost-0/- fails: -
+resumed-again-not-ended-from-a-step-cosine 7: success 1:killed 2:0 3:killed again:ok/5-7/lost-0/none more:running/7/lost-0/- r:running/0-5/lost-0/- fails: -
+resumed-again-not-ended-from-a-step-cosine 8: success 1:killed 2:0 3:killed again:ok/5-7/lost-0/none more:running/7/lost-0/- r:running/0-5/lost-0/- fails: -
+resumed-again-not-ended-from-a-step-cosine 9: success 1:killed 2:0 3:killed again:ok/5-7/lost-0/none more:running/7/lost-0/- r:running/0-5/lost-0/- fails: -
+resumed-again-not-ended-from-a-step-cosine 10: success 1:killed 2:0 3:killed again:ok/5-7/lost-0/none more:running/7/lost-0/- r:running/0-5/lost-0/- fails: -
+resumed-again-not-ended-from-a-step 1: success 1:killed 2:killed 3:0 again:ok/3-7/lost-0/- more:ok/7/lost-0/none r:running/0-2/lost-0/- fails: -
+resumed-again-not-ended-from-a-step 2: success 1:killed 2:killed 3:0 again:ok/3-7/lost-0/- more:ok/7/lost-0/none r:running/0-2/lost-0/- fails: -
+resumed-again-not-ended-from-a-step 3: success 1:killed 2:killed 3:0 again:ok/3-7/lost-0/- more:ok/7/lost-0/none r:running/0-2/lost-0/- fails: -
+resumed-again-not-ended-from-a-step 4: success 1:killed 2:killed 3:0 again:ok/3-7/lost-0/- more:ok/7/lost-0/none r:running/0-2/lost-0/- fails: -
+resumed-again-not-ended-from-a-step 5: success 1:killed 2:killed 3:0 again:ok/3-7/lost-0/- more:ok/7/lost-0/none r:running/0-2/lost-0/- fails: -
+resumed-again-not-ended-from-a-step 6: success 1:killed 2:killed 3:0 again:ok/3-7/lost-0/- more:ok/7/lost-0/none r:running/0-2/lost-0/- fails: -
+resumed-again-not-ended-from-a-step 7: success 1:killed 2:killed 3:0 again:ok/3-7/lost-0/- more:ok/7/lost-0/none r:running/0-2/lost-0/- fails: -
+resumed-again-not-ended-from-a-step 8: success 1:killed 2:killed 3:0 again:ok/3-7/lost-0/- more:ok/7/lost-0/none r:running/0-2/lost-0/- fails: -
+resumed-again-not-ended-from-a-step 9: success 1:killed 2:killed 3:0 again:ok/3-7/lost-0/- more:ok/7/lost-0/none r:running/0-2/lost-0/- fails: -
+resumed-again-not-ended-from-a-step 10: success 1:killed 2:killed 3:0 again:ok/3-7/lost-0/- more:ok/7/lost-0/none r:running/0-2/lost-0/- fails: -
+resumed-again-not-ended 1: success 1:killed 2:killed 3:0 again:ok/3-7/lost-0/- more:ok/7/lost-0/none r:running/0-2/lost-0/- fails: -
+resumed-again-not-ended 2: success 1:killed 2:killed 3:0 again:ok/3-7/lost-0/- more:ok/7/lost-0/none r:running/0-2/lost-0/- fails: -
+resumed-again-not-ended 3: success 1:killed 2:killed 3:0 again:ok/3-7/lost-0/- more:ok/7/lost-0/none r:running/0-2/lost-0/- fails: -
+resumed-again-not-ended 4: success 1:killed 2:killed 3:0 again:ok/3-7/lost-0/- more:ok/7/lost-0/none r:running/0-2/lost-0/- fails: -
+resumed-again-not-ended 5: success 1:killed 2:killed 3:0 again:ok/3-7/lost-0/- more:ok/7/lost-0/none r:running/0-2/lost-0/- fails: -
+resumed-again-not-ended 6: success 1:killed 2:killed 3:0 again:ok/3-7/lost-0/- more:ok/7/lost-0/none r:running/0-2/lost-0/- fails: -
+resumed-again-not-ended 7: success 1:killed 2:killed 3:0 again:ok/3-7/lost-0/- more:ok/7/lost-0/none r:running/0-2/lost-0/- fails: -
+resumed-again-not-ended 8: success 1:killed 2:killed 3:0 again:ok/3-7/lost-0/- more:ok/7/lost-0/none r:running/0-2/lost-0/- fails: -
+resumed-again-not-ended 9: success 1:killed 2:killed 3:0 again:ok/3-7/lost-0/- more:ok/7/lost-0/none r:running/0-2/lost-0/- fails: -
+resumed-again-not-ended 10: success 1:killed 2:killed 3:0 again:ok/3-7/lost-0/- more:ok/7/lost-0/none r:running/0-2/lost-0/- fails: -
+two-writers-one-name-a-little-later-2 1: success 1:killed 2:0 3:killed again:ok/1-7/lost-0/none r:running/-/lost-0/- r-2:ok/0-7/lost-0/none fails: -
+two-writers-one-name-a-little-later-2 2: success 1:killed 2:0 3:killed again:ok/1-7/lost-0/none r:running/-/lost-0/- r-2:ok/0-7/lost-0/none fails: -
+two-writers-one-name-a-little-later-2 3: success 1:killed 2:0 3:killed again:ok/1-7/lost-0/none r:running/-/lost-0/- r-2:ok/0-7/lost-0/none fails: -
+two-writers-one-name-a-little-later-2 4: success 1:killed 2:0 3:killed again:ok/1-7/lost-0/none r:running/-/lost-0/- r-2:ok/0-7/lost-0/none fails: -
+two-writers-one-name-a-little-later-2 5: success 1:killed 2:0 3:killed again:ok/1-7/lost-0/none r:running/-/lost-0/- r-2:ok/0-7/lost-0/none fails: -
+two-writers-one-name-a-little-later-2 6: success 1:killed 2:0 3:killed again:ok/1-7/lost-0/none r:running/-/lost-0/- r-2:ok/0-7/lost-0/none fails: -
+two-writers-one-name-a-little-later-2 7: success 1:killed 2:0 3:killed again:ok/1-7/lost-0/none r:running/-/lost-0/- r-2:ok/0-7/lost-0/none fails: -
+two-writers-one-name-a-little-later-2 8: success 1:killed 2:0 3:killed again:ok/1-7/lost-0/none r:running/-/lost-0/- r-2:ok/0-7/lost-0/none fails: -
+two-writers-one-name-a-little-later-2 9: success 1:killed 2:0 3:killed again:ok/1-7/lost-0/none r:running/-/lost-0/- r-2:ok/0-7/lost-0/none fails: -
+two-writers-one-name-a-little-later-2 10: success 1:killed 2:0 3:killed again:ok/1-7/lost-0/none r:running/-/lost-0/- r-2:ok/0-7/lost-0/none fails: -
+two-writers-one-name-a-little-later-3 1: success 1:killed 2:killed 3:0 again:ok/5-7/lost-0/none r:running/0-2/lost-0/- r-2:running/0-5/lost-0/- fails: -
+two-writers-one-name-a-little-later-3 2: success 1:killed 2:killed 3:0 again:ok/5-7/lost-0/none r:running/0-2/lost-0/- r-2:running/0-5/lost-0/- fails: -
+two-writers-one-name-a-little-later-3 3: success 1:killed 2:killed 3:0 again:ok/5-7/lost-0/none r:running/0-2/lost-0/- r-2:running/0-5/lost-0/- fails: -
+two-writers-one-name-a-little-later-3 4: success 1:killed 2:killed 3:0 again:ok/5-7/lost-0/none r:running/0-2/lost-0/- r-2:running/0-5/lost-0/- fails: -
+two-writers-one-name-a-little-later-3 5: success 1:killed 2:killed 3:0 again:ok/5-7/lost-0/none r:running/0-2/lost-0/- r-2:running/0-5/lost-0/- fails: -
+two-writers-one-name-a-little-later-3 6: success 1:killed 2:killed 3:0 again:ok/5-7/lost-0/none r:running/0-2/lost-0/- r-2:running/0-5/lost-0/- fails: -
+two-writers-one-name-a-little-later-3 7: success 1:killed 2:killed 3:0 again:ok/5-7/lost-0/none r:running/0-2/lost-0/- r-2:running/0-5/lost-0/- fails: -
+two-writers-one-name-a-little-later-3 8: success 1:killed 2:killed 3:0 again:ok/5-7/lost-0/none r:running/0-2/lost-0/- r-2:running/0-5/lost-0/- fails: -
+two-writers-one-name-a-little-later-3 9: success 1:killed 2:killed 3:0 again:ok/5-7/lost-0/none r:running/0-2/lost-0/- r-2:running/0-5/lost-0/- fails: -
+two-writers-one-name-a-little-later-3 10: success 1:killed 2:killed 3:0 again:ok/5-7/lost-0/none r:running/0-2/lost-0/- r-2:running/0-5/lost-0/- fails: -
+two-writers-one-name-a-little-later-cosine-2 1: success 1:killed 2:killed 3:0 again:ok/7/lost-0/none r:running/0-5/lost-0/- r-2:running/0-5/lost-0/- fails: -
+two-writers-one-name-a-little-later-cosine-2 2: success 1:killed 2:killed 3:0 again:ok/7/lost-0/none r:running/0-5/lost-0/- r-2:running/0-5/lost-0/- fails: -
+two-writers-one-name-a-little-later-cosine-2 3: success 1:killed 2:killed 3:0 again:ok/7/lost-0/none r:running/0-5/lost-0/- r-2:running/0-5/lost-0/- fails: -
+two-writers-one-name-a-little-later-cosine-2 4: success 1:killed 2:killed 3:0 again:ok/7/lost-0/none r:running/0-5/lost-0/- r-2:running/0-5/lost-0/- fails: -
+two-writers-one-name-a-little-later-cosine-2 5: success 1:killed 2:killed 3:0 again:ok/7/lost-0/none r:running/0-5/lost-0/- r-2:running/0-5/lost-0/- fails: -
+two-writers-one-name-a-little-later-cosine-2 6: success 1:killed 2:killed 3:0 again:ok/7/lost-0/none r:running/0-5/lost-0/- r-2:running/0-5/lost-0/- fails: -
+two-writers-one-name-a-little-later-cosine-2 7: success 1:killed 2:killed 3:0 again:ok/7/lost-0/none r:running/0-5/lost-0/- r-2:running/0-5/lost-0/- fails: -
+two-writers-one-name-a-little-later-cosine-2 8: success 1:killed 2:killed 3:0 again:ok/7/lost-0/none r:running/0-5/lost-0/- r-2:running/0-5/lost-0/- fails: -
+two-writers-one-name-a-little-later-cosine-2 9: success 1:killed 2:killed 3:0 again:ok/7/lost-0/none r:running/0-5/lost-0/- r-2:running/0-5/lost-0/- fails: -
+two-writers-one-name-a-little-later-cosine-2 10: success 1:killed 2:killed 3:0 again:ok/7/lost-0/none r:running/0-5/lost-0/- r-2:running/0-5/lost-0/- fails: -
+two-writers-one-name-a-little-later-cosine-3 1: success 1:killed 2:0 3:killed again:running/3-5/lost-0/- r:running/0-2/lost-0/- r-2:ok/0-7/lost-0/none fails: -
+two-writers-one-name-a-little-later-cosine-3 2: success 1:killed 2:0 3:killed again:running/3-5/lost-0/- r:running/0-2/lost-0/- r-2:ok/0-7/lost-0/none fails: -
+two-writers-one-name-a-little-later-cosine-3 3: success 1:killed 2:0 3:killed again:running/3-5/lost-0/- r:running/0-2/lost-0/- r-2:ok/0-7/lost-0/none fails: -
+two-writers-one-name-a-little-later-cosine-3 4: success 1:killed 2:0 3:killed again:running/3-5/lost-0/- r:running/0-2/lost-0/- r-2:ok/0-7/lost-0/none fails: -
+two-writers-one-name-a-little-later-cosine-3 5: success 1:killed 2:0 3:killed again:running/3-5/lost-0/- r:running/0-2/lost-0/- r-2:ok/0-7/lost-0/none fails: -
+two-writers-one-name-a-little-later-cosine-3 6: success 1:killed 2:0 3:killed again:running/3-5/lost-0/- r:running/0-2/lost-0/- r-2:ok/0-7/lost-0/none fails: -
+two-writers-one-name-a-little-later-cosine-3 7: success 1:killed 2:0 3:killed again:running/3-5/lost-0/- r:running/0-2/lost-0/- r-2:ok/0-7/lost-0/none fails: -
+two-writers-one-name-a-little-later-cosine-3 8: success 1:killed 2:0 3:killed again:running/3-5/lost-0/- r:running/0-2/lost-0/- r-2:ok/0-7/lost-0/none fails: -
+two-writers-one-name-a-little-later-cosine-3 9: success 1:killed 2:0 3:killed again:running/3-5/lost-0/- r:running/0-2/lost-0/- r-2:ok/0-7/lost-0/none fails: -
+two-writers-one-name-a-little-later-cosine-3 10: success 1:killed 2:0 3:killed again:running/3-5/lost-0/- r:running/0-2/lost-0/- r-2:ok/0-7/lost-0/none fails: -
+two-writers-one-name-a-little-later-cosine-4 1: success 1:killed 2:killed 3:0 again:ok/1-7/lost-0/none r:running/-/lost-0/- r-2:ok/0-7/lost-0/- fails: -
+two-writers-one-name-a-little-later-cosine-4 2: success 1:killed 2:killed 3:0 again:ok/1-7/lost-0/none r:running/-/lost-0/- r-2:ok/0-7/lost-0/- fails: -
+two-writers-one-name-a-little-later-cosine-4 3: success 1:killed 2:killed 3:0 again:ok/1-7/lost-0/none r:running/-/lost-0/- r-2:ok/0-7/lost-0/- fails: -
+two-writers-one-name-a-little-later-cosine-4 4: success 1:killed 2:killed 3:0 again:ok/1-7/lost-0/none r:running/-/lost-0/- r-2:ok/0-7/lost-0/- fails: -
+two-writers-one-name-a-little-later-cosine-4 5: success 1:killed 2:killed 3:0 again:ok/1-7/lost-0/none r:running/-/lost-0/- r-2:ok/0-7/lost-0/- fails: -
+two-writers-one-name-a-little-later-cosine-4 6: success 1:killed 2:killed 3:0 again:ok/1-7/lost-0/none r:running/-/lost-0/- r-2:ok/0-7/lost-0/- fails: -
+two-writers-one-name-a-little-later-cosine-4 7: success 1:killed 2:killed 3:0 again:ok/1-7/lost-0/none r:running/-/lost-0/- r-2:ok/0-7/lost-0/- fails: -
+two-writers-one-name-a-little-later-cosine-4 8: success 1:killed 2:killed 3:0 again:ok/1-7/lost-0/none r:running/-/lost-0/- r-2:ok/0-7/lost-0/- fails: -
+two-writers-one-name-a-little-later-cosine-4 9: success 1:killed 2:killed 3:0 again:ok/1-7/lost-0/none r:running/-/lost-0/- r-2:ok/0-7/lost-0/- fails: -
+two-writers-one-name-a-little-later-cosine-4 10: success 1:killed 2:killed 3:0 again:ok/1-7/lost-0/none r:running/-/lost-0/- r-2:ok/0-7/lost-0/- fails: -
+two-writers-one-name-a-little-later-cosine 1: success 1:killed 2:killed 3:0 again:ok/1-7/lost-0/none r:running/0-2/lost-0/- r-2:running/0-2/lost-0/- fails: -
+two-writers-one-name-a-little-later-cosine 2: success 1:killed 2:killed 3:0 again:ok/1-7/lost-0/none r:running/0-2/lost-0/- r-2:running/0-2/lost-0/- fails: -
+two-writers-one-name-a-little-later-cosine 3: success 1:killed 2:killed 3:0 again:ok/1-7/lost-0/none r:running/0-2/lost-0/- r-2:running/0-2/lost-0/- fails: -
+two-writers-one-name-a-little-later-cosine 4: success 1:killed 2:killed 3:0 again:ok/1-7/lost-0/none r:running/0-2/lost-0/- r-2:running/0-2/lost-0/- fails: -
+two-writers-one-name-a-little-later-cosine 5: success 1:killed 2:killed 3:0 again:ok/1-7/lost-0/none r:running/0-2/lost-0/- r-2:running/0-2/lost-0/- fails: -
+two-writers-one-name-a-little-later-cosine 6: success 1:killed 2:killed 3:0 again:ok/1-7/lost-0/none r:running/0-2/lost-0/- r-2:running/0-2/lost-0/- fails: -
+two-writers-one-name-a-little-later-cosine 7: success 1:killed 2:killed 3:0 again:ok/1-7/lost-0/none r:running/0-2/lost-0/- r-2:running/0-2/lost-0/- fails: -
+two-writers-one-name-a-little-later-cosine 8: success 1:killed 2:killed 3:0 again:ok/1-7/lost-0/none r:running/0-2/lost-0/- r-2:running/0-2/lost-0/- fails: -
+two-writers-one-name-a-little-later-cosine 9: success 1:killed 2:killed 3:0 again:ok/1-7/lost-0/none r:running/0-2/lost-0/- r-2:running/0-2/lost-0/- fails: -
+two-writers-one-name-a-little-later-cosine 10: success 1:killed 2:killed 3:0 again:ok/1-7/lost-0/none r:running/0-2/lost-0/- r-2:running/0-2/lost-0/- fails: -
+two-writers-one-name-a-little-later 1: success 1:killed 2:killed 3:0 again:ok/5-7/lost-0/none r:running/0-2/lost-0/- r-2:running/0-5/lost-0/- fails: -
+two-writers-one-name-a-little-later 2: success 1:killed 2:killed 3:0 again:ok/5-7/lost-0/none r:running/0-2/lost-0/- r-2:running/0-5/lost-0/- fails: -
+two-writers-one-name-a-little-later 3: success 1:killed 2:killed 3:0 again:ok/5-7/lost-0/none r:running/0-2/lost-0/- r-2:running/0-5/lost-0/- fails: -
+two-writers-one-name-a-little-later 4: success 1:killed 2:killed 3:0 again:ok/5-7/lost-0/none r:running/0-2/lost-0/- r-2:running/0-5/lost-0/- fails: -
+two-writers-one-name-a-little-later 5: success 1:killed 2:killed 3:0 again:ok/5-7/lost-0/none r:running/0-2/lost-0/- r-2:running/0-5/lost-0/- fails: -
+two-writers-one-name-a-little-later 6: success 1:killed 2:killed 3:0 again:ok/5-7/lost-0/none r:running/0-2/lost-0/- r-2:running/0-5/lost-0/- fails: -
+two-writers-one-name-a-little-later 7: success 1:killed 2:killed 3:0 again:ok/5-7/lost-0/none r:running/0-2/lost-0/- r-2:running/0-5/lost-0/- fails: -
+two-writers-one-name-a-little-later 8: success 1:killed 2:killed 3:0 again:ok/5-7/lost-0/none r:running/0-2/lost-0/- r-2:running/0-5/lost-0/- fails: -
+two-writers-one-name-a-little-later 9: success 1:killed 2:killed 3:0 again:ok/5-7/lost-0/none r:running/0-2/lost-0/- r-2:running/0-5/lost-0/- fails: -
+two-writers-one-name-a-little-later 10: success 1:killed 2:killed 3:0 again:ok/5-7/lost-0/none r:running/0-2/lost-0/- r-2:running/0-5/lost-0/- fails: -
+two-writers-resumed-while-it-trains-cosine 1: success 1:killed 2:killed 3:1 r:running/0-2/lost-0/- fails: -
+two-writers-resumed-while-it-trains-cosine 2: success 1:killed 2:killed 3:1 r:running/0-2/lost-0/- fails: -
+two-writers-resumed-while-it-trains-cosine 3: success 1:killed 2:killed 3:1 r:running/0-2/lost-0/- fails: -
+two-writers-resumed-while-it-trains-cosine 4: success 1:killed 2:killed 3:1 r:running/0-2/lost-0/- fails: -
+two-writers-resumed-while-it-trains-cosine 5: success 1:killed 2:killed 3:1 r:running/0-2/lost-0/- fails: -
+two-writers-resumed-while-it-trains-cosine 6: success 1:killed 2:killed 3:1 r:running/0-2/lost-0/- fails: -
+two-writers-resumed-while-it-trains-cosine 7: success 1:killed 2:killed 3:1 r:running/0-2/lost-0/- fails: -
+two-writers-resumed-while-it-trains-cosine 8: success 1:killed 2:killed 3:1 r:running/0-2/lost-0/- fails: -
+two-writers-resumed-while-it-trains-cosine 9: success 1:killed 2:killed 3:1 r:running/0-2/lost-0/- fails: -
+two-writers-resumed-while-it-trains-cosine 10: success 1:killed 2:killed 3:1 r:running/0-2/lost-0/- fails: -
+two-writers-resumed-while-it-trains 1: success 1:killed 2:0 3:killed again:ok/5-7/lost-0/none more:running/7/lost-0/- r:running/0-2/lost-0/- fails: -
+two-writers-resumed-while-it-trains 2: success 1:killed 2:0 3:killed again:ok/5-7/lost-0/none more:running/7/lost-0/- r:running/0-2/lost-0/- fails: -
+two-writers-resumed-while-it-trains 3: success 1:killed 2:0 3:killed again:ok/5-7/lost-0/none more:running/7/lost-0/- r:running/0-2/lost-0/- fails: -
+two-writers-resumed-while-it-trains 4: success 1:killed 2:0 3:killed again:ok/5-7/lost-0/none more:running/7/lost-0/- r:running/0-2/lost-0/- fails: -
+two-writers-resumed-while-it-trains 5: success 1:killed 2:0 3:killed again:ok/5-7/lost-0/none more:running/7/lost-0/- r:running/0-2/lost-0/- fails: -
+two-writers-resumed-while-it-trains 6: success 1:killed 2:0 3:killed again:ok/5-7/lost-0/none more:running/7/lost-0/- r:running/0-2/lost-0/- fails: -
+two-writers-resumed-while-it-trains 7: success 1:killed 2:0 3:killed again:ok/5-7/lost-0/none more:running/7/lost-0/- r:running/0-2/lost-0/- fails: -
+two-writers-resumed-while-it-trains 8: success 1:killed 2:0 3:killed again:ok/5-7/lost-0/none more:running/7/lost-0/- r:running/0-2/lost-0/- fails: -
+two-writers-resumed-while-it-trains 9: success 1:killed 2:0 3:killed again:ok/5-7/lost-0/none more:running/7/lost-0/- r:running/0-2/lost-0/- fails: -
+two-writers-resumed-while-it-trains 10: success 1:killed 2:0 3:killed again:ok/5-7/lost-0/none more:running/7/lost-0/- r:running/0-2/lost-0/- fails: -
+two-writers-two-names-cosine-2 1: success 1:killed 2:0 3:killed q:ok/0-7/lost-0/none r:running/0-7/lost-0/- fails: -
+two-writers-two-names-cosine-2 2: success 1:killed 2:0 3:killed q:ok/0-7/lost-0/none r:running/0-7/lost-0/- fails: -
+two-writers-two-names-cosine-2 3: success 1:killed 2:0 3:killed q:ok/0-7/lost-0/none r:running/0-7/lost-0/- fails: -
+two-writers-two-names-cosine-2 4: success 1:killed 2:0 3:killed q:ok/0-7/lost-0/none r:running/0-7/lost-0/- fails: -
+two-writers-two-names-cosine-2 5: success 1:killed 2:0 3:killed q:ok/0-7/lost-0/none r:running/0-7/lost-0/- fails: -
+two-writers-two-names-cosine-2 6: success 1:killed 2:0 3:killed q:ok/0-7/lost-0/none r:running/0-7/lost-0/- fails: -
+two-writers-two-names-cosine-2 7: success 1:killed 2:0 3:killed q:ok/0-7/lost-0/none r:running/0-7/lost-0/- fails: -
+two-writers-two-names-cosine-2 8: success 1:killed 2:0 3:killed q:ok/0-7/lost-0/none r:running/0-7/lost-0/- fails: -
+two-writers-two-names-cosine-2 9: success 1:killed 2:0 3:killed q:ok/0-7/lost-0/none r:running/0-7/lost-0/- fails: -
+two-writers-two-names-cosine-2 10: success 1:killed 2:0 3:killed q:ok/0-7/lost-0/none r:running/0-7/lost-0/- fails: -
+two-writers-two-names-cosine-3 1: success 1:0 2:killed 3:killed q:running/-/lost-0/- r:ok/0-7/lost-0/none fails: -
+two-writers-two-names-cosine-3 2: success 1:0 2:killed 3:killed q:running/-/lost-0/- r:ok/0-7/lost-0/none fails: -
+two-writers-two-names-cosine-3 3: success 1:0 2:killed 3:killed q:running/-/lost-0/- r:ok/0-7/lost-0/none fails: -
+two-writers-two-names-cosine-3 4: success 1:0 2:killed 3:killed q:running/-/lost-0/- r:ok/0-7/lost-0/none fails: -
+two-writers-two-names-cosine-3 5: success 1:0 2:killed 3:killed q:running/-/lost-0/- r:ok/0-7/lost-0/none fails: -
+two-writers-two-names-cosine-3 6: success 1:0 2:killed 3:killed q:running/-/lost-0/- r:ok/0-7/lost-0/none fails: -
+two-writers-two-names-cosine-3 7: success 1:0 2:killed 3:killed q:running/-/lost-0/- r:ok/0-7/lost-0/none fails: -
+two-writers-two-names-cosine-3 8: success 1:0 2:killed 3:killed q:running/-/lost-0/- r:ok/0-7/lost-0/none fails: -
+two-writers-two-names-cosine-3 9: success 1:0 2:killed 3:killed q:running/-/lost-0/- r:ok/0-7/lost-0/none fails: -
+two-writers-two-names-cosine-3 10: success 1:0 2:killed 3:killed q:running/-/lost-0/- r:ok/0-7/lost-0/none fails: -
+two-writers-two-names-cosine 1: success 1:killed 2:killed 3:0 again:ok/7/lost-0/none q:running/0-2/lost-0/- r:running/0-5/lost-0/- fails: -
+two-writers-two-names-cosine 2: success 1:killed 2:killed 3:0 again:ok/7/lost-0/none q:running/0-2/lost-0/- r:running/0-5/lost-0/- fails: -
+two-writers-two-names-cosine 3: success 1:killed 2:killed 3:0 again:ok/7/lost-0/none q:running/0-2/lost-0/- r:running/0-5/lost-0/- fails: -
+two-writers-two-names-cosine 4: success 1:killed 2:killed 3:0 again:ok/7/lost-0/none q:running/0-2/lost-0/- r:running/0-5/lost-0/- fails: -
+two-writers-two-names-cosine 5: success 1:killed 2:killed 3:0 again:ok/7/lost-0/none q:running/0-2/lost-0/- r:running/0-5/lost-0/- fails: -
+two-writers-two-names-cosine 6: success 1:killed 2:killed 3:0 again:ok/7/lost-0/none q:running/0-2/lost-0/- r:running/0-5/lost-0/- fails: -
+two-writers-two-names-cosine 7: success 1:killed 2:killed 3:0 again:ok/7/lost-0/none q:running/0-2/lost-0/- r:running/0-5/lost-0/- fails: -
+two-writers-two-names-cosine 8: success 1:killed 2:killed 3:0 again:ok/7/lost-0/none q:running/0-2/lost-0/- r:running/0-5/lost-0/- fails: -
+two-writers-two-names-cosine 9: success 1:killed 2:killed 3:0 again:ok/7/lost-0/none q:running/0-2/lost-0/- r:running/0-5/lost-0/- fails: -
+two-writers-two-names-cosine 10: success 1:killed 2:killed 3:0 again:ok/7/lost-0/none q:running/0-2/lost-0/- r:running/0-5/lost-0/- fails: -
+two-writers-two-names 1: success 1:killed 2:killed 3:0 again:ok/3-7/lost-0/none q:running/0-5/lost-0/- r:running/0-2/lost-0/- fails: -
+two-writers-two-names 2: success 1:killed 2:killed 3:0 again:ok/3-7/lost-0/none q:running/0-5/lost-0/- r:running/0-2/lost-0/- fails: -
+two-writers-two-names 3: success 1:killed 2:killed 3:0 again:ok/3-7/lost-0/none q:running/0-5/lost-0/- r:running/0-2/lost-0/- fails: -
+two-writers-two-names 4: success 1:killed 2:killed 3:0 again:ok/3-7/lost-0/none q:running/0-5/lost-0/- r:running/0-2/lost-0/- fails: -
+two-writers-two-names 5: success 1:killed 2:killed 3:0 again:ok/3-7/lost-0/none q:running/0-5/lost-0/- r:running/0-2/lost-0/- fails: -
+two-writers-two-names 6: success 1:killed 2:killed 3:0 again:ok/3-7/lost-0/none q:running/0-5/lost-0/- r:running/0-2/lost-0/- fails: -
+two-writers-two-names 7: success 1:killed 2:killed 3:0 again:ok/3-7/lost-0/none q:running/0-5/lost-0/- r:running/0-2/lost-0/- fails: -
+two-writers-two-names 8: success 1:killed 2:killed 3:0 again:ok/3-7/lost-0/none q:running/0-5/lost-0/- r:running/0-2/lost-0/- fails: -
+two-writers-two-names 9: success 1:killed 2:killed 3:0 again:ok/3-7/lost-0/none q:running/0-5/lost-0/- r:running/0-2/lost-0/- fails: -
+two-writers-two-names 10: success 1:killed 2:killed 3:0 again:ok/3-7/lost-0/none q:running/0-5/lost-0/- r:running/0-2/lost-0/- fails: -
+two-writers-two-resumes-of-one-run-cosine 1: success 1:0 2:0 3:killed 4:killed again:ok/5-7/lost-0/none again-2:-/-/-/- r:ok/0-4/lost-0/none fails: -
+two-writers-two-resumes-of-one-run-cosine 2: success 1:0 2:0 3:killed 4:killed again:ok/5-7/lost-0/none again-2:-/-/-/- r:ok/0-4/lost-0/none fails: -
+two-writers-two-resumes-of-one-run-cosine 3: success 1:0 2:0 3:killed 4:killed again:ok/5-7/lost-0/none again-2:-/-/-/- r:ok/0-4/lost-0/none fails: -
+two-writers-two-resumes-of-one-run-cosine 4: success 1:0 2:0 3:killed 4:killed again:ok/5-7/lost-0/none again-2:-/-/-/- r:ok/0-4/lost-0/none fails: -
+two-writers-two-resumes-of-one-run-cosine 5: success 1:0 2:0 3:killed 4:killed again:ok/5-7/lost-0/none again-2:-/-/-/- r:ok/0-4/lost-0/none fails: -
+two-writers-two-resumes-of-one-run-cosine 6: success 1:0 2:0 3:killed 4:killed again:ok/5-7/lost-0/none again-2:-/-/-/- r:ok/0-4/lost-0/none fails: -
+two-writers-two-resumes-of-one-run-cosine 7: success 1:0 2:0 3:killed 4:killed again:ok/5-7/lost-0/none again-2:-/-/-/- r:ok/0-4/lost-0/none fails: -
+two-writers-two-resumes-of-one-run-cosine 8: success 1:0 2:0 3:killed 4:killed again:ok/5-7/lost-0/none again-2:-/-/-/- r:ok/0-4/lost-0/none fails: -
+two-writers-two-resumes-of-one-run-cosine 9: success 1:0 2:0 3:killed 4:killed again:ok/5-7/lost-0/none again-2:-/-/-/- r:ok/0-4/lost-0/none fails: -
+two-writers-two-resumes-of-one-run-cosine 10: success 1:0 2:0 3:killed 4:killed again:ok/5-7/lost-0/none again-2:-/-/-/- r:ok/0-4/lost-0/none fails: -
+two-writers-two-resumes-of-one-run 1: success 1:0 2:killed 3:killed 4:1 again:running/-/lost-0/- again-2:-/-/-/- r:ok/0-4/lost-0/none fails: -
+two-writers-two-resumes-of-one-run 2: success 1:0 2:killed 3:killed 4:1 again:running/-/lost-0/- again-2:-/-/-/- r:ok/0-4/lost-0/none fails: -
+two-writers-two-resumes-of-one-run 3: success 1:0 2:killed 3:killed 4:1 again:running/-/lost-0/- again-2:-/-/-/- r:ok/0-4/lost-0/none fails: -
+two-writers-two-resumes-of-one-run 4: success 1:0 2:killed 3:killed 4:1 again:running/-/lost-0/- again-2:-/-/-/- r:ok/0-4/lost-0/none fails: -
+two-writers-two-resumes-of-one-run 5: success 1:0 2:killed 3:killed 4:1 again:running/-/lost-0/- again-2:-/-/-/- r:ok/0-4/lost-0/none fails: -
+two-writers-two-resumes-of-one-run 6: success 1:0 2:killed 3:killed 4:1 again:running/-/lost-0/- again-2:-/-/-/- r:ok/0-4/lost-0/none fails: -
+two-writers-two-resumes-of-one-run 7: success 1:0 2:killed 3:killed 4:1 again:running/-/lost-0/- again-2:-/-/-/- r:ok/0-4/lost-0/none fails: -
+two-writers-two-resumes-of-one-run 8: success 1:0 2:killed 3:killed 4:1 again:running/-/lost-0/- again-2:-/-/-/- r:ok/0-4/lost-0/none fails: -
+two-writers-two-resumes-of-one-run 9: success 1:0 2:killed 3:killed 4:1 again:running/-/lost-0/- again-2:-/-/-/- r:ok/0-4/lost-0/none fails: -
+two-writers-two-resumes-of-one-run 10: success 1:0 2:killed 3:killed 4:1 again:running/-/lost-0/- again-2:-/-/-/- r:ok/0-4/lost-0/none fails: -
+exit 0
