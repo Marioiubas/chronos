@@ -1,7 +1,7 @@
 ---
 title: "ADR-0075 — Phase 3, fourth campaign: Constellation's executor"
 type: adr
-status: proposed
+status: accepted
 created: 2026-12-29
 updated: 2026-12-29
 tags: [chronos]
@@ -9,7 +9,7 @@ tags: [chronos]
 
 # ADR-0075 — Phase 3, fourth campaign: Constellation's executor
 
-**Status: proposed 2026-12-29.** Nothing is built. The owner decides about it and about the [questions](#questions-for-the-owner). It covers the fourth item of
+**Status: accepted 2026-12-29,** with the recommended answers to the [questions](#questions-for-the-owner). The repair request comes first; K1 waits for Constellation's answer. It covers the fourth item of
 Phase 3 in the owner's directive of 2026-12-20: "Constellation: resource exhaustion, device failure, synchronization and transfer interruption."
 
 **In short:** Constellation spreads one calculation over several devices, and goes on when a device fails. Trials by hand found this part to be strong: in about 47,000 random
@@ -65,7 +65,7 @@ on two or three devices. **These are trials, not campaign evidence:** the script
 | T1 | A device refuses a calculation, or fails to be read, with nothing else running on it | It is put in quarantine, and then its memory is **freed in the same run.** The documents say that it is "never synchronized, freed or written again in that run" | 1 of 1 each; also in the random schedules |
 | T2 | Two calculations that wait on one device both report too little memory | The device is **put in quarantine,** and stays there in later runs. `ARCHITECTURE.md` and the error type say that too little memory excludes it for one run only. `STATUS.md` says that a second fault makes it lasting | 1 of 1; 21 random schedules |
 | T3 | Freeing memory returns a device error | The error is **ignored.** The device is not put in quarantine, the report shows no fault, and the memory stays reserved. The next runs use the device again | 1 of 1; also in the random schedules |
-| T4 | A task's result is infinite | `result.json` holds `null` in its place, says `ok: true`, and the exit status is 0. The report does not mention it | 1 of 1 |
+| T4 | A task's result is infinite | `result.json` holds `null` in its place, says `ok: true`, and the exit status is 0. The report does not mention it. Constellation's own reader refuses the file | 1 of 1 |
 | T5 | A task fails before its run, or the disk is full, in a folder that holds an older result | The exit status is 1, and the old `result.json` with `ok: true` stays. ComputeMesh gives every attempt an empty folder, so it matters only for direct use | 3 of 3 |
 
 **What held:**
@@ -172,6 +172,8 @@ faults while a run is ending with an error, and the task's files at every step.
 - **Seen in passing:** `Cargo.toml` names a licence (MIT or Apache-2.0), but neither branch holds a licence file. The maintainer should know, because the repository is public. The model copies no code.
 
 ## Questions for the owner
+
+All five were answered on 2026-12-29 as recommended: "accepted". The [repair request](../06-experiments/constellation-repair-request.md) is ready to paste.
 
 1. **Is the executor stable enough to model, and does the older rule allow it?** Recommended: yes. It is frozen by your decision and documented, and a model without costs needs no calibration data.
 2. **Which commit?** Recommended: `0a79ab6` on `runtime-rust`. The core of the newer branch is the same, and that branch still changes.

@@ -287,7 +287,8 @@ I5 is done: [ADR-0049](docs/05-decisions/0049-fault-exploration-and-minimization
     their sources. Constellation Phase 0 is frozen, and its G1/G2 gates are
     not passed.
   - Simulated placements are never reported as measured gains.
-  - No model is built until calibration data exists.
+  - No model of costs is built until calibration data exists. ADR-0075 models
+    only how the executor recovers from faults, without costs or times.
 - **AegisQ and Sandbox.** These are scenarios to put to their owners and
   reviewers, not implementations:
   - revocation during a partition;

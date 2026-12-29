@@ -11,9 +11,10 @@ tags: [chronos]
 
 ## Latest (2026-12-29, a plan for Constellation)
 
-- **[ADR-0075](../05-decisions/0075-constellation-executor-campaign.md) is proposed, and nothing is built.** It waits for the owner's answers to its five questions.
+- **[ADR-0075](../05-decisions/0075-constellation-executor-campaign.md) is accepted, and nothing is built yet.** All five answers are as recommended.
 - **The runtime is on Constellation's branch `runtime-rust`, `0a79ab6`,** not on `main`. This session can only read that repository.
-- **If the owner accepts:** first a report on T1 to T5 for the owner to paste into Constellation's session, then K1. The scripts of the trials are not committed, so the harness is written anew.
+- **The owner pastes the [repair request](../06-experiments/constellation-repair-request.md) into Constellation's session.** When a commit comes back, test it on Linux with the tests in the request, then build K1 with two model names: `0a79ab6` and the repaired commit.
+- **The request suggests a change of the documents for T1.** Check `k4` of the ADR follows what Constellation decides. The scripts of the trials are not committed, so the harness is written anew.
 - **All checks of the draft [Marioiubas/NeuralSurgeon#16](https://github.com/Marioiubas/NeuralSurgeon/pull/16) passed at `bf580dc`.**
 
 ## Before (2026-12-29, the NeuralSurgeon campaign is finished)

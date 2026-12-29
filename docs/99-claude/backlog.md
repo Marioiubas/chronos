@@ -593,9 +593,12 @@ plans record.
           - [x] N4: 2,220 runs of the real program ([EXP-0104](../06-experiments/EXP-0104-neuralsurgeon-campaign-runs.md)). No check fails at `afa2700`; four scenarios do not agree with their predictions.
           - [x] N5: the causes confirmed by trials, an [AI review](../06-experiments/ai-review-neuralsurgeon-campaign-runs.md) of the runs, the harness repaired, seven entries in the corpus, and a [report](../06-experiments/neuralsurgeon-campaign-report.md) for the owner to paste ([EXP-0105](../06-experiments/EXP-0105-neuralsurgeon-campaign-triage.md)).
           - [ ] For a later model or campaign of NeuralSurgeon: refuse Ctrl-C without a scheduler, give more scenarios a bad step, and name for each repair a scenario that fails without it.
-        - [ ] Fourth campaign: Constellation's executor ([ADR-0075](../05-decisions/0075-constellation-executor-campaign.md)), proposed 2026-12-29.
-          - [ ] The owner's answers to its five questions.
-          - [ ] If accepted: a report on T1 to T5 for the owner to paste, then K1, the model.
+        - [ ] Fourth campaign: Constellation's executor ([ADR-0075](../05-decisions/0075-constellation-executor-campaign.md)), accepted 2026-12-29.
+          - [x] The owner's answers to its five questions: as recommended.
+          - [x] A [repair request](../06-experiments/constellation-repair-request.md) for Constellation, with six tests that fail and a guard.
+          - [ ] Constellation's repair, and its test on Linux.
+          - [ ] K1, the model, before and after the repair.
+          - [ ] K2 needs write access to Constellation.
         - [ ] On the owner's word: in the comparison, count a predicted measurement that is missing, and a check that is `not_observable`, as a gap. The review of the NeuralSurgeon runs found that both are passed over in silence. It concerns every campaign, so an addition to ADR-0074 comes first.
         - [ ] The owner decides whether the Chronos repository stays public.
         - [ ] CodeProof says that 1.0.0-rc.8 repairs the four log faults of EXP-0077. Not tested here. On the owner's word: a new model, predictions and runs at rc.8 or later. The rc.5 model stays as it is.
