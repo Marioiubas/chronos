@@ -9,14 +9,21 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-29, the NeuralSurgeon campaign is finished)
+## Latest (2026-12-29, a plan for Constellation)
+
+- **[ADR-0075](../05-decisions/0075-constellation-executor-campaign.md) is proposed, and nothing is built.** It waits for the owner's answers to its five questions.
+- **The runtime is on Constellation's branch `runtime-rust`, `0a79ab6`,** not on `main`. This session can only read that repository.
+- **If the owner accepts:** first a report on T1 to T5 for the owner to paste into Constellation's session, then K1. The scripts of the trials are not committed, so the harness is written anew.
+- **All checks of the draft [Marioiubas/NeuralSurgeon#16](https://github.com/Marioiubas/NeuralSurgeon/pull/16) passed at `bf580dc`.**
+
+## Before (2026-12-29, the NeuralSurgeon campaign is finished)
 
 - **N5 is done,** on the owner's word ([EXP-0105](../06-experiments/EXP-0105-neuralsurgeon-campaign-triage.md)). None of the six differences is a fault of NeuralSurgeon. `NS-1` to `NS-7` are in the corpus, all repaired. No new fault.
 - **An [AI review](../06-experiments/ai-review-neuralsurgeon-campaign-runs.md) supports the runs** and says that most agreements do not show that a repair was tested. EXP-0104 says so now.
 - **The harness is repaired** in the draft [Marioiubas/NeuralSurgeon#16](https://github.com/Marioiubas/NeuralSurgeon/pull/16). Do not merge it without the owner's word.
 - **The owner has a [report](../06-experiments/neuralsurgeon-campaign-report.md) to paste.** T20 is its last, optional part.
 - **Does not change from now on:** the eight scenarios in `rust/differential/neuralsurgeon-run-small/` and `data/exp-0105/`, besides everything of N3 and N4. The four published models still accept Ctrl-C without a scheduler; a later model must refuse it.
-- **Next, each on the owner's word:** a campaign plan for Constellation; missing measurements as gaps in the comparison; CodeProof rc.8 or later.
+- **Next, each on the owner's word:** missing measurements as gaps in the comparison; CodeProof rc.8 or later.
 
 ## Before (2026-12-29, the NeuralSurgeon campaign has run)
 
