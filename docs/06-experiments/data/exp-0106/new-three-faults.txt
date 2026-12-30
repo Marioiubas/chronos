@@ -1,0 +1,16 @@
+runs 24404, faults that struck 33144
+       1  !! device fault, no quarantine, first run: Fail/Oom,Free/Dev,Free/Oom
+            e.g. gs=6645445892690197861 gn=5 nd=3 pins=[1, 2, 1, 2, 0] faults=[[], [Fault { at: Free, n: 0, kind: Oom, late: true, repeat: false }, Fault { at: Free, n: 1, kind: Dev, late: false, repeat: false }, Fault { at: Fail, n: 0, kind: Oom, late: true, repeat: false }], []]
+      69  !! device fault, no quarantine, first run: Free/Dev,Free/Oom
+            e.g. gs=3817570707807143722 gn=6 nd=2 pins=[0, 1, 1, 1, 0, 0] faults=[[Fault { at: Hang, n: 4, kind: Dev, late: false, repeat: true }], [Fault { at: Free, n: 1, kind: Dev, late: true, repeat: false }, Fault { at: Free, n: 0, kind: Oom, late: true, repeat: false }]]
+       1  !! device fault, no quarantine, first run: Free/Dev,Free/Oom,Read/Oom
+            e.g. gs=251684117031896505 gn=7 nd=2 pins=[0, 0, 1, 1, 1, 0, 1] faults=[[], [Fault { at: Read, n: 0, kind: Oom, late: false, repeat: false }, Fault { at: Free, n: 3, kind: Oom, late: true, repeat: false }, Fault { at: Free, n: 4, kind: Dev, late: false, repeat: false }]]
+    3548  err(11)
+    3017  err(4)
+      41  err(5)
+     130  err(6)
+      38  err(8)
+    6396  ok, 0 faults
+    8398  ok, 1 faults
+    2733  ok, 2 faults
+     103  ok, 3 faults

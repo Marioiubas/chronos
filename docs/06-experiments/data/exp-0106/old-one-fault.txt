@@ -1,0 +1,20 @@
+runs 26971, faults that struck 12728
+     153  !! AUDIT free of b in use
+            e.g. gs=7442941154424315954 gn=9 nd=3 pins=[2, 2, 2, 0, 0, 2, 0, 0, 1] faults=[[Fault { at: WaitErr, n: 1, kind: Oom, late: false, repeat: true }], [], []]
+      79  !! AUDIT launch reads freed/short buffer 
+            e.g. gs=7442941154424315954 gn=9 nd=3 pins=[2, 2, 2, 0, 0, 2, 0, 0, 1] faults=[[Fault { at: WaitErr, n: 1, kind: Oom, late: false, repeat: true }], [], []]
+    2170  !! device fault, no quarantine, first run: Free/Dev
+            e.g. gs=1732245205676786168 gn=8 nd=3 pins=[2, 0, 2, 0, 1, 2, 1, 1] faults=[[Fault { at: Free, n: 0, kind: Dev, late: false, repeat: false }], [], []]
+     234  !! device fault, no quarantine, first run: WaitErr/Oom
+            e.g. gs=11644967862423858862 gn=4 nd=2 pins=[1, 1, 0, 1] faults=[[], [Fault { at: WaitErr, n: 0, kind: Oom, late: false, repeat: false }]]
+    2170  !! fault not in the report, first run: Free/Dev
+            e.g. gs=1732245205676786168 gn=8 nd=3 pins=[2, 0, 2, 0, 1, 2, 1, 1] faults=[[Fault { at: Free, n: 0, kind: Dev, late: false, repeat: false }], [], []]
+     671  !! fault not in the report, first run: Free/Oom
+            e.g. gs=14863465652308409173 gn=8 nd=3 pins=[0, 0, 0, 2, 2, 2, 1, 1] faults=[[Fault { at: Free, n: 0, kind: Oom, late: true, repeat: false }], [], []]
+    2841  !! memory still held at the end
+            e.g. gs=14863465652308409173 gn=8 nd=3 pins=[0, 0, 0, 2, 2, 2, 1, 1] faults=[[Fault { at: Free, n: 0, kind: Oom, late: true, repeat: false }], [], []]
+      25  !! quarantine without device fault, first run: Fail/Oom
+            e.g. gs=8229513447999552535 gn=6 nd=2 pins=[0, 0, 0, 0, 0, 1] faults=[[Fault { at: Fail, n: 1, kind: Oom, late: false, repeat: true }], []]
+    1135  err(4)
+   19053  ok, 0 faults
+    6783  ok, 1 faults

@@ -3,13 +3,20 @@ title: "Current session handoff"
 type: reference
 status: verified
 created: 2026-10-17
-updated: 2026-12-29
+updated: 2026-12-30
 tags: [chronos]
 ---
 
 # Current session handoff
 
-## Latest (2026-12-29, a plan for Constellation)
+## Latest (2026-12-30, Constellation's repairs hold)
+
+- **T1 to T5 are repaired at `90d4f7e`** and hold on Linux ([EXP-0106](../06-experiments/EXP-0106-constellation-repair-linux.md)). It is [Marioiubas/constellation-phase0#2](https://github.com/Marioiubas/constellation-phase0/pull/2), not merged; the owner decides.
+- **T6 is left, small:** a device that fails again while a later run or a restore clears up is reported nowhere. It can wait.
+- **Next, on the owner's word: K1.** Two model names, `0a79ab6` and the repaired commit, if possible the merged one. Checks `k4`, `k5`, `k6` and `k9` must say what counts at later tries, and a `wait` that fails is one more fault to model.
+- **The machine has little disk space.** A full build of Constellation needs about 2 GB with `CARGO_PROFILE_DEV_DEBUG=0`, and much more without.
+
+## Before (2026-12-29, a plan for Constellation)
 
 - **[ADR-0075](../05-decisions/0075-constellation-executor-campaign.md) is accepted, and nothing is built yet.** All five answers are as recommended.
 - **The runtime is on Constellation's branch `runtime-rust`, `0a79ab6`,** not on `main`. This session can only read that repository.

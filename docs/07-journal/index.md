@@ -148,6 +148,7 @@ explain-back observations separately from generated code explanations.
 - [2026-12-29 — What came of the NeuralSurgeon campaign](2026-12-29-neuralsurgeon-campaign-triage.md)
 - [2026-12-29 — A plan for Constellation](2026-12-29-constellation-plan.md)
 - [2026-12-29 — A repair request for Constellation](2026-12-29-constellation-request.md)
+- [2026-12-30 — Constellation's repairs on Linux](2026-12-30-constellation-repair.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)

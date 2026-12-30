@@ -1,0 +1,14 @@
+unlink:1 exit=137 result=OLD report=OLD tmp=0
+unlink:2 exit=137 result=none report=OLD tmp=0
+unlink:3 exit=137 result=none report=none tmp=0
+unlink:4 exit=137 result=none report=none tmp=0
+openat:1 exit=137 result=none report=none tmp=0
+openat:2 exit=137 result=none report=new tmp=0
+write:1 exit=0 result=complete ok=True report=new tmp=0
+write:2 exit=0 result=complete ok=True report=new tmp=0
+write:3 exit=0 result=complete ok=True report=new tmp=0
+rename:1 exit=137 result=none report=none tmp=1
+rename:2 exit=137 result=none report=new tmp=1
+rename:3 exit=0 result=complete ok=True report=new tmp=0
+close:1 exit=0 result=complete ok=True report=new tmp=0
+close:2 exit=0 result=complete ok=True report=new tmp=0

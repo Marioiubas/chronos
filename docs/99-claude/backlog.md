@@ -596,8 +596,8 @@ plans record.
         - [ ] Fourth campaign: Constellation's executor ([ADR-0075](../05-decisions/0075-constellation-executor-campaign.md)), accepted 2026-12-29.
           - [x] The owner's answers to its five questions: as recommended.
           - [x] A [repair request](../06-experiments/constellation-repair-request.md) for Constellation, with six tests that fail and a guard.
-          - [ ] Constellation's repair, and its test on Linux.
-          - [ ] K1, the model, before and after the repair.
+          - [x] Constellation's repair, and its test on Linux ([EXP-0106](../06-experiments/EXP-0106-constellation-repair-linux.md)). T6 is reported to the owner.
+          - [ ] K1, the model, before and after the repair. Best after the owner has merged the repair, so that the pin is the merged commit.
           - [ ] K2 needs write access to Constellation.
         - [ ] On the owner's word: in the comparison, count a predicted measurement that is missing, and a check that is `not_observable`, as a gap. The review of the NeuralSurgeon runs found that both are passed over in silence. It concerns every campaign, so an addition to ADR-0074 comes first.
         - [ ] The owner decides whether the Chronos repository stays public.

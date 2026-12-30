@@ -1,0 +1,398 @@
+     Running unittests src/main.rs (tw/debug/build/constellation-cli/a994876f758d2c1d/out/constellation-a994876f758d2c1d)
+test cmd_bench::tests::median_of_even_and_odd_counts ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/cli.rs (tw/debug/build/constellation-cli/9a12695494384ca5/out/cli-9a12695494384ca5)
+test demo_survives_an_injected_device_failure ... ok
+test devices_lists_every_compiled_backend ... ok
+test demo_runs_heterogeneously_on_cpu_devices ... ok
+test mesh_submit_and_usage_errors ... ok
+test mesh_run_is_a_computemesh_task_entry_point ... ok
+test mesh_tags_follow_the_rules ... ok
+test virtual_cpus_and_backend_filter ... ok
+test calibrate_reports_a_failed_device ... ok
+test run_graph_file_and_export_demo ... ok
+test bench_and_calibrate_report_prediction_error ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.58s
+     Running unittests src/lib.rs (tw/debug/build/constellation-computemesh/86fee270573574ef/out/constellation_computemesh-86fee270573574ef)
+test task::tests::a_failed_write_removes_its_temp_file ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/advertise.rs (tw/debug/build/constellation-computemesh/73e7c461d9d31430/out/advertise-73e7c461d9d31430)
+test gpu_info_json_matches_computemesh_field_names ... ok
+test apple_gpu_gets_metal_not_gpu ... ok
+test generic_only_machines_declare_gpu_ids ... ok
+test aliases_share_an_index_and_are_listed_once ... ok
+test in_task_cuda_is_driver_restricted_and_unreserved_aliases_excluded ... ok
+test limits_are_respected ... ok
+test nvidia_indices_follow_pci_order_and_others_follow ... ok
+test submit_command_matches_task_entry_point ... ok
+test virtual_devices_never_make_hetero ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/capability.rs (tw/debug/build/constellation-computemesh/649751b7edd30003/out/capability-649751b7edd30003)
+test stats_are_exact_on_small_samples ... ok
+test recorder_records_labelled_samples_and_still_trains_the_inner_model ... ok
+test export_covers_every_device_and_sample_and_leaks_no_host_name ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+     Running tests/chronos_request.rs (tw/debug/build/constellation-computemesh/dd2ee382ead4055f/out/chronos_request-dd2ee382ead4055f)
+test t4_a_result_that_says_ok_can_be_read_back ... ok
+test t5_a_failed_attempt_leaves_no_older_success ... ok
+test t5_a_failed_write_leaves_no_older_success ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/reported_faults.rs (tw/debug/build/constellation-computemesh/b06eab31dc3fe5ca/out/reported_faults-b06eab31dc3fe5ca)
+test clearing_results_touches_nothing_else ... ok
+test an_input_out_of_range_is_refused ... ok
+test a_failed_report_leaves_no_success ... ok
+test t4_a_result_that_says_ok_can_be_read_back ... ok
+test a_value_that_is_not_finite_fails_the_task_and_is_named ... ok
+test t5_a_failed_attempt_leaves_no_older_success ... ok
+test t5_a_failed_write_leaves_no_older_success ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/task.rs (tw/debug/build/constellation-computemesh/ac1d2e6eaa737d60/out/task-ac1d2e6eaa737d60)
+test f64_timings_round_trip_exactly_through_json ... ok
+test env_parsing ... ok
+test outputs_sharing_a_name_are_refused ... ok
+test inputs_are_name_keyed_and_validated ... ok
+test run_task_errors_on_malformed_files ... ok
+test run_task_writes_collectable_results ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running unittests src/lib.rs (tw/debug/build/constellation-core/89b2d64186478ba0/out/constellation_core-89b2d64186478ba0)
+test clock_state::tests::cpu_params_reproduce_the_duty_probe ... ok
+test clock_state::tests::now_is_monotonic ... ok
+test clock_state::tests::first_busy_interval_counts_in_full_near_the_clock_origin ... ok
+test clock_state::tests::gpu_params_reproduce_the_duty_probe ... ok
+test clock_state::tests::probe_scenarios_are_reproduced ... ok
+test clock_state::tests::heat_is_capped_and_never_negative ... ok
+test clock_state::tests::overlapping_busy_intervals_count_once ... ok
+test reference::tests::launch_bytes_is_checked ... ok
+test reference::tests::softmax_bound_is_relative ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/chronos_request.rs (tw/debug/build/constellation-core/96f169f582f6621c/out/chronos_request-96f169f582f6621c)
+test t3_a_device_error_from_free_is_a_device_fault ... ok
+test t2_guard_a_wait_that_keeps_failing_ends ... ok
+test t3_memory_whose_free_failed_is_not_forgotten ... ok
+test t2_out_of_memory_never_quarantines ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/clock_state.rs (tw/debug/build/constellation-core/ea8c2b63f08567b7/out/clock_state-ea8c2b63f08567b7)
+test heat_parameters_follow_the_device_kind ... ok
+test a_state_without_samples_falls_back_to_the_blind_model ... ok
+test cooling_without_its_own_table_borrows_the_warm_one ... ok
+test record_compute_labels_by_heat_at_launch_start ... ok
+test per_state_tables_predict_their_own_state ... ok
+test a_long_plan_warms_its_device_in_simulation ... ok
+test state_tables_survive_a_snapshot_and_v3_still_loads ... ok
+test scheduler_places_on_the_device_that_is_faster_in_its_current_state ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/contract.rs (tw/debug/build/constellation-core/a0d8849c1b6d9244/out/contract-a0d8849c1b6d9244)
+test net_margin_rule_declines_when_transfer_dominates ... ok
+test hysteresis_never_admits_at_or_below_delta ... ok
+test graph_builds_and_reference_runs ... ok
+test oversized_tensors_are_rejected ... ok
+test one_physical_gpu_is_scheduled_once ... ok
+test shape_errors_are_reported ... ok
+test residual_graph_keeps_only_needed_nodes ... ok
+test tolerance_scales_with_problem_size ... ok
+test hang_times_out_first_then_yields_stale_completion ... ok
+test ref_device_runs_and_times_out ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+     Running tests/cost_fit.rs (tw/debug/build/constellation-core/753b8b6895be832f/out/cost_fit-753b8b6895be832f)
+test a_fit_keeps_one_weighting ... ok
+test relative_fit_bounds_small_size_error_better_than_absolute ... ok
+test a_zero_duration_sample_does_not_take_over_a_relative_fit ... ok
+test relative_fit_std_is_a_fraction_of_the_mean ... ok
+test relative_fit_recovers_exact_line_over_wide_range ... ok
+test prior_predictions_are_reported_separately_from_fitted_ones ... ok
+test size_table::bimodal_samples_give_the_expected_time_and_a_wide_spread ... ok
+test size_table::clamps_below_and_extends_above ... ok
+test size_table::empty_and_single_bucket ... ok
+test size_table::interpolates_linearly_inside_range ... ok
+test size_table::spread_reflects_multiplicative_noise ... ok
+test size_table::ignores_invalid_samples_and_bounds_history ... ok
+test size_table::trimmed_mean_resists_outlier_spikes ... ok
+test snapshot_round_trips_and_old_versions_are_dropped ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/executor_busy_time.rs (tw/debug/build/constellation-core/736c0dfd8e8dd64b/out/executor_busy_time-736c0dfd8e8dd64b)
+test launches_collected_in_a_burst_keep_their_busy_time ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.00s
+     Running tests/executor_faults.rs (tw/debug/build/constellation-core/178876eb0163fbe5/out/executor_faults-178876eb0163fbe5)
+test out_of_memory_is_a_per_run_exclusion_not_a_quarantine ... ok
+test every_device_failing_is_an_error_not_a_hang ... ok
+test a5_failed_submission_is_quarantined_and_reexecuted ... ok
+test run_restricted_to_devices_survives_recovery ... ok
+test a5_hang_times_out_and_late_result_is_stale ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.65s
+     Running tests/executor_hetero.rs (tw/debug/build/constellation-core/1a03fed97c9ea30b/out/executor_hetero-1a03fed97c9ea30b)
+test bad_inputs_are_rejected_without_running ... ok
+test report_carries_predicted_vs_actual_and_feeds_the_cost_model ... ok
+test a3_forced_split_over_three_dissimilar_devices ... ok
+test a3_auto_admits_and_runs_heterogeneously_matching_reference ... ok
+test a6_slowed_reader_slot_reuse_is_fenced ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.57s
+     Running tests/executor_safety.rs (tw/debug/build/constellation-core/6ff54b99bfee0cbf/out/executor_safety-6ff54b99bfee0cbf)
+test oom_failed_completion_output_is_never_salvaged ... ok
+test calibration_survives_a_hung_device ... ok
+test outstanding_abandoned_work_keeps_buffers_until_it_returns ... ok
+test fatal_stop_frees_buffers_only_after_inflight_work_completes ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+     Running tests/executor_salvage.rs (tw/debug/build/constellation-core/cb0137bc09bdeae6/out/executor_salvage-cb0137bc09bdeae6)
+test read_oom_on_the_only_device_is_an_error_not_a_hang ... ok
+test read_oom_device_is_salvaged_without_looping ... ok
+test device_hung_during_fatal_unwind_is_quarantined ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+     Running tests/graph_validation.rs (tw/debug/build/constellation-core/63b99b0fa05ae857/out/graph_validation-63b99b0fa05ae857)
+test a_tensor_its_producer_does_not_own_is_rejected ... ok
+test cycles_are_rejected ... ok
+test a_graph_json_cannot_hold_is_refused_not_written_wrong ... ok
+test shape_mismatch_is_rejected ... ok
+test overflowing_shapes_are_rejected_not_wrapped ... ok
+test roles_and_ids_are_checked ... ok
+test valid_graph_round_trips_through_json ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/memory_planner.rs (tw/debug/build/constellation-core/e418adf015eebcb8/out/memory_planner-e418adf015eebcb8)
+test a6_chain_reuses_slots_below_naive ... ok
+test verify_rejects_aliasing ... ok
+test heterogeneous_plan_has_per_device_pools_and_staging_copies ... ok
+test property_random_graphs_never_alias_live_buffers ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+     Running tests/reported_faults.rs (tw/debug/build/constellation-core/cb6817579fc7fa0d/out/reported_faults-cb6817579fc7fa0d)
+test a_device_fault_after_out_of_memory_quarantines_and_is_named ... ok
+test memory_is_kept_while_waits_fail ... ok
+test a_free_that_keeps_failing_is_tried_again ... ok
+test t3_a_device_error_from_free_is_a_device_fault ... ok
+test t2_guard_a_wait_that_keeps_failing_ends ... ok
+test t2_out_of_memory_never_quarantines ... ok
+test calibration_reports_a_device_that_fails_while_freeing ... ok
+test t3_memory_whose_free_failed_is_not_forgotten ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/runtime_calibrate.rs (tw/debug/build/constellation-core/1956adbcd168e8f1/out/runtime_calibrate-1956adbcd168e8f1)
+test calibrated_model_predicts_within_an_order_of_magnitude ... ok
+test calibration_fits_ops_links_and_sync ... ok
+test restricting_ops_calibrates_only_those ... ok
+test calibrate_and_run_concurrently_do_not_deadlock ... ok
+test heat_keeps_the_device_busy_for_the_requested_time ... ok
+test heated_calibration_still_fits_every_op ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 24.52s
+     Running tests/scheduler_admission.rs (tw/debug/build/constellation-core/7a3208ece0518eed/out/scheduler_admission-7a3208ece0518eed)
+test auto_with_one_device_is_single_device ... ok
+test force_heterogeneous_with_one_device_reports_single_device ... ok
+test a4_heavy_two_branch_graph_is_admitted ... ok
+test a4_tiny_graph_is_declined_below_delta ... ok
+test heft_prefers_the_faster_device_for_serial_work ... ok
+test non_finite_lower_bound_never_admits ... ok
+test non_finite_or_negative_samples_do_not_poison_the_fit ... ok
+test hysteresis_needs_enter_margin_to_admit ... ok
+test force_heterogeneous_uses_two_devices_even_when_unprofitable ... ok
+test pins_are_honoured_and_validated ... ok
+test single_device_plan_prices_uploads_and_downloads ... ok
+test uncalibrated_priors_always_decline ... ok
+test reset_hysteresis_forgets_previous_admissions ... ok
+test net_margin_identity_holds_exactly ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (tw/debug/build/constellation-cpu/2794a25d52a9c33f/out/constellation_cpu-2794a25d52a9c33f)
+test host::tests::host_queries_do_not_fail ... ok
+test host::tests::vendor_guess ... ok
+test kernels::tests::length_mismatch_is_invalid_argument ... ok
+test kernels::tests::zero_width_matches_reference ... ok
+test kernels::tests::par_rows_keeps_rows_whole ... ok
+test kernels::tests::par_rows_covers_every_item_once ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/device.rs (tw/debug/build/constellation-cpu/a6917cab45f47001/out/device-a6917cab45f47001)
+test config_parsing ... ok
+test backend_probe_reports_real_and_virtual_devices ... ok
+test empty_configuration_is_unavailable_not_panic ... ok
+test cross_device_chain_equals_reference_graph ... ok
+test invalid_use_is_an_error_never_a_panic ... ok
+test memory_limit_reports_out_of_memory ... ok
+test in_place_and_aliased_inputs_are_correct ... ok
+test concurrent_submitters_and_host_io_do_not_interfere ... ok
+test virtual_fleet_factory_builds_dissimilar_devices ... ok
+test queue_is_in_order_and_synchronize_drains ... ok
+test every_op_runs_on_real_and_virtual_devices ... ok
+test submit_is_prompt_and_wait_times_out_then_completes ... ok
+test virtual_slowdown_and_latency_are_reflected_in_device_time ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
+     Running tests/ops.rs (tw/debug/build/constellation-cpu/cc030b7bf20b1422/out/ops-cc030b7bf20b1422)
+test softmax_is_stable_for_large_magnitudes ... ok
+test special_values_follow_reference_semantics ... ok
+test scalar_parameter_variants ... ok
+test reduce_sum_is_deterministic_and_accurate_on_cancelling_data ... ok
+test every_op_matches_reference_and_naive_at_every_size_and_thread_count ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.14s
+     Running tests/raw_launch.rs (tw/debug/build/constellation-cpu/28749ff286511ef8/out/raw_launch-28749ff286511ef8)
+test in_place_matmul_with_huge_output_is_rejected_before_allocating ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/tickets.rs (tw/debug/build/constellation-cpu/0a39ed72c3eec8a2/out/tickets-0a39ed72c3eec8a2)
+test collected_ticket_is_unknown_not_a_timeout ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (tw/debug/build/constellation-cuda/7ba6818ed3b29aa1/out/constellation_cuda-7ba6818ed3b29aa1)
+test kernels::tests::geometry_covers_work ... ok
+test kernels::tests::options_have_no_fast_math ... ok
+test kernels::tests::source_declares_every_entry_point ... ok
+test staging::tests::chunking_covers_every_byte_once ... ok
+test util::tests::hints ... ok
+test util::tests::launch_resolution ... ok
+test util::tests::pci_normalisation ... ok
+test util::tests::uuid_format ... ok
+test queue::tests::cancel_and_idle ... ok
+test queue::tests::overflow_drops_the_oldest_abandoned_completion ... ok
+test queue::tests::wait_times_out_then_returns_late_completion ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/hardware.rs (tw/debug/build/constellation-cuda/023d17724983739a/out/hardware-023d17724983739a)
+test bad_launches_are_rejected_not_executed ... ignored, requires an NVIDIA GPU with the CUDA driver and NVRTC
+test every_op_matches_reference ... ignored, requires an NVIDIA GPU with the CUDA driver and NVRTC
+test multi_launch_submission_and_offsets ... ignored, requires an NVIDIA GPU with the CUDA driver and NVRTC
+test result: ok. 0 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/no_hardware.rs (tw/debug/build/constellation-cuda/d29e7f932eebc99d/out/no_hardware-d29e7f932eebc99d)
+test probe_is_clean_without_driver ... ok
+test kernel_source_has_all_entry_points_extern_c ... ok
+test backend_identity ... ok
+test probe_twice_is_stable ... ok
+test kernel_source_parses_with_clang_cuda_frontend ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running unittests src/lib.rs (tw/debug/build/constellation-d3d12/a7ab7b35e8e7267c/out/constellation_d3d12-a7ab7b35e8e7267c)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/portable.rs (tw/debug/build/constellation-d3d12/f9a1ff7ad6d0788a/out/portable-f9a1ff7ad6d0788a)
+test grid_stride_index_never_wraps_near_u32_max ... ok
+test identity_and_version_formatting ... ok
+test hlsl_defines_every_entry_point_once ... ok
+test kernel_params_match_root_constant_count ... ok
+test geometry_respects_d3d12_group_limit ... ok
+test only_possible_pci_addresses_are_accepted ... ok
+test software_adapters_are_recognised_with_and_without_the_flag ... ok
+test probe_reports_unavailable_off_windows ... ok
+test validate_launch_rejects_out_of_bounds_and_bad_arity ... ok
+test matmul_tile_loops_cover_all_tiles ... ok
+test elementwise_grid_stride_covers_each_index_once ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+     Running tests/windows_ops.rs (tw/debug/build/constellation-d3d12/eb752c02896205ca/out/windows_ops-eb752c02896205ca)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (tw/debug/build/constellation-ffi/a0451002fb5bd80c/out/constellation_ffi-a0451002fb5bd80c)
+test abi::tests::copy_str_truncates_and_terminates ... ok
+test abi::tests::v1_sizes_match_header_layout ... ok
+test graph::tests::make_op_requires_params ... ok
+test status::tests::guard_maps_errors_and_panics ... ok
+test context::tests::parses_fault_and_backends ... ok
+test tests::version_matches_core ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/c_abi.rs (tw/debug/build/constellation-ffi/ac9efe5b0df3e2cb/out/c_abi-ac9efe5b0df3e2cb)
+test c_devices_example_exits_zero ... ok
+test c_smoke_example_exits_zero ... ok
+test c_fault_example_exits_zero ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.23s
+     Running unittests src/lib.rs (tw/debug/build/constellation-hip/b40164cc1b2b9a9b/out/constellation_hip-b40164cc1b2b9a9b)
+test kernels::tests::geometry_covers_work ... ok
+test kernels::tests::options_have_no_fast_math ... ok
+test kernels::tests::source_declares_every_entry_point ... ok
+test staging::tests::chunking_covers_every_byte_once ... ok
+test util::tests::hints ... ok
+test util::tests::launch_resolution ... ok
+test util::tests::pci_normalisation ... ok
+test util::tests::uuid_format ... ok
+test queue::tests::cancel_and_idle ... ok
+test queue::tests::overflow_drops_the_oldest_abandoned_completion ... ok
+test queue::tests::wait_times_out_then_returns_late_completion ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/hardware.rs (tw/debug/build/constellation-hip/cef8b8f372dcdf55/out/hardware-cef8b8f372dcdf55)
+test bad_launches_are_rejected_not_executed ... ignored, requires an AMD GPU with the ROCm HIP runtime and hiprtc
+test every_op_matches_reference ... ignored, requires an AMD GPU with the ROCm HIP runtime and hiprtc
+test multi_launch_submission_and_offsets ... ignored, requires an AMD GPU with the ROCm HIP runtime and hiprtc
+test result: ok. 0 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/no_hardware.rs (tw/debug/build/constellation-hip/1bd7450d9e1a9e2e/out/no_hardware-1bd7450d9e1a9e2e)
+test probe_is_clean_without_driver ... ok
+test kernel_source_has_all_entry_points_extern_c ... ok
+test backend_identity ... ok
+test probe_twice_is_stable ... ok
+test kernel_source_parses_with_clang_hip_frontend ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running unittests src/lib.rs (tw/debug/build/constellation-integration/c898033ed9de9421/out/constellation_integration-c898033ed9de9421)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/a3_heterogeneous.rs (tw/debug/build/constellation-integration/9aef6aa918acaa05/out/a3_heterogeneous-9aef6aa918acaa05)
+test a3_scheduler_partitions_across_metal_and_cpu_and_matches_reference ... ok
+test a3_three_dissimilar_devices_all_execute_work ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/a4_admission.rs (tw/debug/build/constellation-integration/9f7492f6850d604f/out/a4_admission-9f7492f6850d604f)
+test a4_tiny_offload_is_declined_cpu_only ... ok
+test a4_heavy_offload_is_admitted_and_runs_correctly ... ok
+test a4_tiny_offload_is_declined_metal_cpu ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.01s
+     Running tests/a5_faults.rs (tw/debug/build/constellation-integration/c64d98e7b1a4def1/out/a5_faults-c64d98e7b1a4def1)
+test a5_metal_failure_mid_graph_recovers_on_cpu ... ok
+test a5_virtual_cpu_failure_recovers_on_metal ... ok
+test a5_metal_hang_times_out_and_stale_result_is_rejected ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/a6_memory.rs (tw/debug/build/constellation-integration/8fc1acc743d4da44/out/a6_memory-8fc1acc743d4da44)
+test a6_heterogeneous_plan_reuses_and_never_aliases ... ok
+test a6_metal_chain_reuses_buffers_below_naive ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (tw/debug/build/constellation-level-zero/4d59bc87efc13806/out/constellation_level_zero-4d59bc87efc13806)
+test device::tests::ranges_and_launch_checks ... ok
+test tests::uuid_format ... ok
+test queue::tests::huge_timeout_does_not_panic ... ok
+test ze::tests::result_names ... ok
+test ze::tests::struct_layouts_match_ze_api_h ... ok
+test queue::tests::tracker_times_out_then_delivers_late_completion ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/level_zero.rs (tw/debug/build/constellation-level-zero/bb1c9bef9aca2ffc/out/level_zero-bb1c9bef9aca2ffc)
+test every_op_matches_reference_on_hardware ... ignored, needs an Intel GPU with a Level Zero driver; the development Mac has none
+test dispatch_geometry ... ok
+test reference_opencl_source_covers_the_op_set ... ok
+test probe_reports_unavailable_or_devices_without_panicking ... ok
+test every_op_has_a_well_formed_opencl_kernel ... ok
+test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (tw/debug/build/constellation-metal/8ee32c00b5fcba96/out/constellation_metal-8ee32c00b5fcba96)
+test msl::tests::params_layout_matches_core ... ok
+test msl::tests::every_op_has_an_entry_point ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/metal_contract.rs (tw/debug/build/constellation-metal/43b9f2649d8f95e3/out/metal_contract-43b9f2649d8f95e3)
+test backend_identity ... ok
+test unavailable_off_macos ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/metal_ops.rs (tw/debug/build/constellation-metal/0d24edaa22c696f6/out/metal_ops-0d24edaa22c696f6)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (tw/debug/build/constellation-py/77fdffc9d0430850/out/_native-77fdffc9d0430850)
+test registry::tests::backend_names_parse ... ok
+test registry::tests::fault_spec_parses ... ok
+test registry::tests::virtual_cpus_only_probe ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src/lib.rs (tw/debug/build/constellation-vulkan/0708ad9226615c15/out/constellation_vulkan-0708ad9226615c15)
+test dispatch::tests::elementwise_folds_into_2d ... ok
+test device::tests::ranges ... ok
+test dispatch::tests::matmul_reduce_softmax_geometry ... ok
+test dispatch::tests::launch_bounds_are_checked ... ok
+test instance::tests::compute_family_prefers_dedicated ... ok
+test instance::tests::luid_matches_the_d3d12_format ... ok
+test instance::tests::storage_limit_survives_round_up ... ok
+test instance::tests::uuid_formatting ... ok
+test tracker::tests::huge_timeout_does_not_panic ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/vulkan.rs (tw/debug/build/constellation-vulkan/4594f1b560711f5a/out/vulkan-4594f1b560711f5a)
+test every_op_matches_reference_on_hardware ... ignored, needs a Vulkan driver; the development Mac has none (run with --ignored on Vulkan hardware)
+test wgsl_source_declares_every_entry_point_and_the_uniform_abi ... ok
+test probe_reports_unavailable_or_devices_without_panicking ... ok
+test unknown_entry_point_is_a_compile_error ... ok
+test every_op_compiles_to_valid_vulkan_spirv ... ok
+test result: ok. 4 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/wgsl_on_metal.rs (tw/debug/build/constellation-vulkan/388273ecdbadfe50/out/wgsl_on_metal-388273ecdbadfe50)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests constellation_computemesh
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests constellation_core
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests constellation_cpu
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests constellation_cuda
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests constellation_d3d12
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests constellation_ffi
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests constellation_hip
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests constellation_integration
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests constellation_level_zero
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests constellation_metal
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests _native
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests constellation_vulkan
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

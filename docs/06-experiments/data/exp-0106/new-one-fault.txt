@@ -1,0 +1,4 @@
+runs 27081, faults that struck 12507
+    1137  err(4)
+   16275  ok, 0 faults
+    9669  ok, 1 faults

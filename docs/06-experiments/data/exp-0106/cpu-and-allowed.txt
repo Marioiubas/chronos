@@ -1,0 +1,33 @@
+== 90d4f7e, seed 3
+     40 !! leak
+    125 right hang=false faults=0 abandoned==stale true
+    154 right hang=false faults=1 abandoned==stale true
+    135 right hang=true faults=0 abandoned==stale true
+     40 right hang=true faults=1 abandoned==stale false
+     88 right hang=true faults=1 abandoned==stale true
+== 90d4f7e, seed 4
+     42 !! leak
+     94 right hang=false faults=0 abandoned==stale true
+     92 right hang=false faults=1 abandoned==stale true
+    100 right hang=true faults=0 abandoned==stale true
+     42 right hang=true faults=1 abandoned==stale false
+     73 right hang=true faults=1 abandoned==stale true
+== 0a79ab6, seed 3
+     40 !! leak
+    125 right hang=false faults=0 abandoned==stale true
+    154 right hang=false faults=1 abandoned==stale true
+    135 right hang=true faults=0 abandoned==stale true
+     40 right hang=true faults=1 abandoned==stale false
+     88 right hang=true faults=1 abandoned==stale true
+== 0a79ab6, seed 4
+     42 !! leak
+     94 right hang=false faults=0 abandoned==stale true
+     92 right hang=false faults=1 abandoned==stale true
+    100 right hang=true faults=0 abandoned==stale true
+     42 right hang=true faults=1 abandoned==stale false
+     73 right hang=true faults=1 abandoned==stale true
+== 90d4f7e, allowed set
+   2979 only0=false ok right=true faults=0
+   3374 only0=false ok right=true faults=1
+   2445 only0=true err 11
+    762 only0=true ok right=true faults=0
