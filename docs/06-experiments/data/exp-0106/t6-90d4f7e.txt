@@ -1,0 +1,28 @@
+runs 81164, faults that struck 30674, restores 9567, of which the device failed again 1464
+       2  !! device fault, no quarantine, later run: Alloc/Oom,Free/Dev
+            e.g. gs=797214914302750924 gn=9 nd=3 pins=[0, 2, 0, 0, 2, 0, 0, 2, 2] faults=[[], [], [Fault { at: Free, n: 4, kind: Dev, late: false, repeat: true }, Fault { at: Alloc, n: 6, kind: Oom, late: false, repeat: true }]]
+       3  !! device fault, no quarantine, later run: Alloc/Oom,WaitErr/Dev
+            e.g. gs=8207908031734071654 gn=6 nd=2 pins=[0, 1, 0, 1, 1, 0] faults=[[Fault { at: Alloc, n: 7, kind: Oom, late: true, repeat: true }, Fault { at: WaitErr, n: 2, kind: Dev, late: true, repeat: true }], []]
+       7  !! device fault, no quarantine, later run: Free/Dev
+            e.g. gs=10881691260530228467 gn=9 nd=3 pins=[1, 0, 0, 0, 1, 2, 1, 1, 1] faults=[[Fault { at: Alloc, n: 10, kind: Bad, late: true, repeat: false }], [], [Fault { at: Free, n: 1, kind: Dev, late: false, repeat: true }]]
+       6  !! device fault, no quarantine, later run: Free/Dev,Free/Oom
+            e.g. gs=13466130280595689758 gn=6 nd=2 pins=[1, 0, 0, 0, 0, 1] faults=[[Fault { at: Free, n: 16, kind: Oom, late: false, repeat: false }, Fault { at: Free, n: 4, kind: Dev, late: true, repeat: true }], []]
+       4  !! device fault, no quarantine, later run: WaitErr/Dev
+            e.g. gs=2371252992603639384 gn=7 nd=3 pins=[2, 0, 0, 1, 1, 2, 2] faults=[[], [Fault { at: Alloc, n: 3, kind: Bad, late: true, repeat: true }], [Fault { at: WaitErr, n: 2, kind: Dev, late: true, repeat: true }]]
+       5  !! device fault, no quarantine, later run: WaitErr/Oom
+            e.g. gs=829419076920621087 gn=4 nd=3 pins=[1, 0, 2, 1] faults=[[], [Fault { at: WaitErr, n: 0, kind: Oom, late: false, repeat: true }], [Fault { at: Alloc, n: 3, kind: Dev, late: true, repeat: false }]]
+       6  !! fault not in the report, later run: Free/Dev
+            e.g. gs=13478788600139660996 gn=2 nd=2 pins=[1, 1] faults=[[Fault { at: Free, n: 0, kind: Dev, late: false, repeat: true }], [Fault { at: Read, n: 2, kind: Oom, late: true, repeat: false }]]
+       4  !! fault not in the report, later run: Free/Oom
+            e.g. gs=1917264145024848527 gn=3 nd=2 pins=[1, 1, 1] faults=[[Fault { at: Free, n: 6, kind: Oom, late: false, repeat: true }], [Fault { at: Hang, n: 1, kind: Dev, late: false, repeat: false }]]
+       3  !! fault not in the report, later run: WaitErr/Oom
+            e.g. gs=829419076920621087 gn=4 nd=3 pins=[1, 0, 2, 1] faults=[[], [Fault { at: WaitErr, n: 0, kind: Oom, late: false, repeat: true }], [Fault { at: Alloc, n: 3, kind: Dev, late: true, repeat: false }]]
+      93  !! restore: another device failed, no quarantine
+            e.g. gs=5945719914374858582 gn=9 nd=2 pins=[0, 0, 0, 1, 0, 0, 0, 0, 1] faults=[[Fault { at: WaitErr, n: 6, kind: Oom, late: true, repeat: true }], [Fault { at: Free, n: 8, kind: Dev, late: false, repeat: true }]]
+    1464  !! restore: failed again and not told
+            e.g. gs=2298522614462724403 gn=8 nd=3 pins=[1, 0, 0, 2, 1, 0, 0, 0] faults=[[], [Fault { at: WaitErr, n: 19, kind: Dev, late: true, repeat: false }, Fault { at: WaitErr, n: 0, kind: Dev, late: false, repeat: true }], []]
+    1271  err(11)
+    2860  err(4)
+   58791  ok, 0 faults
+   17484  ok, 1 faults
+     758  ok, 2 faults

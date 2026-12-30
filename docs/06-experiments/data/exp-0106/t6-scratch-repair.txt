@@ -1,0 +1,28 @@
+== scratch repair, run 1
+runs 78836, faults that struck 26967, restores 9318, of which the device failed again 1432
+       3  !! fault not in the report, later run: Free/Oom
+            e.g. gs=1917264145024848527 gn=3 nd=2 pins=[1, 1, 1] faults=[[Fault { at: Free, n: 6, kind: Oom, late: false, repeat: true }], [Fault { at: Hang, n: 1, kind: Dev, late: false, repeat: false }]]
+    1261  err(11)
+    2778  err(4)
+   58281  ok, 0 faults
+   15863  ok, 1 faults
+     653  ok, 2 faults
+== scratch repair, run 2
+runs 102108, faults that struck 55277, restores 22961, of which the device failed again 4647
+      16  !! fault not in the report, later run: Free/Oom
+            e.g. gs=15558599154663876797 gn=5 nd=3 pins=[1, 0, 1, 1, 1] faults=[[Fault { at: Fail, n: 7, kind: Oom, late: true, repeat: false }], [Fault { at: WaitErr, n: 15, kind: Oom, late: false, repeat: false }], [Fault { at: Free, n: 1, kind: Oom, late: true, repeat: true }]]
+    4377  err(11)
+    5257  err(4)
+      15  err(5)
+      23  err(6)
+       5  err(8)
+   64608  ok, 0 faults
+   25821  ok, 1 faults
+    1978  ok, 2 faults
+      24  ok, 3 faults
+       3  restore: another device failed and is in quarantine
+== scratch repair, run 3
+runs 81204, faults that struck 13945, restores 4665, of which the device failed again 725
+    1381  err(4)
+   69832  ok, 0 faults
+    9991  ok, 1 faults

@@ -77,7 +77,7 @@ The three places now say what the code does: never synchronized or written again
 
 **A sentence that says too much.** The contract of `Device` says that any error of `wait` itself keeps the memory. The code does so for a device error, a timeout and too little memory. Any other error means to it that the work is unknown, and it frees the memory. The comments in the code say this correctly.
 
-Neither has to be repaired before the merge.
+Neither has to be repaired before the merge. **Added the same day:** the owner wants T6 repaired first. It is in a [second request](constellation-second-repair-request.md) with four tests. In restores T6 is not rare once a device fails again: all 1,464 such restores answered "ok".
 
 ## Runs that do not count
 

@@ -12,8 +12,8 @@ tags: [chronos]
 ## Latest (2026-12-30, Constellation's repairs hold)
 
 - **T1 to T5 are repaired at `90d4f7e`** and hold on Linux ([EXP-0106](../06-experiments/EXP-0106-constellation-repair-linux.md)). It is [Marioiubas/constellation-phase0#2](https://github.com/Marioiubas/constellation-phase0/pull/2), not merged; the owner decides.
-- **T6 is left, small:** a device that fails again while a later run or a restore clears up is reported nowhere. It can wait.
-- **Next, on the owner's word: K1.** Two model names, `0a79ab6` and the repaired commit, if possible the merged one. Checks `k4`, `k5`, `k6` and `k9` must say what counts at later tries, and a `wait` that fails is one more fault to model.
+- **T6 is left, small:** a device that fails again while a later run or a restore clears up is reported nowhere. **The owner wants it repaired before the merge** and pastes the [second request](../06-experiments/constellation-second-repair-request.md) into Constellation's session. When a commit comes back, test it on Linux: the four tests, the whole suite, and random runs with restores. If `restore` still answers "ok", see what they decided instead.
+- **After the merge, on the owner's word: K1.** Two model names, `0a79ab6` and the repaired commit, if possible the merged one. Checks `k4`, `k5`, `k6` and `k9` must say what counts at later tries, and a `wait` that fails is one more fault to model.
 - **The machine has little disk space.** A full build of Constellation needs about 2 GB with `CARGO_PROFILE_DEV_DEBUG=0`, and much more without.
 
 ## Before (2026-12-29, a plan for Constellation)
