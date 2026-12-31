@@ -1,0 +1,108 @@
+command 1 run d0+d1+d2
+plan
+call d0 reserve b1 ok
+call d0 reserve b2 ok
+call d0 reserve b3 ok
+call d1 reserve b1 ok
+call d1 reserve b2 ok
+call d1 reserve b3 ok
+call d2 reserve b1 ok
+call d2 reserve b2 ok
+call d2 reserve b3 ok
+call d0 copy-in b1 ok
+call d0 copy-in b2 ok
+call d0 submit t1 c b1+b2 b3 ok
+call d0 wait t1 ok
+call d0 copy-out b3 40910000,40991000,40a12000,40a93000 ok
+call d1 copy-in b2 ok
+call d1 copy-in b1 ok
+call d1 submit t1 d b2+b1 b3 ok
+call d1 wait t1 ok
+call d1 copy-out b3 40d58800,40e1d880,40ee2900,40fa7980 ok
+call d2 copy-in b2 ok
+call d2 copy-in b1 ok
+call d2 submit t1 e b2+b1 b3 ok
+call d2 wait t1 ok
+call d2 copy-out b3 4117c530,41203753,4128a976,41311b99 ok
+call d0 copy-in b1 ok
+call d0 submit t2 f b3+b1 b2 ok
+call d0 wait t2 ok
+call d0 copy-out b2 4164cd30,417187d3,417e4276,41857e8c ok
+call d1 copy-in b1 ok
+call d1 submit t2 g b1+b3 b2 ok
+call d1 wait t2 ok
+call d1 copy-out b2 41b0b89c,41baa958,41c49a14,41ce8acf ok
+call d2 copy-in b1 ok
+call d2 submit t2 h b1+b3 b2 ok
+call d2 wait t2 ok
+call d2 copy-out b2 42069642,420e2271,4215aea0,421d3acf ok
+call d0 copy-in b1 ok
+call d0 submit t3 i b1+b2 b3 ok
+call d0 wait t3 ok
+call d0 copy-out b3 424e81fd,425a102a,42659e58,42712c84 ok
+call d0 free b2 ok
+call d2 free b3 ok
+call d1 free b2 ok
+call d0 free b1 ok
+call d1 free b3 ok
+call d2 free b2 ok
+call d2 free b1 ok
+call d1 free b1 ok
+call d0 free b3 ok
+output g 41b0b89c,41baa958,41c49a14,41ce8acf
+output i 424e81fd,425a102a,42659e58,42712c84
+ended none ok
+command 2 run d0+d1+d2
+plan
+call d0 reserve b7 ok
+call d0 reserve b8 ok
+call d0 reserve b9 ok
+call d1 reserve b6 ok
+call d1 reserve b7 ok
+call d1 reserve b8 ok
+call d2 reserve b6 ok
+call d2 reserve b7 ok
+call d2 reserve b8 ok
+call d0 copy-in b7 ok
+call d0 copy-in b8 ok
+call d0 submit t4 c b7+b8 b9 ok
+call d0 wait t4 ok
+call d0 copy-out b9 40910000,40991000,40a12000,40a93000 ok
+call d1 copy-in b7 ok
+call d1 copy-in b6 ok
+call d1 submit t3 d b7+b6 b8 ok
+call d1 wait t3 ok
+call d1 copy-out b8 40d58800,40e1d880,40ee2900,40fa7980 ok
+call d2 copy-in b7 ok
+call d2 copy-in b6 ok
+call d2 submit t3 e b7+b6 b8 ok
+call d2 wait t3 ok
+call d2 copy-out b8 4117c530,41203753,4128a976,41311b99 ok
+call d0 copy-in b7 ok
+call d0 submit t5 f b9+b7 b8 ok
+call d0 wait t5 ok
+call d0 copy-out b8 4164cd30,417187d3,417e4276,41857e8c ok
+call d1 copy-in b6 ok
+call d1 submit t4 g b6+b8 b7 ok
+call d1 wait t4 ok
+call d1 copy-out b7 41b0b89c,41baa958,41c49a14,41ce8acf ok
+call d2 copy-in b6 ok
+call d2 submit t4 h b6+b8 b7 ok
+call d2 wait t4 ok
+call d2 copy-out b7 42069642,420e2271,4215aea0,421d3acf ok
+call d0 copy-in b7 ok
+call d0 submit t6 i b7+b8 b9 ok
+call d0 wait t6 ok
+call d0 copy-out b9 424e81fd,425a102a,42659e58,42712c84 ok
+call d1 free b6 ok
+call d0 free b7 ok
+call d2 free b8 ok
+call d2 free b7 ok
+call d0 free b8 ok
+call d0 free b9 ok
+call d1 free b7 ok
+call d2 free b6 ok
+call d1 free b8 ok
+output g 41b0b89c,41baa958,41c49a14,41ce8acf
+output i 424e81fd,425a102a,42659e58,42712c84
+ended none ok

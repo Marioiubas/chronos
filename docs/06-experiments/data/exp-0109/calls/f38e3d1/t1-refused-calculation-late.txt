@@ -1,0 +1,36 @@
+command 1 run d0+d1
+plan
+call d0 reserve b1 ok
+call d0 reserve b2 ok
+call d0 reserve b3 ok
+call d1 reserve b1 ok
+call d1 reserve b2 ok
+call d1 reserve b3 ok
+call d0 copy-in b1 ok
+call d0 copy-in b2 ok
+call d0 submit none c b1+b2 b3 refused device-error:1
+call d1 free b2 ok
+call d1 free b1 ok
+call d1 free b3 ok
+plan
+call d1 reserve b4 ok
+call d1 reserve b5 ok
+call d1 reserve b6 ok
+call d1 copy-in b4 ok
+call d1 copy-in b5 ok
+call d1 submit t1 c b4+b5 b6 ok
+call d1 submit t2 d b4 b5 ok
+call d1 submit t3 e b6+b5 b4 ok
+call d1 wait t1 ok
+call d1 wait t2 ok
+call d1 wait t3 ok
+call d1 copy-out b4 40d9cc00,40e65cc0,40f2ed80,40ff7e40 ok
+call d1 free b6 ok
+call d1 free b5 ok
+call d1 free b4 ok
+call d0 free b3 ok
+call d0 free b1 ok
+call d0 free b2 ok
+output e 40d9cc00,40e65cc0,40f2ed80,40ff7e40
+event d0 device-error:1 quarantined c&d&e
+ended d0 ok

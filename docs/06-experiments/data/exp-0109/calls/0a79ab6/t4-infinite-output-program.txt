@@ -1,0 +1,12 @@
+command 1 task d0+d1 ready
+file open graph ok
+file create out ok
+file open result.tmp ok
+file write result.tmp ok
+file rename result.tmp ok
+file open report.tmp ok
+file write report.tmp ok
+file rename report.tmp ok
+exit 0
+found result.json 1 ok d=null,null,null,null
+found report.txt 1 ran

@@ -1,0 +1,18 @@
+command 1 task d0+d1 ready
+file open graph ok
+file create out ok
+file open result.tmp ok
+file write result.tmp ok
+file rename result.tmp ok
+file open report.tmp ok
+file write report.tmp ok
+file rename report.tmp ok
+exit 0
+found result.json 1 ok e=40d9cc00,40e65cc0,40f2ed80,40ff7e40
+found report.txt 1 ran
+command 2 task d0+d1 ready
+file open graph ok
+file create out there
+killed write-result
+found result.json 1 ok e=40d9cc00,40e65cc0,40f2ed80,40ff7e40
+found report.txt 1 ran

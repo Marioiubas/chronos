@@ -1,0 +1,65 @@
+command 1 run d0+d1
+plan
+call d0 reserve b1 ok
+call d0 reserve b2 ok
+call d0 reserve b3 ok
+call d1 reserve b1 ok
+call d1 reserve b2 ok
+call d1 reserve b3 ok
+call d0 copy-in b1 ok
+call d0 submit t1 c b1 b2 ok
+call d0 submit t2 e b1 b3 ok
+call d0 wait t1 failed out-of-memory:1
+call d0 wait t2 failed out-of-memory:1
+call d1 free b1 ok
+call d1 free b2 ok
+call d1 free b3 ok
+call d0 free b1 ok
+call d0 free b3 ok
+call d0 free b2 ok
+plan
+call d1 reserve b4 ok
+call d1 reserve b5 ok
+call d1 reserve b6 ok
+call d1 copy-in b4 ok
+call d1 submit t1 c b4 b5 ok
+call d1 submit t2 e b4 b6 ok
+call d1 submit t3 f b5+b6 b4 ok
+call d1 wait t1 ok
+call d1 wait t2 ok
+call d1 wait t3 ok
+call d1 copy-out b4 40860c00,408e6cc0,4096cd80,409f2e40 ok
+call d1 free b4 ok
+call d1 free b5 ok
+call d1 free b6 ok
+output f 40860c00,408e6cc0,4096cd80,409f2e40
+event d0 out-of-memory:1 excluded c&e&f
+ended none ok
+command 2 run d0+d1
+plan
+call d0 reserve b4 ok
+call d0 reserve b5 ok
+call d0 reserve b6 ok
+call d1 reserve b10 ok
+call d1 reserve b11 ok
+call d1 reserve b12 ok
+call d0 copy-in b4 ok
+call d0 submit t3 c b4 b5 ok
+call d0 submit t4 e b4 b6 ok
+call d0 wait t3 ok
+call d0 copy-out b5 40020000,400a2000,40124000,401a6000 ok
+call d1 copy-in b10 ok
+call d0 wait t4 ok
+call d0 copy-out b6 40040000,400c4000,40148000,401cc000 ok
+call d1 copy-in b11 ok
+call d1 submit t4 f b10+b11 b12 ok
+call d1 wait t4 ok
+call d1 copy-out b12 40860c00,408e6cc0,4096cd80,409f2e40 ok
+call d0 free b4 ok
+call d1 free b12 ok
+call d0 free b5 ok
+call d1 free b10 ok
+call d0 free b6 ok
+call d1 free b11 ok
+output f 40860c00,408e6cc0,4096cd80,409f2e40
+ended none ok
