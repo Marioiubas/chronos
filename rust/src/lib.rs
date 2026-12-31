@@ -7,6 +7,7 @@ pub mod chart;
 pub mod codeproof;
 pub mod computemesh;
 pub mod consensus;
+pub mod constellation;
 pub mod core;
 pub mod differential;
 pub mod digest;

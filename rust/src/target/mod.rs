@@ -9,6 +9,7 @@ mod authority_strikes;
 mod codeproof;
 mod components;
 mod computemesh;
+mod constellation;
 mod log_strikes;
 mod neuralsurgeon;
 mod raft;
@@ -34,6 +35,7 @@ pub static ALL: Targets = Targets(&[
     &codeproof::Log,
     &sandbox::Authority,
     &neuralsurgeon::RunRecord,
+    &constellation::Executor,
 ]);
 
 /// What the outcome of a target that runs jobs is.
