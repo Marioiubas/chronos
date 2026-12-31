@@ -612,7 +612,9 @@ plans record.
           - [x] Trials by hand at `209ae9f`: ten findings, in a private report for the owner.
           - [x] The owner accepted it, with all recommended answers.
           - [x] A repair request with 18 tests, of which 13 fail. It is private and with the owner.
-          - [ ] IntelligenceOS's repair, and its test on Linux. Then the ten findings go into ADR-0076.
+          - [x] IntelligenceOS's repair at `763883e` (its draft pull request 21), tested on Linux ([EXP-0113](../06-experiments/EXP-0113-intelligenceos-repair-on-linux.md)): it holds, with two gaps.
+          - [ ] The repair of both gaps, and its test. The owner has the request with four tests, in private.
+          - [ ] After the merge: the ten findings and both gaps go into ADR-0076.
           - [ ] W1 to W5: the model, the harness, the predictions, the runs, the review.
         - [ ] On the owner's word: in the comparison, count a predicted measurement that is missing, and a check that is `not_observable`, as a gap. The review of the NeuralSurgeon runs found that both are passed over in silence. It concerns every campaign, so an addition to ADR-0074 comes first.
         - [ ] The owner decides whether the Chronos repository stays public.
