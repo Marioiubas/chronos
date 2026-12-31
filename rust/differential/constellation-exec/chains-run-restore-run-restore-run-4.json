@@ -29,5 +29,5 @@
     {"at":301,"kind":"device-error","device":"d0","call":"wait","number":1},
     {"at":301,"kind":"out-of-memory","device":"d0","call":"wait","number":0,"times":2}
   ],
-  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-chains: two-queue run-restore-run-restore-run, events hang:d0/1/2@201 device-error:d0/wait/1@301 out-of-memory:d0/wait/0/2@301. Taken for: fails k2+k5+k9 / . Checks predicted to fail, each with the earlier trial that showed the same on the real program: k2 (wait-without-memory), k5 (T6), k9 (T6) at 0a79ab6; none at f38e3d1."
+  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-chains: two-queue run-restore-run-restore-run, events hang:d0/1/2@201 device-error:d0/wait/1@301 out-of-memory:d0/wait/0/2@301. Taken for this: it fails k2 k5 k9 at 0a79ab6 and no check at f38e3d1. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k2 (wait-without-memory), k5 (T6), k9 (T6) at 0a79ab6; none at f38e3d1."
 }

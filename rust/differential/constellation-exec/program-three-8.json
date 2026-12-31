@@ -25,5 +25,5 @@
     {"at":1,"kind":"kill","before":"prepare","number":1},
     {"at":201,"kind":"kill","before":"rename-report","number":0}
   ],
-  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-program: relay three, events kill:prepare/1@1 kill:rename-report/0@201. Taken for: killed before prepare where a result was. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 0a79ab6; none at f38e3d1."
+  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-program: relay three, events kill:prepare/1@1 kill:rename-report/0@201. Taken for this: killed before prepare where a result was, at f38e3d1. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 0a79ab6; none at f38e3d1."
 }

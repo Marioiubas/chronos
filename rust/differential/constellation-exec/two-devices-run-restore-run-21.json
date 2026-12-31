@@ -26,5 +26,5 @@
     {"at":1,"kind":"device-error","device":"d0","call":"copy-out","number":0},
     {"at":1,"kind":"out-of-memory","device":"d1","call":"work","number":0}
   ],
-  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-two-devices: run-restore-run, events device-error:d0/copy-out/0@1 out-of-memory:d1/work/0@1. Taken for: copy-out, then work. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k4 (T1) at 0a79ab6; none at f38e3d1."
+  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-two-devices: run-restore-run, events device-error:d0/copy-out/0@1 out-of-memory:d1/work/0@1. Taken for this: copy-out, then work, at f38e3d1. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k4 (T1) at 0a79ab6; none at f38e3d1."
 }

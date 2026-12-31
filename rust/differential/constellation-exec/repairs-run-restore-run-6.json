@@ -27,5 +27,5 @@
     {"at":1,"kind":"device-error","device":"d1","call":"submit","number":0},
     {"at":101,"kind":"timeout","device":"d0","call":"reserve","number":0}
   ],
-  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-repairs: spare-three run-restore-run, events out-of-memory:d0/free/1@1 device-error:d1/submit/0@1 timeout:d0/reserve/0@101. Taken for: device-error at submit, and nothing is left to do. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k4 (T1), k6 (T3), k9 (T3) at 0a79ab6; none at f38e3d1."
+  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-repairs: spare-three run-restore-run, events out-of-memory:d0/free/1@1 device-error:d1/submit/0@1 timeout:d0/reserve/0@101. Taken for this: device-error at submit, and nothing is left to do, at f38e3d1. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k4 (T1), k6 (T3), k9 (T3) at 0a79ab6; none at f38e3d1."
 }

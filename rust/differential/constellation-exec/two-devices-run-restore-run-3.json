@@ -26,5 +26,5 @@
     {"at":1,"kind":"device-error","device":"d1","call":"submit","number":1},
     {"at":1,"kind":"hang","device":"d1","number":0}
   ],
-  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-two-devices: run-restore-run, events device-error:d1/submit/1@1 hang:d1/0@1. Taken for: fails k4 / k4. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k4 (T7) at 0a79ab6; k4 (T7) at f38e3d1."
+  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-two-devices: run-restore-run, events device-error:d1/submit/1@1 hang:d1/0@1. Taken for this: it fails k4 at 0a79ab6 and k4 at f38e3d1. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k4 (T7) at 0a79ab6; k4 (T7) at f38e3d1."
 }

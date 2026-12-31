@@ -18,7 +18,7 @@ const DATA: &str = "docs/06-experiments/data/exp-0110";
 const SCENARIOS: &str = "rust/differential/constellation-exec";
 /// The newest commit comes last.
 const PINS: [&str; 2] = ["constellation-exec-0a79ab6", "constellation-exec-f38e3d1"];
-const SPACES: [&str; 8] = [
+const SPACES: [&str; 9] = [
     "chains",
     "two-devices",
     "ends",
@@ -26,6 +26,7 @@ const SPACES: [&str; 8] = [
     "program",
     "repairs",
     "late-free",
+    "too-late",
     "no-faults",
 ];
 const ORDER_SEED: i64 = 20_261_231;
@@ -415,13 +416,19 @@ fn known(run: &ExecRun, version: Version, check: &str) -> BTreeSet<&'static str>
             "k9" => return of_kind(Some(true)),
             "k7" => return of_kind(None),
             // The memory whose `free` failed, in this command or an earlier one.
-            "k6" if told.refusals.iter().any(|r| {
-                r.kept
-                    .is_some_and(|b| words.contains(&b.to_string().as_str()))
-                    && r.command <= command
-            }) =>
-            {
-                "T3"
+            "k6" => {
+                let kept = |r: &&Refusal| {
+                    let b = r.kept.map(|b| b.to_string());
+                    b.is_some_and(|b| words.contains(&b.as_str())) && r.command <= command
+                };
+                let names: BTreeSet<_> = told
+                    .refusals
+                    .iter()
+                    .filter(kept)
+                    .filter_map(passed_over)
+                    .collect();
+                assert!(!names.is_empty(), "{}", v.message);
+                return names;
             }
             "k8" if says("null") => "T4",
             "k8" if says("and result.json says ok") && says("exit status 1") => "task-full-report",
@@ -516,6 +523,18 @@ fn features(space: &str, labels: &[String], s: &ExecScenario, run: &ExecRun) -> 
     let mut out = BTreeSet::new();
     if space == "no-faults" {
         out.extend(labels.iter().cloned());
+        return out;
+    }
+    if space == "too-late" {
+        // With one recovery more, the run would find that nothing is left to do.
+        let mut more = s.clone();
+        more.recoveries += 1;
+        let more = self::run(&more).unwrap();
+        for path in paths_of_the_repairs(s, &story(&more)) {
+            if path.ends_with("nothing is left to do") {
+                out.insert(format!("{path}, but no recovery is allowed"));
+            }
+        }
         return out;
     }
     if ["repairs", "late-free"].contains(&space) {
@@ -915,9 +934,10 @@ fn scenarios() -> (BTreeMap<String, String>, Vec<Shown>) {
     for ((chosen, features), space) in chosen.into_iter().zip(SPACES) {
         for (name, c, feature) in chosen {
             let made = format!(
-                "Generated from the space constellation-{space}: {}, events {}. Taken for: {feature}.",
+                "Generated from the space constellation-{space}: {}, events {}. Taken for this: {}.",
                 c.labels.join(" "),
-                c.schedule
+                c.schedule,
+                in_full(&feature)
             );
             all.insert(name.clone(), file(&c.text, &name, &made));
         }
@@ -926,10 +946,25 @@ fn scenarios() -> (BTreeMap<String, String>, Vec<Shown>) {
     (all, shown)
 }
 
+/// A feature in words. All but the checks that fail are what happens at the newest commit.
+fn in_full(feature: &str) -> String {
+    let of = |checks: &str, model| match checks {
+        "" => format!("no check at {}", pin(model)),
+        some => format!("{} at {}", some.replace('+', " "), pin(model)),
+    };
+    match feature.strip_prefix("fails ") {
+        None => format!("{feature}, at {}", pin(PINS[1])),
+        Some(checks) => match checks.split_once(" / ") {
+            None => format!("it fails {}", of(checks, PINS[1])),
+            Some((a, b)) => format!("it fails {} and {}", of(a, PINS[0]), of(b, PINS[1])),
+        },
+    }
+}
+
 fn table(shown: &[Shown]) -> String {
     let mut lines = vec!["space,feature,schedules,scenario".to_string()];
     for s in shown {
-        let feature = s.feature.replace(',', ";");
+        let feature = in_full(&s.feature).replace(',', ";");
         lines.push(format!("{},{feature},{},{}", s.space, s.schedules, s.by));
     }
     lines.join("\n") + "\n"
@@ -963,7 +998,8 @@ fn write_what_was_tried_before() {
         }
         lines += 1;
     }
-    let head = format!("# {lines} schedules that Constellation's executor or program ran before this campaign: those that were kept or can be drawn again.\n# Random ones that were not kept are missing: those of ADR-0075, EXP-0106, EXP-0107 and EXP-0108.\n# Each line is the start of the SHA-256 of what one does; see `does` in rust/tests/constellation_campaign.rs.\n");
+    let different = marks.len();
+    let head = format!("# {lines} schedules, {different} of them different, that Constellation's executor or program ran before this campaign: those that were kept or can be drawn again.\n# Random ones that were not kept are missing: those of ADR-0075, EXP-0106, EXP-0107 and EXP-0108.\n# Each line is the start of the SHA-256 of what one does; see `does` in rust/tests/constellation_campaign.rs.\n");
     let marks: Vec<String> = marks.into_iter().collect();
     std::fs::write(
         root().join(format!("{DATA}/tried-before.txt")),
@@ -1077,6 +1113,10 @@ fn the_scenarios_are_what_the_rule_gives() {
             "device-error at copy-out, and nothing is left to do",
         ),
         ("repairs", "the third device fails and is restored"),
+        (
+            "too-late",
+            "device-error at work, and nothing is left to do, but no recovery is allowed",
+        ),
     ] {
         let there = |s: &Shown| s.space == space && s.feature == wanted && s.by != "none";
         assert!(shown.iter().any(there), "no scenario shows: {wanted}");
@@ -1360,7 +1400,7 @@ fn the_four_campaigns_are_whole() {
     let all = committed_scenarios();
     for (model, runs, of_the_program) in PINS
         .into_iter()
-        .zip([(4440, 170), (4800, 240)])
+        .zip([(4560, 170), (4920, 240)])
         .map(|(m, (a, b))| (m, a, b))
     {
         for (file, runs) in [

@@ -1,4 +1,4 @@
-# 2677 schedules that Constellation's executor or program ran before this campaign: those that were kept or can be drawn again.
+# 2677 schedules, 2064 of them different, that Constellation's executor or program ran before this campaign: those that were kept or can be drawn again.
 # Random ones that were not kept are missing: those of ADR-0075, EXP-0106, EXP-0107 and EXP-0108.
 # Each line is the start of the SHA-256 of what one does; see `does` in rust/tests/constellation_campaign.rs.
 0010b7e45f3be7cd

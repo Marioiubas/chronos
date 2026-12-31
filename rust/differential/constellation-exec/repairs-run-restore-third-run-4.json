@@ -28,5 +28,5 @@
     {"at":1,"kind":"device-error","device":"d2","call":"work","number":0},
     {"at":101,"kind":"timeout","device":"d1","call":"wait","number":0}
   ],
-  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-repairs: wide-no-recovery run-restore-third-run, events device-error:d0/copy-out/0@101 device-error:d2/work/0@1 timeout:d1/wait/0@101. Taken for: the third device fails and is restored. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k4 (T1) at 0a79ab6; none at f38e3d1."
+  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-repairs: wide-no-recovery run-restore-third-run, events device-error:d0/copy-out/0@101 device-error:d2/work/0@1 timeout:d1/wait/0@101. Taken for this: the third device fails and is restored, at f38e3d1. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k4 (T1) at 0a79ab6; none at f38e3d1."
 }

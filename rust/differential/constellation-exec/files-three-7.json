@@ -25,5 +25,5 @@
     {"at":1,"kind":"full","file":"report","number":1},
     {"at":101,"kind":"out-of-memory","device":"d1","call":"free","number":0}
   ],
-  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-files: infinite three, events full:report/0@201 full:report/1@1 out-of-memory:d1/free/0@101. Taken for: no room for report.txt where a failure was. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k8 (T4), k9 (T3) at 0a79ab6; none at f38e3d1."
+  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-files: infinite three, events full:report/0@201 full:report/1@1 out-of-memory:d1/free/0@101. Taken for this: no room for report.txt where a failure was, at f38e3d1. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k8 (T4), k9 (T3) at 0a79ab6; none at f38e3d1."
 }

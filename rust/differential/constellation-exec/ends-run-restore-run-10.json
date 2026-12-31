@@ -28,5 +28,5 @@
     {"at":101,"kind":"out-of-memory","device":"d2","call":"submit","number":1},
     {"at":1,"kind":"timeout","device":"d1","call":"wait","number":0}
   ],
-  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-ends: no-recovery-of-three run-restore-run, events device-error:d1/work/0@1 out-of-memory:d2/submit/1@101 timeout:d1/wait/0@1. Taken for: device-error at work of work given up on, while it ends with too many recoveries. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k4 (T1) at 0a79ab6; none at f38e3d1."
+  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-ends: no-recovery-of-three run-restore-run, events device-error:d1/work/0@1 out-of-memory:d2/submit/1@101 timeout:d1/wait/0@1. Taken for this: device-error at work of work given up on, while it ends with too many recoveries, at f38e3d1. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k4 (T1) at 0a79ab6; none at f38e3d1."
 }

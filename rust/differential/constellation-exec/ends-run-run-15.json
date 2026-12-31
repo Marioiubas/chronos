@@ -27,5 +27,5 @@
     {"at":101,"kind":"out-of-memory","device":"d1","call":"free","number":1},
     {"at":101,"kind":"hang","device":"d2","waits":2,"number":0}
   ],
-  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-ends: one-recovery-of-three run-run, events device-error:d0/copy-in/0@1 out-of-memory:d1/free/1@101 hang:d2/0/2@101. Taken for: fails k4+k6+k7+k9 / . Checks predicted to fail, each with the earlier trial that showed the same on the real program: k4 (T1), k6 (T3), k7 (T3), k9 (T3) at 0a79ab6; none at f38e3d1."
+  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-ends: one-recovery-of-three run-run, events device-error:d0/copy-in/0@1 out-of-memory:d1/free/1@101 hang:d2/0/2@101. Taken for this: it fails k4 k6 k7 k9 at 0a79ab6 and no check at f38e3d1. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k4 (T1), k6 (T3), k7 (T3), k9 (T3) at 0a79ab6; none at f38e3d1."
 }

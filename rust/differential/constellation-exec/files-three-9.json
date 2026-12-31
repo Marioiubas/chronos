@@ -25,5 +25,5 @@
     {"at":201,"kind":"kill","before":"write-report","number":0},
     {"at":1,"kind":"out-of-memory","device":"d1","call":"reserve","number":0}
   ],
-  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-files: infinite three, events kill:clear-report/1@1 kill:write-report/0@201 out-of-memory:d1/reserve/0@1. Taken for: killed before write-report where a failure was. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at f38e3d1."
+  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-files: infinite three, events kill:clear-report/1@1 kill:write-report/0@201 out-of-memory:d1/reserve/0@1. Taken for this: killed before write-report where a failure was, at f38e3d1. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at f38e3d1."
 }

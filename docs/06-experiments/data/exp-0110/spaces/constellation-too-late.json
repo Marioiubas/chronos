@@ -1,0 +1,229 @@
+{
+ "schema": "chronos-space/2",
+ "name": "constellation-too-late",
+ "base": {
+  "model": "constellation-exec-f38e3d1",
+  "scenario": "generated",
+  "conditions": {
+   "jitter": 0,
+   "loss": 0
+  },
+  "horizon": 5000,
+  "cluster": {
+   "devices": 3,
+   "operations": [
+    {
+     "makes": "c",
+     "from": [
+      "a"
+     ],
+     "on": [
+      "d0",
+      "d1"
+     ]
+    },
+    {
+     "makes": "d",
+     "from": [
+      "b"
+     ],
+     "on": [
+      "d1",
+      "d2"
+     ]
+    },
+    {
+     "makes": "e",
+     "from": [
+      "a",
+      "b"
+     ],
+     "on": [
+      "d2",
+      "d0"
+     ]
+    },
+    {
+     "makes": "f",
+     "from": [
+      "c",
+      "d"
+     ],
+     "on": [
+      "d1",
+      "d2"
+     ]
+    },
+    {
+     "makes": "g",
+     "from": [
+      "f",
+      "e"
+     ],
+     "on": [
+      "d2",
+      "d0"
+     ]
+    }
+   ],
+   "outputs": [
+    "g",
+    "c"
+   ]
+  },
+  "workload": [
+   {
+    "at": 1,
+    "node": "n1",
+    "run": {}
+   }
+  ]
+ },
+ "seeds": {
+  "from": 1,
+  "to": 1
+ },
+ "axes": [
+  {
+   "name": "cluster",
+   "path": "cluster",
+   "labels": [
+    "spare-no-recovery"
+   ],
+   "values": [
+    {
+     "devices": 3,
+     "operations": [
+      {
+       "makes": "c",
+       "from": [
+        "a",
+        "b"
+       ],
+       "on": [
+        "d0",
+        "d1"
+       ]
+      },
+      {
+       "makes": "t",
+       "from": [
+        "c"
+       ],
+       "on": [
+        "d0",
+        "d1"
+       ]
+      },
+      {
+       "makes": "s",
+       "from": [
+        "b"
+       ],
+       "on": [
+        "d1",
+        "d0"
+       ]
+      }
+     ],
+     "outputs": [
+      "t"
+     ],
+     "recoveries": 0
+    }
+   ]
+  },
+  {
+   "name": "commands",
+   "path": "workload",
+   "labels": [
+    "run-run",
+    "run-restore-run"
+   ],
+   "values": [
+    [
+     {
+      "at": 1,
+      "node": "n1",
+      "run": {}
+     },
+     {
+      "at": 101,
+      "node": "n1",
+      "run": {}
+     }
+    ],
+    [
+     {
+      "at": 1,
+      "node": "n1",
+      "run": {}
+     },
+     {
+      "at": 101,
+      "node": "n1",
+      "restore": {
+       "device": "d1"
+      }
+     },
+     {
+      "at": 201,
+      "node": "n1",
+      "run": {}
+     }
+    ]
+   ]
+  }
+ ],
+ "generate": {
+  "events": [
+   {
+    "event": "device-error",
+    "on": [
+     "d1/work/0",
+     "d1/work/1",
+     "d1/wait/0",
+     "d1/wait/1",
+     "d1/submit/0",
+     "d1/submit/1",
+     "d1/copy-out/0",
+     "d1/copy-out/1",
+     "d1/copy-in/0",
+     "d1/copy-in/1"
+    ],
+    "at_most": 1
+   },
+   {
+    "event": "timeout",
+    "on": [
+     "d1/wait/0",
+     "d1/wait/1",
+     "d1/copy-in/0",
+     "d1/copy-in/1"
+    ],
+    "at_most": 1
+   },
+   {
+    "event": "hang",
+    "on": [
+     "d1/0",
+     "d1/0/1"
+    ],
+    "at_most": 1
+   }
+  ],
+  "ticks": {
+   "from": 1,
+   "to": 1,
+   "step": 100
+  },
+  "at_most": 1,
+  "sample": {
+   "schedules": 100,
+   "seed": 38
+  }
+ },
+ "target": "invariants",
+ "keep": 0,
+ "description": "A device fails at an operation that nobody needs, when every output is there already, and the run may not recover."
+}

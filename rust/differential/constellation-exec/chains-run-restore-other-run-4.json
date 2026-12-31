@@ -29,5 +29,5 @@
     {"at":201,"kind":"device-error","device":"d0","call":"work","number":0},
     {"at":301,"kind":"device-error","device":"d0","call":"free","number":0}
   ],
-  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-chains: two-queue run-restore-other-run, events hang:d0/0/2@101 device-error:d0/work/0@201 device-error:d0/free/0@301. Taken for: device-error at work of old work in a restore. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k5 (T6), k6 (T3), k9 (T6) at 0a79ab6; none at f38e3d1."
+  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-chains: two-queue run-restore-other-run, events hang:d0/0/2@101 device-error:d0/work/0@201 device-error:d0/free/0@301. Taken for this: device-error at work of old work in a restore, at f38e3d1. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k5 (T6), k6 (T6), k9 (T6) at 0a79ab6; none at f38e3d1."
 }

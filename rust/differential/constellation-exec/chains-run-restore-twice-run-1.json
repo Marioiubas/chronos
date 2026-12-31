@@ -28,5 +28,5 @@
     {"at":101,"kind":"device-error","device":"d0","call":"wait","number":1},
     {"at":201,"kind":"timeout","device":"d0","call":"wait","number":1}
   ],
-  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-chains: three-wide run-restore-twice-run, events hang:d0/0/3@1 device-error:d0/wait/1@101 timeout:d0/wait/1@201. Taken for: restore of a healthy device with work out answers device-error. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k5 (T6), k9 (T6) at 0a79ab6; none at f38e3d1."
+  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-chains: three-wide run-restore-twice-run, events hang:d0/0/3@1 device-error:d0/wait/1@101 timeout:d0/wait/1@201. Taken for this: restore of a healthy device with work out answers device-error, at f38e3d1. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k5 (T6), k9 (T6) at 0a79ab6; none at f38e3d1."
 }

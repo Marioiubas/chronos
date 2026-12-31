@@ -25,5 +25,5 @@
     {"at":1,"kind":"device-error","device":"d1","call":"work","number":0},
     {"at":201,"kind":"out-of-memory","device":"d1","call":"free","number":0}
   ],
-  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-files: fork three, events kill:write-report/1@101 device-error:d1/work/0@1 out-of-memory:d1/free/0@201. Taken for: killed before write-report where a result was, after a device failed. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k4 (T1), k9 (T3) at 0a79ab6; none at f38e3d1."
+  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-files: fork three, events kill:write-report/1@101 device-error:d1/work/0@1 out-of-memory:d1/free/0@201. Taken for this: killed before write-report where a result was, after a device failed, at f38e3d1. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k4 (T1), k9 (T3) at 0a79ab6; none at f38e3d1."
 }

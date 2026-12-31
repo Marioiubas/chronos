@@ -24,5 +24,5 @@
     {"at":201,"kind":"kill","before":"rename-report","number":0},
     {"at":1,"kind":"kill","before":"write-result","number":1}
   ],
-  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-program: infinite three, events kill:rename-report/0@201 kill:write-result/1@1. Taken for: killed before write-result where a failure was. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k8 (T4 and T5) at 0a79ab6; none at f38e3d1."
+  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-program: infinite three, events kill:rename-report/0@201 kill:write-result/1@1. Taken for this: killed before write-result where a failure was, at f38e3d1. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k8 (T4 and T5) at 0a79ab6; none at f38e3d1."
 }

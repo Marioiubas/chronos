@@ -1,40 +1,40 @@
 damage_to_a_copy_of_the_model,commit,new_scenarios_that_notice,old_scenarios_that_notice,examples
 release frees memory without emptying the queues,0a79ab6,0,0,
 release frees memory without emptying the queues,f38e3d1,0,0,
-salvage does not empty the queues,0a79ab6,109,7,chains-run-restore-both-run-1 chains-run-restore-both-run-2
-salvage does not empty the queues,f38e3d1,108,7,chains-run-restore-both-run-1 chains-run-restore-both-run-2
-salvage does not empty the queues and release frees memory without emptying the queues,0a79ab6,132,8,chains-restore-last-1 chains-run-restore-both-run-1
-salvage does not empty the queues and release frees memory without emptying the queues,f38e3d1,123,8,chains-run-restore-both-run-1 chains-run-restore-both-run-2
-the end of an attempt does not empty the queues,0a79ab6,1,0,files-three-11
-the end of an attempt does not empty the queues,f38e3d1,1,0,files-three-11
-the end of an attempt does not empty the queues and release frees memory without emptying the queues,0a79ab6,9,0,files-three-11 repairs-run-restore-run-2
-the end of an attempt does not empty the queues and release frees memory without emptying the queues,f38e3d1,9,0,files-three-11 repairs-run-restore-run-2
+salvage does not empty the queues,0a79ab6,112,7,chains-run-restore-both-run-1 chains-run-restore-both-run-2
+salvage does not empty the queues,f38e3d1,111,7,chains-run-restore-both-run-1 chains-run-restore-both-run-2
+salvage does not empty the queues and release frees memory without emptying the queues,0a79ab6,135,8,chains-restore-last-1 chains-run-restore-both-run-1
+salvage does not empty the queues and release frees memory without emptying the queues,f38e3d1,126,8,chains-run-restore-both-run-1 chains-run-restore-both-run-2
+the end of an attempt does not empty the queues,0a79ab6,4,0,files-three-11 too-late-run-restore-run-1
+the end of an attempt does not empty the queues,f38e3d1,4,0,files-three-11 too-late-run-restore-run-1
+the end of an attempt does not empty the queues and release frees memory without emptying the queues,0a79ab6,15,0,files-three-11 repairs-run-restore-run-2
+the end of an attempt does not empty the queues and release frees memory without emptying the queues,f38e3d1,15,0,files-three-11 repairs-run-restore-run-2
 one recovery too few,0a79ab6,35,1,chains-restore-last-1 chains-run-restore-twice-run-3
 one recovery too few,f38e3d1,35,1,chains-restore-last-1 chains-run-restore-twice-run-3
-one recovery too many,0a79ab6,34,0,ends-one-device-10 ends-one-device-12
-one recovery too many,f38e3d1,34,0,ends-one-device-10 ends-one-device-12
-memory of work given up on is freed at once,0a79ab6,89,5,chains-restore-first-1 chains-restore-last-1
-memory of work given up on is freed at once,f38e3d1,127,6,chains-restore-first-1 chains-restore-last-1
+one recovery too many,0a79ab6,40,0,ends-one-device-10 ends-one-device-12
+one recovery too many,f38e3d1,40,0,ends-one-device-10 ends-one-device-12
+memory of work given up on is freed at once,0a79ab6,91,5,chains-restore-first-1 chains-restore-last-1
+memory of work given up on is freed at once,f38e3d1,129,6,chains-restore-first-1 chains-restore-last-1
 a failed device is used again in the run,0a79ab6,149,11,chains-restore-first-1 chains-restore-last-1
 a failed device is used again in the run,f38e3d1,160,11,chains-restore-first-1 chains-restore-last-1
-a failed device is not put in quarantine,0a79ab6,151,11,chains-restore-first-1 chains-restore-last-1
-a failed device is not put in quarantine,f38e3d1,172,10,chains-restore-last-1 chains-run-restore-both-run-1
+a failed device is not put in quarantine,0a79ab6,157,11,chains-restore-first-1 chains-restore-last-1
+a failed device is not put in quarantine,f38e3d1,178,10,chains-restore-last-1 chains-run-restore-both-run-1
 a fault is not reported,0a79ab6,137,10,chains-restore-first-1 chains-run-restore-both-run-1
 a fault is not reported,f38e3d1,158,11,chains-restore-first-1 chains-run-restore-both-run-1
-a device in quarantine is used,0a79ab6,63,2,chains-restore-last-1 chains-run-restore-other-run-2
-a device in quarantine is used,f38e3d1,86,4,chains-restore-last-1 chains-run-restore-both-run-1
+a device in quarantine is used,0a79ab6,65,2,chains-restore-last-1 chains-run-restore-other-run-2
+a device in quarantine is used,f38e3d1,88,4,chains-restore-last-1 chains-run-restore-both-run-1
 restore never answers an error,0a79ab6,0,0,
 restore never answers an error,f38e3d1,10,2,chains-run-restore-other-run-1 chains-run-restore-other-run-2
 restore answers for any device,0a79ab6,0,0,
 restore answers for any device,f38e3d1,1,0,chains-run-restore-both-run-1
 a fault while old work is cleared up is not told,0a79ab6,0,0,
 a fault while old work is cleared up is not told,f38e3d1,21,2,chains-run-restore-both-run-1 chains-run-restore-other-run-1
-old work is not cleared up,0a79ab6,31,3,chains-run-restore-both-run-1 chains-run-restore-other-run-2
-old work is not cleared up,f38e3d1,58,4,chains-restore-first-1 chains-run-restore-both-run-1
-work given up on is not looked at again at the end,0a79ab6,135,11,chains-restore-first-1 chains-run-restore-both-run-1
-work given up on is not looked at again at the end,f38e3d1,184,10,chains-restore-first-1 chains-restore-last-1
-deferred memory is freed although work is out,0a79ab6,61,4,chains-restore-first-1 chains-restore-last-1
-deferred memory is freed although work is out,f38e3d1,87,5,chains-restore-first-1 chains-restore-last-1
+old work is not cleared up,0a79ab6,32,3,chains-run-restore-both-run-1 chains-run-restore-other-run-2
+old work is not cleared up,f38e3d1,59,4,chains-restore-first-1 chains-run-restore-both-run-1
+work given up on is not looked at again at the end,0a79ab6,141,11,chains-restore-first-1 chains-run-restore-both-run-1
+work given up on is not looked at again at the end,f38e3d1,190,10,chains-restore-first-1 chains-restore-last-1
+deferred memory is freed although work is out,0a79ab6,62,4,chains-restore-first-1 chains-restore-last-1
+deferred memory is freed although work is out,f38e3d1,88,5,chains-restore-first-1 chains-restore-last-1
 each old calculation is waited for,0a79ab6,1,1,chains-run-restore-run-restore-run-4
 each old calculation is waited for,f38e3d1,3,1,chains-run-restore-run-restore-run-4 chains-without-it-then-with-it-1
 the host writes without waiting,0a79ab6,196,12,chains-restore-first-1 chains-restore-last-1
@@ -63,3 +63,5 @@ a device that fails before the run counts as a recovery,0a79ab6,0,0,
 a device that fails before the run counts as a recovery,f38e3d1,1,0,late-free-run-run-3
 a fault after which nothing is left to do is an error,0a79ab6,6,0,repairs-run-restore-run-2 repairs-run-restore-run-5
 a fault after which nothing is left to do is an error,f38e3d1,6,0,repairs-run-restore-run-2 repairs-run-restore-run-5
+a run without a recovery left is ok if nothing is left to do,0a79ab6,6,0,too-late-run-restore-run-1 too-late-run-run-1
+a run without a recovery left is ok if nothing is left to do,f38e3d1,6,0,too-late-run-restore-run-1 too-late-run-run-1

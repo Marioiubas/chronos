@@ -26,5 +26,5 @@
     {"at":1,"kind":"timeout","device":"d2","call":"free","number":0},
     {"at":1,"kind":"hang","device":"d2","waits":2,"number":0}
   ],
-  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-two-devices: run-restore-run, events timeout:d2/free/0@1 hang:d2/0/2@1. Taken for: timeout at free of old work in a restore. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k6 (T3) at 0a79ab6; none at f38e3d1."
+  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-two-devices: run-restore-run, events timeout:d2/free/0@1 hang:d2/0/2@1. Taken for this: timeout at free of old work in a restore, at f38e3d1. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k6 (T6) at 0a79ab6; none at f38e3d1."
 }

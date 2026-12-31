@@ -22,5 +22,5 @@
     {"at":201,"node":"n1","run":{}}
   ],
   "faults": [],
-  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-no-faults: one-recovery runs, events none. Taken for: runs. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 0a79ab6; none at f38e3d1."
+  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-no-faults: one-recovery runs, events none. Taken for this: runs, at f38e3d1. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 0a79ab6; none at f38e3d1."
 }

@@ -26,5 +26,5 @@
     {"at":1,"kind":"device-error","device":"d0","call":"copy-out","number":0},
     {"at":101,"kind":"out-of-memory","device":"d1","call":"wait","number":0}
   ],
-  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-files: no-recovery not-ready-between, events full:report/1@1 device-error:d0/copy-out/0@1 out-of-memory:d1/wait/0@101. Taken for: not ready where a failure was. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k4 (T1), k8 (T5) at 0a79ab6; none at f38e3d1."
+  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-files: no-recovery not-ready-between, events full:report/1@1 device-error:d0/copy-out/0@1 out-of-memory:d1/wait/0@101. Taken for this: not ready where a failure was, at f38e3d1. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k4 (T1), k8 (T5) at 0a79ab6; none at f38e3d1."
 }

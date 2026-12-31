@@ -25,5 +25,5 @@
     {"at":101,"kind":"out-of-memory","device":"d0","call":"wait","number":0},
     {"at":101,"kind":"hang","device":"d1","waits":2,"number":0}
   ],
-  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-ends: no-recovery one-device, events out-of-memory:d0/submit/1@1 out-of-memory:d0/wait/0@101 hang:d1/0/2@101. Taken for: out-of-memory at wait, while it ends with too many recoveries. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 0a79ab6; none at f38e3d1."
+  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-ends: no-recovery one-device, events out-of-memory:d0/submit/1@1 out-of-memory:d0/wait/0@101 hang:d1/0/2@101. Taken for this: out-of-memory at wait, while it ends with too many recoveries, at f38e3d1. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 0a79ab6; none at f38e3d1."
 }

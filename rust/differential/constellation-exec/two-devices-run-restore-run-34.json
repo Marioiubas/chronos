@@ -26,5 +26,5 @@
     {"at":1,"kind":"device-error","device":"d1","call":"wait","number":1},
     {"at":1,"kind":"device-error","device":"d2","call":"work","number":0}
   ],
-  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-two-devices: run-restore-run, events device-error:d1/wait/1@1 device-error:d2/work/0@1. Taken for: wait, then work. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k4 (T1) at 0a79ab6; none at f38e3d1."
+  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-two-devices: run-restore-run, events device-error:d1/wait/1@1 device-error:d2/work/0@1. Taken for this: wait, then work, at f38e3d1. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k4 (T1) at 0a79ab6; none at f38e3d1."
 }

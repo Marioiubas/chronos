@@ -25,5 +25,5 @@
     {"at":1,"kind":"kill","before":"clear-report","number":2},
     {"at":1,"kind":"kill","before":"exit","number":0}
   ],
-  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-program: relay not-ready-between, events kill:clear-report/2@1 kill:exit/0@1. Taken for: not ready where a result was. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at f38e3d1."
+  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-program: relay not-ready-between, events kill:clear-report/2@1 kill:exit/0@1. Taken for this: not ready where a result was, at f38e3d1. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at f38e3d1."
 }

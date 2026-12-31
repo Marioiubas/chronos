@@ -26,5 +26,5 @@
     {"at":1,"kind":"out-of-memory","device":"d2","call":"work","number":0},
     {"at":1,"kind":"hang","device":"d2","waits":2,"number":0}
   ],
-  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-two-devices: run-restore-run, events out-of-memory:d2/work/0@1 hang:d2/0/2@1. Taken for: out-of-memory at work of old work in a restore. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 0a79ab6; none at f38e3d1."
+  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-two-devices: run-restore-run, events out-of-memory:d2/work/0@1 hang:d2/0/2@1. Taken for this: out-of-memory at work of old work in a restore, at f38e3d1. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 0a79ab6; none at f38e3d1."
 }

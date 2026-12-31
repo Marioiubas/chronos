@@ -26,5 +26,5 @@
     {"at":1,"kind":"device-error","device":"d0","call":"free","number":1},
     {"at":1,"kind":"out-of-memory","device":"d1","call":"submit","number":1}
   ],
-  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-two-devices: run-restore-run, events device-error:d0/free/1@1 out-of-memory:d1/submit/1@1. Taken for: fails k5+k6+k9 / . Checks predicted to fail, each with the earlier trial that showed the same on the real program: k5 (T3), k6 (T3), k9 (T3) at 0a79ab6; none at f38e3d1."
+  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-two-devices: run-restore-run, events device-error:d0/free/1@1 out-of-memory:d1/submit/1@1. Taken for this: it fails k5 k6 k9 at 0a79ab6 and no check at f38e3d1. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k5 (T3), k6 (T3), k9 (T3) at 0a79ab6; none at f38e3d1."
 }

@@ -26,5 +26,5 @@
     {"at":1,"kind":"kill","before":"exit","number":0},
     {"at":101,"kind":"full","file":"result","number":1}
   ],
-  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-program: relay three, events kill:write-result/0@1 kill:exit/0@1 full:result/1@101. Taken for: no room for result.json where a result was. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k8 (T5) at 0a79ab6; none at f38e3d1."
+  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-program: relay three, events kill:write-result/0@1 kill:exit/0@1 full:result/1@101. Taken for this: no room for result.json where a result was, at f38e3d1. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k8 (T5) at 0a79ab6; none at f38e3d1."
 }

@@ -28,5 +28,5 @@
     {"at":1,"kind":"hang","device":"d0","waits":3,"number":0},
     {"at":1,"kind":"device-error","device":"d1","call":"wait","number":0}
   ],
-  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-chains: two-queue run-restore-twice-run, events hang:d0/0/1@301 hang:d0/0/3@1 device-error:d1/wait/0@1. Taken for: restore of a healthy device with work out answers ok. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k4 (T1) at 0a79ab6; none at f38e3d1."
+  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-chains: two-queue run-restore-twice-run, events hang:d0/0/1@301 hang:d0/0/3@1 device-error:d1/wait/0@1. Taken for this: restore of a healthy device with work out answers ok, at f38e3d1. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k4 (T1) at 0a79ab6; none at f38e3d1."
 }
