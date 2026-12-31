@@ -13,9 +13,8 @@ tags: [chronos]
 
 - **[ADR-0076](../05-decisions/0076-intelligenceos-control-campaign.md) is accepted, with all recommended answers. No model is built.**
 - **Ten findings, T1 to T10, stay private until their repair is merged.** Do not write their steps into this repository or into IntelligenceOS before that. Then they go into ADR-0076.
-- **The repair at `763883e` holds on Linux, with two gaps** ([EXP-0113](../06-experiments/EXP-0113-intelligenceos-repair-on-linux.md)). It is IntelligenceOS's draft pull request 21, which belongs to its own session. The gaps are private too.
-- **The owner has a second request, with four tests,** to paste into IntelligenceOS's session. It is not in this repository.
-- **Next:** test the commit that repairs both gaps. After the merge write the findings into ADR-0076. Then, on the owner's word, W1.
+- **The repair holds on Linux at `297a85b`** ([EXP-0113](../06-experiments/EXP-0113-intelligenceos-repair-on-linux.md)), with the two gaps of `763883e` closed. It is IntelligenceOS's draft pull request 21, which belongs to its own session. The owner decides about the merge.
+- **Next:** after the merge write the findings and both gaps into ADR-0076 and EXP-0113. Then, on the owner's word, W1. The second model is the merged commit.
 - **To repeat the trials:** build `209ae9f` from `git archive`. A small preloaded library can make reads or writes of the ledger fail, or shift the clock. Keep the gateway's log off the disk that is made to fail.
 
 ## Before (2026-12-31, the Constellation campaign is finished)
