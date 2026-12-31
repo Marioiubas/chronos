@@ -9,7 +9,15 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-31, the harness for Constellation's executor)
+## Latest (2026-12-31, the predictions for Constellation's executor)
+
+- **K3 is done** ([EXP-0110](../06-experiments/EXP-0110-constellation-predictions.md)): 246 scenarios in `rust/differential/constellation-exec/`, 474 predictions in `data/exp-0110/predictions/`, four campaign files `rust/campaigns/constellation-exec-*.json`. **All of it is fixed now.** No new scenario has run on the real program.
+- **Next, on the owner's word: K4,** 9,890 runs with the harness at `728e628`. The programs must have the digests in the campaign files, and those depend on the folder they were built in. `split_the_observations` in `rust/tests/constellation_campaign.rs` turns the harness's output into the files that `chronos campaign` reads.
+- **Count "not observable" in K4** and say how many; the comparison passes over it. Four predicted failures can never be seen; EXP-0110 names them.
+- **For the maintainer, no fault:** a run without a recovery left fails even if every output is there (`too-late-*`).
+- **T7 is still open** at Constellation's maintainer.
+
+## Before (2026-12-31, the harness for Constellation's executor)
 
 - **K2 is done** ([EXP-0109](../06-experiments/EXP-0109-constellation-harness.md)). The harness is the draft [Marioiubas/constellation-phase0#3](https://github.com/Marioiubas/constellation-phase0/pull/3), branch `fault-schedule-harness`, `728e628`. Do not merge it without the owner's word.
 - **It lives in `harness/fault-schedule/`.** Constellation's CI compares `docs/phase0`, `tools`, `src`, `results` and `tests` with an old commit, so nothing may go there.

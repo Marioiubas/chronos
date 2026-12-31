@@ -1,0 +1,100 @@
+REVIEW OF THE PREDICTIONS OF K3 (commit 184793f of chronos), by an AI agent that wrote neither the model, the harness nor Constellation.
+
+VERDICT. I found no wrong prediction. Nothing blocks the runs. Four things should be fixed or written down first: wrong names for known failures, "Not tried" says more than is known, one wrong number in a campaign file, and three paths in the repaired code that no scenario reaches.
+
+NO NEW SCENARIO WAS RUN BY ME ON THE REAL PROGRAM, THE REAL EXECUTOR CRATE OR THE HARNESS, in any form. I also did not run the harness on the 19 old scenarios.
+
+======== WHAT I DID ========
+- Read the real source at both commits (executor*.rs, runtime.rs, residual, memory plan, the task, the CPU device), the harness at 728e628 (device, witness, judge, run, child, scenario), exec_strikes.rs, constellation_campaign.rs, the relevant parts of campaign_run.rs, the ADR, EXP-0108 and EXP-0109. Of EXP-0106 and EXP-0107 I read only parts.
+- Wrote my own simulation in Python from that reading: executor, task, harness placement, the harness's checks (exe.py, jud.py in this folder). It holds and runs no Constellation code. IT IS A SECOND MODEL, NOT THE REAL PROGRAM. An error in how I read the source would be in it too.
+- Checked it against the committed recordings of real calls (docs/06-experiments/data/exp-0108/real-calls-*.jsonl): 89 of 89 and 89 of 89 cases have the same calls and answers. The order of frees was compared as a set. Not compared: slot numbers, ticket numbers, how a run ended.
+- Compared it with all 388 predictions, for late and cpu, with 20 orders of freeing each (15,520 simulated runs), and the 41 program entries once.
+- Remade all 388 predictions with the ready model binary: 388 byte-identical.
+- Followed 20 scenario/commit pairs call by call against the source (list below).
+- Put about 40 mistakes into my simulation to see which ones the scenarios show.
+- Changed nothing outside this folder. Built nothing. No commit, no network.
+
+======== FINDINGS, MOST SERIOUS FIRST ========
+
+1. SHOULD FIX (question D). Known failures carry the wrong name.
+   rust/tests/constellation_campaign.rs:306-314. Every k4 "was freed" at 0a79ab6 is called T1 (or T7 if old work is out) before line 317 can ask whether the fault was a failed `free`. But a failed `free` that is passed over, after which the device is still used and freed, is T3: ADR-0075's definition, and EXP-0108's own table has "T3: a failed free: k4 k5 k6 k9".
+   - In 21 scenarios EVERY use after the fault follows a failed `free` alone, and the description says k4 (T1) without T3: chains-restore-last-1, chains-run-restore-run-restore-run-1, chains-without-it-then-with-it-2, ends-one-device-6, -7, -8, -16, ends-run-restore-run-7, -9, -13, ends-run-run-6, files-not-ready-between-7, files-other-device-last-2, files-three-6, -19, -26, two-devices-run-restore-run-18, -31, -40, -44, -48.
+   - In 15 more, some of the uses do: chains-run-restore-other-run-1, chains-run-restore-run-restore-run-7, -8, -10, chains-run-run-restore-run-4, ends-one-device-4, -11, ends-run-restore-run-3, ends-run-run-3, -10, files-not-ready-between-1, -3, files-other-device-last-1, files-three-4, two-devices-run-restore-run-43.
+   - Example, ends-run-restore-run-7: run 1 has one fault, `free` on d0 answers device-error, and then d0's other two buffers are freed. That is t3-free-fails.
+   - T6 and T3 are swapped in four. chains-run-restore-other-run-2 (k5, k9) says T3, but a RESTORE frees old memory, fails, and answers ok: T6 a). chains-run-restore-run-restore-run-5 and chains-run-restore-run-run-1 (k5, k9) say T6, but the untold fault is a `free` of the PRESENT run's memory. chains-run-run-restore-run-3 (k9) says T6, but the untold fault is a `free` without memory. The old `wait` there only timed out, which is no failure; `last_try` (line 303) does not look at the trouble.
+   - No new KIND is hidden. I sorted the failures by my own finer reasons (call, busy or idle, cause, restore/run/task). At f38e3d1 every kind occurs in a schedule with a kept real run. At 0a79ab6 two combinations do not: `copy-in` to a device after a failed `free` while its work is out (chains-without-it-then-with-it-2, ends-one-device-11, ends-run-run-10), and k9 "only excluded" inside a task (files-other-device-last-2). Both follow from T3.
+   - The test `every_failure_that_is_named_was_seen_on_the_real_program` cannot notice this: it uses the same `known` on both sides.
+   Settled by: asking for the cause first and correcting the descriptions, before the runs. The predictions stay the same, but the scenario digests, the evidence and the campaign files change.
+
+2. SHOULD FIX (C). "Not tried." and the head of tried-before.txt claim more than is known.
+   tried-before.txt line 1 says "2677 schedules that Constellation's executor or program ran before this campaign", and all 203 descriptions begin "Not tried." The list holds only what was kept or can be drawn again (the comment in tried.py says so; descriptions and header do not). Missing: the 47,031 random schedules of ADR-0075, the 24,630 and 24,794 cases and the reviewer's 68,000 of EXP-0108, the random runs of EXP-0106 and EXP-0107 (436,742 runs at f38e3d1).
+   What I could check holds: none of the 203 makes the same calls with the same answers as any of the 2,677, at either commit, and no two of the 203 are the same. I compared whole call records with names made neutral, which is stricter than `does`. An exact repeat of a lost random schedule is improbable, but nobody can show it.
+   Settled by: "Not among the 2,677 schedules that were kept", and naming what is missing.
+
+3. SHOULD FIX (E). Three paths of the repaired code are reached by no scenario. Lines of crates/constellation-core/src at f38e3d1:
+   a) executor_run.rs:576-586, T6 case c) of the second repair request: `free` is first out of memory and later in the SAME run returns a device error. Replace the `match` by `report.faults.push(event)`: the report then has two entries for one device. 0 of 203 scenarios show it. 6 of the 2,677 earlier schedules reach the path and 4 of them show this change. Losing `reexecuted` (579-582) is shown by 0 of 203 and 2 of those 6. So a repair that the campaign says it covers ("after the repairs of T1 to T6") is not tested.
+   b) executor_run.rs:368-376, a device that fails before the run begins must not count as a recovery. Set `recoveries = 1` there: 0 of 203, and 0 of the 2,677. The path is reached in three scenarios (chains-run-restore-run-restore-run-6, chains-run-restore-run-run-2, chains-run-run-restore-run-2), always with recoveries to spare. One with `recoveries: 0` would show it.
+   c) executor_run.rs:424-426, a fault after which nothing is left to do. Return an error there: 0 of 203. As far as I can see it needs an operation that no output needs, or an output that is an input. No graph of the campaign has either. EXP-0107 tried that by hand.
+   Settled by: adding scenarios now (allowed, nothing has run), or saying so in the limitations.
+
+4. SHOULD FIX (F). A wrong number in rust/campaigns/constellation-exec-0a79ab6-program.json, first limitation: "The 18 scenarios with a kill before a step that this commit does not have are left out." 18 is right for the other file (203 - 185). Of the program's 24 scenarios, 7 are left out (24 - 17).
+
+5. MINOR (E). Other changes that no scenario, or only one, would show:
+   - executor_salvage.rs:198-209, `release` without draining the queue: 0. It is needed only after a stop that is not a device fault (Stop::Fatal). No scenario has one, so executor_run.rs:393-400, 407-410 and split_fatal are untested too. The wish of EXP-0109 ("memory freed before the queue is empty") is met by the drain in `salvage` (:92-97): the author's mutants show 97 scenarios, and 118 or 110 with both drains removed.
+   - executor_attempt.rs:335-338, the drain at the end of a run: 1 (files-three-11), by the author's list.
+   - runtime.rs:199, `restore` answers for any device: 1 (chains-run-restore-both-run-1).
+   - executor_attempt.rs:143 and :209-210, copies dropped after a failure or a rebind: 0. I believe other rules already cover these, so they may change nothing. Not proved.
+   - Report values that nothing looks at: stale_rejected, abandoned, peak and naive bytes, transfers, DeviceSummary.quarantined (executor_run.rs:318-337). Set `quarantined: false` in line 337 and all stays green.
+   - Never used: restore of d2 or of an unknown device, a time-out at `reserve` or `copy-in`.
+   "One recovery too few", the other wish of EXP-0109, is shown by 20 scenarios.
+
+6. MINOR (A, C). "Every fault strikes" is weaker than it sounds. In three scenarios one fault changes no call and no answer: chains-run-restore-run-1 fault 3 (attached to a calculation that hangs and never comes back; both commits), chains-restore-first-1 fault 2 (both), chains-run-restore-run-run-4 fault 2 (0a79ab6). They are really schedules with one fault less. Those smaller ones are not among the 2,677 either.
+
+7. MINOR (B, D). Four predicted failures can never be observed. files-three-6 (k5, k9), files-three-7 (k9) and files-three-18 (k9) at 0a79ab6 end with a kill, so late and cpu say "not observable", and none of the three is in the program campaign. The limitation covers this in general; these should be named, so that nobody counts them as reproduced. A check is hidden in 34 scenarios at 0a79ab6 and 50 at f38e3d1.
+
+8. MINOR (B). With cpu, a run could end as inconclusive by bad luck. At the start of a run the executor waits only 10 ms for old work (executor.rs:289), and the harness hands that wait to the real CPU thread (device.rs:430). If the thread is not done by then, a time-out appears that nobody placed. This concerns 12 scenarios at 0a79ab6 and 13 at f38e3d1. The work is tiny and was usually passed on earlier, so I expect it never or rarely. Do not run on a loaded machine, and keep such a run rather than repeat it silently.
+
+9. MINOR (B, G). The campaign's gap "a fault that was injected" (campaign_run.rs, `silent`) can never fire here: the harness's `injected` always lists every fault of the file (main.rs:350). `faults_that_struck` is compared and does the job.
+
+10. MINOR (F). The two program files repeat "with cpu, when a calculation ends", although their engine is `program`. The campaign files point to EXP-0110, and there is no such document yet, only its data folder.
+
+======== THE QUESTIONS IN SHORT ========
+A. No wrong prediction found. Outcome text, every check, device_calls, plans_after_a_fault, buffers_taken_at_the_end, runs that succeeded or failed: all agree in 15,520 simulated runs. My count of faults that struck first differed for the faults of finding 6 (3 predictions); the harness counts a fault of a calculation when it is submitted, and so does the prediction.
+B. No scenario is refused or silent as far as I can work out. Nothing varied between the 20 orders of freeing or between late and cpu. Exceptions: findings 7 and 8.
+C. True against the kept list; see finding 2. `does` is sound for exact repeats. It would miss two schedules that are written differently and do the same; my comparison of the calls found none.
+D. See finding 1.
+E. ADR-0075's four wishes are covered: restores before, between and after runs; faults while a run ends with an error; kills before all nine steps and both full files; two devices in one recovery. For the last, 22 of the 49 ordered pairs of the seven calls occur, and the other 27 cannot happen, because after the first fault only waits, reads and frees are left.
+F. All scenario and prediction digests in the four files match. The four program digests match the binaries in k2/c-old and k2/c-dev, the two archive digests match k3/src-*.tar. Run counts are right: 3700, 170, 4060, 240. "accepts nothing", "research" and the evidence class are fitting. split_the_observations copies each run whole and only adds fields; I read it and found no loss. It takes the program's digest from a file named by hand, so the right file must be given.
+G. No error found in exec_strikes.rs. `the_committed_predictions` shows only that the model repeats itself, and see finding 1 for the naming test.
+
+======== FOLLOWED BY HAND ========
+The list of calls came from my simulation; I then checked its turning points against the source. All 20 agree with the prediction.
+0a79ab6:
+ 1 chains-run-restore-run-1: hang; device given up; third fault without effect (finding 6); 106 calls, 2 buffers.
+ 2 chains-run-run-restore-run-2: old `wait` without memory drops the ticket (retry keeps only device faults), memory freed under running work: k2; `free` without memory passed over: k6 k7 k9; k4 T7.
+ 3 chains-restore-last-1: `wait` without memory only excludes d0; failed `free` ignored; then d1 hangs: no device left.
+ 4 chains-without-it-then-with-it-1: one device, five calculations given up; `wait` without memory at the end frees two buffers in use: k2 k4.
+ 5 chains-run-restore-other-run-2: restore answers ok after a failed `free`; wrong name (finding 1).
+ 6 chains-run-restore-run-restore-run-5: failed `free` at the end of run 5 told to nobody; wrong name.
+ 7 two-devices-run-restore-run-17: hang, then `wait` without memory at the end of the run: k2 k4.
+ 8 ends-one-device-2: `free` without memory passed over, d1 used again (k7), then d2 hangs: too many recoveries; 76 calls, 4 buffers.
+ 9 ends-run-restore-run-7: two failed frees, run ok: k4 k5 k6 k7 k9; 80 calls.
+10 ends-run-run-4: no recovery allowed, both runs fail, k2 at the start of run 2.
+11 files-three-6: two kills and a failed `free`; k5 and k9 not observable.
+12 files-three-11: failed read, kill before rename-report, full disk; old result stays.
+13 files-not-ready-between-1: full report leaves an ok result with exit 1; then a task that is not ready; then two device faults.
+14 program-not-ready-between-1: the kills' steps are clear-result and clear-report, which this commit lacks, so no kill can fall. It is rightly left out of the 0a79ab6 campaigns and has no prediction there; agreement here means that it is left out.
+f38e3d1:
+15 chains-run-run-restore-run-2: old `wait` without memory puts d0 in quarantine before the run, new plan, no recovery counted; `free` without memory is told: 83 calls, 3 buffers.
+16 chains-run-restore-both-run-1: restore of d1 answers ok while d0 fails and goes back into quarantine (runtime.rs:199); 86 calls.
+17 two-devices-run-restore-run-3: T7. Old work out, refused `submit`, the new run's memory is freed: k4; 87 calls, 3 buffers.
+18 ends-one-device-3: one recovery allowed; `free` without memory is kept and freed at the end; ends with too many recoveries, no memory left.
+19 ends-run-restore-run-4: two devices in two recoveries; restore of d0 ok while d2 has no memory.
+20 files-other-device-last-1: two faults, no device left, then a task on d1 killed before rename-report. program-three-1 (full report, two kills) and no-faults-restore-between-1 (56 calls) were read through more quickly and also agree.
+
+======== WHAT I COULD NOT CHECK ========
+- What the real program does with the new scenarios. That is what the campaign is for.
+- Whether my reading and the model share a mistake. The 178 recorded cases speak against it for the executor; for the task's files I have only the source.
+- The files of the search folder, features.csv row by row, and the spaces beyond their axes. I did not draw the candidates again, did not run `cargo test`, and rely on the author's mutants.txt where I say so.
+- That nobody ran a new scenario before. The rehearsal folders I looked at hold only the 19 old ones. k3/one/s.json is a copy of a chains scenario without any output beside it. That is no proof.
+- Timing on cpu, ptrace kills, and anything on a GPU.

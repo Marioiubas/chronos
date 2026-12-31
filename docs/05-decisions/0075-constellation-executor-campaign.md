@@ -127,6 +127,8 @@ Every check gets a negative control. For `k1` and `k2` the four damaged copies s
 
 **Changed when K2 was built** ([EXP-0109](../06-experiments/EXP-0109-constellation-harness.md)): the harness also uses `serde_json`, in the version that Constellation has locked, because it reads and writes files that Constellation reads with it. The rule below said the standard library only. Chronos still adds no dependency.
 
+**When K3 was built** ([EXP-0110](../06-experiments/EXP-0110-constellation-predictions.md)): 246 scenarios and 474 predictions. All four kinds of schedule named below are in it. "Already known" is a list of the 2,677 earlier schedules that were kept; many random ones were not.
+
 ### Milestones
 
 Each is finished and reported before the next. K1 and K3 change only Chronos.

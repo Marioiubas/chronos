@@ -1,0 +1,41 @@
+THIRD LOOK AT THE PREDICTIONS OF K3 (chronos 47acde3, two commits after 3207754), by the same AI agent, which wrote neither the model, the harness nor Constellation.
+
+VERDICT. No wrong prediction, no wrong name, nothing that blocks the runs or should be fixed first. Three small remarks, all about texts.
+
+NO SCENARIO OF THE CAMPAIGN WAS RUN BY ME ON THE REAL PROGRAM, THE REAL EXECUTOR CRATE OR THE HARNESS, in any of the three rounds. I changed nothing outside this folder, built nothing, used no network. Both commits are only read.
+
+======== WHAT I DID ========
+- Read the diff of the test file, the campaign files, damages.csv and the new space file.
+- Ran my simulation (a second model, not the real program) on all 474 predictions, late and cpu, 20 orders of freeing each: 18,960 simulated runs, all agree. The 41 program entries agree too.
+- Remade the 12 new predictions with the ready model binary: byte-identical.
+- Followed four new cases call by call against the source.
+- Ran names.py on all descriptions, and compared each "Taken for this: it fails ..." with the predictions.
+- Compared predictions, scenarios and campaign files with 3207754.
+
+======== FINDINGS ========
+1. MINOR, still open from last time. damages.csv does not say that it counts what the MODEL notices. With the harness's view it is up to ten fewer in three lines (not put in quarantine, not reported, failed free at the end), because the harness cannot see how a run in a killed task ended. One sentence in EXP-0110 would do.
+2. MINOR. EXP-0110 does not exist yet, and the four campaign files point to it. It should also say what the six new scenarios show, because NO CHECK SHOWS IT: the run fails although every output is there, k3 says "not exercised" in all of them, and only the outcome text tells. Otherwise a reader sees six scenarios in which nothing is wrong.
+3. MINOR. Wording. Nine descriptions give only the label of the space, for example "Taken for this: runs, at f38e3d1", "two-queue, at f38e3d1", "one-device, at f38e3d1" (chains-run-restore-run-1 and the eight no-faults-*). That is what the file holds and not what happens at a commit. No harm.
+
+======== YOUR THREE POINTS ========
+1. THE SIX `too-late-*`. Right at both commits: outcome, checks, counts, and the fault strikes. None does the same as an earlier schedule or as another of the 246.
+   The order in the source decides it: executor_run.rs counts the recovery, compares it with the limit and returns the error, and only then asks what is left to do. If I swap the two in my simulation, exactly these six notice, at both commits. damages.csv has the same 6 and 6.
+   Followed by hand:
+   - too-late-run-restore-run-1, f38e3d1: run 1 and the restore of the healthy d1 are quiet. In the second run the wait for s on d1 is refused; d1 is given up; d0 was waited for before, and `salvage` reads t; limit 0 passed: too many recoveries, d1 in quarantine. The last wait succeeds and d1's two buffers are freed. 42 calls, 0 buffers.
+   - too-late-run-run-1, f38e3d1: s hangs for ever. Run 1 fails with a time-out although t was read. Run 2 waits for it once at the start in vain, does all three on d0 and is ok. 36 calls, 2 buffers stay on d1. It is taken for "fails no check", but it shows the path as well.
+   - too-late-run-run-5, f38e3d1: time-out at `copy-in` on d1, nothing was submitted there, so its memory is freed at once at the end of run 1. Run 2 is ok on d0. 33 calls, 0 buffers.
+   - too-late-run-run-2, 0a79ab6: `copy-in` refused in run 2, then d1 is freed in the same run: k4 (T1). 38 calls.
+
+2. NAMES. k6 is right now: T6 in the six scenarios, T3 in the other 67. Only those six descriptions changed their names. Everything else agrees with names.py: 246 of 246 at f38e3d1, 224 of 228 at 0a79ab6. The other four are my script's limits and no errors: the four failures that nobody can observe (three scenarios), and k6 of files-other-device-last-1, which my script forgets when a new task begins; read by hand it is T3.
+   "Taken for this: it fails A at 0a79ab6 and B at f38e3d1" fits the predictions in every description that says so, and so does "while it ends with ...". The other reasons are taken from the run at f38e3d1 (`candidates`), so "at f38e3d1" is right.
+
+3. WHAT CHANGED.
+   - The 462 earlier predictions: nothing but scenario/sha256. The 240 earlier scenarios: only `description`. tried-before.txt: the same 2,064 marks; "2677 schedules, 2064 of them different" is right.
+   - Campaign files: 228, 17, 246 and 24 scenarios, every scenario and prediction digest matches. 4,560 + 170 + 4,920 + 240 = 9,890 runs. 43 = 37 + 6. Platforms and program digests are unchanged. 18 left out at 0a79ab6 is still right (246 - 228), and 7 for the program (24 - 17).
+   - The new limitation about faults that change nothing names the right four, with chains-run-restore-run-run-4 only at 0a79ab6. The six new ones add none. In the f38e3d1 file "in four scenarios" is three at that commit; the sentence says so itself.
+   - The four failures that cannot be observed are still exactly the four that are named. The 10 ms limit still concerns 12 and 13 scenarios.
+   - damages.csv moved as in my simulation. The small differences of last time remain (work given up freed at once: I have 2 more at 0a79ab6; host writes without waiting: 1 more; full disk). I did not trace them.
+
+======== WHAT I COULD NOT CHECK ========
+- What the real program does. None of the 178 recorded real cases has an operation that no output needs, so for the six new ones, as for the nine before, I have only the source.
+- features.csv row by row, drawing the candidates again, `cargo test`. That nobody ran a scenario before.
