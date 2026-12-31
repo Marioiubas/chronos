@@ -1,0 +1,105 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "explore",
+  "experiment": "constellation-program",
+  "identity": {
+    "command": "explore",
+    "space_file": {
+      "file": "constellation-program.json",
+      "bytes": 5401,
+      "sha256": "ad46bd3226afc11d923174d21662b609527d7778727a5762157068b0ddf2bff8",
+      "text": "{\n \"schema\": \"chronos-space/2\",\n \"name\": \"constellation-program\",\n \"base\": {\n  \"model\": \"constellation-exec-f38e3d1\",\n  \"scenario\": \"generated\",\n  \"conditions\": {\n   \"jitter\": 0,\n   \"loss\": 0\n  },\n  \"horizon\": 5000,\n  \"cluster\": {\n   \"devices\": 3,\n   \"operations\": [\n    {\n     \"makes\": \"c\",\n     \"from\": [\n      \"a\"\n     ],\n     \"on\": [\n      \"d0\",\n      \"d1\"\n     ]\n    },\n    {\n     \"makes\": \"d\",\n     \"from\": [\n      \"b\"\n     ],\n     \"on\": [\n      \"d1\",\n      \"d2\"\n     ]\n    },\n    {\n     \"makes\": \"e\",\n     \"from\": [\n      \"a\",\n      \"b\"\n     ],\n     \"on\": [\n      \"d2\",\n      \"d0\"\n     ]\n    },\n    {\n     \"makes\": \"f\",\n     \"from\": [\n      \"c\",\n      \"d\"\n     ],\n     \"on\": [\n      \"d1\",\n      \"d2\"\n     ]\n    },\n    {\n     \"makes\": \"g\",\n     \"from\": [\n      \"f\",\n      \"e\"\n     ],\n     \"on\": [\n      \"d2\",\n      \"d0\"\n     ]\n    }\n   ],\n   \"outputs\": [\n    \"g\",\n    \"c\"\n   ]\n  },\n  \"workload\": [\n   {\n    \"at\": 1,\n    \"node\": \"n1\",\n    \"run\": {}\n   }\n  ]\n },\n \"seeds\": {\n  \"from\": 1,\n  \"to\": 1\n },\n \"axes\": [\n  {\n   \"name\": \"cluster\",\n   \"path\": \"cluster\",\n   \"labels\": [\n    \"queue\",\n    \"relay\",\n    \"infinite\"\n   ],\n   \"values\": [\n    {\n     \"devices\": 2,\n     \"operations\": [\n      {\n       \"makes\": \"c\",\n       \"from\": [\n        \"a\"\n       ],\n       \"on\": [\n        \"d0\",\n        \"d1\"\n       ]\n      },\n      {\n       \"makes\": \"d\",\n       \"from\": [\n        \"c\",\n        \"b\"\n       ],\n       \"on\": [\n        \"d0\",\n        \"d1\"\n       ]\n      },\n      {\n       \"makes\": \"e\",\n       \"from\": [\n        \"d\"\n       ],\n       \"on\": [\n        \"d0\",\n        \"d1\"\n       ]\n      },\n      {\n       \"makes\": \"f\",\n       \"from\": [\n        \"b\"\n       ],\n       \"on\": [\n        \"d1\",\n        \"d0\"\n       ]\n      },\n      {\n       \"makes\": \"g\",\n       \"from\": [\n        \"e\",\n        \"f\"\n       ],\n       \"on\": [\n        \"d1\",\n        \"d0\"\n       ]\n      }\n     ],\n     \"outputs\": [\n      \"g\"\n     ]\n    },\n    {\n     \"devices\": 3,\n     \"operations\": [\n      {\n       \"makes\": \"c\",\n       \"from\": [\n        \"a\",\n        \"b\"\n       ],\n       \"on\": [\n        \"d0\",\n        \"d2\"\n       ]\n      },\n      {\n       \"makes\": \"d\",\n       \"from\": [\n        \"c\"\n       ],\n       \"on\": [\n        \"d1\",\n        \"d0\"\n       ]\n      },\n      {\n       \"makes\": \"e\",\n       \"from\": [\n        \"d\",\n        \"c\"\n       ],\n       \"on\": [\n        \"d2\",\n        \"d1\"\n       ]\n      },\n      {\n       \"makes\": \"f\",\n       \"from\": [\n        \"e\"\n       ],\n       \"on\": [\n        \"d0\",\n        \"d1\"\n       ]\n      }\n     ],\n     \"outputs\": [\n      \"f\"\n     ]\n    },\n    {\n     \"devices\": 2,\n     \"operations\": [\n      {\n       \"makes\": \"c\",\n       \"from\": [\n        \"a\",\n        \"b\"\n       ],\n       \"on\": [\n        \"d0\"\n       ]\n      },\n      {\n       \"makes\": \"d\",\n       \"from\": [\n        \"a\"\n       ],\n       \"on\": [\n        \"d1\"\n       ],\n       \"infinite\": true\n      },\n      {\n       \"makes\": \"e\",\n       \"from\": [\n        \"c\",\n        \"d\"\n       ],\n       \"on\": [\n        \"d0\"\n       ]\n      }\n     ],\n     \"outputs\": [\n      \"c\",\n      \"e\"\n     ]\n    }\n   ]\n  },\n  {\n   \"name\": \"commands\",\n   \"path\": \"workload\",\n   \"labels\": [\n    \"two\",\n    \"three\",\n    \"not-ready-between\",\n    \"not-ready-last\",\n    \"other-device-last\"\n   ],\n   \"values\": [\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"task\": {}\n     },\n     {\n      \"at\": 101,\n      \"node\": \"n1\",\n      \"task\": {}\n     }\n    ],\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"task\": {}\n     },\n     {\n      \"at\": 101,\n      \"node\": \"n1\",\n      \"task\": {}\n     },\n     {\n      \"at\": 201,\n      \"node\": \"n1\",\n      \"task\": {}\n     }\n    ],\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"task\": {}\n     },\n     {\n      \"at\": 101,\n      \"node\": \"n1\",\n      \"task\": {\n       \"ready\": false\n      }\n     },\n     {\n      \"at\": 201,\n      \"node\": \"n1\",\n      \"task\": {}\n     }\n    ],\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"task\": {}\n     },\n     {\n      \"at\": 101,\n      \"node\": \"n1\",\n      \"task\": {\n       \"ready\": false\n      }\n     }\n    ],\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"task\": {}\n     },\n     {\n      \"at\": 101,\n      \"node\": \"n1\",\n      \"task\": {\n       \"devices\": [\n        \"d1\"\n       ]\n      }\n     }\n    ]\n   ]\n  }\n ],\n \"generate\": {\n  \"events\": [\n   {\n    \"event\": \"kill\",\n    \"on\": [\n     \"clear-result/0\",\n     \"clear-result/1\",\n     \"clear-result/2\",\n     \"clear-report/0\",\n     \"clear-report/1\",\n     \"clear-report/2\",\n     \"prepare/0\",\n     \"prepare/1\",\n     \"prepare/2\",\n     \"run/0\",\n     \"run/1\",\n     \"run/2\",\n     \"write-report/0\",\n     \"write-report/1\",\n     \"write-report/2\",\n     \"rename-report/0\",\n     \"rename-report/1\",\n     \"rename-report/2\",\n     \"write-result/0\",\n     \"write-result/1\",\n     \"write-result/2\",\n     \"rename-result/0\",\n     \"rename-result/1\",\n     \"rename-result/2\",\n     \"exit/0\",\n     \"exit/1\",\n     \"exit/2\"\n    ],\n    \"at_most\": 2\n   },\n   {\n    \"event\": \"full\",\n    \"on\": [\n     \"result/0\",\n     \"result/1\",\n     \"result/2\",\n     \"report/0\",\n     \"report/1\",\n     \"report/2\"\n    ],\n    \"at_most\": 2\n   }\n  ],\n  \"ticks\": {\n   \"from\": 1,\n   \"to\": 201,\n   \"step\": 100\n  },\n  \"at_most\": 3,\n  \"sample\": {\n   \"schedules\": 600,\n   \"seed\": 35\n  }\n },\n \"target\": \"invariants\",\n \"keep\": 0,\n \"description\": \"Tasks one after the other in one folder, killed before each step and without room for each file. No device fails, so the unmodified program can run them too.\"\n}\n"
+    },
+    "target": "invariants",
+    "order": "the first axis outermost, then each later axis, then the schedules with fewer events first, the seeds innermost (ADR-0066)"
+  },
+  "identity_sha256": "33e4c93d58441044fe646939886e38e41b1d6dc04e6f8136bf973e9fc14ff11b",
+  "results": {
+    "runs": {
+      "expected": 5229,
+      "completed": 5229,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "target": "invariants",
+      "found": 0,
+      "invariant_violation_runs": 0,
+      "combinations": 75664,
+      "schedules": 600,
+      "skipped_runs": 3771
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "constellation-program-runs.csv",
+        "kind": "exploration-runs-table",
+        "sha256": "839a87ccaffdebac695659ec2de859a93e8d2aa62e0f47d686deae735aa52ed7",
+        "rows": 5229
+      },
+      {
+        "path": "constellation-program-cells.csv",
+        "kind": "exploration-cells-table",
+        "sha256": "4b6f9bece35c878d1fe99cef0a88f33d45d09d2cc06925c797cc2449b7090e7f",
+        "rows": 15
+      },
+      {
+        "path": "constellation-program-coverage.csv",
+        "kind": "exploration-coverage-table",
+        "sha256": "798e0383379e385ea59d34829b727053700300ac4c860cfec8a182188e346bad",
+        "rows": 26
+      },
+      {
+        "path": "constellation-program-skipped.csv",
+        "kind": "exploration-skipped-table",
+        "sha256": "b8453b30d58e21f096ded794bc15a4dc3c1d9627d43515c95891914863cfde8a",
+        "rows": 3771
+      }
+    ]
+  },
+  "results_sha256": "067cc65bfc396fbccb867f3133321804af515c1280689b7ea955ef6c1cd64fb4",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "3dd7872f95efc9b74d156204426927a917b4e538",
+    "tree": "clean",
+    "sources": "5adc4bb9dabc0876dbce01067d1c7a7d8b391243df4c76cbbc847bcc60eecbca",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "constellation-program-runs.csv",
+      "bytes": 957059,
+      "sha256": "c7f1d19be10ce8234597af662afdeaba8774e26660d9c9ff15913c7da3ab028e"
+    },
+    {
+      "path": "constellation-program-cells.csv",
+      "bytes": 799,
+      "sha256": "927f3223413dd56a25d4075a27a24759cb8394e048e51641b3faaf70a0e7b334"
+    },
+    {
+      "path": "constellation-program-coverage.csv",
+      "bytes": 1432,
+      "sha256": "76094cd0d84f46fc3477b0fb8fefeeb5259133c98e1c8aa79e25b092fd30ca0e"
+    },
+    {
+      "path": "constellation-program-skipped.csv",
+      "bytes": 675517,
+      "sha256": "c6f08e652dee2134f96166106e3c75541d1d0fc32e6b6887e7c7d38aa96e3297"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "67f692346a71746fe13e889b79bc8bca9566a52d543368a6f0812d2c95555312",
+    "execution_sha256": "28678334a5d3d3b96ed73199e97171ac04b6939a36ebd90434dd809f8bb60f91",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

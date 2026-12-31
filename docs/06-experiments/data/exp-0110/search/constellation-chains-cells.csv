@@ -1,0 +1,22 @@
+# chronos-results/1 experiment=constellation-chains runs=8034 revision=3dd7872f95efc9b74d156204426927a917b4e538 tree=clean sources=5adc4bb9dabc0876dbce01067d1c7a7d8b391243df4c76cbbc847bcc60eecbca rust=1.97.0
+cluster,commands,runs,found,found_share,first_found_seed,runs_to_first_found,failing_checks
+two-queue,run-restore-run,219,4,0.02,1,67,k4-left-alone-after-a-fault:4
+two-queue,run-run-restore-run,480,8,0.02,1,132,k4-left-alone-after-a-fault:8
+two-queue,run-restore-run-run,480,5,0.01,1,153,k4-left-alone-after-a-fault:5
+two-queue,run-restore-run-restore-run,480,14,0.03,1,43,k4-left-alone-after-a-fault:14
+two-queue,run-restore-twice-run,480,2,0.00,1,160,k4-left-alone-after-a-fault:2
+two-queue,restore-first,219,0,0.00,,,
+two-queue,restore-last,219,0,0.00,,,
+two-queue,run-restore-both-run,480,2,0.00,1,160,k4-left-alone-after-a-fault:2
+two-queue,run-restore-other-run,480,9,0.02,1,43,k4-left-alone-after-a-fault:9
+two-queue,without-it-then-with-it,480,3,0.01,1,159,k4-left-alone-after-a-fault:3
+three-wide,run-restore-run,219,4,0.02,1,67,k4-left-alone-after-a-fault:4
+three-wide,run-run-restore-run,480,10,0.02,1,53,k4-left-alone-after-a-fault:10
+three-wide,run-restore-run-run,480,5,0.01,1,153,k4-left-alone-after-a-fault:5
+three-wide,run-restore-run-restore-run,480,17,0.04,1,43,k4-left-alone-after-a-fault:17
+three-wide,run-restore-twice-run,480,2,0.00,1,160,k4-left-alone-after-a-fault:2
+three-wide,restore-first,219,0,0.00,,,
+three-wide,restore-last,219,0,0.00,,,
+three-wide,run-restore-both-run,480,2,0.00,1,160,k4-left-alone-after-a-fault:2
+three-wide,run-restore-other-run,480,12,0.03,1,43,k4-left-alone-after-a-fault:12
+three-wide,without-it-then-with-it,480,3,0.01,1,159,k4-left-alone-after-a-fault:3

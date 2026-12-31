@@ -2,7 +2,7 @@
 //! predictions before any of them ran on the real program, so neither may change afterwards.
 
 use chronos::constellation::outcome::outcome;
-use chronos::constellation::scenario::{run, ExecRun, ExecScenario, Fault};
+use chronos::constellation::scenario::{run, ExecRun, ExecScenario, Fault, What};
 use chronos::constellation::{
     Answer, Buffer, Call, Cause, Command, Device, Ending, Note, Ticket, Trouble, Version,
 };
@@ -1158,6 +1158,56 @@ fn split_the_observations() {
             let file = folder.join(format!("run-{number}.json"));
             assert!(!file.exists(), "{} is there already", file.display());
             std::fs::write(file, text).unwrap();
+        }
+    }
+}
+
+/// Each campaign file is read, with every scenario and prediction it names, and has no run yet to compare.
+#[test]
+fn the_four_campaigns_are_whole() {
+    let out = Path::new(env!("CARGO_TARGET_TMPDIR")).join("constellation-campaigns");
+    let nothing = out.join("nothing");
+    for engine in ["late", "cpu", "program"] {
+        std::fs::create_dir_all(nothing.join(engine)).unwrap();
+    }
+    let outside = |text: &str| {
+        let s = read(text, PINS[1]).unwrap();
+        matches!(s.workload[0].line, Command::Task { .. })
+            && s.faults
+                .iter()
+                .all(|f| !matches!(f.what, What::Device { .. } | What::Hang { .. }))
+    };
+    let all = committed_scenarios();
+    for (model, runs, of_the_program) in PINS
+        .into_iter()
+        .zip([(3700, 170), (4060, 240)])
+        .map(|(m, (a, b))| (m, a, b))
+    {
+        for (file, runs) in [
+            (model.to_string(), runs),
+            (format!("{model}-program"), of_the_program),
+        ] {
+            let path = format!("rust/campaigns/{file}.json");
+            let folder = out.join(&file);
+            let run = chronos(&[
+                "campaign",
+                &path,
+                nothing.to_str().unwrap(),
+                folder.to_str().unwrap(),
+            ]);
+            let said = String::from_utf8(run.stdout).unwrap();
+            let wanted =
+                format!("incomplete: 0 of {runs} runs compared, {runs} gaps, 0 discrepancies");
+            assert!(said.contains(&wanted), "{file}: {said} {:?}", run.stderr);
+            let campaign = Json::parse(&text_of(&path)).unwrap();
+            let named = campaign.get("scenarios").and_then(Json::as_array).unwrap();
+            let named = named
+                .iter()
+                .map(|s| s.get("name").and_then(Json::as_str).unwrap());
+            let fits = all.iter().filter(|(_, text)| {
+                read(text, model).is_some() && (!file.ends_with("-program") || outside(text))
+            });
+            assert!(named.eq(fits.map(|(name, _)| name.as_str())), "{file}");
         }
     }
 }

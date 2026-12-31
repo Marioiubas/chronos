@@ -1,0 +1,155 @@
+{
+  "schema": "chronos-prediction/1",
+  "evidence_class": "simulated result",
+  "name": "files-three-26",
+  "model": "constellation-exec-0a79ab6",
+  "model_source": "constellation@0a79ab6d9687f99741bb6ffa5a01f73dfde3a4a3 (runtime-rust on 2026-12-25, not released)",
+  "system_revision": "0a79ab6d9687f99741bb6ffa5a01f73dfde3a4a3",
+  "scenario": {
+    "file": "files-three-26.json",
+    "sha256": "07d376a6291fe452f174e23bba8fb38eae6d8910616d4be9542deb9cfe2acf3d"
+  },
+  "sweep": {
+    "seed_from": 1,
+    "seed_to": 10,
+    "runs": 10,
+    "varied": "seed"
+  },
+  "outcomes": [
+    {
+      "outcome": "1:1 2:killed 3:0 result.json:3:ok report.txt",
+      "runs": 10
+    }
+  ],
+  "properties": [
+    {
+      "id": "k1-same-result",
+      "kind": "invariant",
+      "predicted": "holds",
+      "pass": 10,
+      "fail": 0,
+      "not_exercised": 0
+    },
+    {
+      "id": "k2-no-memory-in-use",
+      "kind": "invariant",
+      "predicted": "holds",
+      "pass": 10,
+      "fail": 0,
+      "not_exercised": 0
+    },
+    {
+      "id": "k3-another-device-does-it",
+      "kind": "invariant",
+      "predicted": "holds",
+      "pass": 10,
+      "fail": 0,
+      "not_exercised": 0
+    },
+    {
+      "id": "k4-left-alone-after-a-fault",
+      "kind": "invariant",
+      "predicted": "fails",
+      "pass": 0,
+      "fail": 10,
+      "not_exercised": 0
+    },
+    {
+      "id": "k5-quarantine-is-for-faults",
+      "kind": "invariant",
+      "predicted": "fails",
+      "pass": 0,
+      "fail": 10,
+      "not_exercised": 0
+    },
+    {
+      "id": "k6-memory-comes-back",
+      "kind": "invariant",
+      "predicted": "holds",
+      "pass": 10,
+      "fail": 0,
+      "not_exercised": 0
+    },
+    {
+      "id": "k7-only-allowed-devices",
+      "kind": "invariant",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 10
+    },
+    {
+      "id": "k8-ok-file-is-this-run",
+      "kind": "hypothesis",
+      "predicted": "holds",
+      "pass": 10,
+      "fail": 0,
+      "not_exercised": 0
+    },
+    {
+      "id": "k9-every-fault-is-told",
+      "kind": "hypothesis",
+      "predicted": "fails",
+      "pass": 0,
+      "fail": 10,
+      "not_exercised": 0
+    },
+    {
+      "id": "k10-exit-status-0-means-success",
+      "kind": "invariant",
+      "predicted": "holds",
+      "pass": 10,
+      "fail": 0,
+      "not_exercised": 0
+    }
+  ],
+  "measurements": [
+    {
+      "name": "commands_not_over",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "name": "runs_that_succeeded",
+      "min": 2,
+      "max": 2
+    },
+    {
+      "name": "runs_that_failed",
+      "min": 1,
+      "max": 1
+    },
+    {
+      "name": "plans_after_a_fault",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "name": "device_calls",
+      "min": 51,
+      "max": 51
+    },
+    {
+      "name": "buffers_taken_at_the_end",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "name": "faults_in_the_file",
+      "min": 3,
+      "max": 3
+    },
+    {
+      "name": "faults_that_struck",
+      "min": 3,
+      "max": 3
+    }
+  ],
+  "limitations": [
+    "A prediction is the set of what finite seeded runs of a model produced: simulated results, not a proof and not a measurement.",
+    "The sweep varies the seed only; the scenario's own jitter and loss apply to every run.",
+    "The outcome is what each command answered: for a run ok or its error, its report, and the devices in quarantine then; for a restore its error; for a task its exit status, and at the end the files of the folder.",
+    "The model is a reading of Constellation's source at the named revision, not its code (ADR-0047)."
+  ]
+}
+

@@ -1,0 +1,105 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "explore",
+  "experiment": "constellation-two-devices",
+  "identity": {
+    "command": "explore",
+    "space_file": {
+      "file": "constellation-two-devices.json",
+      "bytes": 4172,
+      "sha256": "ed834c52bfc93e684949b14427a576f4fcff494574101e85f3e97a2504cbf78d",
+      "text": "{\n \"schema\": \"chronos-space/2\",\n \"name\": \"constellation-two-devices\",\n \"base\": {\n  \"model\": \"constellation-exec-f38e3d1\",\n  \"scenario\": \"generated\",\n  \"conditions\": {\n   \"jitter\": 0,\n   \"loss\": 0\n  },\n  \"horizon\": 5000,\n  \"cluster\": {\n   \"devices\": 3,\n   \"operations\": [\n    {\n     \"makes\": \"c\",\n     \"from\": [\n      \"a\"\n     ],\n     \"on\": [\n      \"d0\",\n      \"d1\"\n     ]\n    },\n    {\n     \"makes\": \"d\",\n     \"from\": [\n      \"b\"\n     ],\n     \"on\": [\n      \"d1\",\n      \"d2\"\n     ]\n    },\n    {\n     \"makes\": \"e\",\n     \"from\": [\n      \"a\",\n      \"b\"\n     ],\n     \"on\": [\n      \"d2\",\n      \"d0\"\n     ]\n    },\n    {\n     \"makes\": \"f\",\n     \"from\": [\n      \"c\",\n      \"d\"\n     ],\n     \"on\": [\n      \"d1\",\n      \"d2\"\n     ]\n    },\n    {\n     \"makes\": \"g\",\n     \"from\": [\n      \"f\",\n      \"e\"\n     ],\n     \"on\": [\n      \"d2\",\n      \"d0\"\n     ]\n    }\n   ],\n   \"outputs\": [\n    \"g\",\n    \"c\"\n   ]\n  },\n  \"workload\": [\n   {\n    \"at\": 1,\n    \"node\": \"n1\",\n    \"run\": {}\n   }\n  ]\n },\n \"seeds\": {\n  \"from\": 1,\n  \"to\": 1\n },\n \"axes\": [\n  {\n   \"name\": \"commands\",\n   \"path\": \"workload\",\n   \"labels\": [\n    \"run-restore-run\"\n   ],\n   \"values\": [\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"run\": {}\n     },\n     {\n      \"at\": 101,\n      \"node\": \"n1\",\n      \"restore\": {\n       \"device\": \"d1\"\n      }\n     },\n     {\n      \"at\": 201,\n      \"node\": \"n1\",\n      \"run\": {}\n     }\n    ]\n   ]\n  }\n ],\n \"generate\": {\n  \"events\": [\n   {\n    \"event\": \"device-error\",\n    \"on\": [\n     \"d0/reserve/0\",\n     \"d0/reserve/1\",\n     \"d0/copy-in/0\",\n     \"d0/copy-in/1\",\n     \"d0/submit/0\",\n     \"d0/submit/1\",\n     \"d0/work/0\",\n     \"d0/work/1\",\n     \"d0/wait/0\",\n     \"d0/wait/1\",\n     \"d0/copy-out/0\",\n     \"d0/copy-out/1\",\n     \"d0/free/0\",\n     \"d0/free/1\",\n     \"d1/reserve/0\",\n     \"d1/reserve/1\",\n     \"d1/copy-in/0\",\n     \"d1/copy-in/1\",\n     \"d1/submit/0\",\n     \"d1/submit/1\",\n     \"d1/work/0\",\n     \"d1/work/1\",\n     \"d1/wait/0\",\n     \"d1/wait/1\",\n     \"d1/copy-out/0\",\n     \"d1/copy-out/1\",\n     \"d1/free/0\",\n     \"d1/free/1\",\n     \"d2/reserve/0\",\n     \"d2/reserve/1\",\n     \"d2/copy-in/0\",\n     \"d2/copy-in/1\",\n     \"d2/submit/0\",\n     \"d2/submit/1\",\n     \"d2/work/0\",\n     \"d2/work/1\",\n     \"d2/wait/0\",\n     \"d2/wait/1\",\n     \"d2/copy-out/0\",\n     \"d2/copy-out/1\",\n     \"d2/free/0\",\n     \"d2/free/1\"\n    ],\n    \"at_most\": 2\n   },\n   {\n    \"event\": \"out-of-memory\",\n    \"on\": [\n     \"d0/reserve/0\",\n     \"d0/reserve/1\",\n     \"d0/copy-in/0\",\n     \"d0/copy-in/1\",\n     \"d0/submit/0\",\n     \"d0/submit/1\",\n     \"d0/work/0\",\n     \"d0/work/1\",\n     \"d0/wait/0\",\n     \"d0/wait/1\",\n     \"d0/copy-out/0\",\n     \"d0/copy-out/1\",\n     \"d0/free/0\",\n     \"d0/free/1\",\n     \"d1/reserve/0\",\n     \"d1/reserve/1\",\n     \"d1/copy-in/0\",\n     \"d1/copy-in/1\",\n     \"d1/submit/0\",\n     \"d1/submit/1\",\n     \"d1/work/0\",\n     \"d1/work/1\",\n     \"d1/wait/0\",\n     \"d1/wait/1\",\n     \"d1/copy-out/0\",\n     \"d1/copy-out/1\",\n     \"d1/free/0\",\n     \"d1/free/1\",\n     \"d2/reserve/0\",\n     \"d2/reserve/1\",\n     \"d2/copy-in/0\",\n     \"d2/copy-in/1\",\n     \"d2/submit/0\",\n     \"d2/submit/1\",\n     \"d2/work/0\",\n     \"d2/work/1\",\n     \"d2/wait/0\",\n     \"d2/wait/1\",\n     \"d2/copy-out/0\",\n     \"d2/copy-out/1\",\n     \"d2/free/0\",\n     \"d2/free/1\"\n    ],\n    \"at_most\": 2\n   },\n   {\n    \"event\": \"timeout\",\n    \"on\": [\n     \"d0/submit/0\",\n     \"d0/wait/0\",\n     \"d0/copy-out/0\",\n     \"d0/free/0\",\n     \"d1/submit/0\",\n     \"d1/wait/0\",\n     \"d1/copy-out/0\",\n     \"d1/free/0\",\n     \"d2/submit/0\",\n     \"d2/wait/0\",\n     \"d2/copy-out/0\",\n     \"d2/free/0\"\n    ],\n    \"at_most\": 1\n   },\n   {\n    \"event\": \"hang\",\n    \"on\": [\n     \"d0/0\",\n     \"d0/0/1\",\n     \"d0/0/2\",\n     \"d0/1\",\n     \"d0/1/1\",\n     \"d0/1/2\",\n     \"d1/0\",\n     \"d1/0/1\",\n     \"d1/0/2\",\n     \"d1/1\",\n     \"d1/1/1\",\n     \"d1/1/2\",\n     \"d2/0\",\n     \"d2/0/1\",\n     \"d2/0/2\",\n     \"d2/1\",\n     \"d2/1/1\",\n     \"d2/1/2\"\n    ],\n    \"at_most\": 2\n   }\n  ],\n  \"ticks\": {\n   \"from\": 1,\n   \"to\": 1,\n   \"step\": 100\n  },\n  \"at_most\": 2,\n  \"sample\": {\n   \"schedules\": 9000,\n   \"seed\": 32\n  }\n },\n \"target\": \"invariants\",\n \"keep\": 0,\n \"description\": \"Two of three devices fail in one run, at every pair of calls, and a second run follows after a restore. Every pair is tried.\"\n}\n"
+    },
+    "target": "invariants",
+    "order": "the first axis outermost, then each later axis, then the schedules with fewer events first, the seeds innermost (ADR-0066)"
+  },
+  "identity_sha256": "c3262c39b116a3c479f267592debf6dd7eef99d69835efdbd6148315e151c6ee",
+  "results": {
+    "runs": {
+      "expected": 6490,
+      "completed": 6490,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "target": "invariants",
+      "found": 2,
+      "invariant_violation_runs": 2,
+      "combinations": 6490,
+      "schedules": 6490,
+      "skipped_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "constellation-two-devices-runs.csv",
+        "kind": "exploration-runs-table",
+        "sha256": "0b1ca2e00a4b8bf1d4e056486eebf22ad12feef05274fc1f0e4b562f270cf2a0",
+        "rows": 6490
+      },
+      {
+        "path": "constellation-two-devices-cells.csv",
+        "kind": "exploration-cells-table",
+        "sha256": "e224ceae188011d17259ff3dd294ddbfe055579320617e6150870447ebbc4550",
+        "rows": 1
+      },
+      {
+        "path": "constellation-two-devices-coverage.csv",
+        "kind": "exploration-coverage-table",
+        "sha256": "e3ffd2938d94beb594f9e5a02b910110b6c58a13de03821d03d2dfb8506873c1",
+        "rows": 72
+      },
+      {
+        "path": "constellation-two-devices-skipped.csv",
+        "kind": "exploration-skipped-table",
+        "sha256": "d2c79d93bf8f0035e8bfff8593ace07bea3844fc410c8e50e66c73fa51f25e32",
+        "rows": 0
+      }
+    ]
+  },
+  "results_sha256": "4f430dc3b33acc233b4499ab7458d892065b3ace411be2db2a53986f1f3f6001",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "3dd7872f95efc9b74d156204426927a917b4e538",
+    "tree": "clean",
+    "sources": "5adc4bb9dabc0876dbce01067d1c7a7d8b391243df4c76cbbc847bcc60eecbca",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "constellation-two-devices-runs.csv",
+      "bytes": 1139152,
+      "sha256": "9266eea95a0ad130eebf97ea5df456b27de4c4102c6c53e7d1c07828b62697db"
+    },
+    {
+      "path": "constellation-two-devices-cells.csv",
+      "bytes": 362,
+      "sha256": "a037ef7af0d27d73640a3f565c2b847309168ea36905dbda8c1e4567beb07551"
+    },
+    {
+      "path": "constellation-two-devices-coverage.csv",
+      "bytes": 4149,
+      "sha256": "ceb868124cbda650bbcefe9f82c68f9f0c15748dae649adbe907bb6359e0a51e"
+    },
+    {
+      "path": "constellation-two-devices-skipped.csv",
+      "bytes": 233,
+      "sha256": "dfe821389f9f176f69503e82989ed43c36dc9d4aa52b906a2a4970fa91e24d52"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "67f692346a71746fe13e889b79bc8bca9566a52d543368a6f0812d2c95555312",
+    "execution_sha256": "46525b30eff9a3311d3df3135e827f576fa4af5699ef105b59d4f568ce417d2e",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

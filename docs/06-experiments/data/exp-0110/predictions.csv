@@ -1,0 +1,389 @@
+scenario,commit,faults,checks_with_something_to_judge,predicted_to_fail,outcome,taken_for
+chains-restore-first-1,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,k9 (T3),1:restored/none/none 2:ok/none/none 3:ok/d0:device-error:quarantined:c&d&e&f&g/d0,fails k9 / 
+chains-restore-first-1,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,none,1:restored/none/none 2:ok/d0:out-of-memory:excluded:none/none 3:ok/d0:device-error:quarantined:c&d&e&f&g/d0,fails k9 / 
+chains-restore-last-1,0a79ab6,3,k1 k2 k4 k5 k6 k7,k4 (T1) ; k5 (T3) ; k6 (T3),1:failed:no-device:timeout/d1 2:ok/none/d1 3:restored/none/d1,fails k4+k5+k6 / 
+chains-restore-last-1,f38e3d1,3,k2 k4 k5 k6 k7,none,1:failed:no-device:timeout/d0+d1 2:failed:no-device/d0+d1 3:restored/none/d1,fails k4+k5+k6 / 
+chains-run-restore-both-run-1,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T6) ; k5 (T6) ; k9 (T6),1:ok/d0:timeout:quarantined:c&f&g/d0 2:restored/none/none 3:restored/none/none 4:ok/none/none,a restore answers ok; and another device goes into quarantine
+chains-run-restore-both-run-1,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d0:timeout:quarantined:c&f&g/d0 2:restored/none/none 3:restored/none/d0 4:ok/none/d0,a restore answers ok; and another device goes into quarantine
+chains-run-restore-both-run-2,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,k6 (T3) ; k7 (T3) ; k9 (T3),1:ok/none/none 2:restored/none/none 3:restored/none/none 4:ok/d0:out-of-memory:quarantined:c&f&g/d0,fails k6+k7+k9 / 
+chains-run-restore-both-run-2,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/none/none 2:restored/none/none 3:restored/none/none 4:ok/d0:out-of-memory:quarantined:none+d1:out-of-memory:excluded:c&f&g/d0,fails k6+k7+k9 / 
+chains-run-restore-both-run-3,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1) ; k6 (T3) ; k7 (T3) ; k9 (T3),1:ok/none/none 2:restored/none/none 3:restored/none/none 4:ok/d0:device-error:quarantined:c&f&g/d0,fails k4+k6+k7+k9 / 
+chains-run-restore-both-run-3,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/none/none 2:restored/none/none 3:restored/none/none 4:ok/d0:device-error:quarantined:none+d1:out-of-memory:excluded:c&f&g/d0,fails k4+k6+k7+k9 / 
+chains-run-restore-other-run-1,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1) ; k5 (T3) ; k6 (T3) ; k9 (T3),1:ok/none/none 2:restored/none/none 3:ok/d0:device-error:quarantined:c&d&e&g/d0 4:restored/none/none 5:ok/none/none,restore of a device in quarantine with memory left answers timeout
+chains-run-restore-other-run-1,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/none/none 2:restored/none/none 3:ok/d0:device-error:quarantined:c&d&e&g/d0 4:restored/timeout/d0 5:ok/none/d0,restore of a device in quarantine with memory left answers timeout
+chains-run-restore-other-run-2,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,k5 (T3) ; k6 (T3) ; k9 (T3),1:ok/d0:device-error:quarantined:c&f&g/d0 2:restored/none/d0 3:ok/none/d0 4:restored/none/none 5:ok/none/none,restore of a device in quarantine with work out answers timeout
+chains-run-restore-other-run-2,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d0:device-error:quarantined:c&f&g/d0 2:restored/none/d0 3:ok/none/d0 4:restored/timeout/d0 5:ok/none/d0,restore of a device in quarantine with work out answers timeout
+chains-run-restore-other-run-3,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,k6 (T3),1:ok/none/none 2:restored/none/none 3:ok/d0:timeout:quarantined:c&f&g/d0 4:restored/none/none 5:ok/none/none,out-of-memory at work of old work in a restore
+chains-run-restore-other-run-3,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/none/none 2:restored/none/none 3:ok/d0:timeout:quarantined:c&f&g/d0 4:restored/none/none 5:ok/none/none,out-of-memory at work of old work in a restore
+chains-run-restore-other-run-4,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,k5 (T3) ; k6 (T3) ; k9 (T3),1:ok/none/none 2:restored/none/none 3:ok/d0:timeout:quarantined:c&d&e&f&g/d0 4:restored/none/none 5:ok/none/none,device-error at work of old work in a restore
+chains-run-restore-other-run-4,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/none/none 2:restored/none/none 3:ok/d0:timeout:quarantined:c&d&e&f&g/d0 4:restored/device-error/d0 5:ok/none/d0,device-error at work of old work in a restore
+chains-run-restore-run-1,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1),1:ok/d0:device-error:quarantined:c&f&g/d0 2:restored/none/none 3:ok/d0:timeout:quarantined:c&f&g/d0,run-restore-run
+chains-run-restore-run-1,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d0:device-error:quarantined:c&f&g/d0 2:restored/none/none 3:ok/d0:timeout:quarantined:c&f&g/d0,run-restore-run
+chains-run-restore-run-restore-run-1,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1) ; k5 (T3) ; k6 (T3) ; k9 (T3),1:ok/d0:timeout:quarantined:c&d&e&f&g/d0 2:restored/none/none 3:ok/none/none 4:restored/none/none 5:ok/none/none,restore of a healthy device with memory left answers device-error
+chains-run-restore-run-restore-run-1,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d0:timeout:quarantined:c&d&e&f&g/d0 2:restored/none/none 3:ok/none/none 4:restored/device-error/d0 5:ok/none/d0,restore of a healthy device with memory left answers device-error
+chains-run-restore-run-restore-run-10,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1) ; k5 (T3) ; k6 (T3) ; k9 (T3),1:ok/none/none 2:restored/none/none 3:ok/d0:timeout:quarantined:c&f&g/d0 4:restored/none/none 5:ok/none/none,out-of-memory at work of work given up on
+chains-run-restore-run-restore-run-10,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/none/none 2:restored/none/none 3:ok/d0:timeout:quarantined:none+d1:device-error:quarantined:c&f&g/d0+d1 4:restored/none/d1 5:ok/none/d1,out-of-memory at work of work given up on
+chains-run-restore-run-restore-run-11,0a79ab6,2,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1) ; k6 (T3) ; k9 (T3),1:ok/none/none 2:restored/none/none 3:ok/none/none 4:restored/none/none 5:ok/d1:device-error:quarantined:f&g/d1,restore of a healthy device with memory left answers ok
+chains-run-restore-run-restore-run-11,f38e3d1,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d0:out-of-memory:excluded:none/none 2:restored/none/none 3:ok/none/none 4:restored/none/none 5:ok/d1:device-error:quarantined:f&g/d1,restore of a healthy device with memory left answers ok
+chains-run-restore-run-restore-run-2,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,k2 (wait-without-memory) ; k4 (T1) ; k9 (T3),1:ok/none/none 2:restored/none/none 3:ok/d0:timeout:quarantined:c&f&g/d0 4:restored/none/none 5:ok/none/none,fails k2+k4+k9 / 
+chains-run-restore-run-restore-run-2,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/none/none 2:restored/none/none 3:ok/d0:timeout:quarantined:c&f&g/d0 4:restored/none/none 5:ok/d0:out-of-memory:excluded:none/none,fails k2+k4+k9 / 
+chains-run-restore-run-restore-run-3,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,k2 (wait-without-memory) ; k6 (T3) ; k7 (T3) ; k9 (T3),1:ok/none/none 2:restored/none/none 3:ok/d0:timeout:quarantined:c&d&e&f&g/d0 4:restored/none/none 5:ok/d0:timeout:quarantined:c&d&e&f&g/d0,fails k2+k6+k7+k9 / 
+chains-run-restore-run-restore-run-3,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/none/none 2:restored/none/none 3:ok/d0:timeout:quarantined:c&d&e&f&g/d0 4:restored/out-of-memory/d0 5:ok/d1:out-of-memory:excluded:none/d0,fails k2+k6+k7+k9 / 
+chains-run-restore-run-restore-run-4,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,k2 (wait-without-memory) ; k5 (T6) ; k9 (T6),1:ok/none/none 2:restored/none/none 3:ok/d0:timeout:quarantined:c&d&e&g/d0 4:restored/none/none 5:ok/none/none,fails k2+k5+k9 / 
+chains-run-restore-run-restore-run-4,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/none/none 2:restored/none/none 3:ok/d0:timeout:quarantined:c&d&e&g/d0 4:restored/out-of-memory/d0 5:ok/none/d0,fails k2+k5+k9 / 
+chains-run-restore-run-restore-run-5,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1) ; k5 (T6) ; k9 (T6),1:ok/d0:device-error:quarantined:c&f&g/d0 2:restored/none/none 3:ok/d0:timeout:quarantined:c&f&g/d0 4:restored/none/none 5:ok/none/none,fails k4+k5+k9 / k4
+chains-run-restore-run-restore-run-5,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T7),1:ok/d0:device-error:quarantined:c&f&g/d0 2:restored/none/none 3:ok/d0:timeout:quarantined:c&f&g/d0 4:restored/none/none 5:ok/d0:device-error:quarantined:none/d0,fails k4+k5+k9 / k4
+chains-run-restore-run-restore-run-6,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T6),1:ok/d0:timeout:quarantined:c&f&g/d0 2:restored/none/none 3:ok/d0:device-error:quarantined:c&f&g/d0 4:restored/none/none 5:ok/none/none,old work comes back 4 commands later
+chains-run-restore-run-restore-run-6,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d0:timeout:quarantined:c&f&g/d0 2:restored/none/none 3:ok/d0:device-error:quarantined:none/d0 4:restored/device-error/d0 5:ok/none/d0,old work comes back 4 commands later
+chains-run-restore-run-restore-run-7,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1) ; k5 (T3) ; k6 (T3) ; k7 (T3) ; k9 (T3),1:ok/none/none 2:restored/none/none 3:ok/d1:device-error:quarantined:f&g/d1 4:restored/none/d1 5:ok/none/d1,fails k4+k5+k6+k7+k9 / 
+chains-run-restore-run-restore-run-7,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d0:timeout:quarantined:none/d0 2:restored/none/none 3:failed:no-device:device-error/d1 4:restored/none/d1 5:ok/none/d1,fails k4+k5+k6+k7+k9 / 
+chains-run-restore-run-restore-run-8,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1) ; k5 (T3) ; k6 (T3) ; k7 (T3) ; k9 (T3),1:ok/none/none 2:restored/none/none 3:ok/d0:device-error:quarantined:c&d&e&g/d0 4:restored/none/none 5:ok/none/none,restore of a device in quarantine with memory left answers device-error
+chains-run-restore-run-restore-run-8,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/none/none 2:restored/none/none 3:failed:no-device:device-error/d0 4:restored/device-error/d0 5:ok/none/d0,restore of a device in quarantine with memory left answers device-error
+chains-run-restore-run-restore-run-9,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T7),1:ok/none/none 2:restored/none/none 3:ok/d0:device-error:quarantined:c&d&e&f&g/d0 4:restored/none/none 5:ok/d0:timeout:quarantined:c&d&e&f&g/d0,fails k4 / k4
+chains-run-restore-run-restore-run-9,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T7),1:ok/none/none 2:restored/none/none 3:ok/d0:device-error:quarantined:c&d&e&f&g/d0 4:restored/none/none 5:ok/d0:timeout:quarantined:c&d&e&f&g/d0,fails k4 / k4
+chains-run-restore-run-run-1,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,k5 (T6) ; k6 (T3) ; k9 (T6),1:ok/d0:timeout:quarantined:c&f&g/d0 2:restored/none/none 3:ok/d0:out-of-memory:excluded:c&f&g/none 4:ok/none/none,fails k5+k6+k9 / k4
+chains-run-restore-run-run-1,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T7),1:ok/d0:timeout:quarantined:c&f&g/d0 2:restored/none/none 3:ok/d0:out-of-memory:quarantined:c&f&g/d0 4:ok/none/d0,fails k5+k6+k9 / k4
+chains-run-restore-run-run-2,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,k2 (wait-without-memory) ; k9 (T6),1:ok/d0:timeout:quarantined:c&d&e&f&g/d0 2:restored/none/none 3:ok/d1:timeout:quarantined:f&g/d1 4:ok/none/d1,fails k2+k9 / 
+chains-run-restore-run-run-2,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d0:timeout:quarantined:c&d&e&f&g/d0 2:restored/none/none 3:failed:no-device:timeout/d0+d1 4:failed:no-device/d0+d1,fails k2+k9 / 
+chains-run-restore-run-run-3,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/none/none 2:restored/none/none 3:ok/d0:timeout:quarantined:none+d1:timeout:quarantined:c&d&f&g/d0+d1 4:ok/none/d0+d1,device-error at work of old work
+chains-run-restore-run-run-3,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/none/none 2:restored/none/none 3:ok/d0:timeout:quarantined:none+d1:timeout:quarantined:c&d&f&g/d0+d1 4:ok/none/d0+d1,device-error at work of old work
+chains-run-restore-run-run-4,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,k2 (wait-without-memory) ; k4 (T1),1:ok/none/none 2:restored/none/none 3:ok/d0:timeout:quarantined:c&f&g/d0 4:ok/none/d0,out-of-memory at work of old work
+chains-run-restore-run-run-4,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/none/none 2:restored/none/none 3:ok/d0:timeout:quarantined:c&f&g/d0 4:ok/none/d0,out-of-memory at work of old work
+chains-run-restore-run-run-5,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1) ; k9 (T3),1:ok/d0:device-error:quarantined:none+d1:timeout:quarantined:c&d&f&g/d0+d1 2:restored/none/d1 3:ok/none/d1 4:ok/none/d1,fails k4+k9 / 
+chains-run-restore-run-run-5,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d0:device-error:quarantined:none+d1:timeout:quarantined:c&d&f&g/d0+d1 2:restored/none/d1 3:ok/none/d1 4:ok/d0:out-of-memory:excluded:none/d1,fails k4+k9 / 
+chains-run-restore-run-run-6,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,k6 (T3) ; k9 (T3),1:ok/none/none 2:restored/none/none 3:ok/none/none 4:ok/d0:timeout:quarantined:none+d1:timeout:quarantined:c&d&f&g/d0+d1,fails k6+k9 / 
+chains-run-restore-run-run-6,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d0:out-of-memory:excluded:none/none 2:restored/none/none 3:ok/none/none 4:ok/d0:timeout:quarantined:none+d1:timeout:quarantined:c&d&f&g/d0+d1,fails k6+k9 / 
+chains-run-restore-twice-run-1,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,k5 (T6) ; k9 (T6),1:ok/d0:timeout:quarantined:c&f&g/d0 2:restored/none/none 3:restored/none/none 4:ok/none/none,restore of a healthy device with work out answers device-error
+chains-run-restore-twice-run-1,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d0:timeout:quarantined:c&f&g/d0 2:restored/none/none 3:restored/device-error/d0 4:ok/none/d0,restore of a healthy device with work out answers device-error
+chains-run-restore-twice-run-2,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,k2 (wait-without-memory),1:ok/d0:timeout:quarantined:c&f&g/d0 2:restored/none/none 3:restored/none/none 4:ok/d0:out-of-memory:quarantined:none+d1:timeout:quarantined:c&d&f&g/d0+d1,restore of a healthy device with work out answers out-of-memory
+chains-run-restore-twice-run-2,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d0:timeout:quarantined:c&f&g/d0 2:restored/none/none 3:restored/out-of-memory/d0 4:ok/d1:timeout:quarantined:c&d&e&f&g/d0+d1,restore of a healthy device with work out answers out-of-memory
+chains-run-restore-twice-run-3,0a79ab6,3,k2 k4 k5 k6 k7,k4 (T1),1:failed:no-device:device-error/d0+d1 2:restored/none/d1 3:restored/none/d1 4:failed:no-device:timeout/d0+d1,restore of a healthy device with work out answers ok
+chains-run-restore-twice-run-3,f38e3d1,3,k2 k4 k5 k6 k7,none,1:failed:no-device:device-error/d0+d1 2:restored/none/d1 3:restored/none/d1 4:failed:no-device:timeout/d0+d1,restore of a healthy device with work out answers ok
+chains-run-run-restore-run-1,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/none/none 2:ok/d0:timeout:quarantined:none+d1:timeout:quarantined:c&d&f&g/d0+d1 3:restored/none/d1 4:ok/d0:out-of-memory:excluded:c&f&g/d1,fails  / k4
+chains-run-run-restore-run-1,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T7),1:ok/none/none 2:ok/d0:timeout:quarantined:none+d1:timeout:quarantined:c&d&f&g/d0+d1 3:restored/none/d1 4:ok/d0:out-of-memory:quarantined:c&f&g/d0+d1,fails  / k4
+chains-run-run-restore-run-2,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,k2 (wait-without-memory) ; k4 (T7) ; k6 (T3) ; k7 (T3) ; k9 (T3),1:ok/none/none 2:ok/d0:timeout:quarantined:c&d&e&f&g/d0 3:restored/none/none 4:ok/d0:timeout:quarantined:c&d&e&f&g/d0,fails k2+k4+k6+k7+k9 / 
+chains-run-run-restore-run-2,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/none/none 2:ok/d0:timeout:quarantined:c&d&e&f&g/d0 3:restored/none/none 4:ok/d0:out-of-memory:quarantined:none+d1:out-of-memory:excluded:none/d0,fails k2+k4+k6+k7+k9 / 
+chains-run-run-restore-run-3,0a79ab6,3,k1 k2 k3 k5 k6 k7 k9,k5 (T2) ; k9 (T6),1:ok/d0:out-of-memory:quarantined:c&d&e&f&g/d0 2:ok/none/d0 3:restored/none/none 4:ok/none/none,fails k5+k9 / k4
+chains-run-run-restore-run-3,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T7),1:ok/d0:out-of-memory:quarantined:c&d&e&f&g/d0 2:ok/none/d0 3:restored/none/none 4:ok/d0:timeout:quarantined:c&d&e&f&g/d0,fails k5+k9 / k4
+chains-run-run-restore-run-4,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1) ; k6 (T3),1:ok/d0:timeout:quarantined:c&d&e&g/d0 2:ok/none/d0 3:restored/none/none 4:ok/d1:device-error:quarantined:f&g/d1,timeout at free of old work
+chains-run-run-restore-run-4,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d0:timeout:quarantined:c&d&e&g/d0 2:ok/none/d0 3:restored/none/none 4:ok/d1:device-error:quarantined:f&g/d1,timeout at free of old work
+chains-run-run-restore-run-5,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1) ; k5 (T2),1:ok/d0:out-of-memory:quarantined:c&d&e&f&g/d0 2:ok/none/d0 3:restored/none/none 4:ok/d0:device-error:quarantined:c&d&e&f&g/d0,device-error at work of work given up on
+chains-run-run-restore-run-5,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d0:out-of-memory:quarantined:c&d&e&f&g/d0 2:ok/none/d0 3:restored/none/none 4:ok/d0:device-error:quarantined:c&d&e&f&g/d0,device-error at work of work given up on
+chains-without-it-then-with-it-1,0a79ab6,3,k1 k2 k3 k4 k5 k6 k9,k2 (wait-without-memory) ; k4 (T1) ; k6 (T3) ; k9 (T3),1:ok/none/none 2:ok/none/none 3:restored/none/none 4:failed:no-device:device-error/d0,fails k2+k4+k6+k9 / 
+chains-without-it-then-with-it-1,f38e3d1,3,k1 k2 k3 k4 k5 k6 k9,none,1:ok/d0:out-of-memory:excluded:none/none 2:ok/none/none 3:restored/none/none 4:failed:no-device:device-error/d0,fails k2+k4+k6+k9 / 
+chains-without-it-then-with-it-2,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1) ; k5 (T3) ; k6 (T3) ; k9 (T3),1:ok/d0:timeout:quarantined:c&f&g/d0 2:ok/none/d0 3:restored/none/none 4:ok/none/none,fails k4+k5+k6+k9 / k4
+chains-without-it-then-with-it-2,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T7),1:ok/d0:timeout:quarantined:none+d1:device-error:quarantined:c&f&g/d0+d1 2:failed:no-device/d0+d1 3:restored/none/d1 4:ok/d0:device-error:quarantined:none/d0+d1,fails k4+k5+k6+k9 / k4
+chains-without-it-then-with-it-3,0a79ab6,3,k1 k2 k4 k5 k6 k7,k5 (T2),1:ok/none/none 2:failed:no-device:timeout/d1 3:restored/none/d1 4:failed:no-device:out-of-memory/d0+d1,fails k5 / 
+chains-without-it-then-with-it-3,f38e3d1,3,k1 k2 k4 k5 k6 k7,none,1:ok/none/none 2:failed:no-device:timeout/d1 3:restored/none/d1 4:failed:no-device:out-of-memory/d0+d1,fails k5 / 
+chains-without-it-then-with-it-4,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1),1:ok/d0:out-of-memory:quarantined:c&f&g/d0 2:ok/none/d0 3:restored/none/none 4:failed:no-device:out-of-memory/none,out-of-memory at work
+chains-without-it-then-with-it-4,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d0:out-of-memory:quarantined:c&f&g/d0 2:ok/none/d0 3:restored/none/none 4:failed:no-device:out-of-memory/none,out-of-memory at work
+ends-one-device-1,0a79ab6,3,k1 k2 k4 k5 k6,k4 (T1),1:ok/none/none 2:failed:no-device:timeout/d0,device-error at work of work given up on; while it ends with no device left
+ends-one-device-1,f38e3d1,3,k1 k2 k4 k5 k6,none,1:ok/none/none 2:failed:no-device:timeout/d0,device-error at work of work given up on; while it ends with no device left
+ends-one-device-10,0a79ab6,3,k1 k2 k4 k5 k6,k4 (T1),1:ok/none/none 2:failed:too-many-recoveries:out-of-memory/d0,device-error at work; while it ends with too many recoveries
+ends-one-device-10,f38e3d1,3,k1 k2 k4 k5 k6,none,1:ok/none/none 2:failed:too-many-recoveries:out-of-memory/d0,device-error at work; while it ends with too many recoveries
+ends-one-device-11,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1) ; k5 (T3) ; k6 (T3) ; k9 (T3),1:ok/none/none 2:ok/d0:out-of-memory:excluded:none+d2:device-error:quarantined:c&e&f&g/d2,device-error at wait; while it ends with no device left
+ends-one-device-11,f38e3d1,3,k1 k2 k4 k5 k6,none,1:ok/none/none 2:failed:no-device:out-of-memory/d1+d2,device-error at wait; while it ends with no device left
+ends-one-device-12,0a79ab6,3,k1 k2 k4 k5 k6 k7,k4 (T1),1:ok/none/none 2:failed:too-many-recoveries:device-error/d0+d1+d2,device-error at wait; while it ends with too many recoveries
+ends-one-device-12,f38e3d1,3,k1 k2 k4 k5 k6 k7,none,1:ok/none/none 2:failed:too-many-recoveries:device-error/d0+d1+d2,device-error at wait; while it ends with too many recoveries
+ends-one-device-13,0a79ab6,2,k1 k2 k3 k5 k6 k9,k9 (T3),1:failed:too-many-recoveries:out-of-memory/none 2:ok/none/none,fails k9 / 
+ends-one-device-13,f38e3d1,2,k1 k2 k3 k5 k6 k9,none,1:failed:too-many-recoveries:out-of-memory/none 2:ok/d2:out-of-memory:excluded:none/none,fails k9 / 
+ends-one-device-14,0a79ab6,3,k2 k4 k5 k6,none,1:failed:too-many-recoveries:out-of-memory/none 2:failed:too-many-recoveries:timeout/d1,out-of-memory at wait; while it ends with too many recoveries
+ends-one-device-14,f38e3d1,3,k2 k4 k5 k6,none,1:failed:too-many-recoveries:out-of-memory/none 2:failed:too-many-recoveries:timeout/d0+d1,out-of-memory at wait; while it ends with too many recoveries
+ends-one-device-15,0a79ab6,3,k1 k2 k3 k4 k5 k6 k9,k4 (T1) ; k6 (T3) ; k9 (T3),1:ok/none/none 2:failed:too-many-recoveries:out-of-memory/d2,device-error at copy-out; while it ends with too many recoveries
+ends-one-device-15,f38e3d1,3,k1 k2 k3 k4 k5 k6 k9,none,1:ok/d0:out-of-memory:excluded:none/none 2:failed:too-many-recoveries:out-of-memory/d0+d2,device-error at copy-out; while it ends with too many recoveries
+ends-one-device-16,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1) ; k5 (T3) ; k9 (T3),1:ok/none/none 2:ok/d0:out-of-memory:excluded:c&d&e&f&g+d2:timeout:quarantined:e&g/d2,fails k4+k5+k9 / 
+ends-one-device-16,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/none/none 2:ok/d0:timeout:quarantined:c&d&e&f&g+d2:timeout:quarantined:e&g/d0+d2,fails k4+k5+k9 / 
+ends-one-device-2,0a79ab6,3,k1 k2 k4 k5 k6 k7,k4 (T1) ; k6 (T3) ; k7 (T3),1:ok/none/none 2:failed:too-many-recoveries:timeout/d0+d2,fails k4+k6+k7 / 
+ends-one-device-2,f38e3d1,3,k1 k2 k4 k5 k6 k7,none,1:ok/none/none 2:failed:too-many-recoveries:timeout/d0+d2,fails k4+k6+k7 / 
+ends-one-device-3,0a79ab6,3,k1 k2 k4 k5 k6 k7,k4 (T1) ; k7 (T3),1:ok/none/none 2:failed:too-many-recoveries:out-of-memory/d2,fails k4+k7 / 
+ends-one-device-3,f38e3d1,3,k1 k2 k4 k5 k6 k7,none,1:ok/none/none 2:failed:too-many-recoveries:out-of-memory/d2,fails k4+k7 / 
+ends-one-device-4,0a79ab6,3,k2 k4 k5 k6 k7,k4 (T1) ; k5 (T3),1:failed:no-device:timeout/d0 2:failed:no-device:out-of-memory/d0,device-error at free of work given up on; while it ends with no device left
+ends-one-device-4,f38e3d1,3,k2 k4 k5 k6 k7,none,1:failed:no-device:timeout/d0 2:failed:no-device:out-of-memory/d0+d1,device-error at free of work given up on; while it ends with no device left
+ends-one-device-5,0a79ab6,3,k1 k2 k4 k5 k6,k4 (T1),1:ok/none/none 2:failed:too-many-recoveries:device-error/d1+d2,timeout at copy-out; while it ends with too many recoveries
+ends-one-device-5,f38e3d1,3,k1 k2 k4 k5 k6,none,1:ok/none/none 2:failed:too-many-recoveries:device-error/d1+d2,timeout at copy-out; while it ends with too many recoveries
+ends-one-device-6,0a79ab6,3,k2 k4 k5 k6,k4 (T1) ; k5 (T3) ; k6 (T3),1:failed:too-many-recoveries:out-of-memory/none 2:failed:too-many-recoveries:out-of-memory/none,timeout at free of work given up on; while it ends with too many recoveries
+ends-one-device-6,f38e3d1,3,k2 k4 k5 k6 k7,none,1:failed:too-many-recoveries:out-of-memory/d0 2:failed:too-many-recoveries:out-of-memory/d0,timeout at free of work given up on; while it ends with too many recoveries
+ends-one-device-7,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1) ; k5 (T3) ; k6 (T3),1:failed:no-device:out-of-memory/none 2:ok/d1:out-of-memory:excluded:d&f&g/none,timeout at free of work given up on; while it ends with no device left
+ends-one-device-7,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,none,1:failed:no-device:out-of-memory/d0 2:ok/d1:out-of-memory:excluded:c&d&f&g/d0,timeout at free of work given up on; while it ends with no device left
+ends-one-device-8,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1) ; k5 (T3) ; k6 (T3) ; k9 (T3),1:ok/none/none 2:ok/d2:timeout:quarantined:e&g/d2,timeout at free; while it ends with no device left
+ends-one-device-8,f38e3d1,3,k1 k2 k4 k5 k6,none,1:ok/none/none 2:failed:no-device:timeout/d0+d2,timeout at free; while it ends with no device left
+ends-one-device-9,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,k5 (T2),1:failed:no-device:out-of-memory/d0 2:ok/d2:timeout:quarantined:e&g/d0+d2,fails k5 / 
+ends-one-device-9,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,none,1:failed:no-device:out-of-memory/d0 2:ok/d2:timeout:quarantined:e&g/d0+d2,fails k5 / 
+ends-run-restore-run-1,0a79ab6,3,k2 k4 k5 k6 k7,none,1:failed:too-many-recoveries:timeout/d2 2:restored/none/d2 3:failed:too-many-recoveries:timeout/d0+d2,out-of-memory at wait of work given up on
+ends-run-restore-run-1,f38e3d1,3,k2 k4 k5 k6 k7,none,1:failed:too-many-recoveries:timeout/d2 2:restored/none/d2 3:failed:too-many-recoveries:timeout/d0+d2,out-of-memory at wait of work given up on
+ends-run-restore-run-10,0a79ab6,3,k2 k4 k5 k6 k7,k4 (T1),1:failed:too-many-recoveries:timeout/d1 2:restored/none/d1 3:failed:too-many-recoveries:out-of-memory/d1,device-error at work of work given up on; while it ends with too many recoveries
+ends-run-restore-run-10,f38e3d1,3,k2 k4 k5 k6 k7,none,1:failed:too-many-recoveries:timeout/d1 2:restored/none/d1 3:failed:too-many-recoveries:out-of-memory/d1,device-error at work of work given up on; while it ends with too many recoveries
+ends-run-restore-run-11,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1) ; k6 (T3) ; k9 (T3),1:ok/d2:timeout:quarantined:e&g/d2 2:restored/none/d2 3:ok/d0:timeout:quarantined:c&e&f&g/d0+d2,timeout at wait of old work in a restore
+ends-run-restore-run-11,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d1:out-of-memory:excluded:e&g+d2:timeout:quarantined:none/d2 2:restored/none/d2 3:ok/d0:timeout:quarantined:c&e&f&g/d0+d2,timeout at wait of old work in a restore
+ends-run-restore-run-12,0a79ab6,3,k1 k2 k3 k5 k6 k7 k9,k6 (T3) ; k7 (T3) ; k9 (T3),1:ok/d2:out-of-memory:excluded:c&d&e&f/none 2:restored/none/none 3:ok/none/none,fails k6+k7+k9 / 
+ends-run-restore-run-12,f38e3d1,3,k1 k2 k3 k5 k6 k7 k9,none,1:ok/d0:out-of-memory:excluded:c&d&e&f+d2:out-of-memory:excluded:none/none 2:restored/none/none 3:ok/d2:out-of-memory:excluded:none/none,fails k6+k7+k9 / 
+ends-run-restore-run-13,0a79ab6,3,k1 k2 k4 k5 k6,k4 (T1) ; k5 (T3),1:ok/none/none 2:restored/none/none 3:failed:too-many-recoveries:out-of-memory/none,device-error at free; while it ends with too many recoveries
+ends-run-restore-run-13,f38e3d1,3,k1 k2 k4 k5 k6,none,1:ok/none/none 2:restored/none/none 3:failed:too-many-recoveries:device-error/d0+d2,device-error at free; while it ends with too many recoveries
+ends-run-restore-run-2,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1),1:ok/d1:timeout:quarantined:f&g+d2:device-error:quarantined:e&f&g/d1+d2 2:restored/none/d1+d2 3:ok/none/d1+d2,out-of-memory at work of old work in a restore
+ends-run-restore-run-2,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d1:timeout:quarantined:f&g+d2:device-error:quarantined:e&f&g/d1+d2 2:restored/none/d1+d2 3:ok/none/d1+d2,out-of-memory at work of old work in a restore
+ends-run-restore-run-3,0a79ab6,3,k1 k2 k4 k5 k6 k7,k4 (T1) ; k6 (T3),1:failed:too-many-recoveries:timeout/d0+d2 2:restored/none/d2 3:ok/none/d2,device-error at free of old work in a restore
+ends-run-restore-run-3,f38e3d1,3,k1 k2 k4 k5 k6 k7,none,1:failed:too-many-recoveries:timeout/d0+d2 2:restored/none/d2 3:ok/none/d2,device-error at free of old work in a restore
+ends-run-restore-run-4,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,k2 (wait-without-memory) ; k4 (T1),1:ok/d0:device-error:quarantined:c&d&e&f+d2:timeout:quarantined:c&d&e&f/d0+d2 2:restored/none/d2 3:ok/none/d2,fails k2+k4 / 
+ends-run-restore-run-4,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d0:device-error:quarantined:c&d&e&f+d2:timeout:quarantined:c&d&e&f/d0+d2 2:restored/none/d2 3:ok/none/d2,fails k2+k4 / 
+ends-run-restore-run-5,0a79ab6,3,k1 k2 k4 k5 k6,k4 (T1),1:ok/none/none 2:restored/none/none 3:failed:too-many-recoveries:timeout/d1,out-of-memory at free of work given up on; while it ends with too many recoveries
+ends-run-restore-run-5,f38e3d1,3,k1 k2 k4 k5 k6,none,1:ok/none/none 2:restored/none/none 3:failed:too-many-recoveries:timeout/d1,out-of-memory at free of work given up on; while it ends with too many recoveries
+ends-run-restore-run-6,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1),1:ok/d2:device-error:quarantined:e&g/d2 2:restored/none/d2 3:failed:no-device:out-of-memory/d2,out-of-memory at wait; while it ends with no device left
+ends-run-restore-run-6,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d2:device-error:quarantined:e&g/d2 2:restored/none/d2 3:failed:no-device:out-of-memory/d0+d2,out-of-memory at wait; while it ends with no device left
+ends-run-restore-run-7,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1) ; k5 (T3) ; k6 (T3) ; k7 (T3) ; k9 (T3),1:ok/none/none 2:restored/none/none 3:ok/d1:out-of-memory:excluded:d&e&f/none,fails k4+k5+k6+k7+k9 / 
+ends-run-restore-run-7,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d0:device-error:quarantined:none/d0 2:restored/none/none 3:ok/d0:out-of-memory:excluded:d&e&f+d1:out-of-memory:excluded:none/none,fails k4+k5+k6+k7+k9 / 
+ends-run-restore-run-8,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1),1:ok/d0:timeout:quarantined:c&d&e&f&g/d0 2:restored/none/none 3:failed:no-device:device-error/d0+d1,device-error at work; while it ends with no device left
+ends-run-restore-run-8,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d0:timeout:quarantined:c&d&e&f&g/d0 2:restored/none/none 3:failed:no-device:device-error/d0+d1,device-error at work; while it ends with no device left
+ends-run-restore-run-9,0a79ab6,3,k2 k4 k5 k6,k4 (T1) ; k5 (T3) ; k6 (T3),1:failed:too-many-recoveries:out-of-memory/none 2:restored/none/none 3:failed:too-many-recoveries:out-of-memory/none,timeout at free; while it ends with too many recoveries
+ends-run-restore-run-9,f38e3d1,3,k2 k4 k5 k6,none,1:failed:too-many-recoveries:out-of-memory/d0 2:restored/none/none 3:failed:too-many-recoveries:out-of-memory/d0,timeout at free; while it ends with too many recoveries
+ends-run-run-1,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1),1:ok/d1:timeout:quarantined:e&f+d2:device-error:quarantined:e&f/d1+d2 2:ok/none/d1+d2,out-of-memory at work of old work
+ends-run-run-1,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d1:timeout:quarantined:e&f+d2:device-error:quarantined:e&f/d1+d2 2:ok/none/d1+d2,out-of-memory at work of old work
+ends-run-run-10,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1) ; k5 (T3) ; k6 (T3) ; k9 (T3),1:ok/none/none 2:ok/d1:out-of-memory:excluded:none+d2:device-error:quarantined:d&e&f&g/d2,device-error at copy-out; while it ends with no device left
+ends-run-run-10,f38e3d1,3,k1 k2 k4 k5 k6,none,1:ok/none/none 2:failed:no-device:out-of-memory/d0+d2,device-error at copy-out; while it ends with no device left
+ends-run-run-11,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1) ; k9 (T3),1:ok/none/none 2:ok/d1:device-error:quarantined:d&f&g/d1,fails k4+k9 / 
+ends-run-run-11,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/none/none 2:ok/d0:out-of-memory:excluded:d&f&g+d1:device-error:quarantined:none/d1,fails k4+k9 / 
+ends-run-run-12,0a79ab6,3,k2 k5 k6,k6 (T3),1:failed:too-many-recoveries:out-of-memory/none 2:failed:too-many-recoveries:out-of-memory/none,fails k6 / 
+ends-run-run-12,f38e3d1,3,k2 k5 k6,none,1:failed:too-many-recoveries:out-of-memory/none 2:failed:too-many-recoveries:out-of-memory/none,fails k6 / 
+ends-run-run-13,0a79ab6,3,k1 k2 k3 k5 k6 k7 k9,k6 (T3) ; k9 (T3),1:ok/d1:out-of-memory:excluded:d&e&f&g/none 2:ok/d1:out-of-memory:excluded:d&f&g/none,fails k6+k9 / 
+ends-run-run-13,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d0:out-of-memory:excluded:d&e&f&g+d1:out-of-memory:excluded:none/none 2:ok/d1:out-of-memory:quarantined:d&f&g/d1,fails k6+k9 / 
+ends-run-run-14,0a79ab6,3,k2 k4 k5 k6 k7,k4 (T1),1:failed:no-device:out-of-memory/d1 2:failed:no-device:device-error/d0+d1,timeout at wait; while it ends with no device left
+ends-run-run-14,f38e3d1,3,k2 k4 k5 k6 k7,none,1:failed:no-device:out-of-memory/d1 2:failed:no-device:device-error/d0+d1,timeout at wait; while it ends with no device left
+ends-run-run-15,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1) ; k6 (T3) ; k7 (T3) ; k9 (T3),1:ok/d0:device-error:quarantined:c&d&e&f&g/d0 2:ok/d2:timeout:quarantined:e&g/d0+d2,fails k4+k6+k7+k9 / 
+ends-run-run-15,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d0:device-error:quarantined:c&d&e&f&g/d0 2:failed:no-device:timeout/d0+d2,fails k4+k6+k7+k9 / 
+ends-run-run-2,0a79ab6,3,k1 k2 k3 k5 k6 k7 k9,k5 (T3) ; k9 (T3),1:ok/d2:out-of-memory:excluded:e&g/none 2:ok/d1:out-of-memory:excluded:c&d&e&f&g/none,fails k5+k9 / 
+ends-run-run-2,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d2:out-of-memory:excluded:e&g/none 2:ok/d1:device-error:quarantined:c&d&e&f&g/d1,fails k5+k9 / 
+ends-run-run-3,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7,k4 (T1),1:failed:too-many-recoveries:timeout/d0+d2 2:ok/none/d0+d2,device-error at free of old work
+ends-run-run-3,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7,none,1:failed:too-many-recoveries:timeout/d0+d2 2:ok/none/d0+d2,device-error at free of old work
+ends-run-run-4,0a79ab6,3,k2 k4 k5 k6 k7,k2 (wait-without-memory),1:failed:too-many-recoveries:timeout/d1 2:failed:too-many-recoveries:timeout/d1+d2,fails k2 / 
+ends-run-run-4,f38e3d1,3,k2 k4 k5 k6 k7,none,1:failed:too-many-recoveries:timeout/d1 2:failed:too-many-recoveries:timeout/d1+d2,fails k2 / 
+ends-run-run-5,0a79ab6,3,k1 k2 k4 k5 k6 k7,none,1:failed:too-many-recoveries:out-of-memory/d1 2:ok/none/d1,device-error at wait of work given up on; while it ends with too many recoveries
+ends-run-run-5,f38e3d1,3,k1 k2 k4 k5 k6 k7,none,1:failed:too-many-recoveries:out-of-memory/d1 2:ok/none/d1,device-error at wait of work given up on; while it ends with too many recoveries
+ends-run-run-6,0a79ab6,3,k1 k2 k4 k5 k6,k4 (T1) ; k5 (T3) ; k6 (T3),1:failed:no-device:out-of-memory/none 2:ok/none/none,out-of-memory at copy-out; while it ends with no device left
+ends-run-run-6,f38e3d1,3,k1 k2 k4 k5 k6 k7,none,1:failed:no-device:out-of-memory/d0 2:ok/none/d0,out-of-memory at copy-out; while it ends with no device left
+ends-run-run-7,0a79ab6,3,k2 k4 k5 k6 k7,k4 (T1),1:failed:too-many-recoveries:device-error/d1 2:failed:too-many-recoveries:device-error/d1+d2,out-of-memory at work; while it ends with too many recoveries
+ends-run-run-7,f38e3d1,3,k2 k4 k5 k6 k7,none,1:failed:too-many-recoveries:device-error/d1 2:failed:too-many-recoveries:device-error/d1+d2,out-of-memory at work; while it ends with too many recoveries
+ends-run-run-8,0a79ab6,3,k2 k4 k5 k6 k7,k4 (T1),1:failed:too-many-recoveries:device-error/d0 2:failed:too-many-recoveries:device-error/d0+d2,device-error at free of work given up on; while it ends with too many recoveries
+ends-run-run-8,f38e3d1,3,k2 k4 k5 k6 k7,none,1:failed:too-many-recoveries:device-error/d0 2:failed:too-many-recoveries:device-error/d0+d2,device-error at free of work given up on; while it ends with too many recoveries
+ends-run-run-9,0a79ab6,3,k2 k4 k5 k6 k7,k4 (T1),1:failed:too-many-recoveries:timeout/d2 2:failed:too-many-recoveries:timeout/d0+d2,out-of-memory at copy-out; while it ends with too many recoveries
+ends-run-run-9,f38e3d1,3,k2 k4 k5 k6 k7,none,1:failed:too-many-recoveries:timeout/d2 2:failed:too-many-recoveries:timeout/d0+d2,out-of-memory at copy-out; while it ends with too many recoveries
+files-not-ready-between-1,0a79ab6,3,k1 k2 k4 k5 k6 k8 k10,k4 (T1) ; k5 (T3) ; k8 (T5 and task-full-report),1:1 2:1 3:1 result.json:3:failed report.txt,fails k4+k5+k8 / 
+files-not-ready-between-1,f38e3d1,3,k1 k2 k4 k5 k6 k8 k10,none,1:1 2:1 3:1 result.json:3:failed report.txt,fails k4+k5+k8 / 
+files-not-ready-between-10,f38e3d1,3,k1 k2 k3 k4 k5 k6 k8 k9 k10,none,1:killed 2:1 3:1 report.txt,no room for result.json where no file was; after a device failed
+files-not-ready-between-11,f38e3d1,3,k1 k2 k3 k5 k6 k7 k8 k9 k10,none,1:killed 2:1 3:killed,killed before write-report where no file was; after a device failed
+files-not-ready-between-12,0a79ab6,3,k2 k4 k5 k6 k8 k10,k4 (T1) ; k8 (T5),1:1 2:1 3:1 result.json:3:failed report.txt report.tmp,not ready where a failure was
+files-not-ready-between-12,f38e3d1,3,k2 k4 k5 k6 k8 k10,none,1:1 2:1 3:1,not ready where a failure was
+files-not-ready-between-13,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k8 k9 k10,k4 (T1) ; k8 (T5),1:killed 2:1 3:0 result.json:3:ok report.txt,killed before rename-report where no file was; after a device failed
+files-not-ready-between-13,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k8 k9 k10,none,1:killed 2:1 3:0 result.json:3:ok report.txt,killed before rename-report where no file was; after a device failed
+files-not-ready-between-2,f38e3d1,3,k1 k2 k3 k5 k6 k8 k9 k10,none,1:1 2:killed 3:killed report.txt,killed before write-result where a failure was
+files-not-ready-between-3,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k8 k9 k10,k4 (T1) ; k5 (T3) ; k6 (T3) ; k8 (T4 and T5) ; k9 (T3),1:1 2:1 3:0 result.json:3:ok report.txt,fails k4+k5+k6+k8+k9 / 
+files-not-ready-between-3,f38e3d1,3,k1 k2 k4 k5 k6 k8 k10,none,1:1 2:1 3:1 result.json:3:failed report.txt,fails k4+k5+k6+k8+k9 / 
+files-not-ready-between-4,f38e3d1,3,k1 k2 k3 k5 k6 k8 k9 k10,none,1:1 2:killed 3:killed report.txt result.tmp,killed before rename-result where a failure was; after a device failed
+files-not-ready-between-5,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k8 k9 k10,none,1:1 2:killed 3:killed report.tmp,killed before rename-report where a failure was; after a device failed
+files-not-ready-between-6,0a79ab6,3,k2 k5 k6 k8 k10,none,1:1 2:killed 3:killed result.json:1:failed report.txt,killed before run where a failure was
+files-not-ready-between-6,f38e3d1,3,k2 k4 k5 k6 k8 k10,none,1:1 2:killed 3:killed,killed before run where a failure was
+files-not-ready-between-7,0a79ab6,3,k1 k2 k3 k4 k5 k6 k8 k9 k10,k4 (T1) ; k5 (T3) ; k8 (T5) ; k9 (T3),1:0 2:1 3:killed result.json:1:ok report.txt,killed before write-result where a result was; after a device failed
+files-not-ready-between-7,f38e3d1,3,k1 k2 k3 k4 k5 k6 k8 k9 k10,none,1:0 2:1 3:killed report.txt,killed before write-result where a result was; after a device failed
+files-not-ready-between-8,0a79ab6,3,k1 k2 k5 k6 k8 k10,none,1:1 2:1 3:killed result.tmp,killed before write-result where no file was; after a device failed
+files-not-ready-between-8,f38e3d1,3,k1 k2 k4 k5 k6 k8 k10,none,1:1 2:1 3:killed report.txt,killed before write-result where no file was; after a device failed
+files-not-ready-between-9,f38e3d1,3,k1 k2 k3 k5 k6 k8 k9 k10,none,1:0 2:killed 3:killed report.txt result.tmp,killed before rename-result where a result was; after a device failed
+files-other-device-last-1,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k8 k9 k10,k4 (T1) ; k5 (T3) ; k6 (T3) ; k9 (T3),1:0 2:killed result.json:2:ok report.txt report.tmp,fails k4+k5+k6+k9 / 
+files-other-device-last-1,f38e3d1,3,k1 k2 k4 k5 k6 k8 k10,none,1:1 2:killed report.tmp,fails k4+k5+k6+k9 / 
+files-other-device-last-2,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k8 k9 k10,k4 (T1) ; k5 (T3) ; k8 (T4) ; k9 (T3),1:0 2:killed result.json:2:ok report.txt report.tmp,device-error at free of work given up on
+files-other-device-last-2,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k8 k9 k10,none,1:1 2:killed report.tmp,device-error at free of work given up on
+files-three-1,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k8 k9 k10,k4 (T1) ; k6 (T3) ; k7 (T3) ; k9 (T3),1:0 2:0 3:0 result.json:3:ok report.txt,fails k4+k6+k7+k9 / 
+files-three-1,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k8 k9 k10,none,1:0 2:0 3:1 result.json:3:failed report.txt,fails k4+k6+k7+k9 / 
+files-three-10,0a79ab6,3,k1 k2 k5 k6 k8 k10,k8 (task-full-report),1:1 2:killed 3:killed result.json:3:ok report.tmp,killed before rename-report where no file was
+files-three-10,f38e3d1,3,k1 k2 k5 k6 k8 k10,none,1:1 2:killed 3:killed report.tmp,killed before rename-report where no file was
+files-three-11,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k8 k9 k10,k4 (T1) ; k8 (T4 and T5),1:0 2:killed 3:1 result.json:2:ok report.txt result.tmp report.tmp,no room for result.json where a failure was
+files-three-11,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k8 k9 k10,none,1:1 2:killed 3:1 report.txt,no room for result.json where a failure was
+files-three-12,0a79ab6,3,k1 k2 k3 k5 k6 k7 k8 k9 k10,k8 (T5),1:0 2:killed 3:killed result.json:1:ok report.txt result.tmp,killed before rename-result where a result was
+files-three-12,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k8 k9 k10,none,1:0 2:killed 3:killed report.txt result.tmp,killed before rename-result where a result was
+files-three-13,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k8 k9 k10,k4 (T1) ; k8 (task-full-report),1:0 2:1 3:1 result.json:3:ok report.txt report.tmp,no room for report.txt where a result was
+files-three-13,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k8 k9 k10,none,1:0 2:1 3:1,no room for report.txt where a result was
+files-three-14,0a79ab6,3,k1 k2 k3 k5 k6 k7 k8 k9 k10,k8 (T5),1:0 2:killed 3:killed result.json:2:ok report.txt report.tmp,killed before write-result where a result was
+files-three-14,f38e3d1,3,k1 k2 k3 k5 k6 k7 k8 k9 k10,none,1:0 2:killed 3:killed report.txt,killed before write-result where a result was
+files-three-15,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k8 k9 k10,k4 (T1),1:killed 2:0 3:0 result.json:3:ok report.txt,killed before rename-result where no file was
+files-three-15,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k8 k9 k10,none,1:killed 2:0 3:0 result.json:3:ok report.txt,killed before rename-result where no file was
+files-three-16,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k8 k9 k10,k4 (T1) ; k8 (T4),1:killed 2:0 3:killed result.json:3:ok report.txt,killed before exit where a failure was
+files-three-16,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k8 k9 k10,none,1:killed 2:1 3:killed result.json:3:failed report.txt,killed before exit where a failure was
+files-three-17,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k8 k9 k10,k4 (T1) ; k8 (T4 and T5),1:0 2:1 3:0 result.json:3:ok report.txt,no room for result.json where a failure was; after a device failed
+files-three-17,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k8 k9 k10,none,1:1 2:1 3:1 result.json:3:failed report.txt,no room for result.json where a failure was; after a device failed
+files-three-18,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k8 k9 k10,k4 (T1) ; k9 (T3),1:0 2:0 3:killed result.json:3:ok report.txt,killed before write-report where a result was; after a device failed
+files-three-18,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k8 k9 k10,none,1:0 2:0 3:killed,killed before write-report where a result was; after a device failed
+files-three-19,0a79ab6,3,k1 k2 k3 k4 k5 k6 k8 k9 k10,k4 (T1) ; k5 (T3) ; k8 (T4) ; k9 (T3),1:killed 2:killed 3:0 result.json:3:ok report.txt,killed before prepare where no file was
+files-three-19,f38e3d1,3,k1 k2 k3 k4 k5 k6 k8 k9 k10,none,1:killed 2:killed 3:1 result.json:3:failed report.txt,killed before prepare where no file was
+files-three-2,0a79ab6,3,k1 k2 k3 k5 k6 k7 k8 k9 k10,k8 (T4),1:1 2:0 3:killed result.json:3:ok report.txt report.tmp,no room for report.txt where no file was; after a device failed
+files-three-2,f38e3d1,3,k1 k2 k3 k5 k6 k7 k8 k9 k10,none,1:1 2:1 3:killed report.tmp,no room for report.txt where no file was; after a device failed
+files-three-20,f38e3d1,3,k1 k2 k4 k5 k6 k8 k10,none,1:killed 2:1 3:killed report.txt,killed before write-result where no file was
+files-three-21,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k8 k9 k10,k4 (T1) ; k8 (T5),1:0 2:1 3:killed result.json:1:ok report.txt result.tmp,no room for result.json where a result was
+files-three-21,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k8 k9 k10,none,1:0 2:1 3:killed,no room for result.json where a result was
+files-three-22,f38e3d1,3,k1 k2 k3 k5 k6 k8 k9 k10,none,1:0 2:killed 3:killed report.tmp,killed before rename-report where a result was
+files-three-23,f38e3d1,3,k1 k2 k3 k5 k6 k7 k8 k9 k10,none,1:killed 2:killed 3:0 result.json:3:ok report.txt,killed before clear-result where no file was
+files-three-24,f38e3d1,3,k1 k2 k4 k5 k6 k8 k10,none,1:killed 2:0 3:killed report.txt,killed before rename-result where no file was; after a device failed
+files-three-25,0a79ab6,3,k1 k2 k5 k6 k8 k10,none,1:0 2:killed 3:killed result.json:3:failed report.txt,killed before exit where a failure was; after a device failed
+files-three-25,f38e3d1,3,k1 k2 k4 k5 k6 k8 k10,none,1:0 2:killed 3:killed result.json:3:failed report.txt,killed before exit where a failure was; after a device failed
+files-three-26,0a79ab6,3,k1 k2 k3 k4 k5 k6 k8 k9 k10,k4 (T1) ; k5 (T3) ; k9 (T3),1:1 2:killed 3:0 result.json:3:ok report.txt,fails k4+k5+k9 / 
+files-three-26,f38e3d1,3,k1 k2 k3 k4 k5 k6 k8 k9 k10,none,1:1 2:killed 3:0 result.json:3:ok report.txt,fails k4+k5+k9 / 
+files-three-3,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k8 k9 k10,k4 (T1) ; k6 (T3) ; k7 (T3) ; k8 (T4) ; k9 (T3),1:0 2:0 3:0 result.json:3:ok report.txt,fails k4+k6+k7+k8+k9 / 
+files-three-3,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k8 k9 k10,none,1:1 2:1 3:1 result.json:3:failed report.txt,fails k4+k6+k7+k8+k9 / 
+files-three-4,0a79ab6,3,k1 k2 k4 k5 k6 k8 k10,k4 (T1) ; k5 (T3),1:1 2:killed 3:0 result.json:3:ok report.txt,fails k4+k5 / 
+files-three-4,f38e3d1,3,k1 k2 k4 k5 k6 k8 k10,none,1:1 2:killed 3:0 result.json:3:ok report.txt,fails k4+k5 / 
+files-three-5,0a79ab6,3,k1 k2 k3 k5 k6 k8 k9 k10,k9 (T3),1:0 2:killed 3:killed result.json:3:ok report.txt,fails k9 / 
+files-three-5,f38e3d1,3,k1 k2 k3 k5 k6 k8 k9 k10,none,1:0 2:killed 3:killed,fails k9 / 
+files-three-6,0a79ab6,3,k1 k2 k3 k4 k5 k6 k8 k9 k10,k4 (T1) ; k5 (T3) ; k8 (T4 and T5) ; k9 (T3),1:0 2:killed 3:killed result.json:1:ok report.txt result.tmp,killed before write-result where a failure was; after a device failed
+files-three-6,f38e3d1,3,k1 k2 k3 k4 k5 k6 k8 k9 k10,none,1:1 2:killed 3:killed report.txt result.tmp,killed before write-result where a failure was; after a device failed
+files-three-7,0a79ab6,3,k1 k2 k3 k5 k6 k8 k9 k10,k8 (T4) ; k9 (T3),1:0 2:1 3:1 result.json:3:ok report.txt report.tmp,no room for report.txt where a failure was
+files-three-7,f38e3d1,3,k1 k2 k3 k5 k6 k8 k9 k10,none,1:1 2:1 3:1,no room for report.txt where a failure was
+files-three-8,0a79ab6,3,k1 k2 k4 k5 k6 k7 k8 k10,k4 (T1) ; k8 (T4),1:0 2:killed 3:0 result.json:3:ok report.txt,killed before write-report where a failure was; after a device failed
+files-three-8,f38e3d1,3,k1 k2 k4 k5 k6 k7 k8 k10,none,1:1 2:killed 3:1 result.json:3:failed report.txt,killed before write-report where a failure was; after a device failed
+files-three-9,f38e3d1,3,k1 k2 k3 k5 k6 k7 k8 k9 k10,none,1:1 2:killed 3:killed,killed before write-report where a failure was
+files-two-1,0a79ab6,2,k1 k2 k3 k4 k5 k6 k7 k8 k9 k10,k4 (T1) ; k8 (T4) ; k9 (T3),1:0 2:0 result.json:2:ok report.txt,fails k4+k8+k9 / 
+files-two-1,f38e3d1,2,k1 k2 k3 k4 k5 k6 k7 k8 k9 k10,none,1:1 2:1 result.json:2:failed report.txt,fails k4+k8+k9 / 
+files-two-2,0a79ab6,3,k1 k2 k3 k4 k5 k6 k7 k8 k9 k10,k4 (T1) ; k8 (T5),1:0 2:1 result.json:1:ok report.txt result.tmp,no room for result.json where a result was; after a device failed
+files-two-2,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k8 k9 k10,none,1:0 2:1 report.txt,no room for result.json where a result was; after a device failed
+files-two-3,0a79ab6,3,k1 k2 k3 k5 k6 k7 k8 k9,none,1:killed 2:killed result.json:2:ok report.txt,killed before exit where a result was; after a device failed
+files-two-3,f38e3d1,3,k1 k2 k3 k4 k5 k6 k7 k8 k9,none,1:killed 2:killed result.json:2:ok report.txt,killed before exit where a result was; after a device failed
+no-faults-one-device-1,0a79ab6,0,k1 k2 k5 k6,none,1:ok/none/none 2:ok/none/none 3:ok/none/none,one-device
+no-faults-one-device-1,f38e3d1,0,k1 k2 k5 k6,none,1:ok/none/none 2:ok/none/none 3:ok/none/none,one-device
+no-faults-restore-between-1,0a79ab6,0,k1 k2 k5 k6,none,1:ok/none/none 2:restored/none/none 3:ok/none/none,restore-between
+no-faults-restore-between-1,f38e3d1,0,k1 k2 k5 k6,none,1:ok/none/none 2:restored/none/none 3:ok/none/none,restore-between
+no-faults-restore-first-1,0a79ab6,0,k1 k2 k5 k6,none,1:restored/none/none 2:ok/none/none,restore-first
+no-faults-restore-first-1,f38e3d1,0,k1 k2 k5 k6,none,1:restored/none/none 2:ok/none/none,restore-first
+no-faults-runs-1,0a79ab6,0,k1 k2 k5 k6,none,1:ok/none/none 2:ok/none/none 3:ok/none/none,runs
+no-faults-runs-1,f38e3d1,0,k1 k2 k5 k6,none,1:ok/none/none 2:ok/none/none 3:ok/none/none,runs
+no-faults-task-not-ready-1,0a79ab6,0,k1 k2 k5 k6 k8 k10,none,1:1 2:0 result.json:2:ok report.txt,task-not-ready
+no-faults-task-not-ready-1,f38e3d1,0,k1 k2 k5 k6 k8 k10,none,1:1 2:0 result.json:2:ok report.txt,task-not-ready
+no-faults-task-of-one-device-1,0a79ab6,0,k1 k2 k5 k6 k8 k10,none,1:0 2:0 result.json:2:ok report.txt,task-of-one-device
+no-faults-task-of-one-device-1,f38e3d1,0,k1 k2 k5 k6 k8 k10,none,1:0 2:0 result.json:2:ok report.txt,task-of-one-device
+no-faults-tasks-1,0a79ab6,0,k1 k2 k5 k6 k8 k10,none,1:0 2:0 result.json:2:ok report.txt,tasks
+no-faults-tasks-1,f38e3d1,0,k1 k2 k5 k6 k8 k10,none,1:0 2:0 result.json:2:ok report.txt,tasks
+no-faults-tasks-2,0a79ab6,0,k1 k2 k5 k6 k8 k10,none,1:0 2:0 result.json:2:ok report.txt,two-queue
+no-faults-tasks-2,f38e3d1,0,k1 k2 k5 k6 k8 k10,none,1:0 2:0 result.json:2:ok report.txt,two-queue
+program-not-ready-between-1,f38e3d1,2,k1 k2 k5 k6 k8 k10,none,1:1 2:killed 3:killed report.txt,killed before clear-result where a failure was
+program-not-ready-between-2,f38e3d1,2,k1 k2 k5 k6 k8 k10,none,1:killed 2:1 3:killed,not ready where a failure was
+program-not-ready-between-3,f38e3d1,2,k1 k2 k5 k6 k8 k10,none,1:killed 2:1 3:killed,not ready where a result was
+program-not-ready-between-4,f38e3d1,2,k1 k2 k5 k6 k8 k10,none,1:1 2:1 3:killed,not ready where no file was
+program-three-1,0a79ab6,3,k1 k2 k5 k6 k8 k10,k8 (T4 and T5),1:1 2:killed 3:killed result.json:2:ok report.txt,killed before run where a failure was
+program-three-1,f38e3d1,3,k1 k2 k5 k6 k8 k10,none,1:1 2:killed 3:killed,killed before run where a failure was
+program-three-10,0a79ab6,3,k1 k2 k5 k6 k8 k10,none,1:killed 2:1 3:killed result.json:3:ok,killed before rename-result where no file was
+program-three-10,f38e3d1,3,k1 k2 k5 k6 k8 k10,none,1:killed 2:1 3:killed,killed before rename-result where no file was
+program-three-11,0a79ab6,2,k1 k2 k5 k6 k8 k10,k8 (T5),1:killed 2:0 3:killed result.json:2:ok report.txt,killed before write-result where a result was
+program-three-11,f38e3d1,2,k1 k2 k5 k6 k8 k10,none,1:killed 2:0 3:killed report.txt,killed before write-result where a result was
+program-three-12,0a79ab6,3,k1 k2 k5 k6 k8 k10,k8 (task-full-report),1:killed 2:killed 3:1 result.json:3:ok report.txt report.tmp,no room for report.txt where a result was
+program-three-12,f38e3d1,3,k1 k2 k5 k6 k8 k10,none,1:killed 2:killed 3:1,no room for report.txt where a result was
+program-three-13,0a79ab6,3,k1 k2 k5 k6 k8 k10,none,1:killed 2:1 3:killed result.tmp,killed before run where no file was
+program-three-13,f38e3d1,3,k1 k2 k5 k6 k8 k10,none,1:killed 2:1 3:killed report.txt,killed before run where no file was
+program-three-14,f38e3d1,3,k1 k2 k5 k6 k8 k10,none,1:killed 2:1 3:killed report.tmp,killed before rename-report where no file was
+program-three-15,f38e3d1,3,k1 k2 k5 k6 k8 k10,none,1:killed 2:1 3:killed,killed before prepare where no file was
+program-three-2,0a79ab6,3,k1 k2 k5 k6 k8 k10,k8 (T4 and T5),1:killed 2:killed 3:1 result.json:2:ok report.txt result.tmp,no room for result.json where a failure was
+program-three-2,f38e3d1,3,k1 k2 k5 k6 k8 k10,none,1:killed 2:killed 3:1 report.txt,no room for result.json where a failure was
+program-three-3,0a79ab6,2,k1 k2 k5 k6 k8 k10,k8 (T4),1:0 2:killed 3:killed result.json:3:ok report.txt report.tmp,killed before prepare where a failure was
+program-three-3,f38e3d1,2,k1 k2 k5 k6 k8 k10,none,1:1 2:killed 3:killed report.tmp,killed before prepare where a failure was
+program-three-4,0a79ab6,3,k1 k2 k5 k6 k8 k10,k8 (T5 and task-full-report),1:1 2:killed 3:killed result.json:2:ok report.txt,killed before run where a result was
+program-three-4,f38e3d1,3,k1 k2 k5 k6 k8 k10,none,1:1 2:killed 3:killed,killed before run where a result was
+program-three-5,0a79ab6,3,k1 k2 k5 k6 k8 k10,k8 (T5),1:killed 2:killed 3:1 result.json:2:ok report.txt result.tmp,no room for result.json where a result was
+program-three-5,f38e3d1,3,k1 k2 k5 k6 k8 k10,none,1:killed 2:killed 3:1 report.txt,no room for result.json where a result was
+program-three-6,0a79ab6,2,k1 k2 k5 k6 k8 k10,k8 (T4 and T5),1:0 2:killed 3:killed result.json:3:ok report.txt report.tmp,killed before write-result where a failure was
+program-three-6,f38e3d1,2,k1 k2 k5 k6 k8 k10,none,1:1 2:killed 3:killed report.tmp,killed before write-result where a failure was
+program-three-7,f38e3d1,2,k1 k2 k5 k6 k8 k10,none,1:0 2:killed 3:killed report.txt,killed before clear-result where a result was
+program-three-8,0a79ab6,2,k1 k2 k5 k6 k8 k10,none,1:0 2:killed 3:killed result.json:3:ok report.txt report.tmp,killed before prepare where a result was
+program-three-8,f38e3d1,2,k1 k2 k5 k6 k8 k10,none,1:0 2:killed 3:killed report.tmp,killed before prepare where a result was
+program-three-9,0a79ab6,3,k1 k2 k5 k6 k8 k10,k8 (T4),1:killed 2:killed 3:1 result.json:3:ok report.txt report.tmp,no room for report.txt where a failure was
+program-three-9,f38e3d1,3,k1 k2 k5 k6 k8 k10,none,1:killed 2:killed 3:1,no room for report.txt where a failure was
+two-devices-run-restore-run-1,0a79ab6,2,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1) ; k9 (T3),1:ok/d1:device-error:quarantined:c&d&e&f&g/d1 2:restored/none/none 3:ok/none/none,fails k4+k9 / 
+two-devices-run-restore-run-1,f38e3d1,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d1:device-error:quarantined:c&d&e&f&g/d1 2:restored/none/none 3:ok/d1:out-of-memory:excluded:none/none,fails k4+k9 / 
+two-devices-run-restore-run-10,0a79ab6,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d1:timeout:quarantined:d&f&g/d1 2:restored/none/none 3:ok/d0:out-of-memory:excluded:none+d1:timeout:quarantined:c&d&f&g/d1,wait of old work; then copy-out
+two-devices-run-restore-run-10,f38e3d1,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d1:timeout:quarantined:d&f&g/d1 2:restored/none/none 3:ok/d0:out-of-memory:excluded:none+d1:timeout:quarantined:c&d&f&g/d1,wait of old work; then copy-out
+two-devices-run-restore-run-11,0a79ab6,2,k1 k2 k3 k5 k6 k7 k9,k5 (T2),1:ok/d2:out-of-memory:quarantined:e&g/d2 2:restored/none/d2 3:ok/none/d2,fails k5 / 
+two-devices-run-restore-run-11,f38e3d1,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d2:out-of-memory:quarantined:e&g/d2 2:restored/none/d2 3:ok/none/d2,fails k5 / 
+two-devices-run-restore-run-12,0a79ab6,2,k1 k2 k3 k4 k5 k6 k7 k9,k6 (T3),1:ok/d0:timeout:quarantined:c&f&g/d0 2:restored/none/d0 3:ok/none/d0,device-error at free of old work in a restore
+two-devices-run-restore-run-12,f38e3d1,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d0:timeout:quarantined:c&f&g/d0 2:restored/none/d0 3:ok/none/d0,device-error at free of old work in a restore
+two-devices-run-restore-run-13,0a79ab6,2,k1 k2 k3 k4 k5 k6 k7 k9,k6 (T3),1:ok/d1:timeout:quarantined:d&f&g/d1 2:restored/none/none 3:ok/none/none,out-of-memory at free of old work in a restore
+two-devices-run-restore-run-13,f38e3d1,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d1:timeout:quarantined:d&f&g/d1 2:restored/none/none 3:ok/none/none,out-of-memory at free of old work in a restore
+two-devices-run-restore-run-14,0a79ab6,2,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1),1:ok/d1:timeout:quarantined:d&f&g/d1 2:restored/none/none 3:ok/d0:timeout:quarantined:none+d1:timeout:quarantined:c&d&f&g/d0+d1,wait of old work; then wait
+two-devices-run-restore-run-14,f38e3d1,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d1:timeout:quarantined:d&f&g/d1 2:restored/none/none 3:ok/d0:timeout:quarantined:none+d1:timeout:quarantined:c&d&f&g/d0+d1,wait of old work; then wait
+two-devices-run-restore-run-15,0a79ab6,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d0:timeout:quarantined:none+d2:timeout:quarantined:c&e&f&g/d0+d2 2:restored/none/d0+d2 3:ok/none/d0+d2,wait of old work; then wait of old work
+two-devices-run-restore-run-15,f38e3d1,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d0:timeout:quarantined:none+d2:timeout:quarantined:c&e&f&g/d0+d2 2:restored/none/d0+d2 3:ok/none/d0+d2,wait of old work; then wait of old work
+two-devices-run-restore-run-16,0a79ab6,2,k1 k2 k3 k5 k6 k7 k9,k9 (T3),1:ok/d1:device-error:quarantined:c&d&e&f&g/d1 2:restored/none/none 3:ok/none/none,fails k9 / 
+two-devices-run-restore-run-16,f38e3d1,2,k1 k2 k3 k5 k6 k7 k9,none,1:ok/d1:device-error:quarantined:c&d&e&f&g/d1 2:restored/none/none 3:ok/d1:out-of-memory:excluded:none/none,fails k9 / 
+two-devices-run-restore-run-17,0a79ab6,2,k1 k2 k3 k4 k5 k6 k7 k9,k2 (wait-without-memory) ; k4 (T1),1:ok/d1:timeout:quarantined:d&f&g/d1 2:restored/none/none 3:ok/d1:timeout:quarantined:d&f&g/d1,fails k2+k4 / 
+two-devices-run-restore-run-17,f38e3d1,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d1:timeout:quarantined:d&f&g/d1 2:restored/none/none 3:ok/d1:timeout:quarantined:d&f&g/d1,fails k2+k4 / 
+two-devices-run-restore-run-18,0a79ab6,2,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1) ; k5 (T3) ; k9 (T3),1:ok/d1:device-error:quarantined:c&d&e&f&g/d1 2:restored/none/none 3:ok/none/none,fails k4+k5+k9 / 
+two-devices-run-restore-run-18,f38e3d1,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d1:device-error:quarantined:c&d&e&f&g/d1 2:restored/none/none 3:ok/d1:device-error:quarantined:none/d1,fails k4+k5+k9 / 
+two-devices-run-restore-run-19,0a79ab6,2,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1) ; k6 (T3),1:ok/d0:device-error:quarantined:c&f&g/d0 2:restored/none/d0 3:ok/none/d0,timeout at free of work given up on
+two-devices-run-restore-run-19,f38e3d1,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d0:device-error:quarantined:c&f&g/d0 2:restored/none/d0 3:ok/none/d0,timeout at free of work given up on
+two-devices-run-restore-run-2,0a79ab6,2,k1 k2 k3 k5 k6 k7 k9,k5 (T3) ; k9 (T3),1:ok/d0:out-of-memory:excluded:c&d&e&f&g/none 2:restored/none/none 3:ok/none/none,fails k5+k9 / 
+two-devices-run-restore-run-2,f38e3d1,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d0:out-of-memory:excluded:c&d&e&f&g/none 2:restored/none/none 3:ok/d0:device-error:quarantined:none/d0,fails k5+k9 / 
+two-devices-run-restore-run-20,0a79ab6,2,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1),1:ok/d0:device-error:quarantined:none+d2:device-error:quarantined:c&e&f&g/d0+d2 2:restored/none/d0+d2 3:ok/none/d0+d2,work; then work
+two-devices-run-restore-run-20,f38e3d1,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d0:device-error:quarantined:none+d2:device-error:quarantined:c&e&f&g/d0+d2 2:restored/none/d0+d2 3:ok/none/d0+d2,work; then work
+two-devices-run-restore-run-21,0a79ab6,2,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1),1:ok/d0:device-error:quarantined:none+d1:out-of-memory:excluded:c&d&f&g/d0 2:restored/none/d0 3:ok/none/d0,copy-out; then work
+two-devices-run-restore-run-21,f38e3d1,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d0:device-error:quarantined:none+d1:out-of-memory:excluded:c&d&f&g/d0 2:restored/none/d0 3:ok/none/d0,copy-out; then work
+two-devices-run-restore-run-22,0a79ab6,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d0:device-error:quarantined:c&f&g/d0 2:restored/none/d0 3:ok/none/d0,device-error at wait of work given up on
+two-devices-run-restore-run-22,f38e3d1,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d0:device-error:quarantined:c&f&g/d0 2:restored/none/d0 3:ok/none/d0,device-error at wait of work given up on
+two-devices-run-restore-run-23,0a79ab6,2,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1),1:ok/d1:device-error:quarantined:d&f&g/d1 2:restored/none/none 3:ok/none/none,device-error at work of work given up on
+two-devices-run-restore-run-23,f38e3d1,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d1:device-error:quarantined:d&f&g/d1 2:restored/none/none 3:ok/none/none,device-error at work of work given up on
+two-devices-run-restore-run-24,0a79ab6,2,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1),1:ok/d0:timeout:quarantined:c&f&g/d0 2:restored/none/d0 3:ok/none/d0,out-of-memory at work of work given up on
+two-devices-run-restore-run-24,f38e3d1,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d0:timeout:quarantined:c&f&g/d0 2:restored/none/d0 3:ok/none/d0,out-of-memory at work of work given up on
+two-devices-run-restore-run-25,0a79ab6,2,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1),1:ok/d1:device-error:quarantined:none+d2:out-of-memory:excluded:d&e&f&g/d1 2:restored/none/none 3:ok/none/none,submit; then work
+two-devices-run-restore-run-25,f38e3d1,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d1:device-error:quarantined:none+d2:out-of-memory:excluded:d&e&f&g/d1 2:restored/none/none 3:ok/none/none,submit; then work
+two-devices-run-restore-run-26,0a79ab6,2,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1),1:ok/d0:out-of-memory:excluded:c&e&f&g+d2:device-error:quarantined:none/d2 2:restored/none/d2 3:ok/none/d2,copy-in; then work
+two-devices-run-restore-run-26,f38e3d1,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d0:out-of-memory:excluded:c&e&f&g+d2:device-error:quarantined:none/d2 2:restored/none/d2 3:ok/none/d2,copy-in; then work
+two-devices-run-restore-run-27,0a79ab6,2,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1),1:ok/d1:out-of-memory:excluded:none+d2:timeout:quarantined:d&e&f&g/d2 2:restored/none/d2 3:ok/none/d2,submit; then copy-out
+two-devices-run-restore-run-27,f38e3d1,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d1:out-of-memory:excluded:none+d2:timeout:quarantined:d&e&f&g/d2 2:restored/none/d2 3:ok/none/d2,submit; then copy-out
+two-devices-run-restore-run-28,0a79ab6,2,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1),1:ok/d1:out-of-memory:excluded:none+d2:device-error:quarantined:d&e&f&g/d2 2:restored/none/d2 3:ok/none/d2,work; then copy-out
+two-devices-run-restore-run-28,f38e3d1,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d1:out-of-memory:excluded:none+d2:device-error:quarantined:d&e&f&g/d2 2:restored/none/d2 3:ok/none/d2,work; then copy-out
+two-devices-run-restore-run-29,0a79ab6,2,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1),1:ok/d1:device-error:quarantined:none+d2:out-of-memory:excluded:d&e&f&g/d1 2:restored/none/none 3:ok/none/none,copy-in; then copy-out
+two-devices-run-restore-run-29,f38e3d1,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d1:device-error:quarantined:none+d2:out-of-memory:excluded:d&e&f&g/d1 2:restored/none/none 3:ok/none/none,copy-in; then copy-out
+two-devices-run-restore-run-3,0a79ab6,2,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T7),1:ok/d1:timeout:quarantined:d&f&g/d1 2:restored/none/none 3:ok/d1:device-error:quarantined:d&e&f&g/d1,fails k4 / k4
+two-devices-run-restore-run-3,f38e3d1,2,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T7),1:ok/d1:timeout:quarantined:d&f&g/d1 2:restored/none/none 3:ok/d1:device-error:quarantined:d&e&f&g/d1,fails k4 / k4
+two-devices-run-restore-run-30,0a79ab6,2,k1 k2 k3 k5 k6 k7 k9,none,1:ok/none/none 2:restored/none/none 3:ok/d0:out-of-memory:excluded:none+d2:out-of-memory:excluded:c&e&f&g/none,copy-out; then copy-out
+two-devices-run-restore-run-30,f38e3d1,2,k1 k2 k3 k5 k6 k7 k9,none,1:ok/none/none 2:restored/none/none 3:ok/d0:out-of-memory:excluded:none+d2:out-of-memory:excluded:c&e&f&g/none,copy-out; then copy-out
+two-devices-run-restore-run-31,0a79ab6,2,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1) ; k5 (T3) ; k6 (T3) ; k9 (T3),1:ok/d1:out-of-memory:excluded:d&f&g/none 2:restored/none/none 3:ok/none/none,device-error at free of work given up on
+two-devices-run-restore-run-31,f38e3d1,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d1:out-of-memory:quarantined:d&f&g/d1 2:restored/none/none 3:ok/none/none,device-error at free of work given up on
+two-devices-run-restore-run-32,0a79ab6,2,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1) ; k6 (T3),1:ok/d2:timeout:quarantined:e&g/d2 2:restored/none/d2 3:ok/none/d2,out-of-memory at free of work given up on
+two-devices-run-restore-run-32,f38e3d1,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d2:timeout:quarantined:e&g/d2 2:restored/none/d2 3:ok/none/d2,out-of-memory at free of work given up on
+two-devices-run-restore-run-33,0a79ab6,2,k1 k2 k3 k5 k6 k7 k9,k5 (T3) ; k6 (T3) ; k9 (T3),1:ok/d1:out-of-memory:excluded:d&f&g/none 2:restored/none/none 3:ok/none/none,fails k5+k6+k9 / 
+two-devices-run-restore-run-33,f38e3d1,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d0:device-error:quarantined:d&f&g+d1:out-of-memory:excluded:none/d0 2:restored/none/d0 3:ok/none/d0,fails k5+k6+k9 / 
+two-devices-run-restore-run-34,0a79ab6,2,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1),1:ok/d1:device-error:quarantined:none+d2:device-error:quarantined:d&e&f&g/d1+d2 2:restored/none/d2 3:ok/none/d2,wait; then work
+two-devices-run-restore-run-34,f38e3d1,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d1:device-error:quarantined:none+d2:device-error:quarantined:d&e&f&g/d1+d2 2:restored/none/d2 3:ok/none/d2,wait; then work
+two-devices-run-restore-run-35,0a79ab6,2,k1 k2 k3 k5 k6 k7 k9,none,1:ok/d1:out-of-memory:excluded:none+d2:out-of-memory:excluded:d&e&f&g/none 2:restored/none/none 3:ok/none/none,work; then wait
+two-devices-run-restore-run-35,f38e3d1,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d1:out-of-memory:excluded:none+d2:out-of-memory:quarantined:d&e&f&g/d2 2:restored/none/d2 3:ok/none/d2,work; then wait
+two-devices-run-restore-run-36,0a79ab6,2,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1),1:ok/d0:device-error:quarantined:none+d2:timeout:quarantined:c&e&f&g/d0+d2 2:restored/none/d0+d2 3:ok/none/d0+d2,copy-out; then wait
+two-devices-run-restore-run-36,f38e3d1,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d0:device-error:quarantined:none+d2:timeout:quarantined:c&e&f&g/d0+d2 2:restored/none/d0+d2 3:ok/none/d0+d2,copy-out; then wait
+two-devices-run-restore-run-37,0a79ab6,2,k1 k2 k3 k5 k6 k7 k9,k6 (T3) ; k7 (T3) ; k9 (T3),1:ok/d2:out-of-memory:excluded:c&d&e&f&g/none 2:restored/none/none 3:ok/none/none,reserve; then free
+two-devices-run-restore-run-37,f38e3d1,2,k1 k2 k3 k5 k6 k7 k9,none,1:ok/d0:out-of-memory:excluded:c&d&e&f&g+d2:out-of-memory:excluded:none/none 2:restored/none/none 3:ok/none/none,reserve; then free
+two-devices-run-restore-run-38,0a79ab6,2,k1 k2 k3 k5 k6 k7 k9,none,1:ok/d0:out-of-memory:excluded:c&e&f&g+d2:out-of-memory:excluded:none/none 2:restored/none/none 3:ok/none/none,submit; then wait
+two-devices-run-restore-run-38,f38e3d1,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d0:out-of-memory:quarantined:c&e&f&g+d2:out-of-memory:excluded:none/d0 2:restored/none/d0 3:ok/none/d0,submit; then wait
+two-devices-run-restore-run-39,0a79ab6,2,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1),1:ok/d0:out-of-memory:excluded:c&e&f&g+d2:device-error:quarantined:none/d2 2:restored/none/d2 3:ok/none/d2,copy-in; then wait
+two-devices-run-restore-run-39,f38e3d1,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d0:out-of-memory:quarantined:c&e&f&g+d2:device-error:quarantined:none/d0+d2 2:restored/none/d0+d2 3:ok/none/d0+d2,copy-in; then wait
+two-devices-run-restore-run-4,0a79ab6,2,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1),1:ok/d1:timeout:quarantined:d&f&g/d1 2:restored/none/none 3:ok/d0:device-error:quarantined:c&d&e&f&g+d1:timeout:quarantined:c&d&e&f&g/d0+d1,wait of old work; then copy-in
+two-devices-run-restore-run-4,f38e3d1,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d1:timeout:quarantined:d&f&g/d1 2:restored/none/none 3:ok/d0:device-error:quarantined:c&d&e&f&g+d1:timeout:quarantined:c&d&e&f&g/d0+d1,wait of old work; then copy-in
+two-devices-run-restore-run-40,0a79ab6,2,k1 k2 k3 k4 k5 k6 k9,k4 (T1) ; k5 (T3) ; k6 (T3) ; k9 (T3),1:ok/none/none 2:restored/none/none 3:ok/none/none,free; then free
+two-devices-run-restore-run-40,f38e3d1,2,k1 k2 k3 k4 k5 k6 k9,none,1:ok/d0:out-of-memory:excluded:none+d1:timeout:quarantined:none/d1 2:restored/none/none 3:ok/none/none,free; then free
+two-devices-run-restore-run-41,0a79ab6,2,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1) ; k6 (T3) ; k7 (T3) ; k9 (T3),1:ok/d0:timeout:quarantined:c&f&g/d0 2:restored/none/d0 3:ok/none/d0,copy-out; then free
+two-devices-run-restore-run-41,f38e3d1,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d0:timeout:quarantined:none+d1:out-of-memory:excluded:c&f&g/d0 2:restored/none/d0 3:ok/none/d0,copy-out; then free
+two-devices-run-restore-run-42,0a79ab6,2,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1),1:ok/d0:out-of-memory:excluded:none+d1:timeout:quarantined:c&d&f&g/d1 2:restored/none/none 3:ok/none/none,wait; then copy-out
+two-devices-run-restore-run-42,f38e3d1,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d0:out-of-memory:quarantined:none+d1:timeout:quarantined:c&d&f&g/d0+d1 2:restored/none/d0 3:ok/none/d0,wait; then copy-out
+two-devices-run-restore-run-43,0a79ab6,2,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1) ; k5 (T3) ; k6 (T3) ; k9 (T3),1:ok/d2:device-error:quarantined:e&f&g/d2 2:restored/none/d2 3:ok/none/d2,copy-in; then free
+two-devices-run-restore-run-43,f38e3d1,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d1:device-error:quarantined:e&f&g+d2:device-error:quarantined:none/d1+d2 2:restored/none/d2 3:ok/none/d2,copy-in; then free
+two-devices-run-restore-run-44,0a79ab6,2,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1) ; k5 (T3) ; k6 (T3) ; k9 (T3),1:ok/d1:out-of-memory:excluded:d&f&g/none 2:restored/none/none 3:ok/none/none,work; then free
+two-devices-run-restore-run-44,f38e3d1,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d1:out-of-memory:excluded:none+d2:device-error:quarantined:d&f&g/d2 2:restored/none/d2 3:ok/none/d2,work; then free
+two-devices-run-restore-run-45,0a79ab6,2,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1) ; k6 (T3) ; k9 (T3),1:ok/none/none 2:restored/none/none 3:ok/d0:device-error:quarantined:c&f&g/d0,fails k4+k6+k9 / 
+two-devices-run-restore-run-45,f38e3d1,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d0:out-of-memory:excluded:none/none 2:restored/none/none 3:ok/d0:device-error:quarantined:c&f&g/d0,fails k4+k6+k9 / 
+two-devices-run-restore-run-46,0a79ab6,2,k1 k2 k3 k5 k6 k7 k9,k6 (T3) ; k9 (T3),1:ok/d0:out-of-memory:excluded:c&d&e&f&g/none 2:restored/none/none 3:ok/none/none,fails k6+k9 / 
+two-devices-run-restore-run-46,f38e3d1,2,k1 k2 k3 k5 k6 k7 k9,none,1:ok/d0:out-of-memory:excluded:c&d&e&f&g+d2:out-of-memory:excluded:none/none 2:restored/none/none 3:ok/none/none,fails k6+k9 / 
+two-devices-run-restore-run-47,0a79ab6,2,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1),1:ok/d1:device-error:quarantined:d&e&f&g+d2:timeout:quarantined:none/d1+d2 2:restored/none/d2 3:ok/none/d2,timeout at submit
+two-devices-run-restore-run-47,f38e3d1,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d1:device-error:quarantined:d&e&f&g+d2:timeout:quarantined:none/d1+d2 2:restored/none/d2 3:ok/none/d2,timeout at submit
+two-devices-run-restore-run-48,0a79ab6,2,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1) ; k5 (T3) ; k6 (T3) ; k9 (T3),1:ok/d0:timeout:quarantined:c&f&g/d0 2:restored/none/d0 3:ok/none/d0,wait; then free
+two-devices-run-restore-run-48,f38e3d1,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d0:timeout:quarantined:none+d2:device-error:quarantined:c&f&g/d0+d2 2:restored/none/d0+d2 3:ok/none/d0+d2,wait; then free
+two-devices-run-restore-run-49,0a79ab6,2,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1),1:ok/d1:timeout:quarantined:d&f&g/d1 2:restored/none/none 3:ok/d0:out-of-memory:excluded:c&d&e&f&g/none,out-of-memory at copy-in
+two-devices-run-restore-run-49,f38e3d1,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d1:timeout:quarantined:d&f&g/d1 2:restored/none/none 3:ok/d0:out-of-memory:excluded:c&d&e&f&g/none,out-of-memory at copy-in
+two-devices-run-restore-run-5,0a79ab6,2,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1),1:ok/d1:timeout:quarantined:d&f&g/d1 2:restored/none/none 3:ok/d0:device-error:quarantined:c&d&e&f&g+d1:timeout:quarantined:c&d&e&f&g/d0+d1,wait of old work; then submit
+two-devices-run-restore-run-5,f38e3d1,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d1:timeout:quarantined:d&f&g/d1 2:restored/none/none 3:ok/d0:device-error:quarantined:c&d&e&f&g+d1:timeout:quarantined:c&d&e&f&g/d0+d1,wait of old work; then submit
+two-devices-run-restore-run-6,0a79ab6,2,k1 k2 k3 k4 k5 k6 k7 k9,k4 (T1),1:ok/d1:timeout:quarantined:d&f&g/d1 2:restored/none/none 3:ok/d0:device-error:quarantined:none+d1:timeout:quarantined:c&d&f&g/d0+d1,wait of old work; then work
+two-devices-run-restore-run-6,f38e3d1,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d1:timeout:quarantined:d&f&g/d1 2:restored/none/none 3:ok/d0:device-error:quarantined:none+d1:timeout:quarantined:c&d&f&g/d0+d1,wait of old work; then work
+two-devices-run-restore-run-7,0a79ab6,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d1:timeout:quarantined:d&f&g/d1 2:restored/none/none 3:ok/none/none,device-error at work of old work in a restore
+two-devices-run-restore-run-7,f38e3d1,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d1:timeout:quarantined:d&f&g/d1 2:restored/none/none 3:ok/none/none,device-error at work of old work in a restore
+two-devices-run-restore-run-8,0a79ab6,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d2:timeout:quarantined:e&g/d2 2:restored/none/d2 3:ok/none/d2,out-of-memory at work of old work in a restore
+two-devices-run-restore-run-8,f38e3d1,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d2:timeout:quarantined:e&g/d2 2:restored/none/d2 3:ok/none/d2,out-of-memory at work of old work in a restore
+two-devices-run-restore-run-9,0a79ab6,2,k1 k2 k3 k4 k5 k6 k7 k9,k6 (T3),1:ok/d2:timeout:quarantined:e&g/d2 2:restored/none/d2 3:ok/none/d2,timeout at free of old work in a restore
+two-devices-run-restore-run-9,f38e3d1,2,k1 k2 k3 k4 k5 k6 k7 k9,none,1:ok/d2:timeout:quarantined:e&g/d2 2:restored/none/d2 3:ok/none/d2,timeout at free of old work in a restore
