@@ -1,0 +1,32 @@
+command 1 task d1 ready
+file remove result.json absent
+file remove report.txt absent
+file remove result.json absent
+file remove report.txt absent
+file open graph ok
+file create out ok
+file open report.tmp ok
+file write report.tmp ok
+file rename report.tmp ok
+file open result.tmp ok
+file write result.tmp ok
+file rename result.tmp ok
+exit 0
+found result.json 1 ok c=40020000,400a2000,40124000,401a6000;g=411b33a0,4123d88a,412c7d74,4135225e
+found report.txt 1 ran
+command 2 task d0+d1+d2 ready
+file remove result.json ok
+file remove report.txt ok
+file remove result.json absent
+file remove report.txt absent
+file open graph ok
+file create out there
+file open report.tmp ok
+file write report.tmp ok
+file rename report.tmp ok
+file open result.tmp ok
+file write result.tmp ok
+file rename result.tmp ok
+exit 0
+found result.json 2 ok c=40020000,400a2000,40124000,401a6000;g=411b33a0,4123d88a,412c7d74,4135225e
+found report.txt 2 ran

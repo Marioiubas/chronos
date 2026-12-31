@@ -1,0 +1,43 @@
+command 1 run d0+d1+d2
+plan
+call d0 reserve b1 ok
+call d0 reserve b2 ok
+call d0 reserve b3 ok
+call d1 reserve b1 ok
+call d1 reserve b2 ok
+call d0 copy-in b1 ok
+call d0 copy-in b2 ok
+call d0 submit t1 c b1+b2 b3 ok
+call d0 submit t2 t b3 b1 ok
+call d1 copy-in b1 ok
+call d1 submit t1 s b1 b2 ok
+call d0 wait t1 ok
+call d0 wait t2 ok
+call d1 wait t1 refused timeout:1
+call d1 abandon t1 ok
+call d0 copy-out b1 40958800,409dd880,40a62900,40ae7980 ok
+call d0 free b3 ok
+call d0 free b1 ok
+call d0 free b2 ok
+call d1 wait t1 refused timeout:1
+ended d1 too-many-recoveries timeout:1
+command 2 run d0+d1+d2
+plan
+call d1 wait t1 refused timeout:1
+call d0 reserve b4 ok
+call d0 reserve b5 ok
+call d0 reserve b6 ok
+call d0 copy-in b4 ok
+call d0 copy-in b5 ok
+call d0 submit t3 c b4+b5 b6 ok
+call d0 submit t4 t b6 b4 ok
+call d0 submit t5 s b5 b6 ok
+call d0 wait t3 ok
+call d0 wait t4 ok
+call d0 wait t5 ok
+call d0 copy-out b4 40958800,409dd880,40a62900,40ae7980 ok
+call d0 free b5 ok
+call d0 free b6 ok
+call d0 free b4 ok
+output t 40958800,409dd880,40a62900,40ae7980
+ended d1 ok

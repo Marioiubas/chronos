@@ -1,0 +1,92 @@
+command 1 task d0+d1 ready
+file remove result.json absent
+file remove report.txt absent
+file remove result.json absent
+file remove report.txt absent
+file open graph ok
+file create out ok
+plan
+call d0 reserve b1 ok
+call d0 reserve b2 ok
+call d0 reserve b3 ok
+call d1 reserve b1 ok
+call d1 reserve b2 ok
+call d1 reserve b3 ok
+call d0 copy-in b1 ok
+call d0 submit t1 c b1 b2 ok
+call d0 wait t1 ok
+call d0 copy-in b1 ok
+call d0 submit t2 d b2+b1 b3 ok
+call d0 submit t3 e b3 b1 ok
+call d1 copy-in b1 ok
+call d1 submit t1 f b1 b2 ok
+call d0 wait t2 ok
+call d0 wait t3 ok
+call d0 copy-out b1 4099ec60,40a27f26,40ab11ec,40b3a4b2 ok
+call d1 wait t1 ok
+call d1 copy-in b1 ok
+call d1 submit t2 g b1+b2 b3 ok
+call d1 wait t2 ok
+call d1 copy-out b3 40faf2d8,4104388a,410af7a9,4111b6c8 ok
+call d1 free b3 ok
+call d1 free b1 ok
+call d0 free b1 ok
+call d0 free b2 ok
+call d0 free b3 ok
+call d1 free b2 ok
+file open report.tmp ok
+file write report.tmp ok
+file rename report.tmp ok
+file open result.tmp ok
+file write result.tmp ok
+file rename result.tmp ok
+ended none ok
+exit 0
+found result.json 1 ok g=40faf2d8,4104388a,410af7a9,4111b6c8
+found report.txt 1 ran
+command 2 task d0+d1 ready
+file remove result.json ok
+file remove report.txt ok
+file remove result.json absent
+file remove report.txt absent
+file open graph ok
+file create out there
+plan
+call d0 reserve b1 ok
+call d0 reserve b2 ok
+call d0 reserve b3 ok
+call d1 reserve b1 ok
+call d1 reserve b2 ok
+call d1 reserve b3 ok
+call d0 copy-in b1 ok
+call d0 submit t1 c b1 b2 ok
+call d0 wait t1 ok
+call d0 copy-in b1 ok
+call d0 submit t2 d b2+b1 b3 ok
+call d0 submit t3 e b3 b1 ok
+call d1 copy-in b1 ok
+call d1 submit t1 f b1 b2 ok
+call d0 wait t2 ok
+call d0 wait t3 ok
+call d0 copy-out b1 4099ec60,40a27f26,40ab11ec,40b3a4b2 ok
+call d1 wait t1 ok
+call d1 copy-in b1 ok
+call d1 submit t2 g b1+b2 b3 ok
+call d1 wait t2 ok
+call d1 copy-out b3 40faf2d8,4104388a,410af7a9,4111b6c8 ok
+call d1 free b2 ok
+call d0 free b2 ok
+call d1 free b1 ok
+call d1 free b3 ok
+call d0 free b3 ok
+call d0 free b1 ok
+file open report.tmp ok
+file write report.tmp ok
+file rename report.tmp ok
+file open result.tmp ok
+file write result.tmp ok
+file rename result.tmp ok
+ended none ok
+exit 0
+found result.json 2 ok g=40faf2d8,4104388a,410af7a9,4111b6c8
+found report.txt 2 ran

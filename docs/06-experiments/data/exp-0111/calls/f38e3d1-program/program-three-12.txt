@@ -1,0 +1,40 @@
+command 1 task d0+d1 ready
+file remove result.json absent
+file remove report.txt absent
+file remove result.json absent
+file remove report.txt absent
+file open graph ok
+file create out ok
+file open report.tmp ok
+file write report.tmp ok
+file rename report.tmp ok
+killed write-result
+found report.txt 1 ran
+command 2 task d0+d1 ready
+file remove result.json absent
+file remove report.txt ok
+file remove result.json absent
+file remove report.txt absent
+file open graph ok
+file create out there
+file open report.tmp ok
+file write report.tmp ok
+file rename report.tmp ok
+file open result.tmp ok
+file write result.tmp ok
+file rename result.tmp ok
+killed exit
+found result.json 2 ok g=40faf2d8,4104388a,410af7a9,4111b6c8
+found report.txt 2 ran
+command 3 task d0+d1 ready
+file remove result.json ok
+file remove report.txt ok
+file remove result.json absent
+file remove report.txt absent
+file open graph ok
+file create out there
+file open report.tmp ok
+file write report.tmp full
+file remove report.tmp ok
+said error: io: write /tmp/claude-0/s/881417319849/scratchpad/k4/f38e3d1-program/runs/program-three-12-program/1/out/report.tmp: No space left on device (os error 28)
+exit 1

@@ -1,0 +1,134 @@
+command 1 task d0+d1 ready
+file open graph ok
+file create out ok
+plan
+call d0 reserve b1 ok
+call d0 reserve b2 ok
+call d0 reserve b3 ok
+call d1 reserve b1 ok
+call d1 reserve b2 ok
+call d0 copy-in b1 ok
+call d0 copy-in b2 ok
+call d0 submit t1 c b1+b2 b3 ok
+call d1 copy-in b1 ok
+call d1 submit t1 d b1 b2 ok
+call d1 wait t1 ok
+call d1 copy-out b2 7f800000,7f800000,7f800000,7f800000 ok
+call d0 wait t1 failed device-error:1
+call d1 free b1 ok
+call d1 free b2 ok
+plan
+call d1 reserve b4 ok
+call d1 reserve b5 ok
+call d1 reserve b6 ok
+call d1 copy-in b4 ok
+call d1 copy-in b5 ok
+call d1 submit t2 c b4+b5 b6 ok
+call d1 wait t2 ok
+call d1 copy-in b4 ok
+call d1 submit t3 e b6+b4 b5 ok
+call d1 wait t3 ok
+call d1 copy-out b6 40910000,40991000,40a12000,40a93000 ok
+call d1 copy-out b5 7f800000,7f800000,7f800000,7f800000 ok
+call d1 free b5 ok
+call d1 free b4 ok
+call d1 free b6 ok
+call d0 free b2 ok
+call d0 free b1 ok
+call d0 free b3 ok
+file open result.tmp ok
+file write result.tmp ok
+file rename result.tmp ok
+file open report.tmp ok
+file write report.tmp ok
+file rename report.tmp ok
+event d0 device-error:1 quarantined c&e
+ended d0 ok
+exit 0
+found result.json 1 ok c=40910000,40991000,40a12000,40a93000;e=null,null,null,null
+found report.txt 1 ran
+command 2 task d0+d1 ready
+file open graph ok
+file create out there
+plan
+call d0 reserve b1 ok
+call d0 reserve b2 ok
+call d0 reserve b3 ok
+call d1 reserve b1 ok
+call d1 reserve b2 ok
+call d0 copy-in b1 ok
+call d0 copy-in b2 ok
+call d0 submit t1 c b1+b2 b3 ok
+call d1 copy-in b1 ok
+call d1 submit t1 d b1 b2 ok
+call d1 wait t1 ok
+call d1 copy-out b2 7f800000,7f800000,7f800000,7f800000 ok
+call d0 wait t1 ok
+call d0 copy-in b1 ok
+call d0 submit t2 e b3+b1 b2 ok
+call d0 wait t2 ok
+call d0 copy-out b3 40910000,40991000,40a12000,40a93000 ok
+call d0 copy-out b2 7f800000,7f800000,7f800000,7f800000 ok
+call d0 free b1 ok
+call d0 free b3 ok
+call d0 free b2 ok
+call d1 free b1 ok
+call d1 free b2 ok
+file open result.tmp ok
+file write result.tmp ok
+file rename result.tmp ok
+file open report.tmp ok
+file write report.tmp ok
+file rename report.tmp ok
+ended none ok
+exit 0
+found result.json 2 ok c=40910000,40991000,40a12000,40a93000;e=null,null,null,null
+found report.txt 2 ran
+command 3 task d0+d1 ready
+file open graph ok
+file create out there
+plan
+call d0 reserve b1 ok
+call d0 reserve b2 ok
+call d0 reserve b3 ok
+call d1 reserve b1 ok
+call d1 reserve b2 ok
+call d0 copy-in b1 ok
+call d0 copy-in b2 ok
+call d0 submit t1 c b1+b2 b3 ok
+call d1 copy-in b1 ok
+call d1 submit t1 d b1 b2 ok
+call d1 wait t1 ok
+call d1 copy-out b2 none refused device-error:2
+call d0 wait t1 ok
+call d0 copy-out b3 40910000,40991000,40a12000,40a93000 ok
+call d0 free b2 refused out-of-memory:3
+call d0 free b1 ok
+call d0 free b3 ok
+plan
+call d0 reserve b5 ok
+call d0 reserve b6 ok
+call d0 reserve b7 ok
+call d0 copy-in b5 ok
+call d0 submit t2 d b5 b6 ok
+call d0 wait t2 ok
+call d0 copy-in b5 ok
+call d0 submit t3 e b5+b6 b7 ok
+call d0 wait t3 ok
+call d0 copy-out b7 7f800000,7f800000,7f800000,7f800000 ok
+call d0 free b5 ok
+call d0 free b6 ok
+call d0 free b7 ok
+call d1 free b1 ok
+call d1 free b2 ok
+file open result.tmp ok
+file write result.tmp ok
+file rename result.tmp ok
+file open report.tmp ok
+file write report.tmp ok
+file rename report.tmp ok
+event d1 device-error:2 quarantined d&e
+ended d1 ok
+exit 0
+found result.json 3 ok c=40910000,40991000,40a12000,40a93000;e=null,null,null,null
+found report.txt 3 ran

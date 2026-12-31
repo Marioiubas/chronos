@@ -1,0 +1,62 @@
+command 1 run d0+d1
+plan
+call d0 reserve b1 ok
+call d0 reserve b2 ok
+call d0 reserve b3 ok
+call d1 reserve b1 ok
+call d1 reserve b2 ok
+call d1 reserve b3 ok
+call d0 copy-in b1 ok
+call d0 submit t1 c b1 b2 ok
+call d0 wait t1 ok
+call d0 copy-in b1 ok
+call d0 submit t2 d b2+b1 b3 ok
+call d0 submit t3 e b3 b1 ok
+call d1 copy-in b1 ok
+call d1 submit t1 f b1 b2 ok
+call d0 wait t2 ok
+call d0 wait t3 ok
+call d0 copy-out b1 4099ec60,40a27f26,40ab11ec,40b3a4b2 ok
+call d1 wait t1 ok
+call d1 copy-in b1 ok
+call d1 submit t2 g b1+b2 b3 ok
+call d1 wait t2 ok
+call d1 copy-out b3 40faf2d8,4104388a,410af7a9,4111b6c8 ok
+call d0 free b2 ok
+call d0 free b3 ok
+call d0 free b1 ok
+call d1 free b1 ok
+call d1 free b2 ok
+call d1 free b3 ok
+output g 40faf2d8,4104388a,410af7a9,4111b6c8
+ended none ok
+command 2 run d1
+plan
+call d1 reserve b6 ok
+call d1 reserve b7 ok
+call d1 reserve b8 ok
+call d1 copy-in b6 ok
+call d1 submit t3 c b6 b7 ok
+call d1 wait t3 refused timeout:1
+call d1 abandon t3 ok
+call d1 wait t3 refused timeout:1
+ended d1 no-device timeout:1
+command 3 restore d0
+call d1 wait t3 refused timeout:1
+restored d1 none
+command 4 run d0
+plan
+call d1 wait t3 refused timeout:1
+call d0 reserve b7 ok
+call d0 reserve b8 ok
+call d0 reserve b9 ok
+call d0 copy-in b7 ok
+call d0 submit t4 c b7 b8 ok
+call d0 wait t4 refused out-of-memory:2
+call d0 wait t4 refused out-of-memory:3
+call d0 abandon t4 ok
+call d0 wait t4 ok
+call d0 free b8 ok
+call d0 free b9 ok
+call d0 free b7 ok
+ended d0+d1 no-device out-of-memory:2

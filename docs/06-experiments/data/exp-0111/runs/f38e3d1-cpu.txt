@@ -1,0 +1,246 @@
+chains-restore-first-1-cpu          10 of 10 all checks hold
+chains-restore-last-1-cpu           10 of 10 all checks hold
+chains-run-restore-both-run-1-cpu   10 of 10 all checks hold
+chains-run-restore-both-run-2-cpu   10 of 10 all checks hold
+chains-run-restore-both-run-3-cpu   10 of 10 all checks hold
+chains-run-restore-other-run-1-cpu  10 of 10 all checks hold
+chains-run-restore-other-run-2-cpu  10 of 10 all checks hold
+chains-run-restore-other-run-3-cpu  10 of 10 all checks hold
+chains-run-restore-other-run-4-cpu  10 of 10 all checks hold
+chains-run-restore-run-1-cpu        10 of 10 all checks hold
+chains-run-restore-run-restore-run-1-cpu  10 of 10 all checks hold
+chains-run-restore-run-restore-run-10-cpu  10 of 10 all checks hold
+chains-run-restore-run-restore-run-11-cpu  10 of 10 all checks hold
+chains-run-restore-run-restore-run-2-cpu  10 of 10 all checks hold
+chains-run-restore-run-restore-run-3-cpu  10 of 10 all checks hold
+chains-run-restore-run-restore-run-4-cpu  10 of 10 all checks hold
+chains-run-restore-run-restore-run-5-cpu  10 of 10 fails k4
+chains-run-restore-run-restore-run-6-cpu  10 of 10 all checks hold
+chains-run-restore-run-restore-run-7-cpu  10 of 10 all checks hold
+chains-run-restore-run-restore-run-8-cpu  10 of 10 all checks hold
+chains-run-restore-run-restore-run-9-cpu  10 of 10 fails k4
+chains-run-restore-run-run-1-cpu    10 of 10 fails k4
+chains-run-restore-run-run-2-cpu    10 of 10 all checks hold
+chains-run-restore-run-run-3-cpu    10 of 10 all checks hold
+chains-run-restore-run-run-4-cpu    10 of 10 all checks hold
+chains-run-restore-run-run-5-cpu    10 of 10 all checks hold
+chains-run-restore-run-run-6-cpu    10 of 10 all checks hold
+chains-run-restore-twice-run-1-cpu  10 of 10 all checks hold
+chains-run-restore-twice-run-2-cpu  10 of 10 all checks hold
+chains-run-restore-twice-run-3-cpu  10 of 10 all checks hold
+chains-run-run-restore-run-1-cpu    10 of 10 fails k4
+chains-run-run-restore-run-2-cpu    10 of 10 all checks hold
+chains-run-run-restore-run-3-cpu    10 of 10 fails k4
+chains-run-run-restore-run-4-cpu    10 of 10 all checks hold
+chains-run-run-restore-run-5-cpu    10 of 10 all checks hold
+chains-without-it-then-with-it-1-cpu  10 of 10 all checks hold
+chains-without-it-then-with-it-2-cpu  10 of 10 fails k4
+chains-without-it-then-with-it-3-cpu  10 of 10 all checks hold
+chains-without-it-then-with-it-4-cpu  10 of 10 all checks hold
+ends-one-device-1-cpu               10 of 10 all checks hold
+ends-one-device-10-cpu              10 of 10 all checks hold
+ends-one-device-11-cpu              10 of 10 all checks hold
+ends-one-device-12-cpu              10 of 10 all checks hold
+ends-one-device-13-cpu              10 of 10 all checks hold
+ends-one-device-14-cpu              10 of 10 all checks hold
+ends-one-device-15-cpu              10 of 10 all checks hold
+ends-one-device-16-cpu              10 of 10 all checks hold
+ends-one-device-2-cpu               10 of 10 all checks hold
+ends-one-device-3-cpu               10 of 10 all checks hold
+ends-one-device-4-cpu               10 of 10 all checks hold
+ends-one-device-5-cpu               10 of 10 all checks hold
+ends-one-device-6-cpu               10 of 10 all checks hold
+ends-one-device-7-cpu               10 of 10 all checks hold
+ends-one-device-8-cpu               10 of 10 all checks hold
+ends-one-device-9-cpu               10 of 10 all checks hold
+ends-run-restore-run-1-cpu          10 of 10 all checks hold
+ends-run-restore-run-10-cpu         10 of 10 all checks hold
+ends-run-restore-run-11-cpu         10 of 10 all checks hold
+ends-run-restore-run-12-cpu         10 of 10 all checks hold
+ends-run-restore-run-13-cpu         10 of 10 all checks hold
+ends-run-restore-run-2-cpu          10 of 10 all checks hold
+ends-run-restore-run-3-cpu          10 of 10 all checks hold
+ends-run-restore-run-4-cpu          10 of 10 all checks hold
+ends-run-restore-run-5-cpu          10 of 10 all checks hold
+ends-run-restore-run-6-cpu          10 of 10 all checks hold
+ends-run-restore-run-7-cpu          10 of 10 all checks hold
+ends-run-restore-run-8-cpu          10 of 10 all checks hold
+ends-run-restore-run-9-cpu          10 of 10 all checks hold
+ends-run-run-1-cpu                  10 of 10 all checks hold
+ends-run-run-10-cpu                 10 of 10 all checks hold
+ends-run-run-11-cpu                 10 of 10 all checks hold
+ends-run-run-12-cpu                 10 of 10 all checks hold
+ends-run-run-13-cpu                 10 of 10 all checks hold
+ends-run-run-14-cpu                 10 of 10 all checks hold
+ends-run-run-15-cpu                 10 of 10 all checks hold
+ends-run-run-2-cpu                  10 of 10 all checks hold
+ends-run-run-3-cpu                  10 of 10 all checks hold
+ends-run-run-4-cpu                  10 of 10 all checks hold
+ends-run-run-5-cpu                  10 of 10 all checks hold
+ends-run-run-6-cpu                  10 of 10 all checks hold
+ends-run-run-7-cpu                  10 of 10 all checks hold
+ends-run-run-8-cpu                  10 of 10 all checks hold
+ends-run-run-9-cpu                  10 of 10 all checks hold
+files-not-ready-between-1-cpu       10 of 10 all checks hold (k5 k6 k9 not observable)
+files-not-ready-between-10-cpu      10 of 10 all checks hold (k5 k6 k9 not observable)
+files-not-ready-between-11-cpu      10 of 10 all checks hold (k5 k6 k9 not observable)
+files-not-ready-between-12-cpu      10 of 10 all checks hold (k1 k3 k5 k6 k9 not observable)
+files-not-ready-between-13-cpu      10 of 10 all checks hold (k5 k6 k9 not observable)
+files-not-ready-between-2-cpu       10 of 10 all checks hold (k5 k6 k9 not observable)
+files-not-ready-between-3-cpu       10 of 10 all checks hold (k5 k6 k9 not observable)
+files-not-ready-between-4-cpu       10 of 10 all checks hold (k5 k6 k9 not observable)
+files-not-ready-between-5-cpu       10 of 10 all checks hold (k5 k6 k9 not observable)
+files-not-ready-between-6-cpu       10 of 10 all checks hold
+files-not-ready-between-7-cpu       10 of 10 all checks hold (k5 k6 k9 not observable)
+files-not-ready-between-8-cpu       10 of 10 all checks hold (k1 k3 k5 k6 k9 not observable)
+files-not-ready-between-9-cpu       10 of 10 all checks hold (k5 k6 k9 not observable)
+files-other-device-last-1-cpu       10 of 10 all checks hold (k5 k6 k9 not observable)
+files-other-device-last-2-cpu       10 of 10 all checks hold (k5 k6 k9 not observable)
+files-three-1-cpu                   10 of 10 all checks hold
+files-three-10-cpu                  10 of 10 all checks hold (k5 k6 k9 not observable)
+files-three-11-cpu                  10 of 10 all checks hold (k5 k6 k9 not observable)
+files-three-12-cpu                  10 of 10 all checks hold (k5 k6 k9 not observable)
+files-three-13-cpu                  10 of 10 all checks hold (k5 k6 k9 not observable)
+files-three-14-cpu                  10 of 10 all checks hold (k5 k6 k9 not observable)
+files-three-15-cpu                  10 of 10 all checks hold (k5 k6 k9 not observable)
+files-three-16-cpu                  10 of 10 all checks hold
+files-three-17-cpu                  10 of 10 all checks hold (k5 k6 k9 not observable)
+files-three-18-cpu                  10 of 10 all checks hold (k5 k6 k9 not observable)
+files-three-19-cpu                  10 of 10 all checks hold
+files-three-2-cpu                   10 of 10 all checks hold (k5 k6 k9 not observable)
+files-three-20-cpu                  10 of 10 all checks hold (k5 k6 k9 not observable)
+files-three-21-cpu                  10 of 10 all checks hold (k5 k6 k9 not observable)
+files-three-22-cpu                  10 of 10 all checks hold (k5 k6 k9 not observable)
+files-three-23-cpu                  10 of 10 all checks hold (k5 k6 k9 not observable)
+files-three-24-cpu                  10 of 10 all checks hold (k1 k3 k5 k6 k9 not observable)
+files-three-25-cpu                  10 of 10 all checks hold
+files-three-26-cpu                  10 of 10 all checks hold
+files-three-3-cpu                   10 of 10 all checks hold
+files-three-4-cpu                   10 of 10 all checks hold (k5 k6 k9 not observable)
+files-three-5-cpu                   10 of 10 all checks hold (k5 k6 k9 not observable)
+files-three-6-cpu                   10 of 10 all checks hold (k5 k6 k9 not observable)
+files-three-7-cpu                   10 of 10 all checks hold (k5 k6 k9 not observable)
+files-three-8-cpu                   10 of 10 all checks hold (k1 k3 k5 k6 k9 not observable)
+files-three-9-cpu                   10 of 10 all checks hold (k5 k6 k9 not observable)
+files-two-1-cpu                     10 of 10 all checks hold
+files-two-2-cpu                     10 of 10 all checks hold (k5 k6 k9 not observable)
+files-two-3-cpu                     10 of 10 all checks hold
+late-free-run-run-1-cpu             10 of 10 all checks hold
+late-free-run-run-10-cpu            10 of 10 all checks hold
+late-free-run-run-11-cpu            10 of 10 all checks hold
+late-free-run-run-12-cpu            10 of 10 all checks hold
+late-free-run-run-13-cpu            10 of 10 all checks hold
+late-free-run-run-14-cpu            10 of 10 all checks hold
+late-free-run-run-15-cpu            10 of 10 all checks hold
+late-free-run-run-16-cpu            10 of 10 all checks hold
+late-free-run-run-17-cpu            10 of 10 all checks hold
+late-free-run-run-18-cpu            10 of 10 all checks hold
+late-free-run-run-19-cpu            10 of 10 all checks hold
+late-free-run-run-2-cpu             10 of 10 all checks hold
+late-free-run-run-3-cpu             10 of 10 all checks hold
+late-free-run-run-4-cpu             10 of 10 all checks hold
+late-free-run-run-5-cpu             10 of 10 all checks hold
+late-free-run-run-6-cpu             10 of 10 all checks hold
+late-free-run-run-7-cpu             10 of 10 all checks hold
+late-free-run-run-8-cpu             10 of 10 all checks hold
+late-free-run-run-9-cpu             10 of 10 all checks hold
+no-faults-one-device-1-cpu          10 of 10 all checks hold
+no-faults-restore-between-1-cpu     10 of 10 all checks hold
+no-faults-restore-first-1-cpu       10 of 10 all checks hold
+no-faults-runs-1-cpu                10 of 10 all checks hold
+no-faults-task-not-ready-1-cpu      10 of 10 all checks hold
+no-faults-task-of-one-device-1-cpu  10 of 10 all checks hold
+no-faults-tasks-1-cpu               10 of 10 all checks hold
+no-faults-tasks-2-cpu               10 of 10 all checks hold
+program-not-ready-between-1-cpu     10 of 10 all checks hold
+program-not-ready-between-2-cpu     10 of 10 all checks hold
+program-not-ready-between-3-cpu     10 of 10 all checks hold
+program-not-ready-between-4-cpu     10 of 10 all checks hold (k5 k6 k9 not observable)
+program-three-1-cpu                 10 of 10 all checks hold (k5 k6 k9 not observable)
+program-three-10-cpu                10 of 10 all checks hold (k5 k6 k9 not observable)
+program-three-11-cpu                10 of 10 all checks hold (k5 k6 k9 not observable)
+program-three-12-cpu                10 of 10 all checks hold (k5 k6 k9 not observable)
+program-three-13-cpu                10 of 10 all checks hold (k5 k6 k9 not observable)
+program-three-14-cpu                10 of 10 all checks hold (k5 k6 k9 not observable)
+program-three-15-cpu                10 of 10 all checks hold (k5 k6 k9 not observable)
+program-three-2-cpu                 10 of 10 all checks hold (k5 k6 k9 not observable)
+program-three-3-cpu                 10 of 10 all checks hold (k5 k6 k9 not observable)
+program-three-4-cpu                 10 of 10 all checks hold (k5 k6 k9 not observable)
+program-three-5-cpu                 10 of 10 all checks hold (k5 k6 k9 not observable)
+program-three-6-cpu                 10 of 10 all checks hold (k5 k6 k9 not observable)
+program-three-7-cpu                 10 of 10 all checks hold
+program-three-8-cpu                 10 of 10 all checks hold (k5 k6 k9 not observable)
+program-three-9-cpu                 10 of 10 all checks hold (k5 k6 k9 not observable)
+repairs-run-restore-run-1-cpu       10 of 10 all checks hold
+repairs-run-restore-run-2-cpu       10 of 10 all checks hold
+repairs-run-restore-run-3-cpu       10 of 10 all checks hold
+repairs-run-restore-run-4-cpu       10 of 10 all checks hold
+repairs-run-restore-run-5-cpu       10 of 10 all checks hold
+repairs-run-restore-run-6-cpu       10 of 10 all checks hold
+repairs-run-restore-run-7-cpu       10 of 10 all checks hold
+repairs-run-restore-run-8-cpu       10 of 10 all checks hold
+repairs-run-restore-third-run-1-cpu  10 of 10 all checks hold
+repairs-run-restore-third-run-2-cpu  10 of 10 all checks hold
+repairs-run-restore-third-run-3-cpu  10 of 10 all checks hold
+repairs-run-restore-third-run-4-cpu  10 of 10 all checks hold
+repairs-run-restore-third-run-5-cpu  10 of 10 all checks hold
+repairs-run-restore-third-run-6-cpu  10 of 10 all checks hold
+repairs-run-run-1-cpu               10 of 10 all checks hold
+repairs-run-run-2-cpu               10 of 10 all checks hold
+repairs-run-run-3-cpu               10 of 10 all checks hold
+repairs-run-run-4-cpu               10 of 10 all checks hold
+too-late-run-restore-run-1-cpu      10 of 10 all checks hold
+too-late-run-run-1-cpu              10 of 10 all checks hold
+too-late-run-run-2-cpu              10 of 10 all checks hold
+too-late-run-run-3-cpu              10 of 10 all checks hold
+too-late-run-run-4-cpu              10 of 10 all checks hold
+too-late-run-run-5-cpu              10 of 10 all checks hold
+two-devices-run-restore-run-1-cpu   10 of 10 all checks hold
+two-devices-run-restore-run-10-cpu  10 of 10 all checks hold
+two-devices-run-restore-run-11-cpu  10 of 10 all checks hold
+two-devices-run-restore-run-12-cpu  10 of 10 all checks hold
+two-devices-run-restore-run-13-cpu  10 of 10 all checks hold
+two-devices-run-restore-run-14-cpu  10 of 10 all checks hold
+two-devices-run-restore-run-15-cpu  10 of 10 all checks hold
+two-devices-run-restore-run-16-cpu  10 of 10 all checks hold
+two-devices-run-restore-run-17-cpu  10 of 10 all checks hold
+two-devices-run-restore-run-18-cpu  10 of 10 all checks hold
+two-devices-run-restore-run-19-cpu  10 of 10 all checks hold
+two-devices-run-restore-run-2-cpu   10 of 10 all checks hold
+two-devices-run-restore-run-20-cpu  10 of 10 all checks hold
+two-devices-run-restore-run-21-cpu  10 of 10 all checks hold
+two-devices-run-restore-run-22-cpu  10 of 10 all checks hold
+two-devices-run-restore-run-23-cpu  10 of 10 all checks hold
+two-devices-run-restore-run-24-cpu  10 of 10 all checks hold
+two-devices-run-restore-run-25-cpu  10 of 10 all checks hold
+two-devices-run-restore-run-26-cpu  10 of 10 all checks hold
+two-devices-run-restore-run-27-cpu  10 of 10 all checks hold
+two-devices-run-restore-run-28-cpu  10 of 10 all checks hold
+two-devices-run-restore-run-29-cpu  10 of 10 all checks hold
+two-devices-run-restore-run-3-cpu   10 of 10 fails k4
+two-devices-run-restore-run-30-cpu  10 of 10 all checks hold
+two-devices-run-restore-run-31-cpu  10 of 10 all checks hold
+two-devices-run-restore-run-32-cpu  10 of 10 all checks hold
+two-devices-run-restore-run-33-cpu  10 of 10 all checks hold
+two-devices-run-restore-run-34-cpu  10 of 10 all checks hold
+two-devices-run-restore-run-35-cpu  10 of 10 all checks hold
+two-devices-run-restore-run-36-cpu  10 of 10 all checks hold
+two-devices-run-restore-run-37-cpu  10 of 10 all checks hold
+two-devices-run-restore-run-38-cpu  10 of 10 all checks hold
+two-devices-run-restore-run-39-cpu  10 of 10 all checks hold
+two-devices-run-restore-run-4-cpu   10 of 10 all checks hold
+two-devices-run-restore-run-40-cpu  10 of 10 all checks hold
+two-devices-run-restore-run-41-cpu  10 of 10 all checks hold
+two-devices-run-restore-run-42-cpu  10 of 10 all checks hold
+two-devices-run-restore-run-43-cpu  10 of 10 all checks hold
+two-devices-run-restore-run-44-cpu  10 of 10 all checks hold
+two-devices-run-restore-run-45-cpu  10 of 10 all checks hold
+two-devices-run-restore-run-46-cpu  10 of 10 all checks hold
+two-devices-run-restore-run-47-cpu  10 of 10 all checks hold
+two-devices-run-restore-run-48-cpu  10 of 10 all checks hold
+two-devices-run-restore-run-49-cpu  10 of 10 all checks hold
+two-devices-run-restore-run-5-cpu   10 of 10 all checks hold
+two-devices-run-restore-run-6-cpu   10 of 10 all checks hold
+two-devices-run-restore-run-7-cpu   10 of 10 all checks hold
+two-devices-run-restore-run-8-cpu   10 of 10 all checks hold
+two-devices-run-restore-run-9-cpu   10 of 10 all checks hold

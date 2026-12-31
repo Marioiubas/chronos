@@ -1,0 +1,32 @@
+command 1 task d0+d1+d2 ready
+file open graph ok
+file create out ok
+file open result.tmp ok
+file write result.tmp ok
+file rename result.tmp ok
+file open report.tmp ok
+file write report.tmp full
+said error: io: write /tmp/claude-0/s/881417319849/scratchpad/k4/0a79ab6-program/runs/files-three-10-program/1/out/report.tmp: No space left on device (os error 28)
+exit 1
+found result.json 1 ok c=40020000,400a2000,40124000,401a6000;g=411b33a0,4123d88a,412c7d74,4135225e
+found report.tmp
+command 2 task d0+d1+d2 ready
+file open graph ok
+file create out there
+file open result.tmp ok
+file write result.tmp ok
+file rename result.tmp ok
+file open report.tmp ok
+file write report.tmp ok
+killed rename-report
+found result.json 2 ok c=40020000,400a2000,40124000,401a6000;g=411b33a0,4123d88a,412c7d74,4135225e
+found report.tmp
+command 3 task d0+d1+d2 ready
+file open graph ok
+file create out there
+file open result.tmp ok
+file write result.tmp ok
+file rename result.tmp ok
+killed write-report
+found result.json 3 ok c=40020000,400a2000,40124000,401a6000;g=411b33a0,4123d88a,412c7d74,4135225e
+found report.tmp

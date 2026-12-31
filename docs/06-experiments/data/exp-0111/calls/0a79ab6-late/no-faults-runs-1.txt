@@ -1,0 +1,78 @@
+command 1 run d0+d1
+plan
+call d0 reserve b1 ok
+call d0 reserve b2 ok
+call d0 reserve b3 ok
+call d1 reserve b1 ok
+call d1 reserve b2 ok
+call d0 copy-in b1 ok
+call d0 copy-in b2 ok
+call d0 submit t1 c b1+b2 b3 ok
+call d1 copy-in b1 ok
+call d1 submit t1 d b1 b2 ok
+call d1 wait t1 ok
+call d1 copy-out b2 40040000,400c4000,40148000,401cc000 ok
+call d0 wait t1 ok
+call d0 copy-in b1 ok
+call d0 submit t2 e b3+b1 b2 ok
+call d0 wait t2 ok
+call d0 copy-out b2 40d9cc00,40e65cc0,40f2ed80,40ff7e40 ok
+call d0 free b2 ok
+call d1 free b2 ok
+call d1 free b1 ok
+call d0 free b1 ok
+call d0 free b3 ok
+output e 40d9cc00,40e65cc0,40f2ed80,40ff7e40
+ended none ok
+command 2 run d0+d1
+plan
+call d0 reserve b6 ok
+call d0 reserve b7 ok
+call d0 reserve b8 ok
+call d1 reserve b4 ok
+call d1 reserve b5 ok
+call d0 copy-in b6 ok
+call d0 copy-in b7 ok
+call d0 submit t3 c b6+b7 b8 ok
+call d1 copy-in b4 ok
+call d1 submit t2 d b4 b5 ok
+call d1 wait t2 ok
+call d1 copy-out b5 40040000,400c4000,40148000,401cc000 ok
+call d0 wait t3 ok
+call d0 copy-in b6 ok
+call d0 submit t4 e b8+b6 b7 ok
+call d0 wait t4 ok
+call d0 copy-out b7 40d9cc00,40e65cc0,40f2ed80,40ff7e40 ok
+call d0 free b6 ok
+call d0 free b7 ok
+call d0 free b8 ok
+call d1 free b5 ok
+call d1 free b4 ok
+output e 40d9cc00,40e65cc0,40f2ed80,40ff7e40
+ended none ok
+command 3 run d0+d1
+plan
+call d0 reserve b11 ok
+call d0 reserve b12 ok
+call d0 reserve b13 ok
+call d1 reserve b7 ok
+call d1 reserve b8 ok
+call d0 copy-in b11 ok
+call d0 copy-in b12 ok
+call d0 submit t5 c b11+b12 b13 ok
+call d1 copy-in b7 ok
+call d1 submit t3 d b7 b8 ok
+call d1 wait t3 ok
+call d1 copy-out b8 40040000,400c4000,40148000,401cc000 ok
+call d0 wait t5 ok
+call d0 copy-in b11 ok
+call d0 submit t6 e b13+b11 b12 ok
+call d0 wait t6 ok
+call d0 copy-out b12 40d9cc00,40e65cc0,40f2ed80,40ff7e40 ok
+call d1 free b7 ok
+call d0 free b11 ok
+call d1 free b8 ok
+call d0 free b13 ok
+call d0 free b12 ok
+output e 40d9cc00,40e65cc0,40f2ed80,40ff7e40
+ended none ok

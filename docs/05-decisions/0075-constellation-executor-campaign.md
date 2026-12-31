@@ -129,6 +129,8 @@ Every check gets a negative control. For `k1` and `k2` the four damaged copies s
 
 **When K3 was built** ([EXP-0110](../06-experiments/EXP-0110-constellation-predictions.md)): 246 scenarios and 474 predictions. All four kinds of schedule named below are in it. "Already known" is a list of the 2,677 earlier schedules that were kept; many random ones were not.
 
+**When K4 was done** ([EXP-0111](../06-experiments/EXP-0111-constellation-campaign-runs.md)): all 9,890 runs agree, with no discrepancy and no run without a result. So K5 has nothing to triage except T7, which was known.
+
 ### Milestones
 
 Each is finished and reported before the next. K1 and K3 change only Chronos.

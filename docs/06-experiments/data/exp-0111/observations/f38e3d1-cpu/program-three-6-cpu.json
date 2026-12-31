@@ -1,0 +1,289 @@
+{
+  "evidence_class": "implementation test (Constellation, local host)",
+  "harness": {
+    "name": "fault-schedule",
+    "revision": "728e62857d4ee1e107282f79db137c60f7bdba52"
+  },
+  "injected": [
+    "the task is killed before rename-report, at task number 0, counted from tick 201",
+    "the task is killed before write-result, at task number 1, counted from tick 1"
+  ],
+  "name": "program-three-6-cpu",
+  "runs": [
+    {
+      "measurements": {
+        "buffers_taken_at_the_end": 0,
+        "commands_not_over": 0,
+        "device_calls": 69,
+        "faults_in_the_file": 2,
+        "faults_that_struck": 2,
+        "plans_after_a_fault": 0,
+        "runs_that_failed": 0,
+        "runs_that_succeeded": 3
+      },
+      "outcome": "1:1 2:killed 3:killed report.tmp",
+      "properties": {
+        "k1-same-result": "pass",
+        "k10-exit-status-0-means-success": "pass",
+        "k2-no-memory-in-use": "pass",
+        "k3-another-device-does-it": "not_exercised",
+        "k4-left-alone-after-a-fault": "not_exercised",
+        "k5-quarantine-is-for-faults": "not_observable",
+        "k6-memory-comes-back": "not_observable",
+        "k7-only-allowed-devices": "not_exercised",
+        "k8-ok-file-is-this-run": "pass",
+        "k9-every-fault-is-told": "not_observable"
+      },
+      "run": 1
+    },
+    {
+      "measurements": {
+        "buffers_taken_at_the_end": 0,
+        "commands_not_over": 0,
+        "device_calls": 69,
+        "faults_in_the_file": 2,
+        "faults_that_struck": 2,
+        "plans_after_a_fault": 0,
+        "runs_that_failed": 0,
+        "runs_that_succeeded": 3
+      },
+      "outcome": "1:1 2:killed 3:killed report.tmp",
+      "properties": {
+        "k1-same-result": "pass",
+        "k10-exit-status-0-means-success": "pass",
+        "k2-no-memory-in-use": "pass",
+        "k3-another-device-does-it": "not_exercised",
+        "k4-left-alone-after-a-fault": "not_exercised",
+        "k5-quarantine-is-for-faults": "not_observable",
+        "k6-memory-comes-back": "not_observable",
+        "k7-only-allowed-devices": "not_exercised",
+        "k8-ok-file-is-this-run": "pass",
+        "k9-every-fault-is-told": "not_observable"
+      },
+      "run": 2
+    },
+    {
+      "measurements": {
+        "buffers_taken_at_the_end": 0,
+        "commands_not_over": 0,
+        "device_calls": 69,
+        "faults_in_the_file": 2,
+        "faults_that_struck": 2,
+        "plans_after_a_fault": 0,
+        "runs_that_failed": 0,
+        "runs_that_succeeded": 3
+      },
+      "outcome": "1:1 2:killed 3:killed report.tmp",
+      "properties": {
+        "k1-same-result": "pass",
+        "k10-exit-status-0-means-success": "pass",
+        "k2-no-memory-in-use": "pass",
+        "k3-another-device-does-it": "not_exercised",
+        "k4-left-alone-after-a-fault": "not_exercised",
+        "k5-quarantine-is-for-faults": "not_observable",
+        "k6-memory-comes-back": "not_observable",
+        "k7-only-allowed-devices": "not_exercised",
+        "k8-ok-file-is-this-run": "pass",
+        "k9-every-fault-is-told": "not_observable"
+      },
+      "run": 3
+    },
+    {
+      "measurements": {
+        "buffers_taken_at_the_end": 0,
+        "commands_not_over": 0,
+        "device_calls": 69,
+        "faults_in_the_file": 2,
+        "faults_that_struck": 2,
+        "plans_after_a_fault": 0,
+        "runs_that_failed": 0,
+        "runs_that_succeeded": 3
+      },
+      "outcome": "1:1 2:killed 3:killed report.tmp",
+      "properties": {
+        "k1-same-result": "pass",
+        "k10-exit-status-0-means-success": "pass",
+        "k2-no-memory-in-use": "pass",
+        "k3-another-device-does-it": "not_exercised",
+        "k4-left-alone-after-a-fault": "not_exercised",
+        "k5-quarantine-is-for-faults": "not_observable",
+        "k6-memory-comes-back": "not_observable",
+        "k7-only-allowed-devices": "not_exercised",
+        "k8-ok-file-is-this-run": "pass",
+        "k9-every-fault-is-told": "not_observable"
+      },
+      "run": 4
+    },
+    {
+      "measurements": {
+        "buffers_taken_at_the_end": 0,
+        "commands_not_over": 0,
+        "device_calls": 69,
+        "faults_in_the_file": 2,
+        "faults_that_struck": 2,
+        "plans_after_a_fault": 0,
+        "runs_that_failed": 0,
+        "runs_that_succeeded": 3
+      },
+      "outcome": "1:1 2:killed 3:killed report.tmp",
+      "properties": {
+        "k1-same-result": "pass",
+        "k10-exit-status-0-means-success": "pass",
+        "k2-no-memory-in-use": "pass",
+        "k3-another-device-does-it": "not_exercised",
+        "k4-left-alone-after-a-fault": "not_exercised",
+        "k5-quarantine-is-for-faults": "not_observable",
+        "k6-memory-comes-back": "not_observable",
+        "k7-only-allowed-devices": "not_exercised",
+        "k8-ok-file-is-this-run": "pass",
+        "k9-every-fault-is-told": "not_observable"
+      },
+      "run": 5
+    },
+    {
+      "measurements": {
+        "buffers_taken_at_the_end": 0,
+        "commands_not_over": 0,
+        "device_calls": 69,
+        "faults_in_the_file": 2,
+        "faults_that_struck": 2,
+        "plans_after_a_fault": 0,
+        "runs_that_failed": 0,
+        "runs_that_succeeded": 3
+      },
+      "outcome": "1:1 2:killed 3:killed report.tmp",
+      "properties": {
+        "k1-same-result": "pass",
+        "k10-exit-status-0-means-success": "pass",
+        "k2-no-memory-in-use": "pass",
+        "k3-another-device-does-it": "not_exercised",
+        "k4-left-alone-after-a-fault": "not_exercised",
+        "k5-quarantine-is-for-faults": "not_observable",
+        "k6-memory-comes-back": "not_observable",
+        "k7-only-allowed-devices": "not_exercised",
+        "k8-ok-file-is-this-run": "pass",
+        "k9-every-fault-is-told": "not_observable"
+      },
+      "run": 6
+    },
+    {
+      "measurements": {
+        "buffers_taken_at_the_end": 0,
+        "commands_not_over": 0,
+        "device_calls": 69,
+        "faults_in_the_file": 2,
+        "faults_that_struck": 2,
+        "plans_after_a_fault": 0,
+        "runs_that_failed": 0,
+        "runs_that_succeeded": 3
+      },
+      "outcome": "1:1 2:killed 3:killed report.tmp",
+      "properties": {
+        "k1-same-result": "pass",
+        "k10-exit-status-0-means-success": "pass",
+        "k2-no-memory-in-use": "pass",
+        "k3-another-device-does-it": "not_exercised",
+        "k4-left-alone-after-a-fault": "not_exercised",
+        "k5-quarantine-is-for-faults": "not_observable",
+        "k6-memory-comes-back": "not_observable",
+        "k7-only-allowed-devices": "not_exercised",
+        "k8-ok-file-is-this-run": "pass",
+        "k9-every-fault-is-told": "not_observable"
+      },
+      "run": 7
+    },
+    {
+      "measurements": {
+        "buffers_taken_at_the_end": 0,
+        "commands_not_over": 0,
+        "device_calls": 69,
+        "faults_in_the_file": 2,
+        "faults_that_struck": 2,
+        "plans_after_a_fault": 0,
+        "runs_that_failed": 0,
+        "runs_that_succeeded": 3
+      },
+      "outcome": "1:1 2:killed 3:killed report.tmp",
+      "properties": {
+        "k1-same-result": "pass",
+        "k10-exit-status-0-means-success": "pass",
+        "k2-no-memory-in-use": "pass",
+        "k3-another-device-does-it": "not_exercised",
+        "k4-left-alone-after-a-fault": "not_exercised",
+        "k5-quarantine-is-for-faults": "not_observable",
+        "k6-memory-comes-back": "not_observable",
+        "k7-only-allowed-devices": "not_exercised",
+        "k8-ok-file-is-this-run": "pass",
+        "k9-every-fault-is-told": "not_observable"
+      },
+      "run": 8
+    },
+    {
+      "measurements": {
+        "buffers_taken_at_the_end": 0,
+        "commands_not_over": 0,
+        "device_calls": 69,
+        "faults_in_the_file": 2,
+        "faults_that_struck": 2,
+        "plans_after_a_fault": 0,
+        "runs_that_failed": 0,
+        "runs_that_succeeded": 3
+      },
+      "outcome": "1:1 2:killed 3:killed report.tmp",
+      "properties": {
+        "k1-same-result": "pass",
+        "k10-exit-status-0-means-success": "pass",
+        "k2-no-memory-in-use": "pass",
+        "k3-another-device-does-it": "not_exercised",
+        "k4-left-alone-after-a-fault": "not_exercised",
+        "k5-quarantine-is-for-faults": "not_observable",
+        "k6-memory-comes-back": "not_observable",
+        "k7-only-allowed-devices": "not_exercised",
+        "k8-ok-file-is-this-run": "pass",
+        "k9-every-fault-is-told": "not_observable"
+      },
+      "run": 9
+    },
+    {
+      "measurements": {
+        "buffers_taken_at_the_end": 0,
+        "commands_not_over": 0,
+        "device_calls": 69,
+        "faults_in_the_file": 2,
+        "faults_that_struck": 2,
+        "plans_after_a_fault": 0,
+        "runs_that_failed": 0,
+        "runs_that_succeeded": 3
+      },
+      "outcome": "1:1 2:killed 3:killed report.tmp",
+      "properties": {
+        "k1-same-result": "pass",
+        "k10-exit-status-0-means-success": "pass",
+        "k2-no-memory-in-use": "pass",
+        "k3-another-device-does-it": "not_exercised",
+        "k4-left-alone-after-a-fault": "not_exercised",
+        "k5-quarantine-is-for-faults": "not_observable",
+        "k6-memory-comes-back": "not_observable",
+        "k7-only-allowed-devices": "not_exercised",
+        "k8-ok-file-is-this-run": "pass",
+        "k9-every-fault-is-told": "not_observable"
+      },
+      "run": 10
+    }
+  ],
+  "scenario": {
+    "file": "program-three-6.json",
+    "sha256": "1a084a0a8e64ce80c8d8a9fc8f292eab62058da86fa6216c4449fae9e2460ab3"
+  },
+  "schema": "chronos-observation/1",
+  "system": {
+    "name": "constellation",
+    "revision": "f38e3d111df76e4ca9e20c4e5602845df4f098de"
+  },
+  "time_mapping": "none: the commands follow each other in the order of the scenario, and a fault comes at the call that it names; ticks only say from which command on a fault counts",
+  "volatile": {
+    "engine": "cpu",
+    "host": "linux x86_64",
+    "not_observed": "how the run of a task ended that was killed or could not write its files"
+  }
+}

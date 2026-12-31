@@ -1,0 +1,168 @@
+command 1 run d0+d1+d2
+plan
+call d0 reserve b1 ok
+call d0 reserve b2 ok
+call d1 reserve b1 ok
+call d1 reserve b2 ok
+call d1 reserve b3 ok
+call d2 reserve b1 ok
+call d2 reserve b2 ok
+call d2 reserve b3 ok
+call d0 copy-in b1 ok
+call d0 submit t1 c b1 b2 ok
+call d1 copy-in b1 ok
+call d1 submit t1 d b1 b2 ok
+call d2 copy-in b1 ok
+call d2 copy-in b2 ok
+call d2 submit t1 e b1+b2 b3 ok
+call d0 wait t1 failed device-error:2
+call d1 wait t1 ok
+call d2 wait t1 ok
+call d1 copy-out b2 40250000,402d4000,40358000,403dc000 ok
+call d2 copy-out b3 40930000,409b3000,40a36000,40ab9000 ok
+call d2 free b2 ok
+call d1 free b2 ok
+call d2 free b3 ok
+call d1 free b3 ok
+call d1 free b1 ok
+call d2 free b1 ok
+plan
+call d1 reserve b5 ok
+call d1 reserve b6 ok
+call d1 reserve b7 ok
+call d2 reserve b5 ok
+call d2 reserve b6 ok
+call d2 reserve b7 ok
+call d1 copy-in b5 ok
+call d1 submit t2 c b5 b6 ok
+call d1 wait t2 ok
+call d1 copy-in b5 ok
+call d1 submit t3 f b6+b5 b7 ok
+call d1 wait t3 ok
+call d1 copy-out b7 40979000,40a00100,40a87200,40b0e300 ok
+call d2 copy-in b6 ok
+call d2 copy-in b5 ok
+call d2 submit t2 g b6+b5 b7 ok
+call d2 wait t2 ok
+call d2 copy-out b7 411b33a0,4123d88a,412c7d74,4135225e ok
+call d1 copy-out b6 40020000,400a2000,40124000,401a6000 ok
+call d1 free b6 ok
+call d2 free b5 ok
+call d1 free b5 ok
+call d2 free b6 ok
+call d2 free b7 ok
+call d1 free b7 ok
+call d0 free b2 ok
+call d0 free b1 ok
+output g 411b33a0,4123d88a,412c7d74,4135225e
+output c 40020000,400a2000,40124000,401a6000
+event d0 device-error:2 quarantined c&f&g
+ended d0 ok
+command 2 restore d0
+restored none none
+command 3 run d0+d1+d2
+plan
+call d0 reserve b3 ok
+call d0 reserve b4 ok
+call d1 reserve b10 ok
+call d1 reserve b11 ok
+call d1 reserve b12 ok
+call d2 reserve b9 ok
+call d2 reserve b10 ok
+call d2 reserve b11 ok
+call d0 copy-in b3 ok
+call d0 submit t2 c b3 b4 ok
+call d1 copy-in b10 ok
+call d1 submit t4 d b10 b11 ok
+call d2 copy-in b9 ok
+call d2 copy-in b10 ok
+call d2 submit t3 e b9+b10 b11 ok
+call d0 wait t2 refused timeout:1
+call d0 abandon t2 ok
+call d1 wait t4 ok
+call d2 wait t3 ok
+call d1 copy-out b11 40250000,402d4000,40358000,403dc000 ok
+call d2 copy-out b11 40930000,409b3000,40a36000,40ab9000 ok
+call d1 free b12 ok
+call d1 free b10 ok
+call d2 free b11 ok
+call d1 free b11 ok
+call d2 free b9 ok
+call d2 free b10 ok
+plan
+call d1 reserve b14 ok
+call d1 reserve b15 ok
+call d1 reserve b16 ok
+call d2 reserve b13 ok
+call d2 reserve b14 ok
+call d2 reserve b15 ok
+call d1 copy-in b14 ok
+call d1 submit t5 c b14 b15 ok
+call d1 wait t5 ok
+call d1 copy-in b14 ok
+call d1 submit t6 f b15+b14 b16 ok
+call d1 wait t6 ok
+call d1 copy-out b16 40979000,40a00100,40a87200,40b0e300 ok
+call d2 copy-in b14 ok
+call d2 copy-in b13 ok
+call d2 submit t4 g b14+b13 b15 ok
+call d2 wait t4 ok
+call d2 copy-out b15 411b33a0,4123d88a,412c7d74,4135225e ok
+call d1 copy-out b15 40020000,400a2000,40124000,401a6000 ok
+call d1 free b15 ok
+call d1 free b16 ok
+call d2 free b13 ok
+call d2 free b15 ok
+call d2 free b14 ok
+call d1 free b14 ok
+call d0 wait t2 refused timeout:1
+output g 411b33a0,4123d88a,412c7d74,4135225e
+output c 40020000,400a2000,40124000,401a6000
+event d0 timeout:1 quarantined c&f&g
+ended d0 ok
+command 4 restore d0
+call d0 wait t2 refused timeout:1
+restored none none
+command 5 run d0+d1+d2
+plan
+call d0 wait t2 refused timeout:1
+call d0 reserve b5 ok
+call d0 reserve b6 ok
+call d1 reserve b19 ok
+call d1 reserve b20 ok
+call d1 reserve b21 ok
+call d2 reserve b17 ok
+call d2 reserve b18 ok
+call d2 reserve b19 ok
+call d0 copy-in b5 ok
+call d0 submit t3 c b5 b6 ok
+call d1 copy-in b19 ok
+call d1 submit t7 d b19 b20 ok
+call d2 copy-in b17 ok
+call d2 copy-in b18 ok
+call d2 submit t5 e b17+b18 b19 ok
+call d0 wait t3 ok
+call d0 copy-out b6 40020000,400a2000,40124000,401a6000 ok
+call d1 wait t7 ok
+call d1 copy-in b19 ok
+call d1 submit t8 f b19+b20 b21 ok
+call d1 wait t8 ok
+call d1 copy-out b21 40979000,40a00100,40a87200,40b0e300 ok
+call d2 wait t5 ok
+call d2 copy-in b17 ok
+call d2 submit t6 g b17+b19 b18 ok
+call d2 wait t6 ok
+call d2 copy-out b18 411b33a0,4123d88a,412c7d74,4135225e ok
+call d0 free b5 ok
+call d2 free b17 ok
+call d2 free b19 ok
+call d1 free b20 ok
+call d0 free b6 refused device-error:3
+call d1 free b19 ok
+call d1 free b21 ok
+call d2 free b18 ok
+call d0 free b6 ok
+output g 411b33a0,4123d88a,412c7d74,4135225e
+output c 40020000,400a2000,40124000,401a6000
+event d0 device-error:3 quarantined none
+ended d0 ok

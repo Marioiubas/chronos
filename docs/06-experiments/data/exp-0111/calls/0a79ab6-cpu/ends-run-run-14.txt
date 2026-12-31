@@ -1,0 +1,43 @@
+command 1 run d0+d1
+plan
+call d0 reserve b1 ok
+call d0 reserve b2 ok
+call d0 reserve b3 ok
+call d1 reserve b1 ok
+call d1 reserve b2 ok
+call d1 reserve b3 ok
+call d0 copy-in b1 ok
+call d0 submit t1 c b1 b2 ok
+call d0 wait t1 ok
+call d0 copy-in b1 ok
+call d0 submit t2 d b2+b1 b3 ok
+call d0 submit t3 e b3 b1 ok
+call d1 copy-in b1 ok
+call d1 submit t1 f b1 b2 ok
+call d0 wait t2 ok
+call d0 wait t3 ok
+call d0 copy-out b1 none refused out-of-memory:2
+call d1 wait t1 refused timeout:3
+call d1 abandon t1 ok
+call d0 free b2 ok
+call d0 free b1 ok
+call d0 free b3 ok
+call d1 wait t1 refused timeout:3
+ended d1 no-device out-of-memory:2
+command 2 run d0+d1
+plan
+call d1 wait t1 ok
+call d1 free b2 ok
+call d1 free b1 ok
+call d1 free b3 ok
+call d0 reserve b4 ok
+call d0 reserve b5 ok
+call d0 reserve b6 ok
+call d0 copy-in b4 ok
+call d0 submit t4 c b4 b5 ok
+call d0 wait t4 ok
+call d0 copy-in b4 refused device-error:1
+call d0 free b4 ok
+call d0 free b6 ok
+call d0 free b5 ok
+ended d0+d1 no-device device-error:1

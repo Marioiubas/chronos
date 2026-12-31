@@ -1,0 +1,107 @@
+command 1 run d0+d1
+plan
+call d0 reserve b1 ok
+call d0 reserve b2 ok
+call d0 reserve b3 ok
+call d1 reserve b1 ok
+call d1 reserve b2 ok
+call d1 reserve b3 ok
+call d0 copy-in b1 ok
+call d0 submit t1 c b1 b2 ok
+call d0 wait t1 refused out-of-memory:3
+call d0 abandon t1 ok
+call d1 free b1 ok
+call d1 free b3 ok
+call d1 free b2 ok
+plan
+call d1 reserve b4 ok
+call d1 reserve b5 ok
+call d1 reserve b6 ok
+call d1 copy-in b4 ok
+call d1 submit t1 c b4 b5 ok
+call d1 wait t1 ok
+call d1 copy-in b4 ok
+call d1 submit t2 d b5+b4 b6 ok
+call d1 submit t3 e b6 b5 ok
+call d1 submit t4 f b4 b6 ok
+call d1 submit t5 g b5+b6 b4 ok
+call d1 wait t2 ok
+call d1 wait t3 ok
+call d1 wait t4 ok
+call d1 wait t5 ok
+call d1 copy-out b4 40faf2d8,4104388a,410af7a9,4111b6c8 ok
+call d1 free b4 ok
+call d1 free b5 ok
+call d1 free b6 ok
+call d0 wait t1 refused out-of-memory:3
+output g 40faf2d8,4104388a,410af7a9,4111b6c8
+event d0 out-of-memory:3 quarantined c&d&e&f&g
+ended d0 ok
+command 2 run d0+d1
+plan
+call d0 wait t1 refused timeout:1
+call d1 reserve b12 ok
+call d1 reserve b13 ok
+call d1 reserve b14 ok
+call d1 copy-in b12 ok
+call d1 submit t6 c b12 b13 ok
+call d1 wait t6 ok
+call d1 copy-in b12 ok
+call d1 submit t7 d b13+b12 b14 ok
+call d1 submit t8 e b14 b13 ok
+call d1 submit t9 f b12 b14 ok
+call d1 submit t10 g b13+b14 b12 ok
+call d1 wait t7 ok
+call d1 wait t8 ok
+call d1 wait t9 ok
+call d1 wait t10 ok
+call d1 copy-out b12 40faf2d8,4104388a,410af7a9,4111b6c8 ok
+call d1 free b12 ok
+call d1 free b13 ok
+call d1 free b14 ok
+output g 40faf2d8,4104388a,410af7a9,4111b6c8
+ended d0 ok
+command 3 restore d0
+call d0 wait t1 refused timeout:1
+restored none none
+command 4 run d0+d1
+plan
+call d0 wait t1 refused timeout:1
+call d0 reserve b4 ok
+call d0 reserve b5 ok
+call d0 reserve b6 ok
+call d1 reserve b20 ok
+call d1 reserve b21 ok
+call d1 reserve b22 ok
+call d0 copy-in b4 ok
+call d0 submit t2 c b4 b5 ok
+call d0 wait t2 refused timeout:1
+call d0 abandon t2 ok
+call d1 free b21 ok
+call d1 free b22 ok
+call d1 free b20 ok
+plan
+call d1 reserve b23 ok
+call d1 reserve b24 ok
+call d1 reserve b25 ok
+call d1 copy-in b23 ok
+call d1 submit t11 c b23 b24 ok
+call d1 wait t11 ok
+call d1 copy-in b23 ok
+call d1 submit t12 d b24+b23 b25 ok
+call d1 submit t13 e b25 b24 ok
+call d1 submit t14 f b23 b25 ok
+call d1 submit t15 g b24+b25 b23 ok
+call d1 wait t12 ok
+call d1 wait t13 ok
+call d1 wait t14 ok
+call d1 wait t15 ok
+call d1 copy-out b23 40faf2d8,4104388a,410af7a9,4111b6c8 ok
+call d1 free b25 ok
+call d1 free b23 ok
+call d1 free b24 ok
+call d0 wait t2 ok
+call d0 free b6 refused out-of-memory:2
+output g 40faf2d8,4104388a,410af7a9,4111b6c8
+event d0 timeout:1 quarantined c&d&e&f&g
+ended d0 ok

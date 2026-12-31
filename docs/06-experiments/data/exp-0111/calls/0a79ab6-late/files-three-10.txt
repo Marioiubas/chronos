@@ -1,0 +1,140 @@
+command 1 task d0+d1+d2 ready
+file open graph ok
+file create out ok
+plan
+call d0 reserve b1 ok
+call d0 reserve b2 ok
+call d1 reserve b1 ok
+call d1 reserve b2 ok
+call d1 reserve b3 ok
+call d2 reserve b1 ok
+call d2 reserve b2 ok
+call d2 reserve b3 ok
+call d0 copy-in b1 ok
+call d0 submit t1 c b1 b2 ok
+call d1 copy-in b1 ok
+call d1 submit t1 d b1 b2 ok
+call d2 copy-in b1 ok
+call d2 copy-in b2 ok
+call d2 submit t1 e b1+b2 b3 ok
+call d0 wait t1 ok
+call d0 copy-out b2 40020000,400a2000,40124000,401a6000 ok
+call d1 wait t1 ok
+call d1 copy-in b1 ok
+call d1 submit t2 f b1+b2 b3 ok
+call d1 wait t2 ok
+call d1 copy-out b3 40979000,40a00100,40a87200,40b0e300 ok
+call d2 wait t1 ok
+call d2 copy-in b1 ok
+call d2 submit t2 g b1+b3 b2 ok
+call d2 wait t2 ok
+call d2 copy-out b2 411b33a0,4123d88a,412c7d74,4135225e ok
+call d2 free b1 ok
+call d2 free b2 ok
+call d1 free b2 ok
+call d1 free b3 ok
+call d0 free b2 ok
+call d0 free b1 ok
+call d2 free b3 ok
+call d1 free b1 ok
+file open result.tmp ok
+file write result.tmp ok
+file rename result.tmp ok
+file open report.tmp ok
+file write report.tmp full
+said fault-schedule: io: write /tmp/claude-0/s/881417319849/scratchpad/k4/0a79ab6-late/runs/files-three-10-late/1/out/report.tmp: No space left on device (os error 28)
+exit 1
+found result.json 1 ok c=40020000,400a2000,40124000,401a6000;g=411b33a0,4123d88a,412c7d74,4135225e
+found report.tmp
+command 2 task d0+d1+d2 ready
+file open graph ok
+file create out there
+plan
+call d0 reserve b1 ok
+call d0 reserve b2 ok
+call d1 reserve b1 ok
+call d1 reserve b2 ok
+call d1 reserve b3 ok
+call d2 reserve b1 ok
+call d2 reserve b2 ok
+call d2 reserve b3 ok
+call d0 copy-in b1 ok
+call d0 submit t1 c b1 b2 ok
+call d1 copy-in b1 ok
+call d1 submit t1 d b1 b2 ok
+call d2 copy-in b1 ok
+call d2 copy-in b2 ok
+call d2 submit t1 e b1+b2 b3 ok
+call d0 wait t1 ok
+call d0 copy-out b2 40020000,400a2000,40124000,401a6000 ok
+call d1 wait t1 ok
+call d1 copy-in b1 ok
+call d1 submit t2 f b1+b2 b3 ok
+call d1 wait t2 ok
+call d1 copy-out b3 40979000,40a00100,40a87200,40b0e300 ok
+call d2 wait t1 ok
+call d2 copy-in b1 ok
+call d2 submit t2 g b1+b3 b2 ok
+call d2 wait t2 ok
+call d2 copy-out b2 411b33a0,4123d88a,412c7d74,4135225e ok
+call d2 free b1 ok
+call d2 free b3 ok
+call d0 free b2 ok
+call d1 free b1 ok
+call d1 free b3 ok
+call d1 free b2 ok
+call d2 free b2 ok
+call d0 free b1 ok
+file open result.tmp ok
+file write result.tmp ok
+file rename result.tmp ok
+file open report.tmp ok
+file write report.tmp ok
+killed rename-report
+found result.json 2 ok c=40020000,400a2000,40124000,401a6000;g=411b33a0,4123d88a,412c7d74,4135225e
+found report.tmp
+command 3 task d0+d1+d2 ready
+file open graph ok
+file create out there
+plan
+call d0 reserve b1 ok
+call d0 reserve b2 ok
+call d1 reserve b1 ok
+call d1 reserve b2 ok
+call d1 reserve b3 ok
+call d2 reserve b1 ok
+call d2 reserve b2 ok
+call d2 reserve b3 ok
+call d0 copy-in b1 ok
+call d0 submit t1 c b1 b2 ok
+call d1 copy-in b1 ok
+call d1 submit t1 d b1 b2 ok
+call d2 copy-in b1 ok
+call d2 copy-in b2 ok
+call d2 submit t1 e b1+b2 b3 ok
+call d0 wait t1 ok
+call d0 copy-out b2 40020000,400a2000,40124000,401a6000 ok
+call d1 wait t1 ok
+call d1 copy-in b1 ok
+call d1 submit t2 f b1+b2 b3 ok
+call d1 wait t2 ok
+call d1 copy-out b3 40979000,40a00100,40a87200,40b0e300 ok
+call d2 wait t1 ok
+call d2 copy-in b1 ok
+call d2 submit t2 g b1+b3 b2 ok
+call d2 wait t2 ok
+call d2 copy-out b2 411b33a0,4123d88a,412c7d74,4135225e ok
+call d1 free b2 ok
+call d2 free b2 ok
+call d0 free b1 ok
+call d1 free b1 ok
+call d0 free b2 ok
+call d1 free b3 ok
+call d2 free b3 ok
+call d2 free b1 ok
+file open result.tmp ok
+file write result.tmp ok
+file rename result.tmp ok
+killed write-report
+found result.json 3 ok c=40020000,400a2000,40124000,401a6000;g=411b33a0,4123d88a,412c7d74,4135225e
+found report.tmp

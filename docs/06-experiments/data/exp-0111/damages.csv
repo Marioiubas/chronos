@@ -1,0 +1,27 @@
+damage_to_a_copy_of_constellation_at_f38e3d1,scenarios_that_differ_from_the_prediction,of_these_inconclusive,examples
+"none, as a control",0,0,
+a failed device is used again in the run,33,33,chains-restore-last-1(inconclusive) chains-run-restore-run-restore-run-7(inconclusive) chains-run-restore-run-restore-run-8(inconclusive)
+devices that the caller did not allow are used,7,7,chains-without-it-then-with-it-1(inconclusive) chains-without-it-then-with-it-2(inconclusive) chains-without-it-then-with-it-3(inconclusive)
+devices in quarantine are used,10,10,chains-restore-last-1(inconclusive) chains-run-restore-run-run-2(inconclusive) chains-run-restore-twice-run-3(inconclusive)
+deferred memory is freed although work is out,88,24,chains-restore-first-1(k2+k4+device_calls+buffers_taken_at_the_end) chains-restore-last-1(inconclusive) chains-run-restore-both-run-1(k2+k4+device_calls+buffers_taken_at_the_end)
+release frees memory without emptying the queues,0,0,
+one recovery too few,35,0,chains-restore-last-1(outcome) chains-run-restore-twice-run-3(outcome) ends-one-device-1(outcome)
+one recovery too many,40,0,ends-one-device-10(outcome) ends-one-device-12(outcome) ends-one-device-13(outcome)
+a fault is not reported,148,0,chains-restore-first-1(k9+outcome) chains-run-restore-both-run-1(k9+outcome) chains-run-restore-both-run-2(k9+outcome)
+a failed device is not put in quarantine,171,0,chains-restore-last-1(k1+k5+outcome+runs_that_succeeded+runs_that_failed+device_calls) chains-run-restore-both-run-1(k5+outcome) chains-run-restore-both-run-2(k5+outcome)
+restore answers for any device,1,0,chains-run-restore-both-run-1(k9+outcome)
+restore never answers an error,10,0,chains-run-restore-other-run-1(k9+outcome) chains-run-restore-other-run-2(k9+outcome) chains-run-restore-other-run-4(k9+outcome)
+a device that fails before the run counts as a recovery,1,0,late-free-run-run-3(k3+outcome+runs_that_succeeded+runs_that_failed+plans_after_a_fault+device_calls)
+the report has two entries for one device,6,0,late-free-run-run-10(k9+outcome) late-free-run-run-15(k9+outcome) late-free-run-run-19(k9+outcome)
+the report forgets what was done again,2,0,late-free-run-run-5(outcome) repairs-run-restore-run-3(outcome)
+a fault after which nothing is left to do is an error,6,0,repairs-run-restore-run-2(k3+outcome+runs_that_succeeded+runs_that_failed) repairs-run-restore-run-5(k3+outcome+runs_that_succeeded+runs_that_failed) repairs-run-restore-run-6(k3+outcome+runs_that_succeeded+runs_that_failed)
+a run without a recovery left is ok if nothing is left to do,6,0,too-late-run-restore-run-1(k9+outcome+runs_that_succeeded+runs_that_failed) too-late-run-run-1(k9+outcome+runs_that_succeeded+runs_that_failed) too-late-run-run-2(k9+outcome+runs_that_succeeded+runs_that_failed)
+a wait that fails at the end of a run is not told,0,0,
+a failed free of memory that had to wait is not told,7,0,late-free-run-run-1(k5+outcome) late-free-run-run-10(k5+k9+outcome) late-free-run-run-15(k5+k7+k9+outcome+device_calls)
+result.json is not cleared,67,67,files-not-ready-between-1(inconclusive) files-not-ready-between-10(inconclusive) files-not-ready-between-11(inconclusive)
+report.txt is not cleared,67,67,files-not-ready-between-1(inconclusive) files-not-ready-between-10(inconclusive) files-not-ready-between-11(inconclusive)
+a temporary file stays,17,0,files-not-ready-between-10(outcome) files-not-ready-between-12(outcome) files-not-ready-between-8(outcome)
+neither salvage nor release empties the queues,126,0,chains-run-restore-both-run-1(k2+outcome+device_calls) chains-run-restore-both-run-2(k2+outcome+device_calls) chains-run-restore-both-run-3(k2+outcome+device_calls)
+a wait that fails while old work is cleared up is not told,8,1,chains-run-restore-both-run-1(k4+k5+k9+outcome+device_calls) chains-run-restore-run-restore-run-3(k4+k5+k9+outcome+runs_that_succeeded+runs_that_failed+device_calls) chains-run-restore-run-restore-run-4(k4+k5+k9+outcome+device_calls)
+salvage does not empty the queues,111,0,chains-run-restore-both-run-1(outcome+device_calls) chains-run-restore-both-run-2(outcome+device_calls) chains-run-restore-both-run-3(outcome+device_calls)
+a failed free at the very end of a run is not told,41,0,chains-restore-first-1(k9+outcome) chains-run-restore-run-restore-run-11(k9+outcome) chains-run-restore-run-restore-run-2(k9+outcome)

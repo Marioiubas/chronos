@@ -154,6 +154,7 @@ explain-back observations separately from generated code explanations.
 - [2026-12-31 — A model of Constellation's executor](2026-12-31-constellation-model.md)
 - [2026-12-31 — A harness for Constellation's executor](2026-12-31-constellation-harness.md)
 - [2026-12-31 — Predictions for Constellation's executor](2026-12-31-constellation-predictions.md)
+- [2026-12-31 — 9,890 runs of Constellation's executor](2026-12-31-constellation-runs.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)

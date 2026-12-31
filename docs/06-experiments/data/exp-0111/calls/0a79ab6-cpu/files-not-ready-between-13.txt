@@ -1,0 +1,136 @@
+command 1 task d0+d1+d2 ready
+file open graph ok
+file create out ok
+plan
+call d0 reserve b1 ok
+call d0 reserve b2 ok
+call d1 reserve b1 ok
+call d1 reserve b2 ok
+call d1 reserve b3 ok
+call d2 reserve b1 ok
+call d2 reserve b2 ok
+call d2 reserve b3 ok
+call d0 copy-in b1 ok
+call d0 submit t1 c b1 b2 ok
+call d1 copy-in b1 ok
+call d1 submit t1 d b1 b2 ok
+call d2 copy-in b1 ok
+call d2 copy-in b2 ok
+call d2 submit t1 e b1+b2 b3 ok
+call d0 wait t1 ok
+call d0 copy-out b2 40020000,400a2000,40124000,401a6000 ok
+call d1 wait t1 ok
+call d1 copy-in b1 ok
+call d1 submit t2 f b1+b2 b3 ok
+call d1 wait t2 ok
+call d1 copy-out b3 none refused device-error:3
+call d2 wait t1 ok
+call d2 copy-out b3 40930000,409b3000,40a36000,40ab9000 ok
+call d0 free b1 ok
+call d2 free b1 ok
+call d2 free b2 ok
+call d2 free b3 ok
+call d0 free b2 ok
+plan
+call d2 reserve b4 ok
+call d2 reserve b5 ok
+call d2 reserve b6 ok
+call d2 copy-in b4 ok
+call d2 submit t2 d b4 b5 ok
+call d2 wait t2 ok
+call d2 copy-in b4 ok
+call d2 submit t3 f b4+b5 b6 ok
+call d2 wait t3 ok
+call d2 copy-in b4 ok
+call d2 submit t4 g b6+b4 b5 ok
+call d2 wait t4 ok
+call d2 copy-out b5 411b33a0,4123d88a,412c7d74,4135225e ok
+call d2 free b4 ok
+call d2 free b5 ok
+call d2 free b6 ok
+call d1 free b1 ok
+call d1 free b2 ok
+call d1 free b3 ok
+file open result.tmp ok
+file write result.tmp ok
+file rename result.tmp ok
+file open report.tmp ok
+file write report.tmp ok
+killed rename-report
+found result.json 1 ok c=40020000,400a2000,40124000,401a6000;g=411b33a0,4123d88a,412c7d74,4135225e
+found report.tmp
+command 2 task d0+d1+d2 unready
+file open graph ok
+said fault-schedule: io: read /tmp/claude-0/s/881417319849/scratchpad/k4/0a79ab6-cpu/runs/files-not-ready-between-13-cpu/1/not-there.json: No such file or directory (os error 2)
+exit 1
+found result.json 1 ok c=40020000,400a2000,40124000,401a6000;g=411b33a0,4123d88a,412c7d74,4135225e
+found report.tmp
+command 3 task d0+d1+d2 ready
+file open graph ok
+file create out there
+plan
+call d0 reserve b1 ok
+call d0 reserve b2 ok
+call d1 reserve b1 ok
+call d1 reserve b2 ok
+call d1 reserve b3 ok
+call d2 reserve b1 ok
+call d2 reserve b2 ok
+call d2 reserve b3 ok
+call d0 copy-in b1 ok
+call d0 submit t1 c b1 b2 ok
+call d1 copy-in b1 ok
+call d1 submit t1 d b1 b2 ok
+call d2 copy-in b1 ok
+call d2 copy-in b2 ok
+call d2 submit t1 e b1+b2 b3 ok
+call d0 wait t1 failed device-error:2
+call d1 wait t1 ok
+call d2 wait t1 ok
+call d1 copy-out b2 40250000,402d4000,40358000,403dc000 ok
+call d2 copy-out b3 40930000,409b3000,40a36000,40ab9000 ok
+call d2 free b1 ok
+call d1 free b3 ok
+call d1 free b1 ok
+call d1 free b2 ok
+call d2 free b2 ok
+call d2 free b3 ok
+plan
+call d1 reserve b4 ok
+call d1 reserve b5 ok
+call d1 reserve b6 ok
+call d2 reserve b4 ok
+call d2 reserve b5 ok
+call d2 reserve b6 ok
+call d1 copy-in b4 ok
+call d1 submit t2 c b4 b5 ok
+call d1 wait t2 ok
+call d1 copy-in b4 ok
+call d1 submit t3 f b5+b4 b6 ok
+call d1 wait t3 ok
+call d1 copy-out b6 40979000,40a00100,40a87200,40b0e300 ok
+call d2 copy-in b5 ok
+call d2 copy-in b4 ok
+call d2 submit t2 g b5+b4 b6 ok
+call d2 wait t2 ok
+call d2 copy-out b6 411b33a0,4123d88a,412c7d74,4135225e ok
+call d1 copy-out b5 40020000,400a2000,40124000,401a6000 ok
+call d1 free b6 ok
+call d1 free b4 ok
+call d2 free b4 ok
+call d2 free b5 ok
+call d2 free b6 ok
+call d1 free b5 ok
+call d0 free b2 ok
+call d0 free b1 ok
+file open result.tmp ok
+file write result.tmp ok
+file rename result.tmp ok
+file open report.tmp ok
+file write report.tmp ok
+file rename report.tmp ok
+event d0 device-error:2 quarantined c&f&g
+ended d0 ok
+exit 0
+found result.json 3 ok c=40020000,400a2000,40124000,401a6000;g=411b33a0,4123d88a,412c7d74,4135225e
+found report.txt 3 ran

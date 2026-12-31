@@ -1,0 +1,24 @@
+command 1 task d0+d1+d2 unready
+file remove result.json absent
+file remove report.txt absent
+file remove result.json absent
+file remove report.txt absent
+file open graph ok
+said error: io: read /tmp/claude-0/s/881417319849/scratchpad/k4/f38e3d1-program/runs/no-faults-task-not-ready-1-program/1/not-there.json: No such file or directory (os error 2)
+exit 1
+command 2 task d0+d1+d2 ready
+file remove result.json absent
+file remove report.txt absent
+file remove result.json absent
+file remove report.txt absent
+file open graph ok
+file create out ok
+file open report.tmp ok
+file write report.tmp ok
+file rename report.tmp ok
+file open result.tmp ok
+file write result.tmp ok
+file rename result.tmp ok
+exit 0
+found result.json 2 ok f=41203183,412919c8,4132020d,413aea53
+found report.txt 2 ran

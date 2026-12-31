@@ -1,0 +1,80 @@
+command 1 task d0+d1 ready
+file open graph ok
+file create out ok
+plan
+call d0 reserve b1 ok
+call d0 reserve b2 ok
+call d0 reserve b3 ok
+call d1 reserve b1 ok
+call d1 reserve b2 ok
+call d0 copy-in b1 ok
+call d0 copy-in b2 ok
+call d0 submit t1 c b1+b2 b3 ok
+call d1 copy-in b1 ok
+call d1 submit t1 d b1 b2 ok
+call d1 wait t1 ok
+call d1 copy-out b2 40040000,400c4000,40148000,401cc000 ok
+call d0 wait t1 ok
+call d0 copy-in b1 ok
+call d0 submit t2 e b3+b1 b2 ok
+call d0 wait t2 ok
+call d0 copy-out b2 none refused device-error:2
+call d1 free b2 refused device-error:3
+call d1 free b1 ok
+plan
+call d1 reserve b3 ok
+call d1 reserve b4 ok
+call d1 reserve b5 ok
+call d1 copy-in b3 ok
+call d1 copy-in b4 ok
+call d1 submit t2 c b3+b4 b5 ok
+call d1 wait t2 ok
+call d1 copy-in b3 ok
+call d1 submit t3 e b5+b3 b4 ok
+call d1 wait t3 ok
+call d1 copy-out b4 40d9cc00,40e65cc0,40f2ed80,40ff7e40 ok
+call d1 free b4 ok
+call d1 free b3 ok
+call d1 free b5 ok
+call d0 free b3 ok
+call d0 free b1 ok
+call d0 free b2 ok
+file open result.tmp ok
+file write result.tmp ok
+file rename result.tmp ok
+file open report.tmp ok
+file write report.tmp ok
+file rename report.tmp ok
+event d0 device-error:2 quarantined c&e
+ended d0 ok
+exit 0
+found result.json 1 ok e=40d9cc00,40e65cc0,40f2ed80,40ff7e40
+found report.txt 1 ran
+command 2 task d1 ready
+file open graph ok
+file create out there
+plan
+call d1 reserve b1 ok
+call d1 reserve b2 ok
+call d1 reserve b3 ok
+call d1 copy-in b1 ok
+call d1 copy-in b2 ok
+call d1 submit t1 c b1+b2 b3 ok
+call d1 submit t2 d b1 b2 ok
+call d1 submit t3 e b3+b2 b1 ok
+call d1 wait t1 ok
+call d1 wait t2 ok
+call d1 wait t3 ok
+call d1 copy-out b1 40d9cc00,40e65cc0,40f2ed80,40ff7e40 ok
+call d1 free b1 ok
+call d1 free b2 ok
+call d1 free b3 ok
+file open result.tmp ok
+file write result.tmp ok
+file rename result.tmp ok
+file open report.tmp ok
+file write report.tmp ok
+killed rename-report
+found result.json 2 ok e=40d9cc00,40e65cc0,40f2ed80,40ff7e40
+found report.txt 1 ran
+found report.tmp

@@ -1,0 +1,3 @@
+# linux-x86_64-late: 2280 of 2280 runs compared, 43260 verdicts: 27260 agree, 40 reproduced, 8650 discrepancy, 1140 not_observable, 6170 not_exercised
+# linux-x86_64-cpu: 2280 of 2280 runs compared, 43260 verdicts: 27260 agree, 40 reproduced, 8650 discrepancy, 1140 not_observable, 6170 not_exercised
+incomplete: 4560 of 4560 runs compared, 260 gaps, 17300 discrepancies

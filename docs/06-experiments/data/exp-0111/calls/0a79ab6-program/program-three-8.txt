@@ -1,0 +1,28 @@
+command 1 task d0+d1+d2 ready
+file open graph ok
+file create out ok
+file open result.tmp ok
+file write result.tmp ok
+file rename result.tmp ok
+file open report.tmp ok
+file write report.tmp ok
+file rename report.tmp ok
+exit 0
+found result.json 1 ok f=41203183,412919c8,4132020d,413aea53
+found report.txt 1 ran
+command 2 task d0+d1+d2 ready
+killed prepare
+found result.json 1 ok f=41203183,412919c8,4132020d,413aea53
+found report.txt 1 ran
+command 3 task d0+d1+d2 ready
+file open graph ok
+file create out there
+file open result.tmp ok
+file write result.tmp ok
+file rename result.tmp ok
+file open report.tmp ok
+file write report.tmp ok
+killed rename-report
+found result.json 3 ok f=41203183,412919c8,4132020d,413aea53
+found report.txt 1 ran
+found report.tmp

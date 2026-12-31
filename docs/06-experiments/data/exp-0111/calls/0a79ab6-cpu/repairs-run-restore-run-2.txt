@@ -1,0 +1,63 @@
+command 1 run d0+d1+d2
+plan
+call d0 reserve b1 ok
+call d0 reserve b2 ok
+call d0 reserve b3 ok
+call d1 reserve b1 ok
+call d1 reserve b2 ok
+call d2 reserve b1 ok
+call d2 reserve b2 ok
+call d0 copy-in b1 ok
+call d0 copy-in b2 ok
+call d0 submit t1 c b1+b2 b3 ok
+call d0 submit t2 t b3 b1 ok
+call d1 copy-in b1 ok
+call d1 submit t1 s b1 b2 ok
+call d1 wait t1 ok
+call d1 copy-out b2 40278000,402fe000,40384000,4040a000 ok
+call d2 copy-in b1 ok
+call d2 submit t1 r b1 b2 ok
+call d0 wait t1 ok
+call d0 wait t2 ok
+call d2 wait t1 ok
+call d0 copy-out b1 40958800,409dd880,40a62900,40ae7980 ok
+call d2 free b1 ok
+call d0 free b2 refused out-of-memory:1
+call d0 free b1 ok
+call d2 free b2 ok
+call d1 free b1 ok
+call d0 free b3 ok
+call d1 free b2 ok
+output t 40958800,409dd880,40a62900,40ae7980
+ended none ok
+command 2 restore d0
+restored none none
+command 3 run d0+d1+d2
+plan
+call d0 reserve b4 ok
+call d0 reserve b5 ok
+call d0 reserve b6 ok
+call d1 reserve b3 ok
+call d1 reserve b4 ok
+call d2 reserve b3 ok
+call d2 reserve b4 ok
+call d0 copy-in b4 ok
+call d0 copy-in b5 ok
+call d0 submit t3 c b4+b5 b6 ok
+call d0 submit t4 t b6 b4 ok
+call d1 copy-in b3 ok
+call d1 submit t2 s b3 b4 ok
+call d1 wait t2 refused device-error:2
+call d1 abandon t2 ok
+call d0 wait t3 ok
+call d0 wait t4 ok
+call d0 copy-out b4 40958800,409dd880,40a62900,40ae7980 ok
+call d0 free b6 ok
+call d0 free b4 ok
+call d2 free b3 ok
+call d0 free b5 ok
+call d2 free b4 ok
+call d1 wait t2 refused timeout:3
+output t 40958800,409dd880,40a62900,40ae7980
+event d1 device-error:2 quarantined none
+ended d1 ok

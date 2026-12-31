@@ -1,0 +1,36 @@
+command 1 run d0
+plan
+call d0 reserve b1 ok
+call d0 reserve b2 ok
+call d0 reserve b3 ok
+call d0 copy-in b1 ok
+call d0 copy-in b2 ok
+call d0 submit t1 c b1+b2 b3 ok
+call d0 submit none d b1 b2 refused out-of-memory:1
+call d0 wait t1 ok
+call d0 free b3 ok
+call d0 free b1 ok
+call d0 free b2 ok
+ended none too-many-recoveries out-of-memory:1
+command 2 run d0+d1
+plan
+call d0 reserve b4 ok
+call d0 reserve b5 ok
+call d0 reserve b6 ok
+call d1 reserve b1 ok
+call d1 reserve b2 ok
+call d0 copy-in b4 ok
+call d0 copy-in b5 ok
+call d0 submit t2 c b4+b5 b6 ok
+call d1 copy-in b1 ok
+call d1 submit t1 d b1 b2 ok
+call d1 wait t1 refused timeout:3
+call d1 abandon t1 ok
+call d0 wait t2 refused out-of-memory:2
+call d0 abandon t2 ok
+call d1 wait t1 refused timeout:3
+call d0 wait t2 ok
+call d0 free b4 ok
+call d0 free b5 ok
+call d0 free b6 ok
+ended d0+d1 too-many-recoveries timeout:3

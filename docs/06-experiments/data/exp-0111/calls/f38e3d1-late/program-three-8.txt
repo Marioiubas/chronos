@@ -1,0 +1,104 @@
+command 1 task d0+d1+d2 ready
+file remove result.json absent
+file remove report.txt absent
+file remove result.json absent
+file remove report.txt absent
+file open graph ok
+file create out ok
+plan
+call d0 reserve b1 ok
+call d0 reserve b2 ok
+call d0 reserve b3 ok
+call d1 reserve b1 ok
+call d1 reserve b2 ok
+call d2 reserve b1 ok
+call d2 reserve b2 ok
+call d2 reserve b3 ok
+call d0 copy-in b1 ok
+call d0 copy-in b2 ok
+call d0 submit t1 c b1+b2 b3 ok
+call d0 wait t1 ok
+call d0 copy-out b3 40910000,40991000,40a12000,40a93000 ok
+call d1 copy-in b1 ok
+call d1 submit t1 d b1 b2 ok
+call d1 wait t1 ok
+call d1 copy-out b2 40958800,409dd880,40a62900,40ae7980 ok
+call d2 copy-in b2 ok
+call d2 copy-in b1 ok
+call d2 submit t1 e b2+b1 b3 ok
+call d2 wait t1 ok
+call d2 copy-out b3 4116c530,411f2753,41278976,412feb99 ok
+call d0 copy-in b1 ok
+call d0 submit t2 f b1 b2 ok
+call d0 wait t2 ok
+call d0 copy-out b2 41203183,412919c8,4132020d,413aea53 ok
+call d2 free b3 ok
+call d2 free b1 ok
+call d1 free b1 ok
+call d0 free b3 ok
+call d0 free b2 ok
+call d0 free b1 ok
+call d1 free b2 ok
+call d2 free b2 ok
+file open report.tmp ok
+file write report.tmp ok
+file rename report.tmp ok
+file open result.tmp ok
+file write result.tmp ok
+file rename result.tmp ok
+ended none ok
+exit 0
+found result.json 1 ok f=41203183,412919c8,4132020d,413aea53
+found report.txt 1 ran
+command 2 task d0+d1+d2 ready
+file remove result.json ok
+file remove report.txt ok
+file remove result.json absent
+file remove report.txt absent
+killed prepare
+command 3 task d0+d1+d2 ready
+file remove result.json absent
+file remove report.txt absent
+file remove result.json absent
+file remove report.txt absent
+file open graph ok
+file create out there
+plan
+call d0 reserve b1 ok
+call d0 reserve b2 ok
+call d0 reserve b3 ok
+call d1 reserve b1 ok
+call d1 reserve b2 ok
+call d2 reserve b1 ok
+call d2 reserve b2 ok
+call d2 reserve b3 ok
+call d0 copy-in b1 ok
+call d0 copy-in b2 ok
+call d0 submit t1 c b1+b2 b3 ok
+call d0 wait t1 ok
+call d0 copy-out b3 40910000,40991000,40a12000,40a93000 ok
+call d1 copy-in b1 ok
+call d1 submit t1 d b1 b2 ok
+call d1 wait t1 ok
+call d1 copy-out b2 40958800,409dd880,40a62900,40ae7980 ok
+call d2 copy-in b2 ok
+call d2 copy-in b1 ok
+call d2 submit t1 e b2+b1 b3 ok
+call d2 wait t1 ok
+call d2 copy-out b3 4116c530,411f2753,41278976,412feb99 ok
+call d0 copy-in b1 ok
+call d0 submit t2 f b1 b2 ok
+call d0 wait t2 ok
+call d0 copy-out b2 41203183,412919c8,4132020d,413aea53 ok
+call d2 free b3 ok
+call d1 free b1 ok
+call d1 free b2 ok
+call d2 free b2 ok
+call d0 free b2 ok
+call d0 free b3 ok
+call d0 free b1 ok
+call d2 free b1 ok
+file open report.tmp ok
+file write report.tmp ok
+killed rename-report
+found report.tmp

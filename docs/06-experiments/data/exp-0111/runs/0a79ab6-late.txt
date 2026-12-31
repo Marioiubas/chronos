@@ -1,0 +1,228 @@
+chains-restore-first-1-late         10 of 10 fails k9
+chains-restore-last-1-late          10 of 10 fails k4 k5 k6
+chains-run-restore-both-run-1-late  10 of 10 fails k4 k5 k9
+chains-run-restore-both-run-2-late  10 of 10 fails k6 k7 k9
+chains-run-restore-both-run-3-late  10 of 10 fails k4 k6 k7 k9
+chains-run-restore-other-run-1-late  10 of 10 fails k4 k5 k6 k9
+chains-run-restore-other-run-2-late  10 of 10 fails k5 k6 k9
+chains-run-restore-other-run-3-late  10 of 10 fails k6
+chains-run-restore-other-run-4-late  10 of 10 fails k5 k6 k9
+chains-run-restore-run-1-late       10 of 10 fails k4
+chains-run-restore-run-restore-run-1-late  10 of 10 fails k4 k5 k6 k9
+chains-run-restore-run-restore-run-10-late  10 of 10 fails k4 k5 k6 k9
+chains-run-restore-run-restore-run-11-late  10 of 10 fails k4 k6 k9
+chains-run-restore-run-restore-run-2-late  10 of 10 fails k2 k4 k9
+chains-run-restore-run-restore-run-3-late  10 of 10 fails k2 k6 k7 k9
+chains-run-restore-run-restore-run-4-late  10 of 10 fails k2 k5 k9
+chains-run-restore-run-restore-run-5-late  10 of 10 fails k4 k5 k9
+chains-run-restore-run-restore-run-6-late  10 of 10 fails k4
+chains-run-restore-run-restore-run-7-late  10 of 10 fails k4 k5 k6 k7 k9
+chains-run-restore-run-restore-run-8-late  10 of 10 fails k4 k5 k6 k7 k9
+chains-run-restore-run-restore-run-9-late  10 of 10 fails k4
+chains-run-restore-run-run-1-late   10 of 10 fails k5 k6 k9
+chains-run-restore-run-run-2-late   10 of 10 fails k2 k9
+chains-run-restore-run-run-3-late   10 of 10 all checks hold
+chains-run-restore-run-run-4-late   10 of 10 fails k2 k4
+chains-run-restore-run-run-5-late   10 of 10 fails k4 k9
+chains-run-restore-run-run-6-late   10 of 10 fails k6 k9
+chains-run-restore-twice-run-1-late  10 of 10 fails k5 k9
+chains-run-restore-twice-run-2-late  10 of 10 fails k2
+chains-run-restore-twice-run-3-late  10 of 10 fails k4
+chains-run-run-restore-run-1-late   10 of 10 all checks hold
+chains-run-run-restore-run-2-late   10 of 10 fails k2 k4 k6 k7 k9
+chains-run-run-restore-run-3-late   10 of 10 fails k5 k9
+chains-run-run-restore-run-4-late   10 of 10 fails k4 k6
+chains-run-run-restore-run-5-late   10 of 10 fails k4 k5
+chains-without-it-then-with-it-1-late  10 of 10 fails k2 k4 k6 k9
+chains-without-it-then-with-it-2-late  10 of 10 fails k4 k5 k6 k9
+chains-without-it-then-with-it-3-late  10 of 10 fails k5
+chains-without-it-then-with-it-4-late  10 of 10 fails k4
+ends-one-device-1-late              10 of 10 fails k4
+ends-one-device-10-late             10 of 10 fails k4
+ends-one-device-11-late             10 of 10 fails k4 k5 k6 k9
+ends-one-device-12-late             10 of 10 fails k4
+ends-one-device-13-late             10 of 10 fails k9
+ends-one-device-14-late             10 of 10 all checks hold
+ends-one-device-15-late             10 of 10 fails k4 k6 k9
+ends-one-device-16-late             10 of 10 fails k4 k5 k9
+ends-one-device-2-late              10 of 10 fails k4 k6 k7
+ends-one-device-3-late              10 of 10 fails k4 k7
+ends-one-device-4-late              10 of 10 fails k4 k5
+ends-one-device-5-late              10 of 10 fails k4
+ends-one-device-6-late              10 of 10 fails k4 k5 k6
+ends-one-device-7-late              10 of 10 fails k4 k5 k6
+ends-one-device-8-late              10 of 10 fails k4 k5 k6 k9
+ends-one-device-9-late              10 of 10 fails k5
+ends-run-restore-run-1-late         10 of 10 all checks hold
+ends-run-restore-run-10-late        10 of 10 fails k4
+ends-run-restore-run-11-late        10 of 10 fails k4 k6 k9
+ends-run-restore-run-12-late        10 of 10 fails k6 k7 k9
+ends-run-restore-run-13-late        10 of 10 fails k4 k5
+ends-run-restore-run-2-late         10 of 10 fails k4
+ends-run-restore-run-3-late         10 of 10 fails k4 k6
+ends-run-restore-run-4-late         10 of 10 fails k2 k4
+ends-run-restore-run-5-late         10 of 10 fails k4
+ends-run-restore-run-6-late         10 of 10 fails k4
+ends-run-restore-run-7-late         10 of 10 fails k4 k5 k6 k7 k9
+ends-run-restore-run-8-late         10 of 10 fails k4
+ends-run-restore-run-9-late         10 of 10 fails k4 k5 k6
+ends-run-run-1-late                 10 of 10 fails k4
+ends-run-run-10-late                10 of 10 fails k4 k5 k6 k9
+ends-run-run-11-late                10 of 10 fails k4 k9
+ends-run-run-12-late                10 of 10 fails k6
+ends-run-run-13-late                10 of 10 fails k6 k9
+ends-run-run-14-late                10 of 10 fails k4
+ends-run-run-15-late                10 of 10 fails k4 k6 k7 k9
+ends-run-run-2-late                 10 of 10 fails k5 k9
+ends-run-run-3-late                 10 of 10 fails k4
+ends-run-run-4-late                 10 of 10 fails k2
+ends-run-run-5-late                 10 of 10 all checks hold
+ends-run-run-6-late                 10 of 10 fails k4 k5 k6
+ends-run-run-7-late                 10 of 10 fails k4
+ends-run-run-8-late                 10 of 10 fails k4
+ends-run-run-9-late                 10 of 10 fails k4
+files-not-ready-between-1-late      10 of 10 fails k4 k5 k8 (k6 k9 not observable)
+files-not-ready-between-12-late     10 of 10 fails k4 k8 (k1 k3 k5 k6 k9 not observable)
+files-not-ready-between-13-late     10 of 10 fails k4 k8 (k5 k6 k9 not observable)
+files-not-ready-between-3-late      10 of 10 fails k4 k5 k6 k8 k9
+files-not-ready-between-6-late      10 of 10 all checks hold
+files-not-ready-between-7-late      10 of 10 fails k4 k5 k8 k9 (k6 not observable)
+files-not-ready-between-8-late      10 of 10 all checks hold (k1 k3 k5 k6 k9 not observable)
+files-other-device-last-1-late      10 of 10 fails k4 k5 k6 k9
+files-other-device-last-2-late      10 of 10 fails k4 k5 k8 k9 (k6 not observable)
+files-three-1-late                  10 of 10 fails k4 k6 k7 k9
+files-three-10-late                 10 of 10 fails k8 (k5 k6 k9 not observable)
+files-three-11-late                 10 of 10 fails k4 k8 (k5 k6 k9 not observable)
+files-three-12-late                 10 of 10 fails k8 (k5 k6 k9 not observable)
+files-three-13-late                 10 of 10 fails k4 k8 (k5 k6 k9 not observable)
+files-three-14-late                 10 of 10 fails k8 (k5 k6 k9 not observable)
+files-three-15-late                 10 of 10 fails k4 (k5 k6 k9 not observable)
+files-three-16-late                 10 of 10 fails k4 k8
+files-three-17-late                 10 of 10 fails k4 k8 (k5 k6 k9 not observable)
+files-three-18-late                 10 of 10 fails k4 (k5 k6 k9 not observable)
+files-three-19-late                 10 of 10 fails k4 k5 k8 k9
+files-three-2-late                  10 of 10 fails k8 (k5 k6 k9 not observable)
+files-three-21-late                 10 of 10 fails k4 k8 (k5 k6 k9 not observable)
+files-three-25-late                 10 of 10 all checks hold
+files-three-26-late                 10 of 10 fails k4 k5 k9
+files-three-3-late                  10 of 10 fails k4 k6 k7 k8 k9
+files-three-4-late                  10 of 10 fails k4 k5 (k6 k9 not observable)
+files-three-5-late                  10 of 10 fails k9 (k5 k6 not observable)
+files-three-6-late                  10 of 10 fails k4 k8 (k5 k6 k9 not observable)
+files-three-7-late                  10 of 10 fails k8 (k5 k6 k9 not observable)
+files-three-8-late                  10 of 10 fails k4 k8 (k1 k3 k5 k6 k9 not observable)
+files-two-1-late                    10 of 10 fails k4 k8 k9
+files-two-2-late                    10 of 10 fails k4 k8 (k5 k6 k9 not observable)
+files-two-3-late                    10 of 10 all checks hold
+late-free-run-run-1-late            10 of 10 fails k4 k5 k7 k9
+late-free-run-run-10-late           10 of 10 fails k5 k9
+late-free-run-run-11-late           10 of 10 fails k4 k5 k6 k7 k9
+late-free-run-run-12-late           10 of 10 fails k4
+late-free-run-run-13-late           10 of 10 fails k9
+late-free-run-run-14-late           10 of 10 fails k4 k9
+late-free-run-run-15-late           10 of 10 fails k4 k5 k6 k9
+late-free-run-run-16-late           10 of 10 fails k6 k9
+late-free-run-run-17-late           10 of 10 fails k4 k6 k9
+late-free-run-run-18-late           10 of 10 fails k4 k6 k7 k9
+late-free-run-run-19-late           10 of 10 fails k5 k6 k9
+late-free-run-run-2-late            10 of 10 fails k4 k5 k6
+late-free-run-run-3-late            10 of 10 fails k4 k5 k6 k9
+late-free-run-run-4-late            10 of 10 fails k6
+late-free-run-run-5-late            10 of 10 fails k4 k5 k9
+late-free-run-run-6-late            10 of 10 fails k4 k5
+late-free-run-run-7-late            10 of 10 fails k4 k7 k9
+late-free-run-run-8-late            10 of 10 fails k4 k6
+late-free-run-run-9-late            10 of 10 all checks hold
+no-faults-one-device-1-late         10 of 10 all checks hold
+no-faults-restore-between-1-late    10 of 10 all checks hold
+no-faults-restore-first-1-late      10 of 10 all checks hold
+no-faults-runs-1-late               10 of 10 all checks hold
+no-faults-task-not-ready-1-late     10 of 10 all checks hold
+no-faults-task-of-one-device-1-late  10 of 10 all checks hold
+no-faults-tasks-1-late              10 of 10 all checks hold
+no-faults-tasks-2-late              10 of 10 all checks hold
+program-three-1-late                10 of 10 fails k8 (k5 k6 k9 not observable)
+program-three-10-late               10 of 10 all checks hold (k5 k6 k9 not observable)
+program-three-11-late               10 of 10 fails k8 (k5 k6 k9 not observable)
+program-three-12-late               10 of 10 fails k8 (k5 k6 k9 not observable)
+program-three-13-late               10 of 10 all checks hold (k5 k6 k9 not observable)
+program-three-2-late                10 of 10 fails k8 (k5 k6 k9 not observable)
+program-three-3-late                10 of 10 fails k8 (k5 k6 k9 not observable)
+program-three-4-late                10 of 10 fails k8 (k5 k6 k9 not observable)
+program-three-5-late                10 of 10 fails k8 (k5 k6 k9 not observable)
+program-three-6-late                10 of 10 fails k8 (k5 k6 k9 not observable)
+program-three-8-late                10 of 10 all checks hold (k5 k6 k9 not observable)
+program-three-9-late                10 of 10 fails k8 (k5 k6 k9 not observable)
+repairs-run-restore-run-1-late      10 of 10 fails k5
+repairs-run-restore-run-2-late      10 of 10 fails k6 k9
+repairs-run-restore-run-3-late      10 of 10 fails k4 k5 k6 k7 k9
+repairs-run-restore-run-4-late      10 of 10 fails k9
+repairs-run-restore-run-5-late      10 of 10 fails k4 k9
+repairs-run-restore-run-6-late      10 of 10 fails k4 k6 k9
+repairs-run-restore-run-7-late      10 of 10 fails k4 k5 k6 k9
+repairs-run-restore-run-8-late      10 of 10 fails k4 k5
+repairs-run-restore-third-run-1-late  10 of 10 fails k4 k5 k6
+repairs-run-restore-third-run-2-late  10 of 10 fails k5 k9
+repairs-run-restore-third-run-3-late  10 of 10 fails k5 k6 k9
+repairs-run-restore-third-run-4-late  10 of 10 fails k4
+repairs-run-restore-third-run-5-late  10 of 10 fails k4 k6 k7 k9
+repairs-run-restore-third-run-6-late  10 of 10 fails k4
+repairs-run-run-1-late              10 of 10 fails k6 k7 k9
+repairs-run-run-2-late              10 of 10 fails k4 k5 k9
+repairs-run-run-3-late              10 of 10 all checks hold
+repairs-run-run-4-late              10 of 10 fails k4 k6
+too-late-run-restore-run-1-late     10 of 10 fails k4
+too-late-run-run-1-late             10 of 10 all checks hold
+too-late-run-run-2-late             10 of 10 fails k4
+too-late-run-run-3-late             10 of 10 fails k4
+too-late-run-run-4-late             10 of 10 fails k4
+too-late-run-run-5-late             10 of 10 fails k4
+two-devices-run-restore-run-1-late  10 of 10 fails k4 k9
+two-devices-run-restore-run-10-late  10 of 10 all checks hold
+two-devices-run-restore-run-11-late  10 of 10 fails k5
+two-devices-run-restore-run-12-late  10 of 10 fails k6
+two-devices-run-restore-run-13-late  10 of 10 fails k6
+two-devices-run-restore-run-14-late  10 of 10 fails k4
+two-devices-run-restore-run-15-late  10 of 10 all checks hold
+two-devices-run-restore-run-16-late  10 of 10 fails k9
+two-devices-run-restore-run-17-late  10 of 10 fails k2 k4
+two-devices-run-restore-run-18-late  10 of 10 fails k4 k5 k9
+two-devices-run-restore-run-19-late  10 of 10 fails k4 k6
+two-devices-run-restore-run-2-late  10 of 10 fails k5 k9
+two-devices-run-restore-run-20-late  10 of 10 fails k4
+two-devices-run-restore-run-21-late  10 of 10 fails k4
+two-devices-run-restore-run-22-late  10 of 10 all checks hold
+two-devices-run-restore-run-23-late  10 of 10 fails k4
+two-devices-run-restore-run-24-late  10 of 10 fails k4
+two-devices-run-restore-run-25-late  10 of 10 fails k4
+two-devices-run-restore-run-26-late  10 of 10 fails k4
+two-devices-run-restore-run-27-late  10 of 10 fails k4
+two-devices-run-restore-run-28-late  10 of 10 fails k4
+two-devices-run-restore-run-29-late  10 of 10 fails k4
+two-devices-run-restore-run-3-late  10 of 10 fails k4
+two-devices-run-restore-run-30-late  10 of 10 all checks hold
+two-devices-run-restore-run-31-late  10 of 10 fails k4 k5 k6 k9
+two-devices-run-restore-run-32-late  10 of 10 fails k4 k6
+two-devices-run-restore-run-33-late  10 of 10 fails k5 k6 k9
+two-devices-run-restore-run-34-late  10 of 10 fails k4
+two-devices-run-restore-run-35-late  10 of 10 all checks hold
+two-devices-run-restore-run-36-late  10 of 10 fails k4
+two-devices-run-restore-run-37-late  10 of 10 fails k6 k7 k9
+two-devices-run-restore-run-38-late  10 of 10 all checks hold
+two-devices-run-restore-run-39-late  10 of 10 fails k4
+two-devices-run-restore-run-4-late  10 of 10 fails k4
+two-devices-run-restore-run-40-late  10 of 10 fails k4 k5 k6 k9
+two-devices-run-restore-run-41-late  10 of 10 fails k4 k6 k7 k9
+two-devices-run-restore-run-42-late  10 of 10 fails k4
+two-devices-run-restore-run-43-late  10 of 10 fails k4 k5 k6 k9
+two-devices-run-restore-run-44-late  10 of 10 fails k4 k5 k6 k9
+two-devices-run-restore-run-45-late  10 of 10 fails k4 k6 k9
+two-devices-run-restore-run-46-late  10 of 10 fails k6 k9
+two-devices-run-restore-run-47-late  10 of 10 fails k4
+two-devices-run-restore-run-48-late  10 of 10 fails k4 k5 k6 k9
+two-devices-run-restore-run-49-late  10 of 10 fails k4
+two-devices-run-restore-run-5-late  10 of 10 fails k4
+two-devices-run-restore-run-6-late  10 of 10 fails k4
+two-devices-run-restore-run-7-late  10 of 10 all checks hold
+two-devices-run-restore-run-8-late  10 of 10 all checks hold
+two-devices-run-restore-run-9-late  10 of 10 fails k6

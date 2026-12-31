@@ -9,10 +9,16 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-31, the predictions for Constellation's executor)
+## Latest (2026-12-31, the runs of Constellation's executor)
 
-- **K3 is done** ([EXP-0110](../06-experiments/EXP-0110-constellation-predictions.md)): 246 scenarios in `rust/differential/constellation-exec/`, 474 predictions in `data/exp-0110/predictions/`, four campaign files `rust/campaigns/constellation-exec-*.json`. **All of it is fixed now.** No new scenario has run on the real program.
-- **Next, on the owner's word: K4,** 9,890 runs with the harness at `728e628`. The programs must have the digests in the campaign files, and those depend on the folder they were built in. `split_the_observations` in `rust/tests/constellation_campaign.rs` turns the harness's output into the files that `chronos campaign` reads.
+- **K4 is done** ([EXP-0111](../06-experiments/EXP-0111-constellation-campaign-runs.md)): 9,890 runs, no discrepancy, no run without a result. At `f38e3d1` only T7 shows, in seven schedules. The data in `data/exp-0111/` is fixed now.
+- **Next, on the owner's word: K5.** A separate AI agent reviews the runs, small examples go into the corpus, and the maintainer gets a report. The only open failure is T7.
+- **What the runs do not show** is on the page: much is "not observable" through the command-line program, and ten equal runs are one result.
+
+## Before (2026-12-31, the predictions for Constellation's executor)
+
+- **K3 is done** ([EXP-0110](../06-experiments/EXP-0110-constellation-predictions.md)): 246 scenarios in `rust/differential/constellation-exec/`, 474 predictions in `data/exp-0110/predictions/`, four campaign files `rust/campaigns/constellation-exec-*.json`. **All of it is fixed now.**
+- **K4 followed:** 9,890 runs with the harness at `728e628`. The programs must have the digests in the campaign files, and those depend on the folder they were built in. `split_the_observations` in `rust/tests/constellation_campaign.rs` turns the harness's output into the files that `chronos campaign` reads.
 - **Count "not observable" in K4** and say how many; the comparison passes over it. Four predicted failures can never be seen; EXP-0110 names them.
 - **For the maintainer, no fault:** a run without a recovery left fails even if every output is there (`too-late-*`).
 - **T7 is still open** at Constellation's maintainer.

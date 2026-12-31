@@ -15,6 +15,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 const DATA: &str = "docs/06-experiments/data/exp-0110";
+/// What the real program did (K4).
+const RUNS: &str = "docs/06-experiments/data/exp-0111";
 const SCENARIOS: &str = "rust/differential/constellation-exec";
 /// The newest commit comes last.
 const PINS: [&str; 2] = ["constellation-exec-0a79ab6", "constellation-exec-f38e3d1"];
@@ -1430,4 +1432,225 @@ fn the_four_campaigns_are_whole() {
             assert!(named.eq(fits.map(|(name, _)| name.as_str())), "{file}");
         }
     }
+}
+
+/// Runs `chronos campaign` on what was recorded in K4. The harness's files are split again; the digests of the programs
+/// that ran are taken from the campaign file, because the programs are not here. No run was inconclusive.
+#[test]
+fn the_runs_are_as_recorded() {
+    let out = Path::new(env!("CARGO_TARGET_TMPDIR")).join("constellation-runs");
+    let _ = std::fs::remove_dir_all(&out);
+    let mut failures = Vec::new();
+    for (model, engines, runs, failed) in [
+        (PINS[0].to_string(), &["late", "cpu"][..], 4560, 8560),
+        (format!("{}-program", PINS[0]), &["program"], 170, 100),
+        (PINS[1].to_string(), &["late", "cpu"], 4920, 140),
+        (format!("{}-program", PINS[1]), &["program"], 240, 0),
+    ] {
+        let path = format!("rust/campaigns/{model}.json");
+        let campaign = Json::parse(&text_of(&path)).unwrap();
+        let platforms = campaign
+            .get("platforms")
+            .and_then(Json::as_array)
+            .unwrap()
+            .to_vec();
+        let kept = model.strip_prefix("constellation-exec-").unwrap();
+        let commit = kept.trim_end_matches("-program");
+        let observed = out.join(kept).join("observed");
+        for (engine, platform) in engines.iter().zip(&platforms) {
+            let digest = |key| platform.get(key).and_then(Json::as_str).unwrap();
+            let digests = [digest("binary_sha256"), digest("archive_sha256")];
+            for entry in
+                std::fs::read_dir(root().join(format!("{RUNS}/observations/{commit}-{engine}")))
+                    .unwrap()
+            {
+                let file = entry.unwrap().path();
+                let title = file.file_stem().unwrap().to_str().unwrap().to_string();
+                let name = title.strip_suffix(&format!("-{engine}")).unwrap();
+                let folder = observed.join(engine).join(name);
+                std::fs::create_dir_all(&folder).unwrap();
+                let text = std::fs::read_to_string(&file).unwrap();
+                for (number, text) in one_run_each(&text, &|_| Vec::new(), digests) {
+                    std::fs::write(folder.join(format!("run-{number}.json")), text).unwrap();
+                }
+            }
+        }
+        let folder = out.join(kept).join("result");
+        let done = chronos(&[
+            "campaign",
+            &path,
+            observed.to_str().unwrap(),
+            folder.to_str().unwrap(),
+        ]);
+        let said = String::from_utf8(done.stdout).unwrap();
+        assert_eq!(done.status.code(), Some(0), "{model}: {said}");
+        let all = format!("agrees: {runs} of {runs} runs compared, 0 gaps, 0 discrepancies");
+        assert_eq!(said.lines().last(), Some(all.as_str()), "{model}");
+        let made = std::fs::read_to_string(folder.join(format!("{model}-campaign.json"))).unwrap();
+        let recorded = text_of(&format!("{RUNS}/results/{kept}.json"));
+        assert!(
+            made == recorded,
+            "{model}: another result than the recorded one"
+        );
+        let table = std::fs::read_to_string(folder.join(format!("{model}-verdicts.csv"))).unwrap();
+        failures.push(table.lines().filter(|l| l.contains(",fail,")).count() == failed);
+    }
+    assert_eq!(failures, [true; 4]);
+}
+
+/// What a device was asked and what it answered. Buffers and tickets are numbered by their first use, because the model
+/// numbers them for all devices together and the harness for each. Frees that follow each other are one entry, sorted
+/// and without the buffer: their order is that of a hash map (ADR-0075).
+#[derive(Default)]
+struct Calls {
+    all: Vec<String>,
+    frees: Vec<String>,
+    names: BTreeMap<String, usize>,
+    counted: BTreeMap<String, usize>,
+}
+
+impl Calls {
+    fn other(&mut self, what: String) {
+        if !self.frees.is_empty() {
+            self.frees.sort();
+            let frees = std::mem::take(&mut self.frees).join(" ");
+            self.all.push(format!("free {frees}"));
+        }
+        self.all.push(what);
+    }
+
+    fn command(&mut self, number: &str, is_a_task: bool) {
+        self.other(format!("command {number}"));
+        // A task is a program of its own, and the harness begins to count again.
+        if is_a_task {
+            self.names.clear();
+        }
+    }
+
+    fn new_name(&mut self, device: &str, name: &str) -> usize {
+        let kind = format!("{device} {}", &name[..1]);
+        let number = self.counted.entry(kind).or_default();
+        *number += 1;
+        self.names.insert(format!("{device} {name}"), *number);
+        *number
+    }
+
+    /// `ids`: for `submit` the ticket, what it makes, its inputs and its output, else the buffer or the ticket.
+    fn call(&mut self, device: &str, call: &str, ids: &[&str], answer: &str) {
+        if call == "free" {
+            return self.frees.push(format!("{device}:{answer}"));
+        }
+        let known = |all: &Self, name: &str| {
+            let number = all.names.get(&format!("{device} {name}"));
+            let number = number.unwrap_or_else(|| panic!("{device} {call} {ids:?}: {name}?"));
+            number.to_string()
+        };
+        let words = match (call, ids) {
+            ("reserve", [buffer]) if answer == "ok" => {
+                vec![self.new_name(device, buffer).to_string()]
+            }
+            ("reserve", _) => Vec::new(),
+            ("submit", [ticket, makes, inputs, output]) => {
+                let mut words = vec![makes.to_string()];
+                words.extend(inputs.split('+').map(|b| known(self, b)));
+                words.push(known(self, output));
+                if answer == "ok" {
+                    words.push(self.new_name(device, ticket).to_string());
+                }
+                words
+            }
+            (_, [name]) => vec![known(self, name)],
+            other => panic!("{other:?}"),
+        };
+        self.other(format!("{device} {call} {} {answer}", words.join(" ")));
+    }
+
+    fn done(mut self) -> Vec<String> {
+        self.other("end".into());
+        self.all
+    }
+}
+
+fn calls_of_the_model(run: &ExecRun) -> Vec<String> {
+    let mut calls = Calls::default();
+    for note in notes(run) {
+        let text = note.to_string();
+        let (kind, body) = text.split_once('[').unwrap();
+        let body = body.strip_suffix(']').unwrap();
+        let value = |key: &str| {
+            body.split(", ")
+                .find_map(|part| part.strip_prefix(key)?.strip_prefix('='))
+                .unwrap_or("none")
+        };
+        match kind {
+            "Started" => calls.command(value("command"), value("line").starts_with("task")),
+            "Planned" => calls.other("plan".into()),
+            // Giving up a calculation asks the device nothing; both sides only write it down.
+            "Called" if value("call") != "abandon" => {
+                let (ticket, buffer) = (value("ticket"), value("buffer"));
+                let answer = value("answer").trim_start_matches("refused:");
+                let ids = match value("call") {
+                    "submit" => vec![ticket, value("makes"), value("inputs"), value("output")],
+                    "wait" => vec![ticket],
+                    _ => vec![buffer],
+                };
+                calls.call(value("device"), value("call"), &ids, answer);
+            }
+            _ => {}
+        }
+    }
+    calls.done()
+}
+
+fn calls_of_the_program(log: &str) -> Vec<String> {
+    let mut calls = Calls::default();
+    for line in log.lines() {
+        let words: Vec<&str> = line.split(' ').collect();
+        let word = |at: usize| words[at].split(':').next().unwrap().to_string();
+        let place = |what: &str| words.iter().position(|w| *w == what);
+        match words[0] {
+            "command" => calls.command(words[1], words[2] == "task"),
+            "plan" => calls.other("plan".into()),
+            "call" if words[2] != "abandon" => {
+                let answer = match (place("refused"), place("failed")) {
+                    (Some(at), _) => word(at + 1),
+                    (_, Some(at)) => format!("failed:{}", word(at + 1)),
+                    _ => "ok".into(),
+                };
+                let ids = if words[2] == "submit" {
+                    &words[3..7]
+                } else {
+                    &words[3..4]
+                };
+                calls.call(words[1], words[2], ids, &answer);
+            }
+            _ => {}
+        }
+    }
+    calls.done()
+}
+
+/// More than the campaign asks: every call to every device is the model's, in the first of the ten runs.
+#[test]
+fn the_real_executor_makes_the_calls_of_the_model() {
+    let (mut compared, mut others) = (0, 0);
+    for (name, text) in committed_scenarios() {
+        let mut both = Vec::new();
+        for model in PINS {
+            let Some(s) = read(&text, model) else {
+                continue;
+            };
+            let wanted = calls_of_the_model(&run(&s).unwrap());
+            for engine in ["late", "cpu"] {
+                let file = format!("{RUNS}/calls/{}-{engine}/{name}.txt", pin(model));
+                let seen = calls_of_the_program(&text_of(&file));
+                assert_eq!(seen, wanted, "{file}");
+                compared += 1;
+            }
+            both.push(wanted);
+        }
+        others += usize::from(both.len() == 2 && both[0] != both[1]);
+    }
+    // The control: the two commits do not make the same calls, so the comparison can fail.
+    assert_eq!((compared, others), (948, 147));
 }

@@ -1,0 +1,103 @@
+command 1 run d0+d1
+plan
+call d0 reserve b1 ok
+call d0 reserve b2 ok
+call d0 reserve b3 ok
+call d1 reserve b1 ok
+call d1 reserve b2 ok
+call d1 reserve b3 ok
+call d0 copy-in b1 ok
+call d0 submit t1 c b1 b2 ok
+call d0 wait t1 ok
+call d0 copy-in b1 ok
+call d0 submit t2 d b2+b1 b3 ok
+call d0 submit t3 e b3 b1 ok
+call d1 copy-in b1 ok
+call d1 submit t1 f b1 b2 ok
+call d0 wait t2 ok
+call d0 wait t3 ok
+call d0 copy-out b1 4099ec60,40a27f26,40ab11ec,40b3a4b2 ok
+call d1 wait t1 ok
+call d1 copy-in b1 ok
+call d1 submit t2 g b1+b2 b3 ok
+call d1 wait t2 ok
+call d1 copy-out b3 40faf2d8,4104388a,410af7a9,4111b6c8 ok
+call d0 free b1 ok
+call d0 free b2 ok
+call d1 free b1 ok
+call d1 free b2 ok
+call d1 free b3 ok
+call d0 free b3 ok
+output g 40faf2d8,4104388a,410af7a9,4111b6c8
+ended none ok
+command 2 restore d1
+restored none none
+command 3 run d0+d1
+plan
+call d0 reserve b4 ok
+call d0 reserve b5 ok
+call d0 reserve b6 ok
+call d1 reserve b4 ok
+call d1 reserve b5 ok
+call d1 reserve b6 ok
+call d0 copy-in b4 ok
+call d0 submit t4 c b4 b5 ok
+call d0 wait t4 refused timeout:1
+call d0 abandon t4 ok
+call d1 free b5 ok
+call d1 free b4 ok
+call d1 free b6 ok
+plan
+call d1 reserve b7 ok
+call d1 reserve b8 ok
+call d1 reserve b9 ok
+call d1 copy-in b7 ok
+call d1 submit t3 c b7 b8 ok
+call d1 wait t3 ok
+call d1 copy-in b7 ok
+call d1 submit t4 d b8+b7 b9 ok
+call d1 submit t5 e b9 b8 ok
+call d1 submit t6 f b7 b9 ok
+call d1 submit t7 g b8+b9 b7 ok
+call d1 wait t4 ok
+call d1 wait t5 ok
+call d1 wait t6 ok
+call d1 wait t7 ok
+call d1 copy-out b7 40faf2d8,4104388a,410af7a9,4111b6c8 ok
+call d1 free b8 ok
+call d1 free b9 ok
+call d1 free b7 ok
+call d0 wait t4 refused timeout:1
+output g 40faf2d8,4104388a,410af7a9,4111b6c8
+event d0 timeout:1 quarantined c&d&e&f&g
+ended d0 ok
+command 4 restore d0
+call d0 wait t4 failed device-error:2
+call d0 free b5 refused device-error:3
+restored d0 device-error:3
+command 5 run d0+d1
+plan
+call d0 free b5 ok
+call d0 free b4 ok
+call d0 free b6 ok
+call d1 reserve b10 ok
+call d1 reserve b11 ok
+call d1 reserve b12 ok
+call d1 copy-in b10 ok
+call d1 submit t8 c b10 b11 ok
+call d1 wait t8 ok
+call d1 copy-in b10 ok
+call d1 submit t9 d b11+b10 b12 ok
+call d1 submit t10 e b12 b11 ok
+call d1 submit t11 f b10 b12 ok
+call d1 submit t12 g b11+b12 b10 ok
+call d1 wait t9 ok
+call d1 wait t10 ok
+call d1 wait t11 ok
+call d1 wait t12 ok
+call d1 copy-out b10 40faf2d8,4104388a,410af7a9,4111b6c8 ok
+call d1 free b12 ok
+call d1 free b10 ok
+call d1 free b11 ok
+output g 40faf2d8,4104388a,410af7a9,4111b6c8
+ended d0 ok

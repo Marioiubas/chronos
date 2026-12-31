@@ -1,0 +1,353 @@
+{
+  "schema": "chronos-campaign-report/1",
+  "evidence_class": "comparison of a simulated result with an implementation test",
+  "name": "constellation-exec-f38e3d1-program",
+  "campaign": {
+    "file": "constellation-exec-f38e3d1-program.json",
+    "sha256": "014a165decae017c759ff1444dc7a803110b1c9c3258010961c8fff97526a2a4"
+  },
+  "written": {
+    "when": "before any run",
+    "note": "Written on 2026-12-31, before any run of these scenarios on the real program (EXP-0110). The harness had run 19 known scenarios and those of its review (EXP-0109). Those runs are not part of the campaign. An AI review of the first version of these files led to corrected descriptions and 43 more scenarios, also before any run."
+  },
+  "accepts": "nothing",
+  "system": "constellation",
+  "system_revision": "f38e3d111df76e4ca9e20c4e5602845df4f098de",
+  "harness": "fault-schedule",
+  "harness_revision": "728e62857d4ee1e107282f79db137c60f7bdba52",
+  "status": "agrees",
+  "runs_expected": 240,
+  "runs_compared": 240,
+  "gaps": [],
+  "verdicts": {
+    "agree": 1690,
+    "reproduced": 0,
+    "discrepancy": 0,
+    "not_observable": 1810,
+    "not_exercised": 0
+  },
+  "discrepancies": 0,
+  "notable": [],
+  "platforms": [
+    {
+      "platform": "linux-x86_64-program",
+      "binary_sha256": "29f221988badea26c9e40699e7d61dd18dc0f2434e2859b0bd9134a3b5bade07",
+      "archive_sha256": "4c99dee5fcb007471a63a875208501986a7b3f9b48c656f1e81596723d5267ec",
+      "runs_expected": 240,
+      "runs_compared": 240,
+      "verdicts": {
+        "agree": 1690,
+        "reproduced": 0,
+        "discrepancy": 0,
+        "not_observable": 1810,
+        "not_exercised": 0
+      },
+      "scenarios": [
+        {
+          "scenario": "files-three-10",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 60,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 80,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "no-faults-task-not-ready-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 90,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 70,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "no-faults-task-of-one-device-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 90,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 70,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "no-faults-tasks-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 90,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 70,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "no-faults-tasks-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 90,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 70,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "program-not-ready-between-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 60,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 80,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "program-not-ready-between-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 60,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 80,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "program-not-ready-between-3",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 70,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 70,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "program-not-ready-between-4",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 60,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 80,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "program-three-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 60,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 80,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "program-three-10",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 60,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 80,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "program-three-11",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 90,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 70,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "program-three-12",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 70,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 70,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "program-three-13",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 60,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 80,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "program-three-14",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 60,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 80,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "program-three-15",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 60,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 80,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "program-three-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 80,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 80,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "program-three-3",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 60,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 80,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "program-three-4",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 70,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 70,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "program-three-5",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 90,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 70,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "program-three-6",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 60,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 80,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "program-three-7",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 70,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 70,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "program-three-8",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 70,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 70,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "program-three-9",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 60,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 80,
+            "not_exercised": 0
+          }
+        }
+      ]
+    }
+  ],
+  "review_required": [
+    {
+      "who": "the Constellation maintainer",
+      "what": "whether each predicted behaviour is the intended one, above all where a check is predicted to fail"
+    },
+    {
+      "who": "an AI agent that wrote neither the model nor the harness nor Constellation (ADR-0071)",
+      "what": "that the runs can be reproduced, that the evidence is intact, and that the harness detects the faults it claims to"
+    }
+  ],
+  "limitations": [
+    "No status accepts a release or replaces a review. The reviews the campaign requires are not recorded here.",
+    "agrees means that every stated run is there and none differs from its prediction. It is not a proof.",
+    "A binary's digest is what the harness wrote in the observation. Nothing here ran or hashed a binary.",
+    "Observed runs are implementation tests on the stated platforms, not production observations or benchmarks."
+  ]
+}

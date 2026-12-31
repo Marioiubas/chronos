@@ -1,0 +1,6266 @@
+{
+  "schema": "chronos-campaign-report/1",
+  "evidence_class": "comparison of a simulated result with an implementation test",
+  "name": "constellation-exec-f38e3d1",
+  "campaign": {
+    "file": "constellation-exec-f38e3d1.json",
+    "sha256": "492430885729d23684f140a0954967fee6e01d4a3c1b076625d0669eebfe4375"
+  },
+  "written": {
+    "when": "before any run",
+    "note": "Written on 2026-12-31, before any run of these scenarios on the real program (EXP-0110). The harness had run 19 known scenarios and those of its review (EXP-0109). Those runs are not part of the campaign. An AI review of the first version of these files led to corrected descriptions and 43 more scenarios, also before any run."
+  },
+  "accepts": "nothing",
+  "system": "constellation",
+  "system_revision": "f38e3d111df76e4ca9e20c4e5602845df4f098de",
+  "harness": "fault-schedule",
+  "harness_revision": "728e62857d4ee1e107282f79db137c60f7bdba52",
+  "status": "agrees",
+  "runs_expected": 4920,
+  "runs_compared": 4920,
+  "gaps": [],
+  "verdicts": {
+    "agree": 76880,
+    "reproduced": 140,
+    "discrepancy": 0,
+    "not_observable": 3160,
+    "not_exercised": 13140
+  },
+  "discrepancies": 0,
+  "notable": [
+    {
+      "platform": "linux-x86_64-late",
+      "scenario": "chains-run-restore-run-restore-run-5",
+      "property": "k4-left-alone-after-a-fault",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "chains-run-restore-run-restore-run-5-late-1",
+        "chains-run-restore-run-restore-run-5-late-2",
+        "chains-run-restore-run-restore-run-5-late-3",
+        "chains-run-restore-run-restore-run-5-late-4",
+        "chains-run-restore-run-restore-run-5-late-5",
+        "chains-run-restore-run-restore-run-5-late-6",
+        "chains-run-restore-run-restore-run-5-late-7",
+        "chains-run-restore-run-restore-run-5-late-8",
+        "chains-run-restore-run-restore-run-5-late-9",
+        "chains-run-restore-run-restore-run-5-late-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64-late",
+      "scenario": "chains-run-restore-run-restore-run-9",
+      "property": "k4-left-alone-after-a-fault",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "chains-run-restore-run-restore-run-9-late-1",
+        "chains-run-restore-run-restore-run-9-late-2",
+        "chains-run-restore-run-restore-run-9-late-3",
+        "chains-run-restore-run-restore-run-9-late-4",
+        "chains-run-restore-run-restore-run-9-late-5",
+        "chains-run-restore-run-restore-run-9-late-6",
+        "chains-run-restore-run-restore-run-9-late-7",
+        "chains-run-restore-run-restore-run-9-late-8",
+        "chains-run-restore-run-restore-run-9-late-9",
+        "chains-run-restore-run-restore-run-9-late-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64-late",
+      "scenario": "chains-run-restore-run-run-1",
+      "property": "k4-left-alone-after-a-fault",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "chains-run-restore-run-run-1-late-1",
+        "chains-run-restore-run-run-1-late-2",
+        "chains-run-restore-run-run-1-late-3",
+        "chains-run-restore-run-run-1-late-4",
+        "chains-run-restore-run-run-1-late-5",
+        "chains-run-restore-run-run-1-late-6",
+        "chains-run-restore-run-run-1-late-7",
+        "chains-run-restore-run-run-1-late-8",
+        "chains-run-restore-run-run-1-late-9",
+        "chains-run-restore-run-run-1-late-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64-late",
+      "scenario": "chains-run-run-restore-run-1",
+      "property": "k4-left-alone-after-a-fault",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "chains-run-run-restore-run-1-late-1",
+        "chains-run-run-restore-run-1-late-2",
+        "chains-run-run-restore-run-1-late-3",
+        "chains-run-run-restore-run-1-late-4",
+        "chains-run-run-restore-run-1-late-5",
+        "chains-run-run-restore-run-1-late-6",
+        "chains-run-run-restore-run-1-late-7",
+        "chains-run-run-restore-run-1-late-8",
+        "chains-run-run-restore-run-1-late-9",
+        "chains-run-run-restore-run-1-late-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64-late",
+      "scenario": "chains-run-run-restore-run-3",
+      "property": "k4-left-alone-after-a-fault",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "chains-run-run-restore-run-3-late-1",
+        "chains-run-run-restore-run-3-late-2",
+        "chains-run-run-restore-run-3-late-3",
+        "chains-run-run-restore-run-3-late-4",
+        "chains-run-run-restore-run-3-late-5",
+        "chains-run-run-restore-run-3-late-6",
+        "chains-run-run-restore-run-3-late-7",
+        "chains-run-run-restore-run-3-late-8",
+        "chains-run-run-restore-run-3-late-9",
+        "chains-run-run-restore-run-3-late-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64-late",
+      "scenario": "chains-without-it-then-with-it-2",
+      "property": "k4-left-alone-after-a-fault",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "chains-without-it-then-with-it-2-late-1",
+        "chains-without-it-then-with-it-2-late-2",
+        "chains-without-it-then-with-it-2-late-3",
+        "chains-without-it-then-with-it-2-late-4",
+        "chains-without-it-then-with-it-2-late-5",
+        "chains-without-it-then-with-it-2-late-6",
+        "chains-without-it-then-with-it-2-late-7",
+        "chains-without-it-then-with-it-2-late-8",
+        "chains-without-it-then-with-it-2-late-9",
+        "chains-without-it-then-with-it-2-late-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64-late",
+      "scenario": "two-devices-run-restore-run-3",
+      "property": "k4-left-alone-after-a-fault",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "two-devices-run-restore-run-3-late-1",
+        "two-devices-run-restore-run-3-late-2",
+        "two-devices-run-restore-run-3-late-3",
+        "two-devices-run-restore-run-3-late-4",
+        "two-devices-run-restore-run-3-late-5",
+        "two-devices-run-restore-run-3-late-6",
+        "two-devices-run-restore-run-3-late-7",
+        "two-devices-run-restore-run-3-late-8",
+        "two-devices-run-restore-run-3-late-9",
+        "two-devices-run-restore-run-3-late-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64-cpu",
+      "scenario": "chains-run-restore-run-restore-run-5",
+      "property": "k4-left-alone-after-a-fault",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "chains-run-restore-run-restore-run-5-cpu-1",
+        "chains-run-restore-run-restore-run-5-cpu-2",
+        "chains-run-restore-run-restore-run-5-cpu-3",
+        "chains-run-restore-run-restore-run-5-cpu-4",
+        "chains-run-restore-run-restore-run-5-cpu-5",
+        "chains-run-restore-run-restore-run-5-cpu-6",
+        "chains-run-restore-run-restore-run-5-cpu-7",
+        "chains-run-restore-run-restore-run-5-cpu-8",
+        "chains-run-restore-run-restore-run-5-cpu-9",
+        "chains-run-restore-run-restore-run-5-cpu-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64-cpu",
+      "scenario": "chains-run-restore-run-restore-run-9",
+      "property": "k4-left-alone-after-a-fault",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "chains-run-restore-run-restore-run-9-cpu-1",
+        "chains-run-restore-run-restore-run-9-cpu-2",
+        "chains-run-restore-run-restore-run-9-cpu-3",
+        "chains-run-restore-run-restore-run-9-cpu-4",
+        "chains-run-restore-run-restore-run-9-cpu-5",
+        "chains-run-restore-run-restore-run-9-cpu-6",
+        "chains-run-restore-run-restore-run-9-cpu-7",
+        "chains-run-restore-run-restore-run-9-cpu-8",
+        "chains-run-restore-run-restore-run-9-cpu-9",
+        "chains-run-restore-run-restore-run-9-cpu-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64-cpu",
+      "scenario": "chains-run-restore-run-run-1",
+      "property": "k4-left-alone-after-a-fault",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "chains-run-restore-run-run-1-cpu-1",
+        "chains-run-restore-run-run-1-cpu-2",
+        "chains-run-restore-run-run-1-cpu-3",
+        "chains-run-restore-run-run-1-cpu-4",
+        "chains-run-restore-run-run-1-cpu-5",
+        "chains-run-restore-run-run-1-cpu-6",
+        "chains-run-restore-run-run-1-cpu-7",
+        "chains-run-restore-run-run-1-cpu-8",
+        "chains-run-restore-run-run-1-cpu-9",
+        "chains-run-restore-run-run-1-cpu-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64-cpu",
+      "scenario": "chains-run-run-restore-run-1",
+      "property": "k4-left-alone-after-a-fault",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "chains-run-run-restore-run-1-cpu-1",
+        "chains-run-run-restore-run-1-cpu-2",
+        "chains-run-run-restore-run-1-cpu-3",
+        "chains-run-run-restore-run-1-cpu-4",
+        "chains-run-run-restore-run-1-cpu-5",
+        "chains-run-run-restore-run-1-cpu-6",
+        "chains-run-run-restore-run-1-cpu-7",
+        "chains-run-run-restore-run-1-cpu-8",
+        "chains-run-run-restore-run-1-cpu-9",
+        "chains-run-run-restore-run-1-cpu-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64-cpu",
+      "scenario": "chains-run-run-restore-run-3",
+      "property": "k4-left-alone-after-a-fault",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "chains-run-run-restore-run-3-cpu-1",
+        "chains-run-run-restore-run-3-cpu-2",
+        "chains-run-run-restore-run-3-cpu-3",
+        "chains-run-run-restore-run-3-cpu-4",
+        "chains-run-run-restore-run-3-cpu-5",
+        "chains-run-run-restore-run-3-cpu-6",
+        "chains-run-run-restore-run-3-cpu-7",
+        "chains-run-run-restore-run-3-cpu-8",
+        "chains-run-run-restore-run-3-cpu-9",
+        "chains-run-run-restore-run-3-cpu-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64-cpu",
+      "scenario": "chains-without-it-then-with-it-2",
+      "property": "k4-left-alone-after-a-fault",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "chains-without-it-then-with-it-2-cpu-1",
+        "chains-without-it-then-with-it-2-cpu-2",
+        "chains-without-it-then-with-it-2-cpu-3",
+        "chains-without-it-then-with-it-2-cpu-4",
+        "chains-without-it-then-with-it-2-cpu-5",
+        "chains-without-it-then-with-it-2-cpu-6",
+        "chains-without-it-then-with-it-2-cpu-7",
+        "chains-without-it-then-with-it-2-cpu-8",
+        "chains-without-it-then-with-it-2-cpu-9",
+        "chains-without-it-then-with-it-2-cpu-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64-cpu",
+      "scenario": "two-devices-run-restore-run-3",
+      "property": "k4-left-alone-after-a-fault",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "two-devices-run-restore-run-3-cpu-1",
+        "two-devices-run-restore-run-3-cpu-2",
+        "two-devices-run-restore-run-3-cpu-3",
+        "two-devices-run-restore-run-3-cpu-4",
+        "two-devices-run-restore-run-3-cpu-5",
+        "two-devices-run-restore-run-3-cpu-6",
+        "two-devices-run-restore-run-3-cpu-7",
+        "two-devices-run-restore-run-3-cpu-8",
+        "two-devices-run-restore-run-3-cpu-9",
+        "two-devices-run-restore-run-3-cpu-10"
+      ]
+    }
+  ],
+  "platforms": [
+    {
+      "platform": "linux-x86_64-late",
+      "binary_sha256": "5f56aa3f9fb59281ab78c17bfa6b9bf048076386aca1cd564cfdfa9e41b17194",
+      "archive_sha256": "4c99dee5fcb007471a63a875208501986a7b3f9b48c656f1e81596723d5267ec",
+      "runs_expected": 2460,
+      "runs_compared": 2460,
+      "verdicts": {
+        "agree": 38440,
+        "reproduced": 70,
+        "discrepancy": 0,
+        "not_observable": 1580,
+        "not_exercised": 6570
+      },
+      "scenarios": [
+        {
+          "scenario": "chains-restore-first-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-restore-last-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "chains-run-restore-both-run-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-both-run-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-both-run-3",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-other-run-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-other-run-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-other-run-3",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-other-run-4",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-run-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-run-restore-run-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-run-restore-run-10",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-run-restore-run-11",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-run-restore-run-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-run-restore-run-3",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-run-restore-run-4",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-run-restore-run-5",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-run-restore-run-6",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-run-restore-run-7",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-run-restore-run-8",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-run-restore-run-9",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-run-run-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-run-run-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-run-run-3",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-run-run-4",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-run-run-5",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-run-run-6",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-twice-run-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-twice-run-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-twice-run-3",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "chains-run-run-restore-run-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-run-restore-run-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-run-restore-run-3",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-run-restore-run-4",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-run-restore-run-5",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-without-it-then-with-it-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "chains-without-it-then-with-it-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-without-it-then-with-it-3",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "chains-without-it-then-with-it-4",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "ends-one-device-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "ends-one-device-10",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "ends-one-device-11",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "ends-one-device-12",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "ends-one-device-13",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "ends-one-device-14",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 60
+          }
+        },
+        {
+          "scenario": "ends-one-device-15",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "ends-one-device-16",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "ends-one-device-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "ends-one-device-3",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "ends-one-device-4",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "ends-one-device-5",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "ends-one-device-6",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "ends-one-device-7",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "ends-one-device-8",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "ends-one-device-9",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "ends-run-restore-run-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "ends-run-restore-run-10",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "ends-run-restore-run-11",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "ends-run-restore-run-12",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "ends-run-restore-run-13",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "ends-run-restore-run-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "ends-run-restore-run-3",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "ends-run-restore-run-4",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "ends-run-restore-run-5",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "ends-run-restore-run-6",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "ends-run-restore-run-7",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "ends-run-restore-run-8",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "ends-run-restore-run-9",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 60
+          }
+        },
+        {
+          "scenario": "ends-run-run-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "ends-run-run-10",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "ends-run-run-11",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "ends-run-run-12",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 70
+          }
+        },
+        {
+          "scenario": "ends-run-run-13",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "ends-run-run-14",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "ends-run-run-15",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "ends-run-run-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "ends-run-run-3",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "ends-run-run-4",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "ends-run-run-5",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "ends-run-run-6",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "ends-run-run-7",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "ends-run-run-8",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "ends-run-run-9",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "files-not-ready-between-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "files-not-ready-between-10",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 10
+          }
+        },
+        {
+          "scenario": "files-not-ready-between-11",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 10
+          }
+        },
+        {
+          "scenario": "files-not-ready-between-12",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 110,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 50,
+            "not_exercised": 10
+          }
+        },
+        {
+          "scenario": "files-not-ready-between-13",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "files-not-ready-between-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "files-not-ready-between-3",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "files-not-ready-between-4",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "files-not-ready-between-5",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "files-not-ready-between-6",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "files-not-ready-between-7",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 10
+          }
+        },
+        {
+          "scenario": "files-not-ready-between-8",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 110,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 50,
+            "not_exercised": 10
+          }
+        },
+        {
+          "scenario": "files-not-ready-between-9",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "files-other-device-last-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "files-other-device-last-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "files-three-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 190,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "files-three-10",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "files-three-11",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "files-three-12",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "files-three-13",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "files-three-14",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 10
+          }
+        },
+        {
+          "scenario": "files-three-15",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "files-three-16",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 190,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "files-three-17",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "files-three-18",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "files-three-19",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 180,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 10
+          }
+        },
+        {
+          "scenario": "files-three-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 10
+          }
+        },
+        {
+          "scenario": "files-three-20",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "files-three-21",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "files-three-22",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "files-three-23",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 10
+          }
+        },
+        {
+          "scenario": "files-three-24",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 110,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 50,
+            "not_exercised": 10
+          }
+        },
+        {
+          "scenario": "files-three-25",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "files-three-26",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 180,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 10
+          }
+        },
+        {
+          "scenario": "files-three-3",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 190,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "files-three-4",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "files-three-5",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "files-three-6",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 10
+          }
+        },
+        {
+          "scenario": "files-three-7",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "files-three-8",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 50,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "files-three-9",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 10
+          }
+        },
+        {
+          "scenario": "files-two-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 190,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "files-two-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "files-two-3",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 180,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 10
+          }
+        },
+        {
+          "scenario": "late-free-run-run-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "late-free-run-run-10",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "late-free-run-run-11",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "late-free-run-run-12",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "late-free-run-run-13",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "late-free-run-run-14",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "late-free-run-run-15",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "late-free-run-run-16",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "late-free-run-run-17",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "late-free-run-run-18",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "late-free-run-run-19",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "late-free-run-run-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "late-free-run-run-3",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "late-free-run-run-4",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "late-free-run-run-5",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "late-free-run-run-6",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "late-free-run-run-7",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "late-free-run-run-8",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "late-free-run-run-9",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "no-faults-one-device-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 60
+          }
+        },
+        {
+          "scenario": "no-faults-restore-between-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 60
+          }
+        },
+        {
+          "scenario": "no-faults-restore-first-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 60
+          }
+        },
+        {
+          "scenario": "no-faults-runs-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 60
+          }
+        },
+        {
+          "scenario": "no-faults-task-not-ready-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "no-faults-task-of-one-device-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "no-faults-tasks-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "no-faults-tasks-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "program-not-ready-between-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "program-not-ready-between-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "program-not-ready-between-3",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "program-not-ready-between-4",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "program-three-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "program-three-10",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "program-three-11",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "program-three-12",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "program-three-13",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "program-three-14",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "program-three-15",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "program-three-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "program-three-3",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "program-three-4",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "program-three-5",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "program-three-6",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "program-three-7",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "program-three-8",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "program-three-9",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "repairs-run-restore-run-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 60
+          }
+        },
+        {
+          "scenario": "repairs-run-restore-run-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "repairs-run-restore-run-3",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "repairs-run-restore-run-4",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "repairs-run-restore-run-5",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "repairs-run-restore-run-6",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "repairs-run-restore-run-7",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "repairs-run-restore-run-8",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "repairs-run-restore-third-run-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "repairs-run-restore-third-run-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "repairs-run-restore-third-run-3",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "repairs-run-restore-third-run-4",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 60
+          }
+        },
+        {
+          "scenario": "repairs-run-restore-third-run-5",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "repairs-run-restore-third-run-6",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "repairs-run-run-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "repairs-run-run-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "repairs-run-run-3",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 60
+          }
+        },
+        {
+          "scenario": "repairs-run-run-4",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "too-late-run-restore-run-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "too-late-run-run-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "too-late-run-run-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "too-late-run-run-3",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "too-late-run-run-4",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "too-late-run-run-5",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-10",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-11",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-12",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-13",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-14",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-15",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-16",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-17",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-18",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-19",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-20",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-21",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-22",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-23",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-24",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-25",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-26",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-27",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-28",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-29",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-3",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-30",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-31",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-32",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-33",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-34",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-35",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-36",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-37",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-38",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-39",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-4",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-40",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-41",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-42",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-43",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-44",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-45",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-46",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-47",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-48",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-49",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-5",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-6",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-7",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-8",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-9",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        }
+      ]
+    },
+    {
+      "platform": "linux-x86_64-cpu",
+      "binary_sha256": "5f56aa3f9fb59281ab78c17bfa6b9bf048076386aca1cd564cfdfa9e41b17194",
+      "archive_sha256": "4c99dee5fcb007471a63a875208501986a7b3f9b48c656f1e81596723d5267ec",
+      "runs_expected": 2460,
+      "runs_compared": 2460,
+      "verdicts": {
+        "agree": 38440,
+        "reproduced": 70,
+        "discrepancy": 0,
+        "not_observable": 1580,
+        "not_exercised": 6570
+      },
+      "scenarios": [
+        {
+          "scenario": "chains-restore-first-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-restore-last-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "chains-run-restore-both-run-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-both-run-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-both-run-3",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-other-run-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-other-run-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-other-run-3",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-other-run-4",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-run-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-run-restore-run-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-run-restore-run-10",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-run-restore-run-11",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-run-restore-run-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-run-restore-run-3",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-run-restore-run-4",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-run-restore-run-5",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-run-restore-run-6",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-run-restore-run-7",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-run-restore-run-8",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-run-restore-run-9",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-run-run-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-run-run-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-run-run-3",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-run-run-4",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-run-run-5",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-run-run-6",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-twice-run-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-twice-run-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-restore-twice-run-3",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "chains-run-run-restore-run-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-run-restore-run-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-run-restore-run-3",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-run-restore-run-4",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-run-run-restore-run-5",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-without-it-then-with-it-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "chains-without-it-then-with-it-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "chains-without-it-then-with-it-3",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "chains-without-it-then-with-it-4",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "ends-one-device-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "ends-one-device-10",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "ends-one-device-11",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "ends-one-device-12",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "ends-one-device-13",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "ends-one-device-14",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 60
+          }
+        },
+        {
+          "scenario": "ends-one-device-15",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "ends-one-device-16",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "ends-one-device-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "ends-one-device-3",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "ends-one-device-4",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "ends-one-device-5",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "ends-one-device-6",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "ends-one-device-7",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "ends-one-device-8",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "ends-one-device-9",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "ends-run-restore-run-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "ends-run-restore-run-10",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "ends-run-restore-run-11",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "ends-run-restore-run-12",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "ends-run-restore-run-13",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "ends-run-restore-run-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "ends-run-restore-run-3",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "ends-run-restore-run-4",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "ends-run-restore-run-5",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "ends-run-restore-run-6",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "ends-run-restore-run-7",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "ends-run-restore-run-8",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "ends-run-restore-run-9",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 60
+          }
+        },
+        {
+          "scenario": "ends-run-run-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "ends-run-run-10",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "ends-run-run-11",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "ends-run-run-12",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 70
+          }
+        },
+        {
+          "scenario": "ends-run-run-13",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "ends-run-run-14",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "ends-run-run-15",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "ends-run-run-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "ends-run-run-3",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "ends-run-run-4",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "ends-run-run-5",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "ends-run-run-6",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "ends-run-run-7",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "ends-run-run-8",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "ends-run-run-9",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "files-not-ready-between-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "files-not-ready-between-10",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 10
+          }
+        },
+        {
+          "scenario": "files-not-ready-between-11",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 10
+          }
+        },
+        {
+          "scenario": "files-not-ready-between-12",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 110,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 50,
+            "not_exercised": 10
+          }
+        },
+        {
+          "scenario": "files-not-ready-between-13",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "files-not-ready-between-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "files-not-ready-between-3",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "files-not-ready-between-4",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "files-not-ready-between-5",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "files-not-ready-between-6",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "files-not-ready-between-7",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 10
+          }
+        },
+        {
+          "scenario": "files-not-ready-between-8",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 110,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 50,
+            "not_exercised": 10
+          }
+        },
+        {
+          "scenario": "files-not-ready-between-9",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "files-other-device-last-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "files-other-device-last-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "files-three-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 190,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "files-three-10",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "files-three-11",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "files-three-12",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "files-three-13",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "files-three-14",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 10
+          }
+        },
+        {
+          "scenario": "files-three-15",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "files-three-16",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 190,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "files-three-17",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "files-three-18",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "files-three-19",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 180,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 10
+          }
+        },
+        {
+          "scenario": "files-three-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 10
+          }
+        },
+        {
+          "scenario": "files-three-20",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "files-three-21",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "files-three-22",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "files-three-23",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 10
+          }
+        },
+        {
+          "scenario": "files-three-24",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 110,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 50,
+            "not_exercised": 10
+          }
+        },
+        {
+          "scenario": "files-three-25",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "files-three-26",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 180,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 10
+          }
+        },
+        {
+          "scenario": "files-three-3",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 190,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "files-three-4",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "files-three-5",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "files-three-6",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 10
+          }
+        },
+        {
+          "scenario": "files-three-7",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "files-three-8",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 50,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "files-three-9",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 10
+          }
+        },
+        {
+          "scenario": "files-two-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 190,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "files-two-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 0
+          }
+        },
+        {
+          "scenario": "files-two-3",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 180,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 10
+          }
+        },
+        {
+          "scenario": "late-free-run-run-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "late-free-run-run-10",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "late-free-run-run-11",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "late-free-run-run-12",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "late-free-run-run-13",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "late-free-run-run-14",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "late-free-run-run-15",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "late-free-run-run-16",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "late-free-run-run-17",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "late-free-run-run-18",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "late-free-run-run-19",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "late-free-run-run-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "late-free-run-run-3",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "late-free-run-run-4",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "late-free-run-run-5",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "late-free-run-run-6",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "late-free-run-run-7",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "late-free-run-run-8",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "late-free-run-run-9",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "no-faults-one-device-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 60
+          }
+        },
+        {
+          "scenario": "no-faults-restore-between-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 60
+          }
+        },
+        {
+          "scenario": "no-faults-restore-first-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 60
+          }
+        },
+        {
+          "scenario": "no-faults-runs-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 60
+          }
+        },
+        {
+          "scenario": "no-faults-task-not-ready-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "no-faults-task-of-one-device-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "no-faults-tasks-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "no-faults-tasks-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "program-not-ready-between-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "program-not-ready-between-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "program-not-ready-between-3",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "program-not-ready-between-4",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "program-three-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "program-three-10",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "program-three-11",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "program-three-12",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "program-three-13",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "program-three-14",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "program-three-15",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "program-three-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "program-three-3",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "program-three-4",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "program-three-5",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "program-three-6",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "program-three-7",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "program-three-8",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "program-three-9",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 30,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "repairs-run-restore-run-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 60
+          }
+        },
+        {
+          "scenario": "repairs-run-restore-run-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "repairs-run-restore-run-3",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "repairs-run-restore-run-4",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "repairs-run-restore-run-5",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "repairs-run-restore-run-6",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "repairs-run-restore-run-7",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "repairs-run-restore-run-8",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "repairs-run-restore-third-run-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "repairs-run-restore-third-run-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "repairs-run-restore-third-run-3",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "repairs-run-restore-third-run-4",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 60
+          }
+        },
+        {
+          "scenario": "repairs-run-restore-third-run-5",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "repairs-run-restore-third-run-6",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "repairs-run-run-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "repairs-run-run-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "repairs-run-run-3",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 60
+          }
+        },
+        {
+          "scenario": "repairs-run-run-4",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "too-late-run-restore-run-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "too-late-run-run-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "too-late-run-run-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "too-late-run-run-3",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "too-late-run-run-4",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "too-late-run-run-5",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-1",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-10",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-11",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-12",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-13",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-14",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-15",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-16",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-17",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-18",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-19",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-2",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-20",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-21",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-22",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-23",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-24",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-25",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-26",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-27",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-28",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-29",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-3",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-30",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-31",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-32",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-33",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-34",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-35",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-36",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-37",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-38",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-39",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-4",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-40",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-41",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-42",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-43",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-44",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-45",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-46",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-47",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-48",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-49",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-5",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-6",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-7",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-8",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "two-devices-run-restore-run-9",
+          "model": "constellation-exec-f38e3d1",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        }
+      ]
+    }
+  ],
+  "review_required": [
+    {
+      "who": "the Constellation maintainer",
+      "what": "whether each predicted behaviour is the intended one, above all where a check is predicted to fail"
+    },
+    {
+      "who": "an AI agent that wrote neither the model nor the harness nor Constellation (ADR-0071)",
+      "what": "that the runs can be reproduced, that the evidence is intact, and that the harness detects the faults it claims to"
+    }
+  ],
+  "limitations": [
+    "No status accepts a release or replaces a review. The reviews the campaign requires are not recorded here.",
+    "agrees means that every stated run is there and none differs from its prediction. It is not a proof.",
+    "A binary's digest is what the harness wrote in the observation. Nothing here ran or hashed a binary.",
+    "Observed runs are implementation tests on the stated platforms, not production observations or benchmarks."
+  ]
+}
