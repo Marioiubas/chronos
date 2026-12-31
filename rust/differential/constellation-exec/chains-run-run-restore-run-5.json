@@ -28,5 +28,5 @@
     {"at":201,"kind":"device-error","device":"d0","call":"wait","number":0},
     {"at":1,"kind":"out-of-memory","device":"d0","call":"wait","number":0,"times":2}
   ],
-  "description": "Not tried. Generated from the space constellation-chains: two-queue run-run-restore-run, events device-error:d0/work/1@1 device-error:d0/wait/0@201 out-of-memory:d0/wait/0/2@1. Taken for: device-error at work of work given up on. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k4 (T1), k5 (T2) at 0a79ab6; none at f38e3d1."
+  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-chains: two-queue run-run-restore-run, events device-error:d0/work/1@1 device-error:d0/wait/0@201 out-of-memory:d0/wait/0/2@1. Taken for: device-error at work of work given up on. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k4 (T1), k5 (T2) at 0a79ab6; none at f38e3d1."
 }

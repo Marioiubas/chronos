@@ -28,5 +28,5 @@
     {"at":101,"kind":"device-error","device":"d0","call":"free","number":0,"stays":true},
     {"at":1,"kind":"device-error","device":"d1","call":"free","number":0}
   ],
-  "description": "Not tried. Generated from the space constellation-chains: three-wide without-it-then-with-it, events hang:d0/0/4@1 device-error:d0/free/0/stays@101 device-error:d1/free/0@1. Taken for: fails k4+k5+k6+k9 / k4. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k4 (T1), k5 (T3), k6 (T3), k9 (T3) at 0a79ab6; k4 (T7) at f38e3d1."
+  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-chains: three-wide without-it-then-with-it, events hang:d0/0/4@1 device-error:d0/free/0/stays@101 device-error:d1/free/0@1. Taken for: fails k4+k5+k6+k9 / k4. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k4 (T3 and T6), k5 (T3 and T6), k6 (T3), k9 (T3 and T6) at 0a79ab6; k4 (T7) at f38e3d1."
 }

@@ -26,5 +26,5 @@
     {"at":1,"kind":"kill","before":"write-result","number":0},
     {"at":101,"kind":"device-error","device":"d1","call":"submit","number":0}
   ],
-  "description": "Not tried. Generated from the space constellation-files: no-recovery three, events kill:clear-report/1@101 kill:write-result/0@1 device-error:d1/submit/0@101. Taken for: killed before write-result where no file was. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at f38e3d1."
+  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-files: no-recovery three, events kill:clear-report/1@101 kill:write-result/0@1 device-error:d1/submit/0@101. Taken for: killed before write-result where no file was. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at f38e3d1."
 }

@@ -25,5 +25,5 @@
     {"at":201,"kind":"full","file":"result","number":0},
     {"at":1,"kind":"device-error","device":"d0","call":"copy-out","number":0}
   ],
-  "description": "Not tried. Generated from the space constellation-files: infinite three, events kill:rename-report/0@101 full:result/0@201 device-error:d0/copy-out/0@1. Taken for: no room for result.json where a failure was. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k4 (T1), k8 (T4 and T5) at 0a79ab6; none at f38e3d1."
+  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-files: infinite three, events kill:rename-report/0@101 full:result/0@201 device-error:d0/copy-out/0@1. Taken for: no room for result.json where a failure was. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k4 (T1), k8 (T4 and T5) at 0a79ab6; none at f38e3d1."
 }

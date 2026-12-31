@@ -29,5 +29,5 @@
     {"at":201,"kind":"device-error","device":"d0","call":"wait","number":0,"times":2},
     {"at":1,"kind":"timeout","device":"d0","call":"wait","number":1}
   ],
-  "description": "Not tried. Generated from the space constellation-chains: three-wide run-restore-run-restore-run, events hang:d0/0/2@1 device-error:d0/wait/0/2@201 timeout:d0/wait/1@1. Taken for: old work comes back 4 commands later. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k4 (T6) at 0a79ab6; none at f38e3d1."
+  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-chains: three-wide run-restore-run-restore-run, events hang:d0/0/2@1 device-error:d0/wait/0/2@201 timeout:d0/wait/1@1. Taken for: old work comes back 4 commands later. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k4 (T6 and T7) at 0a79ab6; none at f38e3d1."
 }

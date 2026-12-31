@@ -28,5 +28,5 @@
     {"at":201,"kind":"out-of-memory","device":"d0","call":"free","number":0},
     {"at":1,"kind":"out-of-memory","device":"d0","call":"wait","number":0,"times":2}
   ],
-  "description": "Not tried. Generated from the space constellation-chains: two-queue run-run-restore-run, events hang:d0/0/4@1 out-of-memory:d0/free/0@201 out-of-memory:d0/wait/0/2@1. Taken for: fails k5+k9 / k4. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k5 (T2), k9 (T6) at 0a79ab6; k4 (T7) at f38e3d1."
+  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-chains: two-queue run-run-restore-run, events hang:d0/0/4@1 out-of-memory:d0/free/0@201 out-of-memory:d0/wait/0/2@1. Taken for: fails k5+k9 / k4. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k5 (T2), k9 (T3) at 0a79ab6; k4 (T7) at f38e3d1."
 }

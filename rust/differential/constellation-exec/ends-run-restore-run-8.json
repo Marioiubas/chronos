@@ -28,5 +28,5 @@
     {"at":101,"kind":"device-error","device":"d1","call":"work","number":0},
     {"at":1,"kind":"timeout","device":"d0","call":"submit","number":0}
   ],
-  "description": "Not tried. Generated from the space constellation-ends: one-recovery run-restore-run, events device-error:d0/work/1@101 device-error:d1/work/0@101 timeout:d0/submit/0@1. Taken for: device-error at work, while it ends with no device left. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k4 (T1) at 0a79ab6; none at f38e3d1."
+  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-ends: one-recovery run-restore-run, events device-error:d0/work/1@101 device-error:d1/work/0@101 timeout:d0/submit/0@1. Taken for: device-error at work, while it ends with no device left. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k4 (T1) at 0a79ab6; none at f38e3d1."
 }

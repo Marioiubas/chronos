@@ -25,5 +25,5 @@
     {"at":101,"kind":"kill","before":"exit","number":1},
     {"at":101,"kind":"device-error","device":"d0","call":"submit","number":0}
   ],
-  "description": "Not tried. Generated from the space constellation-files: infinite three, events kill:exit/0@1 kill:exit/1@101 device-error:d0/submit/0@101. Taken for: killed before exit where a failure was. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k4 (T1), k8 (T4) at 0a79ab6; none at f38e3d1."
+  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-files: infinite three, events kill:exit/0@1 kill:exit/1@101 device-error:d0/submit/0@101. Taken for: killed before exit where a failure was. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k4 (T1), k8 (T4) at 0a79ab6; none at f38e3d1."
 }

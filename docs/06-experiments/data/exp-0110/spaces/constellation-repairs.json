@@ -1,0 +1,560 @@
+{
+ "schema": "chronos-space/2",
+ "name": "constellation-repairs",
+ "base": {
+  "model": "constellation-exec-f38e3d1",
+  "scenario": "generated",
+  "conditions": {
+   "jitter": 0,
+   "loss": 0
+  },
+  "horizon": 5000,
+  "cluster": {
+   "devices": 3,
+   "operations": [
+    {
+     "makes": "c",
+     "from": [
+      "a"
+     ],
+     "on": [
+      "d0",
+      "d1"
+     ]
+    },
+    {
+     "makes": "d",
+     "from": [
+      "b"
+     ],
+     "on": [
+      "d1",
+      "d2"
+     ]
+    },
+    {
+     "makes": "e",
+     "from": [
+      "a",
+      "b"
+     ],
+     "on": [
+      "d2",
+      "d0"
+     ]
+    },
+    {
+     "makes": "f",
+     "from": [
+      "c",
+      "d"
+     ],
+     "on": [
+      "d1",
+      "d2"
+     ]
+    },
+    {
+     "makes": "g",
+     "from": [
+      "f",
+      "e"
+     ],
+     "on": [
+      "d2",
+      "d0"
+     ]
+    }
+   ],
+   "outputs": [
+    "g",
+    "c"
+   ]
+  },
+  "workload": [
+   {
+    "at": 1,
+    "node": "n1",
+    "run": {}
+   }
+  ]
+ },
+ "seeds": {
+  "from": 1,
+  "to": 1
+ },
+ "axes": [
+  {
+   "name": "cluster",
+   "path": "cluster",
+   "labels": [
+    "spare",
+    "spare-three",
+    "queue-no-recovery",
+    "wide-no-recovery",
+    "queue",
+    "wide"
+   ],
+   "values": [
+    {
+     "devices": 3,
+     "operations": [
+      {
+       "makes": "c",
+       "from": [
+        "a",
+        "b"
+       ],
+       "on": [
+        "d0",
+        "d1"
+       ]
+      },
+      {
+       "makes": "t",
+       "from": [
+        "c"
+       ],
+       "on": [
+        "d0",
+        "d1"
+       ]
+      },
+      {
+       "makes": "s",
+       "from": [
+        "b"
+       ],
+       "on": [
+        "d1",
+        "d0"
+       ]
+      }
+     ],
+     "outputs": [
+      "t"
+     ]
+    },
+    {
+     "devices": 3,
+     "operations": [
+      {
+       "makes": "c",
+       "from": [
+        "a",
+        "b"
+       ],
+       "on": [
+        "d0",
+        "d1"
+       ]
+      },
+      {
+       "makes": "t",
+       "from": [
+        "c"
+       ],
+       "on": [
+        "d0",
+        "d1"
+       ]
+      },
+      {
+       "makes": "s",
+       "from": [
+        "b"
+       ],
+       "on": [
+        "d1",
+        "d2"
+       ]
+      },
+      {
+       "makes": "r",
+       "from": [
+        "s"
+       ],
+       "on": [
+        "d2",
+        "d0"
+       ]
+      }
+     ],
+     "outputs": [
+      "t"
+     ],
+     "recoveries": 1
+    },
+    {
+     "devices": 3,
+     "operations": [
+      {
+       "makes": "c",
+       "from": [
+        "a"
+       ],
+       "on": [
+        "d0",
+        "d1"
+       ]
+      },
+      {
+       "makes": "d",
+       "from": [
+        "c",
+        "b"
+       ],
+       "on": [
+        "d0",
+        "d1"
+       ]
+      },
+      {
+       "makes": "e",
+       "from": [
+        "d"
+       ],
+       "on": [
+        "d0",
+        "d1"
+       ]
+      },
+      {
+       "makes": "f",
+       "from": [
+        "b"
+       ],
+       "on": [
+        "d1",
+        "d0"
+       ]
+      },
+      {
+       "makes": "g",
+       "from": [
+        "e",
+        "f"
+       ],
+       "on": [
+        "d1",
+        "d0"
+       ]
+      }
+     ],
+     "outputs": [
+      "g"
+     ],
+     "recoveries": 0
+    },
+    {
+     "devices": 3,
+     "operations": [
+      {
+       "makes": "c",
+       "from": [
+        "a"
+       ],
+       "on": [
+        "d0",
+        "d1"
+       ]
+      },
+      {
+       "makes": "d",
+       "from": [
+        "b"
+       ],
+       "on": [
+        "d1",
+        "d2"
+       ]
+      },
+      {
+       "makes": "e",
+       "from": [
+        "a",
+        "b"
+       ],
+       "on": [
+        "d2",
+        "d0"
+       ]
+      },
+      {
+       "makes": "f",
+       "from": [
+        "c",
+        "d"
+       ],
+       "on": [
+        "d1",
+        "d2"
+       ]
+      },
+      {
+       "makes": "g",
+       "from": [
+        "f",
+        "e"
+       ],
+       "on": [
+        "d2",
+        "d0"
+       ]
+      }
+     ],
+     "outputs": [
+      "g",
+      "c"
+     ],
+     "recoveries": 0
+    },
+    {
+     "devices": 3,
+     "operations": [
+      {
+       "makes": "c",
+       "from": [
+        "a"
+       ],
+       "on": [
+        "d0",
+        "d1"
+       ]
+      },
+      {
+       "makes": "d",
+       "from": [
+        "c",
+        "b"
+       ],
+       "on": [
+        "d0",
+        "d1"
+       ]
+      },
+      {
+       "makes": "e",
+       "from": [
+        "d"
+       ],
+       "on": [
+        "d0",
+        "d1"
+       ]
+      },
+      {
+       "makes": "f",
+       "from": [
+        "b"
+       ],
+       "on": [
+        "d1",
+        "d0"
+       ]
+      },
+      {
+       "makes": "g",
+       "from": [
+        "e",
+        "f"
+       ],
+       "on": [
+        "d1",
+        "d0"
+       ]
+      }
+     ],
+     "outputs": [
+      "g"
+     ]
+    },
+    {
+     "devices": 3,
+     "operations": [
+      {
+       "makes": "c",
+       "from": [
+        "a"
+       ],
+       "on": [
+        "d0",
+        "d1"
+       ]
+      },
+      {
+       "makes": "d",
+       "from": [
+        "b"
+       ],
+       "on": [
+        "d1",
+        "d2"
+       ]
+      },
+      {
+       "makes": "e",
+       "from": [
+        "a",
+        "b"
+       ],
+       "on": [
+        "d2",
+        "d0"
+       ]
+      },
+      {
+       "makes": "f",
+       "from": [
+        "c",
+        "d"
+       ],
+       "on": [
+        "d1",
+        "d2"
+       ]
+      },
+      {
+       "makes": "g",
+       "from": [
+        "f",
+        "e"
+       ],
+       "on": [
+        "d2",
+        "d0"
+       ]
+      }
+     ],
+     "outputs": [
+      "g",
+      "c"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "commands",
+   "path": "workload",
+   "labels": [
+    "run-run",
+    "run-restore-run",
+    "run-restore-third-run"
+   ],
+   "values": [
+    [
+     {
+      "at": 1,
+      "node": "n1",
+      "run": {}
+     },
+     {
+      "at": 101,
+      "node": "n1",
+      "run": {}
+     }
+    ],
+    [
+     {
+      "at": 1,
+      "node": "n1",
+      "run": {}
+     },
+     {
+      "at": 101,
+      "node": "n1",
+      "restore": {
+       "device": "d0"
+      }
+     },
+     {
+      "at": 201,
+      "node": "n1",
+      "run": {}
+     }
+    ],
+    [
+     {
+      "at": 1,
+      "node": "n1",
+      "run": {}
+     },
+     {
+      "at": 101,
+      "node": "n1",
+      "restore": {
+       "device": "d2"
+      }
+     },
+     {
+      "at": 201,
+      "node": "n1",
+      "run": {}
+     }
+    ]
+   ]
+  }
+ ],
+ "generate": {
+  "events": [
+   {
+    "event": "out-of-memory",
+    "on": [
+     "d0/free/0",
+     "d0/free/1",
+     "d0/work/0"
+    ],
+    "at_most": 2
+   },
+   {
+    "event": "device-error",
+    "on": [
+     "d0/free/1",
+     "d0/free/2",
+     "d0/free/3",
+     "d0/free/4",
+     "d0/free/5",
+     "d0/work/0",
+     "d0/submit/0",
+     "d0/copy-out/0",
+     "d1/work/0",
+     "d1/wait/0",
+     "d1/submit/0",
+     "d1/copy-out/0",
+     "d2/work/0"
+    ],
+    "at_most": 2
+   },
+   {
+    "event": "hang",
+    "on": [
+     "d0/0/1",
+     "d1/0/1"
+    ],
+    "at_most": 1
+   },
+   {
+    "event": "timeout",
+    "on": [
+     "d0/reserve/0",
+     "d1/copy-in/0",
+     "d1/wait/0"
+    ],
+    "at_most": 1
+   }
+  ],
+  "ticks": {
+   "from": 1,
+   "to": 101,
+   "step": 100
+  },
+  "at_most": 3,
+  "sample": {
+   "schedules": 550,
+   "seed": 36
+  }
+ },
+ "target": "invariants",
+ "keep": 0,
+ "description": "Paths of the repaired executor that the other spaces do not come to: a free that has too little memory and later fails, a fault after which nothing is left to do, and the third device restored."
+}

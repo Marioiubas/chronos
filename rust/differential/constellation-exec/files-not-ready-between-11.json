@@ -25,5 +25,5 @@
     {"at":1,"kind":"kill","before":"write-report","number":0},
     {"at":201,"kind":"out-of-memory","device":"d1","call":"reserve","number":0}
   ],
-  "description": "Not tried. Generated from the space constellation-files: infinite not-ready-between, events kill:clear-result/0@1 kill:write-report/0@1 out-of-memory:d1/reserve/0@201. Taken for: killed before write-report where no file was, after a device failed. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at f38e3d1."
+  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-files: infinite not-ready-between, events kill:clear-result/0@1 kill:write-report/0@1 out-of-memory:d1/reserve/0@201. Taken for: killed before write-report where no file was, after a device failed. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at f38e3d1."
 }

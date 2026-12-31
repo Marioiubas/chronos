@@ -28,5 +28,5 @@
     {"at":1,"kind":"hang","device":"d0","waits":2,"number":1},
     {"at":1,"kind":"hang","device":"d2","waits":2,"number":1}
   ],
-  "description": "Not tried. Generated from the space constellation-ends: no-recovery-of-three run-restore-run, events out-of-memory:d0/wait/1@101 hang:d0/1/2@1 hang:d2/1/2@1. Taken for: out-of-memory at wait of work given up on. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 0a79ab6; none at f38e3d1."
+  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-ends: no-recovery-of-three run-restore-run, events out-of-memory:d0/wait/1@101 hang:d0/1/2@1 hang:d2/1/2@1. Taken for: out-of-memory at wait of work given up on. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 0a79ab6; none at f38e3d1."
 }

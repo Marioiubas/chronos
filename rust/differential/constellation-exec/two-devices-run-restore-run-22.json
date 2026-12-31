@@ -26,5 +26,5 @@
     {"at":1,"kind":"device-error","device":"d0","call":"wait","number":0},
     {"at":1,"kind":"device-error","device":"d0","call":"wait","number":1}
   ],
-  "description": "Not tried. Generated from the space constellation-two-devices: run-restore-run, events device-error:d0/wait/0@1 device-error:d0/wait/1@1. Taken for: device-error at wait of work given up on. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 0a79ab6; none at f38e3d1."
+  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-two-devices: run-restore-run, events device-error:d0/wait/0@1 device-error:d0/wait/1@1. Taken for: device-error at wait of work given up on. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 0a79ab6; none at f38e3d1."
 }

@@ -26,5 +26,5 @@
     {"at":1,"kind":"kill","before":"clear-result","number":1},
     {"at":101,"kind":"kill","before":"clear-report","number":0}
   ],
-  "description": "Not tried. Generated from the space constellation-program: queue three, events kill:clear-result/1@1 kill:clear-report/0@101. Taken for: killed before clear-result where a result was. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at f38e3d1."
+  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-program: queue three, events kill:clear-result/1@1 kill:clear-report/0@101. Taken for: killed before clear-result where a result was. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at f38e3d1."
 }

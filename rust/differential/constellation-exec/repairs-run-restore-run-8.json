@@ -1,0 +1,31 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "repairs-run-restore-run-8",
+  "model": "constellation-exec-f38e3d1",
+  "scenario": "repairs-run-restore-run-8",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {
+    "devices": 3,
+    "recoveries": 0,
+    "operations": [
+      {"makes":"c","from":["a"],"on":["d0","d1"]},
+      {"makes":"d","from":["c","b"],"on":["d0","d1"]},
+      {"makes":"e","from":["d"],"on":["d0","d1"]},
+      {"makes":"f","from":["b"],"on":["d1","d0"]},
+      {"makes":"g","from":["e","f"],"on":["d1","d0"]}
+    ],
+    "outputs": ["g"]
+  },
+  "horizon": 5000,
+  "workload": [
+    {"at":1,"node":"n1","run":{}},
+    {"at":101,"node":"n1","restore":{"device":"d0"}},
+    {"at":201,"node":"n1","run":{}}
+  ],
+  "faults": [
+    {"at":101,"kind":"device-error","device":"d0","call":"free","number":2},
+    {"at":101,"kind":"timeout","device":"d1","call":"copy-in","number":0}
+  ],
+  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-repairs: queue-no-recovery run-restore-run, events device-error:d0/free/2@101 timeout:d1/copy-in/0@101. Taken for: fails k4+k5 / . Checks predicted to fail, each with the earlier trial that showed the same on the real program: k4 (T1), k5 (T3) at 0a79ab6; none at f38e3d1."
+}

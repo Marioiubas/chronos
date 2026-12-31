@@ -29,5 +29,5 @@
     {"at":301,"kind":"device-error","device":"d0","call":"free","number":0},
     {"at":201,"kind":"out-of-memory","device":"d0","call":"free","number":1}
   ],
-  "description": "Not tried. Generated from the space constellation-chains: two-queue run-restore-run-restore-run, events hang:d0/0/3@1 device-error:d0/free/0@301 out-of-memory:d0/free/1@201. Taken for: restore of a healthy device with memory left answers device-error. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k4 (T1), k5 (T3), k6 (T3), k9 (T3) at 0a79ab6; none at f38e3d1."
+  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-chains: two-queue run-restore-run-restore-run, events hang:d0/0/3@1 device-error:d0/free/0@301 out-of-memory:d0/free/1@201. Taken for: restore of a healthy device with memory left answers device-error. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k4 (T3), k5 (T3), k6 (T3), k9 (T3) at 0a79ab6; none at f38e3d1."
 }

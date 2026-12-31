@@ -390,6 +390,57 @@ program,fails k8 / ,53,program-three-1
 program,no room for result.json where no file was,60,program-three-10
 program,fails ,66,program-not-ready-between-1
 program,exit status 1 where no file was,87,program-three-1
+repairs,fails k6+k7+k9 / ,3,repairs-run-run-1
+repairs,fails k5 / ,4,repairs-run-restore-run-1
+repairs,fails k4+k5+k6 / ,13,repairs-run-restore-third-run-1
+repairs,fails k6+k9 / ,18,repairs-run-restore-run-2
+repairs,fails k4+k5+k6+k7+k9 / ,20,repairs-run-restore-run-3
+repairs,device-error at copy-out; and nothing is left to do,27,repairs-run-run-2
+repairs,fails k9 / ,33,repairs-run-restore-run-4
+repairs,fails k5+k9 / ,34,repairs-run-restore-third-run-2
+repairs,one free answers out-of-memory and later out-of-memory in the same run,36,repairs-run-restore-run-5
+repairs,device-error at submit; and nothing is left to do,46,repairs-run-restore-run-6
+repairs,fails k5+k6+k9 / ,52,repairs-run-restore-third-run-3
+repairs,the third device fails and is restored,63,repairs-run-restore-third-run-4
+repairs,timeout at copy-in; and nothing is left to do,65,repairs-run-restore-run-7
+repairs,fails k4+k6+k7+k9 / ,69,repairs-run-restore-third-run-5
+repairs,fails k4+k5 / ,91,repairs-run-restore-run-8
+repairs,device-error at wait; and nothing is left to do,98,repairs-run-restore-run-2
+repairs,fails  / ,111,repairs-run-run-3
+repairs,one free answers out-of-memory and later device-error in the same run,113,repairs-run-restore-third-run-2
+repairs,device-error at work; and nothing is left to do,129,repairs-run-restore-third-run-6
+repairs,fails k4+k9 / ,146,repairs-run-restore-run-5
+repairs,timeout at wait; and nothing is left to do,176,repairs-run-restore-run-5
+repairs,timeout at reserve,250,repairs-run-restore-run-1
+repairs,fails k4+k6+k9 / ,267,repairs-run-restore-run-6
+repairs,timeout at copy-in,334,repairs-run-restore-run-7
+repairs,fails k4+k5+k9 / ,376,repairs-run-run-2
+repairs,fails k4+k5+k6+k9 / ,388,repairs-run-restore-run-7
+repairs,fails k4+k6 / ,414,repairs-run-run-4
+repairs,fails k4 / ,1483,repairs-run-restore-third-run-4
+late-free,fails k4+k5+k7+k9 / ,1,late-free-run-run-1
+late-free,fails k4+k5+k6 / ,3,late-free-run-run-2
+late-free,a device fails before the run begins; then 1 more as recoveries are allowed; and the run is ok,5,late-free-run-run-3
+late-free,fails k6 / ,5,late-free-run-run-4
+late-free,one free answers out-of-memory and later device-error in the same run; after the device ran out of memory at something else,6,late-free-run-run-5
+late-free,fails k4+k5 / ,9,late-free-run-run-6
+late-free,fails k4+k7+k9 / ,9,late-free-run-run-7
+late-free,fails k4+k6 / ,10,late-free-run-run-8
+late-free,fails  / ,18,late-free-run-run-9
+late-free,fails k5+k9 / ,28,late-free-run-run-10
+late-free,fails k4+k5+k6+k7+k9 / ,31,late-free-run-run-11
+late-free,fails k4 / ,37,late-free-run-run-12
+late-free,fails k9 / ,37,late-free-run-run-13
+late-free,fails k4+k9 / ,50,late-free-run-run-14
+late-free,one free answers out-of-memory and later device-error in the same run,52,late-free-run-run-15
+late-free,one free answers out-of-memory and later out-of-memory in the same run; after the device ran out of memory at something else,53,late-free-run-run-9
+late-free,fails k6+k9 / ,68,late-free-run-run-16
+late-free,fails k4+k6+k9 / ,91,late-free-run-run-17
+late-free,fails k4+k6+k7+k9 / ,93,late-free-run-run-18
+late-free,fails k5+k6+k9 / ,109,late-free-run-run-19
+late-free,fails k4+k5+k9 / ,199,late-free-run-run-5
+late-free,fails k4+k5+k6+k9 / ,305,late-free-run-run-3
+late-free,one free answers out-of-memory and later out-of-memory in the same run,382,late-free-run-run-3
 no-faults,one-device,6,no-faults-one-device-1
 no-faults,restore-between,6,no-faults-restore-between-1
 no-faults,restore-first,6,no-faults-restore-first-1

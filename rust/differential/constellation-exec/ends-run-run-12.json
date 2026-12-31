@@ -27,5 +27,5 @@
     {"at":1,"kind":"out-of-memory","device":"d1","call":"work","number":0},
     {"at":1,"kind":"out-of-memory","device":"d1","call":"free","number":1}
   ],
-  "description": "Not tried. Generated from the space constellation-ends: no-recovery-of-three run-run, events out-of-memory:d1/copy-in/0@1 out-of-memory:d1/work/0@1 out-of-memory:d1/free/1@1. Taken for: fails k6 / . Checks predicted to fail, each with the earlier trial that showed the same on the real program: k6 (T3) at 0a79ab6; none at f38e3d1."
+  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-ends: no-recovery-of-three run-run, events out-of-memory:d1/copy-in/0@1 out-of-memory:d1/work/0@1 out-of-memory:d1/free/1@1. Taken for: fails k6 / . Checks predicted to fail, each with the earlier trial that showed the same on the real program: k6 (T3) at 0a79ab6; none at f38e3d1."
 }

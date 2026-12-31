@@ -28,5 +28,5 @@
     {"at":101,"kind":"hang","device":"d1","waits":2,"number":0},
     {"at":201,"kind":"out-of-memory","device":"d0","call":"wait","number":0,"times":2}
   ],
-  "description": "Not tried. Generated from the space constellation-chains: three-wide run-restore-twice-run, events hang:d0/0@1 hang:d1/0/2@101 out-of-memory:d0/wait/0/2@201. Taken for: restore of a healthy device with work out answers out-of-memory. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k2 (wait-without-memory) at 0a79ab6; none at f38e3d1."
+  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-chains: three-wide run-restore-twice-run, events hang:d0/0@1 hang:d1/0/2@101 out-of-memory:d0/wait/0/2@201. Taken for: restore of a healthy device with work out answers out-of-memory. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k2 (wait-without-memory) at 0a79ab6; none at f38e3d1."
 }

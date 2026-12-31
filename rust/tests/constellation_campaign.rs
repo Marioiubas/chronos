@@ -18,12 +18,14 @@ const DATA: &str = "docs/06-experiments/data/exp-0110";
 const SCENARIOS: &str = "rust/differential/constellation-exec";
 /// The newest commit comes last.
 const PINS: [&str; 2] = ["constellation-exec-0a79ab6", "constellation-exec-f38e3d1"];
-const SPACES: [&str; 6] = [
+const SPACES: [&str; 8] = [
     "chains",
     "two-devices",
     "ends",
     "files",
     "program",
+    "repairs",
+    "late-free",
     "no-faults",
 ];
 const ORDER_SEED: i64 = 20_261_231;
@@ -266,10 +268,105 @@ fn story(run: &ExecRun) -> Story {
     s
 }
 
+/// What an answer that was passed over is known as: T3 is a failed `free`, T6 a fault that comes while old work or old
+/// memory is cleared up. `None` for a fault that ends a try, and for old work that is merely not back yet.
+fn passed_over(r: &Refusal) -> Option<&'static str> {
+    match (r.what, r.about, r.trouble) {
+        ("wait" | "work", About::Old, t) if t != Trouble::Timeout => Some("T6"),
+        ("wait", About::GivenUp, t) if t != Trouble::Timeout => Some("T6"),
+        ("free", About::Old, t) if t != Trouble::OutOfMemory => Some("T6"),
+        ("free", ..) => Some("T3"),
+        _ => None,
+    }
+}
+
+/// Why `k4` fails: for each use of a device after its fault in the same run, what let the executor go on with it.
+fn uses_after_a_fault(run: &ExecRun, version: Version, told: &Story) -> BTreeSet<&'static str> {
+    let mut out = BTreeSet::new();
+    let (mut command, mut in_a_run) = (0, false);
+    let mut faults: BTreeMap<Device, Vec<Refusal>> = BTreeMap::new();
+    let mut unfinished: BTreeMap<Ticket, (Device, u64)> = BTreeMap::new();
+    let mut refusals = told.refusals.iter();
+    for note in notes(run) {
+        match note {
+            Note::Started { command: c, line } => {
+                (command, in_a_run) = (*c, !matches!(line, Command::Restore { .. }));
+                faults.clear();
+                if matches!(line, Command::Task { .. }) {
+                    unfinished.clear();
+                }
+            }
+            Note::Called {
+                device,
+                call,
+                answer,
+            } => {
+                let before = faults.get(device).map_or(&[][..], Vec::as_slice);
+                let busy = |old: bool| {
+                    let on_it = |(d, c): &(Device, u64)| d == device && (!old || *c != command);
+                    unfinished.values().any(on_it)
+                };
+                let freed = matches!(call, Call::Free { .. });
+                let is_use = match call {
+                    Call::Free { .. } => !version.repaired() || busy(false),
+                    Call::Reserve { .. } | Call::CopyIn { .. } | Call::Submit { .. } => true,
+                    _ => false,
+                };
+                if in_a_run && is_use && !before.is_empty() {
+                    let names: BTreeSet<_> = before.iter().map(passed_over).collect();
+                    if version.repaired() {
+                        // T1, T3 and T6 are repaired, so nothing else is known here.
+                        out.insert(if freed && busy(true) { "T7" } else { "new" });
+                    } else if freed && names.contains(&None) {
+                        out.insert(if busy(true) { "T7" } else { "T1" });
+                    } else if names.iter().all(Option::is_none) {
+                        out.insert("new");
+                    } else {
+                        out.extend(names.into_iter().flatten());
+                    }
+                }
+                match call {
+                    Call::Submit {
+                        ticket: Some(t), ..
+                    } => {
+                        unfinished.insert(*t, (*device, command));
+                    }
+                    Call::Wait { ticket } if !matches!(answer, Answer::Refused(_)) => {
+                        unfinished.remove(ticket);
+                    }
+                    _ => {}
+                }
+                if matches!(answer, Answer::Refused(_) | Answer::Failed(_)) {
+                    let r = refusals.next().unwrap();
+                    // Work that was given up on says nothing new when it comes back, or when it is still not back.
+                    let late = r.about == About::GivenUp || r.about == About::Old;
+                    let nothing_new = late
+                        && (r.what == "work" || r.what == "wait")
+                        && r.trouble == Trouble::Timeout
+                        || r.about == About::GivenUp && r.what == "work";
+                    let lasting =
+                        r.trouble != Trouble::OutOfMemory || r.what == "wait" && version.repaired();
+                    if lasting && !nothing_new {
+                        faults.entry(*device).or_default().push(r.clone());
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+    out
+}
+
 /// The earlier trial that showed the same on the real program, for each violation of a check: T1 to T7 are those of
 /// ADR-0075 and EXP-0106 to EXP-0108, the others are named after what they are. `new` if there is none.
 fn known(run: &ExecRun, version: Version, check: &str) -> BTreeSet<&'static str> {
     let told = story(run);
+    if check == "k4" {
+        return uses_after_a_fault(run, version, &told);
+    }
+    if version.repaired() {
+        return BTreeSet::from(["new"]);
+    }
     let checks = &run.report.checks;
     let violations = &checks
         .iter()
@@ -283,42 +380,40 @@ fn known(run: &ExecRun, version: Version, check: &str) -> BTreeSet<&'static str>
             starts.push((time.ticks() as i64, *command));
         }
     }
-    let of = |v: &chronos::scenario::report::Classified| -> &'static str {
+    let of = |v: &chronos::scenario::report::Classified| -> BTreeSet<&'static str> {
         let tick = v.tick.unwrap();
         let command = starts.iter().rfind(|s| s.0 <= tick).unwrap().1;
         let words: Vec<&str> = v.message.split([' ', ',', ':']).collect();
         let device = (0..3)
             .map(Device)
             .find(|d| words.contains(&d.to_string().as_str()));
-        let on_it = |r: &&Refusal| Some(r.device) == device && r.command == command;
-        let mine: Vec<&Refusal> = told.refusals.iter().filter(on_it).collect();
-        let has = |what: &str, about: Option<About>| {
-            let fits = |r: &&Refusal| r.what == what && about.is_none_or(|a| a == r.about);
-            mine.iter().copied().any(|r| fits(&r))
-        };
-        let wait_without_memory = told.refusals.iter().any(|r| {
-            r.what == "wait" && r.trouble == Trouble::OutOfMemory && Some(r.device) == device
-        });
+        let mine = told.refusals.iter().filter(|r| Some(r.device) == device);
         let says = |text: &str| v.message.contains(text);
-        let last_try = has("wait", Some(About::Old)) || has("wait", Some(About::GivenUp));
-        match check {
-            "k2" if wait_without_memory => "wait-without-memory",
-            "k4" if says("was freed") => {
-                let old_work_out = told.submitted.iter().any(|(ticket, (c, d))| {
-                    Some(*d) == device && *c < command && is_out(run, *ticket, tick)
-                });
-                match (old_work_out, version) {
-                    (true, _) => "T7",
-                    (false, Version::Found) => "T1",
-                    _ => "new",
-                }
+        // What was passed over in this command, of the kind that the check speaks of.
+        let of_kind = |lasting: Option<bool>| -> BTreeSet<&'static str> {
+            let names = mine
+                .clone()
+                .filter(|r| r.command == command)
+                .filter(|r| lasting.is_none_or(|l| l == (r.trouble != Trouble::OutOfMemory)))
+                .filter_map(passed_over)
+                .collect::<BTreeSet<_>>();
+            match names.is_empty() {
+                true => BTreeSet::from(["new"]),
+                false => names,
             }
-            // The fault was passed over, so the run went on with the device.
-            "k4" if has("free", None) => "T3",
-            "k4" if last_try => "T6",
+        };
+        let one = match check {
+            "k2" if mine
+                .clone()
+                .any(|r| r.what == "wait" && r.trouble == Trouble::OutOfMemory) =>
+            {
+                "wait-without-memory"
+            }
             "k5" if says("it had no device fault") => "T2",
-            "k5" | "k9" if last_try => "T6",
-            "k5" | "k7" | "k9" if has("free", None) => "T3",
+            "k5" => return of_kind(Some(true)),
+            "k9" if says("was out of memory") => return of_kind(Some(false)),
+            "k9" => return of_kind(Some(true)),
+            "k7" => return of_kind(None),
             // The memory whose `free` failed, in this command or an earlier one.
             "k6" if told.refusals.iter().any(|r| {
                 r.kept
@@ -332,17 +427,10 @@ fn known(run: &ExecRun, version: Version, check: &str) -> BTreeSet<&'static str>
             "k8" if says("and result.json says ok") && says("exit status 1") => "task-full-report",
             "k8" => "T5",
             _ => "new",
-        }
+        };
+        BTreeSet::from([one])
     };
-    violations.iter().map(of).collect()
-}
-
-/// Whether nobody had been told by this tick that a calculation is over.
-fn is_out(run: &ExecRun, ticket: Ticket, tick: i64) -> bool {
-    !run.network.trace().iter().any(|event| {
-        matches!(event, TraceEvent::Observed(time, _, Note::Called { call: Call::Wait { ticket: t }, answer, .. })
-            if *t == ticket && time.ticks() as i64 <= tick && !matches!(answer, Answer::Refused(_)))
-    })
+    violations.iter().flat_map(of).collect()
 }
 
 fn cause(cause: &Cause) -> &'static str {
@@ -353,6 +441,75 @@ fn cause(cause: &Cause) -> &'static str {
     }
 }
 
+/// Paths of the repaired executor that no schedule of the other spaces came to. The review of the first predictions
+/// named them (EXP-0110).
+fn paths_of_the_repairs(s: &ExecScenario, told: &Story) -> BTreeSet<String> {
+    let mut out = BTreeSet::new();
+    let lasting = |r: &Refusal| r.trouble != Trouble::OutOfMemory;
+    let all = &told.refusals;
+    for (i, r) in all.iter().enumerate() {
+        let again = |e: &&Refusal| e.kept.is_some() && e.kept == r.kept && e.command == r.command;
+        // A run that fails has no report, so nobody would see what the event says.
+        let ok = matches!(told.ends.get(&r.command), Some((Ending::Ran { .. }, _)));
+        let first = all[..i].iter().find(again);
+        if let Some(first) = first.filter(|e| ok && !lasting(e)) {
+            let ran_out = all[..i].iter().any(|e| {
+                (e.command, e.device) == (r.command, r.device)
+                    && e.about == About::Present
+                    && e.what != "free"
+                    && !lasting(e)
+            });
+            let and = if ran_out {
+                ", after the device ran out of memory at something else"
+            } else {
+                ""
+            };
+            let (a, b) = (first.trouble.word(), r.trouble.word());
+            out.insert(format!(
+                "one free answers {a} and later {b} in the same run{and}"
+            ));
+        }
+        if r.trouble == Trouble::Timeout && ["reserve", "copy-in"].contains(&r.what) {
+            out.insert(format!("timeout at {}", r.what));
+        }
+    }
+    for (command, (ending, plans)) in &told.ends {
+        let mine: Vec<&Refusal> = all.iter().filter(|r| r.command == *command).collect();
+        let before = |r: &&&Refusal| r.about == About::Old && r.trouble != Trouble::Timeout;
+        if !matches!(ending, Ending::Ran { .. }) {
+            continue;
+        }
+        let tries: BTreeSet<usize> = mine
+            .iter()
+            .filter(|r| r.about == About::Present && r.what != "free")
+            .map(|r| r.plan)
+            .collect();
+        // The first plan, one without the device that failed early, and one for each recovery.
+        let as_many = tries.len() as i64 == s.recoveries && *plans == tries.len() + 2;
+        if as_many && mine.iter().any(|r| before(&r)) {
+            out.insert(format!(
+                "a device fails before the run begins, then {} more as recoveries are allowed, and the run is ok",
+                tries.len()
+            ));
+        }
+        for r in &mine {
+            if r.about == About::Present && r.what != "free" && r.plan == *plans {
+                let (trouble, what) = (r.trouble.word(), r.what);
+                out.insert(format!("{trouble} at {what}, and nothing is left to do"));
+            }
+        }
+    }
+    for (i, w) in s.workload.iter().enumerate() {
+        if let Command::Restore { device: Device(2) } = w.line {
+            let earlier = |r: &&Refusal| r.device == Device(2) && (r.command as usize) <= i;
+            if all.iter().any(|r| earlier(&r) && lasting(r)) {
+                out.insert("the third device fails and is restored".into());
+            }
+        }
+    }
+    out
+}
+
 /// Everything about a run that some scenario has to show. The rule takes scenarios until each is shown.
 fn features(space: &str, labels: &[String], s: &ExecScenario, run: &ExecRun) -> BTreeSet<String> {
     let told = story(run);
@@ -360,6 +517,9 @@ fn features(space: &str, labels: &[String], s: &ExecScenario, run: &ExecRun) -> 
     if space == "no-faults" {
         out.extend(labels.iter().cloned());
         return out;
+    }
+    if ["repairs", "late-free"].contains(&space) {
+        return paths_of_the_repairs(s, &told);
     }
     let in_words = |r: &Refusal| format!("{} at {}{}", r.trouble.word(), r.what, r.about.word());
     for r in &told.refusals {
@@ -682,7 +842,7 @@ fn choose(
     }
     (chosen, shown)
 }
-/// What a scenario says of itself: that it was not tried, and which of its failures were seen before in another one.
+/// What a scenario says of itself: that it is not among the earlier ones, and which of its failures were seen before in another one.
 fn description(text: &str, made: &str) -> String {
     let fails: Vec<String> = pins_of(text)
         .into_iter()
@@ -702,7 +862,7 @@ fn description(text: &str, made: &str) -> String {
         })
         .collect();
     format!(
-        "Not tried. {made} Checks predicted to fail, each with the earlier trial that showed the same on the real program: {}.",
+        "Not among the 2,677 earlier schedules that were kept. {made} Checks predicted to fail, each with the earlier trial that showed the same on the real program: {}.",
         fails.join("; ")
     )
 }
@@ -803,7 +963,7 @@ fn write_what_was_tried_before() {
         }
         lines += 1;
     }
-    let head = format!("# {lines} schedules that Constellation's executor or program ran before this campaign.\n# Each line is the start of the SHA-256 of what one does; see `does` in rust/tests/constellation_campaign.rs.\n");
+    let head = format!("# {lines} schedules that Constellation's executor or program ran before this campaign: those that were kept or can be drawn again.\n# Random ones that were not kept are missing: those of ADR-0075, EXP-0106, EXP-0107 and EXP-0108.\n# Each line is the start of the SHA-256 of what one does; see `does` in rust/tests/constellation_campaign.rs.\n");
     let marks: Vec<String> = marks.into_iter().collect();
     std::fs::write(
         root().join(format!("{DATA}/tried-before.txt")),
@@ -899,6 +1059,24 @@ fn the_scenarios_are_what_the_rule_gives() {
             "a restore answers ok, and another device goes into quarantine",
         ),
         ("files", "killed before exit where a result was"),
+        // The review of the first predictions asked for these.
+        (
+            "late-free",
+            "one free answers out-of-memory and later device-error in the same run",
+        ),
+        (
+            "late-free",
+            "one free answers out-of-memory and later device-error in the same run, after the device ran out of memory at something else",
+        ),
+        (
+            "late-free",
+            "a device fails before the run begins, then 1 more as recoveries are allowed, and the run is ok",
+        ),
+        (
+            "repairs",
+            "device-error at copy-out, and nothing is left to do",
+        ),
+        ("repairs", "the third device fails and is restored"),
     ] {
         let there = |s: &Shown| s.space == space && s.feature == wanted && s.by != "none";
         assert!(shown.iter().any(there), "no scenario shows: {wanted}");
@@ -987,7 +1165,9 @@ fn a_prediction_has_one_result_and_its_scenario_says_what_was_known() {
             }
             let said = format!("{} at {}", fails.join(", "), pin(model));
             assert!(all[&name].contains(&said), "{name} does not say {said}");
-            assert!(all[&name].contains("\"description\": \"Not tried. "));
+            assert!(all[&name].contains(
+                "\"description\": \"Not among the 2,677 earlier schedules that were kept. "
+            ));
         }
     }
 }
@@ -1180,7 +1360,7 @@ fn the_four_campaigns_are_whole() {
     let all = committed_scenarios();
     for (model, runs, of_the_program) in PINS
         .into_iter()
-        .zip([(3700, 170), (4060, 240)])
+        .zip([(4440, 170), (4800, 240)])
         .map(|(m, (a, b))| (m, a, b))
     {
         for (file, runs) in [

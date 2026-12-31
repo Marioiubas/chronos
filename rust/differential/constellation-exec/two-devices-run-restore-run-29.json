@@ -26,5 +26,5 @@
     {"at":1,"kind":"device-error","device":"d1","call":"copy-in","number":1},
     {"at":1,"kind":"out-of-memory","device":"d2","call":"copy-out","number":0}
   ],
-  "description": "Not tried. Generated from the space constellation-two-devices: run-restore-run, events device-error:d1/copy-in/1@1 out-of-memory:d2/copy-out/0@1. Taken for: copy-in, then copy-out. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k4 (T1) at 0a79ab6; none at f38e3d1."
+  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-two-devices: run-restore-run, events device-error:d1/copy-in/1@1 out-of-memory:d2/copy-out/0@1. Taken for: copy-in, then copy-out. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k4 (T1) at 0a79ab6; none at f38e3d1."
 }

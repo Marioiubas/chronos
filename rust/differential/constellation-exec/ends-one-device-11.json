@@ -27,5 +27,5 @@
     {"at":101,"kind":"device-error","device":"d2","call":"wait","number":0},
     {"at":101,"kind":"out-of-memory","device":"d0","call":"work","number":0}
   ],
-  "description": "Not tried. Generated from the space constellation-ends: one-recovery-of-three one-device, events device-error:d1/free/1@1 device-error:d2/wait/0@101 out-of-memory:d0/work/0@101. Taken for: device-error at wait, while it ends with no device left. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k4 (T1), k5 (T3), k6 (T3), k9 (T3) at 0a79ab6; none at f38e3d1."
+  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-ends: one-recovery-of-three one-device, events device-error:d1/free/1@1 device-error:d2/wait/0@101 out-of-memory:d0/work/0@101. Taken for: device-error at wait, while it ends with no device left. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k4 (T1 and T3), k5 (T3), k6 (T3), k9 (T3) at 0a79ab6; none at f38e3d1."
 }

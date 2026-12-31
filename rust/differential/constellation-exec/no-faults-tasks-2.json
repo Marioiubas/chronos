@@ -22,5 +22,5 @@
     {"at":101,"node":"n1","task":{}}
   ],
   "faults": [],
-  "description": "Not tried. Generated from the space constellation-no-faults: two-queue tasks, events none. Taken for: two-queue. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 0a79ab6; none at f38e3d1."
+  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-no-faults: two-queue tasks, events none. Taken for: two-queue. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 0a79ab6; none at f38e3d1."
 }

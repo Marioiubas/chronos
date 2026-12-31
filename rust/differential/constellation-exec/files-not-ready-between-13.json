@@ -27,5 +27,5 @@
     {"at":201,"kind":"device-error","device":"d0","call":"work","number":0},
     {"at":1,"kind":"device-error","device":"d1","call":"copy-out","number":0}
   ],
-  "description": "Not tried. Generated from the space constellation-files: wide not-ready-between, events kill:rename-report/0@1 device-error:d0/work/0@201 device-error:d1/copy-out/0@1. Taken for: killed before rename-report where no file was, after a device failed. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k4 (T1), k8 (T5) at 0a79ab6; none at f38e3d1."
+  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-files: wide not-ready-between, events kill:rename-report/0@1 device-error:d0/work/0@201 device-error:d1/copy-out/0@1. Taken for: killed before rename-report where no file was, after a device failed. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k4 (T1), k8 (T5) at 0a79ab6; none at f38e3d1."
 }

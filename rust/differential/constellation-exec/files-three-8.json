@@ -25,5 +25,5 @@
     {"at":101,"kind":"device-error","device":"d0","call":"submit","number":0},
     {"at":101,"kind":"out-of-memory","device":"d1","call":"reserve","number":0}
   ],
-  "description": "Not tried. Generated from the space constellation-files: infinite three, events kill:write-report/0@101 device-error:d0/submit/0@101 out-of-memory:d1/reserve/0@101. Taken for: killed before write-report where a failure was, after a device failed. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k4 (T1), k8 (T4) at 0a79ab6; none at f38e3d1."
+  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-files: infinite three, events kill:write-report/0@101 device-error:d0/submit/0@101 out-of-memory:d1/reserve/0@101. Taken for: killed before write-report where a failure was, after a device failed. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k4 (T1), k8 (T4) at 0a79ab6; none at f38e3d1."
 }

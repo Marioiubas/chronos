@@ -26,5 +26,5 @@
     {"at":101,"kind":"kill","before":"run","number":0},
     {"at":1,"kind":"out-of-memory","device":"d0","call":"wait","number":0}
   ],
-  "description": "Not tried. Generated from the space constellation-files: no-recovery not-ready-between, events kill:prepare/0@101 kill:run/0@101 out-of-memory:d0/wait/0@1. Taken for: killed before run where a failure was. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 0a79ab6; none at f38e3d1."
+  "description": "Not among the 2,677 earlier schedules that were kept. Generated from the space constellation-files: no-recovery not-ready-between, events kill:prepare/0@101 kill:run/0@101 out-of-memory:d0/wait/0@1. Taken for: killed before run where a failure was. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 0a79ab6; none at f38e3d1."
 }
