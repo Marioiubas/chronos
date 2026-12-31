@@ -45,11 +45,12 @@ fn every_committed_entry_behaves_as_recorded() {
         .iter()
         .filter(|l| l.starts_with("met "))
         .count();
-    // Thirteen defects on two versions each, and three that no version has a fix for.
-    assert_eq!(met, 29);
+    // Twenty-one defects on two versions each, and four that no version has a fix for.
+    assert_eq!(met, 46);
     for finding in [
-        "C1-1", "CM13-04", "CM13-05", "CM13-06", "CPL-1", "CPL-2", "NS-1", "NS-2", "NS-3", "NS-4",
-        "NS-5", "NS-6", "NS-7", "SB-1", "SB-2", "SB-3",
+        "C1-1", "CM13-04", "CM13-05", "CM13-06", "CN-1", "CN-2", "CN-3", "CN-4", "CN-5", "CN-6",
+        "CN-7", "CN-8", "CN-9", "CPL-1", "CPL-2", "NS-1", "NS-2", "NS-3", "NS-4", "NS-5", "NS-6",
+        "NS-7", "SB-1", "SB-2", "SB-3",
     ] {
         assert!(checked.lines.iter().any(|l| l.contains(finding)));
     }

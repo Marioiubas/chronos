@@ -1,0 +1,1756 @@
+{
+  "schema": "chronos-differential/1",
+  "evidence_class": "comparison of a simulated result with an implementation test",
+  "name": "small-freed-while-older-work-is-out",
+  "model": "constellation-exec-f38e3d1",
+  "model_source": "constellation@f38e3d111df76e4ca9e20c4e5602845df4f098de (fix-fault-and-result-reporting on 2026-12-31, not released)",
+  "system_revision": "f38e3d111df76e4ca9e20c4e5602845df4f098de",
+  "prediction": {
+    "file": "small-freed-while-older-work-is-out-prediction.json",
+    "sha256": "52429f4babf5f1a175e25f4420f9fa1978c28a3d28b62b8033203e64b0aca515",
+    "runs": 10
+  },
+  "observations": [
+    {
+      "name": "small-freed-while-older-work-is-out-cpu",
+      "file": "small-freed-while-older-work-is-out-cpu.json",
+      "sha256": "c830526fa72da5ba1989e1a3ceb22f6149b4ee89196537287d712fac79e41fa9",
+      "evidence_class": "implementation test (Constellation, local host)",
+      "harness": "fault-schedule",
+      "harness_revision": "728e62857d4ee1e107282f79db137c60f7bdba52",
+      "time_mapping": "none: the commands follow each other in the order of the scenario, and a fault comes at the call that it names; ticks only say from which command on a fault counts",
+      "injected": [
+        "a calculation on d0 hangs for 4 waits, at work number 0, counted from tick 1",
+        "device-error from d0 at free number 0, counted from tick 201"
+      ],
+      "runs": 10
+    }
+  ],
+  "summary": {
+    "agree": 150,
+    "reproduced": 10,
+    "discrepancy": 0,
+    "not_observable": 0,
+    "not_exercised": 30
+  },
+  "discrepancies": 0,
+  "verdicts": [
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:ok/d0:timeout:quarantined:none/d0 2:restored/none/none 3:ok/d0:device-error:quarantined:none/d0",
+      "observed": "1:ok/d0:timeout:quarantined:none/d0 2:restored/none/none 3:ok/d0:device-error:quarantined:none/d0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 1,
+      "property": "k1-same-result",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 1,
+      "property": "k2-no-memory-in-use",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 1,
+      "property": "k3-another-device-does-it",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 1,
+      "property": "k4-left-alone-after-a-fault",
+      "kind": "invariant",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 1,
+      "property": "k5-quarantine-is-for-faults",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 1,
+      "property": "k6-memory-comes-back",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 1,
+      "property": "k7-only-allowed-devices",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 1,
+      "property": "k8-ok-file-is-this-run",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 1,
+      "property": "k9-every-fault-is-told",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 1,
+      "property": "k10-exit-status-0-means-success",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 1,
+      "property": "buffers_taken_at_the_end",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 1,
+      "property": "commands_not_over",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 1,
+      "property": "device_calls",
+      "kind": "measurement",
+      "predicted": "39..39",
+      "observed": "39",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 1,
+      "property": "faults_in_the_file",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 1,
+      "property": "faults_that_struck",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 1,
+      "property": "plans_after_a_fault",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 1,
+      "property": "runs_that_failed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 1,
+      "property": "runs_that_succeeded",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 2,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:ok/d0:timeout:quarantined:none/d0 2:restored/none/none 3:ok/d0:device-error:quarantined:none/d0",
+      "observed": "1:ok/d0:timeout:quarantined:none/d0 2:restored/none/none 3:ok/d0:device-error:quarantined:none/d0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 2,
+      "property": "k1-same-result",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 2,
+      "property": "k2-no-memory-in-use",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 2,
+      "property": "k3-another-device-does-it",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 2,
+      "property": "k4-left-alone-after-a-fault",
+      "kind": "invariant",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 2,
+      "property": "k5-quarantine-is-for-faults",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 2,
+      "property": "k6-memory-comes-back",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 2,
+      "property": "k7-only-allowed-devices",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 2,
+      "property": "k8-ok-file-is-this-run",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 2,
+      "property": "k9-every-fault-is-told",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 2,
+      "property": "k10-exit-status-0-means-success",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 2,
+      "property": "buffers_taken_at_the_end",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 2,
+      "property": "commands_not_over",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 2,
+      "property": "device_calls",
+      "kind": "measurement",
+      "predicted": "39..39",
+      "observed": "39",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 2,
+      "property": "faults_in_the_file",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 2,
+      "property": "faults_that_struck",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 2,
+      "property": "plans_after_a_fault",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 2,
+      "property": "runs_that_failed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 2,
+      "property": "runs_that_succeeded",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 3,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:ok/d0:timeout:quarantined:none/d0 2:restored/none/none 3:ok/d0:device-error:quarantined:none/d0",
+      "observed": "1:ok/d0:timeout:quarantined:none/d0 2:restored/none/none 3:ok/d0:device-error:quarantined:none/d0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 3,
+      "property": "k1-same-result",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 3,
+      "property": "k2-no-memory-in-use",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 3,
+      "property": "k3-another-device-does-it",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 3,
+      "property": "k4-left-alone-after-a-fault",
+      "kind": "invariant",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 3,
+      "property": "k5-quarantine-is-for-faults",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 3,
+      "property": "k6-memory-comes-back",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 3,
+      "property": "k7-only-allowed-devices",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 3,
+      "property": "k8-ok-file-is-this-run",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 3,
+      "property": "k9-every-fault-is-told",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 3,
+      "property": "k10-exit-status-0-means-success",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 3,
+      "property": "buffers_taken_at_the_end",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 3,
+      "property": "commands_not_over",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 3,
+      "property": "device_calls",
+      "kind": "measurement",
+      "predicted": "39..39",
+      "observed": "39",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 3,
+      "property": "faults_in_the_file",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 3,
+      "property": "faults_that_struck",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 3,
+      "property": "plans_after_a_fault",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 3,
+      "property": "runs_that_failed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 3,
+      "property": "runs_that_succeeded",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 4,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:ok/d0:timeout:quarantined:none/d0 2:restored/none/none 3:ok/d0:device-error:quarantined:none/d0",
+      "observed": "1:ok/d0:timeout:quarantined:none/d0 2:restored/none/none 3:ok/d0:device-error:quarantined:none/d0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 4,
+      "property": "k1-same-result",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 4,
+      "property": "k2-no-memory-in-use",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 4,
+      "property": "k3-another-device-does-it",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 4,
+      "property": "k4-left-alone-after-a-fault",
+      "kind": "invariant",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 4,
+      "property": "k5-quarantine-is-for-faults",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 4,
+      "property": "k6-memory-comes-back",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 4,
+      "property": "k7-only-allowed-devices",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 4,
+      "property": "k8-ok-file-is-this-run",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 4,
+      "property": "k9-every-fault-is-told",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 4,
+      "property": "k10-exit-status-0-means-success",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 4,
+      "property": "buffers_taken_at_the_end",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 4,
+      "property": "commands_not_over",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 4,
+      "property": "device_calls",
+      "kind": "measurement",
+      "predicted": "39..39",
+      "observed": "39",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 4,
+      "property": "faults_in_the_file",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 4,
+      "property": "faults_that_struck",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 4,
+      "property": "plans_after_a_fault",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 4,
+      "property": "runs_that_failed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 4,
+      "property": "runs_that_succeeded",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 5,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:ok/d0:timeout:quarantined:none/d0 2:restored/none/none 3:ok/d0:device-error:quarantined:none/d0",
+      "observed": "1:ok/d0:timeout:quarantined:none/d0 2:restored/none/none 3:ok/d0:device-error:quarantined:none/d0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 5,
+      "property": "k1-same-result",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 5,
+      "property": "k2-no-memory-in-use",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 5,
+      "property": "k3-another-device-does-it",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 5,
+      "property": "k4-left-alone-after-a-fault",
+      "kind": "invariant",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 5,
+      "property": "k5-quarantine-is-for-faults",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 5,
+      "property": "k6-memory-comes-back",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 5,
+      "property": "k7-only-allowed-devices",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 5,
+      "property": "k8-ok-file-is-this-run",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 5,
+      "property": "k9-every-fault-is-told",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 5,
+      "property": "k10-exit-status-0-means-success",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 5,
+      "property": "buffers_taken_at_the_end",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 5,
+      "property": "commands_not_over",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 5,
+      "property": "device_calls",
+      "kind": "measurement",
+      "predicted": "39..39",
+      "observed": "39",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 5,
+      "property": "faults_in_the_file",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 5,
+      "property": "faults_that_struck",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 5,
+      "property": "plans_after_a_fault",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 5,
+      "property": "runs_that_failed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 5,
+      "property": "runs_that_succeeded",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 6,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:ok/d0:timeout:quarantined:none/d0 2:restored/none/none 3:ok/d0:device-error:quarantined:none/d0",
+      "observed": "1:ok/d0:timeout:quarantined:none/d0 2:restored/none/none 3:ok/d0:device-error:quarantined:none/d0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 6,
+      "property": "k1-same-result",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 6,
+      "property": "k2-no-memory-in-use",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 6,
+      "property": "k3-another-device-does-it",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 6,
+      "property": "k4-left-alone-after-a-fault",
+      "kind": "invariant",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 6,
+      "property": "k5-quarantine-is-for-faults",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 6,
+      "property": "k6-memory-comes-back",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 6,
+      "property": "k7-only-allowed-devices",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 6,
+      "property": "k8-ok-file-is-this-run",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 6,
+      "property": "k9-every-fault-is-told",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 6,
+      "property": "k10-exit-status-0-means-success",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 6,
+      "property": "buffers_taken_at_the_end",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 6,
+      "property": "commands_not_over",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 6,
+      "property": "device_calls",
+      "kind": "measurement",
+      "predicted": "39..39",
+      "observed": "39",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 6,
+      "property": "faults_in_the_file",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 6,
+      "property": "faults_that_struck",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 6,
+      "property": "plans_after_a_fault",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 6,
+      "property": "runs_that_failed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 6,
+      "property": "runs_that_succeeded",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 7,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:ok/d0:timeout:quarantined:none/d0 2:restored/none/none 3:ok/d0:device-error:quarantined:none/d0",
+      "observed": "1:ok/d0:timeout:quarantined:none/d0 2:restored/none/none 3:ok/d0:device-error:quarantined:none/d0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 7,
+      "property": "k1-same-result",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 7,
+      "property": "k2-no-memory-in-use",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 7,
+      "property": "k3-another-device-does-it",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 7,
+      "property": "k4-left-alone-after-a-fault",
+      "kind": "invariant",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 7,
+      "property": "k5-quarantine-is-for-faults",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 7,
+      "property": "k6-memory-comes-back",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 7,
+      "property": "k7-only-allowed-devices",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 7,
+      "property": "k8-ok-file-is-this-run",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 7,
+      "property": "k9-every-fault-is-told",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 7,
+      "property": "k10-exit-status-0-means-success",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 7,
+      "property": "buffers_taken_at_the_end",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 7,
+      "property": "commands_not_over",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 7,
+      "property": "device_calls",
+      "kind": "measurement",
+      "predicted": "39..39",
+      "observed": "39",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 7,
+      "property": "faults_in_the_file",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 7,
+      "property": "faults_that_struck",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 7,
+      "property": "plans_after_a_fault",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 7,
+      "property": "runs_that_failed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 7,
+      "property": "runs_that_succeeded",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 8,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:ok/d0:timeout:quarantined:none/d0 2:restored/none/none 3:ok/d0:device-error:quarantined:none/d0",
+      "observed": "1:ok/d0:timeout:quarantined:none/d0 2:restored/none/none 3:ok/d0:device-error:quarantined:none/d0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 8,
+      "property": "k1-same-result",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 8,
+      "property": "k2-no-memory-in-use",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 8,
+      "property": "k3-another-device-does-it",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 8,
+      "property": "k4-left-alone-after-a-fault",
+      "kind": "invariant",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 8,
+      "property": "k5-quarantine-is-for-faults",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 8,
+      "property": "k6-memory-comes-back",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 8,
+      "property": "k7-only-allowed-devices",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 8,
+      "property": "k8-ok-file-is-this-run",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 8,
+      "property": "k9-every-fault-is-told",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 8,
+      "property": "k10-exit-status-0-means-success",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 8,
+      "property": "buffers_taken_at_the_end",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 8,
+      "property": "commands_not_over",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 8,
+      "property": "device_calls",
+      "kind": "measurement",
+      "predicted": "39..39",
+      "observed": "39",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 8,
+      "property": "faults_in_the_file",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 8,
+      "property": "faults_that_struck",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 8,
+      "property": "plans_after_a_fault",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 8,
+      "property": "runs_that_failed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 8,
+      "property": "runs_that_succeeded",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 9,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:ok/d0:timeout:quarantined:none/d0 2:restored/none/none 3:ok/d0:device-error:quarantined:none/d0",
+      "observed": "1:ok/d0:timeout:quarantined:none/d0 2:restored/none/none 3:ok/d0:device-error:quarantined:none/d0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 9,
+      "property": "k1-same-result",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 9,
+      "property": "k2-no-memory-in-use",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 9,
+      "property": "k3-another-device-does-it",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 9,
+      "property": "k4-left-alone-after-a-fault",
+      "kind": "invariant",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 9,
+      "property": "k5-quarantine-is-for-faults",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 9,
+      "property": "k6-memory-comes-back",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 9,
+      "property": "k7-only-allowed-devices",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 9,
+      "property": "k8-ok-file-is-this-run",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 9,
+      "property": "k9-every-fault-is-told",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 9,
+      "property": "k10-exit-status-0-means-success",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 9,
+      "property": "buffers_taken_at_the_end",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 9,
+      "property": "commands_not_over",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 9,
+      "property": "device_calls",
+      "kind": "measurement",
+      "predicted": "39..39",
+      "observed": "39",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 9,
+      "property": "faults_in_the_file",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 9,
+      "property": "faults_that_struck",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 9,
+      "property": "plans_after_a_fault",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 9,
+      "property": "runs_that_failed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 9,
+      "property": "runs_that_succeeded",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 10,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:ok/d0:timeout:quarantined:none/d0 2:restored/none/none 3:ok/d0:device-error:quarantined:none/d0",
+      "observed": "1:ok/d0:timeout:quarantined:none/d0 2:restored/none/none 3:ok/d0:device-error:quarantined:none/d0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 10,
+      "property": "k1-same-result",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 10,
+      "property": "k2-no-memory-in-use",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 10,
+      "property": "k3-another-device-does-it",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 10,
+      "property": "k4-left-alone-after-a-fault",
+      "kind": "invariant",
+      "predicted": "fails (0 pass, 10 fail, 0 not exercised)",
+      "observed": "fail",
+      "verdict": "reproduced"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 10,
+      "property": "k5-quarantine-is-for-faults",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 10,
+      "property": "k6-memory-comes-back",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 10,
+      "property": "k7-only-allowed-devices",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 10,
+      "property": "k8-ok-file-is-this-run",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 10,
+      "property": "k9-every-fault-is-told",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 10,
+      "property": "k10-exit-status-0-means-success",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 10,
+      "property": "buffers_taken_at_the_end",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 10,
+      "property": "commands_not_over",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 10,
+      "property": "device_calls",
+      "kind": "measurement",
+      "predicted": "39..39",
+      "observed": "39",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 10,
+      "property": "faults_in_the_file",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 10,
+      "property": "faults_that_struck",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 10,
+      "property": "plans_after_a_fault",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 10,
+      "property": "runs_that_failed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "small-freed-while-older-work-is-out-cpu",
+      "run": 10,
+      "property": "runs_that_succeeded",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    }
+  ],
+  "limitations": [
+    "Each verdict compares one observed run with the set a finite model sweep produced; agreement is not a proof.",
+    "Observed runs are implementation tests of Constellation on one host, not production observations or benchmarks.",
+    "A property the harness could not see is not_observable, never a pass.",
+    "A discrepancy is a reason to triage (ADR-0052 §7): model error, harness error, under-specified prediction, or a real defect; it is not by itself a finding about Constellation."
+  ]
+}
+

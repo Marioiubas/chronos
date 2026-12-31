@@ -1,0 +1,113 @@
+{
+  "schema": "chronos-corpus/1",
+  "finding": "CN-8",
+  "title": "A wait for old work that is out of memory is taken for its end, and the memory of that work is freed",
+  "kind": 4,
+  "scenario": {
+    "file": "../differential/constellation-exec-small/small-old-work-without-memory.json",
+    "sha256": "040cf1c2676b1805a22a08c2cec483c11d213ae18a875b811a6f2c3a4c3cfd70"
+  },
+  "affected": {
+    "model": "constellation-exec-0a79ab6",
+    "revision": "0a79ab6d9687f99741bb6ffa5a01f73dfde3a4a3",
+    "fix_commit": "none",
+    "check": "k2-no-memory-in-use"
+  },
+  "fixed": {
+    "model": "constellation-exec-f38e3d1",
+    "revision": "f38e3d111df76e4ca9e20c4e5602845df4f098de",
+    "fix_commit": "90d4f7e5b10c99b82ad5df9fed102267c5b7338a",
+    "check": "k2-no-memory-in-use"
+  },
+  "real_runs": [
+    {
+      "version": "0.1.0",
+      "revision": "0a79ab6d9687f99741bb6ffa5a01f73dfde3a4a3",
+      "check": "k2-no-memory-in-use",
+      "result": "fail",
+      "runs": 10,
+      "evidence_class": "implementation test (Constellation, local host)",
+      "host": "linux x86_64, engine late",
+      "binary_sha256": "a14eb70e46422c846d7e748f3dc989de6cca4bb8a7384634a3046f99f13b3b49",
+      "archive_sha256": "ee81ea88f983de252ecbfc87c0d1a3e9f39625e4d6ce8a542dae517e29e73cd5",
+      "harness_revision": "728e62857d4ee1e107282f79db137c60f7bdba52",
+      "scenario_sha256": "040cf1c2676b1805a22a08c2cec483c11d213ae18a875b811a6f2c3a4c3cfd70",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0112/differentials/0a79ab6-late/small-old-work-without-memory-differential.json",
+        "sha256": "7eea31d1ab436a6d15d348d9548cc13d86442bf75372de9087fcce856b416506"
+      }
+    },
+    {
+      "version": "0.1.0",
+      "revision": "0a79ab6d9687f99741bb6ffa5a01f73dfde3a4a3",
+      "check": "k2-no-memory-in-use",
+      "result": "fail",
+      "runs": 10,
+      "evidence_class": "implementation test (Constellation, local host)",
+      "host": "linux x86_64, engine cpu",
+      "binary_sha256": "a14eb70e46422c846d7e748f3dc989de6cca4bb8a7384634a3046f99f13b3b49",
+      "archive_sha256": "ee81ea88f983de252ecbfc87c0d1a3e9f39625e4d6ce8a542dae517e29e73cd5",
+      "harness_revision": "728e62857d4ee1e107282f79db137c60f7bdba52",
+      "scenario_sha256": "040cf1c2676b1805a22a08c2cec483c11d213ae18a875b811a6f2c3a4c3cfd70",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0112/differentials/0a79ab6-cpu/small-old-work-without-memory-differential.json",
+        "sha256": "07695c27865f154d0eecc5a831a0d90d4baa5beacb3b55b325cbd0d23c59c4b4"
+      }
+    },
+    {
+      "version": "0.1.0",
+      "revision": "f38e3d111df76e4ca9e20c4e5602845df4f098de",
+      "check": "k2-no-memory-in-use",
+      "result": "pass",
+      "runs": 10,
+      "evidence_class": "implementation test (Constellation, local host)",
+      "host": "linux x86_64, engine late",
+      "binary_sha256": "5f56aa3f9fb59281ab78c17bfa6b9bf048076386aca1cd564cfdfa9e41b17194",
+      "archive_sha256": "4c99dee5fcb007471a63a875208501986a7b3f9b48c656f1e81596723d5267ec",
+      "harness_revision": "728e62857d4ee1e107282f79db137c60f7bdba52",
+      "scenario_sha256": "040cf1c2676b1805a22a08c2cec483c11d213ae18a875b811a6f2c3a4c3cfd70",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0112/differentials/f38e3d1-late/small-old-work-without-memory-differential.json",
+        "sha256": "0ea85dd4ee31cef8494555c477f19c2b543d475a22901cbba437d3cd54e27e73"
+      }
+    },
+    {
+      "version": "0.1.0",
+      "revision": "f38e3d111df76e4ca9e20c4e5602845df4f098de",
+      "check": "k2-no-memory-in-use",
+      "result": "pass",
+      "runs": 10,
+      "evidence_class": "implementation test (Constellation, local host)",
+      "host": "linux x86_64, engine cpu",
+      "binary_sha256": "5f56aa3f9fb59281ab78c17bfa6b9bf048076386aca1cd564cfdfa9e41b17194",
+      "archive_sha256": "4c99dee5fcb007471a63a875208501986a7b3f9b48c656f1e81596723d5267ec",
+      "harness_revision": "728e62857d4ee1e107282f79db137c60f7bdba52",
+      "scenario_sha256": "040cf1c2676b1805a22a08c2cec483c11d213ae18a875b811a6f2c3a4c3cfd70",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0112/differentials/f38e3d1-cpu/small-old-work-without-memory-differential.json",
+        "sha256": "95b7fb9386e33bca8274de2bd66a984af329e27fd6b8e89f864eab0d1d2a7044"
+      }
+    }
+  ],
+  "upstream_tests": [
+    {
+      "revision": "f38e3d111df76e4ca9e20c4e5602845df4f098de",
+      "file": "crates/constellation-core/tests/reported_faults.rs",
+      "test": "memory_is_kept_while_waits_fail"
+    }
+  ],
+  "records": [
+    "../../docs/05-decisions/0075-constellation-executor-campaign.md",
+    "../../docs/06-experiments/EXP-0111-constellation-campaign-runs.md",
+    "../../docs/06-experiments/EXP-0112-constellation-campaign-triage.md"
+  ],
+  "limitations": [
+    "No device of Constellation answers a wait like that; the harness does",
+    "The upstream test has the first run wait in vain, and this scenario the next one",
+    "The devices are not GPUs: they answer as the harness tells them"
+  ]
+}

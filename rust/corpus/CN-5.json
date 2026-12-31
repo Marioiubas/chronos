@@ -1,0 +1,113 @@
+{
+  "schema": "chronos-corpus/1",
+  "finding": "CN-5",
+  "title": "A task that fails leaves the result of an older one, which says ok",
+  "kind": 4,
+  "scenario": {
+    "file": "../differential/constellation-exec-small/small-second-task-not-ready.json",
+    "sha256": "78765a414f5e5df16684bc523a12b3696452ee1f46e9eb464d3c04658f165403"
+  },
+  "affected": {
+    "model": "constellation-exec-0a79ab6",
+    "revision": "0a79ab6d9687f99741bb6ffa5a01f73dfde3a4a3",
+    "fix_commit": "none",
+    "check": "k8-ok-file-is-this-run"
+  },
+  "fixed": {
+    "model": "constellation-exec-f38e3d1",
+    "revision": "f38e3d111df76e4ca9e20c4e5602845df4f098de",
+    "fix_commit": "90d4f7e5b10c99b82ad5df9fed102267c5b7338a",
+    "check": "k8-ok-file-is-this-run"
+  },
+  "real_runs": [
+    {
+      "version": "0.1.0",
+      "revision": "0a79ab6d9687f99741bb6ffa5a01f73dfde3a4a3",
+      "check": "k8-ok-file-is-this-run",
+      "result": "fail",
+      "runs": 10,
+      "evidence_class": "implementation test (Constellation, local host)",
+      "host": "linux x86_64, engine late",
+      "binary_sha256": "a14eb70e46422c846d7e748f3dc989de6cca4bb8a7384634a3046f99f13b3b49",
+      "archive_sha256": "ee81ea88f983de252ecbfc87c0d1a3e9f39625e4d6ce8a542dae517e29e73cd5",
+      "harness_revision": "728e62857d4ee1e107282f79db137c60f7bdba52",
+      "scenario_sha256": "78765a414f5e5df16684bc523a12b3696452ee1f46e9eb464d3c04658f165403",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0112/differentials/0a79ab6-late/small-second-task-not-ready-differential.json",
+        "sha256": "ed2f109ee5829c50c4c64b32e1386a1e3381a8055818a22fb4c2c61ecc6cf852"
+      }
+    },
+    {
+      "version": "0.1.0",
+      "revision": "0a79ab6d9687f99741bb6ffa5a01f73dfde3a4a3",
+      "check": "k8-ok-file-is-this-run",
+      "result": "fail",
+      "runs": 10,
+      "evidence_class": "implementation test (Constellation, local host)",
+      "host": "linux x86_64, engine cpu",
+      "binary_sha256": "a14eb70e46422c846d7e748f3dc989de6cca4bb8a7384634a3046f99f13b3b49",
+      "archive_sha256": "ee81ea88f983de252ecbfc87c0d1a3e9f39625e4d6ce8a542dae517e29e73cd5",
+      "harness_revision": "728e62857d4ee1e107282f79db137c60f7bdba52",
+      "scenario_sha256": "78765a414f5e5df16684bc523a12b3696452ee1f46e9eb464d3c04658f165403",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0112/differentials/0a79ab6-cpu/small-second-task-not-ready-differential.json",
+        "sha256": "b0083cbfa88d55f6331b92017c34a62c95b024b059940f169b407bb985120ee8"
+      }
+    },
+    {
+      "version": "0.1.0",
+      "revision": "f38e3d111df76e4ca9e20c4e5602845df4f098de",
+      "check": "k8-ok-file-is-this-run",
+      "result": "pass",
+      "runs": 10,
+      "evidence_class": "implementation test (Constellation, local host)",
+      "host": "linux x86_64, engine late",
+      "binary_sha256": "5f56aa3f9fb59281ab78c17bfa6b9bf048076386aca1cd564cfdfa9e41b17194",
+      "archive_sha256": "4c99dee5fcb007471a63a875208501986a7b3f9b48c656f1e81596723d5267ec",
+      "harness_revision": "728e62857d4ee1e107282f79db137c60f7bdba52",
+      "scenario_sha256": "78765a414f5e5df16684bc523a12b3696452ee1f46e9eb464d3c04658f165403",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0112/differentials/f38e3d1-late/small-second-task-not-ready-differential.json",
+        "sha256": "63c256b7396660680f2822c70ba11fcdc3b06df7143026a4f7de640898e17daa"
+      }
+    },
+    {
+      "version": "0.1.0",
+      "revision": "f38e3d111df76e4ca9e20c4e5602845df4f098de",
+      "check": "k8-ok-file-is-this-run",
+      "result": "pass",
+      "runs": 10,
+      "evidence_class": "implementation test (Constellation, local host)",
+      "host": "linux x86_64, engine cpu",
+      "binary_sha256": "5f56aa3f9fb59281ab78c17bfa6b9bf048076386aca1cd564cfdfa9e41b17194",
+      "archive_sha256": "4c99dee5fcb007471a63a875208501986a7b3f9b48c656f1e81596723d5267ec",
+      "harness_revision": "728e62857d4ee1e107282f79db137c60f7bdba52",
+      "scenario_sha256": "78765a414f5e5df16684bc523a12b3696452ee1f46e9eb464d3c04658f165403",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0112/differentials/f38e3d1-cpu/small-second-task-not-ready-differential.json",
+        "sha256": "93cea90427cc43e1d0bf797cf1fc196e234b1a878994d90d92d3473f0504496a"
+      }
+    }
+  ],
+  "upstream_tests": [
+    {
+      "revision": "f38e3d111df76e4ca9e20c4e5602845df4f098de",
+      "file": "crates/constellation-computemesh/tests/reported_faults.rs",
+      "test": "t5_a_failed_attempt_leaves_no_older_success"
+    }
+  ],
+  "records": [
+    "../../docs/05-decisions/0075-constellation-executor-campaign.md",
+    "../../docs/06-experiments/EXP-0111-constellation-campaign-runs.md",
+    "../../docs/06-experiments/EXP-0112-constellation-campaign-triage.md"
+  ],
+  "limitations": [
+    "T5",
+    "It matters only if an output folder is used again",
+    "The devices are not GPUs: they answer as the harness tells them"
+  ]
+}

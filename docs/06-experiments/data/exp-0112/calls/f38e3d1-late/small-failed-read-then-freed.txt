@@ -1,0 +1,29 @@
+command 1 run d0+d1
+plan
+call d1 reserve b1 ok
+call d1 reserve b2 ok
+call d1 reserve b3 ok
+call d1 copy-in b1 ok
+call d1 copy-in b2 ok
+call d1 submit t1 g b1+b2 b3 ok
+call d1 wait t1 refused device-error:1
+call d1 abandon t1 ok
+plan
+call d0 reserve b1 ok
+call d0 reserve b2 ok
+call d0 reserve b3 ok
+call d0 copy-in b1 ok
+call d0 copy-in b2 ok
+call d0 submit t1 g b1+b2 b3 ok
+call d0 wait t1 ok
+call d0 copy-out b3 40910000,40991000,40a12000,40a93000 ok
+call d0 free b1 ok
+call d0 free b2 ok
+call d0 free b3 ok
+call d1 wait t1 ok
+call d1 free b1 ok
+call d1 free b2 ok
+call d1 free b3 ok
+output g 40910000,40991000,40a12000,40a93000
+event d1 device-error:1 quarantined g
+ended d1 ok

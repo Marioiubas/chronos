@@ -1,0 +1,67 @@
+{
+  "schema": "chronos-corpus/1",
+  "finding": "CN-7",
+  "title": "A restored device fails again while its old work is still out, and the memory of the new run is freed in that run",
+  "kind": 4,
+  "scenario": {
+    "file": "../differential/constellation-exec-small/small-freed-while-older-work-is-out.json",
+    "sha256": "6432c06e9e9f85525bb2181a580cbbee23fe8a086c275a196b757474234722b1"
+  },
+  "affected": {
+    "model": "constellation-exec-f38e3d1",
+    "revision": "f38e3d111df76e4ca9e20c4e5602845df4f098de",
+    "fix_commit": "none",
+    "check": "k4-left-alone-after-a-fault"
+  },
+  "fixed": "not fixed",
+  "real_runs": [
+    {
+      "version": "0.1.0",
+      "revision": "f38e3d111df76e4ca9e20c4e5602845df4f098de",
+      "check": "k4-left-alone-after-a-fault",
+      "result": "fail",
+      "runs": 10,
+      "evidence_class": "implementation test (Constellation, local host)",
+      "host": "linux x86_64, engine late",
+      "binary_sha256": "5f56aa3f9fb59281ab78c17bfa6b9bf048076386aca1cd564cfdfa9e41b17194",
+      "archive_sha256": "4c99dee5fcb007471a63a875208501986a7b3f9b48c656f1e81596723d5267ec",
+      "harness_revision": "728e62857d4ee1e107282f79db137c60f7bdba52",
+      "scenario_sha256": "6432c06e9e9f85525bb2181a580cbbee23fe8a086c275a196b757474234722b1",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0112/differentials/f38e3d1-late/small-freed-while-older-work-is-out-differential.json",
+        "sha256": "cedcdc73143570b79618769e96f641bf0e12f067b28754a8156a6b02c114ce1c"
+      }
+    },
+    {
+      "version": "0.1.0",
+      "revision": "f38e3d111df76e4ca9e20c4e5602845df4f098de",
+      "check": "k4-left-alone-after-a-fault",
+      "result": "fail",
+      "runs": 10,
+      "evidence_class": "implementation test (Constellation, local host)",
+      "host": "linux x86_64, engine cpu",
+      "binary_sha256": "5f56aa3f9fb59281ab78c17bfa6b9bf048076386aca1cd564cfdfa9e41b17194",
+      "archive_sha256": "4c99dee5fcb007471a63a875208501986a7b3f9b48c656f1e81596723d5267ec",
+      "harness_revision": "728e62857d4ee1e107282f79db137c60f7bdba52",
+      "scenario_sha256": "6432c06e9e9f85525bb2181a580cbbee23fe8a086c275a196b757474234722b1",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0112/differentials/f38e3d1-cpu/small-freed-while-older-work-is-out-differential.json",
+        "sha256": "7b9f764c90781d618b1646bae85041b394f4f8ee354b34c9076b70ff01af181a"
+      }
+    }
+  ],
+  "upstream_tests": "not recorded",
+  "records": [
+    "../../docs/05-decisions/0075-constellation-executor-campaign.md",
+    "../../docs/06-experiments/EXP-0111-constellation-campaign-runs.md",
+    "../../docs/06-experiments/EXP-0112-constellation-campaign-triage.md"
+  ],
+  "limitations": [
+    "T7. Not dangerous: the old work does not use that memory, and k2 holds",
+    "Whether the document or the program should change is for the maintainer",
+    "The older commit fails k4 here too, and k5 with it",
+    "The devices are not GPUs: they answer as the harness tells them"
+  ]
+}

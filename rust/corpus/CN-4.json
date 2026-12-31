@@ -1,0 +1,113 @@
+{
+  "schema": "chronos-corpus/1",
+  "finding": "CN-4",
+  "title": "A result that is infinite is written as null into a file that says ok",
+  "kind": 4,
+  "scenario": {
+    "file": "../differential/constellation-exec-small/small-infinite-result-twice.json",
+    "sha256": "70138c2d95c301144fb02837c048f24fa937ab8e20ca7950f59400ebdba609b7"
+  },
+  "affected": {
+    "model": "constellation-exec-0a79ab6",
+    "revision": "0a79ab6d9687f99741bb6ffa5a01f73dfde3a4a3",
+    "fix_commit": "none",
+    "check": "k8-ok-file-is-this-run"
+  },
+  "fixed": {
+    "model": "constellation-exec-f38e3d1",
+    "revision": "f38e3d111df76e4ca9e20c4e5602845df4f098de",
+    "fix_commit": "90d4f7e5b10c99b82ad5df9fed102267c5b7338a",
+    "check": "k8-ok-file-is-this-run"
+  },
+  "real_runs": [
+    {
+      "version": "0.1.0",
+      "revision": "0a79ab6d9687f99741bb6ffa5a01f73dfde3a4a3",
+      "check": "k8-ok-file-is-this-run",
+      "result": "fail",
+      "runs": 10,
+      "evidence_class": "implementation test (Constellation, local host)",
+      "host": "linux x86_64, engine late",
+      "binary_sha256": "a14eb70e46422c846d7e748f3dc989de6cca4bb8a7384634a3046f99f13b3b49",
+      "archive_sha256": "ee81ea88f983de252ecbfc87c0d1a3e9f39625e4d6ce8a542dae517e29e73cd5",
+      "harness_revision": "728e62857d4ee1e107282f79db137c60f7bdba52",
+      "scenario_sha256": "70138c2d95c301144fb02837c048f24fa937ab8e20ca7950f59400ebdba609b7",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0112/differentials/0a79ab6-late/small-infinite-result-twice-differential.json",
+        "sha256": "ed12f3bb4ad9c76ca4e61e3423cdd1110cfe72b53fd4328d41665e3c395be33e"
+      }
+    },
+    {
+      "version": "0.1.0",
+      "revision": "0a79ab6d9687f99741bb6ffa5a01f73dfde3a4a3",
+      "check": "k8-ok-file-is-this-run",
+      "result": "fail",
+      "runs": 10,
+      "evidence_class": "implementation test (Constellation, local host)",
+      "host": "linux x86_64, engine cpu",
+      "binary_sha256": "a14eb70e46422c846d7e748f3dc989de6cca4bb8a7384634a3046f99f13b3b49",
+      "archive_sha256": "ee81ea88f983de252ecbfc87c0d1a3e9f39625e4d6ce8a542dae517e29e73cd5",
+      "harness_revision": "728e62857d4ee1e107282f79db137c60f7bdba52",
+      "scenario_sha256": "70138c2d95c301144fb02837c048f24fa937ab8e20ca7950f59400ebdba609b7",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0112/differentials/0a79ab6-cpu/small-infinite-result-twice-differential.json",
+        "sha256": "b1415360d22fc848bb64ae7b440e172ee640ba7f425260a9e0d7e0c3e97ca203"
+      }
+    },
+    {
+      "version": "0.1.0",
+      "revision": "f38e3d111df76e4ca9e20c4e5602845df4f098de",
+      "check": "k8-ok-file-is-this-run",
+      "result": "pass",
+      "runs": 10,
+      "evidence_class": "implementation test (Constellation, local host)",
+      "host": "linux x86_64, engine late",
+      "binary_sha256": "5f56aa3f9fb59281ab78c17bfa6b9bf048076386aca1cd564cfdfa9e41b17194",
+      "archive_sha256": "4c99dee5fcb007471a63a875208501986a7b3f9b48c656f1e81596723d5267ec",
+      "harness_revision": "728e62857d4ee1e107282f79db137c60f7bdba52",
+      "scenario_sha256": "70138c2d95c301144fb02837c048f24fa937ab8e20ca7950f59400ebdba609b7",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0112/differentials/f38e3d1-late/small-infinite-result-twice-differential.json",
+        "sha256": "86fa081bf0d1665f509e584ed4b535b636126e4a5054535d872e871ab143b91f"
+      }
+    },
+    {
+      "version": "0.1.0",
+      "revision": "f38e3d111df76e4ca9e20c4e5602845df4f098de",
+      "check": "k8-ok-file-is-this-run",
+      "result": "pass",
+      "runs": 10,
+      "evidence_class": "implementation test (Constellation, local host)",
+      "host": "linux x86_64, engine cpu",
+      "binary_sha256": "5f56aa3f9fb59281ab78c17bfa6b9bf048076386aca1cd564cfdfa9e41b17194",
+      "archive_sha256": "4c99dee5fcb007471a63a875208501986a7b3f9b48c656f1e81596723d5267ec",
+      "harness_revision": "728e62857d4ee1e107282f79db137c60f7bdba52",
+      "scenario_sha256": "70138c2d95c301144fb02837c048f24fa937ab8e20ca7950f59400ebdba609b7",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0112/differentials/f38e3d1-cpu/small-infinite-result-twice-differential.json",
+        "sha256": "aa502b7c76db1fe707f957dee884b9231f37e32feb12668fc735f7c6438bbfec"
+      }
+    }
+  ],
+  "upstream_tests": [
+    {
+      "revision": "f38e3d111df76e4ca9e20c4e5602845df4f098de",
+      "file": "crates/constellation-computemesh/tests/reported_faults.rs",
+      "test": "t4_a_result_that_says_ok_can_be_read_back"
+    }
+  ],
+  "records": [
+    "../../docs/05-decisions/0075-constellation-executor-campaign.md",
+    "../../docs/06-experiments/EXP-0111-constellation-campaign-runs.md",
+    "../../docs/06-experiments/EXP-0112-constellation-campaign-triage.md"
+  ],
+  "limitations": [
+    "T4",
+    "One task is enough for the failure. The second is there so that the repaired version has an older file to judge",
+    "The devices are not GPUs: they answer as the harness tells them"
+  ]
+}

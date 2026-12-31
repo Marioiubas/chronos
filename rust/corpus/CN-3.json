@@ -1,0 +1,118 @@
+{
+  "schema": "chronos-corpus/1",
+  "finding": "CN-3",
+  "title": "Freeing memory fails, nobody is told, and the memory is never freed",
+  "kind": 4,
+  "scenario": {
+    "file": "../differential/constellation-exec-small/small-free-without-memory.json",
+    "sha256": "d39b0b6d6ecc569ca305a6a1ef39a9b56c56c6e43826bffed891ee278f808e13"
+  },
+  "affected": {
+    "model": "constellation-exec-0a79ab6",
+    "revision": "0a79ab6d9687f99741bb6ffa5a01f73dfde3a4a3",
+    "fix_commit": "none",
+    "check": "k6-memory-comes-back"
+  },
+  "fixed": {
+    "model": "constellation-exec-f38e3d1",
+    "revision": "f38e3d111df76e4ca9e20c4e5602845df4f098de",
+    "fix_commit": "90d4f7e5b10c99b82ad5df9fed102267c5b7338a",
+    "check": "k6-memory-comes-back"
+  },
+  "real_runs": [
+    {
+      "version": "0.1.0",
+      "revision": "0a79ab6d9687f99741bb6ffa5a01f73dfde3a4a3",
+      "check": "k6-memory-comes-back",
+      "result": "fail",
+      "runs": 10,
+      "evidence_class": "implementation test (Constellation, local host)",
+      "host": "linux x86_64, engine late",
+      "binary_sha256": "a14eb70e46422c846d7e748f3dc989de6cca4bb8a7384634a3046f99f13b3b49",
+      "archive_sha256": "ee81ea88f983de252ecbfc87c0d1a3e9f39625e4d6ce8a542dae517e29e73cd5",
+      "harness_revision": "728e62857d4ee1e107282f79db137c60f7bdba52",
+      "scenario_sha256": "d39b0b6d6ecc569ca305a6a1ef39a9b56c56c6e43826bffed891ee278f808e13",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0112/differentials/0a79ab6-late/small-free-without-memory-differential.json",
+        "sha256": "5d8ddbd573d1b0fa7d4123f08eb4548c9df9705d221d779f785ee9d22cace675"
+      }
+    },
+    {
+      "version": "0.1.0",
+      "revision": "0a79ab6d9687f99741bb6ffa5a01f73dfde3a4a3",
+      "check": "k6-memory-comes-back",
+      "result": "fail",
+      "runs": 10,
+      "evidence_class": "implementation test (Constellation, local host)",
+      "host": "linux x86_64, engine cpu",
+      "binary_sha256": "a14eb70e46422c846d7e748f3dc989de6cca4bb8a7384634a3046f99f13b3b49",
+      "archive_sha256": "ee81ea88f983de252ecbfc87c0d1a3e9f39625e4d6ce8a542dae517e29e73cd5",
+      "harness_revision": "728e62857d4ee1e107282f79db137c60f7bdba52",
+      "scenario_sha256": "d39b0b6d6ecc569ca305a6a1ef39a9b56c56c6e43826bffed891ee278f808e13",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0112/differentials/0a79ab6-cpu/small-free-without-memory-differential.json",
+        "sha256": "7c0a9c2173ca7f1e91127168e45860672e9c87e29ae45ffeac357a38ffe9e453"
+      }
+    },
+    {
+      "version": "0.1.0",
+      "revision": "f38e3d111df76e4ca9e20c4e5602845df4f098de",
+      "check": "k6-memory-comes-back",
+      "result": "pass",
+      "runs": 10,
+      "evidence_class": "implementation test (Constellation, local host)",
+      "host": "linux x86_64, engine late",
+      "binary_sha256": "5f56aa3f9fb59281ab78c17bfa6b9bf048076386aca1cd564cfdfa9e41b17194",
+      "archive_sha256": "4c99dee5fcb007471a63a875208501986a7b3f9b48c656f1e81596723d5267ec",
+      "harness_revision": "728e62857d4ee1e107282f79db137c60f7bdba52",
+      "scenario_sha256": "d39b0b6d6ecc569ca305a6a1ef39a9b56c56c6e43826bffed891ee278f808e13",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0112/differentials/f38e3d1-late/small-free-without-memory-differential.json",
+        "sha256": "c379a2f8b2849d0171068e19103717c0f4903b2f14bfa8b5910f404bda97ca21"
+      }
+    },
+    {
+      "version": "0.1.0",
+      "revision": "f38e3d111df76e4ca9e20c4e5602845df4f098de",
+      "check": "k6-memory-comes-back",
+      "result": "pass",
+      "runs": 10,
+      "evidence_class": "implementation test (Constellation, local host)",
+      "host": "linux x86_64, engine cpu",
+      "binary_sha256": "5f56aa3f9fb59281ab78c17bfa6b9bf048076386aca1cd564cfdfa9e41b17194",
+      "archive_sha256": "4c99dee5fcb007471a63a875208501986a7b3f9b48c656f1e81596723d5267ec",
+      "harness_revision": "728e62857d4ee1e107282f79db137c60f7bdba52",
+      "scenario_sha256": "d39b0b6d6ecc569ca305a6a1ef39a9b56c56c6e43826bffed891ee278f808e13",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0112/differentials/f38e3d1-cpu/small-free-without-memory-differential.json",
+        "sha256": "8cdf1dc90e3386b8db1d04f898fe2f2de0283aa2d52a233dbd9e92fb7cce9c55"
+      }
+    }
+  ],
+  "upstream_tests": [
+    {
+      "revision": "f38e3d111df76e4ca9e20c4e5602845df4f098de",
+      "file": "crates/constellation-core/tests/reported_faults.rs",
+      "test": "t3_memory_whose_free_failed_is_not_forgotten"
+    },
+    {
+      "revision": "f38e3d111df76e4ca9e20c4e5602845df4f098de",
+      "file": "crates/constellation-core/tests/reported_faults.rs",
+      "test": "a_free_that_keeps_failing_is_tried_again"
+    }
+  ],
+  "records": [
+    "../../docs/05-decisions/0075-constellation-executor-campaign.md",
+    "../../docs/06-experiments/EXP-0111-constellation-campaign-runs.md",
+    "../../docs/06-experiments/EXP-0112-constellation-campaign-triage.md"
+  ],
+  "limitations": [
+    "T3",
+    "k9, every fault is told, fails too. It was not promised at the older commit, so it is not counted there",
+    "The devices are not GPUs: they answer as the harness tells them"
+  ]
+}

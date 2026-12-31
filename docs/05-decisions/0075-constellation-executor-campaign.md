@@ -131,6 +131,8 @@ Every check gets a negative control. For `k1` and `k2` the four damaged copies s
 
 **When K4 was done** ([EXP-0111](../06-experiments/EXP-0111-constellation-campaign-runs.md)): all 9,890 runs agree, with no discrepancy and no run without a result. So K5 has nothing to triage except T7, which was known.
 
+**When K5 was done** ([EXP-0112](../06-experiments/EXP-0112-constellation-campaign-triage.md)): the campaign is finished. T7 is a gap in the documents (kind 4). An [AI review](../06-experiments/ai-review-constellation-campaign-runs.md) found the data sound and the record of K4 too strong, which is corrected. It is not counted as acceptance: Constellation's maintainer has the [report](../06-experiments/constellation-campaign-report.md) and decides.
+
 ### Milestones
 
 Each is finished and reported before the next. K1 and K3 change only Chronos.

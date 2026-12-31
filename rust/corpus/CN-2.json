@@ -1,0 +1,112 @@
+{
+  "schema": "chronos-corpus/1",
+  "finding": "CN-2",
+  "title": "A device that is only out of memory twice in one run is put in quarantine",
+  "kind": 4,
+  "scenario": {
+    "file": "../differential/constellation-exec-small/small-two-waits-without-memory.json",
+    "sha256": "5efd65fb96527be6f1b37f835be22509c578a50452579211e99c0a9969c4f3d2"
+  },
+  "affected": {
+    "model": "constellation-exec-0a79ab6",
+    "revision": "0a79ab6d9687f99741bb6ffa5a01f73dfde3a4a3",
+    "fix_commit": "none",
+    "check": "k5-quarantine-is-for-faults"
+  },
+  "fixed": {
+    "model": "constellation-exec-f38e3d1",
+    "revision": "f38e3d111df76e4ca9e20c4e5602845df4f098de",
+    "fix_commit": "90d4f7e5b10c99b82ad5df9fed102267c5b7338a",
+    "check": "k5-quarantine-is-for-faults"
+  },
+  "real_runs": [
+    {
+      "version": "0.1.0",
+      "revision": "0a79ab6d9687f99741bb6ffa5a01f73dfde3a4a3",
+      "check": "k5-quarantine-is-for-faults",
+      "result": "fail",
+      "runs": 10,
+      "evidence_class": "implementation test (Constellation, local host)",
+      "host": "linux x86_64, engine late",
+      "binary_sha256": "a14eb70e46422c846d7e748f3dc989de6cca4bb8a7384634a3046f99f13b3b49",
+      "archive_sha256": "ee81ea88f983de252ecbfc87c0d1a3e9f39625e4d6ce8a542dae517e29e73cd5",
+      "harness_revision": "728e62857d4ee1e107282f79db137c60f7bdba52",
+      "scenario_sha256": "5efd65fb96527be6f1b37f835be22509c578a50452579211e99c0a9969c4f3d2",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0112/differentials/0a79ab6-late/small-two-waits-without-memory-differential.json",
+        "sha256": "9a02aa430af39ff05a956f7e1c89d3bf906b4e220f713fd6281bca3fa83955f5"
+      }
+    },
+    {
+      "version": "0.1.0",
+      "revision": "0a79ab6d9687f99741bb6ffa5a01f73dfde3a4a3",
+      "check": "k5-quarantine-is-for-faults",
+      "result": "fail",
+      "runs": 10,
+      "evidence_class": "implementation test (Constellation, local host)",
+      "host": "linux x86_64, engine cpu",
+      "binary_sha256": "a14eb70e46422c846d7e748f3dc989de6cca4bb8a7384634a3046f99f13b3b49",
+      "archive_sha256": "ee81ea88f983de252ecbfc87c0d1a3e9f39625e4d6ce8a542dae517e29e73cd5",
+      "harness_revision": "728e62857d4ee1e107282f79db137c60f7bdba52",
+      "scenario_sha256": "5efd65fb96527be6f1b37f835be22509c578a50452579211e99c0a9969c4f3d2",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0112/differentials/0a79ab6-cpu/small-two-waits-without-memory-differential.json",
+        "sha256": "3ef2c68fc431e92c755525f872ff4d8c77edd0f4036617a27dd8a2addd973cc6"
+      }
+    },
+    {
+      "version": "0.1.0",
+      "revision": "f38e3d111df76e4ca9e20c4e5602845df4f098de",
+      "check": "k5-quarantine-is-for-faults",
+      "result": "pass",
+      "runs": 10,
+      "evidence_class": "implementation test (Constellation, local host)",
+      "host": "linux x86_64, engine late",
+      "binary_sha256": "5f56aa3f9fb59281ab78c17bfa6b9bf048076386aca1cd564cfdfa9e41b17194",
+      "archive_sha256": "4c99dee5fcb007471a63a875208501986a7b3f9b48c656f1e81596723d5267ec",
+      "harness_revision": "728e62857d4ee1e107282f79db137c60f7bdba52",
+      "scenario_sha256": "5efd65fb96527be6f1b37f835be22509c578a50452579211e99c0a9969c4f3d2",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0112/differentials/f38e3d1-late/small-two-waits-without-memory-differential.json",
+        "sha256": "6fcd0b0399d2aaa6c69bec3abdd4b650f7a274ebf9666af231f7dd579f6c8939"
+      }
+    },
+    {
+      "version": "0.1.0",
+      "revision": "f38e3d111df76e4ca9e20c4e5602845df4f098de",
+      "check": "k5-quarantine-is-for-faults",
+      "result": "pass",
+      "runs": 10,
+      "evidence_class": "implementation test (Constellation, local host)",
+      "host": "linux x86_64, engine cpu",
+      "binary_sha256": "5f56aa3f9fb59281ab78c17bfa6b9bf048076386aca1cd564cfdfa9e41b17194",
+      "archive_sha256": "4c99dee5fcb007471a63a875208501986a7b3f9b48c656f1e81596723d5267ec",
+      "harness_revision": "728e62857d4ee1e107282f79db137c60f7bdba52",
+      "scenario_sha256": "5efd65fb96527be6f1b37f835be22509c578a50452579211e99c0a9969c4f3d2",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0112/differentials/f38e3d1-cpu/small-two-waits-without-memory-differential.json",
+        "sha256": "2526a6d4bea9985d874063ff716ff8fc29617615a2fa4ada65e16c4151f5720c"
+      }
+    }
+  ],
+  "upstream_tests": [
+    {
+      "revision": "f38e3d111df76e4ca9e20c4e5602845df4f098de",
+      "file": "crates/constellation-core/tests/reported_faults.rs",
+      "test": "t2_out_of_memory_never_quarantines"
+    }
+  ],
+  "records": [
+    "../../docs/05-decisions/0075-constellation-executor-campaign.md",
+    "../../docs/06-experiments/EXP-0111-constellation-campaign-runs.md",
+    "../../docs/06-experiments/EXP-0112-constellation-campaign-triage.md"
+  ],
+  "limitations": [
+    "T2",
+    "The devices are not GPUs: they answer as the harness tells them"
+  ]
+}

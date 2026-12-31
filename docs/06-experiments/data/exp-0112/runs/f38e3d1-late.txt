@@ -1,0 +1,9 @@
+small-failed-read-then-freed-late   10 of 10 all checks hold
+small-free-without-memory-late      10 of 10 all checks hold
+small-freed-while-older-work-is-out-late  10 of 10 fails k4
+small-infinite-result-twice-late    10 of 10 all checks hold
+small-no-room-for-the-report-late   10 of 10 all checks hold (k5 k6 k9 not observable)
+small-old-work-without-memory-late  10 of 10 all checks hold
+small-restored-device-fails-again-late  10 of 10 all checks hold
+small-second-task-not-ready-late    10 of 10 all checks hold
+small-two-waits-without-memory-late  10 of 10 all checks hold

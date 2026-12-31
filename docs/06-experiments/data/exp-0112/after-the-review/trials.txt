@@ -1,0 +1,49 @@
+Trials made after the AI review of EXP-0111, on 2026-12-31, to check its findings. They are not part of the campaign.
+A copy of Constellation f38e3d1 and of the harness 728e628 was changed in one place for each line, built, run and deleted.
+Scripted device, one run for each schedule. "Differs" is against the recorded runs of the campaign.
+
+1. ALL 246 SCHEDULES
+change                                                          differ  inconclusive  failing checks (schedules)
+none                                                                 0             0  k4 7
+prices that know nothing of faults                                  59            55  k4 7
+a failed device is used again                                       33            33  k4 31, k7 17
+a failed device is used again, with such prices                    167           165  k4 140, k7 42
+a device in quarantine is used                                      10            10  k7 10, k4 6
+a device in quarantine is used, with such prices                   101           100  k7 86, k4 12
+the memory of a calculation's own output is not protected            0             0  k4 7
+With such prices and no damage, every schedule fails the same checks as recorded. The 55 are inconclusive because an operation
+ran on another device or in another order than the scenario names.
+
+2. THREE SCHEDULES OUTSIDE THE CAMPAIGN (the files are here)
+no-fault-unneeded.json: no fault. Nobody needs the output x.
+  undamaged                                              all checks hold (also 10 of 10 on each device kind with the real programs)
+  a calculation's own output is not protected            k1 and k2 fail: "b2 of d0 was written, and t1 may still use it"
+fatal-release.json and fatal-late-wait.json: "device-error" at submit was answered as "invalid argument" by a changed harness.
+  With the harness as it is they mean something else. All runs count as inconclusive for that reason.
+  undamaged                                              no check fails
+  release does not empty the queues                      k2 fails in both: "b2 of d0 was freed, and t1 may still use it"
+  a failed wait for old work at the end is not told      k5 fails in fatal-late-wait: "d0 had a device fault and is not in quarantine"
+
+3. THE CHECK k4 WITH THE RULE OF THE OTHER COMMIT (in a copy of Chronos's checker; the calls are the same as the program's)
+              as recorded   with the other commit's rule
+0a79ab6       141 fail      19 fail
+f38e3d1         7 fail     152 fail
+Passes of k4 at f38e3d1 where it fails at 0a79ab6: 135 as recorded, 16 if both have the rule of f38e3d1. So 401 becomes 282.
+
+4. DO CONSTELLATION'S OWN TESTS NOTICE? (169 tests of constellation-core, -cpu, -computemesh and -integration, in release)
+These changes were noticed by none of the 246 schedules.
+the generation guard accepts everything                        yes, 3 tests
+the generation is not advanced at quarantine                   yes, 3 tests
+a wait has no time limit of its own                            yes, a test never ends (stopped after 100 s)
+old work is waited for with a long limit                       yes, a test never ends (stopped after 100 s)
+release does not empty the queues                              yes, 2 tests
+rejected late results are not counted                          yes, 2 tests
+calibration does not tell of a device that fails at free       yes, 1 test
+a calculation's own output is not protected                    NO
+a failed wait for old work at the end of a run is not told     NO
+a device that failed before the run may be used by a new plan  NO
+NaN in an output is accepted                                   NO
+copies stay valid after a failed launch                        NO (another guard covers it)
+copies on a device that was given up are kept                  NO (another guard covers it)
+One test, a4_heavy_offload_is_admitted_and_runs_correctly, is not counted: it failed in 2 of 4 runs without any damage. It
+depends on measured speed.

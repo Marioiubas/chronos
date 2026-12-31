@@ -9,10 +9,18 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-31, the runs of Constellation's executor)
+## Latest (2026-12-31, the Constellation campaign is finished)
+
+- **K5 is done** ([EXP-0112](../06-experiments/EXP-0112-constellation-campaign-triage.md)). No discrepancy, no new fault. `CN-1` to `CN-9` are in the corpus; only `CN-7` (T7) is still open.
+- **An [AI review](../06-experiments/ai-review-constellation-campaign-runs.md) found the data sound and EXP-0111 too strong.** EXP-0111 is corrected. The harness's prices keep the executor away from failed devices, and `k4` has another rule at each commit.
+- **The owner has a [report](../06-experiments/constellation-campaign-report.md) to paste.** It has T7, one question, and four safeguards that no test holds.
+- **Fixed now:** `rust/differential/constellation-exec-small/` and `data/exp-0112/`.
+- **Next, on the owner's word:** the plan for IntelligenceOS, the last campaign of Phase 3. It needs its own ADR.
+
+## Before (2026-12-31, the runs of Constellation's executor)
 
 - **K4 is done** ([EXP-0111](../06-experiments/EXP-0111-constellation-campaign-runs.md)): 9,890 runs, no discrepancy, no run without a result. At `f38e3d1` only T7 shows, in seven schedules. The data in `data/exp-0111/` is fixed now.
-- **Next, on the owner's word: K5.** A separate AI agent reviews the runs, small examples go into the corpus, and the maintainer gets a report. The only open failure is T7.
+- **K5 followed.** The only open failure is T7.
 - **What the runs do not show** is on the page: much is "not observable" through the command-line program, and ten equal runs are one result.
 
 ## Before (2026-12-31, the predictions for Constellation's executor)

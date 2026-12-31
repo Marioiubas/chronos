@@ -1,0 +1,113 @@
+{
+  "schema": "chronos-corpus/1",
+  "finding": "CN-9",
+  "title": "There is no room for report.txt: the task fails, and its result.json says ok",
+  "kind": 4,
+  "scenario": {
+    "file": "../differential/constellation-exec-small/small-no-room-for-the-report.json",
+    "sha256": "f0b9d52e07f689b439c2aabfe434f33e2c4cc9c3134a33f619e53eca712b0ede"
+  },
+  "affected": {
+    "model": "constellation-exec-0a79ab6",
+    "revision": "0a79ab6d9687f99741bb6ffa5a01f73dfde3a4a3",
+    "fix_commit": "none",
+    "check": "k8-ok-file-is-this-run"
+  },
+  "fixed": {
+    "model": "constellation-exec-f38e3d1",
+    "revision": "f38e3d111df76e4ca9e20c4e5602845df4f098de",
+    "fix_commit": "90d4f7e5b10c99b82ad5df9fed102267c5b7338a",
+    "check": "k8-ok-file-is-this-run"
+  },
+  "real_runs": [
+    {
+      "version": "0.1.0",
+      "revision": "0a79ab6d9687f99741bb6ffa5a01f73dfde3a4a3",
+      "check": "k8-ok-file-is-this-run",
+      "result": "fail",
+      "runs": 10,
+      "evidence_class": "implementation test (Constellation, local host)",
+      "host": "linux x86_64, engine late",
+      "binary_sha256": "a14eb70e46422c846d7e748f3dc989de6cca4bb8a7384634a3046f99f13b3b49",
+      "archive_sha256": "ee81ea88f983de252ecbfc87c0d1a3e9f39625e4d6ce8a542dae517e29e73cd5",
+      "harness_revision": "728e62857d4ee1e107282f79db137c60f7bdba52",
+      "scenario_sha256": "f0b9d52e07f689b439c2aabfe434f33e2c4cc9c3134a33f619e53eca712b0ede",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0112/differentials/0a79ab6-late/small-no-room-for-the-report-differential.json",
+        "sha256": "f414e5560ff59a5da3c35c98dca6ef4bae8718cdd5631dd256466913c4704d04"
+      }
+    },
+    {
+      "version": "0.1.0",
+      "revision": "0a79ab6d9687f99741bb6ffa5a01f73dfde3a4a3",
+      "check": "k8-ok-file-is-this-run",
+      "result": "fail",
+      "runs": 10,
+      "evidence_class": "implementation test (Constellation, local host)",
+      "host": "linux x86_64, engine cpu",
+      "binary_sha256": "a14eb70e46422c846d7e748f3dc989de6cca4bb8a7384634a3046f99f13b3b49",
+      "archive_sha256": "ee81ea88f983de252ecbfc87c0d1a3e9f39625e4d6ce8a542dae517e29e73cd5",
+      "harness_revision": "728e62857d4ee1e107282f79db137c60f7bdba52",
+      "scenario_sha256": "f0b9d52e07f689b439c2aabfe434f33e2c4cc9c3134a33f619e53eca712b0ede",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0112/differentials/0a79ab6-cpu/small-no-room-for-the-report-differential.json",
+        "sha256": "22d0b56049dfbd2137e0039b81c37ba8e1011acd49381f194f84cec8a71fb927"
+      }
+    },
+    {
+      "version": "0.1.0",
+      "revision": "f38e3d111df76e4ca9e20c4e5602845df4f098de",
+      "check": "k8-ok-file-is-this-run",
+      "result": "pass",
+      "runs": 10,
+      "evidence_class": "implementation test (Constellation, local host)",
+      "host": "linux x86_64, engine late",
+      "binary_sha256": "5f56aa3f9fb59281ab78c17bfa6b9bf048076386aca1cd564cfdfa9e41b17194",
+      "archive_sha256": "4c99dee5fcb007471a63a875208501986a7b3f9b48c656f1e81596723d5267ec",
+      "harness_revision": "728e62857d4ee1e107282f79db137c60f7bdba52",
+      "scenario_sha256": "f0b9d52e07f689b439c2aabfe434f33e2c4cc9c3134a33f619e53eca712b0ede",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0112/differentials/f38e3d1-late/small-no-room-for-the-report-differential.json",
+        "sha256": "067665e8a8b192323d764d10f79ea69aac0728047e473dd98ee17823d55e6f76"
+      }
+    },
+    {
+      "version": "0.1.0",
+      "revision": "f38e3d111df76e4ca9e20c4e5602845df4f098de",
+      "check": "k8-ok-file-is-this-run",
+      "result": "pass",
+      "runs": 10,
+      "evidence_class": "implementation test (Constellation, local host)",
+      "host": "linux x86_64, engine cpu",
+      "binary_sha256": "5f56aa3f9fb59281ab78c17bfa6b9bf048076386aca1cd564cfdfa9e41b17194",
+      "archive_sha256": "4c99dee5fcb007471a63a875208501986a7b3f9b48c656f1e81596723d5267ec",
+      "harness_revision": "728e62857d4ee1e107282f79db137c60f7bdba52",
+      "scenario_sha256": "f0b9d52e07f689b439c2aabfe434f33e2c4cc9c3134a33f619e53eca712b0ede",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0112/differentials/f38e3d1-cpu/small-no-room-for-the-report-differential.json",
+        "sha256": "e6b02d2613ebd7b7d6e73a1d4ee60210a3da7434eb6c70d9c10f20c63347a112"
+      }
+    }
+  ],
+  "upstream_tests": [
+    {
+      "revision": "f38e3d111df76e4ca9e20c4e5602845df4f098de",
+      "file": "crates/constellation-computemesh/tests/reported_faults.rs",
+      "test": "a_failed_report_leaves_no_success"
+    }
+  ],
+  "records": [
+    "../../docs/05-decisions/0075-constellation-executor-campaign.md",
+    "../../docs/06-experiments/EXP-0111-constellation-campaign-runs.md",
+    "../../docs/06-experiments/EXP-0112-constellation-campaign-triage.md"
+  ],
+  "limitations": [
+    "A full disk is the kernel's /dev/full in the place of the temporary file",
+    "k5, k6 and k9 are not observable here, at both commits",
+    "The devices are not GPUs: they answer as the harness tells them"
+  ]
+}

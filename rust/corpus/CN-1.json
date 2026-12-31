@@ -1,0 +1,108 @@
+{
+  "schema": "chronos-corpus/1",
+  "finding": "CN-1",
+  "title": "A device that failed has its memory freed in the same run, which the documents ruled out",
+  "kind": 4,
+  "scenario": {
+    "file": "../differential/constellation-exec-small/small-failed-read-then-freed.json",
+    "sha256": "628bda744808d80a30da0f9e1b9ea2c2a3a0e62e9d37557274a8a1b5fa776f13"
+  },
+  "affected": {
+    "model": "constellation-exec-0a79ab6",
+    "revision": "0a79ab6d9687f99741bb6ffa5a01f73dfde3a4a3",
+    "fix_commit": "none",
+    "check": "k4-left-alone-after-a-fault"
+  },
+  "fixed": {
+    "model": "constellation-exec-f38e3d1",
+    "revision": "f38e3d111df76e4ca9e20c4e5602845df4f098de",
+    "fix_commit": "90d4f7e5b10c99b82ad5df9fed102267c5b7338a",
+    "check": "k4-left-alone-after-a-fault"
+  },
+  "real_runs": [
+    {
+      "version": "0.1.0",
+      "revision": "0a79ab6d9687f99741bb6ffa5a01f73dfde3a4a3",
+      "check": "k4-left-alone-after-a-fault",
+      "result": "fail",
+      "runs": 10,
+      "evidence_class": "implementation test (Constellation, local host)",
+      "host": "linux x86_64, engine late",
+      "binary_sha256": "a14eb70e46422c846d7e748f3dc989de6cca4bb8a7384634a3046f99f13b3b49",
+      "archive_sha256": "ee81ea88f983de252ecbfc87c0d1a3e9f39625e4d6ce8a542dae517e29e73cd5",
+      "harness_revision": "728e62857d4ee1e107282f79db137c60f7bdba52",
+      "scenario_sha256": "628bda744808d80a30da0f9e1b9ea2c2a3a0e62e9d37557274a8a1b5fa776f13",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0112/differentials/0a79ab6-late/small-failed-read-then-freed-differential.json",
+        "sha256": "de99b7b62acae0935cd9f0e7010de9c830f951e2922132befb1776de5008b0e0"
+      }
+    },
+    {
+      "version": "0.1.0",
+      "revision": "0a79ab6d9687f99741bb6ffa5a01f73dfde3a4a3",
+      "check": "k4-left-alone-after-a-fault",
+      "result": "fail",
+      "runs": 10,
+      "evidence_class": "implementation test (Constellation, local host)",
+      "host": "linux x86_64, engine cpu",
+      "binary_sha256": "a14eb70e46422c846d7e748f3dc989de6cca4bb8a7384634a3046f99f13b3b49",
+      "archive_sha256": "ee81ea88f983de252ecbfc87c0d1a3e9f39625e4d6ce8a542dae517e29e73cd5",
+      "harness_revision": "728e62857d4ee1e107282f79db137c60f7bdba52",
+      "scenario_sha256": "628bda744808d80a30da0f9e1b9ea2c2a3a0e62e9d37557274a8a1b5fa776f13",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0112/differentials/0a79ab6-cpu/small-failed-read-then-freed-differential.json",
+        "sha256": "116a538988952df08cb2887207ca56bcb9abe0091b2dc694967465965f27294a"
+      }
+    },
+    {
+      "version": "0.1.0",
+      "revision": "f38e3d111df76e4ca9e20c4e5602845df4f098de",
+      "check": "k4-left-alone-after-a-fault",
+      "result": "pass",
+      "runs": 10,
+      "evidence_class": "implementation test (Constellation, local host)",
+      "host": "linux x86_64, engine late",
+      "binary_sha256": "5f56aa3f9fb59281ab78c17bfa6b9bf048076386aca1cd564cfdfa9e41b17194",
+      "archive_sha256": "4c99dee5fcb007471a63a875208501986a7b3f9b48c656f1e81596723d5267ec",
+      "harness_revision": "728e62857d4ee1e107282f79db137c60f7bdba52",
+      "scenario_sha256": "628bda744808d80a30da0f9e1b9ea2c2a3a0e62e9d37557274a8a1b5fa776f13",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0112/differentials/f38e3d1-late/small-failed-read-then-freed-differential.json",
+        "sha256": "269fcc525b63155ff033fd487eb8bf26681178f4879ddbad289c19e2ec356868"
+      }
+    },
+    {
+      "version": "0.1.0",
+      "revision": "f38e3d111df76e4ca9e20c4e5602845df4f098de",
+      "check": "k4-left-alone-after-a-fault",
+      "result": "pass",
+      "runs": 10,
+      "evidence_class": "implementation test (Constellation, local host)",
+      "host": "linux x86_64, engine cpu",
+      "binary_sha256": "5f56aa3f9fb59281ab78c17bfa6b9bf048076386aca1cd564cfdfa9e41b17194",
+      "archive_sha256": "4c99dee5fcb007471a63a875208501986a7b3f9b48c656f1e81596723d5267ec",
+      "harness_revision": "728e62857d4ee1e107282f79db137c60f7bdba52",
+      "scenario_sha256": "628bda744808d80a30da0f9e1b9ea2c2a3a0e62e9d37557274a8a1b5fa776f13",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0112/differentials/f38e3d1-cpu/small-failed-read-then-freed-differential.json",
+        "sha256": "9380242ad1efc9aab6d2439b3124f5232a8bd3107c1984d4e6a0b4cd7ee9e7cd"
+      }
+    }
+  ],
+  "upstream_tests": "not recorded",
+  "records": [
+    "../../docs/05-decisions/0075-constellation-executor-campaign.md",
+    "../../docs/06-experiments/EXP-0111-constellation-campaign-runs.md",
+    "../../docs/06-experiments/EXP-0112-constellation-campaign-triage.md"
+  ],
+  "limitations": [
+    "T1. Only the document was changed: both commits make the same calls. The check follows the document, so it fails by the older text and holds by the newer",
+    "No memory was freed while unfinished work could use it. The trials and the campaign looked for that",
+    "No upstream test: nothing in the program changed",
+    "The devices are not GPUs: they answer as the harness tells them"
+  ]
+}

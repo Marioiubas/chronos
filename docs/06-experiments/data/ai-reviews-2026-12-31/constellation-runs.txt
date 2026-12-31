@@ -1,0 +1,175 @@
+This report was written by an AI agent. No person has reviewed it.
+
+REVIEW OF EXP-0111: Constellation's executor against the predictions of EXP-0110
+Reviewed at Chronos a5ecbef; Constellation 0a79ab6 and f38e3d1; harness 728e628.
+[M] = I measured it. [R] = I only read it.
+
+VERDICT
+The recorded data are sound and support the narrow claim: in these 246 schedules the real library behaved as the model
+said, and I found no wrong prediction, no altered file and no new fault of Constellation. They prove clearly less than
+the record suggests. The harness itself steers the executor away from bad devices, the check k4 was reworded between the
+two commits, several safety mechanisms can be removed without any schedule noticing, and the sentence that two unnoticed
+damages "seem to change nothing" is wrong.
+
+FINDINGS, heaviest first
+
+1. "The two damages that nobody notices seem to change nothing" is wrong for both. [M]
+   I let the harness answer one submit with an error that is no device fault ("invalid argument"), which the scenario
+   format cannot express. Two devices; c from a on d0, d from b on d1, the submit of d on d1 is refused that way.
+   - Release does not empty the queues: k2 fails twice, "b2 of d0 was freed, and t1 may still use it". The undamaged
+     executor waits for t1 first and k2 holds.
+   - A failed wait for old work at the end is not told: with e from c on d0, the work of c out of memory, and a device
+     error at the second wait on d0, k5 fails: "d0 had a device fault and is not in quarantine". Undamaged, d0 is
+     quarantined and k5 holds.
+   So both pieces of code matter, and on this path nothing covers them. The source's own document says so: queues are
+   drained "also on a fatal stop" (ARCHITECTURE.md section 10).
+   Touches: "seem to change nothing", "The queues are empty already when the second place is reached", "a device whose
+   work was given up on is in quarantine already, so its failure is no news". The record does say this came from reading,
+   not from a trial. EXP-0110 lists "an error that is no device's fault" as not tested; EXP-0111 does not repeat it.
+   Limit: these runs count as inconclusive for the harness, because the injected error is not in its format. In 9
+   schedules inside the format (out of memory in work, then a device error at a wait) the undamaged executor put d0 in
+   quarantine in the first or second run; I did not get the second damage to show there.
+
+2. The harness hides a missing exclusion of bad devices. This explains two of the five rows that were "not looked into".
+   harness/src/device.rs, predict_compute: the price of an operation is lowest on the first preferred device that is in
+   `world.usable`. The harness keeps `usable` itself and removes failed, quarantined and not allowed devices. So the
+   scheduler is told by the harness to avoid them, and an executor that forgets to exclude them still looks right unless
+   no other device is left. [R]
+   Trial [M]: I replaced the price by the plain order of preference, which knows nothing of faults. 187 of 246 schedules
+   still behave exactly as before without any damage. Among those 187, these notice:
+       damage                                  harness prices   plain prices    all 246, harness prices (model foretold)
+       a failed device is used again                 29              108              33 (160)
+       a device in quarantine is used                 8               42              10 (88)
+       a device that is not allowed is used           5               17               7 (-)
+   Over all 246, k7 fails in 10 schedules for the quarantine damage with harness prices and in 86 with plain prices;
+   the model foretold 88.
+   Consequence: k7 "holds" in 165 schedules at f38e3d1, but in most of them it could not have failed for its main reason.
+   The campaign shows that the executor avoids bad devices when the scheduler already avoids them. This is a real hole in
+   the setup, not only in the damage table, and no document that I read names it.
+   Touches: the k7 column; "The damage was made in another place than in the model, or works differently there."
+
+3. The k4 row compares two different rules, and EXP-0111 does not say so. [M]
+   At 0a79ab6 k4 asks that a failed device is not freed or written in that run. At f38e3d1 it asks that it is not
+   written, and freed only when none of its work is out. Judging the recorded runs with my own code:
+                       old rule: fails     new rule: fails
+       0a79ab6, 228         141                  19
+       f38e3d1, 246         152                   7
+   So "141 fail before, 7 after" is almost wholly the change of the rule. EXP-0106 says it openly: T1 was repaired in
+   the documents ("The three places now say what the code does"). [R]
+   It also reaches the limit "401 of 1,638 passes are of a check that fails in the same schedule at 0a79ab6": 135 of the
+   401 are k4, and only 16 of these fail at 0a79ab6 under the rule used at f38e3d1. That leaves 282, not 401, as evidence
+   that a pass could have failed. (k5, k8, k9 and k10 also have commit-specific rules in the judge; I did not redo them.)
+   Touches: the headline "before the repairs, the predicted failures are there: 428", the check table, the 401.
+
+4. Mechanisms that can be taken out with no schedule noticing. [M] All 246, scripted device, one run, f38e3d1.
+   0 of 246 notice each of these:
+   a. The generation guard accepts everything (GenerationGuard::check never refuses), or the generation is not advanced
+      at quarantine. This is Constellation's stated defence against late results. The model leaves it out on purpose
+      (executor.rs, header); EXP-0111 does not say that the campaign cannot see it.
+   b. A calculation's own output is not put in the release fence. THIS ONE CORRUPTS RESULTS. A schedule WITHOUT ANY FAULT
+      shows it: x from a on d0 (nobody needs x), y from b on d1, z from a and y on d0, output z, two runs. The damaged
+      copy fails k1 and k2 ("b2 of d0 was written, and t1 may still use it"); the undamaged one passes. The set has
+      operations that no output needs, but none in this position.
+   c. The time limits: the 10 ms for old work set to an hour, and the limit of a wait set to 1,000,000 s. Time-outs are
+      scripted answers, so no time limit of the executor is tested.
+   d. Copies stay valid after a failed launch; copies of a given-up device are kept. EXP-0110 names the first for the
+      model; EXP-0111 does not list it for the real executor. A third guard covers both (salvage does not read a
+      failed device): without that one alone 20 notice, without all three 63.
+   e. The count of rejected late results.
+
+5. Repairs that no schedule needs. [M] I took the repairs between 0a79ab6 and f38e3d1 out one part at a time (30 parts).
+   Not noticed by any of the 246:
+   - drain: a failed wait for old work is told (finding 1).
+   - A device that failed before the run stays excluded from a later new plan. Not noticed with plain prices either.
+   - The clearing of old results inside run_task. The harness's child process calls clear_results itself, so it covers
+     for the program. With the unmodified program (24 schedules) 0 notice as well, because the CLI clears too.
+   - The clearing in the CLI, "before the runtime is built": 0 of 24. No schedule has a task without a usable backend,
+     the case it was written for. With both calls removed, all 24 are inconclusive.
+   - NaN in an output: only infinity is ever made. Without the whole check 22 notice; without the NaN half, 0.
+   - Calibration's close(): no schedule calibrates.
+   Held by few: a failure before the run counted as a recovery (1), restore answers for any device (1), the plan with a
+   device that failed before the run is kept (4), old error text kept (4).
+   Touches: "Not that each repair is needed in many schedules. Some are held by one or two." Some are held by none.
+
+6. The other three rows that differed, explained.
+   - "A wait that fails while old work is cleared up is not told": 8, foretold 21. The model's damage "late-silent" is
+     three damages in one. The real executor has three places: that wait (8), a failed free there (6), a failed free at
+     the end (7). The union of the three sets is exactly 21. [M] The model was right; the row compares unlike things.
+   - "result.json / report.txt is not cleared": 67 and 67, foretold 39 and 32. The witness has a fixed list of steps and
+     calls every run without the clearing step inconclusive, needed or not. 67 is every schedule at f38e3d1 with tasks.
+     When I swapped the order of the two files, the same 67 became inconclusive. [M for the swap, R for the rest]
+     It shows that the step is watched, not that its absence did harm.
+
+7. "In five damages every schedule that notices is 'inconclusive' ... it is no failed check either" is wrong for three of
+   the five. [M] In my repeat the harness also recorded a failing check in all 33 (failed device used again: k4 24, k7
+   17), all 10 (quarantine: k7) and all 7 (not allowed: k7). damages.csv drops this. Here the record undersells itself.
+
+8. 9,890 runs are about 480 different records, not one for each "schedule, commit and way". [M]
+   Apart from the random order of frees and the numbering, the ten runs of a schedule are the same, and the logs of the
+   scripted device and the CPU device are identical in all 474 schedule-commit pairs, except for the device's name in an
+   error text in 17. Faults are answered above the device, so for fault handling the CPU way adds nothing. 50 of 228
+   schedules have the same log at both commits. EXP-0111 says ten runs are one result, but still counts "way" as a
+   separate one, and its first table adds both.
+
+9. Not every placed fault matters. [M] I removed each of the 625 single faults in turn (f38e3d1, original binary).
+   104 removals leave outcome and all checks unchanged, in 84 of 238 schedules; the calls do differ in 90 of them. In 14
+   schedules the calls are the same too, apart from the answer of the fault. EXP-0110 names three of these 14:
+   chains-run-restore-run-1, chains-restore-first-1, late-free-run-run-13. The others:
+   chains-run-restore-run-restore-run-4, chains-without-it-then-with-it-4, ends-run-restore-run-1, ends-run-restore-run-4,
+   files-three-2, files-three-7, late-free-run-run-15, late-free-run-run-18, program-three-13, program-three-14,
+   two-devices-run-restore-run-17. "In four scenarios one fault changes nothing" is too low by this measure.
+
+10. The digest of the program is not evidence from the runs. The harness's observation names no binary. The test puts the
+   digest in, taken from the campaign file it is then compared with; its comment admits that. results/*.json says "A
+   binary's digest is what the harness wrote in the observation". For this harness that is false. [R]
+   The binaries still on this machine do have the digests of the campaign files and are older than the runs. [M]
+   A build in another folder gives another digest, so nobody else can check it by building. [M]
+
+11. Smaller limits that EXP-0111 does not state. [R unless marked]
+   - Both device ways run inside the harness's own child process, not in the program, and are built with debug
+     assertions and overflow checks on. The program itself ran 24 schedules, with no device fault placed, and seven of
+     ten checks unseen.
+   - Kills come only before a step, never in the middle of a write. The full disk strikes only at a write.
+   - No fault is placed at synchronize or abandon.
+   - The variable that restricts a task's devices is removed by the harness, so that path never runs.
+   - The author's damage trials ran only at f38e3d1, only with the scripted device, once. So did mine, except 5 and 10.
+   - Model and judge were written from the same definitions by the same author. The record says this of the model, not of
+     the judge. At 0a79ab6 both share the same exemption in k8 for an old report that stays after a kill.
+
+SENTENCES OF EXP-0111, JUDGED
+ Right, checked: "yes, in all 9,890 runs", no discrepancy, no run without a result; 428 of 432, in 197 of 228; T7 in seven
+   schedules and nothing else; the results table; the table of checks (as counts); 50 hidden, 43 of them with a killed
+   task; seven checks never judged through the program; 3 and 4 schedules without the number of runs; eight schedules
+   without a fault hold at both commits; frees differ in order between the ten runs of every schedule; 401 of 1,638 as a
+   count; the other commit's predictions are contradicted in 208 of 228; the times.
+ Wrong: findings 1 and 7.
+ Too strong or missing a limit: findings 2 (k7), 3 (k4 and the 401), 4 and 5 (what is not covered), 8 (counting ways).
+ "No new fault of Constellation was found": true, also by me. It should stand next to findings 2 and 4.
+ "Why is it not blind" is answered only in part: comparing every call is the strongest evidence here, and it is what
+   makes the agreement convincing. It cannot show what no schedule provokes.
+
+WHAT I CHECKED MYSELF
+ - 9,890 raw logs judged by my own code: 118,680 comparisons with the recorded observations, 0 differ; 90,710 verdicts and
+   77,030 counts against the predictions, 0 differ. My own witness: every fault landed where it was named.
+ - 1,030 digests of scenarios and predictions: 0 wrong. No scenario, prediction, campaign file or model source changed
+   between 47acde3 and a5ecbef. Local records show 67cfc59 pushed at 14:43 UTC and the runs from 15:45 to 15:49.
+ - I ran all six parts again once with the original programs (989 schedule-ways): 0 differ.
+ - 47 damages with the scripted device on all 246 schedules (30 parts of repairs, 17 others), 11 more trials with changed
+   prices, a changed harness or combined damages, and 8 with the program on its 24. The undamaged controls: 0 differ.
+ - 625 schedules with one fault removed. 15 schedules of my own, 2 of them with the error from finding 1.
+
+WHAT I COULD NOT CHECK
+ - That the predictions were public before the runs, other than by local clocks and local git records.
+ - "The campaign ran once" and "No run was repeated or left out". I found no trace of earlier runs of these schedules.
+ - Why three rows notice 10, 7 and 6 schedules fewer than foretold. The reason given is plausible; I did not test it.
+ - The test that compares every call: I read it and did not run it. The figures 17,300 and 260: my own count gives 865
+   contradictions and 26 checks without a value for each set of runs, which fits 17,300; I did not derive the 260.
+ - Real GPUs, speed, several threads, power loss.
+
+WHAT I WOULD CHANGE
+ 1. Correct the paragraph on the two unnoticed damages, and the sentence on "no failed check".
+ 2. Say next to the table that k4 has another rule at each commit, and give 19 and 7 for the same rule.
+ 3. Say that the harness's prices avoid bad devices, and run the device schedules again with prices that do not know.
+ 4. Add schedules: a fatal error with work in flight; an unneeded result whose memory is written again (no fault needed);
+    a task without a usable backend; an output with NaN.
+ 5. List what the campaign cannot see: the generation guard and all time limits.

@@ -1654,3 +1654,54 @@ fn the_real_executor_makes_the_calls_of_the_model() {
     // The control: the two commits do not make the same calls, so the comparison can fail.
     assert_eq!((compared, others), (948, 147));
 }
+
+/// K5: the failures of the campaign, as small as they can be. Their predictions were committed before they ran.
+#[test]
+fn the_small_failures_are_as_recorded() {
+    let small = "rust/differential/constellation-exec-small";
+    let data = "docs/06-experiments/data/exp-0112";
+    let mut names: Vec<String> = std::fs::read_dir(root().join(small))
+        .unwrap()
+        .map(|e| e.unwrap().file_name().into_string().unwrap())
+        .map(|name| name.strip_suffix(".json").unwrap().to_string())
+        .collect();
+    names.sort();
+    assert_eq!(names.len(), 9);
+    for model in PINS {
+        let commit = pin(model);
+        let out = Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("constellation-{commit}"));
+        std::fs::create_dir_all(&out).unwrap();
+        let folder = out.to_str().unwrap();
+        for name in &names {
+            let scenario = format!("{small}/{name}.json");
+            let ran = run(&read(&text_of(&scenario), model).unwrap()).unwrap();
+            let still = name == "small-freed-while-older-work-is-out";
+            assert_eq!(
+                failing(&ran).is_empty(),
+                model == PINS[1] && !still,
+                "{name}"
+            );
+            let prediction = format!("{data}/predictions/{commit}/{name}-prediction.json");
+            let of = format!("model={model}");
+            let done = chronos(&["predict", &scenario, folder, "runs=10", &of]);
+            assert!(done.status.success(), "{name}: {done:?}");
+            let made = std::fs::read_to_string(out.join(format!("{name}-prediction.json")));
+            assert_eq!(made.unwrap(), text_of(&prediction), "{name} at {commit}");
+            for engine in ["late", "cpu"] {
+                let runs = format!("{data}/observations/{commit}-{engine}/{name}-{engine}.json");
+                let done = chronos(&["compare", &prediction, &runs, folder]);
+                assert!(done.status.success(), "{name} at {commit}: {done:?}");
+                let file = format!("{name}-differential.json");
+                let made = std::fs::read_to_string(out.join(&file)).unwrap();
+                let kept = format!("{data}/differentials/{commit}-{engine}/{file}");
+                assert_eq!(made, text_of(&kept), "{name} at {commit}");
+                let log = format!("{data}/calls/{commit}-{engine}/{name}.txt");
+                assert_eq!(
+                    calls_of_the_program(&text_of(&log)),
+                    calls_of_the_model(&ran),
+                    "{log}"
+                );
+            }
+        }
+    }
+}

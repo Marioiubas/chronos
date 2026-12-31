@@ -1,0 +1,9 @@
+small-failed-read-then-freed-cpu    10 of 10 fails k4
+small-free-without-memory-cpu       10 of 10 fails k6 k9
+small-freed-while-older-work-is-out-cpu  10 of 10 fails k4 k5 k9
+small-infinite-result-twice-cpu     10 of 10 fails k8
+small-no-room-for-the-report-cpu    10 of 10 fails k8 (k5 k6 k9 not observable)
+small-old-work-without-memory-cpu   10 of 10 fails k2
+small-restored-device-fails-again-cpu  10 of 10 fails k5 k9
+small-second-task-not-ready-cpu     10 of 10 fails k8
+small-two-waits-without-memory-cpu  10 of 10 fails k5
