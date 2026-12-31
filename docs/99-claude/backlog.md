@@ -608,10 +608,11 @@ plans record.
           - [x] K5: an [AI review](../06-experiments/ai-review-constellation-campaign-runs.md) of the runs, nine entries in the corpus, and a [report](../06-experiments/constellation-campaign-report.md) for the maintainer ([EXP-0112](../06-experiments/EXP-0112-constellation-campaign-triage.md)). The campaign is finished.
           - [ ] T7, and whether a run may fail with every output there: Constellation's maintainer decides.
           - [ ] Optional, on the owner's word: a new revision of the harness with prices that know nothing of faults, an error that is no device's fault, NaN, and an operation whose result nobody uses; with new schedules and predictions.
-        - [ ] Phase 3, fifth campaign, IntelligenceOS ([ADR-0076](../05-decisions/0076-intelligenceos-control-campaign.md), proposed 2026-12-31).
+        - [ ] Phase 3, fifth campaign, IntelligenceOS ([ADR-0076](../05-decisions/0076-intelligenceos-control-campaign.md), accepted 2026-12-31).
           - [x] Trials by hand at `209ae9f`: ten findings, in a private report for the owner.
-          - [ ] The owner's answers to its six questions. Nothing is built before.
-          - [ ] A repair request with failing tests, and the test of the repair on Linux.
+          - [x] The owner accepted it, with all recommended answers.
+          - [x] A repair request with 18 tests, of which 13 fail. It is private and with the owner.
+          - [ ] IntelligenceOS's repair, and its test on Linux. Then the ten findings go into ADR-0076.
           - [ ] W1 to W5: the model, the harness, the predictions, the runs, the review.
         - [ ] On the owner's word: in the comparison, count a predicted measurement that is missing, and a check that is `not_observable`, as a gap. The review of the NeuralSurgeon runs found that both are passed over in silence. It concerns every campaign, so an addition to ADR-0074 comes first.
         - [ ] The owner decides whether the Chronos repository stays public.

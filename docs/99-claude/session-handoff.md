@@ -11,9 +11,10 @@ tags: [chronos]
 
 ## Latest (2026-12-31, a plan for IntelligenceOS)
 
-- **[ADR-0076](../05-decisions/0076-intelligenceos-control-campaign.md) is proposed, and nothing is built.** It waits for the owner's answers to six questions.
-- **Ten findings, T1 to T10, are in a private report that the owner has.** Do not write their steps into this repository or into IntelligenceOS before the owner answers question 3.
-- **After acceptance:** a repair request with failing tests for the owner to paste, then the test of the repair on Linux, then W1.
+- **[ADR-0076](../05-decisions/0076-intelligenceos-control-campaign.md) is accepted, with all recommended answers. No model is built.**
+- **Ten findings, T1 to T10, stay private until their repair is merged.** Do not write their steps into this repository or into IntelligenceOS before that. Then they go into ADR-0076.
+- **The owner has the repair request, with 18 tests,** to paste into IntelligenceOS's session. It is not in this repository.
+- **Next:** when a repaired commit is named, test it on Linux with those tests, the existing ones and the trials. Then, on the owner's word, W1.
 - **To repeat the trials:** build `209ae9f` from `git archive`. A small preloaded library can make reads or writes of the ledger fail, or shift the clock. Keep the gateway's log off the disk that is made to fail.
 
 ## Before (2026-12-31, the Constellation campaign is finished)

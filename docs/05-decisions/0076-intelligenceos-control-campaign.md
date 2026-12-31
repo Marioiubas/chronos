@@ -1,7 +1,7 @@
 ---
 title: "ADR-0076 — Phase 3, fifth campaign: IntelligenceOS's decisions"
 type: adr
-status: proposed
+status: accepted
 created: 2026-12-31
 updated: 2026-12-31
 tags: [chronos]
@@ -9,14 +9,14 @@ tags: [chronos]
 
 # ADR-0076 — Phase 3, fifth campaign: IntelligenceOS's decisions
 
-**Status: proposed 2026-12-31.** Nothing is built before the owner answers the [questions](#questions-for-the-owner). The ADR covers the last item of Phase 3 in the owner's directive of
+**Status: accepted 2026-12-31,** with the recommended answers to the [questions](#questions-for-the-owner). The repairs come first; no model is built yet. The ADR covers the last item of Phase 3 in the owner's directive of
 2026-12-20: "IntelligenceOS: end-to-end orchestration, operational posture, explicit simulation gates, deployment eligibility and rollback."
 
 **In short:** IntelligenceOS collects evidence in a ledger and decides from it which model may serve, when to go back to an older one, and whether a gate passes. Trials by hand found the ledger
 strong: no record was lost or damaged by 300 kills or by 160 writers at once. They also found ten faults or open questions in the decisions made from it. Most need a disk error, two people
 acting at once, or a certain order of steps. The plan is to repair first and then run a campaign on these decisions.
 
-**The faults are not described here.** They concern safeguards, and both repositories are public. The owner has a private report with the steps. Question 3 asks what to do with it.
+**The faults are not described here.** They concern safeguards, and both repositories are public. The owner has a private report with the steps, and they are written here when the repair is merged (question 3).
 
 ## Context
 
@@ -163,6 +163,8 @@ The review of Constellation's runs ([EXP-0112](../06-experiments/EXP-0112-conste
 
 ## Consequences
 
+- **The repair request is with the owner,** outside this repository. Of its 18 tests, 13 fail at `209ae9f` and five are guards that pass. With small trial repairs in a scratch copy, all 18 pass, and so do
+  IntelligenceOS's own 150 tests. The two findings that depend on a race have tests that fail every time.
 - Chronos gets a sixth real target, and Phase 3 of the directive is complete when it ends, except for AegisQ, which waits for its gate P0a and code.
 - Everything runs on one machine without a graphics card. A trial takes milliseconds, apart from the five seconds of the gateway's refresh. W2 must say how it handles that wait without changing the program.
 - W2 needs a pull request in IntelligenceOS. This session has write access there, and uses it only for its own branch.
@@ -170,6 +172,8 @@ The review of Constellation's runs ([EXP-0112](../06-experiments/EXP-0112-conste
 - **Seen in passing:** `docs/POSTURE_GROUPS.md` still says "not merged". It was merged on 2026-12-25.
 
 ## Questions for the owner
+
+All six were answered on 2026-12-31 as recommended: "Accept the plan".
 
 1. **Are these parts stable enough to model?** Recommended: yes. Their rules are documented, and the branch has rested since 2026-12-25.
 2. **Should IntelligenceOS repair T1 to T10 before the model is built?** Recommended: yes, as with Constellation. Chronos writes the request with failing tests, for you to paste. For some, a sentence in the documents may be enough.

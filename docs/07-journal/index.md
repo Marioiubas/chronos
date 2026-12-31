@@ -157,6 +157,7 @@ explain-back observations separately from generated code explanations.
 - [2026-12-31 — 9,890 runs of Constellation's executor](2026-12-31-constellation-runs.md)
 - [2026-12-31 — What came of the Constellation campaign](2026-12-31-constellation-triage.md)
 - [2026-12-31 — A plan for IntelligenceOS](2026-12-31-intelligenceos-plan.md)
+- [2026-12-31 — A repair request for IntelligenceOS](2026-12-31-intelligenceos-request.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)
