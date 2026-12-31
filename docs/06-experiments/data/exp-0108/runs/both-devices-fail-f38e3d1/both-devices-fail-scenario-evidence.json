@@ -1,0 +1,174 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "both-devices-fail",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "both-devices-fail-f38e3d1.json",
+      "bytes": 696,
+      "sha256": "d671ebe06c6212257a2f50b0c1a11116e1d741bcf1d064eb37b934c15cef9494",
+      "text": "{\"schema\": \"chronos-scenario/1\", \"name\": \"both-devices-fail\", \"model\": \"constellation-exec-f38e3d1\", \"scenario\": \"lost\", \"seed\": 1, \"conditions\": {\"jitter\": 0, \"loss\": 0}, \"cluster\": {\"devices\": 2, \"operations\": [{\"makes\": \"c\", \"from\": [\"a\", \"b\"], \"on\": [\"d0\"]}, {\"makes\": \"d\", \"from\": [\"a\"], \"on\": [\"d1\"]}, {\"makes\": \"e\", \"from\": [\"c\", \"d\"], \"on\": [\"d1\"]}], \"outputs\": [\"e\"]}, \"horizon\": 2000, \"workload\": [{\"at\": 1, \"node\": \"n1\", \"run\": {}}], \"faults\": [{\"at\": 1, \"kind\": \"device-error\", \"device\": \"d0\", \"call\": \"submit\"}, {\"at\": 1, \"kind\": \"device-error\", \"device\": \"d1\", \"call\": \"copy-in\", \"number\": 0}], \"description\": \"Both devices fail one after the other, so the run ends with an error.\"}"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "both-devices-fail",
+      "model": "constellation-exec-f38e3d1",
+      "scenario": "lost",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "devices": 2,
+        "recoveries": 2,
+        "operations": [
+          {
+            "makes": "c",
+            "from": [
+              "a",
+              "b"
+            ],
+            "on": [
+              "d0",
+              "d1"
+            ]
+          },
+          {
+            "makes": "d",
+            "from": [
+              "a"
+            ],
+            "on": [
+              "d1",
+              "d0"
+            ]
+          },
+          {
+            "makes": "e",
+            "from": [
+              "c",
+              "d"
+            ],
+            "on": [
+              "d1",
+              "d0"
+            ]
+          }
+        ],
+        "outputs": [
+          "e"
+        ]
+      },
+      "horizon": 2000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "run": {
+            "devices": [
+              "d0",
+              "d1"
+            ]
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 1,
+          "kind": "device-error",
+          "device": "d0",
+          "call": "submit",
+          "number": 0,
+          "times": 1
+        },
+        {
+          "at": 1,
+          "kind": "device-error",
+          "device": "d1",
+          "call": "copy-in",
+          "number": 0,
+          "times": 1
+        }
+      ],
+      "description": "Both devices fail one after the other, so the run ends with an error."
+    },
+    "model_source": "constellation@f38e3d111df76e4ca9e20c4e5602845df4f098de (fix-fault-and-result-reporting on 2026-12-31, not released)",
+    "randomness": "SplitMix64 keyed streams, seeded from the run's seed (ADR-0007): one for the ticks of each calculation, one for the order in which memory is freed",
+    "scheduler": "logical ticks, each one call to a device or one use of a file and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0075)"
+  },
+  "identity_sha256": "33022174b60e3ff15a7625b82803f0a5ddedf39625373acdd4f92cee08e88ace",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "both-devices-fail-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 10,
+        "passed": 5,
+        "failed": 0,
+        "not_exercised": 5,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "both-devices-fail-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "9a7467167ffd32aa027ba1abd886bebda351c777f2ceb9285ad3835d94857c8f",
+        "events": 52
+      },
+      {
+        "path": "both-devices-fail-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "5cf4feda27427b460db93fe08bab0a8a976b867b3dca21fe2f003e17dca60608",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "a1d06c17874bbeb48a0cd9056b303160e1a0fcc9ae0a9c125e50370b5d04c9fe",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "67ac4643f879bd9757576a5568b791b438a77abd",
+    "tree": "clean",
+    "sources": "0e31610672190653ae9badc4f72931f214a409ef94c2baffba2e4b2a496ef21e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "both-devices-fail-trace.jsonl",
+      "bytes": 8195,
+      "sha256": "9a7467167ffd32aa027ba1abd886bebda351c777f2ceb9285ad3835d94857c8f"
+    },
+    {
+      "path": "both-devices-fail-invariants.json",
+      "bytes": 6115,
+      "sha256": "5cf4feda27427b460db93fe08bab0a8a976b867b3dca21fe2f003e17dca60608"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "99617d455d378c23e7ace791d28a550a463588be9cb1710f616669fa901e8a2f",
+    "execution_sha256": "569e11bf5a6dccc830d0c6c948e643994a81f16330223f629b4ee745b6c353a8",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

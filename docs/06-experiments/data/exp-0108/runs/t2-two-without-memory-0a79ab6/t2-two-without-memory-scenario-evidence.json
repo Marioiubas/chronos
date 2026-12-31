@@ -1,0 +1,175 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "t2-two-without-memory",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "t2-two-without-memory-0a79ab6.json",
+      "bytes": 746,
+      "sha256": "6b3003f932583e57154f46f05e95bbccd893bc0a6f044d27e95c8904d350a233",
+      "text": "{\"schema\": \"chronos-scenario/1\", \"name\": \"t2-two-without-memory\", \"model\": \"constellation-exec-0a79ab6\", \"scenario\": \"crowded\", \"seed\": 1, \"conditions\": {\"jitter\": 0, \"loss\": 0}, \"cluster\": {\"devices\": 2, \"operations\": [{\"makes\": \"c\", \"from\": [\"a\"], \"on\": [\"d0\"]}, {\"makes\": \"e\", \"from\": [\"a\"], \"on\": [\"d0\"]}, {\"makes\": \"f\", \"from\": [\"c\", \"e\"], \"on\": [\"d1\"]}], \"outputs\": [\"f\"]}, \"horizon\": 2000, \"workload\": [{\"at\": 1, \"node\": \"n1\", \"run\": {}}, {\"at\": 100, \"node\": \"n1\", \"run\": {}}], \"faults\": [{\"at\": 1, \"kind\": \"out-of-memory\", \"device\": \"d0\", \"call\": \"work\", \"times\": 2}], \"description\": \"T2: two calculations that wait on one device both report too little memory. At 0a79ab6 the device goes into quarantine and is not used in the next run.\"}"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "t2-two-without-memory",
+      "model": "constellation-exec-0a79ab6",
+      "scenario": "crowded",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "devices": 2,
+        "recoveries": 2,
+        "operations": [
+          {
+            "makes": "c",
+            "from": [
+              "a"
+            ],
+            "on": [
+              "d0",
+              "d1"
+            ]
+          },
+          {
+            "makes": "e",
+            "from": [
+              "a"
+            ],
+            "on": [
+              "d0",
+              "d1"
+            ]
+          },
+          {
+            "makes": "f",
+            "from": [
+              "c",
+              "e"
+            ],
+            "on": [
+              "d1",
+              "d0"
+            ]
+          }
+        ],
+        "outputs": [
+          "f"
+        ]
+      },
+      "horizon": 2000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "run": {
+            "devices": [
+              "d0",
+              "d1"
+            ]
+          }
+        },
+        {
+          "at": 100,
+          "node": "n1",
+          "run": {
+            "devices": [
+              "d0",
+              "d1"
+            ]
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 1,
+          "kind": "out-of-memory",
+          "device": "d0",
+          "call": "work",
+          "number": 0,
+          "times": 2
+        }
+      ],
+      "description": "T2: two calculations that wait on one device both report too little memory. At 0a79ab6 the device goes into quarantine and is not used in the next run."
+    },
+    "model_source": "constellation@0a79ab6d9687f99741bb6ffa5a01f73dfde3a4a3 (runtime-rust on 2026-12-25, not released)",
+    "randomness": "SplitMix64 keyed streams, seeded from the run's seed (ADR-0007): one for the ticks of each calculation, one for the order in which memory is freed",
+    "scheduler": "logical ticks, each one call to a device or one use of a file and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0075)"
+  },
+  "identity_sha256": "ad579679206caa86d9ea8a4f181b1c1409694e5da9c724db31d5e4e296d9f50f",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "t2-two-without-memory-invariants.json",
+      "verdict": "fail",
+      "summary": {
+        "checks": 10,
+        "passed": 6,
+        "failed": 1,
+        "not_exercised": 3,
+        "violations": 1,
+        "hypothesis_violations": 0
+      },
+      "passed": false
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "t2-two-without-memory-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "fd039b425f618f4b4831866ecb05e159a952a90997f5c48dc0a2f0b08309199e",
+        "events": 110
+      },
+      {
+        "path": "t2-two-without-memory-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "25519864250fbb8ab5ca1cb697c219ca4a5b0a414c6abc8eb0b0a8d8e5861a3c",
+        "verdict": "fail",
+        "violations": 1
+      }
+    ]
+  },
+  "results_sha256": "51a65015ee132ca6a1d191a14393bbe6c6f9b7793dbc3dba18ee7b96bde74225",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "67ac4643f879bd9757576a5568b791b438a77abd",
+    "tree": "clean",
+    "sources": "0e31610672190653ae9badc4f72931f214a409ef94c2baffba2e4b2a496ef21e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "t2-two-without-memory-trace.jsonl",
+      "bytes": 17871,
+      "sha256": "fd039b425f618f4b4831866ecb05e159a952a90997f5c48dc0a2f0b08309199e"
+    },
+    {
+      "path": "t2-two-without-memory-invariants.json",
+      "bytes": 6200,
+      "sha256": "25519864250fbb8ab5ca1cb697c219ca4a5b0a414c6abc8eb0b0a8d8e5861a3c"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "99617d455d378c23e7ace791d28a550a463588be9cb1710f616669fa901e8a2f",
+    "execution_sha256": "11f076eb0fb62b4e971f31dbf697b8f3bf5455662165b16b01b536ef794a4041",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

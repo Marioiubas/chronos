@@ -1,0 +1,170 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "no-fault-task",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "no-fault-task-f38e3d1.json",
+      "bytes": 581,
+      "sha256": "2c80869ded129f552cb565ed0ef0ec9748db70d93413703a52d95176ed50c2a4",
+      "text": "{\"schema\": \"chronos-scenario/1\", \"name\": \"no-fault-task\", \"model\": \"constellation-exec-f38e3d1\", \"scenario\": \"calm\", \"seed\": 1, \"conditions\": {\"jitter\": 3, \"loss\": 0}, \"cluster\": {\"devices\": 2, \"operations\": [{\"makes\": \"c\", \"from\": [\"a\", \"b\"], \"on\": [\"d0\"]}, {\"makes\": \"d\", \"from\": [\"a\"], \"on\": [\"d1\"]}, {\"makes\": \"e\", \"from\": [\"c\", \"d\"], \"on\": [\"d1\"]}], \"outputs\": [\"e\", \"c\"]}, \"horizon\": 2000, \"workload\": [{\"at\": 1, \"node\": \"n1\", \"task\": {}}, {\"at\": 100, \"node\": \"n1\", \"task\": {}}], \"faults\": [], \"description\": \"No fault: two tasks write into one folder, one after the other.\"}"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "no-fault-task",
+      "model": "constellation-exec-f38e3d1",
+      "scenario": "calm",
+      "seed": 1,
+      "conditions": {
+        "jitter": 3,
+        "loss": 0
+      },
+      "cluster": {
+        "devices": 2,
+        "recoveries": 2,
+        "operations": [
+          {
+            "makes": "c",
+            "from": [
+              "a",
+              "b"
+            ],
+            "on": [
+              "d0",
+              "d1"
+            ]
+          },
+          {
+            "makes": "d",
+            "from": [
+              "a"
+            ],
+            "on": [
+              "d1",
+              "d0"
+            ]
+          },
+          {
+            "makes": "e",
+            "from": [
+              "c",
+              "d"
+            ],
+            "on": [
+              "d1",
+              "d0"
+            ]
+          }
+        ],
+        "outputs": [
+          "e",
+          "c"
+        ]
+      },
+      "horizon": 2000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "task": {
+            "devices": [
+              "d0",
+              "d1"
+            ],
+            "ready": true
+          }
+        },
+        {
+          "at": 100,
+          "node": "n1",
+          "task": {
+            "devices": [
+              "d0",
+              "d1"
+            ],
+            "ready": true
+          }
+        }
+      ],
+      "faults": [],
+      "description": "No fault: two tasks write into one folder, one after the other."
+    },
+    "model_source": "constellation@f38e3d111df76e4ca9e20c4e5602845df4f098de (fix-fault-and-result-reporting on 2026-12-31, not released)",
+    "randomness": "SplitMix64 keyed streams, seeded from the run's seed (ADR-0007): one for the ticks of each calculation, one for the order in which memory is freed",
+    "scheduler": "logical ticks, each one call to a device or one use of a file and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0075)"
+  },
+  "identity_sha256": "25a6f16cf07dae7c33c07221fa9c46c286f53a2a4b971df3dabe0cfb33548ef9",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "no-fault-task-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 10,
+        "passed": 6,
+        "failed": 0,
+        "not_exercised": 4,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "no-fault-task-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "bc60cf573b62902f40cbea5b3e224a451ce5a85329b5238074e7be6f6b7a3df9",
+        "events": 144
+      },
+      {
+        "path": "no-fault-task-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "700710a465351a3da126a4d8ea2b1348636494ddcacc878024d301cf387e3517",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "50308cb4d8bf66005bede0f9acef6aca33ec849f112254c1d9cbec5848e26a22",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "67ac4643f879bd9757576a5568b791b438a77abd",
+    "tree": "clean",
+    "sources": "0e31610672190653ae9badc4f72931f214a409ef94c2baffba2e4b2a496ef21e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "no-fault-task-trace.jsonl",
+      "bytes": 22215,
+      "sha256": "bc60cf573b62902f40cbea5b3e224a451ce5a85329b5238074e7be6f6b7a3df9"
+    },
+    {
+      "path": "no-fault-task-invariants.json",
+      "bytes": 6102,
+      "sha256": "700710a465351a3da126a4d8ea2b1348636494ddcacc878024d301cf387e3517"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "99617d455d378c23e7ace791d28a550a463588be9cb1710f616669fa901e8a2f",
+    "execution_sha256": "08049dc58bf64c4ddfbd92e0fcf921a8c36a24a3e04ab5eb2ebd68c8e4adb7c0",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

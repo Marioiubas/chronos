@@ -1,0 +1,67 @@
+{"schema":"chronos-trace-json/1","trace_schema":"chronos-trace/4","evidence_class":"simulated result","name":"allowed-device-only","model":"constellation-exec-0a79ab6","seed":1,"events":66,"trace_lines":68,"trace_sha256":"5215fd44f3c7f1bb6ddd4e40f87ac9bd6bee05813288f7f1d70965533c834d14"}
+{"seq":0,"tick":1,"event":"INPUT","node":"n1","kind":"Order","body":"Order[command=1, line=run on d0]","delivered":true,"line":"t=1 INPUT n1 Order[command=1, line=run on d0]"}
+{"seq":1,"tick":1,"event":"NOTE","node":"n1","kind":"Started","note":"Started[command=1, line=run on d0]","line":"t=1 NOTE n1 Started[command=1, line=run on d0]"}
+{"seq":2,"tick":1,"event":"NOTE","node":"n1","kind":"Planned","note":"Planned[recovery=0, places=c@d0+d@d0+e@d0]","line":"t=1 NOTE n1 Planned[recovery=0, places=c@d0+d@d0+e@d0]"}
+{"seq":3,"tick":2,"event":"TIMER","node":"n1","timer":"step","line":"t=2 TIMER n1 step"}
+{"seq":4,"tick":2,"event":"NOTE","node":"n1","kind":"Called","note":"Called[device=d0, call=reserve, buffer=b1, answer=ok]","line":"t=2 NOTE n1 Called[device=d0, call=reserve, buffer=b1, answer=ok]"}
+{"seq":5,"tick":3,"event":"TIMER","node":"n1","timer":"step","line":"t=3 TIMER n1 step"}
+{"seq":6,"tick":3,"event":"NOTE","node":"n1","kind":"Called","note":"Called[device=d0, call=reserve, buffer=b2, answer=ok]","line":"t=3 NOTE n1 Called[device=d0, call=reserve, buffer=b2, answer=ok]"}
+{"seq":7,"tick":4,"event":"TIMER","node":"n1","timer":"step","line":"t=4 TIMER n1 step"}
+{"seq":8,"tick":4,"event":"NOTE","node":"n1","kind":"Called","note":"Called[device=d0, call=reserve, buffer=b3, answer=ok]","line":"t=4 NOTE n1 Called[device=d0, call=reserve, buffer=b3, answer=ok]"}
+{"seq":9,"tick":5,"event":"TIMER","node":"n1","timer":"step","line":"t=5 TIMER n1 step"}
+{"seq":10,"tick":5,"event":"NOTE","node":"n1","kind":"Called","note":"Called[device=d0, call=copy-in, buffer=b1, tensor=a, answer=ok]","line":"t=5 NOTE n1 Called[device=d0, call=copy-in, buffer=b1, tensor=a, answer=ok]"}
+{"seq":11,"tick":6,"event":"TIMER","node":"n1","timer":"step","line":"t=6 TIMER n1 step"}
+{"seq":12,"tick":6,"event":"NOTE","node":"n1","kind":"Called","note":"Called[device=d0, call=copy-in, buffer=b2, tensor=b, answer=ok]","line":"t=6 NOTE n1 Called[device=d0, call=copy-in, buffer=b2, tensor=b, answer=ok]"}
+{"seq":13,"tick":7,"event":"TIMER","node":"n1","timer":"step","line":"t=7 TIMER n1 step"}
+{"seq":14,"tick":7,"event":"NOTE","node":"n1","kind":"Struck","note":"Struck[fault=1]","line":"t=7 NOTE n1 Struck[fault=1]"}
+{"seq":15,"tick":7,"event":"NOTE","node":"n1","kind":"Called","note":"Called[device=d0, call=submit, ticket=none, makes=c, inputs=b1+b2, output=b3, answer=refused:device-error]","line":"t=7 NOTE n1 Called[device=d0, call=submit, ticket=none, makes=c, inputs=b1+b2, output=b3, answer=refused:device-error]"}
+{"seq":16,"tick":8,"event":"TIMER","node":"n1","timer":"step","line":"t=8 TIMER n1 step"}
+{"seq":17,"tick":8,"event":"NOTE","node":"n1","kind":"Called","note":"Called[device=d0, call=free, buffer=b1, answer=ok]","line":"t=8 NOTE n1 Called[device=d0, call=free, buffer=b1, answer=ok]"}
+{"seq":18,"tick":9,"event":"TIMER","node":"n1","timer":"step","line":"t=9 TIMER n1 step"}
+{"seq":19,"tick":9,"event":"NOTE","node":"n1","kind":"Called","note":"Called[device=d0, call=free, buffer=b2, answer=ok]","line":"t=9 NOTE n1 Called[device=d0, call=free, buffer=b2, answer=ok]"}
+{"seq":20,"tick":10,"event":"TIMER","node":"n1","timer":"step","line":"t=10 TIMER n1 step"}
+{"seq":21,"tick":10,"event":"NOTE","node":"n1","kind":"Called","note":"Called[device=d0, call=free, buffer=b3, answer=ok]","line":"t=10 NOTE n1 Called[device=d0, call=free, buffer=b3, answer=ok]"}
+{"seq":22,"tick":11,"event":"TIMER","node":"n1","timer":"step","line":"t=11 TIMER n1 step"}
+{"seq":23,"tick":11,"event":"NOTE","node":"n1","kind":"RunEnded","note":"RunEnded[command=1, ending=failed:no-device:device-error, quarantined=d0]","line":"t=11 NOTE n1 RunEnded[command=1, ending=failed:no-device:device-error, quarantined=d0]"}
+{"seq":24,"tick":100,"event":"INPUT","node":"n1","kind":"Order","body":"Order[command=2, line=run on d1+d2]","delivered":true,"line":"t=100 INPUT n1 Order[command=2, line=run on d1+d2]"}
+{"seq":25,"tick":100,"event":"NOTE","node":"n1","kind":"Started","note":"Started[command=2, line=run on d1+d2]","line":"t=100 NOTE n1 Started[command=2, line=run on d1+d2]"}
+{"seq":26,"tick":100,"event":"NOTE","node":"n1","kind":"Planned","note":"Planned[recovery=0, places=c@d1+d@d1+e@d1]","line":"t=100 NOTE n1 Planned[recovery=0, places=c@d1+d@d1+e@d1]"}
+{"seq":27,"tick":101,"event":"TIMER","node":"n1","timer":"step","line":"t=101 TIMER n1 step"}
+{"seq":28,"tick":101,"event":"NOTE","node":"n1","kind":"Struck","note":"Struck[fault=2]","line":"t=101 NOTE n1 Struck[fault=2]"}
+{"seq":29,"tick":101,"event":"NOTE","node":"n1","kind":"Called","note":"Called[device=d1, call=reserve, buffer=none, answer=refused:out-of-memory]","line":"t=101 NOTE n1 Called[device=d1, call=reserve, buffer=none, answer=refused:out-of-memory]"}
+{"seq":30,"tick":101,"event":"NOTE","node":"n1","kind":"Planned","note":"Planned[recovery=1, places=c@d2+d@d2+e@d2]","line":"t=101 NOTE n1 Planned[recovery=1, places=c@d2+d@d2+e@d2]"}
+{"seq":31,"tick":102,"event":"TIMER","node":"n1","timer":"step","line":"t=102 TIMER n1 step"}
+{"seq":32,"tick":102,"event":"NOTE","node":"n1","kind":"Called","note":"Called[device=d2, call=reserve, buffer=b4, answer=ok]","line":"t=102 NOTE n1 Called[device=d2, call=reserve, buffer=b4, answer=ok]"}
+{"seq":33,"tick":103,"event":"TIMER","node":"n1","timer":"step","line":"t=103 TIMER n1 step"}
+{"seq":34,"tick":103,"event":"NOTE","node":"n1","kind":"Called","note":"Called[device=d2, call=reserve, buffer=b5, answer=ok]","line":"t=103 NOTE n1 Called[device=d2, call=reserve, buffer=b5, answer=ok]"}
+{"seq":35,"tick":104,"event":"TIMER","node":"n1","timer":"step","line":"t=104 TIMER n1 step"}
+{"seq":36,"tick":104,"event":"NOTE","node":"n1","kind":"Called","note":"Called[device=d2, call=reserve, buffer=b6, answer=ok]","line":"t=104 NOTE n1 Called[device=d2, call=reserve, buffer=b6, answer=ok]"}
+{"seq":37,"tick":105,"event":"TIMER","node":"n1","timer":"step","line":"t=105 TIMER n1 step"}
+{"seq":38,"tick":105,"event":"NOTE","node":"n1","kind":"Called","note":"Called[device=d2, call=copy-in, buffer=b4, tensor=a, answer=ok]","line":"t=105 NOTE n1 Called[device=d2, call=copy-in, buffer=b4, tensor=a, answer=ok]"}
+{"seq":39,"tick":106,"event":"TIMER","node":"n1","timer":"step","line":"t=106 TIMER n1 step"}
+{"seq":40,"tick":106,"event":"NOTE","node":"n1","kind":"Called","note":"Called[device=d2, call=copy-in, buffer=b5, tensor=b, answer=ok]","line":"t=106 NOTE n1 Called[device=d2, call=copy-in, buffer=b5, tensor=b, answer=ok]"}
+{"seq":41,"tick":107,"event":"TIMER","node":"n1","timer":"step","line":"t=107 TIMER n1 step"}
+{"seq":42,"tick":107,"event":"NOTE","node":"n1","kind":"Called","note":"Called[device=d2, call=submit, ticket=t1, makes=c, inputs=b4+b5, output=b6, answer=ok]","line":"t=107 NOTE n1 Called[device=d2, call=submit, ticket=t1, makes=c, inputs=b4+b5, output=b6, answer=ok]"}
+{"seq":43,"tick":108,"event":"TIMER","node":"n1","timer":"step","line":"t=108 TIMER n1 step"}
+{"seq":44,"tick":108,"event":"NOTE","node":"n1","kind":"Finished","note":"Finished[device=d2, ticket=t1, failed=none]","line":"t=108 NOTE n1 Finished[device=d2, ticket=t1, failed=none]"}
+{"seq":45,"tick":108,"event":"NOTE","node":"n1","kind":"Called","note":"Called[device=d2, call=submit, ticket=t2, makes=d, inputs=b4, output=b5, answer=ok]","line":"t=108 NOTE n1 Called[device=d2, call=submit, ticket=t2, makes=d, inputs=b4, output=b5, answer=ok]"}
+{"seq":46,"tick":109,"event":"TIMER","node":"n1","timer":"step","line":"t=109 TIMER n1 step"}
+{"seq":47,"tick":109,"event":"NOTE","node":"n1","kind":"Finished","note":"Finished[device=d2, ticket=t2, failed=none]","line":"t=109 NOTE n1 Finished[device=d2, ticket=t2, failed=none]"}
+{"seq":48,"tick":109,"event":"NOTE","node":"n1","kind":"Called","note":"Called[device=d2, call=submit, ticket=t3, makes=e, inputs=b6+b5, output=b4, answer=ok]","line":"t=109 NOTE n1 Called[device=d2, call=submit, ticket=t3, makes=e, inputs=b6+b5, output=b4, answer=ok]"}
+{"seq":49,"tick":110,"event":"TIMER","node":"n1","timer":"step","line":"t=110 TIMER n1 step"}
+{"seq":50,"tick":110,"event":"NOTE","node":"n1","kind":"Finished","note":"Finished[device=d2, ticket=t3, failed=none]","line":"t=110 NOTE n1 Finished[device=d2, ticket=t3, failed=none]"}
+{"seq":51,"tick":110,"event":"NOTE","node":"n1","kind":"Called","note":"Called[device=d2, call=wait, ticket=t1, answer=ok]","line":"t=110 NOTE n1 Called[device=d2, call=wait, ticket=t1, answer=ok]"}
+{"seq":52,"tick":111,"event":"TIMER","node":"n1","timer":"step","line":"t=111 TIMER n1 step"}
+{"seq":53,"tick":111,"event":"NOTE","node":"n1","kind":"Called","note":"Called[device=d2, call=wait, ticket=t2, answer=ok]","line":"t=111 NOTE n1 Called[device=d2, call=wait, ticket=t2, answer=ok]"}
+{"seq":54,"tick":112,"event":"TIMER","node":"n1","timer":"step","line":"t=112 TIMER n1 step"}
+{"seq":55,"tick":112,"event":"NOTE","node":"n1","kind":"Called","note":"Called[device=d2, call=wait, ticket=t3, answer=ok]","line":"t=112 NOTE n1 Called[device=d2, call=wait, ticket=t3, answer=ok]"}
+{"seq":56,"tick":113,"event":"TIMER","node":"n1","timer":"step","line":"t=113 TIMER n1 step"}
+{"seq":57,"tick":113,"event":"NOTE","node":"n1","kind":"Called","note":"Called[device=d2, call=copy-out, buffer=b4, tensor=e, answer=ok]","line":"t=113 NOTE n1 Called[device=d2, call=copy-out, buffer=b4, tensor=e, answer=ok]"}
+{"seq":58,"tick":114,"event":"TIMER","node":"n1","timer":"step","line":"t=114 TIMER n1 step"}
+{"seq":59,"tick":114,"event":"NOTE","node":"n1","kind":"Called","note":"Called[device=d2, call=free, buffer=b4, answer=ok]","line":"t=114 NOTE n1 Called[device=d2, call=free, buffer=b4, answer=ok]"}
+{"seq":60,"tick":115,"event":"TIMER","node":"n1","timer":"step","line":"t=115 TIMER n1 step"}
+{"seq":61,"tick":115,"event":"NOTE","node":"n1","kind":"Called","note":"Called[device=d2, call=free, buffer=b6, answer=ok]","line":"t=115 NOTE n1 Called[device=d2, call=free, buffer=b6, answer=ok]"}
+{"seq":62,"tick":116,"event":"TIMER","node":"n1","timer":"step","line":"t=116 TIMER n1 step"}
+{"seq":63,"tick":116,"event":"NOTE","node":"n1","kind":"Called","note":"Called[device=d2, call=free, buffer=b5, answer=ok]","line":"t=116 NOTE n1 Called[device=d2, call=free, buffer=b5, answer=ok]"}
+{"seq":64,"tick":117,"event":"TIMER","node":"n1","timer":"step","line":"t=117 TIMER n1 step"}
+{"seq":65,"tick":117,"event":"NOTE","node":"n1","kind":"RunEnded","note":"RunEnded[command=2, ending=ok, outputs=e(a b c<a&b d<a e<c&d), report=d1:out-of-memory:excluded:c&d&e, quarantined=d0]","line":"t=117 NOTE n1 RunEnded[command=2, ending=ok, outputs=e(a b c<a&b d<a e<c&d), report=d1:out-of-memory:excluded:c&d&e, quarantined=d0]"}

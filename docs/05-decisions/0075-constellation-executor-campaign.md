@@ -3,7 +3,7 @@ title: "ADR-0075 — Phase 3, fourth campaign: Constellation's executor"
 type: adr
 status: accepted
 created: 2026-12-29
-updated: 2026-12-30
+updated: 2026-12-31
 tags: [chronos]
 ---
 
@@ -122,6 +122,8 @@ A new target in `rust/src/target/`, with the model name `constellation-exec-0a79
 | `k9` | Every fault is in the report | Not stated | T3 breaks it |
 
 Every check gets a negative control. For `k1` and `k2` the four damaged copies show how.
+
+**Changed when K1 was built** ([EXP-0108](../06-experiments/EXP-0108-constellation-executor-model.md)): `k3` also asks about several devices and about a run without a fault; `k7` also about devices in quarantine and devices that ran out of memory in the run; and `k10` is new: exit status 0 only if the run succeeded. The repaired commit is the second model name, `constellation-exec-f38e3d1`, where `k8` and `k9` are promises. "Held" for `k7` in the table is about devices that the caller did not allow. The wider `k7` fails at `0a79ab6` in rare cases, because T3 passes over an error of `free` that should exclude the device.
 
 ### Milestones
 

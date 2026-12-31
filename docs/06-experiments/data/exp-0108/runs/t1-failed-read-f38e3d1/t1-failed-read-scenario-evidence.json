@@ -1,0 +1,166 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "t1-failed-read",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "t1-failed-read-f38e3d1.json",
+      "bytes": 719,
+      "sha256": "853770d05bc1a4de7bc754701a72467a810a7cdb26565e6ffd888c79d07be3ea",
+      "text": "{\"schema\": \"chronos-scenario/1\", \"name\": \"t1-failed-read\", \"model\": \"constellation-exec-f38e3d1\", \"scenario\": \"unread\", \"seed\": 1, \"conditions\": {\"jitter\": 0, \"loss\": 0}, \"cluster\": {\"devices\": 2, \"operations\": [{\"makes\": \"c\", \"from\": [\"a\", \"b\"], \"on\": [\"d0\"]}, {\"makes\": \"d\", \"from\": [\"a\"], \"on\": [\"d1\"]}, {\"makes\": \"e\", \"from\": [\"c\", \"d\"], \"on\": [\"d1\"]}], \"outputs\": [\"e\"]}, \"horizon\": 2000, \"workload\": [{\"at\": 1, \"node\": \"n1\", \"run\": {}}], \"faults\": [{\"at\": 1, \"kind\": \"device-error\", \"device\": \"d0\", \"call\": \"copy-out\"}], \"description\": \"T1: a device fails to be read with nothing else running on it. At 0a79ab6 its memory is freed in the same run, and the documents said never. The repair changed the documents.\"}"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "t1-failed-read",
+      "model": "constellation-exec-f38e3d1",
+      "scenario": "unread",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "devices": 2,
+        "recoveries": 2,
+        "operations": [
+          {
+            "makes": "c",
+            "from": [
+              "a",
+              "b"
+            ],
+            "on": [
+              "d0",
+              "d1"
+            ]
+          },
+          {
+            "makes": "d",
+            "from": [
+              "a"
+            ],
+            "on": [
+              "d1",
+              "d0"
+            ]
+          },
+          {
+            "makes": "e",
+            "from": [
+              "c",
+              "d"
+            ],
+            "on": [
+              "d1",
+              "d0"
+            ]
+          }
+        ],
+        "outputs": [
+          "e"
+        ]
+      },
+      "horizon": 2000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "run": {
+            "devices": [
+              "d0",
+              "d1"
+            ]
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 1,
+          "kind": "device-error",
+          "device": "d0",
+          "call": "copy-out",
+          "number": 0,
+          "times": 1
+        }
+      ],
+      "description": "T1: a device fails to be read with nothing else running on it. At 0a79ab6 its memory is freed in the same run, and the documents said never. The repair changed the documents."
+    },
+    "model_source": "constellation@f38e3d111df76e4ca9e20c4e5602845df4f098de (fix-fault-and-result-reporting on 2026-12-31, not released)",
+    "randomness": "SplitMix64 keyed streams, seeded from the run's seed (ADR-0007): one for the ticks of each calculation, one for the order in which memory is freed",
+    "scheduler": "logical ticks, each one call to a device or one use of a file and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0075)"
+  },
+  "identity_sha256": "420b65674a1277082f8a95c1e93bf9cfcbd0f0cc91548e92baa10f09cf7f2304",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "t1-failed-read-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 10,
+        "passed": 8,
+        "failed": 0,
+        "not_exercised": 2,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "t1-failed-read-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "84a03c51434113d288b89bb162973d30b78214b09f4f3d8677a6a0b16de39f7e",
+        "events": 81
+      },
+      {
+        "path": "t1-failed-read-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "086c99c352fb868a4eaa7e8ae199612f95c39514cea54435520400da1ac42ad0",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "d298be315c7461c30002f94d12a43679ea6dcb3f9c2b841cebf295ca3b2c0c17",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "67ac4643f879bd9757576a5568b791b438a77abd",
+    "tree": "clean",
+    "sources": "0e31610672190653ae9badc4f72931f214a409ef94c2baffba2e4b2a496ef21e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "t1-failed-read-trace.jsonl",
+      "bytes": 12968,
+      "sha256": "84a03c51434113d288b89bb162973d30b78214b09f4f3d8677a6a0b16de39f7e"
+    },
+    {
+      "path": "t1-failed-read-invariants.json",
+      "bytes": 6087,
+      "sha256": "086c99c352fb868a4eaa7e8ae199612f95c39514cea54435520400da1ac42ad0"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "99617d455d378c23e7ace791d28a550a463588be9cb1710f616669fa901e8a2f",
+    "execution_sha256": "17837875f22e90d94e416866b6066ce2c210c315baa395f3f2fca93e93cf6c5f",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

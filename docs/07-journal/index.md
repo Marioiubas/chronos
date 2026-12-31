@@ -3,7 +3,7 @@ title: "Development journal"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-12-26
+updated: 2026-12-31
 tags: [chronos]
 ---
 
@@ -151,6 +151,7 @@ explain-back observations separately from generated code explanations.
 - [2026-12-30 — Constellation's repairs on Linux](2026-12-30-constellation-repair.md)
 - [2026-12-30 — A second request for Constellation](2026-12-30-constellation-second-request.md)
 - [2026-12-31 — Constellation's repair of T6 on Linux](2026-12-31-constellation-t6.md)
+- [2026-12-31 — A model of Constellation's executor](2026-12-31-constellation-model.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)

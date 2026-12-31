@@ -1,0 +1,81 @@
+part,damage,from,tests_that_fail_of_32
+executor,free although a device refused the wait,author,2
+executor,wait without memory is a fault at both,author,1
+executor,no wait before the host writes,author,6
+executor,a calculation waits for the slot too,author,1
+executor,old copy stays valid,author,0
+executor,nothing is given up on,author,6
+executor,reads from a faulted device,author,1
+executor,limit counts from the first,author,4
+executor,T2 stays,author,4
+executor,a device fault does not replace too little memory,author,1
+executor,too little memory at a late free is news,author,3
+executor,a fault before the start counts as a recovery,author,1
+executor,restore keeps the quarantine,author,5
+executor,no last wait at the end,author,6
+executor,wait without memory is no device fault,author,does not end
+executor,later results stay after a failed one,author,0
+executor,wait for the first user only,author,2
+executor,inputs are no users of their slot,author,6
+executor,old users stay,author,0
+executor,copies of a lost device stay,author,0
+executor,one recovery more,author,2
+executor,uses an excluded device,author,7
+executor,T2 is gone at the first commit,author,does not end
+executor,late timeout is news,author,5
+executor,late fault is not reported,author,0
+executor,restore answers for any device,author,1
+executor,free goes on after an error,author,2
+executor,what is done again is lost at the end of the run,"reviewer, first look",1
+executor,a fault after too little memory keeps the old error,"reviewer, first look",2
+device,a failed one leaves a good value,author,1
+device,calculations finish at once,author,1
+device,a hang ends a wait early,author,2
+device,work of an ended process blocks the next one,"reviewer, first look",1
+graph,a slot is used again too early,author,9
+graph,what was saved does not come first in the slots,"reviewer, first look",1
+task,T5 stays: the old result is not removed,author,2
+task,the result before the report,author,3
+task,a task ignores its devices,"reviewer, first look",1
+task,only the first output may not be infinite,"reviewer, first look",1
+task,report.tmp stays when the disk is full,"reviewer, first look",1
+check,k2 without inputs,author,1
+check,k4 when nothing is outstanding too,author,14
+check,k9 without the weak word,author,1
+check,k6 forgives what was refused before,author,1
+check,k8 without the exit status,author,2
+check,k9 without invented faults,author,1
+check,a late wait without memory is no fault,author,4
+check,k3 without the limit,author,3
+check,k6 does not ask again,author,1
+check,given-up work is news,author,6
+check,k5 forgives a missing quarantine,author,2
+check,k7 looks at the plan only,author,2
+check,k8 without the outputs,author,3
+check,k1 ignores what a result was made from,author,1
+check,k3 takes a run that never began for one that is done,author,1
+check,k6 excuses old memory only until an answer,"reviewer, first look",3
+check,k7 without too little memory,"reviewer, first look",2
+check,k3 counts devices,"reviewer, first look",3
+check,k9 does not ask which fault,"reviewer, first look",1
+check,k9 does not ask which fault at a restore,"reviewer, first look",1
+check,k10 without what cannot be written,"reviewer, first look",1
+check,k1 without late results,"reviewer, first look",1
+check,k7 looks at quarantine in the first plan only,"reviewer, second look",1
+check,k3 counts a failed free as a failed try,"reviewer, second look",1
+check,k8 forgives an old report at exit status 0,"reviewer, second look",1
+check,k10 asks for one output that can be written,"reviewer, second look",1
+check,k3 does not ask whether the work was done,"reviewer, second look",1
+check,k8 forgives every kill,"reviewer, second look",1
+check,k7 without quarantine,"reviewer, first look",1
+check,k3 is silent without a fault,"reviewer, first look",1
+check,k3 counts what failed before the first try,"reviewer, first look",1
+check,k9 does not mind a device fault too many,"reviewer, first look",1
+check,k10 is silent,"reviewer, first look",1
+check,k8 without the report,"reviewer, first look",1
+check,k1 forgets late results when a command starts,"reviewer, second look",1
+check,k3 is silent after more than two plans,"reviewer, second look",1
+check,k9 takes the error of another device,"reviewer, second look",1
+check,k8 forgives an old report after a good run,"reviewer, second look",1
+check,old work without memory counts for this run,"reviewer, second look",1
+check,every command counts as over,"reviewer, second look",1

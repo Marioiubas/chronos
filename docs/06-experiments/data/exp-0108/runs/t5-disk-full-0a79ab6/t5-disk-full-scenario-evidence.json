@@ -1,0 +1,177 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "t5-disk-full",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "t5-disk-full-0a79ab6.json",
+      "bytes": 695,
+      "sha256": "81ae48b436cfe16793329056e619ab989394a946f15421c42a840bae2adeed27",
+      "text": "{\"schema\": \"chronos-scenario/1\", \"name\": \"t5-disk-full\", \"model\": \"constellation-exec-0a79ab6\", \"scenario\": \"full\", \"seed\": 1, \"conditions\": {\"jitter\": 0, \"loss\": 0}, \"cluster\": {\"devices\": 2, \"operations\": [{\"makes\": \"c\", \"from\": [\"a\", \"b\"], \"on\": [\"d0\"]}, {\"makes\": \"d\", \"from\": [\"a\"], \"on\": [\"d1\"]}, {\"makes\": \"e\", \"from\": [\"c\", \"d\"], \"on\": [\"d1\"]}], \"outputs\": [\"e\"]}, \"horizon\": 2000, \"workload\": [{\"at\": 1, \"node\": \"n1\", \"task\": {}}, {\"at\": 100, \"node\": \"n1\", \"task\": {}}], \"faults\": [{\"at\": 100, \"kind\": \"full\", \"file\": \"result\"}], \"description\": \"T5: the disk is full when the second task writes its result. At 0a79ab6 the old result.json stays and says ok, next to an unfinished file.\"}"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "t5-disk-full",
+      "model": "constellation-exec-0a79ab6",
+      "scenario": "full",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "devices": 2,
+        "recoveries": 2,
+        "operations": [
+          {
+            "makes": "c",
+            "from": [
+              "a",
+              "b"
+            ],
+            "on": [
+              "d0",
+              "d1"
+            ]
+          },
+          {
+            "makes": "d",
+            "from": [
+              "a"
+            ],
+            "on": [
+              "d1",
+              "d0"
+            ]
+          },
+          {
+            "makes": "e",
+            "from": [
+              "c",
+              "d"
+            ],
+            "on": [
+              "d1",
+              "d0"
+            ]
+          }
+        ],
+        "outputs": [
+          "e"
+        ]
+      },
+      "horizon": 2000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "task": {
+            "devices": [
+              "d0",
+              "d1"
+            ],
+            "ready": true
+          }
+        },
+        {
+          "at": 100,
+          "node": "n1",
+          "task": {
+            "devices": [
+              "d0",
+              "d1"
+            ],
+            "ready": true
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 100,
+          "kind": "full",
+          "file": "result",
+          "number": 0,
+          "times": 1
+        }
+      ],
+      "description": "T5: the disk is full when the second task writes its result. At 0a79ab6 the old result.json stays and says ok, next to an unfinished file."
+    },
+    "model_source": "constellation@0a79ab6d9687f99741bb6ffa5a01f73dfde3a4a3 (runtime-rust on 2026-12-25, not released)",
+    "randomness": "SplitMix64 keyed streams, seeded from the run's seed (ADR-0007): one for the ticks of each calculation, one for the order in which memory is freed",
+    "scheduler": "logical ticks, each one call to a device or one use of a file and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0075)"
+  },
+  "identity_sha256": "5e345946650b8039faf814e1757dff83833dce714ba27dd3db5884344ed91faa",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "t5-disk-full-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 10,
+        "passed": 5,
+        "failed": 1,
+        "not_exercised": 4,
+        "violations": 0,
+        "hypothesis_violations": 1
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "t5-disk-full-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "9faa1082264232b634a51f9bbfc776c47af1b34c3453503baec59a0f8548b203",
+        "events": 131
+      },
+      {
+        "path": "t5-disk-full-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "b13c117e87ce625cc2144ab396059e644db10bfccbf91703501a9dd4542dda57",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "92d1b0f45750d5ddaed3a47d12b52426c30e735c2b3225c4c04b5a0d0e466c02",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "67ac4643f879bd9757576a5568b791b438a77abd",
+    "tree": "clean",
+    "sources": "0e31610672190653ae9badc4f72931f214a409ef94c2baffba2e4b2a496ef21e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "t5-disk-full-trace.jsonl",
+      "bytes": 20444,
+      "sha256": "9faa1082264232b634a51f9bbfc776c47af1b34c3453503baec59a0f8548b203"
+    },
+    {
+      "path": "t5-disk-full-invariants.json",
+      "bytes": 6208,
+      "sha256": "b13c117e87ce625cc2144ab396059e644db10bfccbf91703501a9dd4542dda57"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "99617d455d378c23e7ace791d28a550a463588be9cb1710f616669fa901e8a2f",
+    "execution_sha256": "87ae60b5298ab1986cdbca0834d42bfa0a1c4fe93d3617557b69370230d9e7a9",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

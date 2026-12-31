@@ -1,0 +1,272 @@
+//! Runs random cases on Constellation's real executor, on devices that follow a script, and on Chronos's model of it,
+//! and compares every call to every device, what each command answered, and how much memory is taken at the end.
+//! `BIN MODEL SECONDS SEED [verbose]`. The order in which memory is freed is a hash map's, so frees that follow each
+//! other are compared as a set, without their buffer.
+use chronos::constellation::{device::Kind, scenario as model, Answer, Call, Cause, Command, Ending, Note, Trouble};
+use chronos::constellation::scenario::What;
+use chronos::evidence::Json;
+use chronos::network::TraceEvent;
+use constellation_core::device::{Completion, CompletionStatus, DeviceCaps, DeviceInfo};
+use constellation_core::testing::FixedCostModel;
+use constellation_core::*;
+use std::collections::{BTreeMap, BTreeSet, HashMap, VecDeque};
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+
+struct Rng(u64);
+impl Rng {
+    fn next(&mut self) -> u64 { self.0 = self.0.wrapping_add(0x9E3779B97F4A7C15); let mut z = self.0; z = (z ^ (z >> 30)).wrapping_mul(0xBF58476D1CE4E5B9); z = (z ^ (z >> 27)).wrapping_mul(0x94D049BB133111EB); z ^ (z >> 31) }
+    fn below(&mut self, n: u64) -> u64 { self.next() % n }
+}
+
+/// A fault with how often what it names has happened.
+struct Armed { fault: model::Fault, on: bool, seen: i64 }
+#[derive(Default)]
+struct World { faults: Vec<Armed>, buffers: u64, tickets: u64, log: Vec<String>, struck: BTreeSet<usize> }
+impl World {
+    fn hit(&mut self, what: impl Fn(&What) -> bool) -> Option<(usize, What)> {
+        let mut hit = None;
+        for (i, a) in self.faults.iter_mut().enumerate() {
+            if !a.on || !what(&a.fault.what) { continue; }
+            let n = a.seen; a.seen += 1;
+            let inside = n >= a.fault.number && match a.fault.times { None => true, Some(t) => n < a.fault.number + t };
+            if hit.is_none() && inside { hit = Some((i, a.fault.what)); }
+        }
+        hit
+    }
+    fn trouble(&mut self, d: u32, k: Kind) -> Option<Trouble> {
+        let (i, w) = self.hit(|w| matches!(w, What::Device { device, call, .. } if device.0 == d && *call == k))?;
+        self.struck.insert(i);
+        match w { What::Device { trouble, .. } => Some(trouble), _ => None }
+    }
+}
+struct Work { ticket: Ticket, sub: Submission, failed: Option<Trouble>, hang: Option<(usize, Option<i64>)> }
+#[derive(Default)]
+struct Own { bufs: HashMap<u64, Vec<f32>>, q: VecDeque<Work>, done: HashMap<Ticket, (Submission, Option<Trouble>)> }
+struct Script { id: u32, info: DeviceInfo, world: Arc<Mutex<World>>, own: Mutex<Own> }
+impl Script {
+    fn new(id: u32, world: &Arc<Mutex<World>>) -> Arc<Script> {
+        let mut info = DeviceInfo::new(BackendKind::Cpu, DeviceKind::Virtual, format!("s{id}"), "script", 0);
+        info.memory_bytes = 1 << 30; info.caps = DeviceCaps::default();
+        Arc::new(Script { id, info, world: world.clone(), own: Mutex::default() })
+    }
+    fn error(&self, t: Trouble) -> Error {
+        match t {
+            Trouble::OutOfMemory => Error::OutOfMemory { device: self.info.name.clone(), requested: 0 },
+            Trouble::DeviceError => Error::device(&self.info.name, "scripted"),
+            Trouble::Timeout => Error::Timeout { device: self.info.name.clone(), after: Duration::from_millis(1) },
+        }
+    }
+    fn finish(own: &mut Own) {
+        let w = own.q.pop_front().unwrap();
+        let l = &w.sub.launches[0];
+        let lens = reference::input_lens(&l.op, l.dims);
+        let ins: Vec<Vec<f32>> = l.inputs.iter().zip(&lens).map(|(b, n)| own.bufs.get(&b.0).map_or(vec![f32::NAN; *n], |v| v[..*n].to_vec())).collect();
+        let mut out = vec![0.0; reference::output_len(&l.op, l.dims)];
+        let r: Vec<&[f32]> = ins.iter().map(|v| v.as_slice()).collect();
+        reference::execute(&l.op, l.dims, &r, &mut out).unwrap();
+        if w.failed.is_some() { out.fill(12345.0); }
+        if let Some(v) = own.bufs.get_mut(&l.output.0) { let n = out.len(); v[..n].copy_from_slice(&out); }
+        own.done.insert(w.ticket, (w.sub, w.failed));
+    }
+}
+fn ans(t: Option<Trouble>) -> String { t.map_or("ok".into(), |t| format!("refused:{}", t.word())) }
+fn floats(b: &[u8]) -> Vec<f32> { b.chunks(4).map(|c| f32::from_le_bytes(c.try_into().unwrap())).collect() }
+impl Device for Script {
+    fn info(&self) -> &DeviceInfo { &self.info }
+    fn alloc(&self, bytes: u64) -> Result<BufferHandle> {
+        let mut w = self.world.lock().unwrap(); let t = w.trouble(self.id, Kind::Reserve);
+        w.log.push(format!("reserve d{} {}", self.id, ans(t)));
+        if let Some(t) = t { return Err(self.error(t)); }
+        w.buffers += 1; let b = w.buffers;
+        self.own.lock().unwrap().bufs.insert(b, vec![f32::NAN; bytes.div_ceil(4) as usize]);
+        Ok(BufferHandle(b))
+    }
+    fn free(&self, b: BufferHandle) -> Result<()> {
+        let mut w = self.world.lock().unwrap(); let t = w.trouble(self.id, Kind::Free);
+        w.log.push(format!("free d{} {}", self.id, ans(t)));
+        if let Some(t) = t { return Err(self.error(t)); }
+        if self.own.lock().unwrap().bufs.remove(&b.0).is_none() { w.log.push(format!("free d{} UNKNOWN", self.id)); }
+        Ok(())
+    }
+    fn write(&self, b: BufferHandle, o: u64, d: &[u8]) -> Result<()> {
+        let mut w = self.world.lock().unwrap(); let t = w.trouble(self.id, Kind::CopyIn);
+        w.log.push(format!("copy-in d{} b{} {}", self.id, b.0, ans(t)));
+        let mut own = self.own.lock().unwrap(); let v = own.bufs.get_mut(&b.0).unwrap();
+        if let Some(t) = t { v.fill(7777.0); return Err(self.error(t)); }
+        assert_eq!(o, 0); let f = floats(d); v[..f.len()].copy_from_slice(&f); Ok(())
+    }
+    fn read(&self, b: BufferHandle, o: u64, d: &mut [u8]) -> Result<()> {
+        let mut w = self.world.lock().unwrap(); let t = w.trouble(self.id, Kind::CopyOut);
+        w.log.push(format!("copy-out d{} b{} {}", self.id, b.0, ans(t)));
+        if let Some(t) = t { d.fill(1); return Err(self.error(t)); }
+        assert_eq!(o, 0); let own = self.own.lock().unwrap(); let v = &own.bufs[&b.0];
+        for (c, x) in d.chunks_mut(4).zip(v) { c.copy_from_slice(&x.to_le_bytes()); } Ok(())
+    }
+    fn submit(&self, s: Submission) -> Result<Ticket> {
+        let mut w = self.world.lock().unwrap(); let t = w.trouble(self.id, Kind::Submit);
+        assert_eq!(s.launches.len(), 1); let l = &s.launches[0];
+        let ins: Vec<String> = l.inputs.iter().map(|b| format!("b{}", b.0)).collect();
+        w.log.push(format!("submit d{} {} -> b{} {}", self.id, ins.join("+"), l.output.0, ans(t)));
+        if let Some(t) = t { return Err(self.error(t)); }
+        w.tickets += 1; let ticket = Ticket(w.tickets);
+        let failed = w.trouble(self.id, Kind::Work);
+        let hang = match w.hit(|x| matches!(x, What::Hang { device, .. } if device.0 == self.id)) { Some((i, What::Hang { waits, .. })) => Some((i, waits)), _ => None };
+        self.own.lock().unwrap().q.push_back(Work { ticket, sub: s, failed, hang }); Ok(ticket)
+    }
+    fn wait(&self, t: Ticket, _: Duration) -> Result<Completion> {
+        let mut w = self.world.lock().unwrap(); let r = w.trouble(self.id, Kind::Wait);
+        if let Some(r) = r { w.log.push(format!("wait d{} t{} {}", self.id, t.0, ans(Some(r)))); return Err(self.error(r)); }
+        let mut own = self.own.lock().unwrap();
+        // As late as it can: only what this wait has to wait for.
+        while own.q.iter().any(|x| x.ticket == t) {
+            let front = own.q.front_mut().unwrap();
+            if let Some((i, waits)) = front.hang {
+                front.hang = match waits { None => Some((i, None)), Some(1) => None, Some(n) => Some((i, Some(n - 1))) };
+                w.struck.insert(i);
+                w.log.push(format!("wait d{} t{} refused:timeout", self.id, t.0));
+                return Err(self.error(Trouble::Timeout));
+            }
+            Script::finish(&mut own);
+        }
+        let Some((s, failed)) = own.done.remove(&t) else { w.log.push(format!("wait d{} t{} UNKNOWN", self.id, t.0)); return Err(Error::InvalidArgument("unknown".into())); };
+        w.log.push(format!("wait d{} t{} {}", self.id, t.0, failed.map_or("ok".into(), |f| format!("failed:{}", f.word()))));
+        let status = match failed { None => CompletionStatus::Ok, Some(f) => CompletionStatus::Failed(self.error(f)) };
+        Ok(Completion::new(t, s.generation, status, None, 1e-6))
+    }
+    fn synchronize(&self) -> Result<()> { self.world.lock().unwrap().log.push(format!("synchronize d{}", self.id)); Ok(()) }
+    fn abandon(&self, t: Ticket) { self.world.lock().unwrap().log.push(format!("abandon d{} t{}", self.id, t.0)); }
+}
+
+/// Frees that follow each other, in one order.
+fn normal(log: &[String]) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new(); let mut frees: Vec<String> = Vec::new();
+    for l in log { if l.starts_with("free") { frees.push(l.clone()); } else { frees.sort(); out.append(&mut frees); out.push(l.clone()); } }
+    frees.sort(); out.append(&mut frees); out
+}
+fn word_of(e: &str) -> &'static str { if e.contains("scripted") { "device-error" } else if e.contains("memory") { "out-of-memory" } else if e.contains("time") { "timeout" } else { "?" } }
+fn list<T: ToString>(v: impl IntoIterator<Item = T>) -> String { let v: Vec<String> = v.into_iter().map(|x| x.to_string()).collect(); if v.is_empty() { "none".into() } else { v.join("+") } }
+
+/// The lines of the model, and whether a replacement went where the real planner would not put it.
+fn modelled(scenario: &model::ExecScenario) -> (Vec<String>, bool, model::ExecRun) {
+    let run = model::run(scenario).unwrap_or_else(|e| panic!("model: {e:?} {}", scenario.resolved().compact()));
+    let mut mine: Vec<String> = vec![]; let mut other_place = false; let mut allowed: Vec<u32> = vec![]; let mut bad: BTreeSet<u32> = BTreeSet::new(); let mut q: BTreeSet<u32> = BTreeSet::new(); let mut plans = 0;
+        for e in run.network.trace() { let TraceEvent::Observed(_, _, note) = e else { continue }; match note {
+            Note::Started { command, .. } => { plans = 0; bad.clear(); if let Command::Run { devices: v } = &scenario.workload[*command as usize - 1].line { let v: Vec<u32> = v.iter().map(|d| d.0).collect(); allowed = v.iter().copied().filter(|d| !q.contains(d)).collect(); } mine.push(format!("--- {command}")); }
+            Note::Planned { places, .. } => { plans += 1; let low = allowed.iter().find(|d| !bad.contains(d));
+                // The real planner forgets the pins after a fault, and then takes the first device for all.
+                if plans > 1 && places.iter().any(|(_, d)| Some(&d.0) != low) { other_place = true; } }
+            Note::Called { device, call, answer } => { let d = device; if *answer != Answer::Ok { bad.insert(d.0); } mine.push(match call {
+                Call::Reserve { .. } => format!("reserve {d} {answer}"), Call::CopyIn { buffer, .. } => format!("copy-in {d} {buffer} {answer}"), Call::CopyOut { buffer, .. } => format!("copy-out {d} {buffer} {answer}"),
+                Call::Submit { inputs, output, .. } => format!("submit {d} {} -> {output} {answer}", list(inputs)), Call::Wait { ticket } => format!("wait {d} {ticket} {answer}"), Call::Free { .. } => format!("free {d} {answer}"), Call::Abandon { ticket } => format!("abandon {d} {ticket}") }); }
+            Note::RunEnded { ending, quarantined, .. } => { q = quarantined.iter().map(|d| d.0).collect(); let e = match ending { Ending::Ran { report, .. } => { let mut v: Vec<String> = report.iter().map(|x| x.to_string()).collect(); v.sort(); format!("ok {}", list(v)) }, Ending::Failed(Cause::TooManyRecoveries(t)) => format!("failed {}", t.word()), Ending::Failed(Cause::NoDevice(None)) => "failed no-device".into(), Ending::Failed(Cause::NoDevice(Some(t))) => format!("failed no-device {}", t.word()) };
+                mine.push(format!("ended {e} quarantined {}", list(quarantined))); }
+            Note::Restored { failed, quarantined, .. } => { q = quarantined.iter().map(|d| d.0).collect(); mine.push(format!("restored {} quarantined {}", failed.map_or("none", Trouble::word), list(quarantined))); }
+            _ => {} } }
+        let taken = run.report.to_json().compact(); let taken = taken.split("\"buffers_taken_at_the_end\":").nth(1).unwrap().split(|c: char| !c.is_ascii_digit()).next().unwrap().to_string();
+        mine.push(format!("memory {taken}"));
+    (mine, other_place, run)
+}
+
+/// The lines of the real executor for the same scenario, how many wrong results it gave, and how many faults struck.
+fn real(scenario: &model::ExecScenario) -> (Vec<String>, usize, usize) {
+    let nd = scenario.devices as u32; let graph = &scenario.graph;
+    let mut g = GraphBuilder::new(); let mut ids: Vec<TensorId> = vec![];
+    for t in 0..graph.inputs { ids.push(g.input(&graph.tensors[t], Shape::matrix(4, 4)).unwrap()); }
+    for (i, o) in graph.operations.iter().enumerate() { let x = ids[o.from[0]]; assert!(!o.infinite && o.makes == ids.len());
+        let made = match o.from.len() { 1 => g.scale(x, 0.5 + i as f32 * 0.1), 2 => g.add(x, ids[o.from[1]]), _ => panic!("at most two inputs") }.unwrap(); ids.push(made); }
+    for t in &graph.returns { g.output(ids[*t]).unwrap(); }
+    let g = g.build().unwrap();
+    let inputs: HostTensors = g.inputs.iter().map(|&t| (t, reference::test_data(16, 11 + t.0 as u64))).collect();
+    let want = reference::run_graph(&g, &inputs).unwrap();
+        let world = Arc::new(Mutex::new(World { faults: scenario.faults.iter().map(|f| Armed { fault: *f, on: false, seen: 0 }).collect(), ..World::default() }));
+        let devs: Vec<Arc<Script>> = (0..nd).map(|i| Script::new(i, &world)).collect();
+        let mut cfg = RuntimeConfig::default(); cfg.executor.timeout = Duration::from_millis(1); cfg.executor.drain_timeout = Duration::from_millis(1); cfg.executor.max_recoveries = scenario.recoveries as u32;
+        let rt = Runtime::from_devices(devs.iter().map(|d| d.clone() as Arc<dyn Device>).collect(), vec![], cfg).unwrap();
+        // Nothing costs anything: operations go in their order, and a tie goes to the first device.
+        rt.set_cost_model(Box::new(FixedCostModel { per_unit: BTreeMap::new(), default_per_unit: 0.0, launch: 0.0, sync: 0.0, move_bandwidth: f64::INFINITY, move_latency: 0.0, rel_std: 0.0 }));
+        let push = |s: String| world.lock().unwrap().log.push(s); let mut wrong = 0;
+        for (i, work) in scenario.workload.iter().enumerate() { let at = &work.at; push(format!("--- {}", i + 1));
+            for f in &mut world.lock().unwrap().faults { f.on |= f.fault.at <= *at; }
+            let quarantined = || list(rt.quarantined().iter().map(|d| format!("d{}", d.0)));
+            match &work.line { Command::Task { .. } => panic!("a task is a process"), Command::Restore { device } => { let d = &device.0; let e = rt.restore(DeviceId(*d)); push(format!("restored {} quarantined {}", e.err().map_or("none", |e| word_of(&e.to_string())), quarantined())); }
+                Command::Run { devices } => { let v: Vec<u32> = devices.iter().map(|d| d.0).collect(); let q0 = rt.quarantined(); let usable = |d: u32| v.contains(&d) && !q0.contains(&DeviceId(d));
+                    // A pin on a device that is not usable goes to the first one, as the scenario says.
+                    let first = (0..nd).find(|d| usable(*d)); let pinned = first.map_or(BTreeMap::new(), |first| g.nodes.iter().zip(scenario.graph.operations.iter().map(|o| &o.on)).map(|(n, p)| (n.id, DeviceId(p.iter().map(|d| d.0).find(|d| usable(*d)).unwrap_or(first)))).collect());
+                    let res = rt.run_with(&g, &inputs, &RunOptions { pinned, devices: Some(v.iter().map(|d| DeviceId(*d)).collect()), ..Default::default() });
+                    let e = match &res { Ok(x) => { if want.iter().any(|(t, w)| x.outputs.get(t) != Some(w)) { wrong += 1; }
+                            format!("ok {}", { let mut v: Vec<String> = x.report.faults.iter().map(|f| format!("d{}:{}:{}:{}", f.device.0, word_of(&f.error), if f.sticky { "quarantined" } else { "excluded" }, { let l: Vec<String> = f.reexecuted.iter().map(|n| graph.tensors[graph.inputs + n.0 as usize].clone()).collect(); if l.is_empty() { "none".into() } else { l.join("&") } })).collect(); v.sort(); list(v) }) }
+                        Err(Error::NoDevices(m)) => { let w = word_of(m); if w == "?" { "failed no-device".into() } else { format!("failed no-device {w}") } } Err(e) => format!("failed {}", word_of(&e.to_string())) };
+                    push(format!("ended {e} quarantined {}", quarantined())); } } }
+        let live: usize = devs.iter().map(|d| d.own.lock().unwrap().bufs.len()).sum(); push(format!("memory {live}"));
+        let (theirs, hits) = { let w = world.lock().unwrap(); (w.log.clone(), w.struck.len()) }; 
+    (theirs, wrong, hits)
+}
+
+/// `BIN files MODEL FILE...`: the scenario files, on the model and on the real executor.
+fn files() {
+    let a: Vec<String> = std::env::args().skip(2).collect(); let version = chronos::constellation::Version::named(&a[0]).unwrap();
+    for f in &a[1..] { let mut s = model::ExecScenario::from_json(&Json::parse(&std::fs::read_to_string(f).unwrap()).unwrap()).unwrap(); s.version = version;
+        let (mine, other, run) = modelled(&s); let (theirs, wrong, hits) = real(&s); assert!(!other); let k1 = run.report.checks[0].violations.len();
+        println!("== {} on {}: {} lines, {hits} of {} faults struck, {wrong} wrong results; {}", s.name, a[0], theirs.len(), s.faults.len(), if normal(&mine) == normal(&theirs) && (wrong > 0) == (k1 > 0) { "the same" } else { "DIFFERENT" });
+        if let Ok(file) = std::env::var("DUMP") { use std::io::Write; let line = format!("{{\"scenario\":{},\"real\":{}}}", s.resolved().compact(), Json::str(normal(&theirs).join("; ")).compact());
+            writeln!(std::fs::OpenOptions::new().create(true).append(true).open(file).unwrap(), "{line}").unwrap(); }
+        if std::env::var("LINES").is_ok() { for l in &theirs { println!("   {l}"); } } }
+}
+
+fn main() {
+    if std::env::args().nth(1).as_deref() == Some("files") { return files(); }
+    let a: Vec<String> = std::env::args().collect();
+    let (name, secs, seed) = (&a[1], a[2].parse::<u64>().unwrap(), a[3].parse::<u64>().unwrap()); let verbose = a.len() > 4;
+    let mut r = Rng(seed); let t0 = Instant::now();
+    let (mut cases, mut commands, mut calls, mut struck, mut skipped, mut differ, mut faulty) = (0u64, 0u64, 0u64, 0u64, 0u64, 0u64, 0u64);
+    let mut shapes: BTreeSet<(String, String)> = BTreeSet::new(); let mut kept = 0;
+    let mut fails: BTreeMap<String, u64> = BTreeMap::new(); let mut ends: BTreeMap<String, u64> = BTreeMap::new();
+    while t0.elapsed() < Duration::from_secs(secs) {
+        // The graph: each operation has one or two inputs, from the last few tensors.
+        let ops = 1 + r.below(9) as usize; let nd = 2 + r.below(2) as u32;
+        let mut names: Vec<String> = vec!["a".into(), "b".into()]; let mut from: Vec<Vec<usize>> = vec![]; let mut used = vec![false; 2];
+        for i in 0..ops { let k = names.len() as u64; let lo = k.saturating_sub(5); let x = (lo + r.below(k - lo)) as usize; let y = (lo + r.below(k - lo)) as usize;
+            let f = if r.below(3) == 0 { vec![x] } else { vec![x, y] }; for t in &f { used[*t] = true; } from.push(f); names.push(format!("t{i}")); used.push(false); }
+        let outs: Vec<usize> = (2..names.len()).filter(|t| !used[*t] || *t + 1 == names.len() || r.below(6) == 0).collect();
+        let pins: Vec<u32> = if r.below(4) == 0 { let p = r.below(nd as u64) as u32; vec![p; ops] } else { (0..ops).map(|_| r.below(nd as u64) as u32).collect() };
+        let recoveries = if r.below(4) == 0 { r.below(2) as i64 } else { 2 };
+        // The commands and the faults.
+        let n = 1 + r.below(6) as usize; let dev = |d: u32| Json::str(format!("d{d}")); let mut work = vec![]; 
+        for i in 0..n { let at = 1 + 1000 * i as i64; let line = if i > 0 && r.below(3) == 0 { let d = r.below(nd as u64) as u32; ("restore", Json::object([("device", dev(d))])) } else {
+                let mut v: Vec<u32> = (0..nd).filter(|_| r.below(5) > 0).collect(); if v.is_empty() { v = (0..nd).collect(); }
+                ("run", Json::object([("devices", Json::Array(v.iter().map(|d| dev(*d)).collect()))])) };
+            work.push(Json::object([("at", Json::int(at)), ("node", Json::str("n1")), line])); }
+        let mut faults = vec![];
+        for _ in 0..r.below(5) { let k = r.below(8); let at = Json::int(1 + 1000 * r.below(n as u64) as i64); let mut f = vec![("at", at)]; let d = dev(r.below(nd as u64) as u32);
+            if k == 7 { f.push(("kind", Json::str("hang"))); if r.below(3) > 0 { f.push(("waits", Json::int(1 + r.below(4) as i64))); } }
+            else { let t = [Trouble::OutOfMemory, Trouble::DeviceError, Trouble::DeviceError, Trouble::Timeout][r.below(if k == 3 { 3 } else { 4 }) as usize]; f.push(("kind", Json::str(t.word()))); f.push(("call", Json::str(Kind::ALL[k as usize].word()))); }
+            f.push(("device", d)); f.push(("number", Json::int(r.below(6) as i64))); match r.below(4) { 0 => f.push(("stays", Json::Bool(true))), 1 => f.push(("times", Json::int(2))), _ => {} }
+            faults.push(Json::Object(f.into_iter().map(|(k, v)| (k.to_string(), v)).collect())); }
+        let opsj = (0..ops).map(|i| Json::object([("makes", Json::str(&names[2 + i])), ("from", Json::Array(from[i].iter().map(|t| Json::str(&names[*t])).collect())), ("on", Json::Array(vec![dev(pins[i])]))])).collect();
+        let json = Json::object([("schema", Json::str("chronos-scenario/1")), ("name", Json::str("compare")), ("model", Json::str(name)), ("scenario", Json::str("compare")), ("seed", Json::int(r.below(1000) as i64)),
+            ("conditions", Json::object([("jitter", Json::int(r.below(4) as i64)), ("loss", Json::int(0))])),
+            ("cluster", Json::object([("devices", Json::int(nd as i64)), ("recoveries", Json::int(recoveries)), ("operations", Json::Array(opsj)), ("outputs", Json::Array(outs.iter().map(|t| Json::str(&names[*t])).collect()))])),
+            ("horizon", Json::int(100_000)), ("workload", Json::Array(work)), ("faults", Json::Array(faults))]);
+        let scenario = model::ExecScenario::from_json(&json).unwrap_or_else(|e| panic!("{e:?} {}", json.compact()));
+        let (mine, other_place, run) = modelled(&scenario);
+        cases += 1;
+        if other_place { skipped += 1; continue; }
+        let (theirs, wrong, hits) = real(&scenario); commands += scenario.workload.len() as u64; calls += theirs.iter().filter(|l| l.contains(" d") && !l.starts_with("ended") && !l.starts_with("restored")).count() as u64;
+        struck += hits as u64; if hits > 0 { faulty += 1; }
+        let k1 = run.report.checks.iter().find(|c| c.id.starts_with("k1")).unwrap().violations.len();
+        for c in &run.report.checks { if !c.violations.is_empty() { let n = fails.entry(c.id.to_string()).or_default(); *n += 1; if std::env::var("SHOW").is_ok_and(|v| c.id.starts_with(&v)) && scenario.faults.len() <= 9 && *n < 40 { println!("{} :: {}", c.violations[0].message, json.compact()); } } }
+        for l in &theirs { if l.starts_with("ended") { *ends.entry(l.split_whitespace().take(if l.contains("failed") { 3 } else { 2 }).collect::<Vec<_>>().join(" ")).or_default() += 1; } }
+        let (m, t) = (normal(&mine), normal(&theirs));
+        // DUMP=FILE keeps the cases that show something no earlier one did: a line without its numbers next to the line before.
+        if let Ok(file) = std::env::var("DUMP") { let bare = |s: &String| -> String { s.chars().filter(|c| !c.is_ascii_digit()).collect() };
+            let new = t.windows(2).filter(|w| shapes.insert((bare(&w[0]), bare(&w[1])))).count();
+            if (new >= 1 || std::env::var("ALL").is_ok()) && t.len() < 260 && scenario.faults.len() >= 1 && hits > 0 { use std::io::Write; let line = Json::object([("scenario", json.clone()), ("real", Json::Array(t.iter().map(Json::str).collect()))]);
+                writeln!(std::fs::OpenOptions::new().create(true).append(true).open(&file).unwrap(), "{}", line.compact()).unwrap(); kept += 1; } }
+        if m != t || (wrong > 0) != (k1 > 0) { differ += 1;
+            if verbose || differ <= 2 { println!("DIFFERS wrong={wrong} k1={k1}: {}", json.compact()); let at = m.iter().zip(&t).position(|(a, b)| a != b).unwrap_or(m.len().min(t.len()));
+                for i in at.saturating_sub(12)..(at + 6) { println!("   {:60} | {}", m.get(i).map_or("", |s| s), t.get(i).map_or("", |s| s)); } if verbose { return; } } }
+    }
+    println!("{name}: {cases} cases, {skipped} left out (another placement), {faulty} of the others with a fault that struck ({struck} faults), {commands} commands, {calls} calls; {differ} differ");
+    println!("  kept {kept}"); println!("  the model's checks that fail: {fails:?}"); println!("  how runs ended: {ends:?}");
+}

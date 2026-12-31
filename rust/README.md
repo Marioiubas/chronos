@@ -149,6 +149,25 @@ the same if the same went into them. It is a simulated result, not NeuralSurgeon
 ([EXP-0096](../docs/06-experiments/EXP-0096-neuralsurgeon-run-record-model.md)). A harness in NeuralSurgeon runs the real program in the same scenarios
 ([EXP-0100](../docs/06-experiments/EXP-0100-neuralsurgeon-harness.md)).
 
+## The Constellation executor model (ADR-0075)
+
+```sh
+rust/target/release/chronos scenario rust/scenarios/constellation/t3-free-fails.json build/c     # 1: a failed free that nobody is told
+rust/target/release/chronos scenario rust/scenarios/constellation/no-fault.json build/c          # 0: no check fails
+rust/target/release/chronos predict rust/scenarios/constellation/t3-free-fails.json build/c runs=1 model=constellation-exec-f38e3d1
+```
+
+A scenario file with `"model": "constellation-exec-0a79ab6"` runs a model of Constellation's executor, the part that sends each operation to
+a device and plans again when one fails, as read from its source at `0a79ab6` (`crates/constellation-core/`), and of the files that its task
+program writes. `constellation-exec-f38e3d1` is the same after the repair of T1 to T6. A step is one call to a device or one write of a file.
+The workload is `run`, `restore` and `task`. The faults are `out-of-memory`, `device-error` and `hang` at a named call to a named device, and `full` and `kill` for a task.
+
+- **`on` names the devices of an operation:** the first is where it is planned, the others are for the plans after a fault. Without it the order is `d0`, `d1` and so on, and a short list is completed in that order.
+- **If two faults name the same call, the first in the file strikes.**
+- **There is no arithmetic, no cost and no time.** A tensor's value is a list of what it was made from, and the placement is given.
+
+It is a simulated result, not Constellation's code ([EXP-0108](../docs/06-experiments/EXP-0108-constellation-executor-model.md)).
+
 ## The ComputeMesh 1.2.1 model (IntelligenceOS I3)
 
 ```sh

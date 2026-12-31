@@ -1,0 +1,39 @@
+Random cases: SECONDS 60, SEED 41 at f38e3d1 and 42 at 0a79ab6, last version of the model.
+constellation-exec-f38e3d1: 24630 cases, 1001 left out (another placement), 11209 of the others with a fault that struck (16914 faults), 82293 commands, 1681833 calls; 0 differ
+  kept 0
+  the model's checks that fail: {"k4-left-alone-after-a-fault": 3}
+  how runs ended: {"ended failed device-error": 876, "ended failed no-device": 6570, "ended failed out-of-memory": 543, "ended failed timeout": 673, "ended ok": 54118}
+constellation-exec-0a79ab6: 24794 cases, 1243 left out (another placement), 11219 of the others with a fault that struck (16820 faults), 82347 commands, 1684396 calls; 0 differ
+  kept 0
+  the model's checks that fail: {"k2-no-memory-in-use": 157, "k4-left-alone-after-a-fault": 7291, "k5-quarantine-is-for-faults": 2032, "k6-memory-comes-back": 1377, "k9-every-fault-is-told": 2006}
+  how runs ended: {"ended failed device-error": 888, "ended failed no-device": 5932, "ended failed out-of-memory": 543, "ended failed timeout": 667, "ended ok": 54590}
+
+Scenario files without a task:
+== allowed-device-only on constellation-exec-f38e3d1: 30 lines, 2 of 2 faults struck, 0 wrong results; the same
+== both-devices-fail on constellation-exec-f38e3d1: 25 lines, 2 of 2 faults struck, 0 wrong results; the same
+== hangs-for-ever on constellation-exec-f38e3d1: 114 lines, 1 of 1 faults struck, 0 wrong results; the same
+== late-result on constellation-exec-f38e3d1: 84 lines, 1 of 1 faults struck, 0 wrong results; the same
+== no-fault-crowded on constellation-exec-f38e3d1: 103 lines, 0 of 0 faults struck, 0 wrong results; the same
+== no-fault on constellation-exec-f38e3d1: 72 lines, 0 of 0 faults struck, 0 wrong results; the same
+== old-work-still-out on constellation-exec-f38e3d1: 72 lines, 2 of 2 faults struck, 0 wrong results; the same
+== t1-failed-read on constellation-exec-f38e3d1: 38 lines, 1 of 1 faults struck, 0 wrong results; the same
+== t1-refused-calculation on constellation-exec-f38e3d1: 33 lines, 1 of 1 faults struck, 0 wrong results; the same
+== t2-two-without-memory on constellation-exec-f38e3d1: 60 lines, 1 of 1 faults struck, 0 wrong results; the same
+== t3-free-fails on constellation-exec-f38e3d1: 45 lines, 1 of 1 faults struck, 0 wrong results; the same
+== t6-restore-fails-again on constellation-exec-f38e3d1: 60 lines, 2 of 2 faults struck, 0 wrong results; the same
+== t6-wait-fails-again on constellation-exec-f38e3d1: 57 lines, 2 of 2 faults struck, 0 wrong results; the same
+== wait-without-memory on constellation-exec-f38e3d1: 36 lines, 1 of 1 faults struck, 0 wrong results; the same
+== allowed-device-only on constellation-exec-0a79ab6: 30 lines, 2 of 2 faults struck, 0 wrong results; the same
+== both-devices-fail on constellation-exec-0a79ab6: 25 lines, 2 of 2 faults struck, 0 wrong results; the same
+== hangs-for-ever on constellation-exec-0a79ab6: 114 lines, 1 of 1 faults struck, 0 wrong results; the same
+== late-result on constellation-exec-0a79ab6: 84 lines, 1 of 1 faults struck, 0 wrong results; the same
+== no-fault-crowded on constellation-exec-0a79ab6: 103 lines, 0 of 0 faults struck, 0 wrong results; the same
+== no-fault on constellation-exec-0a79ab6: 72 lines, 0 of 0 faults struck, 0 wrong results; the same
+== old-work-still-out on constellation-exec-0a79ab6: 72 lines, 2 of 2 faults struck, 0 wrong results; the same
+== t1-failed-read on constellation-exec-0a79ab6: 38 lines, 1 of 1 faults struck, 0 wrong results; the same
+== t1-refused-calculation on constellation-exec-0a79ab6: 33 lines, 1 of 1 faults struck, 0 wrong results; the same
+== t2-two-without-memory on constellation-exec-0a79ab6: 50 lines, 1 of 1 faults struck, 0 wrong results; the same
+== t3-free-fails on constellation-exec-0a79ab6: 53 lines, 1 of 1 faults struck, 0 wrong results; the same
+== t6-restore-fails-again on constellation-exec-0a79ab6: 68 lines, 2 of 2 faults struck, 0 wrong results; the same
+== t6-wait-fails-again on constellation-exec-0a79ab6: 75 lines, 2 of 2 faults struck, 0 wrong results; the same
+== wait-without-memory on constellation-exec-0a79ab6: 40 lines, 1 of 1 faults struck, 0 wrong results; the same

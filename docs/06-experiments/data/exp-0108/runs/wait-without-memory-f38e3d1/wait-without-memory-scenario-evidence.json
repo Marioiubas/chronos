@@ -1,0 +1,166 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "wait-without-memory",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "wait-without-memory-f38e3d1.json",
+      "bytes": 704,
+      "sha256": "35d14a0c95535d99ee07bb37786dc181662d4792387602d9f4cc1acb8e789ff4",
+      "text": "{\"schema\": \"chronos-scenario/1\", \"name\": \"wait-without-memory\", \"model\": \"constellation-exec-f38e3d1\", \"scenario\": \"unknown\", \"seed\": 1, \"conditions\": {\"jitter\": 0, \"loss\": 0}, \"cluster\": {\"devices\": 2, \"operations\": [{\"makes\": \"c\", \"from\": [\"a\", \"b\"], \"on\": [\"d0\"]}, {\"makes\": \"d\", \"from\": [\"a\"], \"on\": [\"d1\"]}, {\"makes\": \"e\", \"from\": [\"c\", \"d\"], \"on\": [\"d1\"]}], \"outputs\": [\"e\"]}, \"horizon\": 2000, \"workload\": [{\"at\": 1, \"node\": \"n1\", \"run\": {}}], \"faults\": [{\"at\": 1, \"kind\": \"out-of-memory\", \"device\": \"d0\", \"call\": \"wait\", \"stays\": true}], \"description\": \"Found with T2: the wait itself reports too little memory, so nobody knows whether the calculation still runs. At 0a79ab6 its memory is freed.\"}"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "wait-without-memory",
+      "model": "constellation-exec-f38e3d1",
+      "scenario": "unknown",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "devices": 2,
+        "recoveries": 2,
+        "operations": [
+          {
+            "makes": "c",
+            "from": [
+              "a",
+              "b"
+            ],
+            "on": [
+              "d0",
+              "d1"
+            ]
+          },
+          {
+            "makes": "d",
+            "from": [
+              "a"
+            ],
+            "on": [
+              "d1",
+              "d0"
+            ]
+          },
+          {
+            "makes": "e",
+            "from": [
+              "c",
+              "d"
+            ],
+            "on": [
+              "d1",
+              "d0"
+            ]
+          }
+        ],
+        "outputs": [
+          "e"
+        ]
+      },
+      "horizon": 2000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "run": {
+            "devices": [
+              "d0",
+              "d1"
+            ]
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 1,
+          "kind": "out-of-memory",
+          "device": "d0",
+          "call": "wait",
+          "number": 0,
+          "stays": true
+        }
+      ],
+      "description": "Found with T2: the wait itself reports too little memory, so nobody knows whether the calculation still runs. At 0a79ab6 its memory is freed."
+    },
+    "model_source": "constellation@f38e3d111df76e4ca9e20c4e5602845df4f098de (fix-fault-and-result-reporting on 2026-12-31, not released)",
+    "randomness": "SplitMix64 keyed streams, seeded from the run's seed (ADR-0007): one for the ticks of each calculation, one for the order in which memory is freed",
+    "scheduler": "logical ticks, each one call to a device or one use of a file and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0075)"
+  },
+  "identity_sha256": "4d3c5db938192ac3cd21935a8b1e360deff148b407ecc2c68eed151920a6c561",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "wait-without-memory-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 10,
+        "passed": 8,
+        "failed": 0,
+        "not_exercised": 2,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "wait-without-memory-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "b9edbae4082baadadfa5009a1f8d79e9f3d9dff77826633641200c962ce6c4da",
+        "events": 77
+      },
+      {
+        "path": "wait-without-memory-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "f3de8b3343ff0c44276298dccebe450c39873d763603a372cee272bada3c3cb9",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "32f48f29b459caac47bbcfc9e6914a115532716dd7e8e2481939d5e8eac59aff",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "67ac4643f879bd9757576a5568b791b438a77abd",
+    "tree": "clean",
+    "sources": "0e31610672190653ae9badc4f72931f214a409ef94c2baffba2e4b2a496ef21e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "wait-without-memory-trace.jsonl",
+      "bytes": 12415,
+      "sha256": "b9edbae4082baadadfa5009a1f8d79e9f3d9dff77826633641200c962ce6c4da"
+    },
+    {
+      "path": "wait-without-memory-invariants.json",
+      "bytes": 6093,
+      "sha256": "f3de8b3343ff0c44276298dccebe450c39873d763603a372cee272bada3c3cb9"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "99617d455d378c23e7ace791d28a550a463588be9cb1710f616669fa901e8a2f",
+    "execution_sha256": "6e6d8eaf6cedc2660390b5138d73d75aff2ac90ac5cc96b96f5307e2646e6a70",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

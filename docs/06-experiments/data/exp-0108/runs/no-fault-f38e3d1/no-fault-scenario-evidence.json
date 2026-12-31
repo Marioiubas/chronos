@@ -1,0 +1,183 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "no-fault",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "no-fault-f38e3d1.json",
+      "bytes": 696,
+      "sha256": "0894b3628586530db9116012b02dd8e183e89abf125652f7648716916ef04e38",
+      "text": "{\"schema\": \"chronos-scenario/1\", \"name\": \"no-fault\", \"model\": \"constellation-exec-f38e3d1\", \"scenario\": \"quiet\", \"seed\": 1, \"conditions\": {\"jitter\": 3, \"loss\": 0}, \"cluster\": {\"devices\": 2, \"operations\": [{\"makes\": \"c\", \"from\": [\"a\", \"b\"], \"on\": [\"d0\"]}, {\"makes\": \"d\", \"from\": [\"a\"], \"on\": [\"d1\"]}, {\"makes\": \"e\", \"from\": [\"c\", \"d\"], \"on\": [\"d1\"]}], \"outputs\": [\"e\"]}, \"horizon\": 2000, \"workload\": [{\"at\": 1, \"node\": \"n1\", \"run\": {}}, {\"at\": 100, \"node\": \"n1\", \"run\": {\"devices\": [\"d1\"]}}, {\"at\": 200, \"node\": \"n1\", \"restore\": {\"device\": \"d0\"}}, {\"at\": 300, \"node\": \"n1\", \"run\": {}}], \"faults\": [], \"description\": \"No fault: two devices share the work, then one does it alone, then both again.\"}"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "no-fault",
+      "model": "constellation-exec-f38e3d1",
+      "scenario": "quiet",
+      "seed": 1,
+      "conditions": {
+        "jitter": 3,
+        "loss": 0
+      },
+      "cluster": {
+        "devices": 2,
+        "recoveries": 2,
+        "operations": [
+          {
+            "makes": "c",
+            "from": [
+              "a",
+              "b"
+            ],
+            "on": [
+              "d0",
+              "d1"
+            ]
+          },
+          {
+            "makes": "d",
+            "from": [
+              "a"
+            ],
+            "on": [
+              "d1",
+              "d0"
+            ]
+          },
+          {
+            "makes": "e",
+            "from": [
+              "c",
+              "d"
+            ],
+            "on": [
+              "d1",
+              "d0"
+            ]
+          }
+        ],
+        "outputs": [
+          "e"
+        ]
+      },
+      "horizon": 2000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "run": {
+            "devices": [
+              "d0",
+              "d1"
+            ]
+          }
+        },
+        {
+          "at": 100,
+          "node": "n1",
+          "run": {
+            "devices": [
+              "d1"
+            ]
+          }
+        },
+        {
+          "at": 200,
+          "node": "n1",
+          "restore": {
+            "device": "d0"
+          }
+        },
+        {
+          "at": 300,
+          "node": "n1",
+          "run": {
+            "devices": [
+              "d0",
+              "d1"
+            ]
+          }
+        }
+      ],
+      "faults": [],
+      "description": "No fault: two devices share the work, then one does it alone, then both again."
+    },
+    "model_source": "constellation@f38e3d111df76e4ca9e20c4e5602845df4f098de (fix-fault-and-result-reporting on 2026-12-31, not released)",
+    "randomness": "SplitMix64 keyed streams, seeded from the run's seed (ADR-0007): one for the ticks of each calculation, one for the order in which memory is freed",
+    "scheduler": "logical ticks, each one call to a device or one use of a file and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0075)"
+  },
+  "identity_sha256": "e5f8b56589536defdab89a26a8619715168fefbba5534d287c3fc14269eb8ba0",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "no-fault-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 10,
+        "passed": 4,
+        "failed": 0,
+        "not_exercised": 6,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "no-fault-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "2fab6ff6b43388cdfe60de1e4b057086a5f678c744be6ede9179ee75de115743",
+        "events": 154
+      },
+      {
+        "path": "no-fault-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "a7031df60a647d488ed13410edbdfe5923e25fb6fb0e991229dbfc75d8f0f7b6",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "4383600dbb928908afaf8cd8d2a77b646e26b3c4a8e65a72d4df7645a1fa20ea",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "67ac4643f879bd9757576a5568b791b438a77abd",
+    "tree": "clean",
+    "sources": "0e31610672190653ae9badc4f72931f214a409ef94c2baffba2e4b2a496ef21e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "no-fault-trace.jsonl",
+      "bytes": 24924,
+      "sha256": "2fab6ff6b43388cdfe60de1e4b057086a5f678c744be6ede9179ee75de115743"
+    },
+    {
+      "path": "no-fault-invariants.json",
+      "bytes": 6116,
+      "sha256": "a7031df60a647d488ed13410edbdfe5923e25fb6fb0e991229dbfc75d8f0f7b6"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "99617d455d378c23e7ace791d28a550a463588be9cb1710f616669fa901e8a2f",
+    "execution_sha256": "53aa48d6beba398892f40a10cf3bd2cf25af082d9ab8f1a802e1c2d62ccf8ec7",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

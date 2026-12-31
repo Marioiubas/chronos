@@ -1,0 +1,186 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "allowed-device-only",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "allowed-device-only-f38e3d1.json",
+      "bytes": 792,
+      "sha256": "8f1cde1e44986e7c8ef5056e04835d4f312c0c0c4782dd638ebcdcbf1f898544",
+      "text": "{\"schema\": \"chronos-scenario/1\", \"name\": \"allowed-device-only\", \"model\": \"constellation-exec-f38e3d1\", \"scenario\": \"fenced\", \"seed\": 1, \"conditions\": {\"jitter\": 0, \"loss\": 0}, \"cluster\": {\"devices\": 3, \"operations\": [{\"makes\": \"c\", \"from\": [\"a\", \"b\"], \"on\": [\"d0\"]}, {\"makes\": \"d\", \"from\": [\"a\"], \"on\": [\"d1\"]}, {\"makes\": \"e\", \"from\": [\"c\", \"d\"], \"on\": [\"d1\"]}], \"outputs\": [\"e\"]}, \"horizon\": 2000, \"workload\": [{\"at\": 1, \"node\": \"n1\", \"run\": {\"devices\": [\"d0\"]}}, {\"at\": 100, \"node\": \"n1\", \"run\": {\"devices\": [\"d1\", \"d2\"]}}], \"faults\": [{\"at\": 1, \"kind\": \"device-error\", \"device\": \"d0\", \"call\": \"submit\"}, {\"at\": 100, \"kind\": \"out-of-memory\", \"device\": \"d1\", \"call\": \"reserve\"}], \"description\": \"A run may use one device and fails with it; the next may use two and goes on with the second.\"}"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "allowed-device-only",
+      "model": "constellation-exec-f38e3d1",
+      "scenario": "fenced",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "devices": 3,
+        "recoveries": 2,
+        "operations": [
+          {
+            "makes": "c",
+            "from": [
+              "a",
+              "b"
+            ],
+            "on": [
+              "d0",
+              "d1",
+              "d2"
+            ]
+          },
+          {
+            "makes": "d",
+            "from": [
+              "a"
+            ],
+            "on": [
+              "d1",
+              "d0",
+              "d2"
+            ]
+          },
+          {
+            "makes": "e",
+            "from": [
+              "c",
+              "d"
+            ],
+            "on": [
+              "d1",
+              "d0",
+              "d2"
+            ]
+          }
+        ],
+        "outputs": [
+          "e"
+        ]
+      },
+      "horizon": 2000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "run": {
+            "devices": [
+              "d0"
+            ]
+          }
+        },
+        {
+          "at": 100,
+          "node": "n1",
+          "run": {
+            "devices": [
+              "d1",
+              "d2"
+            ]
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 1,
+          "kind": "device-error",
+          "device": "d0",
+          "call": "submit",
+          "number": 0,
+          "times": 1
+        },
+        {
+          "at": 100,
+          "kind": "out-of-memory",
+          "device": "d1",
+          "call": "reserve",
+          "number": 0,
+          "times": 1
+        }
+      ],
+      "description": "A run may use one device and fails with it; the next may use two and goes on with the second."
+    },
+    "model_source": "constellation@f38e3d111df76e4ca9e20c4e5602845df4f098de (fix-fault-and-result-reporting on 2026-12-31, not released)",
+    "randomness": "SplitMix64 keyed streams, seeded from the run's seed (ADR-0007): one for the ticks of each calculation, one for the order in which memory is freed",
+    "scheduler": "logical ticks, each one call to a device or one use of a file and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0075)"
+  },
+  "identity_sha256": "349388951a29eab0c104983cb6997169d40c2eada30ba157cb619b499fd8a76a",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "allowed-device-only-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 10,
+        "passed": 8,
+        "failed": 0,
+        "not_exercised": 2,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "allowed-device-only-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "63469a7b639638b9c282eca55c274fc1264ef4415bc50236d6adfdddfbe2f832",
+        "events": 66
+      },
+      {
+        "path": "allowed-device-only-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "7cc7d059cab8eaba9212bdd04d92d0448ddca53fbcadc863fa135ea62c89e390",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "4cee4911d3fc3cd1aa307a97209a6e4fd4ec6fc7b685703133e6c69c11d21e7c",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "67ac4643f879bd9757576a5568b791b438a77abd",
+    "tree": "clean",
+    "sources": "0e31610672190653ae9badc4f72931f214a409ef94c2baffba2e4b2a496ef21e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "allowed-device-only-trace.jsonl",
+      "bytes": 10907,
+      "sha256": "63469a7b639638b9c282eca55c274fc1264ef4415bc50236d6adfdddfbe2f832"
+    },
+    {
+      "path": "allowed-device-only-invariants.json",
+      "bytes": 6092,
+      "sha256": "7cc7d059cab8eaba9212bdd04d92d0448ddca53fbcadc863fa135ea62c89e390"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "99617d455d378c23e7ace791d28a550a463588be9cb1710f616669fa901e8a2f",
+    "execution_sha256": "ce1b7235bc8cf5bb505233cbdda64ad6d4ad7dc056ad0dc1bf58bfa756260142",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

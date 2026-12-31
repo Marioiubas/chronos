@@ -1,0 +1,173 @@
+{
+  "schema": "chronos-invariants/1",
+  "evidence_class": "simulated result",
+  "name": "old-work-still-out",
+  "model": "constellation-exec-0a79ab6",
+  "model_source": "constellation@0a79ab6d9687f99741bb6ffa5a01f73dfde3a4a3 (runtime-rust on 2026-12-25, not released)",
+  "scenario": "behind",
+  "seed": 1,
+  "trace_sha256": "f7a08d73dce7145d469b75acf64ab273bb23bdc0e1a3f4dbc10c878ac5a2cea2",
+  "verdict": "fail",
+  "summary": {
+    "checks": 10,
+    "passed": 7,
+    "failed": 1,
+    "not_exercised": 2,
+    "violations": 1,
+    "hypothesis_violations": 0
+  },
+  "checks": [
+    {
+      "id": "k1-same-result",
+      "kind": "invariant",
+      "title": "A run that succeeds returns what an undisturbed run returns, and uses no late result",
+      "status": "pass",
+      "observations": 2,
+      "observed_from": [
+        "Called",
+        "RunEnded"
+      ],
+      "violations": []
+    },
+    {
+      "id": "k2-no-memory-in-use",
+      "kind": "invariant",
+      "title": "No memory is written, read or freed while unfinished work may use it",
+      "status": "pass",
+      "observations": 28,
+      "observed_from": [
+        "Called"
+      ],
+      "violations": []
+    },
+    {
+      "id": "k3-another-device-does-it",
+      "kind": "invariant",
+      "title": "If another device can do the work, or it is done, the run succeeds, up to the limit of recoveries",
+      "status": "pass",
+      "observations": 4,
+      "observed_from": [
+        "Called",
+        "RunEnded"
+      ],
+      "violations": []
+    },
+    {
+      "id": "k4-left-alone-after-a-fault",
+      "kind": "invariant",
+      "title": "After a device fault, the device is not freed or written again in that run",
+      "status": "fail",
+      "observations": 5,
+      "observed_from": [
+        "Called"
+      ],
+      "violations": [
+        {
+          "tick": 229,
+          "node": "n1",
+          "rule": "k4-left-alone-after-a-fault",
+          "message": "t=229 n1: d0 had a device fault in this run, and then b12 was freed on it"
+        }
+      ]
+    },
+    {
+      "id": "k5-quarantine-is-for-faults",
+      "kind": "invariant",
+      "title": "A device is in quarantine if and only if it had a device fault, until it is restored",
+      "status": "pass",
+      "observations": 3,
+      "observed_from": [
+        "Called",
+        "RunEnded",
+        "Restored"
+      ],
+      "violations": []
+    },
+    {
+      "id": "k6-memory-comes-back",
+      "kind": "invariant",
+      "title": "Memory is free again once no work can use it",
+      "status": "pass",
+      "observations": 3,
+      "observed_from": [
+        "Called",
+        "RunEnded",
+        "Restored"
+      ],
+      "violations": []
+    },
+    {
+      "id": "k7-only-allowed-devices",
+      "kind": "invariant",
+      "title": "A run uses only devices that the caller allowed, that are not in quarantine, and that did not run out of memory in it",
+      "status": "pass",
+      "observations": 2,
+      "observed_from": [
+        "Planned",
+        "Called"
+      ],
+      "violations": []
+    },
+    {
+      "id": "k8-ok-file-is-this-run",
+      "kind": "hypothesis",
+      "title": "A result file that says ok belongs to this task and holds its outputs, the exit status agrees with it, and no report of an earlier task stays",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "RunEnded",
+        "Renamed",
+        "Exited",
+        "Killed"
+      ],
+      "violations": []
+    },
+    {
+      "id": "k9-every-fault-is-told",
+      "kind": "hypothesis",
+      "title": "Every fault is in the report of its run, or in the answer of the restore",
+      "status": "pass",
+      "observations": 2,
+      "observed_from": [
+        "Called",
+        "RunEnded",
+        "Restored"
+      ],
+      "violations": []
+    },
+    {
+      "id": "k10-exit-status-0-means-success",
+      "kind": "invariant",
+      "title": "A task ends with exit status 0 only if its run succeeded",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "RunEnded",
+        "Exited"
+      ],
+      "violations": []
+    }
+  ],
+  "measurements": {
+    "commands_not_over": 0,
+    "runs_that_succeeded": 2,
+    "runs_that_failed": 0,
+    "plans_after_a_fault": 2,
+    "device_calls": 65,
+    "buffers_taken_at_the_end": 3,
+    "faults_in_the_file": 2,
+    "faults_that_struck": 2
+  },
+  "limitations": [
+    "One finite seeded run of a simulation: evidence about this run, not a proof for all runs.",
+    "The model is a reading of Constellation's source at one commit, not its code; a failure here is a reason to read and test the real code, not a finding about it.",
+    "A device here is a list of memory and a queue. Nothing here says how a real GPU or its driver behaves, before or after a fault.",
+    "A tick is one step. Ticks give an order; they are no lengths of time, and nothing here says how fast or how likely anything is.",
+    "The placement is given in the file. Costs, planning, admission and calibration are not modeled, nor the arithmetic: a tensor's value is the list of what it was made from. All tensors have one size. That an infinite value makes all that is made from it infinite is a rule of this model.",
+    "Operations are submitted in the order of the file, also after a fault, where the real planner may choose another order. Of the real report, only the faults and what is done again are modeled, not its counters and plans.",
+    "Not modeled: errors that are neither too little memory nor a device's fault, several threads on one runtime, a copy that never returns, and calculations that are slower than the time a wait allows without hanging.",
+    "A task is killed only between its steps. A kill during its run has the effect of one right before its next step, because the run touches no file. Losing power is not modeled.",
+    "No check looks at these: a copy of what a failed calculation left behind, unless the result is wrong; a device that a report names twice; and a report that is missing when an output is infinite.",
+    "A not_exercised check had nothing to examine in this run; it is not a pass. A hypothesis is reported but does not decide the verdict."
+  ]
+}

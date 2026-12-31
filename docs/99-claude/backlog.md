@@ -3,7 +3,7 @@ title: "Scoped development backlog"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-12-29
+updated: 2026-12-31
 tags: [chronos]
 ---
 
@@ -599,8 +599,9 @@ plans record.
           - [x] Constellation's repair, and its test on Linux ([EXP-0106](../06-experiments/EXP-0106-constellation-repair-linux.md)). T6 is reported to the owner.
           - [x] A [second request](../06-experiments/constellation-second-repair-request.md) for T6, with three tests that fail and a guard.
           - [x] Constellation's repair of T6, and its test on Linux ([EXP-0107](../06-experiments/EXP-0107-constellation-t6-linux.md)).
-          - [ ] The owner merges Constellation's pull request 2.
-          - [ ] K1, the model, before and after the repair. Best after the owner has merged the repair, so that the pin is the merged commit.
+          - [x] The owner merged Constellation's pull request 2: `b899cec`, with the files of `f38e3d1`.
+          - [x] K1, the model, before and after the repair ([EXP-0108](../06-experiments/EXP-0108-constellation-executor-model.md)), corrected after an [AI review](../06-experiments/ai-review-constellation-model.md).
+          - [ ] T7, a gap in Constellation's documents that is not dangerous: its maintainer decides.
           - [ ] K2 needs write access to Constellation.
         - [ ] On the owner's word: in the comparison, count a predicted measurement that is missing, and a check that is `not_observable`, as a gap. The review of the NeuralSurgeon runs found that both are passed over in silence. It concerns every campaign, so an addition to ADR-0074 comes first.
         - [ ] The owner decides whether the Chronos repository stays public.

@@ -1,0 +1,191 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "t6-restore-fails-again",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "t6-restore-fails-again-f38e3d1.json",
+      "bytes": 830,
+      "sha256": "0d7ca9aa930a13a5e1e251d696e5904751f39b251b278d719c0cb1b25928e2c9",
+      "text": "{\"schema\": \"chronos-scenario/1\", \"name\": \"t6-restore-fails-again\", \"model\": \"constellation-exec-f38e3d1\", \"scenario\": \"relapsed\", \"seed\": 1, \"conditions\": {\"jitter\": 0, \"loss\": 0}, \"cluster\": {\"devices\": 2, \"operations\": [{\"makes\": \"c\", \"from\": [\"a\", \"b\"], \"on\": [\"d0\"]}, {\"makes\": \"d\", \"from\": [\"a\"], \"on\": [\"d1\"]}, {\"makes\": \"e\", \"from\": [\"c\", \"d\"], \"on\": [\"d1\"]}], \"outputs\": [\"e\"]}, \"horizon\": 2000, \"workload\": [{\"at\": 1, \"node\": \"n1\", \"run\": {}}, {\"at\": 100, \"node\": \"n1\", \"restore\": {\"device\": \"d0\"}}, {\"at\": 200, \"node\": \"n1\", \"run\": {}}], \"faults\": [{\"at\": 1, \"kind\": \"hang\", \"device\": \"d0\", \"waits\": 2}, {\"at\": 100, \"kind\": \"device-error\", \"device\": \"d0\", \"call\": \"free\"}], \"description\": \"T6: a device fails again while a restore frees what it had kept. At 0a79ab6 the restore answers ok, and the memory is forgotten.\"}"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "t6-restore-fails-again",
+      "model": "constellation-exec-f38e3d1",
+      "scenario": "relapsed",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "devices": 2,
+        "recoveries": 2,
+        "operations": [
+          {
+            "makes": "c",
+            "from": [
+              "a",
+              "b"
+            ],
+            "on": [
+              "d0",
+              "d1"
+            ]
+          },
+          {
+            "makes": "d",
+            "from": [
+              "a"
+            ],
+            "on": [
+              "d1",
+              "d0"
+            ]
+          },
+          {
+            "makes": "e",
+            "from": [
+              "c",
+              "d"
+            ],
+            "on": [
+              "d1",
+              "d0"
+            ]
+          }
+        ],
+        "outputs": [
+          "e"
+        ]
+      },
+      "horizon": 2000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "run": {
+            "devices": [
+              "d0",
+              "d1"
+            ]
+          }
+        },
+        {
+          "at": 100,
+          "node": "n1",
+          "restore": {
+            "device": "d0"
+          }
+        },
+        {
+          "at": 200,
+          "node": "n1",
+          "run": {
+            "devices": [
+              "d0",
+              "d1"
+            ]
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 1,
+          "kind": "hang",
+          "device": "d0",
+          "waits": 2,
+          "number": 0,
+          "times": 1
+        },
+        {
+          "at": 100,
+          "kind": "device-error",
+          "device": "d0",
+          "call": "free",
+          "number": 0,
+          "times": 1
+        }
+      ],
+      "description": "T6: a device fails again while a restore frees what it had kept. At 0a79ab6 the restore answers ok, and the memory is forgotten."
+    },
+    "model_source": "constellation@f38e3d111df76e4ca9e20c4e5602845df4f098de (fix-fault-and-result-reporting on 2026-12-31, not released)",
+    "randomness": "SplitMix64 keyed streams, seeded from the run's seed (ADR-0007): one for the ticks of each calculation, one for the order in which memory is freed",
+    "scheduler": "logical ticks, each one call to a device or one use of a file and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0075)"
+  },
+  "identity_sha256": "64c7aed637fdccf30495c5fdc471211a61df31f424b678141952360eed6d0603",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "t6-restore-fails-again-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 10,
+        "passed": 8,
+        "failed": 0,
+        "not_exercised": 2,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "t6-restore-fails-again-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "81a2a1cc6e9abfb1685110832450710d5bc40e50533545004b27d81b19de7ebb",
+        "events": 130
+      },
+      {
+        "path": "t6-restore-fails-again-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "15b2d10d769cea95e166ee62e5e6d158ab2487af1cf00ff562ff2ed2dfcbf8ab",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "4d960c60033064fe44cddc420619596ba1971be1d82b648c45fd4c095d9aeca3",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "67ac4643f879bd9757576a5568b791b438a77abd",
+    "tree": "clean",
+    "sources": "0e31610672190653ae9badc4f72931f214a409ef94c2baffba2e4b2a496ef21e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "t6-restore-fails-again-trace.jsonl",
+      "bytes": 20946,
+      "sha256": "81a2a1cc6e9abfb1685110832450710d5bc40e50533545004b27d81b19de7ebb"
+    },
+    {
+      "path": "t6-restore-fails-again-invariants.json",
+      "bytes": 6097,
+      "sha256": "15b2d10d769cea95e166ee62e5e6d158ab2487af1cf00ff562ff2ed2dfcbf8ab"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "99617d455d378c23e7ace791d28a550a463588be9cb1710f616669fa901e8a2f",
+    "execution_sha256": "3b5cb0a9a4a59ff8aa99de6c8563d82fb7795fd09dd381f62a81e6508fe84db6",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

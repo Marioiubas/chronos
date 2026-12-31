@@ -3,13 +3,21 @@ title: "Current session handoff"
 type: reference
 status: verified
 created: 2026-10-17
-updated: 2026-12-30
+updated: 2026-12-31
 tags: [chronos]
 ---
 
 # Current session handoff
 
-## Latest (2026-12-31, all of Constellation's repairs hold)
+## Latest (2026-12-31, the model of Constellation's executor)
+
+- **K1 is done** ([EXP-0108](../06-experiments/EXP-0108-constellation-executor-model.md)): `constellation-exec-0a79ab6` and `constellation-exec-f38e3d1`, in `rust/src/constellation/`. They stay as recorded; another commit is another name.
+- **The owner merged the repair:** `runtime-rust` is `b899cec`, with the same files as `f38e3d1`. The pin stays `f38e3d1`.
+- **T7 is for the maintainer:** at `f38e3d1` a device that still has old work out gets a run's memory freed in that run. Not dangerous; the scenario is `old-work-still-out`.
+- **Next, on the owner's word: K2,** the harness as a draft pull request in Constellation. It needs write access there. It should also compare the files of a task, which K1 did not, and refuse a run where `commands_not_over` is not 0.
+- **To test the model fast,** build only `rust/src/constellation/` in a small crate against the built library. Several full builds at once run out of memory.
+
+## Before (2026-12-31, all of Constellation's repairs hold)
 
 - **T1 to T6 are repaired at `f38e3d1`** and hold on Linux ([EXP-0106](../06-experiments/EXP-0106-constellation-repair-linux.md), [EXP-0107](../06-experiments/EXP-0107-constellation-t6-linux.md)). It is [Marioiubas/constellation-phase0#2](https://github.com/Marioiubas/constellation-phase0/pull/2). The owner merges it into `runtime-rust` when its CI is green.
 - **Then, on the owner's word: K1.** Two model names, `0a79ab6` and the merged commit. If a merge commit has the same files as `f38e3d1`, the tests count for it; check that with `git diff`. Checks `k4`, `k5`, `k6` and `k9` must say what counts at later tries, and a `wait` that fails is one more fault to model.

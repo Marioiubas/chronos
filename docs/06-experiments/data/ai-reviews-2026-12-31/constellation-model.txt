@@ -1,0 +1,161 @@
+# Review of `constellation-exec-0a79ab6` / `constellation-exec-f38e3d1`
+
+**Result:** I found no difference between the executor model and the real executor. The errors are in the checks: one false alarm on an invariant, and several broken promises that no check notices. There are also gaps in the tests and leniencies in the reader.
+
+**Paths**
+- `M/` = `/home/user/chronos/rust/src/constellation/`
+- `S/` = `/tmp/claude-0/s/881417319849/scratchpad/review-k1/scn/` (my scenario files)
+- `W/` = `/tmp/claude-0/s/881417319849/scratchpad/review-k1/`
+- `C@x` = the clone `/home/user/marioiubas/constellation-phase0` at commit x. "ARCH" = its `docs/runtime/ARCHITECTURE.md`.
+
+**The files changed while I worked.** `M/check.rs` lost the `w.device == device &&` condition in `memory_in_use`. `M/tests.rs` gained `a_fault_before_the_start_is_no_recovery` and `a_host_that_does_not_wait_reads_something_else`. I took both into my copy and reran the test suite and the unnoticed damages. The hand traces and scenarios of findings 1 to 6 ran on the earlier `check.rs`; I did not repeat them. `check.rs` line numbers are correct in both versions.
+
+## Findings, most serious first
+
+**1. `k6` (invariant) fails where nothing is broken, at `f38e3d1`. Ran it.**
+- **Cause:** `M/check.rs:355-358` removes the device from `now.refused` at any answered `wait`. `settled` (`:573-583`) then demands that all memory taken earlier is free.
+- **Promise:** ARCH@f38e3d1:394 says `OutOfMemory` from `free` keeps the buffer for a later try, and at the later tries nobody is told. Older leftovers are retried only at the start of a run and on restore. The end-of-run `drain` (`executor/run.rs:534`) handles only `ctx.deferred`.
+- **Reproduce:** `S/k6-kept-memory.json`, with fault `{"at":1,"kind":"out-of-memory","device":"d0","call":"free","times":3}` and three runs.
+  - Run 2 tries `free b3` at its start and is refused.
+  - It then uses d0 normally, a wait answers ok, and the run ends.
+  - The verdict is **fail**: "b1, b2, b3 on d0 … was not freed". Run 3 frees them, as documented.
+- **Frequency:** 7 of 4,000 and 75 of 30,000 of my random scenarios. I looked at the 7 and all have this pattern. The real executor makes the same calls in them.
+- **Why the tests miss it:** I read this only. They use `times` 1, 2 or unlimited here.
+
+**2. No check notices a run that uses a device still in quarantine from an earlier run. Ran it.**
+- **Promise:** "Quarantine is sticky across runs until `Runtime::restore`" (ARCH@f38e3d1:350, @0a79ab6:349).
+- **Cause:** `k7` compares only with `allowed` (`M/check.rs:311, 329`). `k4` looks only at this run's faults (`:396`). `k5` looks only at the list that is returned. `now.before` is there and is not used for this.
+- **Reproduce:** the trace `hung()` from `control_tests.rs`, then run 2 planned and executed on D0, ending with quarantined `[D0]`. At `f38e3d1` no check fails. At `0a79ab6` only the `k4` failure of run 1 (T1) appears.
+- **Note:** removing the filter at `M/executor.rs:121` is noticed by the tests, but only through expected outcomes and real call streams.
+
+**3. No check notices a device that ran out of memory and is used again in the same run. Ran it.**
+- **Promise:** both documents say the device is excluded for the rest of that run.
+- **Cause:** `k4` acts only when `troubled == true` (`M/check.rs:396`).
+- **Reproduce:** a trace with `reserve` on D0 answered out-of-memory, then `planned(1, D0)`, D0 does everything, run ok. Every check is silent at both versions.
+
+**4. `k3` is silent in cases where success is promised. Ran it.**
+- **(a) A run that fails with no fault at all.** The condition `!troubled.is_empty()` (`M/check.rs:468`) skips it. Two traces pass every check at both versions:
+  - run 2 ends `NoDevice(None)` with both devices healthy;
+  - a run ends `TooManyRecoveries` without any fault.
+- **(b) It counts devices, not recoveries** (`:467`, `few = troubled.len() <= recoveries`). In these two files the run succeeds, but `k3` says `not_exercised`, so a failure there would go unnoticed:
+  - `S/two-in-one-recovery.json`: two devices fail in one recovery, limit 1, a third is healthy.
+  - `S/late-no-recoveries.json`: a late fault before the start, limit 0. ARCH@f38e3d1:384 says this "does not count as a recovery".
+- The new test `a_fault_before_the_start_is_no_recovery` covers the model here, not the check.
+- The ADR's `k3` row says "If **one** device faults". The title in the code (`:48`) says "If devices fail". The two should agree.
+
+**5. `k9` (invariant at `f38e3d1`) does not check which fault the report names. Ran it.**
+- **Promise:** "that event names the device fault" (ARCH@f38e3d1:387, and again in the out-of-memory paragraph).
+- **Cause:** `M/check.rs:510-517` looks only at `sticky`, and only in one direction.
+- **Both of these pass:**
+  - a device timed out, and the report says `out-of-memory, quarantined`;
+  - a device was only out of memory, and the report says quarantined.
+- **Consequence:** I changed `note_fault` (`M/executor.rs:407`) to set `sticky` and keep the old error, which is what the repair fixed. **All tests pass**, although 28 of 4,000 random scenarios then differ from the real program.
+
+**6. `k8`: a wrong kind and a gap. Ran it.**
+- **(a) Kind at `0a79ab6`.** ARCH@0a79ab6:445 promises "exits 0 only if the run succeeded", and the ADR table says the exit status is promised. `k8` is one check with `promised: [false, true]` (`M/check.rs:53`). A trace with a failed run and exit status 0 is therefore only a *hypothesis* failure at `0a79ab6`, and the verdict stays pass. The promised half needs its own check.
+- **(b) Stale report.** ARCH@f38e3d1:484 promises that an earlier `report.txt` is removed too. A trace where task 2 exits 1 and task 1's `report.txt` stays passes every check. A leftover `report.tmp` is not checked either; I found no written promise about that.
+
+**7. `k1` cannot see its own justification being broken. Ran it.**
+- The ADR justifies `k1` with "Late results are never used".
+- A trace that reads d0's buffer after the late completion of abandoned work and returns the value passes every check at `f38e3d1`, because the value is equal. At `0a79ab6` only `k4` fails, for the free.
+- Either check it (no `copy-out` from a device after its device fault) or state it as a limitation.
+
+**8. A small accepted file can run practically for ever. Ran it.**
+- `undisturbed` (`M/check.rs:149-161`) recurses without remembering results. `from` may repeat a tensor and has no length limit (`M/scenario.rs:301-310`).
+- `S/chain-three.json` has 20 operations, each `from: [x, x, x]`. I stopped it after 60 s of full CPU.
+- 16 operations with two repeats took 31 ms.
+- The horizon and event budget do not help, because the time is spent in the checker.
+
+**9. The reader accepts files whose meaning is unclear. Ran (a) to (e); (f) read only.** All of these end with verdict pass at `f38e3d1`.
+- **(a)** `full` and `kill` faults in a scenario without tasks: they can never strike (`S/full-in-a-run.json`).
+- **(b)** Faults whose `at` is after the last command, or whose `number` is never reached (same file: 4 faults, 0 struck). Only the measurement `faults_that_struck` shows it.
+- **(c)** Two faults on the same call: the first in the file wins and the second silently never strikes (`S/same-fault-twice.json`).
+- **(d)** A missing `on` means d0, d1, … (`M/scenario.rs:326-328`). A partial `on` is extended with all other devices, so an operation "on d0" can run on d1.
+- **(e)** A horizon that cuts a run: outcome `running`, verdict **pass**. `k2` passes and everything else is not exercised (`S/short-horizon.json`, horizon 8).
+- **(f)** An empty workload is accepted.
+- `resolved` lost nothing that I found (read only).
+
+**10. Statements that are wrong or missing. Read only.**
+- `M/mod.rs:119`: "An infinite one makes all that is made from it infinite too" is not true of real operations, for example relu of −inf. It is a model rule that is not in the source, and `LIMITATIONS` does not name it.
+- `LIMITATIONS` (`M/scenario.rs:44`) does not say that after a recovery the model dispatches in file order. The real scheduler plans again and may order differently. "The placement is given" does not cover order.
+- It also does not say that `stale_rejected`, `abandoned`, `replans` and `replan_maps` are missing from the modelled report.
+- `M/mod.rs:59` names the branch `fix-fault-and-result-reporting`. In this clone no branch contains `f38e3d1`, so I could not confirm the name.
+- `M/tests.rs:3` says `real-calls-*.jsonl` is what the real executor did. No harness or description of how it was made is in the repository, so a reader cannot repeat it.
+
+## Question 1: the model against the source
+I wrote my own harness, independent of the author's. It uses the real `constellation-core` of both commits, a scripted `Device`, and one hook in `Scheduler::plan` that gives the placement from the file.
+
+- **Compared:** 34,000 random scenarios per commit. They had 2–3 devices, 1–10 operations including unused ones, 1–3 outputs, 1–6 runs and restores, 0–5 faults of every device kind with `times` 1–4 or unlimited, and recoveries 0–3.
+- **Result:** **68,000 of 68,000 identical** in every call and answer, buffer and ticket numbers, endings, reports, quarantine lists and memory left.
+- **Not covered by it:**
+  - the order of frees within a group (sorted before comparing, because it is a hash map order);
+  - tensor values;
+  - more than two inputs per operation;
+  - tasks.
+- **Task steps, file order and exit statuses:** compared by reading only, at both commits. No difference found.
+- **`k4` failures at `f38e3d1`** (old work still out): 3 of 4,000 and 23 of 30,000. The real executor makes the same calls, so the scenario `old-work-still-out` describes real behaviour.
+
+## Question 3: damages
+I tried 37 (25 in the model, 12 in the checks), using one switch in a copy. The undamaged copy passes all tests.
+
+**Unnoticed, and the behaviour really is wrong:**
+
+| Damage | Shown by |
+|---|---|
+| `note_fault` keeps the old error (Repaired) | 28 of 4,000 differ from the real program |
+| `drain` drops the `again` list when a device fault replaces out-of-memory | `S/again-kept.json`: `c&d&e` becomes `none` |
+| The infinite-output check fails the task only if the *first* output is infinite | `S/task-second-infinite.json`: exit 0 instead of 1. `k8` sees it, but no test has the case |
+| A task ignores its `devices` | `S/task-one-device.json`: exit 0 instead of 1. `k7` sees it, but no test has the case |
+| `report.tmp` stays when the disk is full for the report (Repaired) | `S/task-full-report.json` |
+| `Machine::forget` does nothing, so an old process's hung work blocks the next task | `S/task-hang-then-task.json`: task 2 then times out on d0 |
+| Slot order ignores `starts_from` | 4 of 4,000 differ, at each version |
+
+**Unnoticed at first, noticed now:** counting a late replan as a recovery. The new test catches it. My random scenarios did not.
+
+**Unnoticed but harmless:**
+- A failed completion invalidates only its own copy. This is equivalent, because nothing is read from a faulted device.
+- The checker does not take over the told quarantine list. By reading, that only repeats messages.
+
+**Noticed, model (16):**
+- quarantine filter dropped
+- "done again" list put on the first event
+- rebind without waiting
+- failed `free` not deferring the rest
+- restore keeping quarantine during clear-up
+- recovery limit off by one
+- restore returning another device's error
+- late events of other devices dropped
+- late out-of-memory of a wait ignored
+- late timeout counted as a fault
+- reading from out-of-memory devices
+- out-of-memory not excluding
+- `report.txt` not cleared
+- the last matching fault wins
+- `at` ignored
+- the last use instead of the first in the slot plan
+
+**Noticed, checks (11):**
+- `k3` limit
+- `k3` healthy list
+- `k6` refused
+- `k6` on replanned runs
+- `k7` plans
+- `k8` when killed
+- given-up timeout
+- memory of an earlier run
+- given-up wait refused
+- `k9` for devices already in quarantine
+- restore clearing all
+
+## Checked and found right
+- `k2`, `k5` and `k7` say what the documents say. The new `k2` condition is fine because buffer numbers are unique across devices.
+- `k4`'s two texts match the two documents.
+- Except for `k8` at `0a79ab6`, the kinds are right.
+
+## Not looked at
+- The packaged `chronos scenario` and `chronos predict` commands. I ran my scenarios through the same `run` and checks in a test.
+- The real `cmesh-task` binary.
+- The `real-calls-*.jsonl` files in my harness: my hook stops at a partial `on`. The author's own test on them passes.
+- Several threads, calibration, real devices.
+
+I changed nothing in `/home/user/chronos` or the clone. Build outputs and dumps are deleted. My scenario files (`S/`), `W/gen.py`, `W/mut.py` and the harness source (`W/real/h/src/main.rs`) are still there.

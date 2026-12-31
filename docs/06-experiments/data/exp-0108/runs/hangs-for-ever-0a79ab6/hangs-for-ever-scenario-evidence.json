@@ -1,0 +1,199 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "hangs-for-ever",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "hangs-for-ever-0a79ab6.json",
+      "bytes": 806,
+      "sha256": "507c7952a839052342a5bdaa30b010d6bb4447bb99dc6bc9a053baf5ef5f7ed6",
+      "text": "{\"schema\": \"chronos-scenario/1\", \"name\": \"hangs-for-ever\", \"model\": \"constellation-exec-0a79ab6\", \"scenario\": \"stuck\", \"seed\": 1, \"conditions\": {\"jitter\": 0, \"loss\": 0}, \"cluster\": {\"devices\": 2, \"operations\": [{\"makes\": \"c\", \"from\": [\"a\", \"b\"], \"on\": [\"d0\"]}, {\"makes\": \"d\", \"from\": [\"a\"], \"on\": [\"d1\"]}, {\"makes\": \"e\", \"from\": [\"c\", \"d\"], \"on\": [\"d1\"]}], \"outputs\": [\"e\"]}, \"horizon\": 2000, \"workload\": [{\"at\": 1, \"node\": \"n1\", \"run\": {}}, {\"at\": 100, \"node\": \"n1\", \"restore\": {\"device\": \"d0\"}}, {\"at\": 200, \"node\": \"n1\", \"run\": {}}, {\"at\": 300, \"node\": \"n1\", \"restore\": {\"device\": \"d0\"}}, {\"at\": 400, \"node\": \"n1\", \"run\": {}}], \"faults\": [{\"at\": 1, \"kind\": \"hang\", \"device\": \"d0\"}], \"description\": \"A calculation never comes back. Its memory stays taken, and the device can be restored and used again.\"}"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "hangs-for-ever",
+      "model": "constellation-exec-0a79ab6",
+      "scenario": "stuck",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "devices": 2,
+        "recoveries": 2,
+        "operations": [
+          {
+            "makes": "c",
+            "from": [
+              "a",
+              "b"
+            ],
+            "on": [
+              "d0",
+              "d1"
+            ]
+          },
+          {
+            "makes": "d",
+            "from": [
+              "a"
+            ],
+            "on": [
+              "d1",
+              "d0"
+            ]
+          },
+          {
+            "makes": "e",
+            "from": [
+              "c",
+              "d"
+            ],
+            "on": [
+              "d1",
+              "d0"
+            ]
+          }
+        ],
+        "outputs": [
+          "e"
+        ]
+      },
+      "horizon": 2000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "run": {
+            "devices": [
+              "d0",
+              "d1"
+            ]
+          }
+        },
+        {
+          "at": 100,
+          "node": "n1",
+          "restore": {
+            "device": "d0"
+          }
+        },
+        {
+          "at": 200,
+          "node": "n1",
+          "run": {
+            "devices": [
+              "d0",
+              "d1"
+            ]
+          }
+        },
+        {
+          "at": 300,
+          "node": "n1",
+          "restore": {
+            "device": "d0"
+          }
+        },
+        {
+          "at": 400,
+          "node": "n1",
+          "run": {
+            "devices": [
+              "d0",
+              "d1"
+            ]
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 1,
+          "kind": "hang",
+          "device": "d0",
+          "number": 0,
+          "times": 1
+        }
+      ],
+      "description": "A calculation never comes back. Its memory stays taken, and the device can be restored and used again."
+    },
+    "model_source": "constellation@0a79ab6d9687f99741bb6ffa5a01f73dfde3a4a3 (runtime-rust on 2026-12-25, not released)",
+    "randomness": "SplitMix64 keyed streams, seeded from the run's seed (ADR-0007): one for the ticks of each calculation, one for the order in which memory is freed",
+    "scheduler": "logical ticks, each one call to a device or one use of a file and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0075)"
+  },
+  "identity_sha256": "28be47131496b5ee8f58553be4570b68e7d6a996cbad87fb8e2359757f559451",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "hangs-for-ever-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 10,
+        "passed": 8,
+        "failed": 0,
+        "not_exercised": 2,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "hangs-for-ever-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "54bba367cdb432a76c52de91edda24938beae3126e1793b2258020b5ae74ba7c",
+        "events": 242
+      },
+      {
+        "path": "hangs-for-ever-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "9fb92fc272dfaa18b606dfd2aa996998196e1019dcb3b2349eef0e13d56e545e",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "44128abc1ba40a93c711d21681a2b99d8c798432cebd23a0ea8b2fd7fccefcf1",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "67ac4643f879bd9757576a5568b791b438a77abd",
+    "tree": "clean",
+    "sources": "0e31610672190653ae9badc4f72931f214a409ef94c2baffba2e4b2a496ef21e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "hangs-for-ever-trace.jsonl",
+      "bytes": 39055,
+      "sha256": "54bba367cdb432a76c52de91edda24938beae3126e1793b2258020b5ae74ba7c"
+    },
+    {
+      "path": "hangs-for-ever-invariants.json",
+      "bytes": 5981,
+      "sha256": "9fb92fc272dfaa18b606dfd2aa996998196e1019dcb3b2349eef0e13d56e545e"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "99617d455d378c23e7ace791d28a550a463588be9cb1710f616669fa901e8a2f",
+    "execution_sha256": "013c4ba1fbb60c7c875150f9544b3fbdad0d24d68c336f4bce32b5a1e77b67ad",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

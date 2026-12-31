@@ -1,0 +1,20 @@
+scenario,outcomes_0a79ab6,failed_checks_0a79ab6,not_exercised_0a79ab6,outcomes_f38e3d1,failed_checks_f38e3d1,not_exercised_f38e3d1
+allowed-device-only,20x 1:failed:no-device:device-error/d0 2:ok/d1:out-of-memory:excluded:c&d&e/d0,k4=20,k8 k10,20x 1:failed:no-device:device-error/d0 2:ok/d1:out-of-memory:excluded:c&d&e/d0,,k8 k10
+both-devices-fail,20x 1:failed:no-device:device-error/d0+d1,k4=20,k1 k3 k8 k9 k10,20x 1:failed:no-device:device-error/d0+d1,,k1 k3 k8 k9 k10
+hangs-for-ever,20x 1:ok/d0:timeout:quarantined:c&e/d0 2:restored/none/none 3:ok/d0:timeout:quarantined:c&e/d0 4:restored/none/none 5:ok/d0:timeout:quarantined:c&e/d0,,k8 k10,20x 1:ok/d0:timeout:quarantined:c&e/d0 2:restored/none/none 3:ok/d0:timeout:quarantined:c&e/d0 4:restored/none/none 5:ok/d0:timeout:quarantined:c&e/d0,,k8 k10
+killed-task,20x 1:0 2:killed result.json:1:ok report.txt,k8=20,k3 k4 k7 k9,20x 1:0 2:killed report.txt,,k3 k4 k7 k9
+late-result,20x 1:ok/d0:timeout:quarantined:c&e/d0 2:ok/none/d0 3:restored/none/none 4:ok/none/none,k4=20,k8 k10,20x 1:ok/d0:timeout:quarantined:c&e/d0 2:ok/none/d0 3:restored/none/none 4:ok/none/none,,k8 k10
+no-fault-crowded,20x 1:ok/none/none 2:ok/none/none,,k3 k4 k7 k8 k9 k10,20x 1:ok/none/none 2:ok/none/none,,k3 k4 k7 k8 k9 k10
+no-fault-task,20x 1:0 2:0 result.json:2:ok report.txt,,k3 k4 k7 k9,20x 1:0 2:0 result.json:2:ok report.txt,,k3 k4 k7 k9
+no-fault,20x 1:ok/none/none 2:ok/none/none 3:restored/none/none 4:ok/none/none,,k3 k4 k7 k8 k9 k10,20x 1:ok/none/none 2:ok/none/none 3:restored/none/none 4:ok/none/none,,k3 k4 k7 k8 k9 k10
+old-work-still-out,20x 1:ok/d0:timeout:quarantined:c&e/d0 2:restored/none/none 3:ok/d0:device-error:quarantined:c&d&e/d0,k4=20,k8 k10,20x 1:ok/d0:timeout:quarantined:c&e/d0 2:restored/none/none 3:ok/d0:device-error:quarantined:c&d&e/d0,k4=20,k8 k10
+t1-failed-read,20x 1:ok/d0:device-error:quarantined:c&e/d0,k4=20,k8 k10,20x 1:ok/d0:device-error:quarantined:c&e/d0,,k8 k10
+t1-refused-calculation,20x 1:ok/d0:device-error:quarantined:c&d&e/d0,k4=20,k8 k10,20x 1:ok/d0:device-error:quarantined:c&d&e/d0,,k8 k10
+t2-two-without-memory,20x 1:ok/d0:out-of-memory:quarantined:c&e&f/d0 2:ok/none/d0,k5=20,k4 k8 k10,20x 1:ok/d0:out-of-memory:excluded:c&e&f/none 2:ok/none/none,,k4 k8 k10
+t3-free-fails,20x 1:ok/none/none 2:ok/none/none,k4=20 k5=20 k6=20 k9=20,k7 k8 k10,20x 1:ok/d0:device-error:quarantined:none/d0 2:ok/none/d0,,k8 k10
+t4-infinite-output,20x 1:0 result.json:1:ok report.txt,k8=20,k3 k4 k7 k9,20x 1:1 result.json:1:failed report.txt,,k3 k4 k7 k9
+t5-disk-full,20x 1:0 2:1 result.json:1:ok report.txt result.tmp,k8=20,k3 k4 k7 k9,20x 1:0 2:1 report.txt,,k3 k4 k7 k9
+t5-old-result-stays,20x 1:0 2:1 result.json:1:ok report.txt,k8=20,k3 k4 k7 k9,20x 1:0 2:1,,k3 k4 k7 k9
+t6-restore-fails-again,20x 1:ok/d0:timeout:quarantined:c&e/d0 2:restored/none/none 3:ok/none/none,k5=20 k6=20 k9=20,k8 k10,20x 1:ok/d0:timeout:quarantined:c&e/d0 2:restored/device-error/d0 3:ok/none/d0,,k8 k10
+t6-wait-fails-again,20x 1:ok/d0:timeout:quarantined:c&e/d0 2:restored/none/none 3:ok/d0:timeout:quarantined:c&e/d0,k5=20 k9=20,k8 k10,20x 1:ok/d0:timeout:quarantined:c&e/d0 2:restored/device-error/d0 3:ok/none/d0,,k8 k10
+wait-without-memory,20x 1:ok/d0:out-of-memory:quarantined:c&e/d0,k2=20 k5=20,k4 k8 k10,20x 1:ok/d0:out-of-memory:quarantined:c&e/d0,,k8 k10

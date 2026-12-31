@@ -1,0 +1,176 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "t3-free-fails",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "t3-free-fails-0a79ab6.json",
+      "bytes": 715,
+      "sha256": "13d01eedf77cb0a5a3bd1edb87b14bc5f3b65c9cc3de1ba147796777d3ce08ba",
+      "text": "{\"schema\": \"chronos-scenario/1\", \"name\": \"t3-free-fails\", \"model\": \"constellation-exec-0a79ab6\", \"scenario\": \"unfreed\", \"seed\": 1, \"conditions\": {\"jitter\": 0, \"loss\": 0}, \"cluster\": {\"devices\": 2, \"operations\": [{\"makes\": \"c\", \"from\": [\"a\", \"b\"], \"on\": [\"d0\"]}, {\"makes\": \"d\", \"from\": [\"a\"], \"on\": [\"d1\"]}, {\"makes\": \"e\", \"from\": [\"c\", \"d\"], \"on\": [\"d1\"]}], \"outputs\": [\"e\"]}, \"horizon\": 2000, \"workload\": [{\"at\": 1, \"node\": \"n1\", \"run\": {}}, {\"at\": 100, \"node\": \"n1\", \"run\": {}}], \"faults\": [{\"at\": 1, \"kind\": \"device-error\", \"device\": \"d0\", \"call\": \"free\"}], \"description\": \"T3: freeing memory returns a device error. At 0a79ab6 nobody is told: no quarantine, no fault in the report, and the memory stays taken.\"}"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "t3-free-fails",
+      "model": "constellation-exec-0a79ab6",
+      "scenario": "unfreed",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "devices": 2,
+        "recoveries": 2,
+        "operations": [
+          {
+            "makes": "c",
+            "from": [
+              "a",
+              "b"
+            ],
+            "on": [
+              "d0",
+              "d1"
+            ]
+          },
+          {
+            "makes": "d",
+            "from": [
+              "a"
+            ],
+            "on": [
+              "d1",
+              "d0"
+            ]
+          },
+          {
+            "makes": "e",
+            "from": [
+              "c",
+              "d"
+            ],
+            "on": [
+              "d1",
+              "d0"
+            ]
+          }
+        ],
+        "outputs": [
+          "e"
+        ]
+      },
+      "horizon": 2000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "run": {
+            "devices": [
+              "d0",
+              "d1"
+            ]
+          }
+        },
+        {
+          "at": 100,
+          "node": "n1",
+          "run": {
+            "devices": [
+              "d0",
+              "d1"
+            ]
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 1,
+          "kind": "device-error",
+          "device": "d0",
+          "call": "free",
+          "number": 0,
+          "times": 1
+        }
+      ],
+      "description": "T3: freeing memory returns a device error. At 0a79ab6 nobody is told: no quarantine, no fault in the report, and the memory stays taken."
+    },
+    "model_source": "constellation@0a79ab6d9687f99741bb6ffa5a01f73dfde3a4a3 (runtime-rust on 2026-12-25, not released)",
+    "randomness": "SplitMix64 keyed streams, seeded from the run's seed (ADR-0007): one for the ticks of each calculation, one for the order in which memory is freed",
+    "scheduler": "logical ticks, each one call to a device or one use of a file and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0075)"
+  },
+  "identity_sha256": "2d6b452e2176f3eaffd61f2dbae895c3757d4e36f7b757aa116f493708a2a922",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "t3-free-fails-invariants.json",
+      "verdict": "fail",
+      "summary": {
+        "checks": 10,
+        "passed": 3,
+        "failed": 4,
+        "not_exercised": 3,
+        "violations": 3,
+        "hypothesis_violations": 1
+      },
+      "passed": false
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "t3-free-fails-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "5b75818ee5e2d02d2075e3e9911607a94f45cc19d56f31e01b1d5d4785ca7232",
+        "events": 113
+      },
+      {
+        "path": "t3-free-fails-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "19c4fa4d059a70a54ebac0a6495c791b6a4d403a2a9496d249579661c3cef6e4",
+        "verdict": "fail",
+        "violations": 3
+      }
+    ]
+  },
+  "results_sha256": "6d313011ee6233f466e13c379662dd510f8dce74673b0e08c33b9a3751efec95",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "67ac4643f879bd9757576a5568b791b438a77abd",
+    "tree": "clean",
+    "sources": "0e31610672190653ae9badc4f72931f214a409ef94c2baffba2e4b2a496ef21e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "t3-free-fails-trace.jsonl",
+      "bytes": 18179,
+      "sha256": "5b75818ee5e2d02d2075e3e9911607a94f45cc19d56f31e01b1d5d4785ca7232"
+    },
+    {
+      "path": "t3-free-fails-invariants.json",
+      "bytes": 6869,
+      "sha256": "19c4fa4d059a70a54ebac0a6495c791b6a4d403a2a9496d249579661c3cef6e4"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "99617d455d378c23e7ace791d28a550a463588be9cb1710f616669fa901e8a2f",
+    "execution_sha256": "82c51d85594f5bd28994fb581893d81bd05e7b7f17423b177c75213f09b0feff",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

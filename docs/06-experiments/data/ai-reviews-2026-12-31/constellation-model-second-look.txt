@@ -1,0 +1,96 @@
+# Second review: the Constellation checks, reader and tests
+
+**Result**
+- The new rules raise no false alarm in anything the real program did in my scenarios.
+- Findings 1, 2, 3, 5, 7, 8 and 10 are settled. Findings 4, 6 and 9 are settled except for small rests, listed below.
+- What remains is mostly in the tests: 8 damages to the new rules change what a check says, and no test notices.
+
+**Which files:** `check.rs` and `tests.rs` changed again at 02:07 while I worked (new measurement `commands_not_over`, a stricter task test). The full comparisons ran on the 01:55 state. I then took over the 02:07 files and repeated the test suite, all damages, the hand traces and 3,000 scenarios per commit. Line numbers are of the 02:07 files.
+
+**Paths**
+- `M/` = `/home/user/chronos/rust/src/constellation/`
+- `W/` = `/tmp/claude-0/s/881417319849/scratchpad/review-k1/`
+- My traces are in `review_two` in `W/mini/rust/src/constellation/control_tests.rs`, my scenarios in `W/scn/`.
+
+## Findings, most serious first
+
+**1. Eight damages to the new rules pass all tests and do make a check go silent. Ran it.** For each I have a trace that the present check reports and the damaged one does not.
+
+| Damage | What is then missed | Missing control |
+|---|---|---|
+| `k1`: `late` is emptied when a command starts | Run 2 reads the late result of run 1 | `M1`: `copy-out` of b2 on d0 in the *next* run |
+| `k1`: a late read counts only if the device failed in this command | The same | `M1` |
+| `k7`: quarantine is looked at only in the first plan | A *recovery* that goes to a quarantined device | `M18`: run 2 starts on d1, which runs out of memory, then d0 |
+| `k3`: silent after more than two plans | Giving up in the third plan, limit 2, d2 healthy | `M14` |
+| `k3`: a failed `free` counts as a failed try | A run that fails because of a `free`, limit 0 | `M10` |
+| `k9`: a restore may answer with the error of *another* device | `restore d0` answers d1's timeout, d0 had a device error | `M16` |
+| `k8`: an old report does not matter at exit status 0 | Task 2 exits 0 with task 1's `report.txt` | `M20` |
+| `k8`: an old report does not matter if the run succeeded | Exit 1 after a good run, old report still there | `M19` |
+
+One more is unnoticed in `k10` itself: it accepts exit 0 if *any* output is finite. `k8` still reports that trace (`M21`), so the verdict at `f38e3d1` stays right. The `k10` control has only one output.
+
+**2. `k7` at `0a79ab6` is an invariant that the real program breaks, and the ADR still says "Held". Ran it.**
+- It fails in 138 of 30,000 scenarios where it did not fail before.
+- In a sample of 10,000, every `k7` failure comes from an out-of-memory answer to `free` that is passed over, after which the device is used again.
+- I think this is a true failure, not a false alarm: the documents at `0a79ab6` say the device "is excluded for the rest of that run only".
+- `EXP-0108` says this correctly. The ADR's table does not. It has the old `k7` wording and "Held", the old `k8` wording, and no `k10`.
+
+**3. Places where a check is still silent although the documents promise something. Ran each as a trace at both versions.**
+- **(a) `k3`, the only allowed device.** `free` fails after the outputs are complete, and the run ends as failed. ARCHITECTURE@f38e3d1:371 says "the run still succeeds". `k3` needs another healthy device (`M/check.rs:536`), so nothing is reported (`S1`).
+- **(b) `k8`, a kill.** A task killed right before `run` still has the older `report.txt`. It should have been removed before anything that can fail. Line 726 excuses every kill, but the `Killed` note says before which step it came, so only a kill before `clear-report` needs the excuse (`S2`).
+- **(c) Reading what failed work left behind.** A calculation fails for lack of memory, and its output or a later one on that device is then copied out. Both documents say such copies are invalid (0a79ab6:370, f38e3d1:401). `k1` sees only given-up work, or a wrong final value (`S5`).
+- **(d) `k9`, a device named twice.** `find` (line 583) looks only at the first event (`S3`).
+- **(e) "The run report is kept"** (f38e3d1:483) when an output is infinite. A task that exits 1 without any `report.txt` is not reported (`S6`).
+- (a) and (b) are worth fixing. (c) to (e) could be a sentence in the limitations.
+
+**4. The reader still accepts faults that can never strike. Ran it.** `W/scn/fault-after-the-end.json` has one fault whose `at` is after the last command and one with `number` 500. Verdict pass, 0 struck. The first can be refused when the file is read. The second shows only in `faults_that_struck`.
+
+**5. One sentence in `EXP-0108` gives me too much credit.** Line 115 says the reviewer found `old-work-still-out` "on its own". I had read that scenario file before I ran anything. My random scenarios reached the same behaviour 23 times in 30,000, which is what it should say.
+
+## Question 1: my earlier findings
+
+| | State |
+|---|---|
+| 1 (`k6` false alarm) | Settled. The 75 false alarms in 30,000 are gone, and none is new at `f38e3d1` |
+| 2 (quarantined device) | Settled in the check. A control for the recovery case is missing (`M18`) |
+| 3 (out of memory, used again) | Settled |
+| 4 (`k3`) | (a) and (b) settled. Rest: 3(a) above |
+| 5 (`k9`, wrong fault named) | Settled |
+| 6 (`k8`) | Kind settled by `k10`. Old report settled except for kills, 3(b). A leftover `report.tmp` is still not checked, and I found no promise about it |
+| 7 (late results) | Settled for given-up work. Rest: 3(c) |
+| 8 (time) | Settled. 20 operations × 3 now take under 1 ms, and `from` is limited to 8 |
+| 9 (reader) | `full`/`kill` without a task and an empty workload are refused. Rest: finding 4. A missing or partial `on` is still filled up, which is written at `Operation::on` and shown by `resolved`; I accept that |
+| 10 (statements) | Limitations, `mod.rs` comment and origin of the data settled. I did not check the branch name again |
+
+All seven earlier damages that changed behaviour and passed unnoticed are now noticed. I ran them again.
+
+## Question 2: false alarms
+
+- **Runs and restores:** 30,000 scenarios per commit, old and new checks on the same traces. The real executor made the same calls in all 60,000. These are the same seeds as last time, so they are not additional evidence for the model.
+  - `f38e3d1`: only `k4` fails, 23 times, as before. No `k1`, `k3`, `k6`, `k7` or `k9`.
+  - `0a79ab6`: new `k6` failures in 229 scenarios and new `k7` failures in 138 (11 have both). I read two of the `k6` cases and one of the `k7` cases. All three are real: memory whose `free` failed is lost, and the old rule excused it. One old `k6` failure is gone, because memory lost at the start of the last command is excused until a next command.
+- **Tasks:** 8,000 random scenarios per commit with not-ready tasks, infinite outputs, full disks and kills at every step.
+  - `f38e3d1`: no check fails.
+  - `0a79ab6`: `k10` never fails, and neither do `k1` and `k3`.
+  - These are the model only, not the real task program.
+- **`real-calls-*.jsonl`:** all 178 cases agree with the real executor in my own harness.
+
+## Question 3: damages
+
+I tried 35: 33 to the new rules and the reader, 2 to `commands_not_over`.
+- **Noticed: 21**, including all four in the reader and both in `commands_not_over`.
+- **Unnoticed and harmful: 9**, the eight in finding 1 and `k10`.
+- **Unnoticed, a false alarm at `0a79ab6` only:** a device counts as out of memory because of *old* work. `W/scn/old-wait-without-memory.json` shows it (`k7` fails wrongly). No test has that case.
+- **Unnoticed, no changed result in 10,000 scenarios per commit: 3.** An answered old wait is counted as this command's; `k7` speaks as well as `k4` after a device fault; and `k7` is not counted as exercised in a first plan. By reading, the last one changes only `not_exercised`.
+- **Unnoticed and hidden: 1.** The last of the 14 is not a separate rule: the second `k1` damage above has the same effect as the first, so one control (`M1`) catches both.
+
+## The two things left on purpose
+
+- **Two faults on the same call:** fine as it is. It is written down, and `faults_that_struck` shows it.
+- **A run cut by the horizon:** acceptable with the new `commands_not_over`, which I checked by damaging it. The verdict is still `pass` for a run that never finished, so anything that reads only the verdict can be misled. I would make `EXP-0108`'s campaign refuse results where it is not 0.
+
+## Not looked at
+
+The packaged `chronos` commands, the real `cmesh-task` program, and Chronos's whole test suite. I read only parts of `EXP-0108` and did not check its numbers.
+
+I edited nothing in `/home/user/chronos` or the clone. Build outputs and dumps are deleted; about 19 MB of sources and scenarios remain in `W/`.

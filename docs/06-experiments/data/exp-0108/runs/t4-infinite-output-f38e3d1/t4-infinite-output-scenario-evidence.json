@@ -1,0 +1,148 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "t4-infinite-output",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "t4-infinite-output-f38e3d1.json",
+      "bytes": 553,
+      "sha256": "9746f6d2f78dad140dae2b4c4e486c608910c09ce5f19b875abfd5faa5ecfc25",
+      "text": "{\"schema\": \"chronos-scenario/1\", \"name\": \"t4-infinite-output\", \"model\": \"constellation-exec-f38e3d1\", \"scenario\": \"infinite\", \"seed\": 1, \"conditions\": {\"jitter\": 0, \"loss\": 0}, \"cluster\": {\"devices\": 2, \"operations\": [{\"makes\": \"c\", \"from\": [\"a\", \"b\"], \"on\": [\"d0\"], \"infinite\": true}, {\"makes\": \"d\", \"from\": [\"c\"], \"on\": [\"d1\"]}], \"outputs\": [\"d\"]}, \"horizon\": 2000, \"workload\": [{\"at\": 1, \"node\": \"n1\", \"task\": {}}], \"faults\": [], \"description\": \"T4: a task's result is infinite. At 0a79ab6 result.json holds null, says ok, and the exit status is 0.\"}"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "t4-infinite-output",
+      "model": "constellation-exec-f38e3d1",
+      "scenario": "infinite",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "devices": 2,
+        "recoveries": 2,
+        "operations": [
+          {
+            "makes": "c",
+            "from": [
+              "a",
+              "b"
+            ],
+            "on": [
+              "d0",
+              "d1"
+            ],
+            "infinite": true
+          },
+          {
+            "makes": "d",
+            "from": [
+              "c"
+            ],
+            "on": [
+              "d1",
+              "d0"
+            ]
+          }
+        ],
+        "outputs": [
+          "d"
+        ]
+      },
+      "horizon": 2000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "task": {
+            "devices": [
+              "d0",
+              "d1"
+            ],
+            "ready": true
+          }
+        }
+      ],
+      "faults": [],
+      "description": "T4: a task's result is infinite. At 0a79ab6 result.json holds null, says ok, and the exit status is 0."
+    },
+    "model_source": "constellation@f38e3d111df76e4ca9e20c4e5602845df4f098de (fix-fault-and-result-reporting on 2026-12-31, not released)",
+    "randomness": "SplitMix64 keyed streams, seeded from the run's seed (ADR-0007): one for the ticks of each calculation, one for the order in which memory is freed",
+    "scheduler": "logical ticks, each one call to a device or one use of a file and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0075)"
+  },
+  "identity_sha256": "9e65e97bae31033480da3cc9eccc6efd23c8088d44f9585368698a2b7f1562e0",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "t4-infinite-output-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 10,
+        "passed": 6,
+        "failed": 0,
+        "not_exercised": 4,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "t4-infinite-output-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "eb91416a75e3b3cc17bbce1b62ba066610dcc941389638eae0b151eb6ee31650",
+        "events": 61
+      },
+      {
+        "path": "t4-infinite-output-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "30910552ca11018f925ce96273731981e8a07a7a0d79001d3fe58572d7d50c2a",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "9c7ec8ff657778a73377d3098a8db23d3b0514552998bcaf92a8bd0df141352f",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "67ac4643f879bd9757576a5568b791b438a77abd",
+    "tree": "clean",
+    "sources": "0e31610672190653ae9badc4f72931f214a409ef94c2baffba2e4b2a496ef21e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "t4-infinite-output-trace.jsonl",
+      "bytes": 9287,
+      "sha256": "eb91416a75e3b3cc17bbce1b62ba066610dcc941389638eae0b151eb6ee31650"
+    },
+    {
+      "path": "t4-infinite-output-invariants.json",
+      "bytes": 6111,
+      "sha256": "30910552ca11018f925ce96273731981e8a07a7a0d79001d3fe58572d7d50c2a"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "99617d455d378c23e7ace791d28a550a463588be9cb1710f616669fa901e8a2f",
+    "execution_sha256": "de673a974a7c6ae152193593bc917f43b6f05c725b1563e6bdfbbbe53f570972",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

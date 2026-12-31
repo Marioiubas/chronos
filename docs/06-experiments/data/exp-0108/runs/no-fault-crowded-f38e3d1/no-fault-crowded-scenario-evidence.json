@@ -1,0 +1,222 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "no-fault-crowded",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "no-fault-crowded-f38e3d1.json",
+      "bytes": 803,
+      "sha256": "c2224a5056f860998dd686a7d798a582447d202bfa6e60127611b7fc733faaa1",
+      "text": "{\"schema\": \"chronos-scenario/1\", \"name\": \"no-fault-crowded\", \"model\": \"constellation-exec-f38e3d1\", \"scenario\": \"busy\", \"seed\": 1, \"conditions\": {\"jitter\": 5, \"loss\": 0}, \"cluster\": {\"devices\": 3, \"operations\": [{\"makes\": \"c\", \"from\": [\"a\", \"b\"], \"on\": [\"d0\"]}, {\"makes\": \"d\", \"from\": [\"c\", \"a\"], \"on\": [\"d1\"]}, {\"makes\": \"e\", \"from\": [\"d\", \"b\"], \"on\": [\"d2\"]}, {\"makes\": \"f\", \"from\": [\"c\", \"e\"], \"on\": [\"d0\"]}, {\"makes\": \"g\", \"from\": [\"f\", \"d\"], \"on\": [\"d1\"]}, {\"makes\": \"h\", \"from\": [\"g\", \"e\"], \"on\": [\"d2\"]}, {\"makes\": \"i\", \"from\": [\"h\", \"f\"], \"on\": [\"d0\"]}], \"outputs\": [\"g\", \"i\"]}, \"horizon\": 2000, \"workload\": [{\"at\": 1, \"node\": \"n1\", \"run\": {}}, {\"at\": 200, \"node\": \"n1\", \"run\": {}}], \"faults\": [], \"description\": \"No fault: three devices pass results on, and memory is used again within a run.\"}"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "no-fault-crowded",
+      "model": "constellation-exec-f38e3d1",
+      "scenario": "busy",
+      "seed": 1,
+      "conditions": {
+        "jitter": 5,
+        "loss": 0
+      },
+      "cluster": {
+        "devices": 3,
+        "recoveries": 2,
+        "operations": [
+          {
+            "makes": "c",
+            "from": [
+              "a",
+              "b"
+            ],
+            "on": [
+              "d0",
+              "d1",
+              "d2"
+            ]
+          },
+          {
+            "makes": "d",
+            "from": [
+              "c",
+              "a"
+            ],
+            "on": [
+              "d1",
+              "d0",
+              "d2"
+            ]
+          },
+          {
+            "makes": "e",
+            "from": [
+              "d",
+              "b"
+            ],
+            "on": [
+              "d2",
+              "d0",
+              "d1"
+            ]
+          },
+          {
+            "makes": "f",
+            "from": [
+              "c",
+              "e"
+            ],
+            "on": [
+              "d0",
+              "d1",
+              "d2"
+            ]
+          },
+          {
+            "makes": "g",
+            "from": [
+              "f",
+              "d"
+            ],
+            "on": [
+              "d1",
+              "d0",
+              "d2"
+            ]
+          },
+          {
+            "makes": "h",
+            "from": [
+              "g",
+              "e"
+            ],
+            "on": [
+              "d2",
+              "d0",
+              "d1"
+            ]
+          },
+          {
+            "makes": "i",
+            "from": [
+              "h",
+              "f"
+            ],
+            "on": [
+              "d0",
+              "d1",
+              "d2"
+            ]
+          }
+        ],
+        "outputs": [
+          "g",
+          "i"
+        ]
+      },
+      "horizon": 2000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "run": {
+            "devices": [
+              "d0",
+              "d1",
+              "d2"
+            ]
+          }
+        },
+        {
+          "at": 200,
+          "node": "n1",
+          "run": {
+            "devices": [
+              "d0",
+              "d1",
+              "d2"
+            ]
+          }
+        }
+      ],
+      "faults": [],
+      "description": "No fault: three devices pass results on, and memory is used again within a run."
+    },
+    "model_source": "constellation@f38e3d111df76e4ca9e20c4e5602845df4f098de (fix-fault-and-result-reporting on 2026-12-31, not released)",
+    "randomness": "SplitMix64 keyed streams, seeded from the run's seed (ADR-0007): one for the ticks of each calculation, one for the order in which memory is freed",
+    "scheduler": "logical ticks, each one call to a device or one use of a file and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0075)"
+  },
+  "identity_sha256": "a59e1193e087a8870faaa96c6444ec0904697521880b7261c98f9e6d04e46882",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "no-fault-crowded-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 10,
+        "passed": 4,
+        "failed": 0,
+        "not_exercised": 6,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "no-fault-crowded-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "b36e785d673cfdd083d1ca78d68ce77e10de3fc6e65d4f2a21ee357459b597d5",
+        "events": 220
+      },
+      {
+        "path": "no-fault-crowded-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "1a66b14dbc7f7cca711909c94a652d70f5154980f4420068805ace46d091afc4",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "13321f0a3e80d420a6ed80047133ad8cbc92c6255c20f2a85eff95946d459f62",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "67ac4643f879bd9757576a5568b791b438a77abd",
+    "tree": "clean",
+    "sources": "0e31610672190653ae9badc4f72931f214a409ef94c2baffba2e4b2a496ef21e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "no-fault-crowded-trace.jsonl",
+      "bytes": 35850,
+      "sha256": "b36e785d673cfdd083d1ca78d68ce77e10de3fc6e65d4f2a21ee357459b597d5"
+    },
+    {
+      "path": "no-fault-crowded-invariants.json",
+      "bytes": 6123,
+      "sha256": "1a66b14dbc7f7cca711909c94a652d70f5154980f4420068805ace46d091afc4"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "99617d455d378c23e7ace791d28a550a463588be9cb1710f616669fa901e8a2f",
+    "execution_sha256": "a1e2fb7e763f0c5641ac09bc5d9a79659f84edc734316722f36a11a394e4c18c",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

@@ -1,0 +1,176 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "killed-task",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "killed-task-f38e3d1.json",
+      "bytes": 678,
+      "sha256": "2327b8fe910dbe4086f877782dca1c52b9ffe0b6667ca75be40ebd4e9b9b0f45",
+      "text": "{\"schema\": \"chronos-scenario/1\", \"name\": \"killed-task\", \"model\": \"constellation-exec-f38e3d1\", \"scenario\": \"killed\", \"seed\": 1, \"conditions\": {\"jitter\": 0, \"loss\": 0}, \"cluster\": {\"devices\": 2, \"operations\": [{\"makes\": \"c\", \"from\": [\"a\", \"b\"], \"on\": [\"d0\"]}, {\"makes\": \"d\", \"from\": [\"a\"], \"on\": [\"d1\"]}, {\"makes\": \"e\", \"from\": [\"c\", \"d\"], \"on\": [\"d1\"]}], \"outputs\": [\"e\"]}, \"horizon\": 2000, \"workload\": [{\"at\": 1, \"node\": \"n1\", \"task\": {}}, {\"at\": 100, \"node\": \"n1\", \"task\": {}}], \"faults\": [{\"at\": 100, \"kind\": \"kill\", \"before\": \"write-result\"}], \"description\": \"The second task is killed right before it writes its result. At 0a79ab6 the older result.json stays and says ok.\"}"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "killed-task",
+      "model": "constellation-exec-f38e3d1",
+      "scenario": "killed",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "devices": 2,
+        "recoveries": 2,
+        "operations": [
+          {
+            "makes": "c",
+            "from": [
+              "a",
+              "b"
+            ],
+            "on": [
+              "d0",
+              "d1"
+            ]
+          },
+          {
+            "makes": "d",
+            "from": [
+              "a"
+            ],
+            "on": [
+              "d1",
+              "d0"
+            ]
+          },
+          {
+            "makes": "e",
+            "from": [
+              "c",
+              "d"
+            ],
+            "on": [
+              "d1",
+              "d0"
+            ]
+          }
+        ],
+        "outputs": [
+          "e"
+        ]
+      },
+      "horizon": 2000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "task": {
+            "devices": [
+              "d0",
+              "d1"
+            ],
+            "ready": true
+          }
+        },
+        {
+          "at": 100,
+          "node": "n1",
+          "task": {
+            "devices": [
+              "d0",
+              "d1"
+            ],
+            "ready": true
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 100,
+          "kind": "kill",
+          "before": "write-result",
+          "number": 0
+        }
+      ],
+      "description": "The second task is killed right before it writes its result. At 0a79ab6 the older result.json stays and says ok."
+    },
+    "model_source": "constellation@f38e3d111df76e4ca9e20c4e5602845df4f098de (fix-fault-and-result-reporting on 2026-12-31, not released)",
+    "randomness": "SplitMix64 keyed streams, seeded from the run's seed (ADR-0007): one for the ticks of each calculation, one for the order in which memory is freed",
+    "scheduler": "logical ticks, each one call to a device or one use of a file and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0075)"
+  },
+  "identity_sha256": "b4b2cff9df03273f5ee23d118079991771ac72eccd01fe471fe9fe5cb4cddde6",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "killed-task-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 10,
+        "passed": 6,
+        "failed": 0,
+        "not_exercised": 4,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "killed-task-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "3e52f17dc46674316eb89cd8921b6e3daa0df7680b2cb47e995377ac5d22502f",
+        "events": 141
+      },
+      {
+        "path": "killed-task-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "da33892be0548076183c81985e2962a9bbc5ae2c90f44831ddd09235e7082b96",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "ed436826d046668aeecd9e7e0f5112cadfee799bf4263f64b86864b3ffc8aa0d",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "67ac4643f879bd9757576a5568b791b438a77abd",
+    "tree": "clean",
+    "sources": "0e31610672190653ae9badc4f72931f214a409ef94c2baffba2e4b2a496ef21e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "killed-task-trace.jsonl",
+      "bytes": 21683,
+      "sha256": "3e52f17dc46674316eb89cd8921b6e3daa0df7680b2cb47e995377ac5d22502f"
+    },
+    {
+      "path": "killed-task-invariants.json",
+      "bytes": 6102,
+      "sha256": "da33892be0548076183c81985e2962a9bbc5ae2c90f44831ddd09235e7082b96"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "99617d455d378c23e7ace791d28a550a463588be9cb1710f616669fa901e8a2f",
+    "execution_sha256": "4ddf218cb85c8021fc40720f141c381b395a2aafa39e7f8c09c63ee199da4f12",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

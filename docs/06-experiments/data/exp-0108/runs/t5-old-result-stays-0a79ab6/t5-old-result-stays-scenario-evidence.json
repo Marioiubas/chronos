@@ -1,0 +1,169 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "t5-old-result-stays",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "t5-old-result-stays-0a79ab6.json",
+      "bytes": 655,
+      "sha256": "af81dc17830416f904d12924aa770b8ec968fac052d1aba8ec81bf6e70060f12",
+      "text": "{\"schema\": \"chronos-scenario/1\", \"name\": \"t5-old-result-stays\", \"model\": \"constellation-exec-0a79ab6\", \"scenario\": \"stale\", \"seed\": 1, \"conditions\": {\"jitter\": 0, \"loss\": 0}, \"cluster\": {\"devices\": 2, \"operations\": [{\"makes\": \"c\", \"from\": [\"a\", \"b\"], \"on\": [\"d0\"]}, {\"makes\": \"d\", \"from\": [\"a\"], \"on\": [\"d1\"]}, {\"makes\": \"e\", \"from\": [\"c\", \"d\"], \"on\": [\"d1\"]}], \"outputs\": [\"e\"]}, \"horizon\": 2000, \"workload\": [{\"at\": 1, \"node\": \"n1\", \"task\": {}}, {\"at\": 100, \"node\": \"n1\", \"task\": {\"ready\": false}}], \"faults\": [], \"description\": \"T5: a task fails before its run in a folder that holds an older result. At 0a79ab6 the old result.json stays and says ok.\"}"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "t5-old-result-stays",
+      "model": "constellation-exec-0a79ab6",
+      "scenario": "stale",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "devices": 2,
+        "recoveries": 2,
+        "operations": [
+          {
+            "makes": "c",
+            "from": [
+              "a",
+              "b"
+            ],
+            "on": [
+              "d0",
+              "d1"
+            ]
+          },
+          {
+            "makes": "d",
+            "from": [
+              "a"
+            ],
+            "on": [
+              "d1",
+              "d0"
+            ]
+          },
+          {
+            "makes": "e",
+            "from": [
+              "c",
+              "d"
+            ],
+            "on": [
+              "d1",
+              "d0"
+            ]
+          }
+        ],
+        "outputs": [
+          "e"
+        ]
+      },
+      "horizon": 2000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "task": {
+            "devices": [
+              "d0",
+              "d1"
+            ],
+            "ready": true
+          }
+        },
+        {
+          "at": 100,
+          "node": "n1",
+          "task": {
+            "devices": [
+              "d0",
+              "d1"
+            ],
+            "ready": false
+          }
+        }
+      ],
+      "faults": [],
+      "description": "T5: a task fails before its run in a folder that holds an older result. At 0a79ab6 the old result.json stays and says ok."
+    },
+    "model_source": "constellation@0a79ab6d9687f99741bb6ffa5a01f73dfde3a4a3 (runtime-rust on 2026-12-25, not released)",
+    "randomness": "SplitMix64 keyed streams, seeded from the run's seed (ADR-0007): one for the ticks of each calculation, one for the order in which memory is freed",
+    "scheduler": "logical ticks, each one call to a device or one use of a file and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0075)"
+  },
+  "identity_sha256": "b2498a7352b14660803f4f2d96b558def6c126e6a341cfff724836ac7803bd0d",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "t5-old-result-stays-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 10,
+        "passed": 5,
+        "failed": 1,
+        "not_exercised": 4,
+        "violations": 0,
+        "hypothesis_violations": 1
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "t5-old-result-stays-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "921ce96c551e0bfd3ddbdbc91816f6ec6ca1421695ca01a7eea098aa77b835e7",
+        "events": 74
+      },
+      {
+        "path": "t5-old-result-stays-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "a00018debf6df4fe02b2cedfbd0203774373a925eed59c403a399c6a655813e3",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "4c9f51d47f0b18ce4fc5ed773d10b678451d18ad67ef0cec5219bccfee3f09d5",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "67ac4643f879bd9757576a5568b791b438a77abd",
+    "tree": "clean",
+    "sources": "0e31610672190653ae9badc4f72931f214a409ef94c2baffba2e4b2a496ef21e",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "t5-old-result-stays-trace.jsonl",
+      "bytes": 11513,
+      "sha256": "921ce96c551e0bfd3ddbdbc91816f6ec6ca1421695ca01a7eea098aa77b835e7"
+    },
+    {
+      "path": "t5-old-result-stays-invariants.json",
+      "bytes": 6216,
+      "sha256": "a00018debf6df4fe02b2cedfbd0203774373a925eed59c403a399c6a655813e3"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "99617d455d378c23e7ace791d28a550a463588be9cb1710f616669fa901e8a2f",
+    "execution_sha256": "0d9b8bb8bf70116147cc3f9dac486f78026378f6b630b7550d941cbd4d9fedcf",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}
