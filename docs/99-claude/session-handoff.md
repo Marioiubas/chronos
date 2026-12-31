@@ -9,13 +9,20 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-31, the Constellation campaign is finished)
+## Latest (2026-12-31, a plan for IntelligenceOS)
+
+- **[ADR-0076](../05-decisions/0076-intelligenceos-control-campaign.md) is proposed, and nothing is built.** It waits for the owner's answers to six questions.
+- **Ten findings, T1 to T10, are in a private report that the owner has.** Do not write their steps into this repository or into IntelligenceOS before the owner answers question 3.
+- **After acceptance:** a repair request with failing tests for the owner to paste, then the test of the repair on Linux, then W1.
+- **To repeat the trials:** build `209ae9f` from `git archive`. A small preloaded library can make reads or writes of the ledger fail, or shift the clock. Keep the gateway's log off the disk that is made to fail.
+
+## Before (2026-12-31, the Constellation campaign is finished)
 
 - **K5 is done** ([EXP-0112](../06-experiments/EXP-0112-constellation-campaign-triage.md)). No discrepancy, no new fault. `CN-1` to `CN-9` are in the corpus; only `CN-7` (T7) is still open.
 - **An [AI review](../06-experiments/ai-review-constellation-campaign-runs.md) found the data sound and EXP-0111 too strong.** EXP-0111 is corrected. The harness's prices keep the executor away from failed devices, and `k4` has another rule at each commit.
 - **The owner has a [report](../06-experiments/constellation-campaign-report.md) to paste.** It has T7, one question, and four safeguards that no test holds.
 - **Fixed now:** `rust/differential/constellation-exec-small/` and `data/exp-0112/`.
-- **Next, on the owner's word:** the plan for IntelligenceOS, the last campaign of Phase 3. It needs its own ADR.
+- **The plan for IntelligenceOS followed.**
 
 ## Before (2026-12-31, the runs of Constellation's executor)
 
