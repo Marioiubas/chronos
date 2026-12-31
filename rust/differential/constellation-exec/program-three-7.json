@@ -1,0 +1,30 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "program-three-7",
+  "model": "constellation-exec-f38e3d1",
+  "scenario": "program-three-7",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {
+    "devices": 2,
+    "operations": [
+      {"makes":"c","from":["a"],"on":["d0","d1"]},
+      {"makes":"d","from":["c","b"],"on":["d0","d1"]},
+      {"makes":"e","from":["d"],"on":["d0","d1"]},
+      {"makes":"f","from":["b"],"on":["d1","d0"]},
+      {"makes":"g","from":["e","f"],"on":["d1","d0"]}
+    ],
+    "outputs": ["g"]
+  },
+  "horizon": 5000,
+  "workload": [
+    {"at":1,"node":"n1","task":{}},
+    {"at":101,"node":"n1","task":{}},
+    {"at":201,"node":"n1","task":{}}
+  ],
+  "faults": [
+    {"at":1,"kind":"kill","before":"clear-result","number":1},
+    {"at":101,"kind":"kill","before":"clear-report","number":0}
+  ],
+  "description": "Not tried. Generated from the space constellation-program: queue three, events kill:clear-result/1@1 kill:clear-report/0@101. Taken for: killed before clear-result where a result was. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at f38e3d1."
+}

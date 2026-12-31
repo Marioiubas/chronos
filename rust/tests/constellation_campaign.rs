@@ -18,7 +18,14 @@ const DATA: &str = "docs/06-experiments/data/exp-0110";
 const SCENARIOS: &str = "rust/differential/constellation-exec";
 /// The newest commit comes last.
 const PINS: [&str; 2] = ["constellation-exec-0a79ab6", "constellation-exec-f38e3d1"];
-const SPACES: [&str; 5] = ["chains", "two-devices", "ends", "files", "no-faults"];
+const SPACES: [&str; 6] = [
+    "chains",
+    "two-devices",
+    "ends",
+    "files",
+    "program",
+    "no-faults",
+];
 const ORDER_SEED: i64 = 20_261_231;
 const ORDER_KEY: i64 = 75;
 /// A result has to be the same for so many seeds, which draw the order in which memory is freed, and with calculations
@@ -434,7 +441,7 @@ fn features(space: &str, labels: &[String], s: &ExecScenario, run: &ExecRun) -> 
                 }
             }
         }
-        "files" => {
+        "files" | "program" => {
             let mut there = "no file";
             let mut faults = false;
             for note in notes(run) {

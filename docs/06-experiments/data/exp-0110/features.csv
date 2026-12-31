@@ -352,6 +352,44 @@ files,device-error at free,370,files-not-ready-between-1
 files,exit status 0 where a result was,417,files-three-1
 files,exit status 1 where a failure was; after a device failed,444,files-three-1
 files,exit status 0 where a result was; after a device failed,455,files-three-1
+program,killed before run where a failure was,1,program-three-1
+program,no room for result.json where a failure was,1,program-three-2
+program,killed before clear-result where a failure was,2,program-not-ready-between-1
+program,killed before prepare where a failure was,2,program-three-3
+program,killed before run where a result was,2,program-three-4
+program,no room for result.json where a result was,2,program-three-5
+program,not ready where a failure was,2,program-not-ready-between-2
+program,killed before write-result where a failure was,3,program-three-6
+program,killed before clear-result where a result was,4,program-three-7
+program,killed before prepare where a result was,4,program-three-8
+program,killed before rename-report where a failure was,4,program-three-3
+program,not ready where a result was,4,program-not-ready-between-3
+program,killed before clear-report where a failure was,5,program-not-ready-between-1
+program,no room for report.txt where a failure was,5,program-three-9
+program,killed before rename-result where no file was,6,program-three-10
+program,killed before write-result where a result was,6,program-three-11
+program,not ready where no file was,6,program-not-ready-between-4
+program,killed before rename-report where a result was,8,program-three-8
+program,killed before clear-report where a result was,10,program-three-7
+program,killed before exit where a failure was,10,program-three-1
+program,no room for report.txt where a result was,10,program-three-12
+program,exit status 1 where a result was,14,program-three-5
+program,killed before run where no file was,15,program-three-13
+program,killed before write-result where no file was,15,program-three-2
+program,killed before write-report where no file was,18,program-three-10
+program,exit status 1 where a failure was,19,program-three-2
+program,killed before exit where a result was,20,program-three-4
+program,killed before rename-report where no file was,21,program-three-14
+program,fails  / ,22,program-three-8
+program,killed before clear-result where no file was,24,program-three-14
+program,killed before prepare where no file was,24,program-three-15
+program,exit status 0 where a result was,26,program-three-7
+program,killed before clear-report where no file was,27,program-not-ready-between-4
+program,no room for report.txt where no file was,36,program-three-1
+program,fails k8 / ,53,program-three-1
+program,no room for result.json where no file was,60,program-three-10
+program,fails ,66,program-not-ready-between-1
+program,exit status 1 where no file was,87,program-three-1
 no-faults,one-device,6,no-faults-one-device-1
 no-faults,restore-between,6,no-faults-restore-between-1
 no-faults,restore-first,6,no-faults-restore-first-1
