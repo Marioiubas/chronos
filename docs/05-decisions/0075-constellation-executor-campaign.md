@@ -10,7 +10,7 @@ tags: [chronos]
 # ADR-0075 — Phase 3, fourth campaign: Constellation's executor
 
 **Status: accepted 2026-12-29,** with the recommended answers to the [questions](#questions-for-the-owner). The repair request came first, and the repairs hold on Linux
-([EXP-0106](../06-experiments/EXP-0106-constellation-repair-linux.md)). The ADR covers the fourth item of
+([EXP-0106](../06-experiments/EXP-0106-constellation-repair-linux.md), [EXP-0107](../06-experiments/EXP-0107-constellation-t6-linux.md)). The ADR covers the fourth item of
 Phase 3 in the owner's directive of 2026-12-20: "Constellation: resource exhaustion, device failure, synchronization and transfer interruption."
 
 **In short:** Constellation spreads one calculation over several devices, and goes on when a device fails. Trials by hand found this part to be strong: in about 47,000 random

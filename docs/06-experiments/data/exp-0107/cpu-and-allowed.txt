@@ -1,0 +1,19 @@
+== real CPU backend, seed 3
+     42 !! leak
+    131 right hang=false faults=0 abandoned==stale true
+    160 right hang=false faults=1 abandoned==stale true
+    139 right hang=true faults=0 abandoned==stale true
+     42 right hang=true faults=1 abandoned==stale false
+     95 right hang=true faults=1 abandoned==stale true
+== real CPU backend, seed 4
+     43 !! leak
+    103 right hang=false faults=0 abandoned==stale true
+    100 right hang=false faults=1 abandoned==stale true
+    101 right hang=true faults=0 abandoned==stale true
+     43 right hang=true faults=1 abandoned==stale false
+     75 right hang=true faults=1 abandoned==stale true
+== allowed set
+   4622 only0=false ok right=true faults=0
+   5196 only0=false ok right=true faults=1
+   3804 only0=true err 11
+   1195 only0=true ok right=true faults=0

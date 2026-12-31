@@ -1,0 +1,40 @@
+== f38e3d1, seed 3, two faults, groups of 4
+runs 98148, faults that struck 33754, restores 11629, of which the device failed again 1819
+       4  !! fault not in the report, later run: Free/Oom
+            e.g. gs=1917264145024848527 gn=3 nd=2 pins=[1, 1, 1] faults=[[Fault { at: Free, n: 6, kind: Oom, late: false, repeat: true }], [Fault { at: Hang, n: 1, kind: Dev, late: false, repeat: false }]]
+    1586  err(11)
+    3437  err(4)
+   72530  ok, 0 faults
+   19762  ok, 1 faults
+     833  ok, 2 faults
+== f38e3d1, seed 4, three faults, groups of 6, some devices not allowed
+runs 135714, faults that struck 66908, restores 27931, of which the device failed again 5821
+     247  !! fault not in the report, later run: Free/Oom
+            e.g. gs=10806259103454765382 gn=4 nd=3 pins=[1, 0, 1, 1] faults=[[Fault { at: Write, n: 2, kind: Dev, late: false, repeat: false }], [Fault { at: Free, n: 19, kind: Oom, late: false, repeat: true }], [Fault { at: Submit, n: 6, kind: Oom, late: true, repeat: false }]]
+   11498  err(11)
+    6384  err(4)
+       8  err(5)
+      24  err(6)
+       5  err(8)
+   87811  ok, 0 faults
+   28172  ok, 1 faults
+    1795  ok, 2 faults
+      17  ok, 3 faults
+       1  restore: another device failed and is in quarantine
+== f38e3d1, seed 5, one fault, groups of 4, some devices not allowed
+runs 101704, faults that struck 16034, restores 5645, of which the device failed again 809
+      43  !! fault not in the report, later run: Free/Oom
+            e.g. gs=6518077667711858547 gn=6 nd=2 pins=[0, 0, 0, 1, 0, 0] faults=[[Fault { at: Free, n: 1, kind: Oom, late: true, repeat: true }], []]
+    1867  err(11)
+    1532  err(4)
+   88176  ok, 0 faults
+   10129  ok, 1 faults
+== f38e3d1, seed 6, two faults, groups of 4, some devices not allowed
+runs 101176, faults that struck 31685, restores 11288, of which the device failed again 1812
+      71  !! fault not in the report, later run: Free/Oom
+            e.g. gs=1854696399663985808 gn=4 nd=3 pins=[2, 0, 2, 0] faults=[[], [Fault { at: WaitErr, n: 3, kind: Dev, late: false, repeat: false }], [Fault { at: Free, n: 0, kind: Oom, late: false, repeat: true }]]
+    4726  err(11)
+    2891  err(4)
+   76311  ok, 0 faults
+   16666  ok, 1 faults
+     582  ok, 2 faults

@@ -9,11 +9,11 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-30, Constellation's repairs hold)
+## Latest (2026-12-31, all of Constellation's repairs hold)
 
-- **T1 to T5 are repaired at `90d4f7e`** and hold on Linux ([EXP-0106](../06-experiments/EXP-0106-constellation-repair-linux.md)). It is [Marioiubas/constellation-phase0#2](https://github.com/Marioiubas/constellation-phase0/pull/2), not merged; the owner decides.
-- **T6 is left, small:** a device that fails again while a later run or a restore clears up is reported nowhere. **The owner wants it repaired before the merge** and pastes the [second request](../06-experiments/constellation-second-repair-request.md) into Constellation's session. When a commit comes back, test it on Linux: the four tests, the whole suite, and random runs with restores. If `restore` still answers "ok", see what they decided instead.
-- **After the merge, on the owner's word: K1.** Two model names, `0a79ab6` and the repaired commit, if possible the merged one. Checks `k4`, `k5`, `k6` and `k9` must say what counts at later tries, and a `wait` that fails is one more fault to model.
+- **T1 to T6 are repaired at `f38e3d1`** and hold on Linux ([EXP-0106](../06-experiments/EXP-0106-constellation-repair-linux.md), [EXP-0107](../06-experiments/EXP-0107-constellation-t6-linux.md)). It is [Marioiubas/constellation-phase0#2](https://github.com/Marioiubas/constellation-phase0/pull/2). The owner merges it into `runtime-rust` when its CI is green.
+- **Then, on the owner's word: K1.** Two model names, `0a79ab6` and the merged commit. If a merge commit has the same files as `f38e3d1`, the tests count for it; check that with `git diff`. Checks `k4`, `k5`, `k6` and `k9` must say what counts at later tries, and a `wait` that fails is one more fault to model.
+- **The model follows Constellation's decisions,** which are listed in EXP-0107.
 - **The machine has little disk space.** A full build of Constellation needs about 2 GB with `CARGO_PROFILE_DEV_DEBUG=0`, and much more without.
 
 ## Before (2026-12-29, a plan for Constellation)
