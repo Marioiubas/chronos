@@ -1,0 +1,48 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "small-second-task-not-ready",
+  "model": "constellation-exec-0a79ab6",
+  "scenario": "second-task-not-ready",
+  "seed": 1,
+  "conditions": {
+    "jitter": 0,
+    "loss": 0
+  },
+  "cluster": {
+    "devices": 2,
+    "operations": [
+      {
+        "makes": "e",
+        "from": [
+          "c",
+          "d"
+        ],
+        "on": [
+          "d0",
+          "d1"
+        ]
+      }
+    ],
+    "outputs": [
+      "e"
+    ],
+    "recoveries": 0
+  },
+  "horizon": 5000,
+  "workload": [
+    {
+      "at": 1,
+      "node": "n1",
+      "task": {}
+    },
+    {
+      "at": 101,
+      "node": "n1",
+      "task": {
+        "ready": false
+      }
+    }
+  ],
+  "faults": [],
+  "description": "T5: the second task fails before it runs, and the result of the first stays and says ok. Made small from files-not-ready-between-1 of the campaign (ADR-0075, K5)."
+}

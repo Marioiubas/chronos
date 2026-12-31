@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "small-no-room-for-the-report",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "small-no-room-for-the-report.json",
+      "bytes": 886,
+      "sha256": "f0b9d52e07f689b439c2aabfe434f33e2c4cc9c3134a33f619e53eca712b0ede",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"small-no-room-for-the-report\",\n  \"model\": \"constellation-exec-0a79ab6\",\n  \"scenario\": \"no-room-for-the-report\",\n  \"seed\": 1,\n  \"conditions\": {\n    \"jitter\": 0,\n    \"loss\": 0\n  },\n  \"cluster\": {\n    \"devices\": 3,\n    \"operations\": [\n      {\n        \"makes\": \"g\",\n        \"from\": [\n          \"f\",\n          \"e\"\n        ],\n        \"on\": [\n          \"d2\",\n          \"d0\"\n        ]\n      }\n    ],\n    \"outputs\": [\n      \"g\"\n    ],\n    \"recoveries\": 2\n  },\n  \"horizon\": 5000,\n  \"workload\": [\n    {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"task\": {}\n    }\n  ],\n  \"faults\": [\n    {\n      \"at\": 1,\n      \"kind\": \"full\",\n      \"file\": \"report\",\n      \"number\": 0\n    }\n  ],\n  \"description\": \"The disk is full when report.txt is written: the task fails, and its result.json says ok. Made small from files-three-10 of the campaign (ADR-0075, K5).\"\n}\n"
+    },
+    "runs": 10,
+    "varied": "seed",
+    "model": "constellation-exec-0a79ab6"
+  },
+  "identity_sha256": "b457b5f4b2db0e78fefbbb1c2becfe5645c8163a9c836e2e352a7a1d93214c37",
+  "results": {
+    "runs": {
+      "expected": 10,
+      "completed": 10,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "small-no-room-for-the-report-prediction.json",
+        "kind": "prediction",
+        "sha256": "c00c8a3726dd348b969fb4fe865e82cf5602503a81f73a5a89a0cc110190c2fd",
+        "runs": 10
+      }
+    ]
+  },
+  "results_sha256": "cec669ef38366060f3b138a23566ddb1b6d8bfc5d5c8d201b8bd9df32e0d9a14",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "a5ecbef21d9a2f64c36ab26e223d2a8cbc62c8ba",
+    "tree": "dirty",
+    "sources": "920d1f9611d990bd67aed8c3c4b188839e2f6f4c26eeb0d44fbbd67a8dc6f880",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "small-no-room-for-the-report-prediction.json",
+      "bytes": 3657,
+      "sha256": "c00c8a3726dd348b969fb4fe865e82cf5602503a81f73a5a89a0cc110190c2fd"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "6db5304506cd77b6aec89b714a1e5ceb0b3696f441684b06e61225f4eca07b12",
+    "execution_sha256": "d0009aebf67e1f778e7cb615654ea65004ff5b8b4436c43787f73e9b309212f9",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "small-restored-device-fails-again",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "small-restored-device-fails-again.json",
+      "bytes": 1301,
+      "sha256": "5a4335986eff481bfd98f30562988413cd209f572a56fb6b5b21c012eaa2bc8e",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"small-restored-device-fails-again\",\n  \"model\": \"constellation-exec-0a79ab6\",\n  \"scenario\": \"restored-device-fails-again\",\n  \"seed\": 1,\n  \"conditions\": {\n    \"jitter\": 0,\n    \"loss\": 0\n  },\n  \"cluster\": {\n    \"devices\": 3,\n    \"operations\": [\n      {\n        \"makes\": \"c\",\n        \"from\": [\n          \"a\"\n        ],\n        \"on\": [\n          \"d0\",\n          \"d1\"\n        ]\n      },\n      {\n        \"makes\": \"g\",\n        \"from\": [\n          \"f\",\n          \"e\"\n        ],\n        \"on\": [\n          \"d2\",\n          \"d0\"\n        ]\n      }\n    ],\n    \"outputs\": [\n      \"g\"\n    ],\n    \"recoveries\": 2\n  },\n  \"horizon\": 5000,\n  \"workload\": [\n    {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"run\": {}\n    },\n    {\n      \"at\": 101,\n      \"node\": \"n1\",\n      \"restore\": {\n        \"device\": \"d0\"\n      }\n    }\n  ],\n  \"faults\": [\n    {\n      \"at\": 1,\n      \"kind\": \"hang\",\n      \"device\": \"d0\",\n      \"waits\": 2,\n      \"number\": 0\n    },\n    {\n      \"at\": 101,\n      \"kind\": \"device-error\",\n      \"device\": \"d0\",\n      \"call\": \"wait\",\n      \"number\": 0\n    }\n  ],\n  \"description\": \"T6: a device fails again while a restore waits for its old work, and the restore says that all is well. Made small from chains-run-restore-both-run-1 of the campaign (ADR-0075, K5).\"\n}\n"
+    },
+    "runs": 10,
+    "varied": "seed",
+    "model": "constellation-exec-f38e3d1"
+  },
+  "identity_sha256": "7e907e7fcc1fffe0b3d41a219397d93b610f49ada2c2bcb8c20dd1ceef5f4bac",
+  "results": {
+    "runs": {
+      "expected": 10,
+      "completed": 10,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "small-restored-device-fails-again-prediction.json",
+        "kind": "prediction",
+        "sha256": "bfa7b6ca5aa6287a42c1246c100735110c65b2c4e5e1436c97419d6ffabc9252",
+        "runs": 10
+      }
+    ]
+  },
+  "results_sha256": "ae65e69106e67b47c080390bd0926ae5d98e5e9f1526fcd61cd63804dd09bf73",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "a5ecbef21d9a2f64c36ab26e223d2a8cbc62c8ba",
+    "tree": "dirty",
+    "sources": "920d1f9611d990bd67aed8c3c4b188839e2f6f4c26eeb0d44fbbd67a8dc6f880",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "small-restored-device-fails-again-prediction.json",
+      "bytes": 3706,
+      "sha256": "bfa7b6ca5aa6287a42c1246c100735110c65b2c4e5e1436c97419d6ffabc9252"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "6db5304506cd77b6aec89b714a1e5ceb0b3696f441684b06e61225f4eca07b12",
+    "execution_sha256": "05e61a160bc46cf50681e2d6c14d183f50d1534b4b96917e3262e872008f9ef3",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

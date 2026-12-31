@@ -1,0 +1,73 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "small-restored-device-fails-again",
+  "model": "constellation-exec-0a79ab6",
+  "scenario": "restored-device-fails-again",
+  "seed": 1,
+  "conditions": {
+    "jitter": 0,
+    "loss": 0
+  },
+  "cluster": {
+    "devices": 3,
+    "operations": [
+      {
+        "makes": "c",
+        "from": [
+          "a"
+        ],
+        "on": [
+          "d0",
+          "d1"
+        ]
+      },
+      {
+        "makes": "g",
+        "from": [
+          "f",
+          "e"
+        ],
+        "on": [
+          "d2",
+          "d0"
+        ]
+      }
+    ],
+    "outputs": [
+      "g"
+    ],
+    "recoveries": 2
+  },
+  "horizon": 5000,
+  "workload": [
+    {
+      "at": 1,
+      "node": "n1",
+      "run": {}
+    },
+    {
+      "at": 101,
+      "node": "n1",
+      "restore": {
+        "device": "d0"
+      }
+    }
+  ],
+  "faults": [
+    {
+      "at": 1,
+      "kind": "hang",
+      "device": "d0",
+      "waits": 2,
+      "number": 0
+    },
+    {
+      "at": 101,
+      "kind": "device-error",
+      "device": "d0",
+      "call": "wait",
+      "number": 0
+    }
+  ],
+  "description": "T6: a device fails again while a restore waits for its old work, and the restore says that all is well. Made small from chains-run-restore-both-run-1 of the campaign (ADR-0075, K5)."
+}

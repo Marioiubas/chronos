@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "small-failed-read-then-freed",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "small-failed-read-then-freed.json",
+      "bytes": 907,
+      "sha256": "628bda744808d80a30da0f9e1b9ea2c2a3a0e62e9d37557274a8a1b5fa776f13",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"small-failed-read-then-freed\",\n  \"model\": \"constellation-exec-0a79ab6\",\n  \"scenario\": \"failed-read-then-freed\",\n  \"seed\": 1,\n  \"conditions\": {\n    \"jitter\": 0,\n    \"loss\": 0\n  },\n  \"cluster\": {\n    \"devices\": 2,\n    \"operations\": [\n      {\n        \"makes\": \"g\",\n        \"from\": [\n          \"e\",\n          \"f\"\n        ],\n        \"on\": [\n          \"d1\",\n          \"d0\"\n        ]\n      }\n    ],\n    \"outputs\": [\n      \"g\"\n    ],\n    \"recoveries\": 2\n  },\n  \"horizon\": 5000,\n  \"workload\": [\n    {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"run\": {}\n    }\n  ],\n  \"faults\": [\n    {\n      \"at\": 1,\n      \"kind\": \"device-error\",\n      \"device\": \"d1\",\n      \"call\": \"wait\",\n      \"number\": 0\n    }\n  ],\n  \"description\": \"T1: a device fails, and its memory is freed in the same run. Made small from chains-run-restore-run-restore-run-11 of the campaign (ADR-0075, K5).\"\n}\n"
+    },
+    "runs": 10,
+    "varied": "seed",
+    "model": "constellation-exec-f38e3d1"
+  },
+  "identity_sha256": "12ecf00db6c78815827e37cf2dd86b759e400fb1337e68327a759985e164a886",
+  "results": {
+    "runs": {
+      "expected": 10,
+      "completed": 10,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "small-failed-read-then-freed-prediction.json",
+        "kind": "prediction",
+        "sha256": "9831fbae373e5f9f1a410b7285ca949d23d90ddc499233199aea10548a95eba7",
+        "runs": 10
+      }
+    ]
+  },
+  "results_sha256": "01e77eb339d8d88989fc4ca2ae6a80ddc6f2261f3b861b8c326eeaf0fa393516",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "a5ecbef21d9a2f64c36ab26e223d2a8cbc62c8ba",
+    "tree": "dirty",
+    "sources": "920d1f9611d990bd67aed8c3c4b188839e2f6f4c26eeb0d44fbbd67a8dc6f880",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "small-failed-read-then-freed-prediction.json",
+      "bytes": 3663,
+      "sha256": "9831fbae373e5f9f1a410b7285ca949d23d90ddc499233199aea10548a95eba7"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "6db5304506cd77b6aec89b714a1e5ceb0b3696f441684b06e61225f4eca07b12",
+    "execution_sha256": "a2ef39f4707e41177397b48a8671007f366521d82ade7ceb8ff033140eb3b9e3",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

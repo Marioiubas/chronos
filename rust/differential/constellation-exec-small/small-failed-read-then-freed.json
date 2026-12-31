@@ -1,0 +1,49 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "small-failed-read-then-freed",
+  "model": "constellation-exec-0a79ab6",
+  "scenario": "failed-read-then-freed",
+  "seed": 1,
+  "conditions": {
+    "jitter": 0,
+    "loss": 0
+  },
+  "cluster": {
+    "devices": 2,
+    "operations": [
+      {
+        "makes": "g",
+        "from": [
+          "e",
+          "f"
+        ],
+        "on": [
+          "d1",
+          "d0"
+        ]
+      }
+    ],
+    "outputs": [
+      "g"
+    ],
+    "recoveries": 2
+  },
+  "horizon": 5000,
+  "workload": [
+    {
+      "at": 1,
+      "node": "n1",
+      "run": {}
+    }
+  ],
+  "faults": [
+    {
+      "at": 1,
+      "kind": "device-error",
+      "device": "d1",
+      "call": "wait",
+      "number": 0
+    }
+  ],
+  "description": "T1: a device fails, and its memory is freed in the same run. Made small from chains-run-restore-run-restore-run-11 of the campaign (ADR-0075, K5)."
+}

@@ -1,0 +1,60 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "small-two-waits-without-memory",
+  "model": "constellation-exec-0a79ab6",
+  "scenario": "two-waits-without-memory",
+  "seed": 1,
+  "conditions": {
+    "jitter": 0,
+    "loss": 0
+  },
+  "cluster": {
+    "devices": 2,
+    "operations": [
+      {
+        "makes": "c",
+        "from": [
+          "a"
+        ],
+        "on": [
+          "d0",
+          "d1"
+        ]
+      },
+      {
+        "makes": "g",
+        "from": [
+          "e",
+          "f"
+        ],
+        "on": [
+          "d1",
+          "d0"
+        ]
+      }
+    ],
+    "outputs": [
+      "g"
+    ],
+    "recoveries": 2
+  },
+  "horizon": 5000,
+  "workload": [
+    {
+      "at": 1,
+      "node": "n1",
+      "run": {}
+    }
+  ],
+  "faults": [
+    {
+      "at": 1,
+      "kind": "out-of-memory",
+      "device": "d0",
+      "call": "wait",
+      "number": 0,
+      "times": 2
+    }
+  ],
+  "description": "T2: a device is out of memory twice, has no other fault, and lands in quarantine. Made small from chains-run-run-restore-run-3 of the campaign (ADR-0075, K5)."
+}

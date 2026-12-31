@@ -1,0 +1,48 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "small-no-room-for-the-report",
+  "model": "constellation-exec-0a79ab6",
+  "scenario": "no-room-for-the-report",
+  "seed": 1,
+  "conditions": {
+    "jitter": 0,
+    "loss": 0
+  },
+  "cluster": {
+    "devices": 3,
+    "operations": [
+      {
+        "makes": "g",
+        "from": [
+          "f",
+          "e"
+        ],
+        "on": [
+          "d2",
+          "d0"
+        ]
+      }
+    ],
+    "outputs": [
+      "g"
+    ],
+    "recoveries": 2
+  },
+  "horizon": 5000,
+  "workload": [
+    {
+      "at": 1,
+      "node": "n1",
+      "task": {}
+    }
+  ],
+  "faults": [
+    {
+      "at": 1,
+      "kind": "full",
+      "file": "report",
+      "number": 0
+    }
+  ],
+  "description": "The disk is full when report.txt is written: the task fails, and its result.json says ok. Made small from files-three-10 of the campaign (ADR-0075, K5)."
+}
