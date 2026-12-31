@@ -1,0 +1,84 @@
+AI-made second look at `harness/fault-schedule`, diff bce949e..2c6d7f9. I changed nothing in either repository. The untracked `constellation-harness.txt` under `docs/06-experiments/data/ai-reviews-2026-12-31/` in Chronos is not mine.
+
+**Verdict:** most of the findings are answered. One new fault comes with the diff (A): at f38e3d1 the new comparison throws away correct runs, with everything they show. It should be fixed before this is relied on. Nothing affects the committed scenarios.
+
+## What is still wrong
+
+**A. SHOULD BE FIXED, new. A correct run becomes inconclusive when a `free` runs out of memory before a new plan (f38e3d1).** `src/main.rs`, `Case::judged`; cause in `src/device.rs` `out_of_the_run` and `src/witness.rs` `loses`
+- Placer and witness ignore every `free` refused with `out-of-memory`. The judge ignores it only for memory of an *earlier* command. The judge is right: Constellation reports the device as `excluded` and goes on without it.
+- Case: 3 devices, `c` on d1, `e` on d0, d2, d1. d0 refuses `submit` (`device-error`), then d1 refuses `free` (`out-of-memory`), then comes the second plan. Result: "INCONCLUSIVE, plan 2 of the log: the run goes on without d0, and for the checks without d0+d1".
+- I ran 72 such scenarios: 27 are inconclusive now; with bce949e all 72 held. For the one I put to the model, every exercised check holds, with the same outcome that bce949e's judge gives for this log.
+- `seen.from = 0` also deletes every failure found earlier in that run.
+- The wrong rule is older. With `e` on d0, d1, d2, both versions say "the scenario puts e on d1" (9 of 9).
+- Fix: ignore this answer only for memory of an earlier command, in both places.
+
+**B. SHOULD BE FIXED, new. A task that ends with another exit status than 0 or 1 loses its failure.** `src/witness.rs`, `Line::Exit`
+- I changed `exit 0` to `exit 101` (a Rust panic) in a right log of `no-fault-task` and ran `judge`. bce949e: `k8` **fail**, run valid. Now: inconclusive, all ten `not_observable`, although "fails: … k8 … it ended with 101, and result.json says ok" is printed.
+- The cause is the line number: `k8` and `k10` are judged at the end of the command, so always after the `exit` line. A panic is something Constellation did, not a fault in the wrong place.
+- `run` still ends with 1, so it is not silent. The result file is.
+
+**C. SHOULD BE FIXED or documented. At 0a79ab6 the comparison of lost devices works in one direction only.** `src/main.rs`, `lost.is_subset(troubled)`
+- It cannot see a device that placer and witness wrongly count as lost, if the judge counted trouble there. That is the pattern of my old finding 2.
+- I put one mistake into both (faults in old work, and faults before a run begins, count too) and ran 180 scenarios. Operations landed elsewhere in 30. In 4 of them nobody noticed: in `oldwait-3-0-device-error-submit`, `e` ran on d1 instead of d0.
+- With the same mistake, `check` and `run --known` were silent.
+- I found no sign that the real rule at 0a79ab6 is wrong: 240 random observations agree with the model.
+
+**D. SHOULD BE FIXED or documented. The self-check tests only part of the shared reader.** `src/check.rs` `single_faults`, `by_words`; `src/witness.rs:8`; README
+- It places single device faults and hangs, on d0 and d1, with `number` 0, 1, 3, and `times`/`stays` only for `device-error` at `copy-in` and `wait`.
+- I made 11 more mistakes in the reader at 0a79ab6. `check` noticed 1 (allowed devices ignored).
+- Only `--known` noticed 6: `waits` one more; `file` swapped; `write-result`/`write-report` swapped; `on` ignored; only the first fault read; `at` of a kill or full disk ignored.
+- Nothing noticed 4: `restore` always d0; `recoveries` ignored; `number` of a kill or full disk ignored; `stays` of a hang or `work` ignored.
+- So "The self-check tests the reader against the words of the file" (`witness.rs`) is too broad.
+
+**E. NOTE. "all checks hold, as known" also covers checks that say `not_observable`.** `src/main.rs` `differs`, `failing`
+- In `killed-task` and `t5-disk-full`, `k5`, `k6` and `k9` are now `not_observable`. `known.json` has `k5` and `k6` as pass; the comparison skips them without a word.
+
+**F. NOTE. One undisturbed task hides checks of another.** If one task of a scenario is hidden, a pass from an earlier task is lost too (`k1`, `k3` in my `t-fail-full`). This is on the safe side.
+
+**G. NOTE. `by_words` accepts any `timeout:1` on another ticket of the device while one of its calculations hangs.** This is by reading, with the comment in the code. The witness still checks that case.
+
+## Your three questions
+
+- **`not_observable`:** I found no invented failure. It hides nothing that was seen (`k4` still fails in a killed task at 0a79ab6). See E and F.
+- **"Before that line it still counts":** right for calls. By reading, the three checks of a call (`k2`, `k4`, `k7`) and the late-result part of `k1` do not use the answer. It hides failures in A and B.
+- **`by_words` and a wrong placement:** I found none that it accepts for the faults it places. `number` and `times` ignored are both noticed now. It does not look at which device an operation runs on, nor at anything in D.
+
+## My findings 1–16
+
+| # | Answer | Evidence I ran |
+|---|---|---|
+| 1 | answered | `kill-exit` without `HOSTNAME`: holds in 3 engines at both commits, no `hostname` process left. A kill at `exit` after an unready task gives the model's outcome |
+| 2 | partly | `late-failed-then-replan` and `late-oom-then-replan` no longer named by anything. The rule is still wrong for `free` (A), and one-sided at 0a79ab6 (C) |
+| 3 | answered | the new `git archive` line gives 223 paths under `crates/`. I did not run the whole build |
+| 4 | mostly | replanning on the failed device: `k4`; caller's list ignored and quarantined device used: `k7`; memory freed at once: `k2 k4`. All now shown beside INCONCLUSIVE. See A and B |
+| 5 | answered | `/bin/false`, a script with `exit 1`, and one that only reads the graph: all inconclusive. A `late` log without its calls, plans and end is still accepted by `judge` |
+| 6 | partly | documented; `number` and `times` now noticed; rest in D |
+| 7 | answered | all 22 mutations that were silent before are now noticed by `check` (f38e3d1) |
+| 8 | answered | failed `free` then a kill at 0a79ab6: `k5` `not_observable`. Failed run then a full disk: `runs_that_failed` left out |
+| 9 | answered | link to `/dev/full` renamed to `result.json`: 9 MB peak, "is no small file". Endless executor: stopped after 100,000 lines |
+| 10 | answered | `check --out` with a relative path: faults 22 of 22 noticed. The PROBLEM lines there come from my giving it only two scenarios |
+| 11 | answered | read: path and `k4` text are right |
+| 12 | answered | no `exit` step after a failed write any more; no random disagreement left. My own scenario for it used a key the model refuses |
+| 13 | answered | read: comment now says what the recorder notes |
+| 14 | not | read: the README does not say that the model's `k7` also judges planned devices |
+| 15 | answered | read: `request` is `unsafe`, limits of the tracer are written down |
+| 16 | not | "one recovery too few" in Constellation still changes nothing, run without `--known` |
+
+Rows 12–16 follow the numbering of my working notes: 12 is the `exit` step, 13 the recorder comment, 14 the planned devices, 15 `request`, 16 the recoveries. In the delivered report the `exit` step was 13 and the recorder comment 14; the planned devices stood under "Not examined".
+
+## What holds
+
+- `check`: exit 0 at both commits, output equal to your `s-dev.txt` and `s-old.txt`.
+- `run --known --runs 5` without `HOSTNAME`: 43 of 43 pairs as known at each commit (430 runs).
+- My 33 `sc/` scenarios: none inconclusive at either commit. I did not compare them with the model again.
+- Random scenarios, new seed: 140 at f38e3d1 (280 observations) and 120 at 0a79ab6 (240). None inconclusive, none disagree with the model. They did not reach A.
+- The built sources in `k2/dev` and `k2/old` equal 2c6d7f9.
+
+## Not looked at
+
+- The workflow on GitHub; a whole run of `build.sh`; format and lints of the new source.
+- The mutations noticed before, and the 22 at 0a79ab6; the 11 of D at f38e3d1.
+- Why the self-check misses single breaks (for example `k4` 34 of 48).
+- Of the 27 cases in A, I put one to the model.
+
+Harness runs were under `ulimit -v 3000000` and `timeout 120`, two at once at most. `cargo` and `chronos` ran without the memory limit. It took somewhat longer than 15 minutes. My folder holds 315 MB. New scripts and scenarios: `mutx.py`, `y/n`, `y/n2`, `y/n3`, `y/n4`, `y/n5` in `/tmp/claude-0/s/881417319849/scratchpad/k2/review/`.

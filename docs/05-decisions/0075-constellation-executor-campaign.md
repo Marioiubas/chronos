@@ -125,6 +125,8 @@ Every check gets a negative control. For `k1` and `k2` the four damaged copies s
 
 **Changed when K1 was built** ([EXP-0108](../06-experiments/EXP-0108-constellation-executor-model.md)): `k3` also asks about several devices and about a run without a fault; `k7` also about devices in quarantine and devices that ran out of memory in the run; and `k10` is new: exit status 0 only if the run succeeded. The repaired commit is the second model name, `constellation-exec-f38e3d1`, where `k8` and `k9` are promises. "Held" for `k7` in the table is about devices that the caller did not allow. The wider `k7` fails at `0a79ab6` in rare cases, because T3 passes over an error of `free` that should exclude the device.
 
+**Changed when K2 was built** ([EXP-0109](../06-experiments/EXP-0109-constellation-harness.md)): the harness also uses `serde_json`, in the version that Constellation has locked, because it reads and writes files that Constellation reads with it. The rule below said the standard library only. Chronos still adds no dependency.
+
 ### Milestones
 
 Each is finished and reported before the next. K1 and K3 change only Chronos.
@@ -171,7 +173,7 @@ faults while a run is ending with an error, and the task's files at every step.
 
 - Chronos gets a fifth real target.
 - Everything runs on a CPU in milliseconds, so K4 needs no special machine.
-- K2 needs write access to Constellation for this session. Today it can only read. K1 does not need it.
+- K2 needs write access to Constellation for this session. The owner gave it on 2026-12-31. K1 does not need it.
 - If the faults are repaired first, the pin stays, and the repaired commit becomes a second model name.
 - **Seen in passing:** `Cargo.toml` names a licence (MIT or Apache-2.0), but neither branch holds a licence file. The maintainer should know, because the repository is public. The model copies no code.
 

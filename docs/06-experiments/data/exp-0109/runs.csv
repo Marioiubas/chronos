@@ -1,0 +1,87 @@
+commit,scenario,engine,runs,fails,not_observable,compared_with_the_prediction,discrepancies
+0a79ab6,allowed-device-only,late,20,k4,,380,0
+0a79ab6,allowed-device-only,cpu,20,k4,,380,0
+0a79ab6,both-devices-fail,late,20,k4,,380,0
+0a79ab6,both-devices-fail,cpu,20,k4,,380,0
+0a79ab6,hangs-for-ever,late,20,,,380,0
+0a79ab6,hangs-for-ever,cpu,20,,,380,0
+0a79ab6,killed-task,late,20,k8,k5 k6 k9,380,0
+0a79ab6,killed-task,cpu,20,k8,k5 k6 k9,380,0
+0a79ab6,killed-task,program,20,k8,k2 k3 k4 k5 k6 k7 k9,280,0
+0a79ab6,late-result,late,20,k4,,380,0
+0a79ab6,late-result,cpu,20,k4,,380,0
+0a79ab6,no-fault-crowded,late,20,,,380,0
+0a79ab6,no-fault-crowded,cpu,20,,,380,0
+0a79ab6,no-fault-task,late,20,,,380,0
+0a79ab6,no-fault-task,cpu,20,,,380,0
+0a79ab6,no-fault-task,program,20,,k2 k3 k4 k5 k6 k7 k9,320,0
+0a79ab6,no-fault,late,20,,,380,0
+0a79ab6,no-fault,cpu,20,,,380,0
+0a79ab6,old-work-still-out,late,20,k4,,380,0
+0a79ab6,old-work-still-out,cpu,20,k4,,380,0
+0a79ab6,t1-failed-read,late,20,k4,,380,0
+0a79ab6,t1-failed-read,cpu,20,k4,,380,0
+0a79ab6,t1-refused-calculation,late,20,k4,,380,0
+0a79ab6,t1-refused-calculation,cpu,20,k4,,380,0
+0a79ab6,t2-two-without-memory,late,20,k5,,380,0
+0a79ab6,t2-two-without-memory,cpu,20,k5,,380,0
+0a79ab6,t3-free-fails,late,20,k4 k5 k6 k9,,380,0
+0a79ab6,t3-free-fails,cpu,20,k4 k5 k6 k9,,380,0
+0a79ab6,t4-infinite-output,late,20,k8,,380,0
+0a79ab6,t4-infinite-output,cpu,20,k8,,380,0
+0a79ab6,t4-infinite-output,program,20,k8,k2 k3 k4 k5 k6 k7 k9,320,0
+0a79ab6,t5-disk-full,late,20,k8,k5 k6 k9,380,0
+0a79ab6,t5-disk-full,cpu,20,k8,k5 k6 k9,380,0
+0a79ab6,t5-disk-full,program,20,k8,k2 k3 k4 k5 k6 k7 k9,280,0
+0a79ab6,t5-old-result-stays,late,20,k8,,380,0
+0a79ab6,t5-old-result-stays,cpu,20,k8,,380,0
+0a79ab6,t5-old-result-stays,program,20,k8,k2 k3 k4 k5 k6 k7 k9,320,0
+0a79ab6,t6-restore-fails-again,late,20,k5 k6 k9,,380,0
+0a79ab6,t6-restore-fails-again,cpu,20,k5 k6 k9,,380,0
+0a79ab6,t6-wait-fails-again,late,20,k5 k9,,380,0
+0a79ab6,t6-wait-fails-again,cpu,20,k5 k9,,380,0
+0a79ab6,wait-without-memory,late,20,k2 k5,,380,0
+0a79ab6,wait-without-memory,cpu,20,k2 k5,,380,0
+f38e3d1,allowed-device-only,late,20,,,380,0
+f38e3d1,allowed-device-only,cpu,20,,,380,0
+f38e3d1,both-devices-fail,late,20,,,380,0
+f38e3d1,both-devices-fail,cpu,20,,,380,0
+f38e3d1,hangs-for-ever,late,20,,,380,0
+f38e3d1,hangs-for-ever,cpu,20,,,380,0
+f38e3d1,killed-task,late,20,,k5 k6 k9,380,0
+f38e3d1,killed-task,cpu,20,,k5 k6 k9,380,0
+f38e3d1,killed-task,program,20,,k2 k3 k4 k5 k6 k7 k9,320,0
+f38e3d1,late-result,late,20,,,380,0
+f38e3d1,late-result,cpu,20,,,380,0
+f38e3d1,no-fault-crowded,late,20,,,380,0
+f38e3d1,no-fault-crowded,cpu,20,,,380,0
+f38e3d1,no-fault-task,late,20,,,380,0
+f38e3d1,no-fault-task,cpu,20,,,380,0
+f38e3d1,no-fault-task,program,20,,k2 k3 k4 k5 k6 k7 k9,320,0
+f38e3d1,no-fault,late,20,,,380,0
+f38e3d1,no-fault,cpu,20,,,380,0
+f38e3d1,old-work-still-out,late,20,k4,,380,0
+f38e3d1,old-work-still-out,cpu,20,k4,,380,0
+f38e3d1,t1-failed-read,late,20,,,380,0
+f38e3d1,t1-failed-read,cpu,20,,,380,0
+f38e3d1,t1-refused-calculation,late,20,,,380,0
+f38e3d1,t1-refused-calculation,cpu,20,,,380,0
+f38e3d1,t2-two-without-memory,late,20,,,380,0
+f38e3d1,t2-two-without-memory,cpu,20,,,380,0
+f38e3d1,t3-free-fails,late,20,,,380,0
+f38e3d1,t3-free-fails,cpu,20,,,380,0
+f38e3d1,t4-infinite-output,late,20,,,380,0
+f38e3d1,t4-infinite-output,cpu,20,,,380,0
+f38e3d1,t4-infinite-output,program,20,,k2 k3 k4 k5 k6 k7 k9,320,0
+f38e3d1,t5-disk-full,late,20,,k5 k6 k9,380,0
+f38e3d1,t5-disk-full,cpu,20,,k5 k6 k9,380,0
+f38e3d1,t5-disk-full,program,20,,k2 k3 k4 k5 k6 k7 k9,320,0
+f38e3d1,t5-old-result-stays,late,20,,,380,0
+f38e3d1,t5-old-result-stays,cpu,20,,,380,0
+f38e3d1,t5-old-result-stays,program,20,,k2 k3 k4 k5 k6 k7 k9,320,0
+f38e3d1,t6-restore-fails-again,late,20,,,380,0
+f38e3d1,t6-restore-fails-again,cpu,20,,,380,0
+f38e3d1,t6-wait-fails-again,late,20,,,380,0
+f38e3d1,t6-wait-fails-again,cpu,20,,,380,0
+f38e3d1,wait-without-memory,late,20,,,380,0
+f38e3d1,wait-without-memory,cpu,20,,,380,0

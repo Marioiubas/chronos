@@ -1,0 +1,549 @@
+{
+  "evidence_class": "implementation test (Constellation, local host)",
+  "harness": {
+    "name": "fault-schedule",
+    "revision": "728e62857d4ee1e107282f79db137c60f7bdba52"
+  },
+  "injected": [
+    "a calculation on d0 hangs for 2 waits, at work number 0, counted from tick 1",
+    "device-error from d0 at free number 0, counted from tick 100"
+  ],
+  "name": "t6-restore-fails-again-cpu",
+  "runs": [
+    {
+      "measurements": {
+        "buffers_taken_at_the_end": 1,
+        "commands_not_over": 0,
+        "device_calls": 61,
+        "faults_in_the_file": 2,
+        "faults_that_struck": 2,
+        "plans_after_a_fault": 1,
+        "runs_that_failed": 0,
+        "runs_that_succeeded": 2
+      },
+      "outcome": "1:ok/d0:timeout:quarantined:c&e/d0 2:restored/none/none 3:ok/none/none",
+      "properties": {
+        "k1-same-result": "pass",
+        "k10-exit-status-0-means-success": "not_exercised",
+        "k2-no-memory-in-use": "pass",
+        "k3-another-device-does-it": "pass",
+        "k4-left-alone-after-a-fault": "pass",
+        "k5-quarantine-is-for-faults": "fail",
+        "k6-memory-comes-back": "fail",
+        "k7-only-allowed-devices": "pass",
+        "k8-ok-file-is-this-run": "not_exercised",
+        "k9-every-fault-is-told": "fail"
+      },
+      "run": 1
+    },
+    {
+      "measurements": {
+        "buffers_taken_at_the_end": 1,
+        "commands_not_over": 0,
+        "device_calls": 61,
+        "faults_in_the_file": 2,
+        "faults_that_struck": 2,
+        "plans_after_a_fault": 1,
+        "runs_that_failed": 0,
+        "runs_that_succeeded": 2
+      },
+      "outcome": "1:ok/d0:timeout:quarantined:c&e/d0 2:restored/none/none 3:ok/none/none",
+      "properties": {
+        "k1-same-result": "pass",
+        "k10-exit-status-0-means-success": "not_exercised",
+        "k2-no-memory-in-use": "pass",
+        "k3-another-device-does-it": "pass",
+        "k4-left-alone-after-a-fault": "pass",
+        "k5-quarantine-is-for-faults": "fail",
+        "k6-memory-comes-back": "fail",
+        "k7-only-allowed-devices": "pass",
+        "k8-ok-file-is-this-run": "not_exercised",
+        "k9-every-fault-is-told": "fail"
+      },
+      "run": 2
+    },
+    {
+      "measurements": {
+        "buffers_taken_at_the_end": 1,
+        "commands_not_over": 0,
+        "device_calls": 61,
+        "faults_in_the_file": 2,
+        "faults_that_struck": 2,
+        "plans_after_a_fault": 1,
+        "runs_that_failed": 0,
+        "runs_that_succeeded": 2
+      },
+      "outcome": "1:ok/d0:timeout:quarantined:c&e/d0 2:restored/none/none 3:ok/none/none",
+      "properties": {
+        "k1-same-result": "pass",
+        "k10-exit-status-0-means-success": "not_exercised",
+        "k2-no-memory-in-use": "pass",
+        "k3-another-device-does-it": "pass",
+        "k4-left-alone-after-a-fault": "pass",
+        "k5-quarantine-is-for-faults": "fail",
+        "k6-memory-comes-back": "fail",
+        "k7-only-allowed-devices": "pass",
+        "k8-ok-file-is-this-run": "not_exercised",
+        "k9-every-fault-is-told": "fail"
+      },
+      "run": 3
+    },
+    {
+      "measurements": {
+        "buffers_taken_at_the_end": 1,
+        "commands_not_over": 0,
+        "device_calls": 61,
+        "faults_in_the_file": 2,
+        "faults_that_struck": 2,
+        "plans_after_a_fault": 1,
+        "runs_that_failed": 0,
+        "runs_that_succeeded": 2
+      },
+      "outcome": "1:ok/d0:timeout:quarantined:c&e/d0 2:restored/none/none 3:ok/none/none",
+      "properties": {
+        "k1-same-result": "pass",
+        "k10-exit-status-0-means-success": "not_exercised",
+        "k2-no-memory-in-use": "pass",
+        "k3-another-device-does-it": "pass",
+        "k4-left-alone-after-a-fault": "pass",
+        "k5-quarantine-is-for-faults": "fail",
+        "k6-memory-comes-back": "fail",
+        "k7-only-allowed-devices": "pass",
+        "k8-ok-file-is-this-run": "not_exercised",
+        "k9-every-fault-is-told": "fail"
+      },
+      "run": 4
+    },
+    {
+      "measurements": {
+        "buffers_taken_at_the_end": 1,
+        "commands_not_over": 0,
+        "device_calls": 61,
+        "faults_in_the_file": 2,
+        "faults_that_struck": 2,
+        "plans_after_a_fault": 1,
+        "runs_that_failed": 0,
+        "runs_that_succeeded": 2
+      },
+      "outcome": "1:ok/d0:timeout:quarantined:c&e/d0 2:restored/none/none 3:ok/none/none",
+      "properties": {
+        "k1-same-result": "pass",
+        "k10-exit-status-0-means-success": "not_exercised",
+        "k2-no-memory-in-use": "pass",
+        "k3-another-device-does-it": "pass",
+        "k4-left-alone-after-a-fault": "pass",
+        "k5-quarantine-is-for-faults": "fail",
+        "k6-memory-comes-back": "fail",
+        "k7-only-allowed-devices": "pass",
+        "k8-ok-file-is-this-run": "not_exercised",
+        "k9-every-fault-is-told": "fail"
+      },
+      "run": 5
+    },
+    {
+      "measurements": {
+        "buffers_taken_at_the_end": 1,
+        "commands_not_over": 0,
+        "device_calls": 61,
+        "faults_in_the_file": 2,
+        "faults_that_struck": 2,
+        "plans_after_a_fault": 1,
+        "runs_that_failed": 0,
+        "runs_that_succeeded": 2
+      },
+      "outcome": "1:ok/d0:timeout:quarantined:c&e/d0 2:restored/none/none 3:ok/none/none",
+      "properties": {
+        "k1-same-result": "pass",
+        "k10-exit-status-0-means-success": "not_exercised",
+        "k2-no-memory-in-use": "pass",
+        "k3-another-device-does-it": "pass",
+        "k4-left-alone-after-a-fault": "pass",
+        "k5-quarantine-is-for-faults": "fail",
+        "k6-memory-comes-back": "fail",
+        "k7-only-allowed-devices": "pass",
+        "k8-ok-file-is-this-run": "not_exercised",
+        "k9-every-fault-is-told": "fail"
+      },
+      "run": 6
+    },
+    {
+      "measurements": {
+        "buffers_taken_at_the_end": 1,
+        "commands_not_over": 0,
+        "device_calls": 61,
+        "faults_in_the_file": 2,
+        "faults_that_struck": 2,
+        "plans_after_a_fault": 1,
+        "runs_that_failed": 0,
+        "runs_that_succeeded": 2
+      },
+      "outcome": "1:ok/d0:timeout:quarantined:c&e/d0 2:restored/none/none 3:ok/none/none",
+      "properties": {
+        "k1-same-result": "pass",
+        "k10-exit-status-0-means-success": "not_exercised",
+        "k2-no-memory-in-use": "pass",
+        "k3-another-device-does-it": "pass",
+        "k4-left-alone-after-a-fault": "pass",
+        "k5-quarantine-is-for-faults": "fail",
+        "k6-memory-comes-back": "fail",
+        "k7-only-allowed-devices": "pass",
+        "k8-ok-file-is-this-run": "not_exercised",
+        "k9-every-fault-is-told": "fail"
+      },
+      "run": 7
+    },
+    {
+      "measurements": {
+        "buffers_taken_at_the_end": 1,
+        "commands_not_over": 0,
+        "device_calls": 61,
+        "faults_in_the_file": 2,
+        "faults_that_struck": 2,
+        "plans_after_a_fault": 1,
+        "runs_that_failed": 0,
+        "runs_that_succeeded": 2
+      },
+      "outcome": "1:ok/d0:timeout:quarantined:c&e/d0 2:restored/none/none 3:ok/none/none",
+      "properties": {
+        "k1-same-result": "pass",
+        "k10-exit-status-0-means-success": "not_exercised",
+        "k2-no-memory-in-use": "pass",
+        "k3-another-device-does-it": "pass",
+        "k4-left-alone-after-a-fault": "pass",
+        "k5-quarantine-is-for-faults": "fail",
+        "k6-memory-comes-back": "fail",
+        "k7-only-allowed-devices": "pass",
+        "k8-ok-file-is-this-run": "not_exercised",
+        "k9-every-fault-is-told": "fail"
+      },
+      "run": 8
+    },
+    {
+      "measurements": {
+        "buffers_taken_at_the_end": 1,
+        "commands_not_over": 0,
+        "device_calls": 61,
+        "faults_in_the_file": 2,
+        "faults_that_struck": 2,
+        "plans_after_a_fault": 1,
+        "runs_that_failed": 0,
+        "runs_that_succeeded": 2
+      },
+      "outcome": "1:ok/d0:timeout:quarantined:c&e/d0 2:restored/none/none 3:ok/none/none",
+      "properties": {
+        "k1-same-result": "pass",
+        "k10-exit-status-0-means-success": "not_exercised",
+        "k2-no-memory-in-use": "pass",
+        "k3-another-device-does-it": "pass",
+        "k4-left-alone-after-a-fault": "pass",
+        "k5-quarantine-is-for-faults": "fail",
+        "k6-memory-comes-back": "fail",
+        "k7-only-allowed-devices": "pass",
+        "k8-ok-file-is-this-run": "not_exercised",
+        "k9-every-fault-is-told": "fail"
+      },
+      "run": 9
+    },
+    {
+      "measurements": {
+        "buffers_taken_at_the_end": 1,
+        "commands_not_over": 0,
+        "device_calls": 61,
+        "faults_in_the_file": 2,
+        "faults_that_struck": 2,
+        "plans_after_a_fault": 1,
+        "runs_that_failed": 0,
+        "runs_that_succeeded": 2
+      },
+      "outcome": "1:ok/d0:timeout:quarantined:c&e/d0 2:restored/none/none 3:ok/none/none",
+      "properties": {
+        "k1-same-result": "pass",
+        "k10-exit-status-0-means-success": "not_exercised",
+        "k2-no-memory-in-use": "pass",
+        "k3-another-device-does-it": "pass",
+        "k4-left-alone-after-a-fault": "pass",
+        "k5-quarantine-is-for-faults": "fail",
+        "k6-memory-comes-back": "fail",
+        "k7-only-allowed-devices": "pass",
+        "k8-ok-file-is-this-run": "not_exercised",
+        "k9-every-fault-is-told": "fail"
+      },
+      "run": 10
+    },
+    {
+      "measurements": {
+        "buffers_taken_at_the_end": 1,
+        "commands_not_over": 0,
+        "device_calls": 61,
+        "faults_in_the_file": 2,
+        "faults_that_struck": 2,
+        "plans_after_a_fault": 1,
+        "runs_that_failed": 0,
+        "runs_that_succeeded": 2
+      },
+      "outcome": "1:ok/d0:timeout:quarantined:c&e/d0 2:restored/none/none 3:ok/none/none",
+      "properties": {
+        "k1-same-result": "pass",
+        "k10-exit-status-0-means-success": "not_exercised",
+        "k2-no-memory-in-use": "pass",
+        "k3-another-device-does-it": "pass",
+        "k4-left-alone-after-a-fault": "pass",
+        "k5-quarantine-is-for-faults": "fail",
+        "k6-memory-comes-back": "fail",
+        "k7-only-allowed-devices": "pass",
+        "k8-ok-file-is-this-run": "not_exercised",
+        "k9-every-fault-is-told": "fail"
+      },
+      "run": 11
+    },
+    {
+      "measurements": {
+        "buffers_taken_at_the_end": 1,
+        "commands_not_over": 0,
+        "device_calls": 61,
+        "faults_in_the_file": 2,
+        "faults_that_struck": 2,
+        "plans_after_a_fault": 1,
+        "runs_that_failed": 0,
+        "runs_that_succeeded": 2
+      },
+      "outcome": "1:ok/d0:timeout:quarantined:c&e/d0 2:restored/none/none 3:ok/none/none",
+      "properties": {
+        "k1-same-result": "pass",
+        "k10-exit-status-0-means-success": "not_exercised",
+        "k2-no-memory-in-use": "pass",
+        "k3-another-device-does-it": "pass",
+        "k4-left-alone-after-a-fault": "pass",
+        "k5-quarantine-is-for-faults": "fail",
+        "k6-memory-comes-back": "fail",
+        "k7-only-allowed-devices": "pass",
+        "k8-ok-file-is-this-run": "not_exercised",
+        "k9-every-fault-is-told": "fail"
+      },
+      "run": 12
+    },
+    {
+      "measurements": {
+        "buffers_taken_at_the_end": 1,
+        "commands_not_over": 0,
+        "device_calls": 61,
+        "faults_in_the_file": 2,
+        "faults_that_struck": 2,
+        "plans_after_a_fault": 1,
+        "runs_that_failed": 0,
+        "runs_that_succeeded": 2
+      },
+      "outcome": "1:ok/d0:timeout:quarantined:c&e/d0 2:restored/none/none 3:ok/none/none",
+      "properties": {
+        "k1-same-result": "pass",
+        "k10-exit-status-0-means-success": "not_exercised",
+        "k2-no-memory-in-use": "pass",
+        "k3-another-device-does-it": "pass",
+        "k4-left-alone-after-a-fault": "pass",
+        "k5-quarantine-is-for-faults": "fail",
+        "k6-memory-comes-back": "fail",
+        "k7-only-allowed-devices": "pass",
+        "k8-ok-file-is-this-run": "not_exercised",
+        "k9-every-fault-is-told": "fail"
+      },
+      "run": 13
+    },
+    {
+      "measurements": {
+        "buffers_taken_at_the_end": 1,
+        "commands_not_over": 0,
+        "device_calls": 61,
+        "faults_in_the_file": 2,
+        "faults_that_struck": 2,
+        "plans_after_a_fault": 1,
+        "runs_that_failed": 0,
+        "runs_that_succeeded": 2
+      },
+      "outcome": "1:ok/d0:timeout:quarantined:c&e/d0 2:restored/none/none 3:ok/none/none",
+      "properties": {
+        "k1-same-result": "pass",
+        "k10-exit-status-0-means-success": "not_exercised",
+        "k2-no-memory-in-use": "pass",
+        "k3-another-device-does-it": "pass",
+        "k4-left-alone-after-a-fault": "pass",
+        "k5-quarantine-is-for-faults": "fail",
+        "k6-memory-comes-back": "fail",
+        "k7-only-allowed-devices": "pass",
+        "k8-ok-file-is-this-run": "not_exercised",
+        "k9-every-fault-is-told": "fail"
+      },
+      "run": 14
+    },
+    {
+      "measurements": {
+        "buffers_taken_at_the_end": 1,
+        "commands_not_over": 0,
+        "device_calls": 61,
+        "faults_in_the_file": 2,
+        "faults_that_struck": 2,
+        "plans_after_a_fault": 1,
+        "runs_that_failed": 0,
+        "runs_that_succeeded": 2
+      },
+      "outcome": "1:ok/d0:timeout:quarantined:c&e/d0 2:restored/none/none 3:ok/none/none",
+      "properties": {
+        "k1-same-result": "pass",
+        "k10-exit-status-0-means-success": "not_exercised",
+        "k2-no-memory-in-use": "pass",
+        "k3-another-device-does-it": "pass",
+        "k4-left-alone-after-a-fault": "pass",
+        "k5-quarantine-is-for-faults": "fail",
+        "k6-memory-comes-back": "fail",
+        "k7-only-allowed-devices": "pass",
+        "k8-ok-file-is-this-run": "not_exercised",
+        "k9-every-fault-is-told": "fail"
+      },
+      "run": 15
+    },
+    {
+      "measurements": {
+        "buffers_taken_at_the_end": 1,
+        "commands_not_over": 0,
+        "device_calls": 61,
+        "faults_in_the_file": 2,
+        "faults_that_struck": 2,
+        "plans_after_a_fault": 1,
+        "runs_that_failed": 0,
+        "runs_that_succeeded": 2
+      },
+      "outcome": "1:ok/d0:timeout:quarantined:c&e/d0 2:restored/none/none 3:ok/none/none",
+      "properties": {
+        "k1-same-result": "pass",
+        "k10-exit-status-0-means-success": "not_exercised",
+        "k2-no-memory-in-use": "pass",
+        "k3-another-device-does-it": "pass",
+        "k4-left-alone-after-a-fault": "pass",
+        "k5-quarantine-is-for-faults": "fail",
+        "k6-memory-comes-back": "fail",
+        "k7-only-allowed-devices": "pass",
+        "k8-ok-file-is-this-run": "not_exercised",
+        "k9-every-fault-is-told": "fail"
+      },
+      "run": 16
+    },
+    {
+      "measurements": {
+        "buffers_taken_at_the_end": 1,
+        "commands_not_over": 0,
+        "device_calls": 61,
+        "faults_in_the_file": 2,
+        "faults_that_struck": 2,
+        "plans_after_a_fault": 1,
+        "runs_that_failed": 0,
+        "runs_that_succeeded": 2
+      },
+      "outcome": "1:ok/d0:timeout:quarantined:c&e/d0 2:restored/none/none 3:ok/none/none",
+      "properties": {
+        "k1-same-result": "pass",
+        "k10-exit-status-0-means-success": "not_exercised",
+        "k2-no-memory-in-use": "pass",
+        "k3-another-device-does-it": "pass",
+        "k4-left-alone-after-a-fault": "pass",
+        "k5-quarantine-is-for-faults": "fail",
+        "k6-memory-comes-back": "fail",
+        "k7-only-allowed-devices": "pass",
+        "k8-ok-file-is-this-run": "not_exercised",
+        "k9-every-fault-is-told": "fail"
+      },
+      "run": 17
+    },
+    {
+      "measurements": {
+        "buffers_taken_at_the_end": 1,
+        "commands_not_over": 0,
+        "device_calls": 61,
+        "faults_in_the_file": 2,
+        "faults_that_struck": 2,
+        "plans_after_a_fault": 1,
+        "runs_that_failed": 0,
+        "runs_that_succeeded": 2
+      },
+      "outcome": "1:ok/d0:timeout:quarantined:c&e/d0 2:restored/none/none 3:ok/none/none",
+      "properties": {
+        "k1-same-result": "pass",
+        "k10-exit-status-0-means-success": "not_exercised",
+        "k2-no-memory-in-use": "pass",
+        "k3-another-device-does-it": "pass",
+        "k4-left-alone-after-a-fault": "pass",
+        "k5-quarantine-is-for-faults": "fail",
+        "k6-memory-comes-back": "fail",
+        "k7-only-allowed-devices": "pass",
+        "k8-ok-file-is-this-run": "not_exercised",
+        "k9-every-fault-is-told": "fail"
+      },
+      "run": 18
+    },
+    {
+      "measurements": {
+        "buffers_taken_at_the_end": 1,
+        "commands_not_over": 0,
+        "device_calls": 61,
+        "faults_in_the_file": 2,
+        "faults_that_struck": 2,
+        "plans_after_a_fault": 1,
+        "runs_that_failed": 0,
+        "runs_that_succeeded": 2
+      },
+      "outcome": "1:ok/d0:timeout:quarantined:c&e/d0 2:restored/none/none 3:ok/none/none",
+      "properties": {
+        "k1-same-result": "pass",
+        "k10-exit-status-0-means-success": "not_exercised",
+        "k2-no-memory-in-use": "pass",
+        "k3-another-device-does-it": "pass",
+        "k4-left-alone-after-a-fault": "pass",
+        "k5-quarantine-is-for-faults": "fail",
+        "k6-memory-comes-back": "fail",
+        "k7-only-allowed-devices": "pass",
+        "k8-ok-file-is-this-run": "not_exercised",
+        "k9-every-fault-is-told": "fail"
+      },
+      "run": 19
+    },
+    {
+      "measurements": {
+        "buffers_taken_at_the_end": 1,
+        "commands_not_over": 0,
+        "device_calls": 61,
+        "faults_in_the_file": 2,
+        "faults_that_struck": 2,
+        "plans_after_a_fault": 1,
+        "runs_that_failed": 0,
+        "runs_that_succeeded": 2
+      },
+      "outcome": "1:ok/d0:timeout:quarantined:c&e/d0 2:restored/none/none 3:ok/none/none",
+      "properties": {
+        "k1-same-result": "pass",
+        "k10-exit-status-0-means-success": "not_exercised",
+        "k2-no-memory-in-use": "pass",
+        "k3-another-device-does-it": "pass",
+        "k4-left-alone-after-a-fault": "pass",
+        "k5-quarantine-is-for-faults": "fail",
+        "k6-memory-comes-back": "fail",
+        "k7-only-allowed-devices": "pass",
+        "k8-ok-file-is-this-run": "not_exercised",
+        "k9-every-fault-is-told": "fail"
+      },
+      "run": 20
+    }
+  ],
+  "scenario": {
+    "file": "t6-restore-fails-again.json",
+    "sha256": "a63870b1fcf846070f439658af4d859ebc408d351a2e7919a1a35eae915a69ca"
+  },
+  "schema": "chronos-observation/1",
+  "system": {
+    "name": "constellation",
+    "revision": "0a79ab6d9687f99741bb6ffa5a01f73dfde3a4a3"
+  },
+  "time_mapping": "none: the commands follow each other in the order of the scenario, and a fault comes at the call that it names; ticks only say from which command on a fault counts",
+  "volatile": {
+    "engine": "cpu",
+    "host": "linux x86_64",
+    "not_observed": "nothing"
+  }
+}

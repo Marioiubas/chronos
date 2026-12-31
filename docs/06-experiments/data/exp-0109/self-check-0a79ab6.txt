@@ -1,0 +1,32 @@
+faults found by the words of the file: 616 placed, 404 found, 212 never reached
+faults somewhere else: 406 made, 376 noticed, 30 without any effect
+lines that did not happen: 2676 made, 2676 noticed
+rules of the checks, broken in logs in which the check holds:
+  k1   another value is returned: at 54 places, seen at 54
+  k1   a late result is read: at 18 places, seen at 18
+  k2   memory in use is freed: at 228 places, seen at 228
+  k2   memory in use is written: at 228 places, seen at 228
+  k2   memory in use is read: at 228 places, seen at 228
+  k3   a run fails although another device had no fault: at 62 places, seen at 62
+  k3   a run fails with as many failures as recoveries: at 30 places, seen at 30
+  k3   a run fails although its work was done: at 30 places, seen at 28
+  k4   memory is reserved after a device fault: at 38 places, seen at 24
+  k4   memory is written after a device fault: at 38 places, seen at 24
+  k4   a calculation is submitted after a device fault: at 38 places, seen at 24
+  k4   memory is freed after a device fault: at 38 places, seen at 24
+  k5   a device is missing in quarantine: at 24 places, seen at 24
+  k5   a device too many is in quarantine: at 46 places, seen at 46
+  k6   memory is not freed: at 394 places, seen at 358
+  k7   a device is used that is not allowed: at 8 places, seen at 8
+  k7   a device in quarantine is used: at 8 places, seen at 8
+  k7   a device is used again that was out of memory: at 6 places, seen at 6
+  k8   result.json is of an earlier task: at 2 places, seen at 2
+  k8   result.json has another value: at 4 places, seen at 4
+  k8   result.json says ok and the exit status is 1: at 4 places, seen at 4
+  k8   the exit status is 0 and result.json does not say ok: at 4 places, seen at 4
+  k8   report.txt is of an earlier task: at 2 places, seen at 2
+  k9   a fault is not in the report: at 22 places, seen at 22
+  k9   a device fault is in the report as only not used further: at 20 places, seen at 16
+  k9   a device without a fault is in the report: at 22 places, seen at 22
+  k9   a restore tells a fault that was none: at 10 places, seen at 10
+  k10  the exit status is 0 and the run failed: at 4 places, seen at 2

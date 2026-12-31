@@ -1,0 +1,62 @@
+mistake,what,noticed_by_check_0a79ab6,noticed_by_known_0a79ab6,noticed_by_check_f38e3d1,noticed_by_known_f38e3d1
+P1,"placer: strikes one later",yes,yes,yes,yes
+P2,"placer: fault goes to the other device",yes,yes,yes,yes
+P3,"placer: reserve answered by faults of free",yes,yes,yes,yes
+P4,"placer: hang lets one wait too few",yes,yes,yes,yes
+P5,"placer: armed from the first command",yes,yes,yes,yes
+P6,"placer: counts lost between tasks",yes,no,yes,no
+P7,"placer: full file is the other one",yes,yes,yes,yes
+P8,"placer gives the fault, inner free happens too",no,no,yes,yes
+R1,"recorder: skips abandon",yes,yes,yes,yes
+R2,"recorder: skips free that is ok",yes,yes,yes,yes
+R3,"recorder: skips a wait for given-up work",yes,yes,yes,yes
+R4,"recorder: skips copy-in",yes,yes,yes,yes
+R5,"recorder: skips reserve",yes,yes,yes,yes
+R6,"recorder: skips refused copy-out",yes,yes,yes,yes
+R7,"recorder: writes the fault, tells the executor ok (free)",no,no,yes,yes
+S1,"shared parser: times ignored",yes,yes,yes,no
+S2,"shared parser: at ignored",yes,yes,yes,yes
+S3,"shared parser: number ignored",yes,no,yes,no
+S4,"shared parser: stays ignored",yes,yes,yes,yes
+S5,"shared parser: device-error and timeout swapped",yes,yes,yes,yes
+S6,"shared parser: copy-in and copy-out swapped",yes,yes,yes,yes
+S7,"shared parser: ready ignored",yes,yes,yes,yes
+S8,"shared parser: run devices ignored",yes,yes,yes,yes
+T1,"shared step(): write and rename of result swapped",yes,yes,yes,yes
+T2,"tracer: step tells nothing of prepare",yes,yes,yes,yes
+T3,"tracer: kill at the end of the call",yes,yes,yes,yes
+W1,"witness: any answer is right",yes,no,yes,no
+W2,"witness: places not checked",yes,no,yes,no
+W3,"witness: order not checked",yes,no,yes,no
+W4,"witness: life after a kill not checked",yes,no,yes,no
+W5,"witness: reports may name anything",yes,no,yes,no
+J1,"judge: k1 late result",yes,no,yes,no
+J2,"judge: k2 blind for freed",yes,yes,yes,no
+J3,"judge: k2 blind for read and written",yes,no,yes,no
+J4,"judge: k3 limit one less",yes,yes,yes,yes
+J5,"judge: k3 work-done rule dropped",yes,no,yes,no
+J6,"judge: k4 only reserve",yes,no,yes,no
+J7,"judge: k4 free while work is out",no,no,yes,yes
+J8,"judge: k5 only wrongly in quarantine",yes,yes,yes,no
+J9,"judge: k6 for the present command only",no,yes,yes,no
+J10,"judge: k7 only the caller's devices",yes,no,yes,no
+J11,"judge: k8 stale report",yes,no,yes,no
+J12,"judge: k8 exit status against the file",yes,no,yes,no
+J13,"judge: k8 values of the file",yes,yes,yes,no
+J14,"judge: k9 kind and sticky of an event",yes,no,yes,no
+J15,"judge: k9 for a restore",yes,yes,yes,no
+J16,"judge: k10 finite outputs",no,no,yes,no
+J17,"judge: k9 event without a fault",yes,no,yes,no
+J18,"judge: k3 never fails",yes,no,yes,no
+J19,"judge: k9 fault with another name",no,no,yes,no
+X1,"parser: waits one more",yes,yes,yes,yes
+X2,"parser: file result and report swapped",yes,yes,yes,yes
+X3,"parser: steps write-result and write-report swapped",yes,yes,yes,yes
+X4,"parser: restore always d0",yes,no,yes,no
+X5,"parser: allowed devices ignored",yes,yes,yes,yes
+X6,"parser: recoveries ignored",yes,no,yes,no
+X7,"parser: on ignored",yes,yes,yes,yes
+X8,"parser: only the first fault",yes,yes,yes,yes
+X9,"parser: at of a kill or full ignored",yes,yes,yes,yes
+X10,"parser: number of a kill or full ignored",yes,no,yes,no
+X11,"parser: stays of a hang or work ignored",yes,no,yes,no

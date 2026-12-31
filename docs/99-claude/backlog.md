@@ -602,7 +602,8 @@ plans record.
           - [x] The owner merged Constellation's pull request 2: `b899cec`, with the files of `f38e3d1`.
           - [x] K1, the model, before and after the repair ([EXP-0108](../06-experiments/EXP-0108-constellation-executor-model.md)), corrected after an [AI review](../06-experiments/ai-review-constellation-model.md).
           - [ ] T7, a gap in Constellation's documents that is not dangerous: its maintainer decides.
-          - [ ] K2 needs write access to Constellation.
+          - [x] K2, the harness, as the draft [Marioiubas/constellation-phase0#3](https://github.com/Marioiubas/constellation-phase0/pull/3), corrected after two rounds of an [AI review](../06-experiments/ai-review-constellation-harness.md) ([EXP-0109](../06-experiments/EXP-0109-constellation-harness.md)).
+          - [ ] K3: schedules that nobody has tried, with predictions committed before any run. They should include one that shows a recovery too few, and one that shows memory freed before the device's queue is empty.
         - [ ] On the owner's word: in the comparison, count a predicted measurement that is missing, and a check that is `not_observable`, as a gap. The review of the NeuralSurgeon runs found that both are passed over in silence. It concerns every campaign, so an addition to ADR-0074 comes first.
         - [ ] The owner decides whether the Chronos repository stays public.
         - [ ] CodeProof says that 1.0.0-rc.8 repairs the four log faults of EXP-0077. Not tested here. On the owner's word: a new model, predictions and runs at rc.8 or later. The rc.5 model stays as it is.

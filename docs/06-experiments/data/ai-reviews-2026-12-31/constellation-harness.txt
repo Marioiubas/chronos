@@ -1,0 +1,105 @@
+AI-made independent review of `harness/fault-schedule`, commit bce949e.
+
+**Verdict:** the committed T1–T5 schedules (and T6) reproduce as claimed. But the harness meets its own "shown wrong if" condition twice (findings 1 and 2), and `build.sh` as committed cannot build (finding 3). I changed nothing in either repository. `build.sh` in the Constellation working tree is modified, not by me (file time 09:40).
+
+Paths are relative to `harness/fault-schedule/`. My scenarios and scripts are in `/tmp/claude-0/s/881417319849/scratchpad/k2/review/` (`sc/`, `gen.py`, `rnd.py`, `mut.py`, `emut.py`).
+
+## Blocks
+
+**1. A kill "before exit" lands on another process, and the witness accepts it.** `src/trace.rs:172`, `src/witness.rs:204-217`
+- `Runtime::from_devices` starts the program `hostname` when `HOSTNAME` is not exported (`constellation-core/src/runtime.rs:68-75, 122`). The tracer follows children and takes any process's `exit_group` as the task's step `exit`.
+- I ran `sc/kill-exit.json` (kill before `exit` in task 2) with `HOSTNAME` unset, at f38e3d1. In all three engines, task 2's log is only `remove result.json`, `remove report.txt`, `killed exit`. There is no graph, no call and no result. Verdict: "all checks hold", not inconclusive.
+- With `HOSTNAME=box` the same scenario runs to its real end. The model predicts `2:killed result.json:2:ok report.txt`.
+- The witness never asks whether the steps before a kill took place. `check` counts such displaced kills as "noticed".
+- Each such kill also leaves a stopped `hostname` process until the harness ends. I saw 6, 12, … 36 of them, then zombies until init reaped them.
+- The committed scenarios kill only before `write-result`, so their results are not affected.
+
+**2. An operation lands on another device than the scenario says, and the witness is silent.** `src/device.rs:463-477`, `src/witness.rs:137-142`
+- Both files hold the same wrong rule for f38e3d1: given-up work that comes back `Failed` puts the device out of the run. Constellation says the opposite: "A late completion … is dropped whatever its status".
+- `sc/late-failed-then-replan.json` has 3 devices and `e` prefers d0. In run 3, d0's old work comes back failed, then d2 fails. The prices send `e` to d1, although d0 is usable.
+- The witness says nothing and all checks hold. The model predicts 69 device calls; the harness makes 63. It is the same with `out-of-memory` and in both engines.
+- The comment at `device.rs:461-462` ("if it is wrong … the witness sees that") is false.
+
+**3. The committed `build.sh` cannot work.** `build.sh:18`
+- `git -C "$here" archive` in a subfolder archives only that subfolder, so it writes an empty tar with exit 0.
+- In a fresh clone of bce949e the build ends with status 101: `source/crates/constellation-computemesh/Cargo.toml` is missing. The workflow would fail at its Build step on both commits.
+- The uncommitted fix in the working tree works; I built f38e3d1 with it. It has to be committed.
+
+## Should be fixed
+
+**4. Real violations of k7, and of k4 by `submit`, are thrown away as "inconclusive".** `src/witness.rs:149-173`, `src/main.rs:99-104`
+- I broke Constellation itself in a copy: (a) replanning may use the failed device, (b) `RunOptions::devices` is ignored, (c) quarantined devices are used.
+- Every scenario that showed one of these said INCONCLUSIVE, "the scenario has no device left for c". The observation sets all ten checks to `not_observable`.
+- For (b), `found.txt` does have the line `fails: k7…`, but the result does not.
+- k2 is masked too. When abandoned work's memory was freed at once, 2 of the 5 affected scenarios became inconclusive ("unknown buffer").
+- The README says an inconclusive run says nothing. Here it says the most.
+
+**5. A task that never ran is accepted.** `src/witness.rs`
+- `run --engine program --program /bin/false` gives "all checks hold" for `no-fault-task` and `t5-disk-full`.
+- A failed start of the harness's own child (exit 1, "No such file") also passes as a failed task. `--known` would catch this; without it nothing does.
+
+**6. The witness is not independent of what it shares, and `check` cannot see that.** README line 65, `src/check.rs:261-264`
+- "Shares no code with the placer" is not right. They share the parser and `Fault` (`scenario.rs`), and `trace::step` is used by both the kill placer and the witness.
+- Mutation: the parser ignores `number`. `check` exits 0, and `run --known` exits 0 at both commits. Yet in `wait-oom-long` the fault lands on `wait t1` instead of `t2`, and no reason is given.
+- No committed scenario has a `number` other than 0, so the README's own example, "the second `wait`", is never tested.
+- "Without any effect" rose from 30 to 106 in that `check`. The number is printed but never judged.
+- Ignoring `at`, `stays`, `ready`, or swapping two kinds: `check` was silent each time; only `--known` noticed.
+
+**7. `check` tests one form of each check, not the check.** `src/check.rs:163-218, 312`
+- It noticed 2 of my 19 judge mutations (k2 blind for `free`, k3 never fails).
+- These were silent in `check` and in `run --known` at both commits:
+  - k1: late result
+  - k2: read and written
+  - k3: "work was done"
+  - k4: copy-in and submit
+  - k7: quarantine and out-of-memory
+  - k8: old `report.txt`, and exit status against the file
+  - k9: sticky flag, and an event without a fault
+- Dropping k10's finite-output rule, or k9's wrong fault name, was silent too. Those two rules exist only for f38e3d1.
+- `check` does not report the breaks it fails to see: k4 14 of 48, k6 30 of 430, k10 2 of 6 (f38e3d1).
+
+**8. For a task that is killed, or whose write fails, the end of its run is not judged, and the output hides that.** `src/child.rs:173-189`, `src/judge.rs:446, 560, 606`
+- `ended` and `event` are written only after `run_task` returns.
+- Random case r159 at 0a79ab6: d0 fails at `free`, then a kill before `write-report`. The model says k5 fails. The harness says k5 **pass**, from task 1 alone.
+- When a run fails and then the disk is full, `runs_that_failed` is too small (r61: 0 instead of 1). It should be left out.
+- The README does not mention this limit.
+
+**9. Memory and log have no limit.** `src/run.rs:241`
+- Unmodified harness: if a program renames `result.tmp` after a failed write, `result.json` is the link to `/dev/full`. `found()` then reads zeros without end. Peak was 2052 MB under `ulimit -v 3000000`. Without a limit, two of my mutants were killed for memory this way.
+- An executor that loops wrote a 2.1 GB `calls.log` in the 60 s limit; I got this by undoing the T6 repair in a copy.
+- I found no way to trigger either one at the two pinned commits.
+
+## Notes
+
+10. README lines 5 and 97 name `docs/ARCHITECTURE.md`. The file is `docs/runtime/ARCHITECTURE.md`.
+11. README k4, "gives the device nothing more", is too strong. A `copy-out` or `synchronize` after a fault is not flagged (forged logs), although Constellation promises "never synchronized".
+12. `check --out` with a relative path fails with 30 false problems (`check.rs:251`: the child runs in another folder). The README's absolute path works.
+13. Harness and model disagree on what `exit` is. After a failed write the harness still kills at `exit` (r133: `1:killed`); the model predicts `1:1`.
+14. `device.rs:3` says the recorder "knows nothing of faults". It holds the rule from finding 2.
+15. `trace.rs:116`, `request` is a safe function that takes a pointer as a number. Its uses here are right, but the function should be `unsafe`. The tracer also sees only `write`, not `writev` or `pwrite`, and not a descriptor that was duplicated.
+16. "One recovery too few" in Constellation changed no check result in the committed scenarios (run without `--known`).
+
+## What held
+
+- **Self-check, unmodified:** same output as `s-old.txt` and `s-dev.txt`, twice for each commit, with and without `HOSTNAME`.
+- **Under load:** three `run --known --runs 10` at once at f38e3d1, 1,290 runs, all as known.
+- **`known.json`:** equals fresh predictions in 38 of 38 cases. All 19 scenario digests equal those in Chronos.
+- **My scenarios (33 files):** 75 comparisons per commit. At 0a79ab6 no discrepancy; at f38e3d1 only the 4 of finding 2.
+- **Random scenarios, f38e3d1:** 250 scenarios, 500 observations, none inconclusive, 14 disagree. I traced one of each kind (findings 8 and 13).
+- **Random scenarios, 0a79ab6:** r155–r249, 190 observations, 8 disagree. An earlier part (r0 to about r160) was stopped for the memory limit; it printed 15 disagreeing scenarios. I traced only r159 and r243. r134 also differs in `runs_that_succeeded`, which I did not explain.
+- **Mutations, f38e3d1:** 50. Of 8 in the placer, `check` noticed 7; the eighth (counts lost between tasks) is never exercised, because no task scenario has a device fault. Of 7 in the recorder, `check` noticed 5 and `--known` all 7.
+- **Mutations of the witness:** "any answer is right" and "places not checked" were noticed by `check`. Order, life after a kill, and names in reports were noticed by nothing.
+- **Real Constellation regressions:** 8 in a copy. Missing fault events were reported as k9 in 12 scenarios.
+- **Scope:** the branch only adds 35 files; nothing in `crates/` or the frozen folders.
+- **Lints:** `cargo fmt` and `clippy -D warnings` are clean with the feature `repaired`.
+
+My first mutation runs had no memory limit and caused the 13 GB peak. After your message I ran the harness under `ulimit -v 3000000` and `timeout 120`.
+
+## Not examined
+
+- The workflow on GitHub, and whether runners export `HOSTNAME`.
+- Running as a user other than root; other kernels; clippy without `repaired`.
+- The prices against Constellation's real cost model, beyond reading the scheduler: they decide placement only, and the README says so.
+- The 0a79ab6 executor source line by line; I read f38e3d1 and ran both.
+- Whether the model's own check definitions are right.
+- The plan itself: the model's k7 also judges planned devices, the harness only calls. I saw this by reading and ran no case.

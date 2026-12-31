@@ -1,0 +1,37 @@
+faults found by the words of the file: 616 placed, 404 found, 212 never reached
+faults somewhere else: 410 made, 380 noticed, 30 without any effect
+lines that did not happen: 2622 made, 2622 noticed
+rules of the checks, broken in logs in which the check holds:
+  k1   another value is returned: at 54 places, seen at 54
+  k1   a late result is read: at 16 places, seen at 16
+  k2   memory in use is freed: at 234 places, seen at 234
+  k2   memory in use is written: at 234 places, seen at 234
+  k2   memory in use is read: at 234 places, seen at 234
+  k3   a run fails although another device had no fault: at 62 places, seen at 62
+  k3   a run fails with as many failures as recoveries: at 28 places, seen at 28
+  k3   a run fails although its work was done: at 30 places, seen at 28
+  k4   memory is reserved after a device fault: at 48 places, seen at 34
+  k4   memory is written after a device fault: at 48 places, seen at 34
+  k4   a calculation is submitted after a device fault: at 48 places, seen at 34
+  k4   memory is freed after a device fault: at 48 places, seen at 22
+  k5   a device is missing in quarantine: at 38 places, seen at 38
+  k5   a device too many is in quarantine: at 64 places, seen at 64
+  k6   memory is not freed: at 424 places, seen at 394
+  k7   a device is used that is not allowed: at 8 places, seen at 8
+  k7   a device in quarantine is used: at 12 places, seen at 12
+  k7   a device is used again that was out of memory: at 6 places, seen at 4
+  k8   result.json is of an earlier task: at 2 places, seen at 2
+  k8   result.json has another value: at 10 places, seen at 10
+  k8   result.json says ok and the exit status is 1: at 10 places, seen at 10
+  k8   the exit status is 0 and result.json does not say ok: at 10 places, seen at 10
+  k8   report.txt is of an earlier task: at 6 places, seen at 6
+  k9   a fault is not in the report: at 28 places, seen at 28
+  k9   a device fault is in the report as only not used further: at 24 places, seen at 24
+  k9   a device without a fault is in the report: at 28 places, seen at 28
+  k9   a restore tells a fault that was none: at 10 places, seen at 10
+  k10  the exit status is 0 and the run failed: at 4 places, seen at 2
+  k6   memory of an earlier command is not freed: at 6 places, seen at 6
+  k9   a restore does not tell a fault: at 4 places, seen at 4
+  k9   a fault is in the report under another name: at 24 places, seen at 24
+  k9   too little memory is in the report as a device fault: at 4 places, seen at 4
+  k10  the exit status is 0 and an output is infinite: at 2 places, seen at 2

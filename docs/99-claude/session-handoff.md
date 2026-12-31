@@ -9,7 +9,16 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2026-12-31, the model of Constellation's executor)
+## Latest (2026-12-31, the harness for Constellation's executor)
+
+- **K2 is done** ([EXP-0109](../06-experiments/EXP-0109-constellation-harness.md)). The harness is the draft [Marioiubas/constellation-phase0#3](https://github.com/Marioiubas/constellation-phase0/pull/3), branch `fault-schedule-harness`, `728e628`. Do not merge it without the owner's word.
+- **It lives in `harness/fault-schedule/`.** Constellation's CI compares `docs/phase0`, `tools`, `src`, `results` and `tests` with an old commit, so nothing may go there.
+- **Next, on the owner's word: K3.** The 19 scenarios and the 300 schedules of the review ([list](../06-experiments/data/exp-0109/schedules-of-the-review.jsonl)) are known already. K3 should have schedules in which one recovery too few shows, and one where memory is freed before the device's queue is empty: no scenario notices either today.
+- **The comparison passes over `not_observable` in silence.** Count those verdicts and say how many there were.
+- **T7 is still open** at Constellation's maintainer.
+- **A mutated harness can fill the memory.** Run such copies under `ulimit -v`.
+
+## Before (2026-12-31, the model of Constellation's executor)
 
 - **K1 is done** ([EXP-0108](../06-experiments/EXP-0108-constellation-executor-model.md)): `constellation-exec-0a79ab6` and `constellation-exec-f38e3d1`, in `rust/src/constellation/`. They stay as recorded; another commit is another name.
 - **The owner merged the repair:** `runtime-rust` is `b899cec`, with the same files as `f38e3d1`. The pin stays `f38e3d1`.
