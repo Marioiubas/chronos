@@ -15,7 +15,7 @@ tags: [chronos]
 
 **Yes, since `297a85b`.** At `763883e` it held for all ten faults as they were reported and left two gaps. Both are repaired at `297a85ba31d84619ab204c459192abc187ff2ed6c83e3de12ebad72819c07784` ([below](#after-the-second-request)).
 
-**The two gaps:** One gap concerns T4 and matters. The other concerns T3 and is small. Both have a failing test and a request, outside this repository. As agreed, the steps are written down here after the merge.
+**The two gaps:** One gap concerns T4 and matters. The other concerns T3 and is small. Both got a failing test and a request. They are described [below](#the-two-gaps).
 
 These are tests of a real program on one host, with a stand-in for the model server. They are no observation of a system in use, and they accept nothing.
 
@@ -44,6 +44,13 @@ The commit was exported into an empty folder and built there with its own lock f
 
 **The two gaps** were found by asking what the new code does in cases that my own tests had left out. Three new tests show them, three times out of three; a fourth is a guard and passes. With small trial repairs in a scratch copy, all 185 tests pass.
 
+## The two gaps
+
+- **T4, a result that comes back.** One unchanged CodeProof report was read while its check failed, then while it passed, then while it failed again. The third reading was "already recorded as #2", and the gate passed. The same with a NeuralSurgeon run read with `--fail-on warning`, `error`, `warning`. The repair had put the result into the record's identity, so the third record was equal to the first one.
+- **T3, no log.** Rust's `eprintln!` panics when standard error cannot be written. The gateway's log was on the same full disk as its ledger, and 13 of 40 requests ended with a closed connection instead of a 503. Nothing was sent without a record.
+
+Also seen, and not repaired: while another program holds the ledger's write lock, requests wait one after another, about five seconds each. Of eight at once the last got its 503 after 40 seconds, and `/healthz` answered after 35. THREAT_MODEL.md now says to treat a slow answer as a failure.
+
 ## After the second request
 
 IntelligenceOS repaired both gaps, and found and repaired one more place with the first gap by itself. Tested again at `297a85b`, in a new folder, in the same environment:
@@ -55,10 +62,12 @@ IntelligenceOS repaired both gaps, and found and repaired one more place with th
 - **The other trials were repeated** (killed programs, first writes, a full disk, a wrong clock, a ledger that cannot be read or written) and hold.
 - **IntelligenceOS's CI is green** on this commit.
 
+**Merged on 2026-12-31** as `f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498`, on the owner's word. Its files are those of `297a85b`.
+
 ## Limits
 
 
-- **My 18 tests did not cover the two gaps.** How, is written here after the merge.
+- **My 18 tests did not cover the two gaps.** They change each result once and never back, and they make the ledger fail but not the log.
 - The trials with a full disk used a small file system in memory, not a real disk.
 - No macOS, no real model server, no test of the Studio. One IntelligenceOS test does nothing without a real ComputeMesh and still counts as passed.
 - 250 rounds without an error are no proof that a race is gone. The reason to believe it is that the check and the record are now one transaction.

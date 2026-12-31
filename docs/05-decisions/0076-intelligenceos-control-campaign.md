@@ -9,14 +9,14 @@ tags: [chronos]
 
 # ADR-0076 — Phase 3, fifth campaign: IntelligenceOS's decisions
 
-**Status: accepted 2026-12-31,** with the recommended answers to the [questions](#questions-for-the-owner). The repairs come first; no model is built yet. The ADR covers the last item of Phase 3 in the owner's directive of
+**Status: accepted 2026-12-31,** with the recommended answers to the [questions](#questions-for-the-owner). The repairs are merged since the same day ([T1 to T10](#the-ten-findings)). The ADR covers the last item of Phase 3 in the owner's directive of
 2026-12-20: "IntelligenceOS: end-to-end orchestration, operational posture, explicit simulation gates, deployment eligibility and rollback."
 
 **In short:** IntelligenceOS collects evidence in a ledger and decides from it which model may serve, when to go back to an older one, and whether a gate passes. Trials by hand found the ledger
 strong: no record was lost or damaged by 300 kills or by 160 writers at once. They also found ten faults or open questions in the decisions made from it. Most need a disk error, two people
 acting at once, or a certain order of steps. The plan is to repair first and then run a campaign on these decisions.
 
-**The faults are not described here.** They concern safeguards, and both repositories are public. The owner has a private report with the steps, and they are written here when the repair is merged (question 3).
+**The faults stayed private until their repair was merged** (question 3), on 2026-12-31 as IntelligenceOS's commit `f9a021b`. Now they are written [below](#the-ten-findings).
 
 ## Context
 
@@ -78,6 +78,29 @@ No trial tested an attack, and none tested whether data can reach a place that t
 **Seen, and not a fault:** a running gateway keeps the policy it started with, even after a stricter one is approved. That is documented.
 
 **Not tried:** a real language model, macOS and Windows, a cluster, and the ledger on a network drive.
+
+### The ten findings
+
+Seen at `209ae9f`. All are repaired in IntelligenceOS's [pull request 21](https://github.com/Marioiubas/intelligenceos/pull/21), merged on 2026-12-31 as `f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498` with 18 tests from Chronos ([EXP-0113](../06-experiments/EXP-0113-intelligenceos-repair-on-linux.md)).
+
+| | What happened at `209ae9f` | Since the repair |
+|---|---|---|
+| T1 | A rollback skipped the check of the training run: a model whose weights no training run had made came back into use, although a deployment of it was refused | A rollback makes the same check. A waiver counts again only for the same training run |
+| T2 | A gateway that could not read the ledger went on with its last evidence, without an end | After three missed refreshes (15 s) it answers 503 |
+| T3 | A gateway that could not write the ledger answered requests, and no record showed them | The decision is written first. If that fails, nothing is sent and the answer is 503 |
+| T4 | The same report whose check failed now, or that was read with a stricter threshold, was "already recorded", and the old pass counted | The result of the check is part of the record's identity. A result that comes back after another one is a new record |
+| T5 | A failing evaluation that arrived between the check and the record did not stop a deployment (80 and 74 of 250 rounds) | Check and record are one transaction. Newer evidence makes the decision start again, up to three times |
+| T6 | A rollback could undo a deployment that it had never seen, and name the wrong predecessor (200 and 195 of 250 rounds). Two people who each rolled back once ended where they had begun | The same transaction. A rollback can also name the deployment it undoes |
+| T7 | A record from a clock that was ahead stayed fresh for as long as the clock had been ahead | More than five minutes in the future is outdated |
+| T8 | An evaluation of the first part of the data passed and could be deployed | It can fail, but never pass |
+| T9 | A promotion compared the candidate with an evaluation of weights that were no longer in use | It is refused until the weights in use are evaluated |
+| T10 | A project whose commit could not be read, or a binding of a wrong shape, counted as unchanged | Both are outdated |
+
+**The first repair left two gaps,** found when it was tested. Repeating a check so that it failed, passed and failed again still ended with a pass (T4). A gateway whose own log could not be written gave no answer at all (T3). Both are repaired in the same merge.
+
+**Two decisions were the owner's:** to refuse what cannot be recorded (T3), although a full disk then stops the gateway, and that a part of the data is never enough (T8).
+
+**Left as it is, on purpose:** after deployments a, b, c, two rollbacks give b and then c again. An envelope with the same bytes as an earlier one is that earlier one.
 
 ## Decision
 
@@ -163,7 +186,7 @@ The review of Constellation's runs ([EXP-0112](../06-experiments/EXP-0112-conste
 
 ## Consequences
 
-- **The repair request is with the owner,** outside this repository. Of its 18 tests, 13 fail at `209ae9f` and five are guards that pass. With small trial repairs in a scratch copy, all 18 pass, and so do
+- **The repairs are merged.** Of the request's 18 tests, 13 failed at `209ae9f` and five were guards that passed. With small trial repairs in a scratch copy, all 18 pass, and so do
   IntelligenceOS's own 150 tests. The two findings that depend on a race have tests that fail every time.
 - Chronos gets a sixth real target, and Phase 3 of the directive is complete when it ends, except for AegisQ, which waits for its gate P0a and code.
 - Everything runs on one machine without a graphics card. A trial takes milliseconds, apart from the five seconds of the gateway's refresh. W2 must say how it handles that wait without changing the program.
