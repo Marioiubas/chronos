@@ -1,0 +1,30 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "files-not-ready-between-9",
+  "model": "constellation-exec-f38e3d1",
+  "scenario": "files-not-ready-between-9",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {
+    "devices": 2,
+    "recoveries": 0,
+    "operations": [
+      {"makes":"c","from":["a","b"],"on":["d0","d1"]},
+      {"makes":"d","from":["a"],"on":["d1","d0"]},
+      {"makes":"e","from":["c","d"],"on":["d0","d1"]}
+    ],
+    "outputs": ["e"]
+  },
+  "horizon": 5000,
+  "workload": [
+    {"at":1,"node":"n1","task":{}},
+    {"at":101,"node":"n1","task":{"ready":false}},
+    {"at":201,"node":"n1","task":{}}
+  ],
+  "faults": [
+    {"at":1,"kind":"kill","before":"clear-result","number":1},
+    {"at":101,"kind":"kill","before":"rename-result","number":0},
+    {"at":101,"kind":"out-of-memory","device":"d0","call":"free","number":0}
+  ],
+  "description": "Not tried. Generated from the space constellation-files: no-recovery not-ready-between, events kill:clear-result/1@1 kill:rename-result/0@101 out-of-memory:d0/free/0@101. Taken for: killed before rename-result where a result was, after a device failed. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at f38e3d1."
+}

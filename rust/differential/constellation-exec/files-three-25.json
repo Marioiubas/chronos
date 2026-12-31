@@ -1,0 +1,30 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "files-three-25",
+  "model": "constellation-exec-f38e3d1",
+  "scenario": "files-three-25",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {
+    "devices": 2,
+    "recoveries": 0,
+    "operations": [
+      {"makes":"c","from":["a","b"],"on":["d0","d1"]},
+      {"makes":"d","from":["a"],"on":["d1","d0"]},
+      {"makes":"e","from":["c","d"],"on":["d0","d1"]}
+    ],
+    "outputs": ["e"]
+  },
+  "horizon": 5000,
+  "workload": [
+    {"at":1,"node":"n1","task":{}},
+    {"at":101,"node":"n1","task":{}},
+    {"at":201,"node":"n1","task":{}}
+  ],
+  "faults": [
+    {"at":1,"kind":"kill","before":"prepare","number":1},
+    {"at":1,"kind":"kill","before":"exit","number":1},
+    {"at":201,"kind":"out-of-memory","device":"d0","call":"wait","number":0}
+  ],
+  "description": "Not tried. Generated from the space constellation-files: no-recovery three, events kill:prepare/1@1 kill:exit/1@1 out-of-memory:d0/wait/0@201. Taken for: killed before exit where a failure was, after a device failed. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 0a79ab6; none at f38e3d1."
+}

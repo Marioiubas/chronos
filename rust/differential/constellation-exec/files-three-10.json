@@ -1,0 +1,31 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "files-three-10",
+  "model": "constellation-exec-f38e3d1",
+  "scenario": "files-three-10",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {
+    "devices": 3,
+    "operations": [
+      {"makes":"c","from":["a"],"on":["d0","d1"]},
+      {"makes":"d","from":["b"],"on":["d1","d2"]},
+      {"makes":"e","from":["a","b"],"on":["d2","d0"]},
+      {"makes":"f","from":["c","d"],"on":["d1","d2"]},
+      {"makes":"g","from":["f","e"],"on":["d2","d0"]}
+    ],
+    "outputs": ["g","c"]
+  },
+  "horizon": 5000,
+  "workload": [
+    {"at":1,"node":"n1","task":{}},
+    {"at":101,"node":"n1","task":{}},
+    {"at":201,"node":"n1","task":{}}
+  ],
+  "faults": [
+    {"at":201,"kind":"kill","before":"write-report","number":0},
+    {"at":1,"kind":"kill","before":"rename-report","number":0},
+    {"at":1,"kind":"full","file":"report","number":0}
+  ],
+  "description": "Not tried. Generated from the space constellation-files: wide three, events kill:write-report/0@201 kill:rename-report/0@1 full:report/0@1. Taken for: killed before rename-report where no file was. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k8 (task-full-report) at 0a79ab6; none at f38e3d1."
+}

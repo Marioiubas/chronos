@@ -1,6 +1,8 @@
 //! Constellation's executor and the task that writes its results, as read from its source at the commits in
-//! `constellation::Version` (ADR-0075). A real system stands beside the model; the harness that runs it will be in Constellation's repository.
+//! `constellation::Version` (ADR-0075). A real system stands beside the model, and
+//! the harness that runs it is in Constellation's repository (EXP-0109).
 
+use super::exec_strikes::{strikes, EVENTS};
 use super::{Outputs, Predictable, Round, Scenario, Target, Widened};
 use crate::app::run_file::Provenance;
 use crate::constellation::outcome::outcome;
@@ -66,9 +68,8 @@ impl Target for Executor {
         &[one_by_one]
     }
 
-    /// The parts of generated schedules come with K3.
     fn events(&self) -> &'static [EventKind] {
-        &[]
+        &EVENTS
     }
 }
 
@@ -138,7 +139,7 @@ impl Scenario for ExecScenario {
             trace_lines: run.trace_lines,
             trace_json,
             events: trace.len(),
-            strikes: Vec::new(),
+            strikes: strikes(trace, &self.faults),
             trace_sha256: run.trace_sha256,
             report: run.report,
         })

@@ -1,0 +1,29 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "files-three-19",
+  "model": "constellation-exec-f38e3d1",
+  "scenario": "files-three-19",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {
+    "devices": 2,
+    "operations": [
+      {"makes":"c","from":["a","b"],"on":["d0"]},
+      {"makes":"d","from":["a"],"on":["d1"],"infinite":true},
+      {"makes":"e","from":["c","d"],"on":["d0"]}
+    ],
+    "outputs": ["c","e"]
+  },
+  "horizon": 5000,
+  "workload": [
+    {"at":1,"node":"n1","task":{}},
+    {"at":101,"node":"n1","task":{}},
+    {"at":201,"node":"n1","task":{}}
+  ],
+  "faults": [
+    {"at":1,"kind":"kill","before":"prepare","number":0},
+    {"at":101,"kind":"kill","before":"run","number":0},
+    {"at":101,"kind":"device-error","device":"d1","call":"free","number":0}
+  ],
+  "description": "Not tried. Generated from the space constellation-files: infinite three, events kill:prepare/0@1 kill:run/0@101 device-error:d1/free/0@101. Taken for: killed before prepare where no file was. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k4 (T1), k5 (T3), k8 (T4), k9 (T3) at 0a79ab6; none at f38e3d1."
+}

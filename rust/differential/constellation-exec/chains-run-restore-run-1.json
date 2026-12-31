@@ -1,0 +1,31 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "chains-run-restore-run-1",
+  "model": "constellation-exec-f38e3d1",
+  "scenario": "chains-run-restore-run-1",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {
+    "devices": 3,
+    "operations": [
+      {"makes":"c","from":["a"],"on":["d0","d1"]},
+      {"makes":"d","from":["b"],"on":["d1","d2"]},
+      {"makes":"e","from":["a","b"],"on":["d2","d0"]},
+      {"makes":"f","from":["c","d"],"on":["d1","d2"]},
+      {"makes":"g","from":["f","e"],"on":["d2","d0"]}
+    ],
+    "outputs": ["g","c"]
+  },
+  "horizon": 5000,
+  "workload": [
+    {"at":1,"node":"n1","run":{}},
+    {"at":101,"node":"n1","restore":{"device":"d0"}},
+    {"at":201,"node":"n1","run":{}}
+  ],
+  "faults": [
+    {"at":101,"kind":"hang","device":"d0","waits":2,"number":0},
+    {"at":1,"kind":"device-error","device":"d0","call":"work","number":0},
+    {"at":201,"kind":"device-error","device":"d0","call":"work","number":0}
+  ],
+  "description": "Not tried. Generated from the space constellation-chains: three-wide run-restore-run, events hang:d0/0/2@101 device-error:d0/work/0@1 device-error:d0/work/0@201. Taken for: run-restore-run. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k4 (T1) at 0a79ab6; none at f38e3d1."
+}

@@ -1,0 +1,33 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "chains-run-restore-other-run-4",
+  "model": "constellation-exec-f38e3d1",
+  "scenario": "chains-run-restore-other-run-4",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {
+    "devices": 2,
+    "operations": [
+      {"makes":"c","from":["a"],"on":["d0","d1"]},
+      {"makes":"d","from":["c","b"],"on":["d0","d1"]},
+      {"makes":"e","from":["d"],"on":["d0","d1"]},
+      {"makes":"f","from":["b"],"on":["d1","d0"]},
+      {"makes":"g","from":["e","f"],"on":["d1","d0"]}
+    ],
+    "outputs": ["g"]
+  },
+  "horizon": 5000,
+  "workload": [
+    {"at":1,"node":"n1","run":{}},
+    {"at":101,"node":"n1","restore":{"device":"d1"}},
+    {"at":201,"node":"n1","run":{}},
+    {"at":301,"node":"n1","restore":{"device":"d0"}},
+    {"at":401,"node":"n1","run":{}}
+  ],
+  "faults": [
+    {"at":101,"kind":"hang","device":"d0","waits":2,"number":0},
+    {"at":201,"kind":"device-error","device":"d0","call":"work","number":0},
+    {"at":301,"kind":"device-error","device":"d0","call":"free","number":0}
+  ],
+  "description": "Not tried. Generated from the space constellation-chains: two-queue run-restore-other-run, events hang:d0/0/2@101 device-error:d0/work/0@201 device-error:d0/free/0@301. Taken for: device-error at work of old work in a restore. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k5 (T3), k6 (T3), k9 (T3) at 0a79ab6; none at f38e3d1."
+}

@@ -10,6 +10,7 @@ mod codeproof;
 mod components;
 mod computemesh;
 mod constellation;
+mod exec_strikes;
 mod log_strikes;
 mod neuralsurgeon;
 mod raft;

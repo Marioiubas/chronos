@@ -1,0 +1,368 @@
+space,feature,schedules,scenario
+chains,fails  / k4,2,chains-run-run-restore-run-1
+chains,fails k2+k4+k6+k7+k9 / ,2,chains-run-run-restore-run-2
+chains,fails k5+k6+k9 / k4,2,chains-run-restore-run-run-1
+chains,restore of a device in quarantine with memory left answers timeout,2,chains-run-restore-other-run-1
+chains,restore of a healthy device with memory left answers device-error,2,chains-run-restore-run-restore-run-1
+chains,fails k2+k4+k6+k9 / ,3,chains-without-it-then-with-it-1
+chains,fails k2+k4+k9 / ,4,chains-run-restore-run-restore-run-2
+chains,fails k2+k6+k7+k9 / ,4,chains-run-restore-run-restore-run-3
+chains,restore of a healthy device with work out answers device-error,6,chains-run-restore-twice-run-1
+chains,restore of a healthy device with work out answers out-of-memory,6,chains-run-restore-twice-run-2
+chains,fails k2+k5+k9 / ,8,chains-run-restore-run-restore-run-4
+chains,fails k5+k9 / k4,9,chains-run-run-restore-run-3
+chains,a restore answers ok; and another device goes into quarantine,12,chains-run-restore-both-run-1
+chains,fails k2+k9 / ,12,chains-run-restore-run-run-2
+chains,device-error at work of old work,16,chains-run-restore-run-run-3
+chains,fails k4+k5+k9 / k4,16,chains-run-restore-run-restore-run-5
+chains,old work comes back 4 commands later,16,chains-run-restore-run-restore-run-6
+chains,restore of a device in quarantine with work out answers timeout,16,chains-run-restore-other-run-2
+chains,out-of-memory at work of old work in a restore,18,chains-run-restore-other-run-3
+chains,timeout at free of old work in a restore,19,chains-run-restore-other-run-1
+chains,fails k4+k5+k6+k7+k9 / ,20,chains-run-restore-run-restore-run-7
+chains,out-of-memory at work of old work,20,chains-run-restore-run-run-4
+chains,device-error at work of old work in a restore,22,chains-run-restore-other-run-4
+chains,fails k4+k5+k6 / ,23,chains-restore-last-1
+chains,timeout at free of old work,23,chains-run-run-restore-run-4
+chains,fails k4+k5+k6+k9 / k4,25,chains-without-it-then-with-it-2
+chains,restore of a device in quarantine with memory left answers device-error,27,chains-run-restore-run-restore-run-8
+chains,fails k5+k9 / ,29,chains-run-restore-twice-run-1
+chains,restore of a healthy device with work out answers ok,29,chains-run-restore-twice-run-3
+chains,fails k9 / ,30,chains-restore-first-1
+chains,fails k4+k9 / ,33,chains-run-restore-run-run-5
+chains,fails k4 / k4,34,chains-run-restore-run-restore-run-9
+chains,restore-last,35,chains-restore-last-1
+chains,fails k5 / ,36,chains-without-it-then-with-it-3
+chains,restore of a device in quarantine with work out answers out-of-memory,44,chains-run-restore-run-restore-run-3
+chains,fails k6+k7+k9 / ,45,chains-run-restore-both-run-2
+chains,device-error at wait of old work in a restore,50,chains-run-restore-twice-run-1
+chains,fails k2 / ,59,chains-run-restore-twice-run-2
+chains,out-of-memory at wait of old work in a restore,59,chains-run-restore-run-restore-run-3
+chains,fails k6 / ,64,chains-run-restore-other-run-3
+chains,device-error at wait of old work,65,chains-run-restore-run-restore-run-4
+chains,out-of-memory at wait of old work,69,chains-run-run-restore-run-2
+chains,out-of-memory at work of work given up on,72,chains-run-restore-run-restore-run-10
+chains,old work comes back 3 commands later,78,chains-run-restore-run-run-1
+chains,restore of a device in quarantine with work out answers device-error,79,chains-run-restore-run-restore-run-6
+chains,device-error at free of old work in a restore,84,chains-run-restore-run-restore-run-1
+chains,device-error at work of work given up on,94,chains-run-run-restore-run-5
+chains,restore-first,94,chains-restore-first-1
+chains,fails k5+k6+k9 / ,101,chains-run-restore-other-run-2
+chains,fails k4+k5 / ,105,chains-run-run-restore-run-5
+chains,timeout at free of work given up on,107,chains-restore-last-1
+chains,restore of a healthy device with memory left answers ok,112,chains-run-restore-run-restore-run-11
+chains,fails k2+k4 / ,119,chains-run-restore-run-run-4
+chains,fails k4+k6+k7+k9 / ,119,chains-run-restore-both-run-3
+chains,device-error at free of old work,121,chains-run-restore-run-restore-run-8
+chains,fails k4+k5+k9 / ,142,chains-run-restore-both-run-1
+chains,out-of-memory at free of work given up on,157,chains-run-restore-other-run-1
+chains,fails k6+k9 / ,173,chains-run-restore-run-run-6
+chains,run-restore-run,173,chains-run-restore-run-1
+chains,old work comes back 2 commands later,174,chains-run-restore-run-restore-run-1
+chains,device-error at free of work given up on,181,chains-run-restore-run-run-1
+chains,out-of-memory at free of old work,194,chains-run-restore-run-restore-run-1
+chains,fails k4+k6 / ,204,chains-run-run-restore-run-4
+chains,fails k4+k6+k9 / ,232,chains-run-restore-run-restore-run-11
+chains,restore of a device in quarantine with memory left answers ok,235,chains-restore-last-1
+chains,out-of-memory at free of old work in a restore,292,chains-run-restore-run-restore-run-2
+chains,out-of-memory at work,315,chains-without-it-then-with-it-4
+chains,without-it-then-with-it,315,chains-without-it-then-with-it-1
+chains,out-of-memory at wait of work given up on,322,chains-without-it-then-with-it-1
+chains,device-error at work,329,chains-without-it-then-with-it-1
+chains,fails  / ,334,chains-run-restore-run-run-3
+chains,device-error at wait of work given up on,349,chains-run-restore-other-run-2
+chains,run-restore-both-run,356,chains-run-restore-both-run-1
+chains,run-restore-twice-run,356,chains-run-restore-twice-run-1
+chains,run-restore-run-run,368,chains-run-restore-run-run-1
+chains,timeout at free,379,chains-run-restore-run-restore-run-7
+chains,device-error at copy-out,429,chains-run-restore-run-run-5
+chains,run-run-restore-run,498,chains-run-run-restore-run-1
+chains,timeout at wait of old work,501,chains-run-run-restore-run-1
+chains,run-restore-other-run,579,chains-run-restore-other-run-1
+chains,timeout at wait of old work in a restore,611,chains-run-run-restore-run-1
+chains,device-error at free,623,chains-run-restore-run-restore-run-5
+chains,run-restore-run-restore-run,650,chains-run-restore-run-restore-run-1
+chains,fails k4 / ,705,chains-run-restore-run-restore-run-6
+chains,out-of-memory at wait,719,chains-run-run-restore-run-1
+chains,fails k4+k5+k6+k9 / ,730,chains-run-restore-other-run-1
+chains,old work comes back 1 commands later,817,chains-run-restore-run-restore-run-2
+chains,restore of a device in quarantine with work out answers ok,879,chains-run-run-restore-run-1
+chains,out-of-memory at free,999,chains-run-run-restore-run-2
+chains,device-error at wait,1105,chains-run-restore-other-run-1
+chains,restore of a device in quarantine with nothing left answers ok,1389,chains-run-restore-run-restore-run-5
+chains,timeout at wait of work given up on,1782,chains-run-run-restore-run-1
+chains,restore of a healthy device with nothing left answers ok,2044,chains-run-restore-other-run-1
+chains,timeout at wait,2234,chains-run-run-restore-run-1
+two-devices,fails k4+k9 / ,1,two-devices-run-restore-run-1
+two-devices,fails k5+k9 / ,1,two-devices-run-restore-run-2
+two-devices,fails k4 / k4,2,two-devices-run-restore-run-3
+two-devices,wait of old work; then copy-in,4,two-devices-run-restore-run-4
+two-devices,wait of old work; then submit,4,two-devices-run-restore-run-5
+two-devices,wait of old work; then work,4,two-devices-run-restore-run-6
+two-devices,device-error at work of old work in a restore,5,two-devices-run-restore-run-7
+two-devices,out-of-memory at work of old work in a restore,5,two-devices-run-restore-run-8
+two-devices,timeout at free of old work in a restore,5,two-devices-run-restore-run-9
+two-devices,wait of old work; then copy-out,8,two-devices-run-restore-run-10
+two-devices,fails k5 / ,9,two-devices-run-restore-run-11
+two-devices,device-error at free of old work in a restore,10,two-devices-run-restore-run-12
+two-devices,out-of-memory at free of old work in a restore,10,two-devices-run-restore-run-13
+two-devices,wait of old work; then wait,10,two-devices-run-restore-run-14
+two-devices,wait of old work; then wait of old work,10,two-devices-run-restore-run-15
+two-devices,fails k9 / ,11,two-devices-run-restore-run-16
+two-devices,fails k2+k4 / ,15,two-devices-run-restore-run-17
+two-devices,fails k4+k5+k9 / ,15,two-devices-run-restore-run-18
+two-devices,timeout at free of work given up on,15,two-devices-run-restore-run-19
+two-devices,work; then work,16,two-devices-run-restore-run-20
+two-devices,copy-out; then work,18,two-devices-run-restore-run-21
+two-devices,device-error at wait of work given up on,18,two-devices-run-restore-run-22
+two-devices,out-of-memory at wait of work given up on,18,two-devices-run-restore-run-11
+two-devices,device-error at work of work given up on,21,two-devices-run-restore-run-23
+two-devices,out-of-memory at work of work given up on,21,two-devices-run-restore-run-24
+two-devices,submit; then work,22,two-devices-run-restore-run-25
+two-devices,copy-in; then work,24,two-devices-run-restore-run-26
+two-devices,submit; then copy-out,30,two-devices-run-restore-run-27
+two-devices,work; then copy-out,32,two-devices-run-restore-run-28
+two-devices,copy-in; then copy-out,36,two-devices-run-restore-run-29
+two-devices,copy-out; then copy-out,36,two-devices-run-restore-run-30
+two-devices,device-error at free of work given up on,36,two-devices-run-restore-run-31
+two-devices,out-of-memory at free of work given up on,36,two-devices-run-restore-run-32
+two-devices,fails k5+k6+k9 / ,38,two-devices-run-restore-run-33
+two-devices,wait of work given up on; then wait of work given up on,44,two-devices-run-restore-run-15
+two-devices,wait; then work,46,two-devices-run-restore-run-34
+two-devices,work; then wait,48,two-devices-run-restore-run-35
+two-devices,copy-out; then wait,51,two-devices-run-restore-run-36
+two-devices,reserve; then free,60,two-devices-run-restore-run-37
+two-devices,submit; then wait,63,two-devices-run-restore-run-38
+two-devices,fails k6 / ,68,two-devices-run-restore-run-9
+two-devices,copy-in; then wait,72,two-devices-run-restore-run-39
+two-devices,free; then free,72,two-devices-run-restore-run-40
+two-devices,copy-out; then free,84,two-devices-run-restore-run-41
+two-devices,wait; then copy-out,86,two-devices-run-restore-run-42
+two-devices,copy-in; then free,100,two-devices-run-restore-run-43
+two-devices,work; then free,100,two-devices-run-restore-run-44
+two-devices,fails k4+k6+k9 / ,102,two-devices-run-restore-run-45
+two-devices,fails k6+k7+k9 / ,104,two-devices-run-restore-run-37
+two-devices,fails k4+k6+k7+k9 / ,106,two-devices-run-restore-run-41
+two-devices,submit; then free,124,two-devices-run-restore-run-33
+two-devices,wait; then wait,135,two-devices-run-restore-run-15
+two-devices,fails k6+k9 / ,139,two-devices-run-restore-run-46
+two-devices,fails k4+k6 / ,185,two-devices-run-restore-run-19
+two-devices,timeout at submit,252,two-devices-run-restore-run-47
+two-devices,timeout at copy-out,258,two-devices-run-restore-run-27
+two-devices,timeout at free,261,two-devices-run-restore-run-40
+two-devices,wait; then free,274,two-devices-run-restore-run-48
+two-devices,timeout at wait of old work,441,two-devices-run-restore-run-3
+two-devices,timeout at wait of old work in a restore,460,two-devices-run-restore-run-3
+two-devices,device-error at copy-out,519,two-devices-run-restore-run-21
+two-devices,device-error at reserve,525,two-devices-run-restore-run-1
+two-devices,out-of-memory at copy-out,532,two-devices-run-restore-run-10
+two-devices,device-error at work,540,two-devices-run-restore-run-6
+two-devices,device-error at copy-in,545,two-devices-run-restore-run-4
+two-devices,device-error at submit,549,two-devices-run-restore-run-3
+two-devices,out-of-memory at work,567,two-devices-run-restore-run-21
+two-devices,device-error at free,568,two-devices-run-restore-run-2
+two-devices,device-error at wait,570,two-devices-run-restore-run-19
+two-devices,out-of-memory at wait,570,two-devices-run-restore-run-11
+two-devices,out-of-memory at submit,592,two-devices-run-restore-run-27
+two-devices,out-of-memory at free,598,two-devices-run-restore-run-1
+two-devices,out-of-memory at copy-in,607,two-devices-run-restore-run-49
+two-devices,out-of-memory at reserve,627,two-devices-run-restore-run-2
+two-devices,fails k4+k5+k6+k9 / ,709,two-devices-run-restore-run-31
+two-devices,timeout at wait of work given up on,1089,two-devices-run-restore-run-3
+two-devices,fails  / ,1218,two-devices-run-restore-run-7
+two-devices,timeout at wait,1792,two-devices-run-restore-run-3
+two-devices,fails k4 / ,2872,two-devices-run-restore-run-4
+ends,device-error at work of work given up on; while it ends with no device left,1,ends-one-device-1
+ends,fails k4+k6+k7 / ,1,ends-one-device-2
+ends,fails k4+k7 / ,1,ends-one-device-3
+ends,device-error at free of work given up on; while it ends with no device left,2,ends-one-device-4
+ends,out-of-memory at wait of work given up on,2,ends-run-restore-run-1
+ends,out-of-memory at wait of work given up on; while it ends with too many recoveries,2,ends-run-restore-run-1
+ends,out-of-memory at work of old work,3,ends-run-run-1
+ends,out-of-memory at work of old work in a restore,3,ends-run-restore-run-2
+ends,timeout at copy-out; while it ends with too many recoveries,4,ends-one-device-5
+ends,timeout at free of work given up on; while it ends with too many recoveries,5,ends-one-device-6
+ends,device-error at free of old work in a restore,6,ends-run-restore-run-3
+ends,fails k2+k4 / ,6,ends-run-restore-run-4
+ends,out-of-memory at free of work given up on; while it ends with too many recoveries,6,ends-run-restore-run-5
+ends,out-of-memory at wait of old work in a restore,6,ends-run-restore-run-4
+ends,out-of-memory at wait; while it ends with no device left,6,ends-run-restore-run-6
+ends,timeout at free of work given up on; while it ends with no device left,6,ends-one-device-7
+ends,fails k5+k9 / ,7,ends-run-run-2
+ends,out-of-memory at work of work given up on; while it ends with too many recoveries,7,ends-run-restore-run-5
+ends,fails k4+k5+k6+k7+k9 / ,8,ends-run-restore-run-7
+ends,timeout at free; while it ends with no device left,8,ends-one-device-8
+ends,device-error at work; while it ends with no device left,9,ends-run-restore-run-8
+ends,device-error at free of old work,10,ends-run-run-3
+ends,fails k2 / ,10,ends-run-run-4
+ends,fails k5 / ,10,ends-one-device-9
+ends,out-of-memory at wait of old work,10,ends-run-run-4
+ends,device-error at wait of work given up on; while it ends with too many recoveries,13,ends-run-run-5
+ends,device-error at work; while it ends with too many recoveries,13,ends-one-device-10
+ends,out-of-memory at copy-out; while it ends with no device left,13,ends-run-run-6
+ends,out-of-memory at work; while it ends with too many recoveries,13,ends-run-run-7
+ends,device-error at wait; while it ends with no device left,14,ends-one-device-11
+ends,device-error at wait; while it ends with too many recoveries,16,ends-one-device-12
+ends,fails k9 / ,16,ends-one-device-13
+ends,timeout at free of work given up on,16,ends-one-device-6
+ends,device-error at free of work given up on; while it ends with too many recoveries,17,ends-run-run-8
+ends,out-of-memory at wait; while it ends with too many recoveries,17,ends-one-device-14
+ends,timeout at free; while it ends with too many recoveries,17,ends-run-restore-run-9
+ends,device-error at work of work given up on; while it ends with too many recoveries,18,ends-run-restore-run-10
+ends,out-of-memory at work; while it ends with no device left,18,ends-one-device-1
+ends,out-of-memory at copy-out; while it ends with too many recoveries,19,ends-run-run-9
+ends,device-error at copy-out; while it ends with no device left,21,ends-run-run-10
+ends,device-error at copy-out; while it ends with too many recoveries,21,ends-one-device-15
+ends,out-of-memory at work of work given up on,21,ends-run-restore-run-5
+ends,out-of-memory at free of work given up on,22,ends-run-restore-run-5
+ends,fails k4+k9 / ,26,ends-run-run-11
+ends,fails k6 / ,30,ends-run-run-12
+ends,fails k6+k9 / ,36,ends-run-run-13
+ends,device-error at wait of work given up on,40,ends-run-run-5
+ends,fails k4+k5+k6 / ,42,ends-one-device-6
+ends,timeout at wait; while it ends with no device left,42,ends-run-run-14
+ends,device-error at work of work given up on,45,ends-one-device-1
+ends,timeout at wait of old work in a restore,46,ends-run-restore-run-11
+ends,device-error at free of work given up on,47,ends-one-device-4
+ends,fails k4+k6+k9 / ,48,ends-one-device-15
+ends,out-of-memory at free; while it ends with no device left,54,ends-one-device-8
+ends,fails k4+k6 / ,60,ends-run-restore-run-3
+ends,fails k6+k7+k9 / ,60,ends-run-restore-run-12
+ends,device-error at free; while it ends with no device left,63,ends-one-device-11
+ends,timeout at wait; while it ends with too many recoveries,64,ends-run-restore-run-3
+ends,fails k4+k5 / ,76,ends-one-device-4
+ends,device-error at free; while it ends with too many recoveries,85,ends-run-restore-run-13
+ends,fails k4+k5+k9 / ,85,ends-one-device-16
+ends,timeout at free,87,ends-one-device-8
+ends,fails k4+k6+k7+k9 / ,91,ends-run-run-15
+ends,timeout at wait of old work,107,ends-run-restore-run-4
+ends,out-of-memory at free; while it ends with too many recoveries,124,ends-one-device-5
+ends,timeout at submit,148,ends-run-restore-run-8
+ends,timeout at wait of work given up on; while it ends with no device left,148,ends-one-device-8
+ends,timeout at copy-out,162,ends-one-device-2
+ends,device-error at work,221,ends-run-restore-run-8
+ends,out-of-memory at copy-out,222,ends-one-device-6
+ends,as many failures as recoveries; 2; and the run is ok,251,ends-run-run-1
+ends,timeout at wait of work given up on; while it ends with too many recoveries,262,ends-one-device-2
+ends,device-error at copy-out,263,ends-run-restore-run-6
+ends,fails k4+k5+k6+k9 / ,264,ends-one-device-8
+ends,fails  / ,277,ends-run-restore-run-1
+ends,device-error at reserve,295,ends-run-restore-run-4
+ends,device-error at submit,296,ends-one-device-3
+ends,device-error at wait,298,ends-one-device-11
+ends,device-error at copy-in,312,ends-run-run-1
+ends,out-of-memory at wait,380,ends-one-device-4
+ends,out-of-memory at reserve,381,ends-run-run-2
+ends,out-of-memory at submit,387,ends-run-restore-run-7
+ends,out-of-memory at work,389,ends-one-device-1
+ends,device-error at free,424,ends-run-run-2
+ends,as many failures as recoveries; 1; and the run is ok,430,ends-run-restore-run-8
+ends,out-of-memory at copy-in,436,ends-one-device-3
+ends,out-of-memory at free,547,ends-one-device-2
+ends,timeout at wait of work given up on,672,ends-one-device-2
+ends,a run ends with no device left,687,ends-one-device-1
+ends,a run ends with too many recoveries,859,ends-one-device-2
+ends,timeout at wait,968,ends-one-device-1
+ends,fails k4 / ,1183,ends-one-device-1
+files,fails k4+k6+k7+k9 / ,1,files-three-1
+files,no room for report.txt where no file was; after a device failed,4,files-three-2
+files,fails k4+k5+k8 / ,5,files-not-ready-between-1
+files,fails k4+k6+k7+k8+k9 / ,5,files-three-3
+files,fails k4+k5 / ,6,files-three-4
+files,fails k4+k5+k6+k9 / ,6,files-other-device-last-1
+files,fails k9 / ,9,files-three-5
+files,killed before write-result where a failure was,10,files-not-ready-between-2
+files,killed before write-result where a failure was; after a device failed,11,files-three-6
+files,no room for report.txt where a failure was,11,files-three-7
+files,fails k4+k5+k6+k8+k9 / ,13,files-not-ready-between-3
+files,killed before rename-result where a failure was,15,files-three-6
+files,device-error at free of work given up on,16,files-other-device-last-2
+files,killed before write-report where a failure was; after a device failed,17,files-three-8
+files,killed before write-report where a failure was,18,files-three-9
+files,killed before rename-result where a failure was; after a device failed,19,files-not-ready-between-4
+files,killed before rename-report where no file was,20,files-three-10
+files,no room for result.json where a failure was,20,files-three-11
+files,killed before rename-report where a failure was; after a device failed,21,files-not-ready-between-5
+files,killed before rename-result where a result was,25,files-three-12
+files,killed before write-report where a result was,25,files-three-5
+files,no room for report.txt where a failure was; after a device failed,25,files-three-7
+files,no room for report.txt where a result was,25,files-three-13
+files,killed before run where a failure was,26,files-not-ready-between-6
+files,killed before write-result where a result was,26,files-three-14
+files,killed before rename-result where no file was,27,files-three-15
+files,killed before exit where a failure was,28,files-three-16
+files,no room for result.json where a failure was; after a device failed,29,files-three-17
+files,killed before prepare where a failure was,30,files-not-ready-between-6
+files,killed before clear-report where a failure was,31,files-not-ready-between-2
+files,killed before rename-report where a failure was,33,files-three-2
+files,killed before write-result where a result was; after a device failed,33,files-not-ready-between-7
+files,killed before write-report where a result was; after a device failed,34,files-three-18
+files,killed before prepare where no file was,35,files-three-19
+files,killed before write-result where no file was,36,files-three-20
+files,killed before write-result where no file was; after a device failed,36,files-not-ready-between-8
+files,no room for result.json where a result was,36,files-three-21
+files,fails k4+k8+k9 / ,39,files-two-1
+files,killed before rename-report where a result was,39,files-three-22
+files,killed before run where no file was,39,files-three-19
+files,no room for report.txt where a result was; after a device failed,39,files-three-13
+files,killed before rename-result where a result was; after a device failed,40,files-not-ready-between-9
+files,killed before write-report where no file was,40,files-three-10
+files,killed before rename-report where a result was; after a device failed,43,files-three-14
+files,killed before clear-result where no file was,44,files-three-23
+files,killed before rename-result where no file was; after a device failed,44,files-three-24
+files,killed before run where a result was,46,files-three-21
+files,killed before exit where a failure was; after a device failed,47,files-three-25
+files,fails k4+k9 / ,48,files-three-18
+files,no room for result.json where no file was; after a device failed,48,files-not-ready-between-10
+files,fails  / ,49,files-not-ready-between-6
+files,killed before clear-report where a result was,49,files-three-22
+files,killed before prepare where a result was,50,files-three-12
+files,no room for result.json where a result was; after a device failed,51,files-two-2
+files,exit status 1 where no file was; after a device failed,52,files-three-2
+files,killed before write-report where no file was; after a device failed,56,files-not-ready-between-11
+files,fails k8+k9 / ,59,files-three-7
+files,killed before clear-result where a failure was,63,files-not-ready-between-4
+files,no room for report.txt where no file was,64,files-not-ready-between-1
+files,not ready where a failure was,64,files-not-ready-between-12
+files,no room for result.json where no file was,68,files-not-ready-between-8
+files,killed before exit where a result was; after a device failed,69,files-two-3
+files,killed before clear-result where a result was,71,files-not-ready-between-9
+files,killed before clear-report where no file was,76,files-not-ready-between-10
+files,fails k4+k5+k9 / ,77,files-three-26
+files,killed before exit where a result was,84,files-three-5
+files,exit status 1 where a result was; after a device failed,90,files-three-13
+files,not ready where a result was,92,files-not-ready-between-7
+files,killed before rename-report where no file was; after a device failed,104,files-not-ready-between-13
+files,fails k8 / ,127,files-three-2
+files,not ready where no file was,129,files-not-ready-between-1
+files,exit status 1 where a result was,151,files-three-13
+files,fails k4+k5+k8+k9 / ,167,files-three-6
+files,fails k4 / ,196,files-three-15
+files,exit status 1 where a failure was,217,files-three-2
+files,exit status 1 where no file was,221,files-not-ready-between-1
+files,out-of-memory at free,240,files-three-1
+files,out-of-memory at reserve,247,files-three-2
+files,device-error at submit,262,files-three-8
+files,fails k4+k8 / ,263,files-three-8
+files,out-of-memory at wait,278,files-other-device-last-2
+files,device-error at work,293,files-three-1
+files,device-error at copy-out,313,files-three-1
+files,fails ,314,files-not-ready-between-2
+files,device-error at free,370,files-not-ready-between-1
+files,exit status 0 where a result was,417,files-three-1
+files,exit status 1 where a failure was; after a device failed,444,files-three-1
+files,exit status 0 where a result was; after a device failed,455,files-three-1
+no-faults,one-device,6,no-faults-one-device-1
+no-faults,restore-between,6,no-faults-restore-between-1
+no-faults,restore-first,6,no-faults-restore-first-1
+no-faults,runs,6,no-faults-runs-1
+no-faults,task-not-ready,6,no-faults-task-not-ready-1
+no-faults,task-of-one-device,6,no-faults-task-of-one-device-1
+no-faults,tasks,6,no-faults-tasks-1
+no-faults,one-recovery,7,no-faults-runs-1
+no-faults,three-queue,7,no-faults-restore-between-1
+no-faults,three-relay,7,no-faults-task-not-ready-1
+no-faults,three-wide,7,no-faults-one-device-1
+no-faults,two-fork,7,no-faults-restore-first-1
+no-faults,two-queue,7,no-faults-tasks-2
+no-faults,fails  / ,42,no-faults-one-device-1

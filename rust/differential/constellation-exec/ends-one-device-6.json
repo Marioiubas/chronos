@@ -1,0 +1,29 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "ends-one-device-6",
+  "model": "constellation-exec-f38e3d1",
+  "scenario": "ends-one-device-6",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {
+    "devices": 2,
+    "recoveries": 0,
+    "operations": [
+      {"makes":"c","from":["a","b"],"on":["d0","d1"]},
+      {"makes":"d","from":["a"],"on":["d1","d0"]},
+      {"makes":"e","from":["c","d"],"on":["d0","d1"]}
+    ],
+    "outputs": ["e"]
+  },
+  "horizon": 5000,
+  "workload": [
+    {"at":1,"node":"n1","run":{"devices":["d0"]}},
+    {"at":101,"node":"n1","run":{}}
+  ],
+  "faults": [
+    {"at":1,"kind":"out-of-memory","device":"d0","call":"wait","number":1},
+    {"at":1,"kind":"out-of-memory","device":"d1","call":"copy-out","number":0},
+    {"at":1,"kind":"timeout","device":"d0","call":"free","number":0}
+  ],
+  "description": "Not tried. Generated from the space constellation-ends: no-recovery one-device, events out-of-memory:d0/wait/1@1 out-of-memory:d1/copy-out/0@1 timeout:d0/free/0@1. Taken for: timeout at free of work given up on, while it ends with too many recoveries. Checks predicted to fail, each with the earlier trial that showed the same on the real program: k4 (T1), k5 (T3), k6 (T3) at 0a79ab6; none at f38e3d1."
+}
