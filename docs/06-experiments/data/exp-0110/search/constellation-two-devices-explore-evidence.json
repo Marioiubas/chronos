@@ -63,9 +63,9 @@
     "schema": "chronos-build/1",
     "package": "chronos",
     "version": "0.1.0",
-    "revision": "3dd7872f95efc9b74d156204426927a917b4e538",
+    "revision": "2b51536b43d232ca9ff034643cfba480a07011a6",
     "tree": "clean",
-    "sources": "5adc4bb9dabc0876dbce01067d1c7a7d8b391243df4c76cbbc847bcc60eecbca",
+    "sources": "dc7c5c326287ebb0c4818a7b7f27644e7fb8b5cc7ab72cfe8c0340ff0531aff8",
     "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
     "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
     "rustc_release": "1.97.0",
@@ -79,27 +79,27 @@
     {
       "path": "constellation-two-devices-runs.csv",
       "bytes": 1139152,
-      "sha256": "9266eea95a0ad130eebf97ea5df456b27de4c4102c6c53e7d1c07828b62697db"
+      "sha256": "1fa36180e348b79ee28e1226346212f509c04cdb7446d420c5f826c26fa1b806"
     },
     {
       "path": "constellation-two-devices-cells.csv",
       "bytes": 362,
-      "sha256": "a037ef7af0d27d73640a3f565c2b847309168ea36905dbda8c1e4567beb07551"
+      "sha256": "e9b6305f32aca2baf842d8e98ade3cf461493971f629de2db57464e66e61e068"
     },
     {
       "path": "constellation-two-devices-coverage.csv",
       "bytes": 4149,
-      "sha256": "ceb868124cbda650bbcefe9f82c68f9f0c15748dae649adbe907bb6359e0a51e"
+      "sha256": "8769f86b7d955fc2f834427fe891af7572249886c2e8d3230c74b5c03e626abf"
     },
     {
       "path": "constellation-two-devices-skipped.csv",
       "bytes": 233,
-      "sha256": "dfe821389f9f176f69503e82989ed43c36dc9d4aa52b906a2a4970fa91e24d52"
+      "sha256": "72af4bf6434be003a20f79bc7620f2d244457481687f524c0ec0ea854c199308"
     }
   ],
   "execution": {
-    "executable_sha256": "67f692346a71746fe13e889b79bc8bca9566a52d543368a6f0812d2c95555312",
-    "execution_sha256": "46525b30eff9a3311d3df3135e827f576fa4af5699ef105b59d4f568ce417d2e",
+    "executable_sha256": "b83c24aa08364b811baf2b1846413c72f813c832def9a763755aaf1467d7c670",
+    "execution_sha256": "e66ceef4539d7840d28cc38357f03b21185e4aaf2fac7f46703a184e30ff7ecb",
     "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
   }
 }

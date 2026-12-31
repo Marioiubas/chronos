@@ -7,7 +7,7 @@
   "system_revision": "f38e3d111df76e4ca9e20c4e5602845df4f098de",
   "scenario": {
     "file": "chains-without-it-then-with-it-1.json",
-    "sha256": "7e8a4b4212c05942284cf28a917ba46ee380ce767d11d2a0be3fb9cb9c746ce9"
+    "sha256": "5cf0d8e3ff49049e728e5855c3d5d7e3a6e58a5d1973d33efc75328625a65bbf"
   },
   "sweep": {
     "seed_from": 1,

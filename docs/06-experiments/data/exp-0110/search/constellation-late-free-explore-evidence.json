@@ -1,0 +1,105 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "explore",
+  "experiment": "constellation-late-free",
+  "identity": {
+    "command": "explore",
+    "space_file": {
+      "file": "constellation-late-free.json",
+      "bytes": 3868,
+      "sha256": "eb607875fe07f8ca6092225626e936b4114e6ea3e90b4945a1b7a479a534b854",
+      "text": "{\n \"schema\": \"chronos-space/2\",\n \"name\": \"constellation-late-free\",\n \"base\": {\n  \"model\": \"constellation-exec-f38e3d1\",\n  \"scenario\": \"generated\",\n  \"conditions\": {\n   \"jitter\": 0,\n   \"loss\": 0\n  },\n  \"horizon\": 5000,\n  \"cluster\": {\n   \"devices\": 3,\n   \"operations\": [\n    {\n     \"makes\": \"c\",\n     \"from\": [\n      \"a\"\n     ],\n     \"on\": [\n      \"d0\",\n      \"d1\"\n     ]\n    },\n    {\n     \"makes\": \"d\",\n     \"from\": [\n      \"b\"\n     ],\n     \"on\": [\n      \"d1\",\n      \"d2\"\n     ]\n    },\n    {\n     \"makes\": \"e\",\n     \"from\": [\n      \"a\",\n      \"b\"\n     ],\n     \"on\": [\n      \"d2\",\n      \"d0\"\n     ]\n    },\n    {\n     \"makes\": \"f\",\n     \"from\": [\n      \"c\",\n      \"d\"\n     ],\n     \"on\": [\n      \"d1\",\n      \"d2\"\n     ]\n    },\n    {\n     \"makes\": \"g\",\n     \"from\": [\n      \"f\",\n      \"e\"\n     ],\n     \"on\": [\n      \"d2\",\n      \"d0\"\n     ]\n    }\n   ],\n   \"outputs\": [\n    \"g\",\n    \"c\"\n   ]\n  },\n  \"workload\": [\n   {\n    \"at\": 1,\n    \"node\": \"n1\",\n    \"run\": {}\n   }\n  ]\n },\n \"seeds\": {\n  \"from\": 1,\n  \"to\": 1\n },\n \"axes\": [\n  {\n   \"name\": \"cluster\",\n   \"path\": \"cluster\",\n   \"labels\": [\n    \"queue\",\n    \"wide-one-recovery\"\n   ],\n   \"values\": [\n    {\n     \"devices\": 2,\n     \"operations\": [\n      {\n       \"makes\": \"c\",\n       \"from\": [\n        \"a\"\n       ],\n       \"on\": [\n        \"d0\",\n        \"d1\"\n       ]\n      },\n      {\n       \"makes\": \"d\",\n       \"from\": [\n        \"c\",\n        \"b\"\n       ],\n       \"on\": [\n        \"d0\",\n        \"d1\"\n       ]\n      },\n      {\n       \"makes\": \"e\",\n       \"from\": [\n        \"d\"\n       ],\n       \"on\": [\n        \"d0\",\n        \"d1\"\n       ]\n      },\n      {\n       \"makes\": \"f\",\n       \"from\": [\n        \"b\"\n       ],\n       \"on\": [\n        \"d1\",\n        \"d0\"\n       ]\n      },\n      {\n       \"makes\": \"g\",\n       \"from\": [\n        \"e\",\n        \"f\"\n       ],\n       \"on\": [\n        \"d1\",\n        \"d0\"\n       ]\n      }\n     ],\n     \"outputs\": [\n      \"g\"\n     ]\n    },\n    {\n     \"devices\": 3,\n     \"operations\": [\n      {\n       \"makes\": \"c\",\n       \"from\": [\n        \"a\"\n       ],\n       \"on\": [\n        \"d0\",\n        \"d1\"\n       ]\n      },\n      {\n       \"makes\": \"d\",\n       \"from\": [\n        \"b\"\n       ],\n       \"on\": [\n        \"d1\",\n        \"d2\"\n       ]\n      },\n      {\n       \"makes\": \"e\",\n       \"from\": [\n        \"a\",\n        \"b\"\n       ],\n       \"on\": [\n        \"d2\",\n        \"d0\"\n       ]\n      },\n      {\n       \"makes\": \"f\",\n       \"from\": [\n        \"c\",\n        \"d\"\n       ],\n       \"on\": [\n        \"d1\",\n        \"d2\"\n       ]\n      },\n      {\n       \"makes\": \"g\",\n       \"from\": [\n        \"f\",\n        \"e\"\n       ],\n       \"on\": [\n        \"d2\",\n        \"d0\"\n       ]\n      }\n     ],\n     \"outputs\": [\n      \"g\",\n      \"c\"\n     ],\n     \"recoveries\": 1\n    }\n   ]\n  },\n  {\n   \"name\": \"commands\",\n   \"path\": \"workload\",\n   \"labels\": [\n    \"run-run\"\n   ],\n   \"values\": [\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"run\": {}\n     },\n     {\n      \"at\": 101,\n      \"node\": \"n1\",\n      \"run\": {}\n     }\n    ]\n   ]\n  }\n ],\n \"generate\": {\n  \"events\": [\n   {\n    \"event\": \"out-of-memory\",\n    \"on\": [\n     \"d0/free/0\",\n     \"d0/work/0\",\n     \"d0/free/0/2\",\n     \"d0/free/1/2\",\n     \"d0/free/2/2\",\n     \"d0/free/3/2\",\n     \"d0/free/4/2\",\n     \"d0/free/5/2\"\n    ],\n    \"at_most\": 2\n   },\n   {\n    \"event\": \"device-error\",\n    \"on\": [\n     \"d0/free/0\",\n     \"d0/free/1\",\n     \"d0/free/2\",\n     \"d0/free/3\",\n     \"d0/free/4\",\n     \"d0/free/5\",\n     \"d1/work/0\"\n    ],\n    \"at_most\": 2\n   }\n  ],\n  \"ticks\": {\n   \"from\": 1,\n   \"to\": 101,\n   \"step\": 100\n  },\n  \"at_most\": 3,\n  \"sample\": {\n   \"schedules\": 4900,\n   \"seed\": 37\n  }\n },\n \"target\": \"invariants\",\n \"keep\": 0,\n \"description\": \"Memory that a device has too little memory to free, and that is tried again: in the same run after the device ran out of memory at something else, or at the start of a run in which another device fails too. Every combination is tried.\"\n}\n"
+    },
+    "target": "invariants",
+    "order": "the first axis outermost, then each later axis, then the schedules with fewer events first, the seeds innermost (ADR-0066)"
+  },
+  "identity_sha256": "b048fc2f93e651837de92a5f19232f344f118fbd5f3ef02a19599297ce1f8ab7",
+  "results": {
+    "runs": {
+      "expected": 7204,
+      "completed": 7204,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "target": "invariants",
+      "found": 0,
+      "invariant_violation_runs": 0,
+      "combinations": 3602,
+      "schedules": 3602,
+      "skipped_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "constellation-late-free-runs.csv",
+        "kind": "exploration-runs-table",
+        "sha256": "f59973c6eec9da9011980b7cc32a51c7f05a19b5c8423dbf3374a62bf2d330ac",
+        "rows": 7204
+      },
+      {
+        "path": "constellation-late-free-cells.csv",
+        "kind": "exploration-cells-table",
+        "sha256": "e60d503dd34836981d34a1165f0cf84e54d3f71b1794b1f3d78d9b861750c0f0",
+        "rows": 2
+      },
+      {
+        "path": "constellation-late-free-coverage.csv",
+        "kind": "exploration-coverage-table",
+        "sha256": "b3322fd75c09761f46e8a442f014f6f20f48546b6107502e136423a4afcf9300",
+        "rows": 30
+      },
+      {
+        "path": "constellation-late-free-skipped.csv",
+        "kind": "exploration-skipped-table",
+        "sha256": "d2c79d93bf8f0035e8bfff8593ace07bea3844fc410c8e50e66c73fa51f25e32",
+        "rows": 0
+      }
+    ]
+  },
+  "results_sha256": "6534b1f3663433f90eaae5f962e6a0e71ec4f86537feb13e1ad6c83b70da2aa5",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "2b51536b43d232ca9ff034643cfba480a07011a6",
+    "tree": "clean",
+    "sources": "dc7c5c326287ebb0c4818a7b7f27644e7fb8b5cc7ab72cfe8c0340ff0531aff8",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "constellation-late-free-runs.csv",
+      "bytes": 1492153,
+      "sha256": "dd081a3cdb496691c571416a953c7b841ed50de992356615b8b9abafe92382d5"
+    },
+    {
+      "path": "constellation-late-free-cells.csv",
+      "bytes": 373,
+      "sha256": "269e1a241b16d710a8ae3a47c8c18249247084a070fb19edb13928f9ec7f1d05"
+    },
+    {
+      "path": "constellation-late-free-coverage.csv",
+      "bytes": 1713,
+      "sha256": "413a0bc9e653c5121393eb88156c7bf3e96d9accddfb7bab0a3d3a9978b1e8e6"
+    },
+    {
+      "path": "constellation-late-free-skipped.csv",
+      "bytes": 231,
+      "sha256": "7606e62cac520e1300cd9dcea5488bc89d5b5f0715343a4206b40caaee3e82b3"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "b83c24aa08364b811baf2b1846413c72f813c832def9a763755aaf1467d7c670",
+    "execution_sha256": "8a4b422b797be15a355d1adc0d35c438564925b53d2164d5b9d25ba6a04c1ac1",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

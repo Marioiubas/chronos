@@ -7,7 +7,7 @@
   "system_revision": "f38e3d111df76e4ca9e20c4e5602845df4f098de",
   "scenario": {
     "file": "no-faults-runs-1.json",
-    "sha256": "f7e3d63c0881a410a5ceb4cdef0833eb2f9d1e8e7f9b4429636d993f19e6b781"
+    "sha256": "0e450a04b3d5e86698dbb2afde93cb8983f3d7fb1fa46a95ca44d9f2381545ff"
   },
   "sweep": {
     "seed_from": 1,

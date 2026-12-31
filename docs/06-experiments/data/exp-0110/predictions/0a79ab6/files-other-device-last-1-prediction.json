@@ -7,7 +7,7 @@
   "system_revision": "0a79ab6d9687f99741bb6ffa5a01f73dfde3a4a3",
   "scenario": {
     "file": "files-other-device-last-1.json",
-    "sha256": "2c6b32a71c77100e58ddae52fdb7537bf50118a733acc686bc149511d4ce2ba8"
+    "sha256": "fa2654098c9854f561c81ec10a60cee2ff59e8eb392f29ee5acffccfd3fc0eec"
   },
   "sweep": {
     "seed_from": 1,

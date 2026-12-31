@@ -7,7 +7,7 @@
   "system_revision": "f38e3d111df76e4ca9e20c4e5602845df4f098de",
   "scenario": {
     "file": "ends-run-restore-run-10.json",
-    "sha256": "1edd8e123d0a3cdfa03866f57904acdcf170111433743f50509936beb45f3c35"
+    "sha256": "c90152a80c4ca0ee705d2561695a0d75b62ce0aada146868c2e351557fed47dc"
   },
   "sweep": {
     "seed_from": 1,
