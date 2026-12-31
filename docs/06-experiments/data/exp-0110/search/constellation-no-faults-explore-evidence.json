@@ -48,9 +48,9 @@
     "schema": "chronos-build/1",
     "package": "chronos",
     "version": "0.1.0",
-    "revision": "2b51536b43d232ca9ff034643cfba480a07011a6",
+    "revision": "35ac48e6898b390cb7e0b60f0f3c8c5c36eca777",
     "tree": "clean",
-    "sources": "dc7c5c326287ebb0c4818a7b7f27644e7fb8b5cc7ab72cfe8c0340ff0531aff8",
+    "sources": "7dc7ba9dcd51b468078cf510bb6ac22b7671deb6d87362752f29ba0614f49f20",
     "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
     "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
     "rustc_release": "1.97.0",
@@ -64,17 +64,17 @@
     {
       "path": "constellation-no-faults-runs.csv",
       "bytes": 5799,
-      "sha256": "211f8af9add460c5e841742913f933410ff007af9796f7c21e7c53ef98904b3a"
+      "sha256": "f29980536e5fa6fecd18d15f1e298daecd1baadb84f31a21bc0705f99d6ddd77"
     },
     {
       "path": "constellation-no-faults-cells.csv",
       "bytes": 1790,
-      "sha256": "c64ac7a9a87a2689fb841242d1bb04c8260a7c28702b5b6a609c07befe46bf86"
+      "sha256": "3f841f12868aa6424cb23748cd4c252f7f8f0d9611094769cca98e74b625d29b"
     }
   ],
   "execution": {
-    "executable_sha256": "b83c24aa08364b811baf2b1846413c72f813c832def9a763755aaf1467d7c670",
-    "execution_sha256": "d25a80ad7d0cc46f3bf7a00e6fb5686374f51c4d9969159f33387a0ed5ecce94",
+    "executable_sha256": "2be969582355d16df769b18b828ee7eb4d8e2cf949a246fc1a4d12838db0b434",
+    "execution_sha256": "894be7d65257737f64ac7fe13b2411543567dc6ea0e60f5802c33e1e568dcafa",
     "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
   }
 }

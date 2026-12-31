@@ -7,7 +7,7 @@
   "pins": "research",
   "written": {
     "when": "before any run",
-    "note": "Written on 2026-12-31, before any run of these scenarios on the real program (EXP-0110). The harness had run 19 known scenarios and those of its review (EXP-0109). Those runs are not part of the campaign. An AI review of the first version of these files led to corrected descriptions and 37 more scenarios, also before any run."
+    "note": "Written on 2026-12-31, before any run of these scenarios on the real program (EXP-0110). The harness had run 19 known scenarios and those of its review (EXP-0109). Those runs are not part of the campaign. An AI review of the first version of these files led to corrected descriptions and 43 more scenarios, also before any run."
   },
   "target": {
     "system": "constellation",
@@ -34,187 +34,187 @@
       "name": "files-three-10",
       "scenario": {
         "file": "../differential/constellation-exec/files-three-10.json",
-        "sha256": "b76339bc2bf26f2940a0f85582d4f6dce36c1c6fa0f486546c4df4acf8904473"
+        "sha256": "59074b351ca7ef0569c6684b13fa7b818203b83a70e13816cde2a5e6da1a8f86"
       },
       "prediction": {
         "file": "../../docs/06-experiments/data/exp-0110/predictions/0a79ab6/files-three-10-prediction.json",
-        "sha256": "64c508cfafc8d06b1cf507f3fb49640560ac52ac56840b39be255fcd666a1278"
+        "sha256": "547ba2b9c4eddaa23e17294444209638363474cec1adb38c1ef15ba4f6859831"
       }
     },
     {
       "name": "no-faults-task-not-ready-1",
       "scenario": {
         "file": "../differential/constellation-exec/no-faults-task-not-ready-1.json",
-        "sha256": "01b5c260aa74829968b9da10ad725b041a05a83129ac9f7b38af0c200fb7f3b2"
+        "sha256": "c2f8f291db77f79207ae08adf1b4f49bc49866503b0c877406c602610b130c13"
       },
       "prediction": {
         "file": "../../docs/06-experiments/data/exp-0110/predictions/0a79ab6/no-faults-task-not-ready-1-prediction.json",
-        "sha256": "1f643ae9bae6a13b9eb9cc66caa180b09a563b3c8a48c629884b1ad6886fc867"
+        "sha256": "7f5f1bded512f8f8c50a7dab2b7231f90bd728b07ae863f87adcc20bafaaf246"
       }
     },
     {
       "name": "no-faults-task-of-one-device-1",
       "scenario": {
         "file": "../differential/constellation-exec/no-faults-task-of-one-device-1.json",
-        "sha256": "4253b6a1f6baac62988a71a2aa1e789c6ffcb80a942ca689faf845d32209ec41"
+        "sha256": "d37a97ea850ccff2363aaed1f93d62fffd814071ca914fa02ba47d9a74946700"
       },
       "prediction": {
         "file": "../../docs/06-experiments/data/exp-0110/predictions/0a79ab6/no-faults-task-of-one-device-1-prediction.json",
-        "sha256": "5d33f154c0fde3e004015ac220b5dbf6b7e71b4f401453552d633eb97292333b"
+        "sha256": "ae1b6d5f58a445fa3f7d9d5be9058ba05c51602c0b4032e1ae6209e41872c9da"
       }
     },
     {
       "name": "no-faults-tasks-1",
       "scenario": {
         "file": "../differential/constellation-exec/no-faults-tasks-1.json",
-        "sha256": "3a586b7c1dd1b938d57f43f7c54a72595693aad898ce536af41cf476c72e9c68"
+        "sha256": "f6e8d1c48503b24cbc485f962610ca19dce74b4d1213b692e1903fa67a26f83b"
       },
       "prediction": {
         "file": "../../docs/06-experiments/data/exp-0110/predictions/0a79ab6/no-faults-tasks-1-prediction.json",
-        "sha256": "398f5a97ac98d1a06c28bad10c490a140ae1d1377941ab9a89813917026bb32b"
+        "sha256": "0aad55438c02f65137e31057eb0d866ce14eb8fdf13f0b034f981d0e3cb395be"
       }
     },
     {
       "name": "no-faults-tasks-2",
       "scenario": {
         "file": "../differential/constellation-exec/no-faults-tasks-2.json",
-        "sha256": "5a3a09f4001ba773e453ea4a583cdd929938b0d74ba30f6f7bfefdef96959b60"
+        "sha256": "984bec79f410ae4c0205dd33ed4398b8725e623e3e271a4534d4cbb11d56dd7a"
       },
       "prediction": {
         "file": "../../docs/06-experiments/data/exp-0110/predictions/0a79ab6/no-faults-tasks-2-prediction.json",
-        "sha256": "8664d000c061f9fc3039b7c8f3ed9c091d148e689c5da4786399bf819506ec8c"
+        "sha256": "86fff8238c43baa1e3f6b7f2d2338fa0ca47a18cf449361d23c91e09e2480a30"
       }
     },
     {
       "name": "program-three-1",
       "scenario": {
         "file": "../differential/constellation-exec/program-three-1.json",
-        "sha256": "22a1801ecbbec5830c1881bc73e2cc3aa029ec71df217fdc5bcd5ffd5152c7f6"
+        "sha256": "bfa23cca9f79ca226e94b3cdf510da8b150a4785060994a87929994018206ecf"
       },
       "prediction": {
         "file": "../../docs/06-experiments/data/exp-0110/predictions/0a79ab6/program-three-1-prediction.json",
-        "sha256": "bf9e1d1d690eb67538602cc71d253ab43bf345e9bcea7e40efdd3f7c8acf4504"
+        "sha256": "65989c5c90b89295f82abdc8eaf5a19312e78bacfd779e8dcaf69d44e950d234"
       }
     },
     {
       "name": "program-three-10",
       "scenario": {
         "file": "../differential/constellation-exec/program-three-10.json",
-        "sha256": "e339932a8ff55d6428ca3a45356f856ad9c067d5378b45bb53a4ffeb33515f7e"
+        "sha256": "75cda690962e3140ff77b03033cab005327d36f1ae92ec900f6c4287fc9f110c"
       },
       "prediction": {
         "file": "../../docs/06-experiments/data/exp-0110/predictions/0a79ab6/program-three-10-prediction.json",
-        "sha256": "7d87d83ae20ff556cfc298905b3016fa5183d956681f1267b0717eaa90d9d9d8"
+        "sha256": "918973f24f74da6b5fd609e243571f6bf22231226b5ae6645870f4a56405f1fa"
       }
     },
     {
       "name": "program-three-11",
       "scenario": {
         "file": "../differential/constellation-exec/program-three-11.json",
-        "sha256": "3bc2ac6c9ea00312dc5c0155196bd08bc73168d1bbe7c7f14cb1239c967f188a"
+        "sha256": "34b44b46d23be3bc75ad2a72514d41da4034d48223032c9f6159538ba53ddabf"
       },
       "prediction": {
         "file": "../../docs/06-experiments/data/exp-0110/predictions/0a79ab6/program-three-11-prediction.json",
-        "sha256": "b8fc2cebe5cc35277f52208530a44488c09e32ee7f0efd88d0ae377b38f187b5"
+        "sha256": "f82aa9c77f3f88cd3de88178773b5561e5fe7fe8c384e0a07fe35636168b5f56"
       }
     },
     {
       "name": "program-three-12",
       "scenario": {
         "file": "../differential/constellation-exec/program-three-12.json",
-        "sha256": "d55445baee7da606fd2cb04150347da12d868bcd4752eca4d7f229fd676fcc13"
+        "sha256": "6cc28bb47a31b557d209af23668984628edf9a8a72cd958cf951f091ade3e6d1"
       },
       "prediction": {
         "file": "../../docs/06-experiments/data/exp-0110/predictions/0a79ab6/program-three-12-prediction.json",
-        "sha256": "6544e59c329dfe1e67a5d44e037d6877c3e103a108dae0e21036f798841ded31"
+        "sha256": "a5ae711e62dc6eb187b08450a24abadc95f78ec4f98007c79420919c4a2a91cf"
       }
     },
     {
       "name": "program-three-13",
       "scenario": {
         "file": "../differential/constellation-exec/program-three-13.json",
-        "sha256": "76f4535e68d8341527d6511aaa4b093fe5ccec6824c32862ff6f858bda30528a"
+        "sha256": "07cfcb0dee2624b605998eda112b9b4d5d791969acea49266d5e5f7e552a736a"
       },
       "prediction": {
         "file": "../../docs/06-experiments/data/exp-0110/predictions/0a79ab6/program-three-13-prediction.json",
-        "sha256": "26ea8232dff2858053cdc521616dadd8e64ee1e36ca08704516f16b3fc1126d9"
+        "sha256": "1f22931ef468a9e0e45c19ac67c25face33cfbe88d207a342613ccb87cba3b0d"
       }
     },
     {
       "name": "program-three-2",
       "scenario": {
         "file": "../differential/constellation-exec/program-three-2.json",
-        "sha256": "8c4cd2238544fa741d9f7205acb15464a922bbe837a800337c925f158034dd94"
+        "sha256": "09858fd5c08bd28d854b9f7506d3cfefab86e03601b1a27d800c39a43d8f9f97"
       },
       "prediction": {
         "file": "../../docs/06-experiments/data/exp-0110/predictions/0a79ab6/program-three-2-prediction.json",
-        "sha256": "4234859a92f6d8ede6728cbacd92009258f0eedb96a72bfda99e3b298065b0b9"
+        "sha256": "87a495087b288f712324500a4bdb7eac888a9e0861bbead853b21e0a79782c4b"
       }
     },
     {
       "name": "program-three-3",
       "scenario": {
         "file": "../differential/constellation-exec/program-three-3.json",
-        "sha256": "bde408afc867f033f2e157263b1d269c1b9fcc6c02a263cf776f25545ca5b960"
+        "sha256": "4319d75b26bb7557d5d43fc7b1b5f71024e44cc8282ecf9fcb296c9ac68bc859"
       },
       "prediction": {
         "file": "../../docs/06-experiments/data/exp-0110/predictions/0a79ab6/program-three-3-prediction.json",
-        "sha256": "9a7f9bb8e5dd40054445ea5253d4f342f5b8cc75a99a2cabd70dfb1dcb6de1c2"
+        "sha256": "f54e006fe0c4a88d2da63ffb47ac2a48f2969eca7a5e802b70d46322712ef184"
       }
     },
     {
       "name": "program-three-4",
       "scenario": {
         "file": "../differential/constellation-exec/program-three-4.json",
-        "sha256": "35c6729b4cce411d87f58cc9048bab3329eb2d683d3ea2692ee0f01e73b58a29"
+        "sha256": "15296b82cf8494f5d60217d56d89fb4fbf387ed5c9fec70ad7cf4858ce0999e9"
       },
       "prediction": {
         "file": "../../docs/06-experiments/data/exp-0110/predictions/0a79ab6/program-three-4-prediction.json",
-        "sha256": "41978dbe352c7d262a498a6744cce672de4b8b8d8b1f643f994bfd1afc5697b3"
+        "sha256": "2dd9ab3818d8e6bbd56859a020746fa19ec775c64ff50a4415e30ebf559512d7"
       }
     },
     {
       "name": "program-three-5",
       "scenario": {
         "file": "../differential/constellation-exec/program-three-5.json",
-        "sha256": "120b6c8bd1b8336d37abbabdddbbd6b25e80085199ca4e523ca859353bd02ceb"
+        "sha256": "a64eb81189767b8d5a22e3b11e8e350ad94c1c10f9e839dfe2f940bea1c61980"
       },
       "prediction": {
         "file": "../../docs/06-experiments/data/exp-0110/predictions/0a79ab6/program-three-5-prediction.json",
-        "sha256": "8180b2e993fd9023c82e28d0e06efe879216fb060a81619424eb643a9d29262c"
+        "sha256": "b4f72a9479836e0c309a7fdde574c4ac7dca886ddc445e891fa2bc3d6046bd23"
       }
     },
     {
       "name": "program-three-6",
       "scenario": {
         "file": "../differential/constellation-exec/program-three-6.json",
-        "sha256": "1f179b3251de089677c9aa7f16cd312475ad4403142fe7ee51713b7f858c2a46"
+        "sha256": "1a084a0a8e64ce80c8d8a9fc8f292eab62058da86fa6216c4449fae9e2460ab3"
       },
       "prediction": {
         "file": "../../docs/06-experiments/data/exp-0110/predictions/0a79ab6/program-three-6-prediction.json",
-        "sha256": "fc5477451446bb0a75c56171940868be38231120f00a16bfae6b15212b948fef"
+        "sha256": "f53a4b2d03573e7e72ab56968afa169e0f70c82f443cb90d4d46339b806733fb"
       }
     },
     {
       "name": "program-three-8",
       "scenario": {
         "file": "../differential/constellation-exec/program-three-8.json",
-        "sha256": "3a94b1a2849f67ecf1334866afdb798ae0997979a0d7a3f91ad525b57acb1741"
+        "sha256": "9be68e3d839436311bfe5e2cf471190523339b827cc1a96c256d577c2e1ff7a6"
       },
       "prediction": {
         "file": "../../docs/06-experiments/data/exp-0110/predictions/0a79ab6/program-three-8-prediction.json",
-        "sha256": "764fcc4e19482ee47c8f4b1004eaf9b2598fe14ea070963b8afe257611604cd1"
+        "sha256": "3c2d4d23931fabce6fd1c1747f537a113aa6dd4f37c47d30117793d04642e09f"
       }
     },
     {
       "name": "program-three-9",
       "scenario": {
         "file": "../differential/constellation-exec/program-three-9.json",
-        "sha256": "bb5dbfc583336b70aec07ab907d5e3c8e1d879e32547a531552bc7f1c877d971"
+        "sha256": "acd8bbf37d7113111b830b869d3dac80a4273807d380f4e5b7004578e12dabd5"
       },
       "prediction": {
         "file": "../../docs/06-experiments/data/exp-0110/predictions/0a79ab6/program-three-9-prediction.json",
-        "sha256": "4ff89836ee18a271314318ed21b3234a742f0df213b328ed8b2ae9798284788b"
+        "sha256": "ef7c6eae1e0935c116a305db753afa0552cc4616c7df7eef1e8459ce18aa7e3e"
       }
     }
   ],

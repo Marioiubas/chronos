@@ -7,7 +7,7 @@
   "system_revision": "f38e3d111df76e4ca9e20c4e5602845df4f098de",
   "scenario": {
     "file": "repairs-run-restore-third-run-5.json",
-    "sha256": "d0b5b74bd7717e610258adeb3b23e96ca1f5cb7285f7a4105ec8982adbf944e1"
+    "sha256": "9422631bfb7561d05d1955d151f5336b0d61b31198af9a03331f00a1bdfd910f"
   },
   "sweep": {
     "seed_from": 1,

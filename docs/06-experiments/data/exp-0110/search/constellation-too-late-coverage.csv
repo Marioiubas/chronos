@@ -1,0 +1,24 @@
+# chronos-results/1 experiment=constellation-too-late runs=34 revision=35ac48e6898b390cb7e0b60f0f3c8c5c36eca777 tree=clean sources=7dc7ba9dcd51b468078cf510bb6ac22b7671deb6d87362752f29ba0614f49f20 rust=1.97.0
+item,name,state,runs,found
+space,combinations,,17,
+space,schedules,,17,
+space,skipped-runs,,0,
+space,runs,,34,0
+space,distinct-traces,,30,
+check-exercised,k1-same-result,,33,0
+check-exercised,k2-no-memory-in-use,,34,0
+check-exercised,k3-another-device-does-it,,0,0
+check-exercised,k4-left-alone-after-a-fault,,28,0
+check-exercised,k5-quarantine-is-for-faults,,34,0
+check-exercised,k6-memory-comes-back,,34,0
+check-exercised,k7-only-allowed-devices,,8,0
+check-exercised,k8-ok-file-is-this-run,,0,0
+check-exercised,k9-every-fault-is-told,,0,0
+check-exercised,k10-exit-status-0-means-success,,0,0
+event-struck,device-error,copy-in+working+0-failed+run,4,0
+event-struck,device-error,submit+working+0-failed+run,4,0
+event-struck,device-error,wait+working+0-failed+run,4,0
+event-struck,device-error,work+working+0-failed+run,4,0
+event-struck,hang,wait+working+0-failed+run,4,0
+event-struck,timeout,copy-in+working+0-failed+run,4,0
+event-struck,timeout,wait+working+0-failed+run,4,0

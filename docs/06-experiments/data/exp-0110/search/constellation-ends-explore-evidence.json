@@ -63,9 +63,9 @@
     "schema": "chronos-build/1",
     "package": "chronos",
     "version": "0.1.0",
-    "revision": "2b51536b43d232ca9ff034643cfba480a07011a6",
+    "revision": "35ac48e6898b390cb7e0b60f0f3c8c5c36eca777",
     "tree": "clean",
-    "sources": "dc7c5c326287ebb0c4818a7b7f27644e7fb8b5cc7ab72cfe8c0340ff0531aff8",
+    "sources": "7dc7ba9dcd51b468078cf510bb6ac22b7671deb6d87362752f29ba0614f49f20",
     "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
     "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
     "rustc_release": "1.97.0",
@@ -79,27 +79,27 @@
     {
       "path": "constellation-ends-runs.csv",
       "bytes": 1472415,
-      "sha256": "038ecbd5c3abcb270a0ee6e737ceb235c8ee247c121a48fd96c56cf2cce73a5c"
+      "sha256": "d2b747f75f4ea7be48287e9e0e5f2e634eb16eaad173c0320b9ccbba89a79470"
     },
     {
       "path": "constellation-ends-cells.csv",
       "bytes": 1114,
-      "sha256": "822ceace682154c09491d301f98b8251113c24bb029631b865a7dd8ffa93fca7"
+      "sha256": "55abacc74ef98d0feede62adc31e6d6c4fd44729da9ba0653245fbd258ff92e5"
     },
     {
       "path": "constellation-ends-coverage.csv",
       "bytes": 5959,
-      "sha256": "02197ded5a08937c9babfac09377ff18539719790b30f3d9d8f8a323aa868fe6"
+      "sha256": "8daafb90138e4da9222ae65ddbc3475f6b1c17f29fe0bbb24c780fc9153b86d2"
     },
     {
       "path": "constellation-ends-skipped.csv",
       "bytes": 398002,
-      "sha256": "563d209f9313d0c66fc36042674998fff46996e3d66272391305f4a94fabd7b4"
+      "sha256": "7337e5859cd0613f45531b6226c8f55205b6ac0f219081d6a4eaff765effea5d"
     }
   ],
   "execution": {
-    "executable_sha256": "b83c24aa08364b811baf2b1846413c72f813c832def9a763755aaf1467d7c670",
-    "execution_sha256": "1acf1de9a7964fb4c0829c64372d37d0976d5ca086257d708a1f98c77c4e586c",
+    "executable_sha256": "2be969582355d16df769b18b828ee7eb4d8e2cf949a246fc1a4d12838db0b434",
+    "execution_sha256": "0b5b74e778f7a85cda2c642cfecf0bf1fcc95105a1d9004b2aad1f28eb0eb10a",
     "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
   }
 }

@@ -7,7 +7,7 @@
   "system_revision": "0a79ab6d9687f99741bb6ffa5a01f73dfde3a4a3",
   "scenario": {
     "file": "two-devices-run-restore-run-22.json",
-    "sha256": "4e268393935fa393db47b15960e4a47314d2f104377efd2a77c7ddbd6f53163b"
+    "sha256": "bdb275cafdb51bc5035ee6aac235ef2d39d580edadffbcdd660c388dde19a1ae"
   },
   "sweep": {
     "seed_from": 1,

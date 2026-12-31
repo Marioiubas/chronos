@@ -7,7 +7,7 @@
   "system_revision": "0a79ab6d9687f99741bb6ffa5a01f73dfde3a4a3",
   "scenario": {
     "file": "no-faults-task-of-one-device-1.json",
-    "sha256": "4253b6a1f6baac62988a71a2aa1e789c6ffcb80a942ca689faf845d32209ec41"
+    "sha256": "d37a97ea850ccff2363aaed1f93d62fffd814071ca914fa02ba47d9a74946700"
   },
   "sweep": {
     "seed_from": 1,

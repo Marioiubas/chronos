@@ -63,9 +63,9 @@
     "schema": "chronos-build/1",
     "package": "chronos",
     "version": "0.1.0",
-    "revision": "2b51536b43d232ca9ff034643cfba480a07011a6",
+    "revision": "35ac48e6898b390cb7e0b60f0f3c8c5c36eca777",
     "tree": "clean",
-    "sources": "dc7c5c326287ebb0c4818a7b7f27644e7fb8b5cc7ab72cfe8c0340ff0531aff8",
+    "sources": "7dc7ba9dcd51b468078cf510bb6ac22b7671deb6d87362752f29ba0614f49f20",
     "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
     "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
     "rustc_release": "1.97.0",
@@ -79,27 +79,27 @@
     {
       "path": "constellation-repairs-runs.csv",
       "bytes": 2028587,
-      "sha256": "30e40e0c11e8afcb917ce94708963ece5beef49bdd1d6a4bddf9aea94093f5af"
+      "sha256": "9d45cb5e036efe590edfc5b93c0d7903eab82489b94d65b225951b0fe1f6d1e7"
     },
     {
       "path": "constellation-repairs-cells.csv",
       "bytes": 1021,
-      "sha256": "4cc7343e275a154166fdddf5263d0f3759c4c71487a7a1e9cf20ccbca32121d9"
+      "sha256": "6a7fe50250805f169dfd6a48e06962bd770402f588edd4e9bf8d1a897fbf1e4e"
     },
     {
       "path": "constellation-repairs-coverage.csv",
       "bytes": 3189,
-      "sha256": "a70f70d8ad452dafc3a989e253b7669f0bcf998c9de3c26e221618a27a2e31b6"
+      "sha256": "80753530635444ac99ef202e8778e0820f0e15719e9611e07a3cbb94dd62b36e"
     },
     {
       "path": "constellation-repairs-skipped.csv",
       "bytes": 229,
-      "sha256": "ea55f73270a78f0133e96639b1395694f86b4253d2b4cb1474ee80598c6cbb79"
+      "sha256": "e0473177acc36e08eabd6a181d6e5a84bdd0a49cdfd82b38533aa77d6bb310e5"
     }
   ],
   "execution": {
-    "executable_sha256": "b83c24aa08364b811baf2b1846413c72f813c832def9a763755aaf1467d7c670",
-    "execution_sha256": "34679a6d8f23dc0470ab21f953bf27d82515c04cb0c271a4e5008d8c1b89cce7",
+    "executable_sha256": "2be969582355d16df769b18b828ee7eb4d8e2cf949a246fc1a4d12838db0b434",
+    "execution_sha256": "e0c5ebae220c49f30f35e0d910458e5d42b5af13817d96cf5ddc896315f8db0f",
     "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
   }
 }

@@ -7,7 +7,7 @@
   "system_revision": "0a79ab6d9687f99741bb6ffa5a01f73dfde3a4a3",
   "scenario": {
     "file": "ends-one-device-12.json",
-    "sha256": "ae30795280762a365c70e3b265d5afd3a205988fb1db3d403123bf75be78e46e"
+    "sha256": "516d65aac4f83ea855d929c953e78ecfa87d2bb577dbcd1dd7ce65a79931203f"
   },
   "sweep": {
     "seed_from": 1,

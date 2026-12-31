@@ -7,7 +7,7 @@
   "system_revision": "0a79ab6d9687f99741bb6ffa5a01f73dfde3a4a3",
   "scenario": {
     "file": "files-three-6.json",
-    "sha256": "c7d2ca69400ce6ac3b258c8189a0879c28f61892f0dd99e7f59b31b3ae3ad65f"
+    "sha256": "acc7b56f05db5558fa8d748055e09221b357627e44be8403bacf1376a440dac0"
   },
   "sweep": {
     "seed_from": 1,

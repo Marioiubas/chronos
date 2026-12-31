@@ -7,7 +7,7 @@
   "system_revision": "f38e3d111df76e4ca9e20c4e5602845df4f098de",
   "scenario": {
     "file": "chains-run-restore-run-restore-run-3.json",
-    "sha256": "dbb6edaaac6bbfc0b01e6e6e073800164d342f22a7206f8e6b32add7ad2c55c8"
+    "sha256": "081358231cabe5f68b0f19454b2d570fbfa100da5c3e061bbd6f29c61b2358ae"
   },
   "sweep": {
     "seed_from": 1,

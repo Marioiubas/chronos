@@ -1,0 +1,105 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "explore",
+  "experiment": "constellation-too-late",
+  "identity": {
+    "command": "explore",
+    "space_file": {
+      "file": "constellation-too-late.json",
+      "bytes": 3030,
+      "sha256": "1acdbea825da7627eaefd2766d2237fbd41c7a2e01b696f6bca42bc11e100f3e",
+      "text": "{\n \"schema\": \"chronos-space/2\",\n \"name\": \"constellation-too-late\",\n \"base\": {\n  \"model\": \"constellation-exec-f38e3d1\",\n  \"scenario\": \"generated\",\n  \"conditions\": {\n   \"jitter\": 0,\n   \"loss\": 0\n  },\n  \"horizon\": 5000,\n  \"cluster\": {\n   \"devices\": 3,\n   \"operations\": [\n    {\n     \"makes\": \"c\",\n     \"from\": [\n      \"a\"\n     ],\n     \"on\": [\n      \"d0\",\n      \"d1\"\n     ]\n    },\n    {\n     \"makes\": \"d\",\n     \"from\": [\n      \"b\"\n     ],\n     \"on\": [\n      \"d1\",\n      \"d2\"\n     ]\n    },\n    {\n     \"makes\": \"e\",\n     \"from\": [\n      \"a\",\n      \"b\"\n     ],\n     \"on\": [\n      \"d2\",\n      \"d0\"\n     ]\n    },\n    {\n     \"makes\": \"f\",\n     \"from\": [\n      \"c\",\n      \"d\"\n     ],\n     \"on\": [\n      \"d1\",\n      \"d2\"\n     ]\n    },\n    {\n     \"makes\": \"g\",\n     \"from\": [\n      \"f\",\n      \"e\"\n     ],\n     \"on\": [\n      \"d2\",\n      \"d0\"\n     ]\n    }\n   ],\n   \"outputs\": [\n    \"g\",\n    \"c\"\n   ]\n  },\n  \"workload\": [\n   {\n    \"at\": 1,\n    \"node\": \"n1\",\n    \"run\": {}\n   }\n  ]\n },\n \"seeds\": {\n  \"from\": 1,\n  \"to\": 1\n },\n \"axes\": [\n  {\n   \"name\": \"cluster\",\n   \"path\": \"cluster\",\n   \"labels\": [\n    \"spare-no-recovery\"\n   ],\n   \"values\": [\n    {\n     \"devices\": 3,\n     \"operations\": [\n      {\n       \"makes\": \"c\",\n       \"from\": [\n        \"a\",\n        \"b\"\n       ],\n       \"on\": [\n        \"d0\",\n        \"d1\"\n       ]\n      },\n      {\n       \"makes\": \"t\",\n       \"from\": [\n        \"c\"\n       ],\n       \"on\": [\n        \"d0\",\n        \"d1\"\n       ]\n      },\n      {\n       \"makes\": \"s\",\n       \"from\": [\n        \"b\"\n       ],\n       \"on\": [\n        \"d1\",\n        \"d0\"\n       ]\n      }\n     ],\n     \"outputs\": [\n      \"t\"\n     ],\n     \"recoveries\": 0\n    }\n   ]\n  },\n  {\n   \"name\": \"commands\",\n   \"path\": \"workload\",\n   \"labels\": [\n    \"run-run\",\n    \"run-restore-run\"\n   ],\n   \"values\": [\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"run\": {}\n     },\n     {\n      \"at\": 101,\n      \"node\": \"n1\",\n      \"run\": {}\n     }\n    ],\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"run\": {}\n     },\n     {\n      \"at\": 101,\n      \"node\": \"n1\",\n      \"restore\": {\n       \"device\": \"d1\"\n      }\n     },\n     {\n      \"at\": 201,\n      \"node\": \"n1\",\n      \"run\": {}\n     }\n    ]\n   ]\n  }\n ],\n \"generate\": {\n  \"events\": [\n   {\n    \"event\": \"device-error\",\n    \"on\": [\n     \"d1/work/0\",\n     \"d1/work/1\",\n     \"d1/wait/0\",\n     \"d1/wait/1\",\n     \"d1/submit/0\",\n     \"d1/submit/1\",\n     \"d1/copy-out/0\",\n     \"d1/copy-out/1\",\n     \"d1/copy-in/0\",\n     \"d1/copy-in/1\"\n    ],\n    \"at_most\": 1\n   },\n   {\n    \"event\": \"timeout\",\n    \"on\": [\n     \"d1/wait/0\",\n     \"d1/wait/1\",\n     \"d1/copy-in/0\",\n     \"d1/copy-in/1\"\n    ],\n    \"at_most\": 1\n   },\n   {\n    \"event\": \"hang\",\n    \"on\": [\n     \"d1/0\",\n     \"d1/0/1\"\n    ],\n    \"at_most\": 1\n   }\n  ],\n  \"ticks\": {\n   \"from\": 1,\n   \"to\": 1,\n   \"step\": 100\n  },\n  \"at_most\": 1,\n  \"sample\": {\n   \"schedules\": 100,\n   \"seed\": 38\n  }\n },\n \"target\": \"invariants\",\n \"keep\": 0,\n \"description\": \"A device fails at an operation that nobody needs, when every output is there already, and the run may not recover.\"\n}\n"
+    },
+    "target": "invariants",
+    "order": "the first axis outermost, then each later axis, then the schedules with fewer events first, the seeds innermost (ADR-0066)"
+  },
+  "identity_sha256": "bebacb0abc6aced051f1a0d3b162f4ddf7e8fedd0c19ace2d2f880942593e89c",
+  "results": {
+    "runs": {
+      "expected": 34,
+      "completed": 34,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "target": "invariants",
+      "found": 0,
+      "invariant_violation_runs": 0,
+      "combinations": 17,
+      "schedules": 17,
+      "skipped_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "constellation-too-late-runs.csv",
+        "kind": "exploration-runs-table",
+        "sha256": "1d0ea70490b045af8da8ad66da821ca1dda046d401e42e8fd976aa7d295224da",
+        "rows": 34
+      },
+      {
+        "path": "constellation-too-late-cells.csv",
+        "kind": "exploration-cells-table",
+        "sha256": "4e1f21f8eb32eac47f1bd502961a3c8437a15a59a02bb455d6b3b858f970fe3e",
+        "rows": 2
+      },
+      {
+        "path": "constellation-too-late-coverage.csv",
+        "kind": "exploration-coverage-table",
+        "sha256": "df050a1ffd88c9e37d0dcccf1d8e307e1a15cd5c1217fb0d5a19a72f1e5ed693",
+        "rows": 22
+      },
+      {
+        "path": "constellation-too-late-skipped.csv",
+        "kind": "exploration-skipped-table",
+        "sha256": "d2c79d93bf8f0035e8bfff8593ace07bea3844fc410c8e50e66c73fa51f25e32",
+        "rows": 0
+      }
+    ]
+  },
+  "results_sha256": "800f74dac5b15d458db430da2f1dc6031ff6263dee67faf147ebcbed8c305c23",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "35ac48e6898b390cb7e0b60f0f3c8c5c36eca777",
+    "tree": "clean",
+    "sources": "7dc7ba9dcd51b468078cf510bb6ac22b7671deb6d87362752f29ba0614f49f20",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "constellation-too-late-runs.csv",
+      "bytes": 5722,
+      "sha256": "6abace8baaea9e52aba8193de8ee510ed8d501af01a082ac8521914b5c2799bb"
+    },
+    {
+      "path": "constellation-too-late-cells.csv",
+      "bytes": 386,
+      "sha256": "ffb0a4f727b530bdf9ea430b3a35b3e4cc2f4d5aba05d92661b19e1cb6b63fdb"
+    },
+    {
+      "path": "constellation-too-late-coverage.csv",
+      "bytes": 1184,
+      "sha256": "4b597cd4b4fb3ae61bda826239a6427023d2af9a3dbe10c7f4556bc277025305"
+    },
+    {
+      "path": "constellation-too-late-skipped.csv",
+      "bytes": 228,
+      "sha256": "bd3a03e28908a37be3cb66baf2bef80d7170e7e2cf8da79c3c4e7f748bad9f3a"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "2be969582355d16df769b18b828ee7eb4d8e2cf949a246fc1a4d12838db0b434",
+    "execution_sha256": "d59229ce31ae33c28ff7400bdf9c9f87bd3dcdee291be72eb3203b1a7c2052fb",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}
