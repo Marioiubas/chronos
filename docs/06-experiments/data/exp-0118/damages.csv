@@ -1,0 +1,99 @@
+copy,file,noticed_by,scenarios_that_notice,checks_that_fail,inconclusive,examples,noticed_by_the_known_scenarios
+evidence is never too old,src/posture.rs,a check,84,w1 w6,0,clock-deploy-and-gate-11 clock-deploy-and-gate-12 clock-deploy-and-gate-14,a check
+evidence from the future counts,src/posture.rs,a check,18,w1 w6,0,clock-deploy-and-gate-1 clock-deploy-and-gate-13 clock-deploy-and-gate-2,a check
+a changed file does not matter,src/posture.rs,a check,17,w1 w6,0,gates-data-move-1 gates-data-move-2 gates-in-time-data-move-2,a check
+a binding that cannot be checked is passed over,src/posture.rs,a check,2,w6,0,gates-bound-1 gates-in-time-bound-1,a check
+a binding that is no object is none,src/posture.rs,,0,,0,,a check
+bound files that are no object are none,src/posture.rs,,0,,0,,a check
+a bound file without a digest is passed over,src/posture.rs,,0,,0,,a check
+a commit that moved does not matter,src/posture.rs,a check,10,w6,0,gates-bound-1 gates-in-time-project-moves-2 gates-in-time-project-moves-3,a check
+a commit that git cannot read is passed over,src/posture.rs,a check,6,w6,0,gates-in-time-project-moves-2 gates-in-time-project-moves-4 gates-project-moves-1,a check
+a file that is gone does not matter,src/posture.rs,,0,,0,,a check
+the commit of an envelope is never looked at,src/posture.rs,a check,1,w6,0,gates-bound-1,a check
+too few items are enough,src/eval.rs,,0,,0,,a check
+a report of an unknown schema passes,src/adapters/codeproof.rs,,0,,0,,a check
+a report whose check fails keeps its pass,src/adapters/codeproof.rs,a check,22,w6 w7,0,gates-in-time-one-report-for-two-commits-1 gates-in-time-one-report-for-two-commits-2 gates-in-time-one-report-for-two-commits-3,a check
+a report that nobody checked passes,src/adapters/codeproof.rs,,0,,0,,a check
+a stale record keeps its status,src/posture.rs,a check,128,w1 w6,0,clock-deploy-and-gate-1 clock-deploy-and-gate-11 clock-deploy-and-gate-12,a check
+a simulation that breaks its contract passes,src/contracts.rs,a check,15,w1 w6 w9,0,gates-in-time-simulation-of-a-tool-1 gates-in-time-simulation-that-is-none-2 gates-in-time-simulation-that-is-none-6,a check
+a simulation of another source is no claim to be one,src/contracts.rs,a check,3,w6 w9,0,gates-in-time-simulation-of-a-tool-1 gates-simulation-of-a-tool-2 gates-simulation-of-a-tool-4,a check
+a contract that a record names is no claim to satisfy it,src/contracts.rs,,0,,0,,a check
+a contract of Chronos that nobody knows is no claim,src/contracts.rs,,0,,0,,a check
+a broken simulation is put with the simulations,src/contracts.rs,a check,11,w6,0,gates-in-time-simulation-of-a-tool-1 gates-in-time-simulation-that-is-none-2 gates-in-time-simulation-that-is-none-6,a check
+a simulation that fails makes a gate fail,src/posture.rs,a check,18,w9,0,gates-in-time-simulation-alone-1 gates-in-time-simulation-alone-2 gates-in-time-simulation-beside-2,a check
+what failed is hidden by what is inconclusive,src/evidence.rs,the comparison,1,,0,gates-in-time-two-trainings-18,the comparison
+a gate without evidence passes,src/posture.rs,a check,28,w6 w9,0,gates-in-time-data-move-1 gates-in-time-project-moves-1 gates-in-time-report-comes-back-3,a check
+simulations count in a gate without requirements,src/posture.rs,a check,25,w6 w9,0,gates-in-time-simulation-alone-1 gates-in-time-simulation-alone-2 gates-in-time-simulation-beside-1,a check
+a requirement without evidence passes,src/posture.rs,a check,18,w6,0,gates-in-time-one-report-for-two-commits-2 gates-in-time-project-moves-1 gates-in-time-simulation-of-a-tool-1,a check
+an evaluation that does not pass is enough,src/router.rs,a check,135,w1 w4 w6 w9,0,api-fails-meanwhile-1 api-fails-meanwhile-11 api-fails-meanwhile-2,a check
+an evaluation of other weights is enough for a deployment and a request,src/router.rs,a check,6,w1,0,rules-deploy-other-weights-1 rules-deploy-other-weights-2 rules-deploy-other-weights-3,a check
+an evaluation that does not say its weights is enough,src/router.rs,,0,,0,,a check
+an evaluation of other weights is enough everywhere,src/router.rs,a check,9,w1 w16,0,rules-deploy-other-weights-1 rules-deploy-other-weights-2 rules-deploy-other-weights-3,a check
+an evaluation on a part is enough,src/router.rs,a check,13,w15,0,gateway-part-of-a-tool-1 gateway-part-of-a-tool-2 gateway-part-of-a-tool-3,a check
+the first evaluation of a model counts,src/router.rs,a check,32,w1 w4,0,gateway-part-of-a-tool-1 gateway-part-of-a-tool-2 gateway-part-of-a-tool-3,a check
+the word auto is the name of a deployment or a model,src/router.rs,the comparison,10,,0,gateway-auto-1 gateway-auto-2 no-faults-gateway-auto-1,not asked
+no evaluation is needed,src/router.rs,a check,13,w1 w4 w6,0,clock-deploy-and-gate-10 clock-evaluate-again-6 clock-promote-and-rollback-15,a check
+any policy is approved,src/policy.rs,a check,19,w3,0,chains-policy-between-1 chains-policy-between-2 chains-policy-between-3,a check
+no policy has to be approved,src/control.rs,a check,25,w3,0,chains-policy-between-1 chains-policy-between-2 chains-policy-between-3,a check
+a decision is recorded although newer evidence is there,src/ledger.rs,a check,124,w1 w2 w3 w8 w18,0,api-api-and-program-1 api-api-and-program-2 api-api-and-program-3,a check
+a new evaluation does not stop a decision,src/control.rs,a check,37,w1,0,api-fails-meanwhile-3 api-fails-meanwhile-9 chains-fails-between-1,a check
+a new deployment does not stop a decision,src/control.rs,a check,51,w1 w8 w18,0,api-api-and-program-1 api-api-and-program-2 api-api-and-program-3,a check
+a new training run does not stop a decision,src/control.rs,a check,18,w2,0,fine-tunes-fails-and-passes-1 fine-tunes-fails-and-passes-11 fine-tunes-fails-and-passes-14,a check
+a new approval does not stop a decision,src/control.rs,a check,5,w3,0,chains-policy-between-1 chains-policy-between-3 chains-policy-between-7,a check
+the ledger is looked at after the evidence,src/control.rs,a check,58,w1 w3 w18,0,api-api-and-program-2 api-api-and-program-3 api-fails-meanwhile-9,a check
+a decision is made once and not again,src/control.rs,the comparison,124,,0,api-api-and-program-1 api-api-and-program-2 api-api-and-program-3,the comparison
+a decision is made again for ever,src/control.rs,the comparison,1,,0,rules-keeps-changing-3,the comparison
+the same model is deployed again,src/control.rs,the comparison,30,,0,api-api-and-program-1 api-api-and-program-3 api-api-and-program-4,the comparison
+a fine-tune needs no training run,src/control.rs,a check,76,w2,0,fine-tunes-fails-and-passes-1 fine-tunes-fails-and-passes-10 fine-tunes-fails-and-passes-16,a check
+a training run that failed is enough,src/control.rs,a check,59,w2,0,fine-tunes-fails-and-passes-1 fine-tunes-fails-and-passes-10 fine-tunes-fails-and-passes-12,a check
+a training run that made other weights is enough,src/control.rs,a check,19,w2,0,fine-tunes-other-weights-2 fine-tunes-other-weights-5 fine-tunes-other-weights-6,a check
+a waiver for a warning excuses a run that failed,src/control.rs,a check,5,w2,0,rules-waiver-for-nothing-1 rules-waiver-for-nothing-2 rules-waiver-for-nothing-4,a check
+a training command that failed does not matter,src/train.rs,,0,,0,,a check
+a run with other problems is waived,src/control.rs,,0,,0,,a check
+a critical finding is no error,src/control.rs,,0,,0,,a check
+a waiver for a model that is no fine-tune is passed over,src/control.rs,,0,,0,,the comparison
+a waiver for one warning is enough for all,src/control.rs,,0,,0,,a check
+an error is waived like a warning,src/control.rs,,0,,0,,a check
+findings that were not kept do not matter to a waiver,src/control.rs,,0,,0,,a check
+a waiver is taken although the run passed,src/control.rs,the comparison,7,,0,rules-waiver-for-nothing-1 rules-waiver-for-nothing-2 rules-waiver-for-nothing-3,the comparison
+a rollback takes a waiver of another run,src/control.rs,a check,18,w2,0,fine-tunes-trained-again-1 fine-tunes-trained-again-3 rules-waiver-of-an-old-run-1,a check
+a rollback never repeats a waiver,src/control.rs,the comparison,8,,0,fine-tunes-trained-again-2 fine-tunes-trained-again-3 no-faults-one-after-the-other-trained-again-1,the comparison
+a rollback does not look at the training run,src/control.rs,a check,33,w2,0,fine-tunes-fails-and-passes-10 fine-tunes-fails-and-passes-16 fine-tunes-fails-and-passes-17,a check
+a rollback does not look at the evaluation,src/control.rs,a check,12,w1 w6,0,chains-fails-between-12 chains-fails-between-7 chains-fails-between-9,a check
+a rollback undoes another one than it names,src/control.rs,a check,105,w17 w18,0,api-rollbacks-5 api-rollbacks-6 api-rollbacks-7,a check
+a second attempt undoes what it finds,src/control.rs,a check,6,w18,0,chains-d-d-r-r-r-1 chains-d-d-r-r-r-2 chains-d-d-r-r-r-3,a check
+a rollback needs no approved policy,src/control.rs,a check,3,w3,0,chains-policy-between-5 moments-commands-4 no-faults-one-after-the-other-policy-between-1,a check
+a rollback looks at the ledger after the evidence,src/control.rs,a check,22,w1 w8 w18,0,chains-d-d-r-r-r-1 chains-d-d-r-r-r-2 chains-d-d-r-r-r-3,a check
+a promotion compares with another dataset,src/platform.rs,the comparison,2,,0,rules-promote-over-another-tool-4 rules-promote-over-another-tool-5,
+a promotion compares with a stale evaluation of another dataset,src/platform.rs,the comparison,9,,0,limits-clock-skew-7 rules-promote-after-new-data-6 rules-promote-over-an-old-one-1,the comparison
+a promotion compares with a stale evaluation,src/platform.rs,the comparison,6,,0,limits-clock-skew-7 rules-promote-over-an-old-one-1 rules-promote-over-an-old-one-2,the comparison
+a promotion compares with other weights,src/platform.rs,a check,4,w16,0,rules-promote-over-other-weights-12 rules-promote-over-other-weights-2 rules-promote-over-other-weights-3,a check
+a promotion compares with a part,src/control.rs,the comparison,5,,0,rules-promote-over-a-part-2 rules-promote-over-a-part-3 rules-promote-over-a-part-4,the comparison
+a promotion takes a model that is no better,src/platform.rs,,0,,0,,the comparison
+a promotion needs no approved policy,src/platform.rs,a check,6,w3,0,moments-commands-17 moments-commands-18 moments-commands-20,a check
+a promotion does not look at the training run,src/platform.rs,a check,17,w2,0,fine-tunes-fails-and-passes-10 fine-tunes-fails-and-passes-12 fine-tunes-fails-and-passes-13,a check
+a promotion looks at the ledger after the evidence,src/platform.rs,a check,25,w1 w2 w8,0,chains-fails-between-12 chains-two-names-2 clock-promote-and-rollback-1,a check
+a change of the providers needs no approval,src/policy.rs,,0,,0,,a check
+a change of the tasks needs no approval,src/policy.rs,,0,,0,,a check
+a change of the classes of data needs no approval,src/policy.rs,,0,,0,,a check
+a change of the gateway's settings needs no approval,src/policy.rs,,0,,0,,a check
+the gateway starts under a policy that nobody approved,src/gateway.rs,the comparison,1,,0,moments-denied-4,the comparison
+the gateway keeps the evidence of its start,src/gateway.rs,a check,94,w4,0,clock-request-1 clock-request-2 clock-request-3,a check
+the gateway keeps the clock of its start,src/gateway.rs,a check,12,w6,0,clock-request-1 clock-request-2 clock-request-5,a check
+old evidence is used when the ledger cannot be read,src/gateway.rs,a check,16,w12,0,ledger-fails-and-passes-1 ledger-fails-and-passes-2 ledger-fails-and-passes-3,the comparison
+nothing is sent from the first refresh that fails,src/gateway.rs,the comparison,21,,0,ledger-fails-and-passes-1 ledger-fails-and-passes-2 ledger-fails-and-passes-3,the comparison
+a request is sent without its record,src/gateway.rs,a check,28,w5 w14,0,ledger-fails-and-passes-2 ledger-fails-and-passes-3 ledger-fails-and-passes-4,a check
+no decision is recorded before a request is sent,src/gateway.rs,a check,92,w5 w14,2,clock-request-1 clock-request-3 clock-request-4,a check
+the outcome of a request is not recorded,src/gateway.rs,the comparison,87,,0,clock-request-1 clock-request-3 clock-request-4,the comparison
+a refusal by policy is not recorded,src/gateway.rs,a check,41,w13,0,clock-request-1 clock-request-2 clock-request-5,a check
+a refusal for lost evidence is not recorded,src/gateway.rs,the comparison,2,,0,ledger-for-a-moment-1 limits-of-the-gateway-3,
+the API works on two deployments at once,src/api.rs,the comparison,16,,0,api-api-and-program-1 api-api-and-program-5 api-fails-meanwhile-1,the comparison
+the API works on two rollbacks at once,src/api.rs,the comparison,16,,0,api-rollbacks-1 api-rollbacks-4 api-rollbacks-5,the comparison
+a report that comes back is not recorded,src/ledger.rs,the comparison,10,,0,gates-in-time-report-comes-back-1 gates-in-time-report-comes-back-2 gates-report-comes-back-10,the comparison
+a report is a repetition whatever its status,src/ledger.rs,,0,,0,,
+a report does not say what its check found,src/adapters/codeproof.rs,,0,,0,,
+a report is a repetition although its check found something else,src/adapters/codeproof.rs src/ledger.rs,a check,19,w7,0,gates-in-time-one-report-for-two-commits-2 gates-in-time-one-report-for-two-commits-3 gates-in-time-report-comes-back-1,a check
+a reading is never a repetition,src/ledger.rs,the comparison,4,,0,gates-in-time-report-comes-back-3 gates-report-comes-back-1 gates-report-comes-back-3,the comparison
+an envelope that is read again is an error,src/ledger.rs,,0,,0,,the comparison
+a record does not name the one before it,src/ledger.rs,a check,616,w10,0,api-api-and-program-1 api-api-and-program-2 api-api-and-program-3,a check
+a command says recorded before it is,src/ledger.rs,a check,617,w10 w11,13,api-api-and-program-1 api-api-and-program-2 api-api-and-program-3,a check

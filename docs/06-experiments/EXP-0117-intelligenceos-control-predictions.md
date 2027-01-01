@@ -193,4 +193,4 @@ No scenario of any version ran. From here on nothing may change.
 
 ## Next
 
-W4, on the owner's word: the runs.
+W4, the runs, is done: 616 of 617 scenarios came out as predicted at both commits ([EXP-0118](EXP-0118-intelligenceos-control-runs.md)). Nothing above was changed after it.

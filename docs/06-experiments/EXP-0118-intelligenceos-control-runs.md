@@ -1,7 +1,7 @@
 ---
 title: "EXP-0118 — Does the real IntelligenceOS decide what was predicted? (ADR-0076, W4)"
 type: experiment
-status: in-progress
+status: verified
 created: 2027-01-01
 updated: 2027-01-01
 tags: [chronos]
@@ -105,7 +105,25 @@ The test `the_real_program_takes_the_steps_of_the_model` repeats this, and names
 
 **2. Wrong predictions are noticed.** The runs of `f9a021b` were compared with the predictions for `209ae9f`: 13,040 discrepancies and 1,510 gaps, with discrepancies in 351 of 587 scenarios ([text](data/exp-0118/control-the-other-commits-predictions.txt)).
 
-**3. A damaged program is noticed.** Under way: the scenarios of the campaign run on 98 damaged copies of `f9a021b`.
+**3. A damaged program is noticed, but not everywhere.** The 617 scenarios ran once on each of 98 damaged copies of `f9a021b`, those of [EXP-0115](EXP-0115-intelligenceos-control-harness.md) ([`damages.csv`](data/exp-0118/damages.csv)).
+
+| | Copies |
+|---|---|
+| A check fails that does not fail otherwise | 54 |
+| No check fails, but a command ends differently or the number of records differs | 19 |
+| **Nothing differs** | **25** |
+
+**So the campaign says nothing about 25 safeguards.** No scenario of it asks for them:
+
+- **What makes evidence count (10):** a binding of a strange shape (3), a bound file that is gone, too few items, a report of an unknown schema, a report that nobody checked, two kinds of claim to be a simulation, and an evaluation that does not say its weights. **That `w6` and `w9` hold does not cover these.**
+- **When a waiver may excuse a training run (7).**
+- **A policy that was edited after its approval (4):** providers, tasks, classes of data, settings of the gateway.
+- **A promotion of a model that is no better, and an envelope that is read twice.**
+- **Two details of a report's name** that the other safeguards make harmless, as the harness's README says.
+
+The known scenarios of the harness do notice the first 23, one scenario for most of them. They are no part of the campaign: they were written for these copies.
+
+**The model fails where the program fails.** 30 of these damages were also put into the *model* before the runs (EXP-0117). In 21 of them, as many scenarios notice the damaged program as notice the damaged model; for evidence that is never too old both are 84. In the other nine the numbers differ. The pairs were matched by hand, and no one has looked at why.
 
 ## What this does not say
 
@@ -113,6 +131,7 @@ The test `the_real_program_takes_the_steps_of_the_model` repeats this, and names
 - **Not that the model is right about the control API.** Three scenarios show that it is not. What it says about a request that arrives while an answer is on its way is wrong, and no other scenario of the campaign asks.
 - **Not that IntelligenceOS has no fault.** The model was built from the source of these two commits. A mistake that a reader of the source would also make can hide in both. That happened here, twice independently.
 - **Not that every placed fault matters.** 763 of 1,255 change an outcome or a check (EXP-0117).
+- **Not that every safeguard was asked.** 25 of 98 damages go unnoticed, as above.
 - **Not which program ran.** The harness does not record the digest of the program. It was compared by hand before the runs, and the test copies it from the campaign file.
 - **Not tested:** two requests to the gateway at once, two gateways, real parallel work, power loss, streaming, tokens, signed policies, speed, and whether an evaluation measures what it should.
 - Nobody else has looked at these runs yet. That is W5.
@@ -126,11 +145,18 @@ In `data/exp-0118/`:
 - `steps-*.txt`: every step of the first run of each scenario, one scenario in each line: tick, command, step. `#` is a record, `=` an answer with its code, `!` a fault, `x` a kill.
 - `records-*.tar.xz`: the full log and the output of every command, for all runs.
 - `runs/`: what the harness printed, and the times.
-- `damages.csv`: the damaged copies (under way).
+- `damages.csv`: the damaged copies, and whether W2's known scenarios notice them.
 
 ## Checks
 
-Under way.
+| Check | Result |
+|---|---|
+| `cargo test --release --no-fail-fast` | 1,159 passed, 0 failed, 10 ignored: helpers that write files, no checks |
+| `cargo clippy --release --all-targets -- -D warnings`, `cargo fmt --check` | clean |
+| `chronos corpus-check rust/corpus` | 25 of 25 |
+| `java tools/Chronos.java verify` | all checks pass |
+| Scenarios, predictions, campaign files and model since `57ead85` | unchanged, by `git diff` |
+| Keys, tokens or addresses in the raw data | searched for by pattern, none found |
 
 ## Next
 

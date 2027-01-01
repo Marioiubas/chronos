@@ -9,12 +9,20 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2027-01-01, predictions for how IntelligenceOS decides)
+## Latest (2027-01-01, the runs of IntelligenceOS)
 
-- **W3 of [ADR-0076](../05-decisions/0076-intelligenceos-control-campaign.md) is done** ([EXP-0117](../06-experiments/EXP-0117-intelligenceos-control-predictions.md)): 617 scenarios in `rust/differential/intelos-control/`, 587 and 617 predictions in `docs/06-experiments/data/exp-0117/predictions/`, two campaign files. **None has run, and from now on nothing of it may change.**
+- **W4 of [ADR-0076](../05-decisions/0076-intelligenceos-control-campaign.md) is done** ([EXP-0118](../06-experiments/EXP-0118-intelligenceos-control-runs.md)): 12,040 runs, and 616 of 617 scenarios as predicted at both commits. Its data in `docs/06-experiments/data/exp-0118/` stays as recorded.
+- **One prediction did not come out, and stays:** `chains-from-the-api-11`, at both commits. The control API takes the next request before the answer to the one before is out. The model `+m3` lets it wait, and so did the reviewer's model. `the_runs_are_as_recorded` expects the 40 discrepancies at each commit: do not silence them.
+- **The model `+m3` must not be used for the control API any more** where an answer is held back. A corrected one is `+m4`. The harness has the same inconsistency, in `harness.py`'s folder, `machine.py`: it holds a request only if it was waiting already.
+- **The campaign does not ask for 25 of 98 safeguards** (EXP-0118, `damages.csv`). W2's known scenarios ask for 23 of them. Do not claim them for the campaign.
+- **W5 needs the owner's word:** a review of the runs by an agent that wrote neither side, the triage, small counterexamples, and the report to the maintainer.
+
+## Before (2027-01-01, predictions for how IntelligenceOS decides)
+
+- **W3 of [ADR-0076](../05-decisions/0076-intelligenceos-control-campaign.md) is done** ([EXP-0117](../06-experiments/EXP-0117-intelligenceos-control-predictions.md)): 617 scenarios in `rust/differential/intelos-control/`, 587 and 617 predictions in `docs/06-experiments/data/exp-0117/predictions/`, two campaign files. **Nothing of it may change.**
 - **The models are `intelos-control-209ae9f+m3` and `intelos-control-f9a021b+m3`.** Those without a suffix and `+m2` stay as recorded.
 - **The harness is `5d3a7ea`** in the draft [IntelligenceOS#23](https://github.com/Marioiubas/intelligenceos/pull/23), not `675ed8e`.
-- **W4, the runs, needs the owner's word:** ten runs for each scenario at both commits, 12,040 in all. Count the checks that are not observable, since the comparison passes over them. `split_the_observations` in `rust/tests/intelos_campaign.rs` makes the harness's files fit `chronos campaign`.
+- `split_the_observations` in `rust/tests/intelos_campaign.rs` makes the harness's files fit `chronos campaign`.
 - **For IntelligenceOS's owner:** without `max_age` an evaluation from the future counts, although two documents promise otherwise.
 
 ## Before (2027-01-01, a harness for how IntelligenceOS decides)

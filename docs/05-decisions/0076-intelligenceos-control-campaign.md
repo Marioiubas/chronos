@@ -148,6 +148,8 @@ Each is finished and reported before the next. W1 and W3 change only Chronos.
 
 **W3 is done** (2027-01-01, [EXP-0117](../06-experiments/EXP-0117-intelligenceos-control-predictions.md)). 617 scenarios and 1,204 predictions, and none has run. The first version, 614 scenarios, was replaced before any run: an independent AI review expected a quarter of it not to come out. **So two things were reopened, and it is said here openly.** The harness of W2 was corrected in the draft pull request (`675ed8e` became `857546f` and then `5d3a7ea`), which goes beyond "W3 changes only Chronos". And the model got a third revision, `+m3`, which W3 uses instead of `+m2`.
 
+**W4 is done** (2027-01-01, [EXP-0118](../06-experiments/EXP-0118-intelligenceos-control-runs.md)). 12,040 runs, all kept and counted. 616 of 617 scenarios decide as predicted at both commits. One does not, `chains-from-the-api-11`: the model lets a request wait for the control API longer than the program does. The prediction was not changed, and counts as not met. No new fault of IntelligenceOS was found. 73 of 98 damaged copies of the program are noticed by the campaign; 23 of the other 25 only by W2's known scenarios.
+
 | | Work | Done when | Shown wrong if |
 |---|---|---|---|
 | W1 | The model, the checks with controls, scenarios for T1 to T10 and for what held | It gives those results as observed, and breaks no check in the fault-free controls | It needs a rule that is not in the source to do so |
