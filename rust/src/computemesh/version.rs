@@ -31,6 +31,8 @@ pub const MODEL_1_3_0: &str = "computemesh-1.3.0";
 pub const MODEL_1_3_0_M2: &str = "computemesh-1.3.0+m2";
 /// Model revision 3 of the 1.3.0 reading (ADR-0068): s5 counts the report of a replica that ends in the tick it starts.
 pub const MODEL_1_3_0_M3: &str = "computemesh-1.3.0+m3";
+/// The model's name for the released ComputeMesh 1.7.0 (ADR-0078), a campaign research pin, never an acceptance pin.
+pub const MODEL_1_7_0: &str = "computemesh-1.7.0";
 
 /// Which ComputeMesh revision a scenario is read against (ADR-0053 E1, ADR-0063).
 ///
@@ -65,6 +67,9 @@ pub enum Version {
     V1_3_0M2,
     /// Model revision 3 of 1.3.0 (ADR-0068): the same target and the same traces, s5 right for a run of no length.
     V1_3_0M3,
+    /// 1.7.0 as released (ADR-0078), the newest release when it was read: 1.3.0 as `+m3` reads it, with what
+    /// `git diff 95f7339 88b176e -- src` changes of restores, saving, retries and a silent coordinator.
+    V1_7_0,
 }
 
 /// What of a service the model reads, which also decides how its runs are worded in a trace. The two readings were
@@ -132,6 +137,26 @@ pub struct Rules {
     /// report and leaves it out, so it fails such a run: an error of the earlier rows, kept as predictions name them
     /// (EXP-0072).
     pub s5_counts_first_report: bool,
+    /// C1-1's repair (1.4.1, `c5da8ee`; ADR-0078): a task stored as cancelled, in a job whose cancel and finish mark the
+    /// disk does not hold, is restored as interrupted and runs again. A finish mark is taken over only if the restored
+    /// job is finished.
+    pub lost_cancel_undone: bool,
+    /// What `s1` asks of that repair: a replica that only a lost stop had ended is placed again after the restart. The
+    /// earlier checks asked it only of replicas that were live at the crash, or had been owed a start then.
+    pub s1_owes_undone_stops: bool,
+    /// The same repair, for a dispatch whose process never started: after a cancel it is stored as pending, so a
+    /// restart that finds no cancel starts it without counting a restart.
+    pub unstarted_stored_pending: bool,
+    /// 1.4.1's and 1.5.0's persister (ADR-0078): a change that already happened in memory and cannot be saved is tried
+    /// again every second until it is, and nothing later of the same job overtakes it. A held disk fails a whole round
+    /// after one wait. A repeated cancel sends a finish mark again that has not committed.
+    pub saves_retried: bool,
+    /// The epoch's transaction is always synced, and with it everything before it.
+    pub epoch_synced: bool,
+    /// A batch task that failed is placed on a worker it has not failed on, while one could take it.
+    pub retries_elsewhere: bool,
+    /// A worker leaves a silent coordinator when `WORKER_IDLE` has passed, not at the heartbeat after that.
+    pub idle_to_the_tick: bool,
 }
 
 impl Rules {
@@ -158,6 +183,13 @@ const R1_2_1: Rules = Rules {
     disk_holds: false,
     i7_across_restarts: false,
     s5_counts_first_report: false,
+    lost_cancel_undone: false,
+    s1_owes_undone_stops: false,
+    unstarted_stored_pending: false,
+    saves_retried: false,
+    epoch_synced: false,
+    retries_elsewhere: false,
+    idle_to_the_tick: false,
 };
 const R1_3_0_RC3: Rules = Rules {
     services: Some(Reading::Endpoints),
@@ -214,10 +246,20 @@ const R1_3_0_M3: Rules = Rules {
     s5_counts_first_report: true,
     ..R1_3_0_M2
 };
+const R1_7_0: Rules = Rules {
+    lost_cancel_undone: true,
+    s1_owes_undone_stops: true,
+    unstarted_stored_pending: true,
+    saves_retried: true,
+    epoch_synced: true,
+    retries_elsewhere: true,
+    idle_to_the_tick: true,
+    ..R1_3_0_M3
+};
 
 impl Version {
     /// Every version, oldest first. None is ever edited or removed once a prediction names it.
-    pub const ALL: [Version; 12] = [
+    pub const ALL: [Version; 13] = [
         Version::V1_2_1,
         Version::V1_3_0Rc3,
         Version::V1_3_0Rc3M2,
@@ -230,6 +272,7 @@ impl Version {
         Version::V1_3_0,
         Version::V1_3_0M2,
         Version::V1_3_0M3,
+        Version::V1_7_0,
     ];
 
     /// The name a scenario file gives as its `model`.
@@ -247,6 +290,7 @@ impl Version {
             Version::V1_3_0 => MODEL_1_3_0,
             Version::V1_3_0M2 => MODEL_1_3_0_M2,
             Version::V1_3_0M3 => MODEL_1_3_0_M3,
+            Version::V1_7_0 => MODEL_1_7_0,
         }
     }
 
@@ -273,6 +317,7 @@ impl Version {
             Version::V1_3_0 | Version::V1_3_0M2 | Version::V1_3_0M3 => {
                 "computemesh@95f7339c7f9099fa372057793c5578b85b93ba39 (1.3.0)"
             }
+            Version::V1_7_0 => "computemesh@88b176efd77a075d137f4952217bd346a0bf7f95 (1.7.0)",
         }
     }
 
@@ -291,6 +336,7 @@ impl Version {
             Version::V1_3_0 => R1_3_0,
             Version::V1_3_0M2 => R1_3_0_M2,
             Version::V1_3_0M3 => R1_3_0_M3,
+            Version::V1_7_0 => R1_7_0,
         }
     }
 

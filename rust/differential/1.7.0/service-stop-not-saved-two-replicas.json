@@ -1,0 +1,21 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "service-stop-not-saved-two-replicas",
+  "model": "computemesh-1.7.0",
+  "scenario": "stop-of-two-replicas-whose-commit-fails-then-coordinator-restart",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"workers": 1, "slots": 2},
+  "horizon": 400,
+  "workload": [
+    {"at": 5, "service": {"replicas": 2, "health": {"interval": 1, "threshold": 3, "start_period": 2}}},
+    {"at": 60, "cancel": 1}
+  ],
+  "faults": [
+    {"at": 50, "kind": "commit-hold"},
+    {"at": 106, "kind": "commit-release"},
+    {"at": 140, "kind": "crash", "node": "n1"},
+    {"at": 150, "kind": "recover", "node": "n1"}
+  ],
+  "description": "ADR-0078, finding C1-1 under its repair: as service-stop-not-saved with two replicas. Both ended with the lost stop, both run again, and each counts one restart."
+}

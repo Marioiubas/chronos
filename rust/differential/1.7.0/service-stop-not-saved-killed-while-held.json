@@ -1,0 +1,21 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "service-stop-not-saved-killed-while-held",
+  "model": "computemesh-1.7.0",
+  "scenario": "stop-whose-commit-fails-then-coordinator-killed-before-any-save",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"workers": 1, "slots": 2},
+  "horizon": 400,
+  "workload": [
+    {"at": 5, "service": {"replicas": 1, "health": {"interval": 1, "threshold": 3, "start_period": 2}}},
+    {"at": 60, "cancel": 1}
+  ],
+  "faults": [
+    {"at": 50, "kind": "commit-hold"},
+    {"at": 110, "kind": "crash", "node": "n1"},
+    {"at": 114, "kind": "commit-release"},
+    {"at": 120, "kind": "recover", "node": "n1"}
+  ],
+  "description": "ADR-0078, finding C1-1 under its repair: the disk is held until the coordinator is dead, so neither the stop nor the end of the replica is ever saved: the kept change is tried once and dies with the coordinator. The disk still says that the replica runs. It runs again and counts one restart."
+}

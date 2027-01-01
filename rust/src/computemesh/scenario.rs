@@ -970,6 +970,7 @@ pub(crate) fn run_rules(scenario: &CmScenario, rules: Rules) -> Result<CmRun> {
                     Rc::clone(&config),
                     Rc::clone(&refusals),
                     Rc::clone(&probes),
+                    rules.idle_to_the_tick,
                 ))
             }
         },

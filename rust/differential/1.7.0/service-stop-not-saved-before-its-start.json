@@ -1,0 +1,23 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "service-stop-not-saved-before-its-start",
+  "model": "computemesh-1.7.0",
+  "scenario": "stop-of-a-replica-whose-start-record-waits-and-whose-commit-fails",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"workers": 1, "slots": 2},
+  "horizon": 400,
+  "workload": [
+    {"at": 5, "service": {"replicas": 1, "health": {"interval": 1, "threshold": 3, "start_period": 2}}},
+    {"at": 24, "cancel": 1}
+  ],
+  "faults": [
+    {"at": 1, "kind": "crash", "node": "n2"},
+    {"at": 10, "kind": "commit-hold"},
+    {"at": 13, "kind": "recover", "node": "n2"},
+    {"at": 60, "kind": "commit-release"},
+    {"at": 100, "kind": "crash", "node": "n1"},
+    {"at": 110, "kind": "recover", "node": "n1"}
+  ],
+  "description": "ADR-0078, finding C1-1 under its repair: the worker joins while the disk is held. The replica is dispatched, its Assign waits for its start record, and the service is stopped. Neither is saved and no process has started. After the restart the replica starts for the first time and counts no restart."
+}

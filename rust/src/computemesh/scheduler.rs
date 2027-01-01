@@ -10,9 +10,11 @@
 
 use super::{
     restart_backoff, Completion, LastResult, ReplicaState, Rules, RunEnd, RunTimed, Service,
-    Status, Version, MAX_LOSSES, STABLE_RUN, UNSTARTED_RETRY,
+    Status, Version, MAX_LOSSES, RETRY_WAIT, STABLE_RUN, UNSTARTED_RETRY,
 };
+use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
+use std::ops::Bound;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Task {
@@ -68,6 +70,14 @@ pub struct RestoredTask {
     pub last: LastResult,
 }
 
+/// Pending tasks that failed on the same workers.
+#[derive(Debug, Clone)]
+struct Retries {
+    queue: VecDeque<usize>,
+    /// When one of them was last placed, or the first one queued.
+    since: i64,
+}
+
 #[derive(Debug, Clone)]
 pub struct Job {
     pub id: u64,
@@ -75,6 +85,11 @@ pub struct Job {
     pub tasks: Vec<Task>,
     pub pending: VecDeque<usize>,
     pub cancelled: bool,
+    /// 1.7.0's `Job::retries` ([`Rules::retries_elsewhere`]): pending batch tasks that already failed, by the workers
+    /// they failed on, sorted. They are not in `pending`.
+    retries: BTreeMap<Vec<u64>, Retries>,
+    /// The workers each unfinished batch task has failed on, sorted. Not stored.
+    failed_on: BTreeMap<usize, Vec<u64>>,
     /// Tasks holding resources on a worker.
     pub held: usize,
     pub finished: bool,
@@ -104,6 +119,8 @@ impl Job {
             max_attempts,
             tasks,
             pending,
+            retries: BTreeMap::new(),
+            failed_on: BTreeMap::new(),
             cancelled: false,
             held: 0,
             finished: false,
@@ -174,6 +191,31 @@ impl Job {
         }
     }
 
+    /// 1.7.0's `Job::enqueue`: at the front for lost work, which has already waited once, else at the back. A task that
+    /// never failed on a worker is in `pending`, as every task is under the earlier rules.
+    fn enqueue(&mut self, slot: usize, front: bool, now: i64) {
+        let queue = match self.failed_on.get(&slot) {
+            None => &mut self.pending,
+            Some(workers) => {
+                let group = self.retries.entry(workers.clone());
+                let new = || Retries {
+                    queue: VecDeque::new(),
+                    since: now,
+                };
+                &mut group.or_insert_with(new).queue
+            }
+        };
+        if front {
+            queue.push_front(slot);
+        } else {
+            queue.push_back(slot);
+        }
+    }
+
+    fn has_queued(&self) -> bool {
+        !self.pending.is_empty() || !self.retries.is_empty()
+    }
+
     /// True on the transition to finished, exactly once per job.
     fn mark_finished_if_done(&mut self) -> bool {
         if !self.finished && self.is_finished() {
@@ -196,6 +238,33 @@ impl Worker {
     pub fn free_slots(&self) -> u32 {
         self.slots.saturating_sub(self.inflight.len() as u32)
     }
+}
+
+/// 1.7.0's `place`: the worker for a task that has failed on `failed_on` before, the one with the most free slots (then
+/// the lowest id) that it has not failed on. If none of those is free, any other, but only if none could take the task
+/// even once the batch work there has ended, or if the task is `overdue`. Every task takes one slot, so for a task that
+/// never failed this is the earlier rule: the worker with the most free slots.
+fn place(
+    workers: &BTreeMap<u64, Worker>,
+    services: &BTreeSet<u64>,
+    failed_on: &[u64],
+    overdue: bool,
+) -> Option<u64> {
+    let load = |w: &&Worker| (w.free_slots(), Reverse(w.id));
+    let new = |w: &&Worker| !failed_on.contains(&w.id);
+    let fits = || workers.values().filter(|w| w.free_slots() >= 1);
+    if let Some(w) = fits().filter(new).max_by_key(load) {
+        return Some(w.id);
+    }
+    let any = fits().max_by_key(load)?;
+    let held = |w: &Worker| {
+        w.inflight
+            .keys()
+            .filter(|(j, _)| services.contains(j))
+            .count() as u32
+    };
+    let waits = !overdue && workers.values().any(|w| new(&w) && w.slots > held(w));
+    (!waits).then_some(any.id)
 }
 
 /// One placement.
@@ -281,6 +350,19 @@ impl Scheduler {
     /// effect on any other lease.
     pub fn mark_sent(&mut self, lease: u64) {
         self.unsent.remove(&lease);
+    }
+
+    /// Is the `Assign` under `lease` still held?
+    pub fn unsent(&self, lease: u64) -> bool {
+        self.unsent.contains(&lease)
+    }
+
+    /// 1.7.0's `retry_overdue`: have some retries waited so long for another worker that one may go back to a worker it
+    /// failed on?
+    pub fn retry_overdue(&self, now: i64) -> bool {
+        let jobs = self.ready.iter().filter_map(|id| self.jobs.get(id));
+        let mut groups = jobs.flat_map(|j| j.retries.values());
+        groups.any(|r| now - r.since >= RETRY_WAIT)
     }
 
     /// The service's view under this scheduler's rules; `None` for a plain or unknown job.
@@ -461,12 +543,18 @@ impl Scheduler {
             let (_, job_id, slot) = first;
             if let Some(job) = self.jobs.get_mut(&job_id) {
                 if !job.cancelled && job.tasks[slot].status == Status::Pending {
-                    job.pending.push_back(slot);
+                    job.enqueue(slot, false, now);
                     self.ready.insert(job_id);
                 }
             }
         }
         let mut out = Vec::new();
+        let services: BTreeSet<u64> = self
+            .jobs
+            .values()
+            .filter(|j| j.service.is_some())
+            .map(|j| j.id)
+            .collect();
         let mut free: u64 = self.workers.values().map(|w| w.free_slots() as u64).sum();
         let mut cursor: Option<u64> = None;
         while free > 0 {
@@ -482,46 +570,75 @@ impl Scheduler {
                 self.ready.remove(&job_id);
                 continue;
             };
-            while free > 0 {
-                let Some(&slot) = job.pending.front() else {
-                    break;
-                };
-                let best = self
-                    .workers
-                    .values()
-                    .filter(|w| w.free_slots() >= 1)
-                    .max_by_key(|w| (w.free_slots(), std::cmp::Reverse(w.id)))
-                    .map(|w| w.id);
-                let Some(wid) = best else {
-                    break;
-                };
-                job.pending.pop_front();
-                let lease = self.next_lease;
-                self.next_lease += 1;
-                let w = self.workers.get_mut(&wid).expect("the worker exists");
-                w.inflight.insert((job_id, slot), lease);
-                free -= 1;
-                job.tasks[slot].status = Status::Running;
-                job.held += 1;
-                let service = job.service;
-                if self.rules.unsent_uncounted && service.is_some() {
-                    self.unsent.insert(lease);
+            // Tasks that never failed first, then, in 1.7.0, each group of retries.
+            let mut group: Option<Vec<u64>> = None;
+            loop {
+                while free > 0 {
+                    let mut retries = group.as_ref().and_then(|g| job.retries.get_mut(g));
+                    let front = match &retries {
+                        None => job.pending.front(),
+                        Some(r) => r.queue.front(),
+                    };
+                    let Some(&slot) = front else {
+                        break;
+                    };
+                    let overdue = retries
+                        .as_ref()
+                        .is_some_and(|r| now - r.since >= RETRY_WAIT);
+                    let failed_on = group.as_deref().unwrap_or(&[]);
+                    let Some(wid) = place(&self.workers, &services, failed_on, overdue) else {
+                        break;
+                    };
+                    match &mut retries {
+                        None => job.pending.pop_front(),
+                        Some(r) => {
+                            r.since = now;
+                            r.queue.pop_front()
+                        }
+                    };
+                    let lease = self.next_lease;
+                    self.next_lease += 1;
+                    let w = self.workers.get_mut(&wid).expect("the worker exists");
+                    w.inflight.insert((job_id, slot), lease);
+                    free -= 1;
+                    job.tasks[slot].status = Status::Running;
+                    job.held += 1;
+                    let service = job.service;
+                    if self.rules.unsent_uncounted && service.is_some() {
+                        self.unsent.insert(lease);
+                    }
+                    let task = &mut job.tasks[slot];
+                    task.worker = Some(wid);
+                    task.lease = lease;
+                    task.replica = None;
+                    task.assigned_at = now;
+                    out.push(Assignment {
+                        worker: wid,
+                        job: job_id,
+                        slot,
+                        attempt: task.attempts + task.losses + 1,
+                        lease,
+                        service,
+                    });
                 }
-                let task = &mut job.tasks[slot];
-                task.worker = Some(wid);
-                task.lease = lease;
-                task.replica = None;
-                task.assigned_at = now;
-                out.push(Assignment {
-                    worker: wid,
-                    job: job_id,
-                    slot,
-                    attempt: task.attempts + task.losses + 1,
-                    lease,
-                    service,
-                });
+                let next = match &group {
+                    None => job.retries.keys().next().cloned(),
+                    Some(g) => {
+                        let after = (Bound::Excluded(g.clone()), Bound::Unbounded);
+                        job.retries.range(after).next().map(|(g, _)| g.clone())
+                    }
+                };
+                if let Some(g) = &group {
+                    if job.retries.get(g).is_some_and(|r| r.queue.is_empty()) {
+                        job.retries.remove(g);
+                    }
+                }
+                group = next;
+                if group.is_none() || free == 0 {
+                    break;
+                }
             }
-            if job.pending.is_empty() {
+            if !job.has_queued() {
                 self.ready.remove(&job_id);
             }
         }
@@ -604,9 +721,18 @@ impl Scheduler {
                 job.tasks[slot].status = Status::Failed;
             } else {
                 job.tasks[slot].status = Status::Pending;
-                job.pending.push_back(slot);
+                if self.rules.retries_elsewhere {
+                    let on = job.failed_on.entry(slot).or_default();
+                    if let Err(i) = on.binary_search(&from) {
+                        on.insert(i, from);
+                    }
+                }
+                job.enqueue(slot, false, now);
                 self.ready.insert(job_id);
             }
+        }
+        if job.tasks[slot].status != Status::Pending {
+            job.failed_on.remove(&slot);
         }
         job.tasks[slot].last = Some((lease, success));
         job.mark_finished_if_done();
@@ -616,7 +742,7 @@ impl Scheduler {
     /// `remove_worker`: its held tasks, highest key first; a running one is lost (requeued at the front, or failed
     /// at `MAX_LOSSES`, or cancelled with its job). Returns each held task after the removal, and the jobs that
     /// finished.
-    pub fn remove_worker(&mut self, id: u64) -> (Vec<Loss>, Vec<u64>) {
+    pub fn remove_worker(&mut self, id: u64, now: i64) -> (Vec<Loss>, Vec<u64>) {
         let Some(w) = self.workers.remove(&id) else {
             return (Vec::new(), Vec::new());
         };
@@ -643,11 +769,12 @@ impl Scheduler {
                 // A service keeps its replicas whatever happens to workers.
                 if job.tasks[slot].losses >= MAX_LOSSES && job.service.is_none() {
                     job.tasks[slot].status = Status::Failed;
+                    job.failed_on.remove(&slot);
                 } else if job.cancelled {
                     job.tasks[slot].status = Status::Cancelled;
                 } else {
                     job.tasks[slot].status = Status::Pending;
-                    job.pending.push_front(slot);
+                    job.enqueue(slot, true, now);
                     self.ready.insert(job_id);
                 }
             }
@@ -722,9 +849,12 @@ impl Scheduler {
     pub fn cancel(&mut self, id: u64) -> Option<(Vec<Abort>, bool)> {
         let job = self.jobs.get_mut(&id)?;
         job.cancelled = true;
-        while let Some(slot) = job.pending.pop_front() {
+        let retries = std::mem::take(&mut job.retries);
+        let retries = retries.into_values().flat_map(|r| r.queue);
+        for slot in std::mem::take(&mut job.pending).into_iter().chain(retries) {
             job.tasks[slot].status = Status::Cancelled;
         }
+        job.failed_on.clear();
         if job.service.is_some() {
             // Replicas waiting out a restart backoff are pending but not queued.
             for t in job.tasks.iter_mut().filter(|t| t.status == Status::Pending) {

@@ -1,0 +1,24 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "service-stop-not-saved-during-backoff",
+  "model": "computemesh-1.7.0",
+  "scenario": "stop-during-a-restart-backoff-whose-commit-fails-then-coordinator-restart",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"workers": 1, "slots": 2},
+  "horizon": 440,
+  "workload": [
+    {"at": 5, "service": {"replicas": 1, "health": {"interval": 1, "threshold": 3, "start_period": 2}}},
+    {"at": 60, "exit": {"job": 1, "slot": 0}},
+    {"at": 120, "exit": {"job": 1, "slot": 0}},
+    {"at": 180, "exit": {"job": 1, "slot": 0}},
+    {"at": 184, "cancel": 1}
+  ],
+  "faults": [
+    {"at": 183, "kind": "commit-hold"},
+    {"at": 215, "kind": "commit-release"},
+    {"at": 240, "kind": "crash", "node": "n1"},
+    {"at": 250, "kind": "recover", "node": "n1"}
+  ],
+  "description": "ADR-0078, finding C1-1 under its repair: the replica exits three times, and the disk is held once the third exit is saved. The service is stopped inside the 4 s backoff, so nothing runs when the stop fails. The disk never learns of the stop: after the restart the replica is started again."
+}

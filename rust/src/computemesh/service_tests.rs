@@ -112,7 +112,7 @@ fn a_replica_has_no_loss_bound() {
     for worker in 1..=12u64 {
         s.add_worker(worker, 1);
         assert_eq!(s.schedule(0).len(), 1);
-        s.remove_worker(worker);
+        s.remove_worker(worker, 0);
     }
     let t = &s.job(job).unwrap().tasks[0];
     assert_eq!((t.status, t.losses, t.attempts), (Status::Pending, 12, 0));

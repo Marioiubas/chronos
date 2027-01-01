@@ -1,0 +1,21 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "service-stop-not-saved-short-hold",
+  "model": "computemesh-1.7.0",
+  "scenario": "stop-whose-commit-fails-and-whose-end-is-saved-at-once",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"workers": 1, "slots": 2},
+  "horizon": 400,
+  "workload": [
+    {"at": 5, "service": {"replicas": 1, "health": {"interval": 1, "threshold": 3, "start_period": 2}}},
+    {"at": 60, "cancel": 1}
+  ],
+  "faults": [
+    {"at": 50, "kind": "commit-hold"},
+    {"at": 86, "kind": "commit-release"},
+    {"at": 140, "kind": "crash", "node": "n1"},
+    {"at": 150, "kind": "recover", "node": "n1"}
+  ],
+  "description": "ADR-0078, finding C1-1 under its repair: as service-stop-not-saved, but the disk is released 1.25 s after the stop was told to have failed. The end of the replica waits for the disk within its first attempt and is saved, so nothing is tried again. The coordinator is killed at t=140 and restarted at t=150: the stop is gone, and the replica runs again and counts one restart."
+}

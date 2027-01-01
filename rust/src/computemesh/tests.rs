@@ -73,7 +73,7 @@ fn worker_loss_requeues_at_the_front_without_burning_attempts() {
     let job = submit(&mut s, 2, 3);
     let a = s.schedule(0);
     assert_eq!(a.len(), 2);
-    let (losses, _) = s.remove_worker(1);
+    let (losses, _) = s.remove_worker(1, 0);
     assert_eq!(losses.len(), 2);
     assert!(losses
         .iter()
@@ -108,7 +108,7 @@ fn repeated_loss_eventually_fails_a_task() {
     for worker in 0..u64::from(MAX_LOSSES) {
         s.add_worker(worker, 1);
         assert_eq!(s.schedule(0).len(), 1);
-        s.remove_worker(worker);
+        s.remove_worker(worker, 0);
     }
     assert_eq!(s.job(job).unwrap().statuses(), vec![Status::Failed]);
 }
@@ -201,7 +201,7 @@ fn cancel_returns_aborts_and_never_requeues() {
         "a failure is not retried"
     );
     assert_eq!(s.cancel(job).unwrap().0, aborts[1..].to_vec());
-    s.remove_worker(1);
+    s.remove_worker(1, 0);
     s.add_worker(2, 2);
     assert!(
         s.schedule(0).is_empty(),
@@ -393,13 +393,13 @@ fn the_disk_image_gives_back_what_a_restore_reads() {
     assert_eq!(image.next_job, Some(2));
     use Status::*;
     assert_eq!(
-        row.statuses(),
+        row.statuses(&Version::V1_2_1.rules()),
         vec![Succeeded, Pending, Pending],
         "a stored running task restores as pending"
     );
     disk.commit(vec![Op::MarkCancelled(1)]);
     assert_eq!(
-        disk.image().jobs[&1].statuses(),
+        disk.image().jobs[&1].statuses(&Version::V1_2_1.rules()),
         vec![Succeeded, Cancelled, Cancelled]
     );
 }
@@ -767,7 +767,7 @@ fn rc4_service_replicas_restart_and_count_every_restart() {
         s.add_worker(loss as u64, 1);
         let a = s.schedule(0);
         assert_eq!(a.len(), 1, "a lost replica is always placed again");
-        s.remove_worker(loss as u64);
+        s.remove_worker(loss as u64, 0);
         assert_eq!(s.job(1).unwrap().tasks[0].status, Status::Pending);
         assert_eq!(s.view(1).unwrap().restarts, loss);
     }
@@ -959,7 +959,7 @@ fn rc6_a_worker_lost_before_the_assign_is_sent_counts_no_restart() {
     s.add_worker(1, 1);
     s.add_worker(2, 1);
     let a = s.schedule(0).remove(0);
-    s.remove_worker(a.worker);
+    s.remove_worker(a.worker, 0);
     assert_eq!(s.job(1).unwrap().tasks[0].status, Status::Pending);
     assert_eq!(s.view(1).unwrap().restarts, 0, "never sent, never ran");
     let b = s.schedule(0).remove(0);
@@ -967,7 +967,7 @@ fn rc6_a_worker_lost_before_the_assign_is_sent_counts_no_restart() {
     s.mark_sent(b.lease);
     s.mark_sent(b.lease);
     s.mark_sent(999);
-    s.remove_worker(b.worker);
+    s.remove_worker(b.worker, 0);
     assert_eq!(
         s.view(1).unwrap().restarts,
         1,
@@ -980,7 +980,7 @@ fn rc6_a_worker_lost_before_the_assign_is_sent_counts_no_restart() {
         .unwrap();
     r.add_worker(1, 1);
     let a = r.schedule(0).remove(0);
-    r.remove_worker(a.worker);
+    r.remove_worker(a.worker, 0);
     assert_eq!(r.view(1).unwrap().restarts, 1, "rc.5 counts it");
 
     // A batch task is never held, so it is never unsent.
@@ -988,7 +988,7 @@ fn rc6_a_worker_lost_before_the_assign_is_sent_counts_no_restart() {
     t.restore_job(1, 1, 3, false, &[], None).unwrap();
     t.add_worker(1, 1);
     t.schedule(0);
-    t.remove_worker(1);
+    t.remove_worker(1, 0);
     assert_eq!(t.job(1).unwrap().tasks[0].losses, 1);
 }
 
@@ -1280,6 +1280,13 @@ fn the_rule_table_is_the_one_the_adrs_record() {
         disk_holds: false,
         i7_across_restarts: false,
         s5_counts_first_report: false,
+        lost_cancel_undone: false,
+        s1_owes_undone_stops: false,
+        unstarted_stored_pending: false,
+        saves_retried: false,
+        epoch_synced: false,
+        retries_elsewhere: false,
+        idle_to_the_tick: false,
     };
     let rc3 = Rules {
         services: Some(Reading::Endpoints),
@@ -1350,4 +1357,15 @@ fn the_rule_table_is_the_one_the_adrs_record() {
         ..v130_m2
     };
     assert_eq!(r(Version::V1_3_0M3), v130_m3);
+    let v170 = Rules {
+        lost_cancel_undone: true,
+        s1_owes_undone_stops: true,
+        unstarted_stored_pending: true,
+        saves_retried: true,
+        epoch_synced: true,
+        retries_elsewhere: true,
+        idle_to_the_tick: true,
+        ..v130_m3
+    };
+    assert_eq!(r(Version::V1_7_0), v170);
 }

@@ -1,0 +1,22 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "service-stop-not-saved-again-in-time",
+  "model": "computemesh-1.7.0",
+  "scenario": "stop-repeated-before-the-coordinator-restart",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"workers": 1, "slots": 2},
+  "horizon": 400,
+  "workload": [
+    {"at": 5, "service": {"replicas": 1, "health": {"interval": 1, "threshold": 3, "start_period": 2}}},
+    {"at": 60, "cancel": 1},
+    {"at": 120, "cancel": 1}
+  ],
+  "faults": [
+    {"at": 50, "kind": "commit-hold"},
+    {"at": 106, "kind": "commit-release"},
+    {"at": 140, "kind": "crash", "node": "n1"},
+    {"at": 150, "kind": "recover", "node": "n1"}
+  ],
+  "description": "ADR-0078, finding C1-1 under its repair: the user repeats the failed stop once the disk is released, as the documents advise. That stop is saved, with a new finish mark, so the service stays stopped after the restart."
+}

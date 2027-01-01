@@ -3,7 +3,7 @@
 //! length, of the rest, as SQLite's WAL with `synchronous=NORMAL` may. With `synchronous=FULL` every commit is synced.
 
 use super::scheduler::RestoredTask;
-use super::{LastResult, Service, Status};
+use super::{LastResult, Rules, Service, Status};
 use std::collections::BTreeMap;
 
 /// One storage operation (`src/storage.rs`'s `Op`), reduced to what the model stores.
@@ -45,10 +45,13 @@ pub struct JobRow {
 impl JobRow {
     /// Every task's status as a restore would rebuild it: a task without a row is pending, a running one pending,
     /// and an unfinished task of a cancelled job cancelled.
-    pub fn statuses(&self) -> Vec<Status> {
+    pub fn statuses(&self, rules: &Rules) -> Vec<Status> {
         (0..self.tasks)
             .map(|slot| {
-                let stored = self.rows.get(&slot).map_or(Status::Pending, |r| r.status);
+                let stored = self
+                    .rows
+                    .get(&slot)
+                    .map_or(Status::Pending, |r| self.restored_status(r.status, rules));
                 match stored {
                     Status::Pending | Status::Running if self.cancelled => Status::Cancelled,
                     Status::Running => Status::Pending,
@@ -58,8 +61,25 @@ impl JobRow {
             .collect()
     }
 
-    pub fn restored(&self) -> Vec<RestoredTask> {
-        self.rows.values().cloned().collect()
+    /// The rows a restore hands to the scheduler.
+    pub fn restored(&self, rules: &Rules) -> Vec<RestoredTask> {
+        let rows = self.rows.values().cloned();
+        rows.map(|r| RestoredTask {
+            status: self.restored_status(r.status, rules),
+            ..r
+        })
+        .collect()
+    }
+
+    /// 1.4.1's `persist::restored_status` (C1-1): without a cancel or a finish mark, a cancelled task is one that a
+    /// cancel stopped whose own commit failed. It was interrupted, like a running one.
+    fn restored_status(&self, stored: Status, rules: &Rules) -> Status {
+        match stored {
+            Status::Cancelled if rules.lost_cancel_undone && !self.cancelled && !self.finished => {
+                Status::Running
+            }
+            s => s,
+        }
     }
 }
 
@@ -104,6 +124,11 @@ impl Disk {
         if self.full_sync || self.unsynced() >= self.checkpoint {
             self.synced = self.transactions.len();
         }
+    }
+
+    /// Syncs everything committed so far, as a transaction with `synchronous=FULL` does.
+    pub fn sync(&mut self) {
+        self.synced = self.transactions.len();
     }
 
     /// A power loss that keeps `kept_unsynced` of the unsynced transactions (at most all of them). Returns the

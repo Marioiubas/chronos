@@ -25,6 +25,7 @@ const WELCOME: &str = "welcome";
 const REFUSED: &str = "refused";
 const HEARTBEAT: &str = "heartbeat";
 const RTO: &str = "rto";
+const IDLE: &str = "idle";
 
 type Ctx<'a, 'b> = &'a mut NodeContext<'b, ComputeMesh>;
 
@@ -81,6 +82,8 @@ pub struct WorkerNode {
     backoff: i64,
     rto_armed: bool,
     state: State,
+    /// `Rules::idle_to_the_tick`: a silent coordinator is left when its time is up, not at the next heartbeat.
+    idle_to_the_tick: bool,
 }
 
 impl WorkerNode {
@@ -88,6 +91,7 @@ impl WorkerNode {
         config: Rc<Config>,
         refusals: Rc<Vec<(i64, i64)>>,
         probes: Rc<Vec<Probe>>,
+        idle_to_the_tick: bool,
     ) -> WorkerNode {
         WorkerNode {
             config,
@@ -97,6 +101,7 @@ impl WorkerNode {
             backoff: BACKOFF_FIRST,
             rto_armed: false,
             state: State::Idle,
+            idle_to_the_tick,
         }
     }
 
@@ -146,7 +151,7 @@ impl WorkerNode {
     }
 
     fn quiet(&mut self, ctx: Ctx) -> Result<()> {
-        for timer in [WELCOME, REFUSED, HEARTBEAT, RTO] {
+        for timer in [WELCOME, REFUSED, HEARTBEAT, RTO, IDLE] {
             ctx.cancel_timer(timer)?;
         }
         self.rto_armed = false;
@@ -224,6 +229,20 @@ impl WorkerNode {
         ctx.start_timer(HEARTBEAT, WORKER_HEARTBEAT)
     }
 
+    /// The time of a silent coordinator may be up: 1.7.0's `sleep_until(last_inbound + idle_timeout)`. What arrived
+    /// since the timer started moves it.
+    fn idle(&mut self, ctx: Ctx) -> Result<()> {
+        let now = Self::now(ctx)?;
+        let State::Session { last_inbound, .. } = &self.state else {
+            return Ok(());
+        };
+        let left = *last_inbound + WORKER_IDLE - now;
+        if left <= 0 {
+            return self.session_lost(ctx, "idle");
+        }
+        ctx.start_timer(IDLE, left)
+    }
+
     fn deliver(&mut self, ctx: Ctx, msg: Msg) -> Result<()> {
         let now = Self::now(ctx)?;
         match &mut self.state {
@@ -245,6 +264,9 @@ impl WorkerNode {
                     tasks: BTreeMap::new(),
                     replicas: BTreeMap::new(),
                 };
+                if self.idle_to_the_tick {
+                    ctx.start_timer(IDLE, WORKER_IDLE)?;
+                }
                 // A tokio interval's first tick is immediate.
                 self.heartbeat(ctx)
             }
@@ -616,6 +638,7 @@ impl NodeBehavior<ComputeMesh> for WorkerNode {
             RECONNECT => self.connect(ctx),
             WELCOME | REFUSED => self.attempt_failed(ctx),
             HEARTBEAT => self.heartbeat(ctx),
+            IDLE => self.idle(ctx),
             RTO => {
                 self.rto_armed = false;
                 let Some(link) = self.link() else {

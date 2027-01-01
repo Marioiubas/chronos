@@ -305,6 +305,8 @@ pub fn check(
                         cancelled: stopped,
                         ..
                     } if at_restarts && specs.contains_key(job) => {
+                        let undone =
+                            rules.s1_owes_undone_stops && !stopped && cancelled.contains_key(job);
                         if rules.service_checks_revised && !stopped {
                             // The stop never reached the disk. As for i7, the service runs again; h3 judges whether
                             // the stop had been acknowledged.
@@ -313,7 +315,9 @@ pub fn check(
                         // ADR-0054: a restore never ends a replica of a service that is not cancelled.
                         for (slot, status) in statuses.iter().enumerate() {
                             status_rule(&mut tally, t, node, *job, slot, *status, &cancelled);
-                            if owed.remove(&(*job, slot)) && !cancelled.contains_key(job) {
+                            let owes = owed.remove(&(*job, slot))
+                                || (undone && *status == Status::Pending);
+                            if owes && !cancelled.contains_key(job) {
                                 tally.saw("s1-replicas-stay-up");
                                 inc.dues.insert(
                                     (*job, slot),

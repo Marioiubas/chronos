@@ -1,0 +1,13 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "replica-unhealthy-commit-held",
+  "model": "computemesh-1.7.0",
+  "scenario": "a-restart-whose-start-record-is-not-saved",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"workers": 2, "slots": 2},
+  "horizon": 400,
+  "workload": [{"at": 5, "service": {"replicas": 1, "health": {"interval": 1, "threshold": 3, "start_period": 2}}}],
+  "faults": [{"at": 100, "kind": "health-fail", "job": 1, "slot": 0}, {"at": 114, "kind": "commit-hold"}, {"at": 150, "kind": "health-pass", "job": 1, "slot": 0}, {"at": 168, "kind": "commit-release"}],
+  "description": "ADR-0065, s1, s2, s5 and s3c: probes fail from t=100, and the replica is killed as unhealthy. The disk is held from t=114, after that end is saved, to t=168. The restart's start record waits 5 s, is tried once more alone for 5 s, and fails; the replica is dispatched again 1 s later, and that record commits when the disk is released. The start that failed runs nothing and counts no restart."
+}

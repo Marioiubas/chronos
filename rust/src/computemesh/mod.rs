@@ -17,6 +17,7 @@ pub mod connection;
 pub mod coordinator;
 pub mod disk;
 pub mod outcome;
+pub mod persister;
 pub mod restart_check;
 pub mod scenario;
 pub mod scheduler;
@@ -35,6 +36,8 @@ mod service_tests;
 mod tests;
 #[cfg(test)]
 mod v1_3_0_tests;
+#[cfg(test)]
+mod v1_7_0_tests;
 
 pub use version::{Reading, Rules, RunTimed, Version, MODEL, MODEL_SOURCE};
 
@@ -51,9 +54,14 @@ pub const MAX_GROUP: usize = 1024;
 /// `src/storage.rs`: how long one attempt to write waits for a held database, SQLite's `busy_timeout` of 5 s.
 pub const BUSY_TIMEOUT: i64 = 20;
 
+/// 1.7.0's `RETRY_INTERVAL` (`src/persist.rs`): how often changes that could not be saved are tried again.
+pub const SAVE_RETRY: i64 = 4;
+/// 1.7.0's `RETRY_WAIT` (`src/scheduler.rs`): how long retries wait for a worker they have not failed on, 600 s.
+pub const RETRY_WAIT: i64 = 2400;
+
 /// Worker heartbeat, 3 s (`src/worker.rs`).
 pub const WORKER_HEARTBEAT: i64 = 12;
-/// A worker gives up on a silent coordinator after 20 s, checked at each heartbeat.
+/// A worker gives up on a silent coordinator after 20 s, checked at each heartbeat; in 1.7.0, when the time is up.
 pub const WORKER_IDLE: i64 = 80;
 /// A worker waits 10 s for `Welcome`.
 pub const WELCOME_WAIT: i64 = 40;
@@ -603,6 +611,11 @@ pub enum Note {
         batches: usize,
         alone: bool,
     },
+    /// 1.7.0: after a round of saving, `batches` changes that already happened in memory are still unsaved. They are
+    /// tried again (ADR-0078).
+    Kept {
+        batches: usize,
+    },
     /// A job flagged durable: its statuses in memory and on the disk at that moment.
     Durable {
         job: u64,
@@ -762,6 +775,7 @@ impl fmt::Display for Note {
             Note::CommitBlocked { batches, alone } => {
                 write!(f, "CommitBlocked[batches={batches}, alone={alone}]")
             }
+            Note::Kept { batches } => write!(f, "Kept[batches={batches}]"),
             Note::Durable { job, memory, disk } => write!(
                 f,
                 "Durable[job={job}, memory={}, disk={}]",

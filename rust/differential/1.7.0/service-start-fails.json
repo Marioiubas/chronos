@@ -1,0 +1,13 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "service-start-fails",
+  "model": "computemesh-1.7.0",
+  "scenario": "replica-start-fails",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"workers": 1, "slots": 1, "start_fails_until": 85},
+  "horizon": 400,
+  "workload": [{"at": 5, "service": {"replicas": 1}}],
+  "faults": [],
+  "description": "ADR-0057, CM13-06: until tick 85 the worker cannot start the replica's process (no port, workspace or inputs, a failed spawn), so each try fails before anything runs, is answered, and is retried after its backoff; the first try from tick 85 on starts and stays up. rc.7 counts none of the failed tries as a restart; rc.6 counted each. Real counterpart (rc.7 harness, tests/differential-rc7): n2's workspaces/ is chmod 0500 from tick 0 to 85, the service uses --input and --max-backoff 4 (the model keeps its default backoff cap)."
+}

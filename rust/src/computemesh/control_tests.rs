@@ -687,7 +687,9 @@ fn i7_sees_a_job_restored_as_cancelled_and_assigned_again_only_from_1_3_0_m2_on(
     for version in Version::ALL {
         let failed = failures(&batch_checks_as(&t, None, version));
         let expected: &[&str] = match version {
-            Version::V1_3_0M2 | Version::V1_3_0M3 => &["i7-no-requeue-after-cancel"],
+            Version::V1_3_0M2 | Version::V1_3_0M3 | Version::V1_7_0 => {
+                &["i7-no-requeue-after-cancel"]
+            }
             _ => &[],
         };
         let ids: Vec<&str> = failed.keys().copied().collect();
@@ -968,7 +970,7 @@ fn stopped_at_its_start() -> Trace {
     t
 }
 
-/// The names that recorded predictions use fail s5 on such a run; `computemesh-1.3.0+m3` does not (ADR-0068). If the
+/// The names that recorded predictions use fail s5 on such a run; `computemesh-1.3.0+m3` and later do not (ADR-0068). If the
 /// report is missing, every version fails.
 #[test]
 fn s5_accepts_a_run_that_ends_in_the_tick_it_starts_only_from_1_3_0_m3_on() {
@@ -978,7 +980,7 @@ fn s5_accepts_a_run_that_ends_in_the_tick_it_starts_only_from_1_3_0_m3_on() {
     for version in with_service_checks() {
         let mut t = stopped_at_its_start();
         let expected: &[&str] = match version {
-            Version::V1_3_0M3 => &[],
+            Version::V1_3_0M3 | Version::V1_7_0 => &[],
             _ => &["s5-health-kills"],
         };
         assert_eq!(failed(&t, version), expected, "{version:?}");
@@ -1038,6 +1040,33 @@ fn the_fence_and_the_deadline_are_judged_both_ways() {
             assert_eq!(failed.len(), 1, "{failed:?}");
             assert!(failed[id][0].contains(says), "{failed:?}");
         }
+    }
+}
+
+/// A stop that never reached the disk, after which the restored replica is not placed again. From `computemesh-1.7.0`
+/// on `s1` sees that; the earlier names owe a start only to a replica that was live at the crash (ADR-0078).
+#[test]
+fn s1_sees_a_replica_forgotten_after_a_lost_stop_only_from_1_7_0_on() {
+    let mut t = service();
+    t.push(TraceEvent::Crashed(SimTime::at(60), COORDINATOR));
+    t.push(by(COORDINATOR, 70, epoch(2)));
+    t.push(by(
+        COORDINATOR,
+        70,
+        restored_job(1, false, &[Status::Pending], &[]),
+    ));
+    t.push(by(COORDINATOR, 71, worker_added(2)));
+    let s1 = "s1-replicas-stay-up";
+    for version in with_service_checks() {
+        let failed = failures(&service_checks(&t, version));
+        let says = "not placed again by t=86 after its restart";
+        let seen = failed.get(s1).is_some_and(|f| f[0].contains(says));
+        assert_eq!(seen, version == Version::V1_7_0, "{version:?}: {failed:?}");
+    }
+    t.push(by(COORDINATOR, 72, assigned(1, 0, 3, 2)));
+    for version in with_service_checks() {
+        let failed = failures(&service_checks(&t, version));
+        assert!(!failed.contains_key(s1), "{version:?}: {failed:?}");
     }
 }
 

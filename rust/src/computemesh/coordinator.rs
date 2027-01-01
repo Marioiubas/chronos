@@ -5,10 +5,11 @@
 //!
 //! The candidates of 1.3.0 differ here only in how a service replica is dispatched: whether its start is stored
 //! (rc.4), whether its `Assign` waits for that record (rc.5, CM13-04), and what the scheduler counts (rc.4 to rc.7).
-//! Each is a rule of the version (ADR-0063).
+//! Each is a rule of the version (ADR-0063). 1.7.0's persister is in `persister` (ADR-0078).
 
 use super::connection::Link;
 use super::disk::{Disk, Op};
+use super::persister::Writer;
 use super::scheduler::{Assignment, Scheduler, Unstarted};
 use super::{
     Body, Completion, ComputeMesh, Config, Msg, Note, Reading, ReplicaState, Rules, RunEnd,
@@ -24,12 +25,14 @@ use std::rc::Rc;
 const COMMIT: &str = "commit";
 const HOUSEKEEP: &str = "housekeeping";
 const PING: &str = "ping";
+/// 1.7.0's persister goes on: an attempt waited for the held disk, or unsaved changes are tried again.
+pub(super) const RETRY: &str = "retry";
 
-type Ctx<'a, 'b> = &'a mut NodeContext<'b, ComputeMesh>;
+pub(super) type Ctx<'a, 'b> = &'a mut NodeContext<'b, ComputeMesh>;
 type ConnKey = (NodeId, u32);
 
 /// What runs once a batch's commit has an outcome.
-enum Ack {
+pub(super) enum Ack {
     None,
     Submit {
         job: u64,
@@ -52,10 +55,18 @@ enum Ack {
     },
 }
 
-struct Batch {
-    ops: Vec<Op>,
-    bad: bool,
-    ack: Ack,
+impl Ack {
+    /// 1.7.0's `Batch::keep`: the change already happened in memory, so a failed commit is tried again. Otherwise the
+    /// sender is told, and nothing is tried again.
+    pub(super) fn kept(&self) -> bool {
+        matches!(self, Ack::None | Ack::Persist { .. })
+    }
+}
+
+pub(super) struct Batch {
+    pub(super) ops: Vec<Op>,
+    pub(super) bad: bool,
+    pub(super) ack: Ack,
 }
 
 /// A group the persister has taken and cannot write, because the disk is held (ADR-0065).
@@ -75,7 +86,7 @@ struct Conn {
 }
 
 /// What a process holds in memory; lost at every crash.
-struct Up {
+pub(super) struct Up {
     sched: Scheduler,
     /// `FinishMarks`: sent, and durable once their batch committed.
     sent_marks: BTreeSet<u64>,
@@ -83,7 +94,8 @@ struct Up {
     conns: BTreeMap<ConnKey, Conn>,
     workers: BTreeMap<u64, ConnKey>,
     next_worker: u64,
-    queue: Vec<Batch>,
+    pub(super) queue: Vec<Batch>,
+    pub(super) writer: Writer,
     /// Whether the persister will run again by itself: a commit is due, or it waits for a held disk.
     commit_armed: bool,
     blocked: Option<Blocked>,
@@ -92,11 +104,11 @@ struct Up {
 }
 
 pub struct CoordinatorNode {
-    config: Rc<Config>,
+    pub(super) config: Rc<Config>,
     /// Ticks of the coordinator's power losses, from the fault schedule.
     power_losses: Rc<Vec<i64>>,
     /// Ticks `[hold, release)` when the disk is held, from the fault schedule.
-    holds: Rc<Vec<(i64, i64)>>,
+    pub(super) holds: Rc<Vec<(i64, i64)>>,
     disk: Disk,
     /// `index.db` (synchronous FULL): owner → leases whose outputs it pins.
     hub: BTreeMap<String, BTreeSet<u64>>,
@@ -147,7 +159,7 @@ impl CoordinatorNode {
         }
     }
 
-    fn up(&mut self) -> &mut Up {
+    pub(super) fn up(&mut self) -> &mut Up {
         self.up.as_mut().expect("a coordinator in a callback is up")
     }
 
@@ -182,6 +194,9 @@ impl CoordinatorNode {
         let image = self.disk.image();
         let epoch = image.epoch + 1;
         self.disk.commit(vec![Op::Epoch(epoch)]);
+        if self.rules.epoch_synced {
+            self.disk.sync();
+        }
         let max_id = image.jobs.keys().max().copied().unwrap_or(0);
         let next_job = image.next_job.unwrap_or(1).max(max_id + 1);
         let mut sched =
@@ -195,23 +210,25 @@ impl CoordinatorNode {
                     row.tasks,
                     row.max_attempts,
                     row.cancelled,
-                    &row.restored(),
+                    &row.restored(&self.rules),
                     row.service,
                 )
                 .is_err()
             {
                 continue;
             }
-            if row.finished {
+            let job = sched.job(id).expect("just restored");
+            // 1.7.0: a mark without all of its results does not count; the tasks run again and the job gets a new one.
+            let finished = row.finished && (!self.rules.lost_cancel_undone || job.is_finished());
+            if finished {
                 sent_marks.insert(id);
             }
-            let job = sched.job(id).expect("just restored");
             restored.push(Note::RestoredJob {
                 job: id,
                 max_attempts: row.max_attempts,
                 service: row.service,
                 cancelled: row.cancelled,
-                finished: row.finished,
+                finished,
                 statuses: job.statuses(),
                 lasts: job.tasks.iter().map(|t| t.last).collect(),
             });
@@ -271,6 +288,7 @@ impl CoordinatorNode {
             workers: BTreeMap::new(),
             next_worker: 1,
             queue: Vec::new(),
+            writer: Writer::default(),
             commit_armed: false,
             blocked: None,
             views: BTreeMap::new(),
@@ -289,7 +307,8 @@ impl CoordinatorNode {
         let commit = self.config.commit;
         let up = self.up();
         up.queue.push(Batch { ops, bad, ack });
-        if !up.commit_armed {
+        // A round that waits for the disk looks at the queue when it is over.
+        if !up.commit_armed && !up.writer.waits() {
             up.commit_armed = true;
             ctx.start_timer(COMMIT, commit)?;
         }
@@ -298,6 +317,17 @@ impl CoordinatorNode {
 
     /// `persist::run`'s loop body: a commit is due, or a wait for the held disk has ended.
     fn commit(&mut self, ctx: Ctx, now: i64) -> Result<()> {
+        if self.rules.saves_retried {
+            let up = self.up();
+            up.commit_armed = false;
+            if up.writer.waits() {
+                return Ok(());
+            }
+            let take = up.queue.len().min(MAX_GROUP);
+            let batches = up.queue.drain(..take).collect();
+            self.start_round(ctx, now, batches)?;
+            return self.save(ctx, now);
+        }
         let up = self.up();
         let taken = match up.blocked.take() {
             Some(blocked) => blocked,
@@ -317,6 +347,11 @@ impl CoordinatorNode {
         if !group.is_empty() {
             self.write(ctx, group, alone)?;
         }
+        self.arm_commit(ctx)
+    }
+
+    /// What was queued during a commit is committed next.
+    pub(super) fn arm_commit(&mut self, ctx: Ctx) -> Result<()> {
         let commit = self.config.commit;
         let up = self.up();
         if !up.queue.is_empty() && !up.commit_armed {
@@ -371,7 +406,7 @@ impl CoordinatorNode {
 
     /// Writes a group and acknowledges its batches: one transaction, or batch by batch when one of them is bad or the
     /// group has already failed as a whole.
-    fn write(&mut self, ctx: Ctx, group: Vec<Batch>, alone: bool) -> Result<()> {
+    pub(super) fn write(&mut self, ctx: Ctx, group: Vec<Batch>, alone: bool) -> Result<()> {
         let mut outcomes = Vec::with_capacity(group.len());
         let mut transactions = 0;
         if !alone && group.iter().all(|b| !b.bad) {
@@ -469,10 +504,7 @@ impl CoordinatorNode {
                 Ok(())
             }
             Ack::Persist { finished, pubs } => {
-                for (job, lease) in pubs {
-                    self.pin(ctx, job_owner(job), lease, "result");
-                    self.unpin_owner(ctx, &candidate(lease));
-                }
+                self.publish(ctx, pubs);
                 if ok {
                     self.mark_durable(ctx, &finished);
                 }
@@ -481,8 +513,17 @@ impl CoordinatorNode {
         }
     }
 
+    /// `publish_outputs`: the outputs of accepted results, `(job, lease)`, now belong to their job.
+    pub(super) fn publish(&mut self, ctx: Ctx, pubs: Vec<(u64, u64)>) {
+        for (job, lease) in pubs {
+            self.pin(ctx, job_owner(job), lease, "result");
+            self.unpin_owner(ctx, &candidate(lease));
+        }
+    }
+
     fn mark_durable(&mut self, ctx: Ctx, finished: &[u64]) {
         let image = self.disk.image();
+        let rules = self.rules;
         let up = self.up.as_mut().expect("up");
         for &id in finished {
             if !up.sent_marks.contains(&id) {
@@ -493,7 +534,7 @@ impl CoordinatorNode {
             let disk = image
                 .jobs
                 .get(&id)
-                .map(|r| r.statuses())
+                .map(|r| r.statuses(&rules))
                 .unwrap_or_default();
             ctx.observe(Note::Durable {
                 job: id,
@@ -523,6 +564,18 @@ impl CoordinatorNode {
             losses: t.losses,
             last: t.last,
         })
+    }
+
+    /// 1.7.0's `persist::unstarted_task_op`, for a dispatch that ended without its process ever starting: if the job was
+    /// cancelled meanwhile, the task is stored as pending. With the cancel stored, it restores as cancelled anyway.
+    fn unstarted_task_op(&mut self, job: u64, slot: usize) -> Option<Op> {
+        let mut op = self.task_op(job, slot)?;
+        if let Op::Task { status, .. } = &mut op {
+            if self.rules.unstarted_stored_pending && *status == Status::Cancelled {
+                *status = Status::Pending;
+            }
+        }
+        Some(op)
     }
 
     /// `FinishMarks::check`.
@@ -695,7 +748,7 @@ impl CoordinatorNode {
             });
             if let Unstarted::Released { .. } = outcome {
                 released = true;
-                if let Some(op) = self.task_op(a.job, a.slot) {
+                if let Some(op) = self.unstarted_task_op(a.job, a.slot) {
                     ops.push(op);
                     self.finish_check(a.job, &mut ops, &mut done);
                 }
@@ -724,10 +777,12 @@ impl CoordinatorNode {
             .get(&worker)
             .map(|w| w.inflight.iter().map(|(k, l)| (*k, *l)).collect())
             .unwrap_or_default();
+        let unsent: Vec<bool> = held.iter().map(|(_, l)| up.sched.unsent(*l)).collect();
         for (_, lease) in &held {
             self.unpin_owner(ctx, &candidate(*lease));
         }
-        let (losses, _) = self.up().sched.remove_worker(worker);
+        let now = ctx.now()?.ticks() as i64;
+        let (losses, _) = self.up().sched.remove_worker(worker, now);
         ctx.observe(Note::WorkerRemoved { worker, reason });
         for loss in losses {
             ctx.observe(Note::Lost {
@@ -741,8 +796,13 @@ impl CoordinatorNode {
         }
         let mut ops = Vec::new();
         let mut done = Vec::new();
-        for ((job, slot), _) in held {
-            if let Some(op) = self.task_op(job, slot) {
+        for (((job, slot), _), unsent) in held.into_iter().zip(unsent) {
+            let op = if unsent {
+                self.unstarted_task_op(job, slot)
+            } else {
+                self.task_op(job, slot)
+            };
+            if let Some(op) = op {
                 ops.push(op);
                 self.finish_check(job, &mut ops, &mut done);
             }
@@ -838,7 +898,12 @@ impl CoordinatorNode {
         if outcome != Completion::Stale {
             let mut ops = Vec::new();
             let mut done = Vec::new();
-            if let Some(op) = self.task_op(job, slot) {
+            let op = if end.started {
+                self.task_op(job, slot)
+            } else {
+                self.unstarted_task_op(job, slot)
+            };
+            if let Some(op) = op {
                 ops.push(op);
                 self.finish_check(job, &mut ops, &mut done);
             }
@@ -933,6 +998,10 @@ impl CoordinatorNode {
         }
         let mut ops = vec![Op::MarkCancelled(job)];
         let mut done = Vec::new();
+        // 1.7.0's `FinishMarks::check_cancel`: a mark sent with an earlier cancel that failed is gone, so it is sent again.
+        if self.rules.saves_retried && !self.up().durable.contains(&job) {
+            self.up().sent_marks.remove(&job);
+        }
         self.finish_check(job, &mut ops, &mut done);
         self.enqueue(
             ctx,
@@ -962,6 +1031,7 @@ impl CoordinatorNode {
             .sched
             .next_restart_due()
             .is_some_and(|due| due <= now)
+            || self.up().sched.retry_overdue(now)
         {
             self.dispatch(ctx)?;
         }
@@ -1103,6 +1173,7 @@ impl NodeBehavior<ComputeMesh> for CoordinatorNode {
         let now = self.touch(ctx)?;
         match timer {
             COMMIT => self.commit(ctx, now),
+            RETRY => self.retry_due(ctx, now),
             HOUSEKEEP => self.housekeeping(ctx, now),
             PING => self.ping(ctx),
             other => match parse_rto_timer(other) {
