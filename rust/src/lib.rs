@@ -16,6 +16,7 @@ pub mod error;
 pub mod evidence;
 pub mod experiment;
 pub mod exploration;
+pub mod intelos;
 pub mod lab;
 pub mod network;
 pub mod neuralsurgeon;

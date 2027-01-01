@@ -1,0 +1,402 @@
+//! Small cases of their own for what the committed scenarios do not touch (EXP-0114): most of them were found by the
+//! review, which damaged the model in places where no test noticed. Every run here is a simulated result.
+
+use super::ledger::{Detail, Record};
+use super::outcome::outcome;
+use super::scenario::{run, ControlRun, ControlScenario};
+use super::{Answer, Note, Version};
+use crate::evidence::Json;
+use crate::network::TraceEvent;
+
+/// A run of these commands on `a`, `b`, and `f`, which was made from `a`. Each command is `TICK JSON`.
+fn case(version: Version, max_age: Option<i64>, work: &[&str], faults: &str) -> ControlRun {
+    let work: Vec<String> = work
+        .iter()
+        .map(|w| {
+            let (at, command) = w.split_once(' ').unwrap();
+            format!(r#"{{"at":{at},"node":"n1",{command}}}"#)
+        })
+        .collect();
+    let age = max_age.map_or(String::new(), |age| format!(r#","max_age":{age}"#));
+    let text = format!(
+        r#"{{"schema":"chronos-scenario/1","name":"n","model":"{}","scenario":"n","seed":1,"horizon":2000,
+        "conditions":{{"jitter":0,"loss":0}},"cluster":{{"models":[{MODELS}]{age}}},
+        "workload":[{}],"faults":[{faults}]}}"#,
+        version.model(),
+        work.join(",")
+    );
+    run(&ControlScenario::from_json(&Json::parse(&text).unwrap()).unwrap()).unwrap()
+}
+
+const MODELS: &str = r#"{"name":"a"},{"name":"b"},{"name":"f","weights":"w1","base":"a"}"#;
+const APPROVE: &str = r#"1 "approve":{}"#;
+const A_PASSES: &str = r#"20 "evaluate":{"model":"a","result":"pass"}"#;
+const B_PASSES: &str = r#"40 "evaluate":{"model":"b","result":"pass"}"#;
+const F_PASSES: &str = r#"40 "evaluate":{"model":"f","result":"pass"}"#;
+
+fn notes(run: &ControlRun) -> impl Iterator<Item = &Note> {
+    run.network.trace().iter().filter_map(|e| match e {
+        TraceEvent::Observed(_, _, note) => Some(note),
+        _ => None,
+    })
+}
+
+fn ended(run: &ControlRun) -> String {
+    let of = |note: &Note| match note {
+        Note::Started { command, .. } => Some(*command as usize),
+        _ => None,
+    };
+    let commands = notes(run).filter_map(of).max();
+    outcome(run.network.trace(), commands.unwrap())
+}
+
+fn code_of(run: &ControlRun, of: u64) -> i64 {
+    let said = |note: &Note| match note {
+        Note::Said { command, code, .. } if *command == of => Some(*code),
+        _ => None,
+    };
+    notes(run).find_map(said).unwrap()
+}
+
+fn records(run: &ControlRun) -> Vec<&Record> {
+    notes(run)
+        .filter_map(|note| match note {
+            Note::Appended { record, .. } => Some(record),
+            _ => None,
+        })
+        .collect()
+}
+
+fn failed(run: &ControlRun) -> Vec<String> {
+    let bad = run.report.checks.iter().flat_map(|c| &c.violations);
+    bad.map(|v| v.message.split_once(": ").unwrap().1.to_string())
+        .collect()
+}
+
+/// `policy::document` holds the models and not `[posture]`: who changes only the age changes no policy.
+#[test]
+fn how_old_evidence_may_be_is_no_part_of_the_policy() {
+    let edit = format!(r#"30 "edit":{{"models":[{MODELS}],"max_age":900}}"#);
+    let deploy = r#"60 "deploy":{"model":"a"}"#;
+    for version in Version::ALL {
+        let run = case(version, Some(500), &[APPROVE, A_PASSES, &edit, deploy], "");
+        assert!(ended(&run).contains("4:recorded"), "{}", ended(&run));
+        assert_eq!(failed(&run), [""; 0]);
+    }
+}
+
+/// `report` in `src/lib.rs`: an error ends with 2, a refusal by a rule with 1.
+#[test]
+fn a_name_that_nobody_has_deployed() {
+    for version in Version::ALL {
+        let work = [
+            APPROVE,
+            A_PASSES,
+            r#"40 "rollback":{}"#,
+            r#"60 "rollback":{"via":"api"}"#,
+            r#"80 "promote":{"model":"a"}"#,
+            r#"100 "deploy":{"model":"b"}"#,
+        ];
+        let run = case(version, None, &work, "");
+        let not = "refused:not-deployed";
+        let all = format!("1:recorded 2:recorded 3:{not} 4:{not} 5:{not} 6:refused:evaluation");
+        assert_eq!(ended(&run), all);
+        assert_eq!([3, 4, 5, 6].map(|c| code_of(&run, c)), [2, 404, 1, 1]);
+        assert_eq!(failed(&run), [""; 0]);
+    }
+}
+
+/// A second gateway is another program: when it is killed while it starts, the first one goes on.
+#[test]
+fn the_end_of_a_second_gateway() {
+    let work = [
+        APPROVE,
+        A_PASSES,
+        r#"40 "deploy":{"model":"a"}"#,
+        r#"60 "serve":{}"#,
+        r#"80 "serve":{}"#,
+        r#"100 "ask":{"model":"x"}"#,
+    ];
+    for before in ["open", "read-evaluations", "say"] {
+        let kill = format!(r#"{{"at":1,"kind":"kill","command":5,"before":"{before}"}}"#);
+        for version in Version::ALL {
+            let run = case(version, None, &work, &kill);
+            let end = "4:serving 5:killed 6:served:a x=a";
+            assert!(ended(&run).ends_with(end), "{before} {}", ended(&run));
+        }
+    }
+}
+
+/// The running gateway is one program: with it end all the requests that it is working on.
+#[test]
+fn the_end_of_the_gateway() {
+    let work = [
+        APPROVE,
+        A_PASSES,
+        r#"40 "deploy":{"model":"a"}"#,
+        r#"60 "serve":{}"#,
+        r#"100 "ask":{"model":"x"}"#,
+        r#"101 "ask":{"model":"x"}"#,
+        r#"160 "ask":{"model":"x"}"#,
+    ];
+    let faults = r#"{"at":1,"kind":"pause","command":5,"before":"write-outcome","ticks":30},
+        {"at":1,"kind":"kill","command":6,"before":"write-outcome"}"#;
+    for version in Version::ALL {
+        let run = case(version, None, &work, faults);
+        let end = "5:killed 6:killed 7:unreachable x=a";
+        assert!(ended(&run).ends_with(end), "{}", ended(&run));
+    }
+}
+
+/// `evidence::posture` takes the time and then asks for the evidence. A program that is held up between the two judges
+/// the age by the earlier time.
+#[test]
+fn the_clock_is_read_before_the_evidence() {
+    let work = [
+        APPROVE,
+        A_PASSES,
+        r#"40 "deploy":{"model":"a"}"#,
+        r#"300 "approve":{}"#,
+        r#"500 "gate":{}"#,
+    ];
+    let held = |command: u64, before: &str| {
+        format!(r#"{{"at":1,"kind":"pause","command":{command},"before":"{before}","ticks":400}}"#)
+    };
+    for version in Version::ALL {
+        for before in ["open", "read-approval"] {
+            let run = case(version, Some(100), &work, &held(3, before));
+            assert!(ended(&run).contains("3:refused:evaluation"), "{before}");
+        }
+        let run = case(version, Some(100), &work, &held(3, "read-evaluations"));
+        assert!(ended(&run).contains("3:recorded"), "{}", ended(&run));
+        let why = "was recorded when its newest evaluation #2 is too old";
+        assert_eq!(failed(&run), [format!("deployment #3 of a {why}")]);
+
+        let gate = [APPROVE, A_PASSES, r#"40 "gate":{}"#];
+        let run = case(version, Some(100), &gate, &held(3, "open"));
+        assert!(ended(&run).ends_with("3:inconclusive"), "{}", ended(&run));
+        let run = case(version, Some(100), &gate, &held(3, "read-evaluations"));
+        assert!(ended(&run).ends_with("3:pass"), "{}", ended(&run));
+        assert_eq!(failed(&run), [""; 0]);
+    }
+}
+
+/// A gateway looks at the clock before it opens the ledger, and what it finds there may be too old when it answers.
+#[test]
+fn a_gateway_that_starts_slowly() {
+    let work = [
+        APPROVE,
+        A_PASSES,
+        r#"40 "deploy":{"model":"a"}"#,
+        r#"100 "serve":{}"#,
+        r#"320 "ask":{"model":"x","task":true}"#,
+    ];
+    let held = |before: &str| {
+        format!(r#"{{"at":1,"kind":"pause","command":4,"before":"{before}","ticks":210}}"#)
+    };
+    for version in Version::ALL {
+        let run = case(version, Some(200), &work, &held("open"));
+        assert!(ended(&run).ends_with("5:served:a x=a"), "{}", ended(&run));
+        let run = case(version, Some(200), &work, &held("read-config"));
+        assert!(!ended(&run).contains("served"), "{}", ended(&run));
+    }
+}
+
+/// A clock that jumps there and back while a gate looks. Whatever it showed in between may have been looked at.
+#[test]
+fn a_clock_that_goes_there_and_back() {
+    let jumps = |by: i64| {
+        format!(
+            r#"{{"at":100,"kind":"pause","command":3,"before":"open","ticks":20}},
+            {{"at":110,"kind":"clock","by":{by}}},
+            {{"at":101,"kind":"pause","command":3,"before":"read-evaluations","ticks":40}},
+            {{"at":141,"kind":"clock","by":{}}}"#,
+            -by
+        )
+    };
+    let passes = r#"20 "envelope":{"source":"bench","subject":"s","id":"e1","result":"pass"}"#;
+    let fails = r#"60 "envelope":{"source":"chronos","subject":"simulation:s","id":"e2","result":"fail","simulation":"valid"}"#;
+    for version in Version::ALL {
+        let work = [passes, fails, r#"100 "gate":{}"#];
+        let run = case(version, Some(1000), &work, &jumps(9000));
+        assert!(ended(&run).ends_with("3:inconclusive"), "{}", ended(&run));
+        assert_eq!(failed(&run), [""; 0]);
+        // The same the other way round: the envelope is good only by the clock in between.
+        let ahead = format!(r#"{{"at":50,"kind":"clock","by":9000}},{}"#, jumps(-9000));
+        let run = case(version, Some(1000), &work, &ahead);
+        assert!(ended(&run).ends_with("3:pass"), "{}", ended(&run));
+        assert_eq!(failed(&run), [""; 0]);
+    }
+}
+
+/// The moment right after a jump counts as well: the envelope is good then, and too old before the jump and at the read.
+#[test]
+fn a_clock_that_is_set_back_in_time() {
+    let work = [
+        r#"20 "envelope":{"source":"bench","subject":"s","id":"e1","result":"pass"}"#,
+        r#"100 "gate":{}"#,
+    ];
+    let faults = r#"{"at":50,"kind":"clock","by":9000},
+        {"at":100,"kind":"pause","command":2,"before":"open","ticks":20},
+        {"at":110,"kind":"clock","by":-9000},
+        {"at":101,"kind":"pause","command":2,"before":"read-evaluations","ticks":40}"#;
+    for version in Version::ALL {
+        let run = case(version, Some(120), &work, faults);
+        assert!(ended(&run).ends_with("2:pass"), "{}", ended(&run));
+        assert_eq!(failed(&run), [""; 0]);
+    }
+}
+
+/// `auto` asks the gateway to choose, also when a deployment has that name.
+#[test]
+fn a_deployment_that_is_called_auto() {
+    let work = [
+        APPROVE,
+        A_PASSES,
+        B_PASSES,
+        r#"60 "deploy":{"alias":"auto","model":"b"}"#,
+        r#"80 "serve":{}"#,
+        r#"100 "ask":{"model":"auto","task":true}"#,
+        r#"120 "ask":{"model":"auto"}"#,
+        r#"140 "ask":{"model":"b"}"#,
+    ];
+    for version in Version::ALL {
+        let run = case(version, None, &work, "");
+        let end = "6:served:a 7:served:a 8:served:b auto=b";
+        assert!(ended(&run).ends_with(end), "{}", ended(&run));
+        let of_requests = |r: &&&Record| matches!(r.detail, Detail::Request { .. });
+        let all = records(&run);
+        let mut subjects: Vec<&str> = all
+            .iter()
+            .filter(of_requests)
+            .map(|r| &r.subject[..])
+            .collect();
+        subjects.dedup();
+        assert_eq!(subjects, ["t", "untasked"]);
+    }
+}
+
+/// What a deployment says about the one before it, about its training run, and about a waiver.
+#[test]
+fn what_the_deployments_say() {
+    let work = [
+        APPROVE,
+        A_PASSES,
+        F_PASSES,
+        r#"60 "deploy":{"model":"a"}"#,
+        r#"80 "train":{"model":"f","weights":"w1","result":"warned"}"#,
+        r#"100 "deploy":{"model":"f","waive":true}"#,
+        r#"120 "rollback":{}"#,
+        r#"140 "train":{"model":"f","weights":"w1","result":"pass"}"#,
+        r#"160 "deploy":{"model":"f"}"#,
+        r#"180 "deploy":{"alias":"y","model":"f","waive":true}"#,
+        r#"200 "deploy":{"alias":"y","model":"f"}"#,
+    ];
+    for version in Version::ALL {
+        let run = case(version, None, &work, "");
+        let end = "9:recorded 10:refused:training 11:recorded x=f y=f";
+        assert!(ended(&run).ends_with(end), "{}", ended(&run));
+        let said = |r: &&Record| match &r.detail {
+            Detail::Deployment(d) => Some((r.seq, d.previous.clone(), d.rollback_of, d.training)),
+            _ => None,
+        };
+        let said: Vec<_> = records(&run).iter().filter_map(said).collect();
+        let before = |m: &str, seq| Some((m.to_string(), seq));
+        assert_eq!(
+            said,
+            [
+                (4, None, None, None),
+                (6, before("a", 4), None, Some((5, true))),
+                (7, before("f", 6), Some(6), None),
+                (9, before("a", 7), None, Some((8, false))),
+                (10, None, None, Some((8, false))),
+            ]
+        );
+        assert_eq!(failed(&run), [""; 0]);
+    }
+}
+
+/// The waiver comes from the newest deployment that names a training run (`control.rs`), and one from the time when `f`
+/// was no fine-tune names none.
+#[test]
+fn a_waiver_before_a_deployment_without_a_training_run() {
+    let other = r#"{"name":"a"},{"name":"b"},{"name":"f","weights":"w1"}"#;
+    let without = format!(r#"140 "edit":{{"models":[{other}]}}"#);
+    let with = format!(r#"220 "edit":{{"models":[{MODELS}]}}"#);
+    let work = [
+        APPROVE,
+        A_PASSES,
+        F_PASSES,
+        r#"60 "train":{"model":"f","weights":"w1","result":"warned"}"#,
+        r#"80 "deploy":{"model":"f","waive":true}"#,
+        r#"100 "deploy":{"model":"a"}"#,
+        &without,
+        r#"141 "approve":{}"#,
+        r#"160 "deploy":{"model":"f"}"#,
+        r#"180 "deploy":{"model":"a"}"#,
+        &with,
+        r#"221 "approve":{}"#,
+        r#"240 "rollback":{}"#,
+    ];
+    for version in Version::ALL {
+        let run = case(version, None, &work, "");
+        assert!(ended(&run).ends_with("13:recorded x=f"), "{}", ended(&run));
+        assert_eq!(failed(&run), [""; 0]);
+    }
+}
+
+/// A decision that is made again at `f9a021b` still undoes the deployment that it looked at first.
+#[test]
+fn a_rollback_that_decides_again() {
+    let work = [
+        APPROVE,
+        A_PASSES,
+        B_PASSES,
+        r#"60 "deploy":{"model":"a"}"#,
+        r#"80 "deploy":{"model":"b"}"#,
+        r#"100 "rollback":{}"#,
+        r#"110 "evaluate":{"model":"a","result":"pass"}"#,
+    ];
+    let held = r#"{"at":1,"kind":"pause","command":6,"before":"append","ticks":40}"#;
+    let run = case(Version::Repaired, None, &work, held);
+    assert!(ended(&run).ends_with("6:recorded 7:recorded x=a"));
+    let all = records(&run);
+    let Detail::Deployment(d) = &all.last().unwrap().detail else {
+        panic!("{all:?}");
+    };
+    assert_eq!((d.evaluation, d.rollback_of), (Some(6), Some(5)));
+    assert_eq!(d.previous, Some(("b".into(), 5)));
+}
+
+/// A simulation that failed is no reason for a gate without requirements to fail, and it is for one that asks for it.
+#[test]
+fn a_gate_that_only_a_simulation_keeps_from_passing() {
+    let simulated = r#"60 "envelope":{"source":"chronos","subject":"simulation:s","id":"e1","result":"fail","simulation":"valid"}"#;
+    for version in Version::ALL {
+        let run = case(version, None, &[A_PASSES, simulated, r#"80 "gate":{}"#], "");
+        assert!(ended(&run).ends_with("3:pass"), "{}", ended(&run));
+        let asked = r#"80 "gate":{"requires":["chronos"]}"#;
+        let run = case(version, None, &[A_PASSES, simulated, asked], "");
+        assert!(ended(&run).ends_with("3:fail"), "{}", ended(&run));
+        assert_eq!(failed(&run), [""; 0]);
+    }
+}
+
+/// Every answer with the number that a program or a service gives with it.
+#[test]
+fn the_numbers_of_the_answers() {
+    use super::machine::code;
+    use super::{Command, Reason};
+    let rollback = |api| Command::Rollback {
+        alias: "x".into(),
+        saw: None,
+        names: false,
+        api,
+    };
+    let numbers = |answer: Answer| [false, true].map(|api| code(&rollback(api), &answer));
+    assert_eq!(numbers(Answer::Refused(Reason::NotDeployed)), [2, 404]);
+    assert_eq!(numbers(Answer::Refused(Reason::NothingEarlier)), [1, 409]);
+    assert_eq!(numbers(Answer::Error), [2, 500]);
+    assert_eq!(numbers(Answer::Recorded(1, None)), [0, 201]);
+    assert_eq!(numbers(Answer::Unchanged), [0, 200]);
+}
