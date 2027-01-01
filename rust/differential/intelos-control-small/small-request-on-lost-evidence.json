@@ -1,0 +1,60 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "small-request-on-lost-evidence",
+  "model": "intelos-control-209ae9f+m3",
+  "scenario": "request-on-lost-evidence",
+  "seed": 1,
+  "conditions": {
+    "jitter": 0,
+    "loss": 0
+  },
+  "cluster": {
+    "models": [
+      {
+        "name": "a"
+      }
+    ]
+  },
+  "horizon": 1000,
+  "workload": [
+    {
+      "at": 1,
+      "node": "n1",
+      "approve": {}
+    },
+    {
+      "at": 20,
+      "node": "n1",
+      "evaluate": {
+        "model": "a",
+        "result": "pass"
+      }
+    },
+    {
+      "at": 40,
+      "node": "n1",
+      "deploy": {
+        "model": "a"
+      }
+    },
+    {
+      "at": 60,
+      "node": "n1",
+      "serve": {}
+    },
+    {
+      "at": 300,
+      "node": "n1",
+      "ask": {
+        "model": "x"
+      }
+    }
+  ],
+  "faults": [
+    {
+      "at": 100,
+      "kind": "unreadable"
+    }
+  ],
+  "description": "The ledger cannot be read any more. The gateway goes on answering from what it read before."
+}

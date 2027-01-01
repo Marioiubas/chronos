@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "small-request-on-lost-evidence",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "small-request-on-lost-evidence.json",
+      "bytes": 984,
+      "sha256": "ade18acf0a2d742ed94b6712dc2dfb578ad9a86880f7b4fe78b4e8a1f76f3b1a",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"small-request-on-lost-evidence\",\n  \"model\": \"intelos-control-209ae9f+m3\",\n  \"scenario\": \"request-on-lost-evidence\",\n  \"seed\": 1,\n  \"conditions\": {\n    \"jitter\": 0,\n    \"loss\": 0\n  },\n  \"cluster\": {\n    \"models\": [\n      {\n        \"name\": \"a\"\n      }\n    ]\n  },\n  \"horizon\": 1000,\n  \"workload\": [\n    {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"approve\": {}\n    },\n    {\n      \"at\": 20,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"a\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 40,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"a\"\n      }\n    },\n    {\n      \"at\": 60,\n      \"node\": \"n1\",\n      \"serve\": {}\n    },\n    {\n      \"at\": 300,\n      \"node\": \"n1\",\n      \"ask\": {\n        \"model\": \"x\"\n      }\n    }\n  ],\n  \"faults\": [\n    {\n      \"at\": 100,\n      \"kind\": \"unreadable\"\n    }\n  ],\n  \"description\": \"The ledger cannot be read any more. The gateway goes on answering from what it read before.\"\n}\n"
+    },
+    "runs": 10,
+    "varied": "seed",
+    "model": "intelos-control-f9a021b+m3"
+  },
+  "identity_sha256": "60fb0248e9424f6bbd7711a80e230453ef676087c3189d1810ed55a0609a52e8",
+  "results": {
+    "runs": {
+      "expected": 10,
+      "completed": 10,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "small-request-on-lost-evidence-prediction.json",
+        "kind": "prediction",
+        "sha256": "25fabf75ca2736dce51ba0f4a11cdfd2738f61c40b73d2dad839d8eae0af8efe",
+        "runs": 10
+      }
+    ]
+  },
+  "results_sha256": "e4d81b508d9fe18fb2eaaa49c06ccbc99288d46ab83f08214cf3d5e0b0331700",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "6c1e421261d1b15be5773e4b2cc0937a703a771a",
+    "tree": "dirty",
+    "sources": "da8bdb4a4b73033fe51e961a50832deb9809264906d60b763f7638257eb0f7f3",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "small-request-on-lost-evidence-prediction.json",
+      "bytes": 5150,
+      "sha256": "25fabf75ca2736dce51ba0f4a11cdfd2738f61c40b73d2dad839d8eae0af8efe"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "9a8fcc33dae37b871d92a880079dc54cd49bf15e917a609a1654cf367abcc122",
+    "execution_sha256": "b905580a79c77ec78f84dbc54fdf6e724e626aed409d3dc9b05e5ddeea5f6805",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

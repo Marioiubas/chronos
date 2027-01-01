@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "small-report-with-a-worse-result",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "small-report-with-a-worse-result.json",
+      "bytes": 810,
+      "sha256": "1a2285e2022bda68b8670964ebb4a6b7d5e5d73eb27b9ed4b182b501df4b9d2d",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"small-report-with-a-worse-result\",\n  \"model\": \"intelos-control-209ae9f+m3\",\n  \"scenario\": \"report-with-a-worse-result\",\n  \"seed\": 1,\n  \"conditions\": {\n    \"jitter\": 0,\n    \"loss\": 0\n  },\n  \"cluster\": {\n    \"models\": [\n      {\n        \"name\": \"a\"\n      }\n    ]\n  },\n  \"horizon\": 1000,\n  \"workload\": [\n    {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"read\": {\n        \"subject\": \"p\",\n        \"report\": \"r1\",\n        \"commit\": 2,\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 20,\n      \"node\": \"n1\",\n      \"read\": {\n        \"subject\": \"p\",\n        \"report\": \"r1\",\n        \"commit\": 2,\n        \"result\": \"inconclusive\"\n      }\n    }\n  ],\n  \"faults\": [],\n  \"description\": \"The same report comes back with a worse result. The ledger keeps the better one.\"\n}\n"
+    },
+    "runs": 10,
+    "varied": "seed",
+    "model": "intelos-control-f9a021b+m3"
+  },
+  "identity_sha256": "e60de3519d9fae8866e581ff4edf862d26a1a013f257b11faa609d9ecb0f6bba",
+  "results": {
+    "runs": {
+      "expected": 10,
+      "completed": 10,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "small-report-with-a-worse-result-prediction.json",
+        "kind": "prediction",
+        "sha256": "4cbeb882b6376337049368e463b16ca3fabb191b41f12b590af7ebd265318f49",
+        "runs": 10
+      }
+    ]
+  },
+  "results_sha256": "26f1500df4856c735491319dfa5300641ae375fe40944cbffbad566cd7ceed84",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "6c1e421261d1b15be5773e4b2cc0937a703a771a",
+    "tree": "dirty",
+    "sources": "da8bdb4a4b73033fe51e961a50832deb9809264906d60b763f7638257eb0f7f3",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "small-report-with-a-worse-result-prediction.json",
+      "bytes": 5155,
+      "sha256": "4cbeb882b6376337049368e463b16ca3fabb191b41f12b590af7ebd265318f49"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "9a8fcc33dae37b871d92a880079dc54cd49bf15e917a609a1654cf367abcc122",
+    "execution_sha256": "1fac0e3abc687e96ff6d0bcd8dadb0c886e8a6346ccdb678cfe5f0b63bb7fb61",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

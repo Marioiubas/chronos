@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "small-deployment-names-the-wrong-one-before",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "small-deployment-names-the-wrong-one-before.json",
+      "bytes": 1436,
+      "sha256": "b7d8e8f624d5b7a0415ef05a49fdc96a5f09aff8dc1b9e3ae7c6a0861ae455ba",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"small-deployment-names-the-wrong-one-before\",\n  \"model\": \"intelos-control-209ae9f+m3\",\n  \"scenario\": \"deployment-names-the-wrong-one-before\",\n  \"seed\": 1,\n  \"conditions\": {\n    \"jitter\": 0,\n    \"loss\": 0\n  },\n  \"cluster\": {\n    \"models\": [\n      {\n        \"name\": \"a\"\n      },\n      {\n        \"name\": \"b\"\n      },\n      {\n        \"name\": \"c\"\n      }\n    ]\n  },\n  \"horizon\": 1000,\n  \"workload\": [\n    {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"approve\": {}\n    },\n    {\n      \"at\": 20,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"a\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 40,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"b\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 60,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"c\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 80,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"a\"\n      }\n    },\n    {\n      \"at\": 100,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"b\"\n      }\n    },\n    {\n      \"at\": 105,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"c\"\n      }\n    }\n  ],\n  \"faults\": [\n    {\n      \"at\": 1,\n      \"kind\": \"pause\",\n      \"command\": 6,\n      \"before\": \"append\",\n      \"number\": 0,\n      \"ticks\": 30\n    }\n  ],\n  \"description\": \"Two deployments at once. The one that is recorded last names the wrong one before it.\"\n}\n"
+    },
+    "runs": 10,
+    "varied": "seed",
+    "model": "intelos-control-f9a021b+m3"
+  },
+  "identity_sha256": "33a68b07b5a0ba4a3910dab199fe3cb792fd42b2818dae4fc50ade19fd291981",
+  "results": {
+    "runs": {
+      "expected": 10,
+      "completed": 10,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "small-deployment-names-the-wrong-one-before-prediction.json",
+        "kind": "prediction",
+        "sha256": "7d3abefacd241545be7d2de3dbf3f7efd904b9f7947a55c893e6b1a15f680943",
+        "runs": 10
+      }
+    ]
+  },
+  "results_sha256": "572197eb7ebded5bed82b17945bfaccc1516f1c53c68338a3f1e91496c1fdd8c",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "6c1e421261d1b15be5773e4b2cc0937a703a771a",
+    "tree": "dirty",
+    "sources": "da8bdb4a4b73033fe51e961a50832deb9809264906d60b763f7638257eb0f7f3",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "small-deployment-names-the-wrong-one-before-prediction.json",
+      "bytes": 5196,
+      "sha256": "7d3abefacd241545be7d2de3dbf3f7efd904b9f7947a55c893e6b1a15f680943"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "9a8fcc33dae37b871d92a880079dc54cd49bf15e917a609a1654cf367abcc122",
+    "execution_sha256": "a0dc2c2a33c844bbb4cb4d551b88e27d99c1c5af72e7d0e1fbce5a4086bd6b06",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

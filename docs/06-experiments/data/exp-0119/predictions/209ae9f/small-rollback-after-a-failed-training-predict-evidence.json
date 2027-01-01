@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "small-rollback-after-a-failed-training",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "small-rollback-after-a-failed-training.json",
+      "bytes": 1496,
+      "sha256": "07b625e67eec5813c003e10f9c84fadb7f4f0d1d90d2015fc4a9cfa592def7b2",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"small-rollback-after-a-failed-training\",\n  \"model\": \"intelos-control-209ae9f+m3\",\n  \"scenario\": \"rollback-after-a-failed-training\",\n  \"seed\": 1,\n  \"conditions\": {\n    \"jitter\": 0,\n    \"loss\": 0\n  },\n  \"cluster\": {\n    \"models\": [\n      {\n        \"name\": \"a\"\n      },\n      {\n        \"name\": \"f\",\n        \"weights\": \"w1\",\n        \"base\": \"a\"\n      }\n    ]\n  },\n  \"horizon\": 1000,\n  \"workload\": [\n    {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"approve\": {}\n    },\n    {\n      \"at\": 20,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"a\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 40,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"f\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 60,\n      \"node\": \"n1\",\n      \"train\": {\n        \"model\": \"f\",\n        \"weights\": \"w1\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 80,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"f\"\n      }\n    },\n    {\n      \"at\": 100,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"a\"\n      }\n    },\n    {\n      \"at\": 120,\n      \"node\": \"n1\",\n      \"train\": {\n        \"model\": \"f\",\n        \"weights\": \"w1\",\n        \"result\": \"fail\"\n      }\n    },\n    {\n      \"at\": 140,\n      \"node\": \"n1\",\n      \"rollback\": {\n        \"saw\": 6,\n        \"names\": true\n      }\n    }\n  ],\n  \"faults\": [],\n  \"description\": \"A fine-tune was replaced, and its training run failed after that. A rollback brings it back.\"\n}\n"
+    },
+    "runs": 10,
+    "varied": "seed",
+    "model": "intelos-control-209ae9f+m3"
+  },
+  "identity_sha256": "5fcd434ce8fa2178ef24b731cfd4b27cff2ef20d77ddd28f08e474a95f2879e8",
+  "results": {
+    "runs": {
+      "expected": 10,
+      "completed": 10,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 10
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "small-rollback-after-a-failed-training-prediction.json",
+        "kind": "prediction",
+        "sha256": "b48956ca78e3a7408542795ae67dc3d03f3a436666858711afaeebfa81a1b950",
+        "runs": 10
+      }
+    ]
+  },
+  "results_sha256": "7a7ed563706886bd31bb5e7b3286207159ee9f3c92b8b41ee806aafb57e6d2a3",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "6c1e421261d1b15be5773e4b2cc0937a703a771a",
+    "tree": "dirty",
+    "sources": "da8bdb4a4b73033fe51e961a50832deb9809264906d60b763f7638257eb0f7f3",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "small-rollback-after-a-failed-training-prediction.json",
+      "bytes": 5190,
+      "sha256": "b48956ca78e3a7408542795ae67dc3d03f3a436666858711afaeebfa81a1b950"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "9a8fcc33dae37b871d92a880079dc54cd49bf15e917a609a1654cf367abcc122",
+    "execution_sha256": "d95aa25a6c584bb61c731c6dd84badbc2d6f852011ec994a9b50d411562d044f",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

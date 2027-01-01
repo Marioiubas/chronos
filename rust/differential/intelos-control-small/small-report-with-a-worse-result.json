@@ -1,0 +1,43 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "small-report-with-a-worse-result",
+  "model": "intelos-control-209ae9f+m3",
+  "scenario": "report-with-a-worse-result",
+  "seed": 1,
+  "conditions": {
+    "jitter": 0,
+    "loss": 0
+  },
+  "cluster": {
+    "models": [
+      {
+        "name": "a"
+      }
+    ]
+  },
+  "horizon": 1000,
+  "workload": [
+    {
+      "at": 1,
+      "node": "n1",
+      "read": {
+        "subject": "p",
+        "report": "r1",
+        "commit": 2,
+        "result": "pass"
+      }
+    },
+    {
+      "at": 20,
+      "node": "n1",
+      "read": {
+        "subject": "p",
+        "report": "r1",
+        "commit": 2,
+        "result": "inconclusive"
+      }
+    }
+  ],
+  "faults": [],
+  "description": "The same report comes back with a worse result. The ledger keeps the better one."
+}

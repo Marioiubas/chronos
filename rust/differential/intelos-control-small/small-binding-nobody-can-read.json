@@ -1,0 +1,54 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "small-binding-nobody-can-read",
+  "model": "intelos-control-209ae9f+m3",
+  "scenario": "binding-nobody-can-read",
+  "seed": 1,
+  "conditions": {
+    "jitter": 0,
+    "loss": 0
+  },
+  "cluster": {
+    "models": [
+      {
+        "name": "a"
+      }
+    ]
+  },
+  "horizon": 1000,
+  "workload": [
+    {
+      "at": 1,
+      "node": "n1",
+      "envelope": {
+        "source": "bench",
+        "id": "e1",
+        "result": "pass",
+        "subject": "p",
+        "binding": "wrong"
+      }
+    },
+    {
+      "at": 20,
+      "node": "n1",
+      "gate": {}
+    },
+    {
+      "at": 40,
+      "node": "n1",
+      "envelope": {
+        "source": "bench",
+        "id": "e2",
+        "result": "pass",
+        "subject": "p"
+      }
+    },
+    {
+      "at": 60,
+      "node": "n1",
+      "gate": {}
+    }
+  ],
+  "faults": [],
+  "description": "Evidence names what it is for in a way that nobody can read. The gate counts it as a pass."
+}

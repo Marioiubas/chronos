@@ -1,0 +1,88 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "small-deployment-names-the-wrong-one-before",
+  "model": "intelos-control-209ae9f+m3",
+  "scenario": "deployment-names-the-wrong-one-before",
+  "seed": 1,
+  "conditions": {
+    "jitter": 0,
+    "loss": 0
+  },
+  "cluster": {
+    "models": [
+      {
+        "name": "a"
+      },
+      {
+        "name": "b"
+      },
+      {
+        "name": "c"
+      }
+    ]
+  },
+  "horizon": 1000,
+  "workload": [
+    {
+      "at": 1,
+      "node": "n1",
+      "approve": {}
+    },
+    {
+      "at": 20,
+      "node": "n1",
+      "evaluate": {
+        "model": "a",
+        "result": "pass"
+      }
+    },
+    {
+      "at": 40,
+      "node": "n1",
+      "evaluate": {
+        "model": "b",
+        "result": "pass"
+      }
+    },
+    {
+      "at": 60,
+      "node": "n1",
+      "evaluate": {
+        "model": "c",
+        "result": "pass"
+      }
+    },
+    {
+      "at": 80,
+      "node": "n1",
+      "deploy": {
+        "model": "a"
+      }
+    },
+    {
+      "at": 100,
+      "node": "n1",
+      "deploy": {
+        "model": "b"
+      }
+    },
+    {
+      "at": 105,
+      "node": "n1",
+      "deploy": {
+        "model": "c"
+      }
+    }
+  ],
+  "faults": [
+    {
+      "at": 1,
+      "kind": "pause",
+      "command": 6,
+      "before": "append",
+      "number": 0,
+      "ticks": 30
+    }
+  ],
+  "description": "Two deployments at once. The one that is recorded last names the wrong one before it."
+}

@@ -1,0 +1,61 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "small-evidence-from-the-future",
+  "model": "intelos-control-209ae9f+m3",
+  "scenario": "evidence-from-the-future",
+  "seed": 1,
+  "conditions": {
+    "jitter": 0,
+    "loss": 0
+  },
+  "cluster": {
+    "models": [
+      {
+        "name": "a"
+      }
+    ],
+    "max_age": 100
+  },
+  "horizon": 1000,
+  "workload": [
+    {
+      "at": 1,
+      "node": "n1",
+      "evaluate": {
+        "model": "a",
+        "result": "pass"
+      }
+    },
+    {
+      "at": 60,
+      "node": "n1",
+      "gate": {}
+    },
+    {
+      "at": 80,
+      "node": "n1",
+      "evaluate": {
+        "model": "a",
+        "result": "pass"
+      }
+    },
+    {
+      "at": 100,
+      "node": "n1",
+      "gate": {}
+    }
+  ],
+  "faults": [
+    {
+      "at": 1,
+      "kind": "clock",
+      "by": 20000
+    },
+    {
+      "at": 40,
+      "kind": "clock",
+      "by": -20000
+    }
+  ],
+  "description": "The clock was 33 minutes ahead during an evaluation, and is set right. The gate counts it."
+}

@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "small-binding-nobody-can-read",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "small-binding-nobody-can-read.json",
+      "bytes": 978,
+      "sha256": "fcfa399dcdeeceeebd84741a054467f86a4cafd4675b91faa60dbdf17850dd6c",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"small-binding-nobody-can-read\",\n  \"model\": \"intelos-control-209ae9f+m3\",\n  \"scenario\": \"binding-nobody-can-read\",\n  \"seed\": 1,\n  \"conditions\": {\n    \"jitter\": 0,\n    \"loss\": 0\n  },\n  \"cluster\": {\n    \"models\": [\n      {\n        \"name\": \"a\"\n      }\n    ]\n  },\n  \"horizon\": 1000,\n  \"workload\": [\n    {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"envelope\": {\n        \"source\": \"bench\",\n        \"id\": \"e1\",\n        \"result\": \"pass\",\n        \"subject\": \"p\",\n        \"binding\": \"wrong\"\n      }\n    },\n    {\n      \"at\": 20,\n      \"node\": \"n1\",\n      \"gate\": {}\n    },\n    {\n      \"at\": 40,\n      \"node\": \"n1\",\n      \"envelope\": {\n        \"source\": \"bench\",\n        \"id\": \"e2\",\n        \"result\": \"pass\",\n        \"subject\": \"p\"\n      }\n    },\n    {\n      \"at\": 60,\n      \"node\": \"n1\",\n      \"gate\": {}\n    }\n  ],\n  \"faults\": [],\n  \"description\": \"Evidence names what it is for in a way that nobody can read. The gate counts it as a pass.\"\n}\n"
+    },
+    "runs": 10,
+    "varied": "seed",
+    "model": "intelos-control-209ae9f+m3"
+  },
+  "identity_sha256": "95e7a8660924f3e7d9ced2632c57e49d5511278f68451bccd4e99f74d8887d94",
+  "results": {
+    "runs": {
+      "expected": 10,
+      "completed": 10,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 10
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "small-binding-nobody-can-read-prediction.json",
+        "kind": "prediction",
+        "sha256": "649a47253cbaa53fca150f61a04e95a6c5c8de9437a165eb3aa3bca8cbc895f4",
+        "runs": 10
+      }
+    ]
+  },
+  "results_sha256": "9b896c3547ac68fac42609b6630921846615cacbc84d47f8b3a27e9ae7ce848a",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "6c1e421261d1b15be5773e4b2cc0937a703a771a",
+    "tree": "dirty",
+    "sources": "da8bdb4a4b73033fe51e961a50832deb9809264906d60b763f7638257eb0f7f3",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "small-binding-nobody-can-read-prediction.json",
+      "bytes": 5167,
+      "sha256": "649a47253cbaa53fca150f61a04e95a6c5c8de9437a165eb3aa3bca8cbc895f4"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "9a8fcc33dae37b871d92a880079dc54cd49bf15e917a609a1654cf367abcc122",
+    "execution_sha256": "c36c1c9215930b4719e3734e39f5b225be32d847f5f1e0f2254cdec6a4c099dc",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

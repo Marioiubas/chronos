@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "small-promotion-against-other-weights",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "small-promotion-against-other-weights.json",
+      "bytes": 1591,
+      "sha256": "4a0eb720d90440aa05be334dccafc652adb52f8e01f8a1b2527e2f5283072cd4",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"small-promotion-against-other-weights\",\n  \"model\": \"intelos-control-209ae9f+m3\",\n  \"scenario\": \"promotion-against-other-weights\",\n  \"seed\": 1,\n  \"conditions\": {\n    \"jitter\": 0,\n    \"loss\": 0\n  },\n  \"cluster\": {\n    \"models\": [\n      {\n        \"name\": \"a\",\n        \"weights\": \"w1\"\n      },\n      {\n        \"name\": \"b\"\n      }\n    ]\n  },\n  \"horizon\": 1000,\n  \"workload\": [\n    {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"approve\": {}\n    },\n    {\n      \"at\": 20,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"a\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 40,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"b\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 60,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"a\"\n      }\n    },\n    {\n      \"at\": 80,\n      \"node\": \"n1\",\n      \"edit\": {\n        \"models\": [\n          {\n            \"name\": \"a\",\n            \"weights\": \"w2\"\n          },\n          {\n            \"name\": \"b\"\n          }\n        ]\n      }\n    },\n    {\n      \"at\": 100,\n      \"node\": \"n1\",\n      \"approve\": {}\n    },\n    {\n      \"at\": 120,\n      \"node\": \"n1\",\n      \"promote\": {\n        \"model\": \"b\"\n      }\n    },\n    {\n      \"at\": 140,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"a\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 160,\n      \"node\": \"n1\",\n      \"promote\": {\n        \"model\": \"b\"\n      }\n    }\n  ],\n  \"faults\": [],\n  \"description\": \"The model in use has new weights and no evaluation of them. A promotion compares with the old one.\"\n}\n"
+    },
+    "runs": 10,
+    "varied": "seed",
+    "model": "intelos-control-f9a021b+m3"
+  },
+  "identity_sha256": "6fc961f0fb9bffd7339b69ed0baeb2fc9ea126796bf1a246940bbc059768e767",
+  "results": {
+    "runs": {
+      "expected": 10,
+      "completed": 10,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "small-promotion-against-other-weights-prediction.json",
+        "kind": "prediction",
+        "sha256": "9786c8736065baa344a32a16b5c8321dea606bc4a4705a844e5bcfa96d64b4ff",
+        "runs": 10
+      }
+    ]
+  },
+  "results_sha256": "d1202a7c22d6592ddb7839d0ae62ecf011de418464c33ba83a9b03f67a13dc50",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "6c1e421261d1b15be5773e4b2cc0937a703a771a",
+    "tree": "dirty",
+    "sources": "da8bdb4a4b73033fe51e961a50832deb9809264906d60b763f7638257eb0f7f3",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "small-promotion-against-other-weights-prediction.json",
+      "bytes": 5196,
+      "sha256": "9786c8736065baa344a32a16b5c8321dea606bc4a4705a844e5bcfa96d64b4ff"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "9a8fcc33dae37b871d92a880079dc54cd49bf15e917a609a1654cf367abcc122",
+    "execution_sha256": "45a351bd7694778db6746c257a172de72b8fe88608ffafbb0e58fbc6c19e9481",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

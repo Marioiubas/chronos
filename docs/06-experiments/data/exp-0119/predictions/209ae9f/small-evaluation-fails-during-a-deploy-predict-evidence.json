@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "small-evaluation-fails-during-a-deploy",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "small-evaluation-fails-during-a-deploy.json",
+      "bytes": 1249,
+      "sha256": "74a9eb6e7b1924dfd8d3ad3a7b8435c9340b48afe587a289941026762f4064a0",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"small-evaluation-fails-during-a-deploy\",\n  \"model\": \"intelos-control-209ae9f+m3\",\n  \"scenario\": \"evaluation-fails-during-a-deploy\",\n  \"seed\": 1,\n  \"conditions\": {\n    \"jitter\": 0,\n    \"loss\": 0\n  },\n  \"cluster\": {\n    \"models\": [\n      {\n        \"name\": \"a\"\n      }\n    ]\n  },\n  \"horizon\": 1000,\n  \"workload\": [\n    {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"approve\": {}\n    },\n    {\n      \"at\": 20,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"a\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 40,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"a\"\n      }\n    },\n    {\n      \"at\": 45,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"a\",\n        \"result\": \"fail\"\n      }\n    },\n    {\n      \"at\": 100,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"a\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 120,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"a\"\n      }\n    }\n  ],\n  \"faults\": [\n    {\n      \"at\": 1,\n      \"kind\": \"pause\",\n      \"command\": 3,\n      \"before\": \"append\",\n      \"number\": 0,\n      \"ticks\": 30\n    }\n  ],\n  \"description\": \"The model fails an evaluation between the look of a deployment and its record.\"\n}\n"
+    },
+    "runs": 10,
+    "varied": "seed",
+    "model": "intelos-control-209ae9f+m3"
+  },
+  "identity_sha256": "da7c1701bb1e7ed6c76df4bb78817598a3c84444c7951dae0675287136afa3b1",
+  "results": {
+    "runs": {
+      "expected": 10,
+      "completed": 10,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 10
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "small-evaluation-fails-during-a-deploy-prediction.json",
+        "kind": "prediction",
+        "sha256": "ea3c682317e88c6ef75d220fa0a9f1acc3594cca0294ae88b55e230b47f92f21",
+        "runs": 10
+      }
+    ]
+  },
+  "results_sha256": "6c2308b6edf5c5781af0f5c3f92ca7b2344d6873ce832f59aef65bb668542b6f",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "6c1e421261d1b15be5773e4b2cc0937a703a771a",
+    "tree": "dirty",
+    "sources": "da8bdb4a4b73033fe51e961a50832deb9809264906d60b763f7638257eb0f7f3",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "small-evaluation-fails-during-a-deploy-prediction.json",
+      "bytes": 5185,
+      "sha256": "ea3c682317e88c6ef75d220fa0a9f1acc3594cca0294ae88b55e230b47f92f21"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "9a8fcc33dae37b871d92a880079dc54cd49bf15e917a609a1654cf367abcc122",
+    "execution_sha256": "e4e03ca0af9f7061c978f01ec70293118d0f957b8207edee921a47be463f9ee7",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "small-evidence-from-the-future",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "small-evidence-from-the-future.json",
+      "bytes": 1017,
+      "sha256": "d6fbfd12594bff2ca7e483e237c2b73d8f2f14876b543665ec3a43cdcb991c30",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"small-evidence-from-the-future\",\n  \"model\": \"intelos-control-209ae9f+m3\",\n  \"scenario\": \"evidence-from-the-future\",\n  \"seed\": 1,\n  \"conditions\": {\n    \"jitter\": 0,\n    \"loss\": 0\n  },\n  \"cluster\": {\n    \"models\": [\n      {\n        \"name\": \"a\"\n      }\n    ],\n    \"max_age\": 100\n  },\n  \"horizon\": 1000,\n  \"workload\": [\n    {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"a\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 60,\n      \"node\": \"n1\",\n      \"gate\": {}\n    },\n    {\n      \"at\": 80,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"a\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 100,\n      \"node\": \"n1\",\n      \"gate\": {}\n    }\n  ],\n  \"faults\": [\n    {\n      \"at\": 1,\n      \"kind\": \"clock\",\n      \"by\": 20000\n    },\n    {\n      \"at\": 40,\n      \"kind\": \"clock\",\n      \"by\": -20000\n    }\n  ],\n  \"description\": \"The clock was 33 minutes ahead during an evaluation, and is set right. The gate counts it.\"\n}\n"
+    },
+    "runs": 10,
+    "varied": "seed",
+    "model": "intelos-control-209ae9f+m3"
+  },
+  "identity_sha256": "73c77cd8a4bb3dabf93dd0a53ee005eb8133a8287cee4d24b012ee4af01f3277",
+  "results": {
+    "runs": {
+      "expected": 10,
+      "completed": 10,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 10
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "small-evidence-from-the-future-prediction.json",
+        "kind": "prediction",
+        "sha256": "1c3ba7797a21a5779198d5f8f2cd52f32746fecf81b635083cddf2debe3fa91d",
+        "runs": 10
+      }
+    ]
+  },
+  "results_sha256": "df36e6bc5c7952f11e79da26b0e4aff4a7151018ea1040b985f793475a13a84b",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "6c1e421261d1b15be5773e4b2cc0937a703a771a",
+    "tree": "dirty",
+    "sources": "da8bdb4a4b73033fe51e961a50832deb9809264906d60b763f7638257eb0f7f3",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "small-evidence-from-the-future-prediction.json",
+      "bytes": 5169,
+      "sha256": "1c3ba7797a21a5779198d5f8f2cd52f32746fecf81b635083cddf2debe3fa91d"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "9a8fcc33dae37b871d92a880079dc54cd49bf15e917a609a1654cf367abcc122",
+    "execution_sha256": "117acfbc3cb4585e26c21e489e22c93a78dfdf135b73aebd7bfab7843a321639",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

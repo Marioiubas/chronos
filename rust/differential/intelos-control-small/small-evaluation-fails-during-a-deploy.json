@@ -1,0 +1,75 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "small-evaluation-fails-during-a-deploy",
+  "model": "intelos-control-209ae9f+m3",
+  "scenario": "evaluation-fails-during-a-deploy",
+  "seed": 1,
+  "conditions": {
+    "jitter": 0,
+    "loss": 0
+  },
+  "cluster": {
+    "models": [
+      {
+        "name": "a"
+      }
+    ]
+  },
+  "horizon": 1000,
+  "workload": [
+    {
+      "at": 1,
+      "node": "n1",
+      "approve": {}
+    },
+    {
+      "at": 20,
+      "node": "n1",
+      "evaluate": {
+        "model": "a",
+        "result": "pass"
+      }
+    },
+    {
+      "at": 40,
+      "node": "n1",
+      "deploy": {
+        "model": "a"
+      }
+    },
+    {
+      "at": 45,
+      "node": "n1",
+      "evaluate": {
+        "model": "a",
+        "result": "fail"
+      }
+    },
+    {
+      "at": 100,
+      "node": "n1",
+      "evaluate": {
+        "model": "a",
+        "result": "pass"
+      }
+    },
+    {
+      "at": 120,
+      "node": "n1",
+      "deploy": {
+        "model": "a"
+      }
+    }
+  ],
+  "faults": [
+    {
+      "at": 1,
+      "kind": "pause",
+      "command": 3,
+      "before": "append",
+      "number": 0,
+      "ticks": 30
+    }
+  ],
+  "description": "The model fails an evaluation between the look of a deployment and its record."
+}

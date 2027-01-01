@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "small-answer-without-a-record",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "small-answer-without-a-record.json",
+      "bytes": 1090,
+      "sha256": "bd70b556571ed0518b6cdb190ba129e68e3d4d11c2e3b4ae035fd627a46e28fd",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"small-answer-without-a-record\",\n  \"model\": \"intelos-control-209ae9f+m3\",\n  \"scenario\": \"answer-without-a-record\",\n  \"seed\": 1,\n  \"conditions\": {\n    \"jitter\": 0,\n    \"loss\": 0\n  },\n  \"cluster\": {\n    \"models\": [\n      {\n        \"name\": \"a\"\n      }\n    ]\n  },\n  \"horizon\": 1000,\n  \"workload\": [\n    {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"approve\": {}\n    },\n    {\n      \"at\": 20,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"a\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 40,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"a\"\n      }\n    },\n    {\n      \"at\": 60,\n      \"node\": \"n1\",\n      \"serve\": {}\n    },\n    {\n      \"at\": 160,\n      \"node\": \"n1\",\n      \"ask\": {\n        \"model\": \"x\"\n      }\n    },\n    {\n      \"at\": 500,\n      \"node\": \"n1\",\n      \"ask\": {\n        \"model\": \"x\"\n      }\n    }\n  ],\n  \"faults\": [\n    {\n      \"at\": 120,\n      \"kind\": \"unwritable\",\n      \"until\": 400\n    }\n  ],\n  \"description\": \"The ledger cannot be written. A request is sent and answered, and nothing records it.\"\n}\n"
+    },
+    "runs": 10,
+    "varied": "seed",
+    "model": "intelos-control-209ae9f+m3"
+  },
+  "identity_sha256": "ccb7a9b9d6826639cb8040d498a0c15240b0ff868f7c23a43b54676c655bde55",
+  "results": {
+    "runs": {
+      "expected": 10,
+      "completed": 10,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 10
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "small-answer-without-a-record-prediction.json",
+        "kind": "prediction",
+        "sha256": "dfdf88954ceb6517fafe13eb6e3433c7f25ef4f2689339cc3801d2aff8f9a505",
+        "runs": 10
+      }
+    ]
+  },
+  "results_sha256": "27c897ea59440ab1b0be570c2bdc117b26f86fd44c53d9a7ecb2ca17015a433c",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "6c1e421261d1b15be5773e4b2cc0937a703a771a",
+    "tree": "dirty",
+    "sources": "da8bdb4a4b73033fe51e961a50832deb9809264906d60b763f7638257eb0f7f3",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "small-answer-without-a-record-prediction.json",
+      "bytes": 5136,
+      "sha256": "dfdf88954ceb6517fafe13eb6e3433c7f25ef4f2689339cc3801d2aff8f9a505"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "9a8fcc33dae37b871d92a880079dc54cd49bf15e917a609a1654cf367abcc122",
+    "execution_sha256": "e51f07c2791d1591b1175ca684b1f407f364e3e5fc0b0153ce6a1364f5bc8b28",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}
