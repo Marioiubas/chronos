@@ -60,7 +60,7 @@ pub const LIMITATIONS: [&str; 15] = [
     "What an evaluation, a training run, a comparison or another tool finds is given in the file, and so is whether a record satisfies the contract for simulations.",
     "There is one task. Not modeled: data classes and locations, prices and qualities (the first name wins), requests that stream, errors of a model, the health page, signed policies, and a policy without require_evaluation.",
     "At 209ae9f a rollback cannot say which deployment it undoes. There names is what the operator means, and the program is not told.",
-    "A training run writes one record here. The real one may write a second one of NeuralSurgeon's before it, which a gate counts too; a kill between the two is not modeled. Two runs of a model are taken to have one name there: under another name the record of the first one stays, and a gate without requirements goes on counting it.",
+    ONE_RECORD,
     "w12 has nothing to look at where no request is sent while the ledger cannot be written, as at f9a021b. w18 is silent if the deployment that an operator saw was not recorded.",
     "A ledger that can be neither read nor written is refused as one that cannot be read; the real gateway may name the other reason.",
     "The checks look for a yes that should have been a no. Only w9 looks for the reverse, a gate that a simulation makes fail. The checks and the model come from one reading of the source: what it got wrong is wrong in both.",
@@ -71,12 +71,19 @@ pub const LIMITATIONS: [&str; 15] = [
     "A not_exercised check had nothing to examine in this run; it is not a pass. A hypothesis is reported but does not decide the verdict.",
 ];
 
+/// True of the first two revisions only. The third one has both records and was left with this text.
+const ONE_RECORD: &str = "A training run writes one record here. The real one may write a second one of NeuralSurgeon's before it, which a gate counts too; a kill between the two is not modeled. Two runs of a model are taken to have one name there: under another name the record of the first one stays, and a gate without requirements goes on counting it.";
+const TWO_RECORDS: &str = "A training run may write two records, NeuralSurgeon's before its own, and can end between the two. What is left then is not counted in records, and w11 does not look at it. Two runs of a model are taken to have one name there: under another name the record of the first one stays, and a gate without requirements goes on counting it.";
+const HELD_ANSWER: &str = "A request to the control API that waits for another one starts when that one has answered. Where a fault holds the answer up, this is what the harness makes of it: it stops the thread that would go on with the waiting one. A slow client does not stop it.";
+
 fn limitations(version: Version) -> Vec<&'static str> {
     let of_this = |&one: &&'static str| match one {
         RECORD_TIME if version.dates_as_read() => RECORD_TIME_AS_READ,
+        ONE_RECORD if version.answers_apart() => TWO_RECORDS,
         other => other,
     };
-    LIMITATIONS.iter().map(of_this).collect()
+    let held = version.answers_apart().then_some(HELD_ANSWER);
+    LIMITATIONS.iter().map(of_this).chain(held).collect()
 }
 
 /// Right before which step of which command. `number` counts how often the command reaches that step, from 0.

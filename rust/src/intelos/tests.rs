@@ -225,7 +225,7 @@ fn the_model_answers_as_the_real_programs_did() {
             compared += 1;
         }
     }
-    assert_eq!((compared, left_out), (1270, 20));
+    assert_eq!((compared, left_out), (1680, 40));
 }
 
 const REAL_CODES: &str =
@@ -284,7 +284,7 @@ fn the_model_ends_as_the_real_programs_did() {
             compared += 1;
         }
     }
-    assert_eq!((compared, left_out), (1754, 46));
+    assert_eq!((compared, left_out), (2308, 92));
 }
 
 const REAL_AGES: &str =
@@ -323,7 +323,7 @@ fn the_corrected_model_dates_records_as_the_real_programs_do() {
         }
     }
     // The 99 that EXP-0116 counts, but for one in which only the number of attempts differs.
-    assert_eq!((compared, wrong), (620, 98));
+    assert_eq!((compared, wrong), (930, 98));
 }
 
 fn steps_of(version: Version) -> impl Iterator<Item = Step> {
@@ -370,6 +370,8 @@ fn a_kill_and_a_pause_at_every_step() {
         (Version::RepairedM2, vec!["w18"]),
         (Version::FoundM3, vec!["w14", "w17", "w18", "w2", "w8"]),
         (Version::RepairedM3, vec!["w18"]),
+        (Version::FoundM4, vec!["w14", "w17", "w18", "w2", "w8"]),
+        (Version::RepairedM4, vec!["w18"]),
     ] {
         let mut seen = Seen::default();
         for name in [
@@ -606,6 +608,13 @@ fn random_runs() {
             ],
         ),
         (Version::RepairedM3, vec!["w1", "w13", "w18"]),
+        (
+            Version::FoundM4,
+            vec![
+                "w1", "w12", "w13", "w14", "w15", "w17", "w18", "w2", "w3", "w5", "w6", "w7", "w8",
+            ],
+        ),
+        (Version::RepairedM4, vec!["w1", "w13", "w18"]),
     ] {
         let mut seen = Seen::default();
         for seed in 0..10_000 {

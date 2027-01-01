@@ -522,6 +522,54 @@ fn who_comes_first_to_the_control_api_is_served_first() {
     }
 }
 
+/// The one prediction of the campaign that was not met (EXP-0118): a change is made, and its answer is held up. A request
+/// that comes then goes in at once. One that was waiting already is let in when the one right before it has answered, and
+/// an older answer that is still held up has nothing to do with it.
+#[test]
+fn the_control_api_is_free_before_the_answer_is_out() {
+    let of = |version, work: &[&str], faults: &str| -> Vec<(u64, i64)> {
+        let run = case(version, None, work, faults);
+        let said = |e: &TraceEvent<super::Control>| match e {
+            TraceEvent::Observed(at, _, Note::Said { command, .. }) => {
+                Some((*command, at.ticks() as i64))
+            }
+            _ => None,
+        };
+        let all: Vec<(u64, i64)> = run.network.trace().iter().filter_map(said).collect();
+        all.into_iter().filter(|(c, _)| *c > 3).collect()
+    };
+    let begin = [
+        APPROVE,
+        A_PASSES,
+        B_PASSES,
+        r#"61 "deploy":{"model":"b","via":"api"}"#,
+    ];
+    let held = r#"{"at":1,"kind":"pause","command":4,"before":"say","ticks":90}"#;
+    let later = [
+        r#"81 "deploy":{"model":"a","via":"api"}"#,
+        r#"84 "deploy":{"model":"b","via":"api"}"#,
+    ];
+    let late = [&begin[..], &later[..]].concat();
+    // At the older commit each of these deployments takes one step less.
+    assert_eq!(
+        of(Version::RepairedM4, &late, held),
+        [(5, 91), (6, 101), (4, 161)]
+    );
+    assert_eq!(
+        of(Version::FoundM4, &late, held),
+        [(5, 90), (6, 99), (4, 160)]
+    );
+    assert_eq!(
+        of(Version::RepairedM3, &late, held),
+        [(4, 161), (5, 170), (6, 180)]
+    );
+    // It waits since 64, while command 4 still works.
+    let early = [&begin[..], &[r#"63 "deploy":{"model":"a","via":"api"}"#]].concat();
+    for version in [Version::RepairedM3, Version::RepairedM4] {
+        assert_eq!(of(version, &early, held), [(4, 161), (5, 170)]);
+    }
+}
+
 /// `trained-again-and-a-gate`: NeuralSurgeon's record of a failed training stays the newest of its run.
 #[test]
 fn a_second_training_does_not_replace_the_record_of_the_first() {

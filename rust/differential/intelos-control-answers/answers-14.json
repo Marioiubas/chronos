@@ -1,0 +1,97 @@
+{
+ "schema": "chronos-scenario/1",
+ "name": "answers-14",
+ "model": "intelos-control-f9a021b+m4",
+ "scenario": "answers-14",
+ "seed": 1,
+ "conditions": {
+  "jitter": 0,
+  "loss": 0
+ },
+ "cluster": {
+  "models": [
+   {
+    "name": "a"
+   },
+   {
+    "name": "b"
+   }
+  ]
+ },
+ "horizon": 2000,
+ "workload": [
+  {
+   "at": 1,
+   "node": "n1",
+   "approve": {}
+  },
+  {
+   "at": 21,
+   "node": "n1",
+   "evaluate": {
+    "model": "a",
+    "result": "pass"
+   }
+  },
+  {
+   "at": 41,
+   "node": "n1",
+   "evaluate": {
+    "model": "b",
+    "result": "pass"
+   }
+  },
+  {
+   "at": 61,
+   "node": "n1",
+   "deploy": {
+    "model": "b"
+   }
+  },
+  {
+   "at": 81,
+   "node": "n1",
+   "deploy": {
+    "model": "b",
+    "alias": "y",
+    "via": "api"
+   }
+  },
+  {
+   "at": 101,
+   "node": "n1",
+   "deploy": {
+    "model": "b",
+    "alias": "y",
+    "via": "api"
+   }
+  },
+  {
+   "at": 102,
+   "node": "n1",
+   "deploy": {
+    "model": "a",
+    "via": "api"
+   }
+  },
+  {
+   "at": 109,
+   "node": "n1",
+   "deploy": {
+    "model": "b",
+    "via": "api"
+   }
+  }
+ ],
+ "faults": [
+  {
+   "at": 1,
+   "kind": "pause",
+   "command": 6,
+   "before": "say",
+   "number": 0,
+   "ticks": 15
+  }
+ ],
+ "description": "Requests to the control API at once, some answers held up. Drawn by answers.py.txt of EXP-0119."
+}

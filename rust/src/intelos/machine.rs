@@ -263,6 +263,11 @@ impl Machine {
             Then::Done => return Ok(()),
             Then::Wait => context.start_timer(&timer(command), 1)?,
             Then::Go(step) => {
+                // One that waits already gets the lock, and starts only after this answer.
+                let apart = self.version.answers_apart() && self.queue.is_empty();
+                if apart && step == Step::Say && self.changing == Some(command) {
+                    self.changing = None;
+                }
                 task.step = step;
                 task.arrived = false;
                 task.came = Some(context.now()?.ticks() as i64 + self.ahead);

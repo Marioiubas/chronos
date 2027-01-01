@@ -65,16 +65,21 @@ pub enum Version {
     /// Model revision 3 of each: what the review of the campaign's first predictions found ([`Version::reviewed`]).
     FoundM3,
     RepairedM3,
+    /// Model revision 4 of each: what the campaign's one unmet prediction showed ([`Version::answers_apart`]).
+    FoundM4,
+    RepairedM4,
 }
 
 impl Version {
-    pub const ALL: [Version; 6] = [
+    pub const ALL: [Version; 8] = [
         Version::Found,
         Version::Repaired,
         Version::FoundM2,
         Version::RepairedM2,
         Version::FoundM3,
         Version::RepairedM3,
+        Version::FoundM4,
+        Version::RepairedM4,
     ];
 
     /// Its name in a `chronos-scenario/1` file.
@@ -86,16 +91,18 @@ impl Version {
             Version::RepairedM2 => "intelos-control-f9a021b+m2",
             Version::FoundM3 => "intelos-control-209ae9f+m3",
             Version::RepairedM3 => "intelos-control-f9a021b+m3",
+            Version::FoundM4 => "intelos-control-209ae9f+m4",
+            Version::RepairedM4 => "intelos-control-f9a021b+m4",
         }
     }
 
     /// The source it was read from: a campaign research pin, never an acceptance pin.
     pub fn source(self) -> &'static str {
         match self {
-            Version::Found | Version::FoundM2 | Version::FoundM3 => {
+            Version::Found | Version::FoundM2 | Version::FoundM3 | Version::FoundM4 => {
                 "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)"
             }
-            Version::Repaired | Version::RepairedM2 | Version::RepairedM3 => {
+            Version::Repaired | Version::RepairedM2 | Version::RepairedM3 | Version::RepairedM4 => {
                 "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)"
             }
         }
@@ -108,7 +115,7 @@ impl Version {
     pub fn repaired(self) -> bool {
         matches!(
             self,
-            Version::Repaired | Version::RepairedM2 | Version::RepairedM3
+            Version::Repaired | Version::RepairedM2 | Version::RepairedM3 | Version::RepairedM4
         )
     }
 
@@ -128,7 +135,16 @@ impl Version {
     /// - NeuralSurgeon's own record of a training run is in the ledger, right before the one that counts.
     /// - A deployment that a rollback names is looked up when the rollback is started.
     pub fn reviewed(self) -> bool {
-        matches!(self, Version::FoundM3 | Version::RepairedM3)
+        matches!(self, Version::FoundM3 | Version::RepairedM3) || self.answers_apart()
+    }
+
+    /// The control API makes one change at a time. Its lock is free when the change is made, before the answer is sent
+    /// (`write_lock` in `src/api.rs`), so a request that comes then goes in at once. One that was waiting already is woken
+    /// by the thread that is about to send that answer, and runs there after it: at once in use, and only when the answer
+    /// is out where the harness holds that thread. The models before let both wait for the answer. The campaign found it:
+    /// EXP-0118.
+    pub fn answers_apart(self) -> bool {
+        matches!(self, Version::FoundM4 | Version::RepairedM4)
     }
 
     pub fn has_step(self, step: Step) -> bool {

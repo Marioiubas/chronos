@@ -1,0 +1,81 @@
+{
+ "schema": "chronos-scenario/1",
+ "name": "review-api-answer-held-2",
+ "description": "A reviewer's schedule: as the first, but the second request already waits when the first one records.",
+ "model": "intelos-control-f9a021b+m3",
+ "scenario": "review-api-answer-held-2",
+ "seed": 1,
+ "conditions": {
+  "jitter": 0,
+  "loss": 0
+ },
+ "cluster": {
+  "models": [
+   {
+    "name": "a"
+   },
+   {
+    "name": "b"
+   }
+  ]
+ },
+ "horizon": 2000,
+ "workload": [
+  {
+   "at": 1,
+   "node": "n1",
+   "approve": {}
+  },
+  {
+   "at": 21,
+   "node": "n1",
+   "evaluate": {
+    "model": "a",
+    "result": "pass"
+   }
+  },
+  {
+   "at": 41,
+   "node": "n1",
+   "deploy": {
+    "model": "a",
+    "via": "api"
+   }
+  },
+  {
+   "at": 61,
+   "node": "n1",
+   "deploy": {
+    "model": "a",
+    "alias": "y",
+    "via": "api"
+   }
+  },
+  {
+   "at": 91,
+   "node": "n1",
+   "evaluate": {
+    "model": "a",
+    "result": "fail"
+   }
+  }
+ ],
+ "faults": [
+  {
+   "at": 1,
+   "kind": "pause",
+   "command": 3,
+   "before": "append",
+   "number": 0,
+   "ticks": 25
+  },
+  {
+   "at": 1,
+   "kind": "pause",
+   "command": 3,
+   "before": "say",
+   "number": 0,
+   "ticks": 80
+  }
+ ]
+}

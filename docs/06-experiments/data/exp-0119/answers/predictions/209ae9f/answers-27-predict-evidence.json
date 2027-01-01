@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "answers-27",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "answers-27.json",
+      "bytes": 1273,
+      "sha256": "a3bca3e01ac0c518c94f7af81d4f15408e4154760009327399a59adbeb3c7c08",
+      "text": "{\n \"schema\": \"chronos-scenario/1\",\n \"name\": \"answers-27\",\n \"model\": \"intelos-control-f9a021b+m4\",\n \"scenario\": \"answers-27\",\n \"seed\": 1,\n \"conditions\": {\n  \"jitter\": 0,\n  \"loss\": 0\n },\n \"cluster\": {\n  \"models\": [\n   {\n    \"name\": \"a\"\n   },\n   {\n    \"name\": \"b\"\n   }\n  ]\n },\n \"horizon\": 2000,\n \"workload\": [\n  {\n   \"at\": 1,\n   \"node\": \"n1\",\n   \"approve\": {}\n  },\n  {\n   \"at\": 21,\n   \"node\": \"n1\",\n   \"evaluate\": {\n    \"model\": \"a\",\n    \"result\": \"pass\"\n   }\n  },\n  {\n   \"at\": 41,\n   \"node\": \"n1\",\n   \"evaluate\": {\n    \"model\": \"b\",\n    \"result\": \"pass\"\n   }\n  },\n  {\n   \"at\": 61,\n   \"node\": \"n1\",\n   \"deploy\": {\n    \"model\": \"b\"\n   }\n  },\n  {\n   \"at\": 81,\n   \"node\": \"n1\",\n   \"deploy\": {\n    \"model\": \"b\",\n    \"alias\": \"y\",\n    \"via\": \"api\"\n   }\n  },\n  {\n   \"at\": 93,\n   \"node\": \"n1\",\n   \"deploy\": {\n    \"model\": \"b\",\n    \"via\": \"api\"\n   }\n  },\n  {\n   \"at\": 95,\n   \"node\": \"n1\",\n   \"deploy\": {\n    \"model\": \"b\",\n    \"via\": \"api\"\n   }\n  }\n ],\n \"faults\": [\n  {\n   \"at\": 1,\n   \"kind\": \"pause\",\n   \"command\": 5,\n   \"before\": \"say\",\n   \"number\": 0,\n   \"ticks\": 30\n  },\n  {\n   \"at\": 1,\n   \"kind\": \"kill\",\n   \"command\": 7,\n   \"before\": \"say\",\n   \"number\": 0\n  }\n ],\n \"description\": \"Requests to the control API at once, some answers held up. Drawn by answers.py.txt of EXP-0119.\"\n}"
+    },
+    "runs": 10,
+    "varied": "seed",
+    "model": "intelos-control-209ae9f+m4"
+  },
+  "identity_sha256": "a8805f1be1e50d7fd4c12650fc992f44ad66eb2581f2a6d237c8cfad2a6bf62e",
+  "results": {
+    "runs": {
+      "expected": 10,
+      "completed": 10,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "answers-27-prediction.json",
+        "kind": "prediction",
+        "sha256": "40e17eb6ad8f7e28854be341f2e70aad7003ff215d2718929ab8e16440e8991b",
+        "runs": 10
+      }
+    ]
+  },
+  "results_sha256": "4af75704cd06b85245d5ba50600187c3719a28bcaf22396e34303c28525dc039",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "c3f3f73b96fa1f2056bdab1fd3839a8773e8c06b",
+    "tree": "dirty",
+    "sources": "e06ee0918de09bbe37a80c96eb4e39ebc9846b0caa76b5e1d55aecf183ce4220",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "answers-27-prediction.json",
+      "bytes": 5135,
+      "sha256": "40e17eb6ad8f7e28854be341f2e70aad7003ff215d2718929ab8e16440e8991b"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "bffe2c060f6f5f7b3ef0f93af79a67e8180cf4b6203e91c6eb250dd4b3cbccd2",
+    "execution_sha256": "445c4897c54f0e8b51fb5717a81e09b6c956aa03acddbcd6d716c3d8391f0c75",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

@@ -1,0 +1,41 @@
+"""Draws the 36 schedules answers-01 to answers-36 (EXP-0119): several requests to the control API at once, with answers that
+are held up. Written before any of them ran. 18 are schedules in which the models +m3 and +m4 come to different ends at
+f9a021b, 18 are not. Usage: answers.py CHRONOS OUT"""
+import json, os, random, subprocess, sys
+CHRONOS, OUT = sys.argv[1:3]
+draw = random.Random(20270101)
+def cmd(at, **what): return {"at": at, "node": "n1", **what}
+def drawn():
+    w = [cmd(1, approve={}), cmd(21, evaluate={"model": "a", "result": "pass"}), cmd(41, evaluate={"model": "b", "result": "pass"}),
+         cmd(61, deploy={"model": "b"})]
+    t = 81
+    for _ in range(draw.choice([3, 4, 5])):
+        if draw.random() < 0.6:
+            what = {"deploy": {"model": draw.choice("ab"), **({"alias": "y"} if draw.random() < 0.25 else {}), "via": "api"}}
+        else:
+            what = {"rollback": {**({"names": True} if draw.random() < 0.4 else {}), "via": "api"}}
+        w.append(cmd(t, **what)); t += draw.choice([1, 2, 4, 7, 12, 20])
+    later = range(5, len(w) + 1); faults = []
+    for c in draw.sample(later, draw.choice([1, 2, 2])):
+        faults.append({"at": 1, "kind": "pause", "command": c, "before": draw.choice(["say", "say", "say", "append", "read-evaluations"]),
+                       "number": 0, "ticks": draw.choice([6, 15, 30, 60, 90])})
+    if draw.random() < 0.25:
+        faults.append({"at": 1, "kind": "kill", "command": draw.choice(later), "before": draw.choice(["say", "append"]), "number": 0})
+    return w, faults
+def end(path, model):
+    d = f"{OUT}/tmp"; os.makedirs(d, exist_ok=True)
+    r = subprocess.run([CHRONOS, "predict", path, d, "runs=1", "model=" + model], capture_output=True, text=True)
+    if r.returncode: return None
+    return json.load(open(f"{d}/{os.path.basename(path)[:-5]}-prediction.json"))["outcomes"][0]["outcome"]
+want, n, tried = {True: 18, False: 18}, 0, 0
+while any(want.values()):
+    w, faults = drawn(); tried += 1
+    name = f"answers-{n + 1:02}"; path = f"{OUT}/{name}.json"
+    s = {"schema": "chronos-scenario/1", "name": name, "model": "intelos-control-f9a021b+m4", "scenario": name, "seed": 1,
+         "conditions": {"jitter": 0, "loss": 0}, "cluster": {"models": [{"name": "a"}, {"name": "b"}]}, "horizon": 2000,
+         "workload": w, "faults": faults, "description": "Requests to the control API at once, some answers held up. Drawn by answers.py.txt of EXP-0119."}
+    json.dump(s, open(path, "w"), indent=1); ends = [end(path, f"intelos-control-f9a021b+{m}") for m in ("m3", "m4")]
+    differs = ends[0] != ends[1]
+    if None in ends or not want[differs]: os.remove(path); continue
+    want[differs] -= 1; n += 1
+print(n, "of", tried, "drawn")
