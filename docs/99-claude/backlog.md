@@ -623,8 +623,10 @@ plans record.
           - [x] W3: 617 scenarios and 1,204 predictions, committed before any run, with corrected models `+m3` and a corrected harness ([EXP-0117](../06-experiments/EXP-0117-intelligenceos-control-predictions.md), [AI review](../06-experiments/ai-review-intelligenceos-predictions.md)).
           - [ ] For IntelligenceOS's maintainer: without `max_age` an evaluation from the future counts, although `ARCHITECTURE.md` and `INTEGRATION_SPEC.md` promise otherwise without that condition (EXP-0117).
           - [x] W4: 12,040 runs on the real program; 616 of 617 scenarios as predicted ([EXP-0118](../06-experiments/EXP-0118-intelligenceos-control-runs.md)).
-          - [ ] W5, on the owner's word: an independent AI review of the runs, the triage of `chains-from-the-api-11`, small counterexamples, and the report to the maintainer.
-          - [ ] Before the model of IntelligenceOS is used again: a fourth revision (`+m4`) whose control API takes the next request before the answer to the one before is out, and the same rule in the harness (EXP-0118).
+          - [x] W5: an [AI review](../06-experiments/ai-review-intelligenceos-runs.md) of the runs, the triage, `IO-1` to `IO-11`, and the [report](../06-experiments/intelligenceos-campaign-report.md) ([EXP-0119](../06-experiments/EXP-0119-intelligenceos-campaign-triage.md)).
+          - [ ] The owner pastes the report. IntelligenceOS's maintainer decides about two gaps and three questions. A repair gets a new model.
+          - [x] A fourth revision of the model (`+m4`), whose control API takes the next request before the answer to the one before is out, and the harness with the same rule (EXP-0119).
+          - [ ] On the owner's word: checks that compare what a record says with what was done: the model of a request, the policy of a deployment, the health page, an error of the model server. They are new checks, with new predictions (finding 4 of the review).
         - [ ] On the owner's word: in the comparison, count a predicted measurement that is missing, and a check that is `not_observable`, as a gap. The review of the NeuralSurgeon runs found that both are passed over in silence. It concerns every campaign, so an addition to ADR-0074 comes first.
         - [ ] The owner decides whether the Chronos repository stays public.
         - [ ] CodeProof says that 1.0.0-rc.8 repairs the four log faults of EXP-0077. Not tested here. On the owner's word: a new model, predictions and runs at rc.8 or later. The rc.5 model stays as it is.

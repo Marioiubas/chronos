@@ -1,0 +1,76 @@
+{
+  "schema": "chronos-corpus/2",
+  "finding": "IO-8",
+  "title": "An evaluation on a part of the data allows a deployment",
+  "kind": 4,
+  "scenario": {
+    "file": "../differential/intelos-control-small/small-evaluated-on-a-part.json",
+    "sha256": "e53bf92353d7f7d8bb5af3baf98aede1d615b8378eb03c4b01d67aff405aca14"
+  },
+  "affected": {
+    "model": "intelos-control-209ae9f+m3",
+    "revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
+    "fix_commit": "none",
+    "check": "w15-a-part-is-not-enough"
+  },
+  "fixed": {
+    "model": "intelos-control-f9a021b+m3",
+    "revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
+    "fix_commit": "763883e26bed39a7af28372f19205605b04f5261b9b2adbf150bf7462b7edc0d",
+    "check": "w15-a-part-is-not-enough"
+  },
+  "real_runs": [
+    {
+      "version": "0.1.0",
+      "revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
+      "check": "w15-a-part-is-not-enough",
+      "result": "fail",
+      "runs": 10,
+      "evidence_class": "implementation test (IntelligenceOS, local host)",
+      "host": "linux x86_64",
+      "binary_sha256": "3466dd9e58dff9df9e9c145c480af2901b291f0baa77d23ef837770aca77c7d1",
+      "archive_sha256": "12d7198d22e791f95fbe0f6fdbeb6e60a74d547d927c9e8510ebba89d7ffb67b",
+      "harness_revision": "5d3a7eae13e5476dc5bb687b55e172185e6f309d71a74c53d76ece64584fb5cb",
+      "scenario_sha256": "e53bf92353d7f7d8bb5af3baf98aede1d615b8378eb03c4b01d67aff405aca14",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0119/differentials/209ae9f/small-evaluated-on-a-part-differential.json",
+        "sha256": "835c56816efbea13dd58376955b671e48457a04c5ce4cc9b0f42e1cc5ade0d16"
+      }
+    },
+    {
+      "version": "0.1.0",
+      "revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
+      "check": "w15-a-part-is-not-enough",
+      "result": "pass",
+      "runs": 10,
+      "evidence_class": "implementation test (IntelligenceOS, local host)",
+      "host": "linux x86_64",
+      "binary_sha256": "6077ed6a48ca740778dd16cfb5661f45b44c6364f16818b6469284a01e8578da",
+      "archive_sha256": "5b9f455dcb780bd8de67254bb0195ea20248c5cfff1a200e2474f08f462f9af5",
+      "harness_revision": "5d3a7eae13e5476dc5bb687b55e172185e6f309d71a74c53d76ece64584fb5cb",
+      "scenario_sha256": "e53bf92353d7f7d8bb5af3baf98aede1d615b8378eb03c4b01d67aff405aca14",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0119/differentials/f9a021b/small-evaluated-on-a-part-differential.json",
+        "sha256": "16f62dd6a571089d48f9f89160935c4f31997a140a324a4b3aad6ea1a62b0207"
+      }
+    }
+  ],
+  "upstream_tests": [
+    {
+      "revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
+      "file": "tests/evidence_decisions.rs",
+      "test": "t8_an_evaluation_of_a_part_of_the_data_does_not_deploy"
+    }
+  ],
+  "records": [
+    "../../docs/05-decisions/0076-intelligenceos-control-campaign.md",
+    "../../docs/06-experiments/EXP-0118-intelligenceos-control-runs.md",
+    "../../docs/06-experiments/EXP-0119-intelligenceos-campaign-triage.md"
+  ],
+  "limitations": [
+    "T8 of ADR-0076, found in trials by hand before there was a model",
+    "The model server and codeproof are stand-ins"
+  ]
+}

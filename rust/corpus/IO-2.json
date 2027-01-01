@@ -1,0 +1,77 @@
+{
+  "schema": "chronos-corpus/2",
+  "finding": "IO-2",
+  "title": "A gateway that cannot read its ledger goes on with evidence that it can no longer check",
+  "kind": 4,
+  "scenario": {
+    "file": "../differential/intelos-control-small/small-evidence-lost-then-back.json",
+    "sha256": "6b30c8db0807fc42e9de06714d9e31fc096f03aedf66a35f8dbdc707f7257553"
+  },
+  "affected": {
+    "model": "intelos-control-209ae9f+m3",
+    "revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
+    "fix_commit": "none",
+    "check": "w12-no-request-on-lost-evidence"
+  },
+  "fixed": {
+    "model": "intelos-control-f9a021b+m3",
+    "revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
+    "fix_commit": "763883e26bed39a7af28372f19205605b04f5261b9b2adbf150bf7462b7edc0d",
+    "check": "w12-no-request-on-lost-evidence"
+  },
+  "real_runs": [
+    {
+      "version": "0.1.0",
+      "revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
+      "check": "w12-no-request-on-lost-evidence",
+      "result": "fail",
+      "runs": 10,
+      "evidence_class": "implementation test (IntelligenceOS, local host)",
+      "host": "linux x86_64",
+      "binary_sha256": "3466dd9e58dff9df9e9c145c480af2901b291f0baa77d23ef837770aca77c7d1",
+      "archive_sha256": "12d7198d22e791f95fbe0f6fdbeb6e60a74d547d927c9e8510ebba89d7ffb67b",
+      "harness_revision": "63633ba2f6807973ca5426f019247befb292d879f77576225ddf56202ad110c3",
+      "scenario_sha256": "6b30c8db0807fc42e9de06714d9e31fc096f03aedf66a35f8dbdc707f7257553",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0119/differentials/209ae9f/small-evidence-lost-then-back-differential.json",
+        "sha256": "384028cd77971c8fcbf8db10c8efd0c848ade1732a64fc191828c0c937a4855b"
+      }
+    },
+    {
+      "version": "0.1.0",
+      "revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
+      "check": "w12-no-request-on-lost-evidence",
+      "result": "pass",
+      "runs": 10,
+      "evidence_class": "implementation test (IntelligenceOS, local host)",
+      "host": "linux x86_64",
+      "binary_sha256": "6077ed6a48ca740778dd16cfb5661f45b44c6364f16818b6469284a01e8578da",
+      "archive_sha256": "5b9f455dcb780bd8de67254bb0195ea20248c5cfff1a200e2474f08f462f9af5",
+      "harness_revision": "63633ba2f6807973ca5426f019247befb292d879f77576225ddf56202ad110c3",
+      "scenario_sha256": "6b30c8db0807fc42e9de06714d9e31fc096f03aedf66a35f8dbdc707f7257553",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0119/differentials/f9a021b/small-evidence-lost-then-back-differential.json",
+        "sha256": "5b63ba4f9fd9924168e149bf23d79f2a52b5001b5e0a616b3151912ca5cc435f"
+      }
+    }
+  ],
+  "upstream_tests": [
+    {
+      "revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
+      "file": "tests/evidence_decisions.rs",
+      "test": "t2_a_gateway_that_cannot_read_its_ledger_stops_serving"
+    }
+  ],
+  "records": [
+    "../../docs/05-decisions/0076-intelligenceos-control-campaign.md",
+    "../../docs/06-experiments/EXP-0118-intelligenceos-control-runs.md",
+    "../../docs/06-experiments/EXP-0119-intelligenceos-campaign-triage.md"
+  ],
+  "limitations": [
+    "T2 of ADR-0076, found in trials by hand before there was a model",
+    "small-request-on-lost-evidence is the shorter example. There the request has no record either, and the repaired gateway sends nothing, so w12 has nothing to judge",
+    "The model server and codeproof are stand-ins"
+  ]
+}

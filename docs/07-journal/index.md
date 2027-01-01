@@ -163,6 +163,7 @@ explain-back observations separately from generated code explanations.
 - [2027-01-01 — A harness for how IntelligenceOS decides](2027-01-01-intelligenceos-harness.md)
 - [2027-01-01 — Predictions for how IntelligenceOS decides](2027-01-01-intelligenceos-predictions.md)
 - [2027-01-01 — The runs of IntelligenceOS](2027-01-01-intelligenceos-runs.md)
+- [2027-01-01 — The IntelligenceOS campaign is finished](2027-01-01-intelligenceos-triage.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)

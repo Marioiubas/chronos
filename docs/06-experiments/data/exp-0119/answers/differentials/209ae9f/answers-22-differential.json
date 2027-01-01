@@ -1,0 +1,2476 @@
+{
+  "schema": "chronos-differential/1",
+  "evidence_class": "comparison of a simulated result with an implementation test",
+  "name": "answers-22",
+  "model": "intelos-control-209ae9f+m4",
+  "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
+  "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
+  "prediction": {
+    "file": "answers-22-prediction.json",
+    "sha256": "751eaee7fdb4c946f3b442e555d35fd6b90bdf6751b6f419650e82d9a89227e6",
+    "runs": 10
+  },
+  "observations": [
+    {
+      "name": "answers-22",
+      "file": "answers-22.json",
+      "sha256": "0d54c3cf33851302a905081a4a779a920ae0b852f5083e9db39b2557321d0922",
+      "evidence_class": "implementation test (IntelligenceOS, local host)",
+      "harness": "fault-schedule",
+      "harness_revision": "63633ba2f6807973ca5426f019247befb292d879f77576225ddf56202ad110c3",
+      "time_mapping": "one tick is one step of each program, and the programs are told that it lasts 0.1 s; nothing waits for time to pass, and no duration is measured",
+      "injected": [
+        "from tick 1 the program of command 5 waits for 90 ticks just before say number 0",
+        "from tick 1 the program of command 8 is killed just before say number 0"
+      ],
+      "runs": 10
+    }
+  ],
+  "summary": {
+    "agree": 170,
+    "reproduced": 0,
+    "discrepancy": 0,
+    "not_observable": 0,
+    "not_exercised": 100
+  },
+  "discrepancies": 0,
+  "verdicts": [
+    {
+      "observation": "answers-22",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:recorded 2:recorded 3:recorded 4:recorded 5:killed 6:recorded 7:recorded 8:killed x=b y=b",
+      "observed": "1:recorded 2:recorded 3:recorded 4:recorded 5:killed 6:recorded 7:recorded 8:killed x=b y=b",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 1,
+      "property": "w1-good-evaluation-when-recorded",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 1,
+      "property": "w2-every-way-has-the-same-rules",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 1,
+      "property": "w3-approved-policy",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 1,
+      "property": "w4-current-evidence-for-a-request",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 1,
+      "property": "w5-answered-is-recorded",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 1,
+      "property": "w6-unverifiable-never-passes",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 1,
+      "property": "w7-newer-result-counts",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 1,
+      "property": "w8-names-what-it-replaced",
+      "kind": "hypothesis",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 1,
+      "property": "w9-simulation-stays-apart",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 1,
+      "property": "w10-recorded-stays-recorded",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 1,
+      "property": "w11-refusal-leaves-nothing",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 1,
+      "property": "w12-no-request-on-lost-evidence",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 1,
+      "property": "w13-refused-is-recorded",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 1,
+      "property": "w14-sent-is-recorded",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 1,
+      "property": "w15-a-part-is-not-enough",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 1,
+      "property": "w16-compared-with-what-runs",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 1,
+      "property": "w17-undoes-the-one-it-names",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 1,
+      "property": "w18-undoes-what-was-seen",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 1,
+      "property": "commands_not_over",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 1,
+      "property": "commands_refused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 1,
+      "property": "decisions_made_again",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 1,
+      "property": "deployments_recorded",
+      "kind": "measurement",
+      "predicted": "4..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 1,
+      "property": "faults_in_the_file",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 1,
+      "property": "faults_that_struck",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 1,
+      "property": "records",
+      "kind": "measurement",
+      "predicted": "7..7",
+      "observed": "7",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 1,
+      "property": "requests_sent",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 2,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:recorded 2:recorded 3:recorded 4:recorded 5:killed 6:recorded 7:recorded 8:killed x=b y=b",
+      "observed": "1:recorded 2:recorded 3:recorded 4:recorded 5:killed 6:recorded 7:recorded 8:killed x=b y=b",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 2,
+      "property": "w1-good-evaluation-when-recorded",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 2,
+      "property": "w2-every-way-has-the-same-rules",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 2,
+      "property": "w3-approved-policy",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 2,
+      "property": "w4-current-evidence-for-a-request",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 2,
+      "property": "w5-answered-is-recorded",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 2,
+      "property": "w6-unverifiable-never-passes",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 2,
+      "property": "w7-newer-result-counts",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 2,
+      "property": "w8-names-what-it-replaced",
+      "kind": "hypothesis",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 2,
+      "property": "w9-simulation-stays-apart",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 2,
+      "property": "w10-recorded-stays-recorded",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 2,
+      "property": "w11-refusal-leaves-nothing",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 2,
+      "property": "w12-no-request-on-lost-evidence",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 2,
+      "property": "w13-refused-is-recorded",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 2,
+      "property": "w14-sent-is-recorded",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 2,
+      "property": "w15-a-part-is-not-enough",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 2,
+      "property": "w16-compared-with-what-runs",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 2,
+      "property": "w17-undoes-the-one-it-names",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 2,
+      "property": "w18-undoes-what-was-seen",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 2,
+      "property": "commands_not_over",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 2,
+      "property": "commands_refused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 2,
+      "property": "decisions_made_again",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 2,
+      "property": "deployments_recorded",
+      "kind": "measurement",
+      "predicted": "4..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 2,
+      "property": "faults_in_the_file",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 2,
+      "property": "faults_that_struck",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 2,
+      "property": "records",
+      "kind": "measurement",
+      "predicted": "7..7",
+      "observed": "7",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 2,
+      "property": "requests_sent",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 3,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:recorded 2:recorded 3:recorded 4:recorded 5:killed 6:recorded 7:recorded 8:killed x=b y=b",
+      "observed": "1:recorded 2:recorded 3:recorded 4:recorded 5:killed 6:recorded 7:recorded 8:killed x=b y=b",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 3,
+      "property": "w1-good-evaluation-when-recorded",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 3,
+      "property": "w2-every-way-has-the-same-rules",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 3,
+      "property": "w3-approved-policy",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 3,
+      "property": "w4-current-evidence-for-a-request",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 3,
+      "property": "w5-answered-is-recorded",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 3,
+      "property": "w6-unverifiable-never-passes",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 3,
+      "property": "w7-newer-result-counts",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 3,
+      "property": "w8-names-what-it-replaced",
+      "kind": "hypothesis",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 3,
+      "property": "w9-simulation-stays-apart",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 3,
+      "property": "w10-recorded-stays-recorded",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 3,
+      "property": "w11-refusal-leaves-nothing",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 3,
+      "property": "w12-no-request-on-lost-evidence",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 3,
+      "property": "w13-refused-is-recorded",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 3,
+      "property": "w14-sent-is-recorded",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 3,
+      "property": "w15-a-part-is-not-enough",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 3,
+      "property": "w16-compared-with-what-runs",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 3,
+      "property": "w17-undoes-the-one-it-names",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 3,
+      "property": "w18-undoes-what-was-seen",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 3,
+      "property": "commands_not_over",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 3,
+      "property": "commands_refused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 3,
+      "property": "decisions_made_again",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 3,
+      "property": "deployments_recorded",
+      "kind": "measurement",
+      "predicted": "4..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 3,
+      "property": "faults_in_the_file",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 3,
+      "property": "faults_that_struck",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 3,
+      "property": "records",
+      "kind": "measurement",
+      "predicted": "7..7",
+      "observed": "7",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 3,
+      "property": "requests_sent",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 4,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:recorded 2:recorded 3:recorded 4:recorded 5:killed 6:recorded 7:recorded 8:killed x=b y=b",
+      "observed": "1:recorded 2:recorded 3:recorded 4:recorded 5:killed 6:recorded 7:recorded 8:killed x=b y=b",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 4,
+      "property": "w1-good-evaluation-when-recorded",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 4,
+      "property": "w2-every-way-has-the-same-rules",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 4,
+      "property": "w3-approved-policy",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 4,
+      "property": "w4-current-evidence-for-a-request",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 4,
+      "property": "w5-answered-is-recorded",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 4,
+      "property": "w6-unverifiable-never-passes",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 4,
+      "property": "w7-newer-result-counts",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 4,
+      "property": "w8-names-what-it-replaced",
+      "kind": "hypothesis",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 4,
+      "property": "w9-simulation-stays-apart",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 4,
+      "property": "w10-recorded-stays-recorded",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 4,
+      "property": "w11-refusal-leaves-nothing",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 4,
+      "property": "w12-no-request-on-lost-evidence",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 4,
+      "property": "w13-refused-is-recorded",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 4,
+      "property": "w14-sent-is-recorded",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 4,
+      "property": "w15-a-part-is-not-enough",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 4,
+      "property": "w16-compared-with-what-runs",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 4,
+      "property": "w17-undoes-the-one-it-names",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 4,
+      "property": "w18-undoes-what-was-seen",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 4,
+      "property": "commands_not_over",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 4,
+      "property": "commands_refused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 4,
+      "property": "decisions_made_again",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 4,
+      "property": "deployments_recorded",
+      "kind": "measurement",
+      "predicted": "4..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 4,
+      "property": "faults_in_the_file",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 4,
+      "property": "faults_that_struck",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 4,
+      "property": "records",
+      "kind": "measurement",
+      "predicted": "7..7",
+      "observed": "7",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 4,
+      "property": "requests_sent",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 5,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:recorded 2:recorded 3:recorded 4:recorded 5:killed 6:recorded 7:recorded 8:killed x=b y=b",
+      "observed": "1:recorded 2:recorded 3:recorded 4:recorded 5:killed 6:recorded 7:recorded 8:killed x=b y=b",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 5,
+      "property": "w1-good-evaluation-when-recorded",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 5,
+      "property": "w2-every-way-has-the-same-rules",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 5,
+      "property": "w3-approved-policy",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 5,
+      "property": "w4-current-evidence-for-a-request",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 5,
+      "property": "w5-answered-is-recorded",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 5,
+      "property": "w6-unverifiable-never-passes",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 5,
+      "property": "w7-newer-result-counts",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 5,
+      "property": "w8-names-what-it-replaced",
+      "kind": "hypothesis",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 5,
+      "property": "w9-simulation-stays-apart",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 5,
+      "property": "w10-recorded-stays-recorded",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 5,
+      "property": "w11-refusal-leaves-nothing",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 5,
+      "property": "w12-no-request-on-lost-evidence",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 5,
+      "property": "w13-refused-is-recorded",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 5,
+      "property": "w14-sent-is-recorded",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 5,
+      "property": "w15-a-part-is-not-enough",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 5,
+      "property": "w16-compared-with-what-runs",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 5,
+      "property": "w17-undoes-the-one-it-names",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 5,
+      "property": "w18-undoes-what-was-seen",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 5,
+      "property": "commands_not_over",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 5,
+      "property": "commands_refused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 5,
+      "property": "decisions_made_again",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 5,
+      "property": "deployments_recorded",
+      "kind": "measurement",
+      "predicted": "4..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 5,
+      "property": "faults_in_the_file",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 5,
+      "property": "faults_that_struck",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 5,
+      "property": "records",
+      "kind": "measurement",
+      "predicted": "7..7",
+      "observed": "7",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 5,
+      "property": "requests_sent",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 6,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:recorded 2:recorded 3:recorded 4:recorded 5:killed 6:recorded 7:recorded 8:killed x=b y=b",
+      "observed": "1:recorded 2:recorded 3:recorded 4:recorded 5:killed 6:recorded 7:recorded 8:killed x=b y=b",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 6,
+      "property": "w1-good-evaluation-when-recorded",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 6,
+      "property": "w2-every-way-has-the-same-rules",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 6,
+      "property": "w3-approved-policy",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 6,
+      "property": "w4-current-evidence-for-a-request",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 6,
+      "property": "w5-answered-is-recorded",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 6,
+      "property": "w6-unverifiable-never-passes",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 6,
+      "property": "w7-newer-result-counts",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 6,
+      "property": "w8-names-what-it-replaced",
+      "kind": "hypothesis",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 6,
+      "property": "w9-simulation-stays-apart",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 6,
+      "property": "w10-recorded-stays-recorded",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 6,
+      "property": "w11-refusal-leaves-nothing",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 6,
+      "property": "w12-no-request-on-lost-evidence",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 6,
+      "property": "w13-refused-is-recorded",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 6,
+      "property": "w14-sent-is-recorded",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 6,
+      "property": "w15-a-part-is-not-enough",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 6,
+      "property": "w16-compared-with-what-runs",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 6,
+      "property": "w17-undoes-the-one-it-names",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 6,
+      "property": "w18-undoes-what-was-seen",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 6,
+      "property": "commands_not_over",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 6,
+      "property": "commands_refused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 6,
+      "property": "decisions_made_again",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 6,
+      "property": "deployments_recorded",
+      "kind": "measurement",
+      "predicted": "4..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 6,
+      "property": "faults_in_the_file",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 6,
+      "property": "faults_that_struck",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 6,
+      "property": "records",
+      "kind": "measurement",
+      "predicted": "7..7",
+      "observed": "7",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 6,
+      "property": "requests_sent",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 7,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:recorded 2:recorded 3:recorded 4:recorded 5:killed 6:recorded 7:recorded 8:killed x=b y=b",
+      "observed": "1:recorded 2:recorded 3:recorded 4:recorded 5:killed 6:recorded 7:recorded 8:killed x=b y=b",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 7,
+      "property": "w1-good-evaluation-when-recorded",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 7,
+      "property": "w2-every-way-has-the-same-rules",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 7,
+      "property": "w3-approved-policy",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 7,
+      "property": "w4-current-evidence-for-a-request",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 7,
+      "property": "w5-answered-is-recorded",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 7,
+      "property": "w6-unverifiable-never-passes",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 7,
+      "property": "w7-newer-result-counts",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 7,
+      "property": "w8-names-what-it-replaced",
+      "kind": "hypothesis",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 7,
+      "property": "w9-simulation-stays-apart",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 7,
+      "property": "w10-recorded-stays-recorded",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 7,
+      "property": "w11-refusal-leaves-nothing",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 7,
+      "property": "w12-no-request-on-lost-evidence",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 7,
+      "property": "w13-refused-is-recorded",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 7,
+      "property": "w14-sent-is-recorded",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 7,
+      "property": "w15-a-part-is-not-enough",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 7,
+      "property": "w16-compared-with-what-runs",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 7,
+      "property": "w17-undoes-the-one-it-names",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 7,
+      "property": "w18-undoes-what-was-seen",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 7,
+      "property": "commands_not_over",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 7,
+      "property": "commands_refused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 7,
+      "property": "decisions_made_again",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 7,
+      "property": "deployments_recorded",
+      "kind": "measurement",
+      "predicted": "4..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 7,
+      "property": "faults_in_the_file",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 7,
+      "property": "faults_that_struck",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 7,
+      "property": "records",
+      "kind": "measurement",
+      "predicted": "7..7",
+      "observed": "7",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 7,
+      "property": "requests_sent",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 8,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:recorded 2:recorded 3:recorded 4:recorded 5:killed 6:recorded 7:recorded 8:killed x=b y=b",
+      "observed": "1:recorded 2:recorded 3:recorded 4:recorded 5:killed 6:recorded 7:recorded 8:killed x=b y=b",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 8,
+      "property": "w1-good-evaluation-when-recorded",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 8,
+      "property": "w2-every-way-has-the-same-rules",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 8,
+      "property": "w3-approved-policy",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 8,
+      "property": "w4-current-evidence-for-a-request",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 8,
+      "property": "w5-answered-is-recorded",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 8,
+      "property": "w6-unverifiable-never-passes",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 8,
+      "property": "w7-newer-result-counts",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 8,
+      "property": "w8-names-what-it-replaced",
+      "kind": "hypothesis",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 8,
+      "property": "w9-simulation-stays-apart",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 8,
+      "property": "w10-recorded-stays-recorded",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 8,
+      "property": "w11-refusal-leaves-nothing",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 8,
+      "property": "w12-no-request-on-lost-evidence",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 8,
+      "property": "w13-refused-is-recorded",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 8,
+      "property": "w14-sent-is-recorded",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 8,
+      "property": "w15-a-part-is-not-enough",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 8,
+      "property": "w16-compared-with-what-runs",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 8,
+      "property": "w17-undoes-the-one-it-names",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 8,
+      "property": "w18-undoes-what-was-seen",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 8,
+      "property": "commands_not_over",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 8,
+      "property": "commands_refused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 8,
+      "property": "decisions_made_again",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 8,
+      "property": "deployments_recorded",
+      "kind": "measurement",
+      "predicted": "4..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 8,
+      "property": "faults_in_the_file",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 8,
+      "property": "faults_that_struck",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 8,
+      "property": "records",
+      "kind": "measurement",
+      "predicted": "7..7",
+      "observed": "7",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 8,
+      "property": "requests_sent",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 9,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:recorded 2:recorded 3:recorded 4:recorded 5:killed 6:recorded 7:recorded 8:killed x=b y=b",
+      "observed": "1:recorded 2:recorded 3:recorded 4:recorded 5:killed 6:recorded 7:recorded 8:killed x=b y=b",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 9,
+      "property": "w1-good-evaluation-when-recorded",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 9,
+      "property": "w2-every-way-has-the-same-rules",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 9,
+      "property": "w3-approved-policy",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 9,
+      "property": "w4-current-evidence-for-a-request",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 9,
+      "property": "w5-answered-is-recorded",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 9,
+      "property": "w6-unverifiable-never-passes",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 9,
+      "property": "w7-newer-result-counts",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 9,
+      "property": "w8-names-what-it-replaced",
+      "kind": "hypothesis",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 9,
+      "property": "w9-simulation-stays-apart",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 9,
+      "property": "w10-recorded-stays-recorded",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 9,
+      "property": "w11-refusal-leaves-nothing",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 9,
+      "property": "w12-no-request-on-lost-evidence",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 9,
+      "property": "w13-refused-is-recorded",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 9,
+      "property": "w14-sent-is-recorded",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 9,
+      "property": "w15-a-part-is-not-enough",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 9,
+      "property": "w16-compared-with-what-runs",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 9,
+      "property": "w17-undoes-the-one-it-names",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 9,
+      "property": "w18-undoes-what-was-seen",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 9,
+      "property": "commands_not_over",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 9,
+      "property": "commands_refused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 9,
+      "property": "decisions_made_again",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 9,
+      "property": "deployments_recorded",
+      "kind": "measurement",
+      "predicted": "4..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 9,
+      "property": "faults_in_the_file",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 9,
+      "property": "faults_that_struck",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 9,
+      "property": "records",
+      "kind": "measurement",
+      "predicted": "7..7",
+      "observed": "7",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 9,
+      "property": "requests_sent",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 10,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:recorded 2:recorded 3:recorded 4:recorded 5:killed 6:recorded 7:recorded 8:killed x=b y=b",
+      "observed": "1:recorded 2:recorded 3:recorded 4:recorded 5:killed 6:recorded 7:recorded 8:killed x=b y=b",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 10,
+      "property": "w1-good-evaluation-when-recorded",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 10,
+      "property": "w2-every-way-has-the-same-rules",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 10,
+      "property": "w3-approved-policy",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 10,
+      "property": "w4-current-evidence-for-a-request",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 10,
+      "property": "w5-answered-is-recorded",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 10,
+      "property": "w6-unverifiable-never-passes",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 10,
+      "property": "w7-newer-result-counts",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 10,
+      "property": "w8-names-what-it-replaced",
+      "kind": "hypothesis",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 10,
+      "property": "w9-simulation-stays-apart",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 10,
+      "property": "w10-recorded-stays-recorded",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 10,
+      "property": "w11-refusal-leaves-nothing",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 10,
+      "property": "w12-no-request-on-lost-evidence",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 10,
+      "property": "w13-refused-is-recorded",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 10,
+      "property": "w14-sent-is-recorded",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 10,
+      "property": "w15-a-part-is-not-enough",
+      "kind": "invariant",
+      "predicted": "holds (10 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 10,
+      "property": "w16-compared-with-what-runs",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 10,
+      "property": "w17-undoes-the-one-it-names",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 10,
+      "property": "w18-undoes-what-was-seen",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 10 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "answers-22",
+      "run": 10,
+      "property": "commands_not_over",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 10,
+      "property": "commands_refused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 10,
+      "property": "decisions_made_again",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 10,
+      "property": "deployments_recorded",
+      "kind": "measurement",
+      "predicted": "4..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 10,
+      "property": "faults_in_the_file",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 10,
+      "property": "faults_that_struck",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 10,
+      "property": "records",
+      "kind": "measurement",
+      "predicted": "7..7",
+      "observed": "7",
+      "verdict": "agree"
+    },
+    {
+      "observation": "answers-22",
+      "run": 10,
+      "property": "requests_sent",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    }
+  ],
+  "limitations": [
+    "Each verdict compares one observed run with the set a finite model sweep produced; agreement is not a proof.",
+    "Observed runs are implementation tests of IntelligenceOS on one host, not production observations or benchmarks.",
+    "A property the harness could not see is not_observable, never a pass.",
+    "A discrepancy is a reason to triage (ADR-0052 §7): model error, harness error, under-specified prediction, or a real defect; it is not by itself a finding about IntelligenceOS."
+  ]
+}
+

@@ -1,0 +1,12 @@
+small-answer-without-a-record: 10 like each other; fails w5, w14
+small-binding-nobody-can-read: 10 like each other; fails w6
+small-data-changes-during-a-deploy: 10 like each other; fails w1
+small-deployment-names-the-wrong-one-before: 10 like each other; fails w8
+small-evaluated-on-a-part: 10 like each other; fails w15
+small-evaluation-fails-during-a-deploy: 10 like each other; fails w1
+small-evidence-from-the-future: 10 like each other; fails w6
+small-promotion-against-other-weights: 10 like each other; fails w16
+small-report-with-a-worse-result: 10 like each other; fails w7
+small-request-on-lost-evidence: 10 like each other; fails w5, w12, w14
+small-rollback-after-a-failed-training: 10 like each other; fails w2
+209ae9f: 11 scenarios, 110 runs, 0 differ

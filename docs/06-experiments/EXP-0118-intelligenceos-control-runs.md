@@ -17,7 +17,9 @@ tags: [chronos]
 
 - **At `f9a021b`, after the repairs of T1 to T10,** nothing fails that was not known: the gap in `w1`, `w13` while the ledger cannot be written, and `w18` for a rollback that does not say what it saw.
 - **At `209ae9f`, before the repairs,** T1 to T10 show again, in new schedules. 363 of the 364 predicted failures are there.
-- **No new fault of IntelligenceOS was found.**
+- **No check found a new fault of IntelligenceOS.** The review found a small gap in these runs that the checks are told to overlook: a training can leave half of its record ([EXP-0119](EXP-0119-intelligenceos-campaign-triage.md)).
+
+**Corrected after the [AI review](ai-review-intelligenceos-runs.md).** The data and the numbers are right and unchanged. The explanation of the one miss was wrong in part, and several limits were missing.
 
 These are tests of the real program on one Linux host, with a stand-in for the model server and for `codeproof`. They are neither simulated results nor observations of a system in use. They accept nothing and say nothing about speed.
 
@@ -69,8 +71,11 @@ These count single results: outcomes, checks and measurements. The 40 are four r
 | `f9a021b`: fails | 0 | 0 | 0 | 6 | 0 | 0 | 0 | 0 | 15 |
 | `f9a021b`: nothing to judge | 0 | 0 | 615 | 577 | 530 | 136 | 530 | 535 | 584 |
 
-- **The group with no placed fault** has 20 scenarios. At `f9a021b` nothing fails in them. At `209ae9f` seven fail, each as predicted: T1, T4, T6 and T8 need no fault.
-- **`w12` is judged in two scenarios at `f9a021b`,** and `w9` can hardly fail where there is no simulation. EXP-0117 says more about both.
+- **`w6` is narrower than it sounds.** At `f9a021b`, 26 deployments rest on an evaluation that no longer counted when they were recorded, and `w6` holds in all of them, because it looks at the time of the decision. `w1` reports 24 of them. The other two are reported by no check: the weights in the configuration changed in between (`rules-promote-over-other-weights-4` and `-6`). In 194 of the 564 scenarios there was no bad evidence at all.
+- **`w11` does not look at NeuralSurgeon's records,** neither in the model nor in the harness. A failed training can leave one.
+- **More than half of the results on checks are "nothing to judge":** 54.9 % at `209ae9f` and 56.2 % at `f9a021b`.
+- **The group with no placed fault** has 20 scenarios. At `f9a021b` nothing fails in them. That is not so for every schedule without a fault: 9 of the 15 failures of `w18` need none. At `209ae9f` seven fail, each as predicted: T1, T4, T6 and T8 need no fault.
+- **`w12` is judged in two scenarios at `f9a021b`,** and 461 of the 519 passes of `w9` are in scenarios without a simulation, where it can hardly fail. EXP-0117 says more about both.
 
 ## The prediction that did not come out
 
@@ -85,11 +90,13 @@ These count single results: outcomes, checks and measurements. The 40 are four r
 
 **In the source,** the control API holds `write_lock` only while it decides and records (`src/api.rs`, `deploy` and `rollback`). The lock is free before the answer is sent. So the model's rule "the next one waits for the answer" is wrong.
 
-**Why nobody saw it earlier.** If the next request is *already waiting* when the work ends, the harness holds it until the answer is out. Its source says why: whether it is let in by then is up to the threads of the program. The model took this for a rule of the program. For a request that comes *later*, the harness holds nothing. So one question has two answers in the harness, and every earlier run had met only the first one. The reviewer's own model has the same mistake: it agreed with this prediction.
+**Why nobody saw it earlier.** The harness holds an answer back by stopping the thread that would send it. A request that is *already waiting* for the lock has just been woken on that same thread, and cannot run until the answer is out. So it looks as if it waited for the answer. A request that comes *later* runs on another thread and goes in at once. Nearly every earlier run had met only the first case, and the model took it for a rule of the program. The reviewer's own model has the same mistake: it agreed with this prediction.
+
+This page first blamed a rule in the harness that holds such a request. **That was wrong:** without the rule, the scenarios that use the API (34 and 38) come out the same.
 
 **Is it harmful?** Nothing here says so. Changes still happen one after the other, and both commits behave alike. It is ordinary for a server to take the next request while an answer is on its way.
 
-The kind of this discrepancy (ADR-0052 §7) is for W5 to decide. This is the author's reading and no verdict.
+**The kind (ADR-0052 §7) is 1, a model error.** The reviewer came to it without knowing this reading. A corrected model is in [EXP-0119](EXP-0119-intelligenceos-campaign-triage.md).
 
 ## Is it too good?
 
@@ -113,7 +120,7 @@ The test `the_real_program_takes_the_steps_of_the_model` repeats this, and names
 | No check fails, but a command ends differently or the number of records differs | 19 |
 | **Nothing differs** | **25** |
 
-**So the campaign says nothing about 25 safeguards.** No scenario of it asks for them:
+**So the campaign says nothing about at least 25 safeguards,** of the 98 that were tried. No scenario of it asks for them:
 
 - **What makes evidence count (10):** a binding of a strange shape (3), a bound file that is gone, too few items, a report of an unknown schema, a report that nobody checked, two kinds of claim to be a simulation, and an evaluation that does not say its weights. **That `w6` and `w9` hold does not cover these.**
 - **When a waiver may excuse a training run (7).**
@@ -123,6 +130,8 @@ The test `the_real_program_takes_the_steps_of_the_model` repeats this, and names
 
 The known scenarios of the harness do notice the first 23, one scenario for most of them. They are no part of the campaign: they were written for these copies.
 
+**The reviewer damaged 13 other things, and 4 of them change nothing either:** every record of a request names the model "nobody", every record of a deployment says that the policy was not approved, the health page always says "ok", and an error of the model server leaves no record of the outcome. So no check compares what a record *says* with what was done. The other nine were noticed.
+
 **The model fails where the program fails.** 30 of these damages were also put into the *model* before the runs (EXP-0117). In 21 of them, as many scenarios notice the damaged program as notice the damaged model; for evidence that is never too old both are 84. In the other nine the numbers differ. The pairs were matched by hand, and no one has looked at why.
 
 ## What this does not say
@@ -131,10 +140,12 @@ The known scenarios of the harness do notice the first 23, one scenario for most
 - **Not that the model is right about the control API.** Three scenarios show that it is not. What it says about a request that arrives while an answer is on its way is wrong, and no other scenario of the campaign asks.
 - **Not that IntelligenceOS has no fault.** The model was built from the source of these two commits. A mistake that a reader of the source would also make can hide in both. That happened here, twice independently.
 - **Not that every placed fault matters.** 763 of 1,255 change an outcome or a check (EXP-0117).
-- **Not that every safeguard was asked.** 25 of 98 damages go unnoticed, as above.
+- **Not that every safeguard was asked.** 25 of 98 damages go unnoticed, and 4 of the reviewer's 13.
+- **Not that model and checks are two opinions.** The same 18 rules, with the same exceptions, are in the model and in the harness.
+- **Not that an answer on its way holds up the next request in use.** Here the harness makes it so.
 - **Not which program ran.** The harness does not record the digest of the program. It was compared by hand before the runs, and the test copies it from the campaign file.
-- **Not tested:** two requests to the gateway at once, two gateways, real parallel work, power loss, streaming, tokens, signed policies, speed, and whether an evaluation measures what it should.
-- Nobody else has looked at these runs yet. That is W5.
+- **Not tested:** what a record says beyond its result, the health page, errors of the model server, two requests to the gateway at once, two gateways, real parallel work, power loss, streaming, tokens, signed policies, speed, and whether an evaluation measures what it should.
+- **No person has reviewed these runs.** An AI agent did.
 
 ## Data
 
@@ -160,7 +171,7 @@ In `data/exp-0118/`:
 
 ## Next
 
-W5, on the owner's word: an independent AI review, the triage of the discrepancy, small counterexamples, and the report to IntelligenceOS's maintainer. Before the model is used again, its rule about the control API needs a fourth revision, under a new name.
+Done since, in [EXP-0119](EXP-0119-intelligenceos-campaign-triage.md): the review, the triage, a fourth revision of the model, small counterexamples, and the report to IntelligenceOS's maintainer.
 
 ## AI assistance
 

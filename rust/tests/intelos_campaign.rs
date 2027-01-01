@@ -1707,38 +1707,111 @@ fn steps_of(run: &ControlRun, nobody: &BTreeSet<(i64, u64)>) -> BTreeSet<String>
     found
 }
 
+/// The scenarios in a file of steps whose first run is not, step by step, what this model does.
+fn steps_that_differ(file: &str, scenarios: &BTreeMap<String, String>, model: &str) -> Vec<String> {
+    let mut differ = Vec::new();
+    for line in text_of(file).lines() {
+        let mut words = line.split(' ');
+        let name = words.next().unwrap();
+        let real: BTreeSet<String> = words.map(str::to_string).collect();
+        let nobody = real.iter().filter(|w| w.ends_with("/=")).map(|w| {
+            let mut parts = w.split('/');
+            let tick = parts.next().unwrap().parse().unwrap();
+            (tick, parts.next().unwrap().parse().unwrap())
+        });
+        let nobody = nobody.collect();
+        let run = run(&read(&scenarios[name], model).unwrap()).unwrap();
+        if steps_of(&run, &nobody) != real {
+            differ.push(name.to_string());
+        }
+    }
+    differ
+}
+
 /// More than the campaign asks: each read of the ledger, record, answer, fault and kill is the model's, at the same tick,
 /// in the first of the ten runs. Three scenarios differ, all for one reason: the control API takes the next request while
 /// the answer of the one before is still on its way, and the model lets it wait.
 #[test]
 fn the_real_program_takes_the_steps_of_the_model() {
     let all = committed_scenarios();
-    let mut differ = Vec::new();
-    for model in PINS {
-        let commit = pin(model);
-        let text = text_of(&format!("{RUNS}/steps-{commit}.txt"));
-        for line in text.lines() {
-            let mut words = line.split(' ');
-            let name = words.next().unwrap();
-            let real: BTreeSet<String> = words.map(str::to_string).collect();
-            let nobody = real.iter().filter(|w| w.ends_with("/=")).map(|w| {
-                let mut parts = w.split('/');
-                let tick = parts.next().unwrap().parse().unwrap();
-                (tick, parts.next().unwrap().parse().unwrap())
-            });
-            let nobody = nobody.collect();
-            let run = run(&read(&all[name], model).unwrap()).unwrap();
-            if steps_of(&run, &nobody) != real {
-                differ.push(format!("{commit} {name}"));
-            }
+    let of = |model| steps_that_differ(&format!("{RUNS}/steps-{}.txt", pin(model)), &all, model);
+    let [api, eleven] = ["api-two-at-once-2", "chains-from-the-api-11"];
+    assert_eq!(of(PINS[0]), [api, eleven, "chains-from-the-api-5"]);
+    assert_eq!(of(PINS[1]), [api, eleven]);
+}
+
+/// Where W5's data is (EXP-0119).
+const AFTER: &str = "docs/06-experiments/data/exp-0119";
+
+/// Predicts each scenario of a folder again, compares it with the kept runs again, and finds what was recorded.
+fn as_recorded(scenarios: &str, data: &str, revision: &str) -> BTreeMap<String, String> {
+    let mut texts = BTreeMap::new();
+    for entry in std::fs::read_dir(root().join(scenarios)).unwrap() {
+        let file = entry.unwrap().file_name().into_string().unwrap();
+        let text = text_of(&format!("{scenarios}/{file}"));
+        texts.insert(file.strip_suffix(".json").unwrap().to_string(), text);
+    }
+    for commit in PINS.map(pin) {
+        let out =
+            Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("intelos{revision}-{commit}"));
+        std::fs::create_dir_all(&out).unwrap();
+        let folder = out.to_str().unwrap();
+        let model = format!("model=intelos-control-{commit}{revision}");
+        for name in texts.keys() {
+            let scenario = format!("{scenarios}/{name}.json");
+            let prediction = format!("{data}/predictions/{commit}/{name}-prediction.json");
+            let done = chronos(&["predict", &scenario, folder, "runs=10", &model]);
+            assert!(done.status.success(), "{name}: {done:?}");
+            let made = std::fs::read_to_string(out.join(format!("{name}-prediction.json")));
+            assert_eq!(made.unwrap(), text_of(&prediction), "{name} at {commit}");
+            let runs = format!("{data}/observations/{commit}/{name}.json");
+            let done = chronos(&["compare", &prediction, &runs, folder]);
+            assert!(done.status.success(), "{name} at {commit}: {done:?}");
+            let file = format!("{name}-differential.json");
+            let made = std::fs::read_to_string(out.join(&file)).unwrap();
+            let kept = format!("{data}/differentials/{commit}/{file}");
+            assert_eq!(made, text_of(&kept), "{name} at {commit}");
         }
     }
-    let wanted = [
-        "209ae9f api-two-at-once-2",
-        "209ae9f chains-from-the-api-11",
-        "209ae9f chains-from-the-api-5",
-        "f9a021b api-two-at-once-2",
-        "f9a021b chains-from-the-api-11",
-    ];
-    assert_eq!(differ, wanted);
+    texts
+}
+
+/// W5: what was known, as small as it can be. The predictions were pushed before the runs.
+#[test]
+fn the_small_failures_are_as_recorded() {
+    let texts = as_recorded("rust/differential/intelos-control-small", AFTER, "+m3");
+    assert_eq!(texts.len(), 14);
+    for model in PINS {
+        for (name, text) in &texts {
+            let ran = run(&read(text, model).unwrap()).unwrap();
+            let still = name == "small-data-changes-during-a-deploy";
+            assert_eq!(
+                failing(&ran).is_empty(),
+                model == PINS[1] && !still,
+                "{name}"
+            );
+        }
+        let steps = format!("{AFTER}/steps-{}.txt", pin(model));
+        assert!(steps_that_differ(&steps, &texts, model).is_empty());
+    }
+}
+
+/// W5: the model that answers its next request before the last answer is out. It was made for the three scenarios of the
+/// campaign in which the one before was wrong, and is right about all others too. The 36 new ones have several requests at
+/// once and answers held up; their predictions were pushed before they ran.
+#[test]
+fn the_fourth_revision_takes_the_steps_of_the_real_program() {
+    let data = format!("{AFTER}/answers");
+    let texts = as_recorded("rust/differential/intelos-control-answers", &data, "+m4");
+    assert_eq!(texts.len(), 36);
+    let all = committed_scenarios();
+    for (commit, older) in PINS.map(|model| (pin(model), model)) {
+        let model = format!("intelos-control-{commit}+m4");
+        let campaign = format!("{RUNS}/steps-{commit}.txt");
+        let new = format!("{data}/steps-{commit}.txt");
+        assert!(steps_that_differ(&campaign, &all, &model).is_empty());
+        assert!(steps_that_differ(&new, &texts, &model).is_empty());
+        // Half of them were chosen because the older model ends otherwise there.
+        assert!(steps_that_differ(&new, &texts, older).len() >= 18);
+    }
 }

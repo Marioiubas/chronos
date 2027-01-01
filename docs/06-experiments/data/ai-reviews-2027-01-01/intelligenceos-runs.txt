@@ -1,0 +1,160 @@
+An AI agent wrote this report; no person has reviewed it. The agent wrote neither IntelligenceOS, nor Chronos's model of it, nor the harness.
+
+INDEPENDENT REVIEW OF EXP-0118 (ADR-0076, W5): the recorded runs of the IntelligenceOS control campaign
+2027-01-01. Chronos 6c1e421, harness 5d3a7ea, programs 209ae9f and f9a021b.
+
+VERDICT
+The recorded runs support the main claim: 616 of 617 scenarios came out as predicted at both commits, and the exception is an error
+of the model, not of IntelligenceOS. I found no altered, missing or repeated run. They prove less than the page lets a reader think:
+"w6 holds" and "w11 holds" are narrower than their titles, the page's reason why the one error stayed hidden is a harness rule that had no effect,
+one real behaviour of `intelos train` is exempted from the checks and not mentioned, and wrong audit records would go unnoticed.
+
+Disclosure. The task told me to form my own findings before reading the author's conclusions. By mistake I printed the paragraph
+"W4 is done" of ADR-0076 early (616 of 617, the name of the exception, "no new fault", 73 of 98). I recomputed all of these afterwards.
+Found before I read EXP-0118: 1 (the facts and my two schedules; not the criticism of the page's explanation), 2, 3, and 5.
+Found after: 4, parts of 5 and 7, the last two experiments in 1, and in 2 the sentence in scenario.rs.
+"Measured" below means I ran or recomputed it; "read" means I only read it.
+
+
+FINDINGS, BY WEIGHT
+
+1. The page is right about the failed prediction, and wrong about why the error stayed hidden. Correcting the model alone is not enough.
+   Triage of chains-from-the-api-11 (outcome, w18, records, deployments; both commits, all ten runs): KIND 1, MODEL ERROR.
+   - Read: src/api.rs, `deploy` and `rollback`, hold `write_lock` inside the handler only. The model frees it at the step `say`.
+   - Measured, smallest schedule (proposed/review-api-answer-held-1.json: two deployments through the API, the first answer held for
+     80 ticks, then a failing evaluation): the model says `4:refused:evaluation`, the real program `4:recorded ... y=a`. 3 of 3 runs at
+     each commit.
+   - Harm to a user: none seen. Changes are still decided and recorded one after the other.
+   There is a second part, and it belongs to the HARNESS (kind 2, by its effect):
+   - The page says: "If the next request is already waiting when the work ends, the harness holds it until the answer is out. Its
+     source says why". That is the rule in machine.py, line 644.
+   - Measured: I switched this rule off in a copy. In all 34 and 38 scenarios that use the API, three runs each, no outcome, no check
+     and no tick changed. In these runs the rule does nothing. (Runs before the campaign I did not repeat.)
+   - What holds the request back is the way the harness stops a program. It stops one thread of the server. The next request had
+     been woken on that same thread and cannot run (the last half-sentence is my reading of how the runtime schedules). In
+     proposed/review-api-answer-held-2.json the first request commits at tick 75, and the waiting one reads its configuration at 156,
+     after the other answer is out. Model and program agree there, for a reason that has nothing to do with the program's lock.
+   - Measured, the test of that reading: I built a copy that frees the lock and then yields once before it answers, which changes no
+     decision. With the harness's rule off, the waiting request starts at tick 75 in 2 of 3 runs and is recorded. With the rule on, it
+     is held until 156 and refused, as the model says. So either one alone is enough to hide the model's error.
+   - What follows: correct the model (planned) AND say in the harness that holding an answer also stops whatever waits on that
+     thread. A slow client does not do that. Only 6 of the 617 scenarios hold an API command before its answer.
+   What would prove me wrong: a version of held-1 in which the real program refuses command 4, or a build in which the lock outlives
+   the handler.
+
+2. A training leaves half of its record, the checks are told to overlook it, and the page does not say so.
+   `intelos train` writes two records, NeuralSurgeon's and its own, in two transactions.
+   - In the campaign's own data, at both commits: `gates-in-time-two-trainings-13`, command 2, ends with exit status 2 and an error, and
+     leaves record #2 "NeuralSurgeon FAIL". The next gate fails because of it. In four other scenarios a kill falls between the two
+     records (fine-tunes-fails-and-passes-16, gates-two-trainings-6, rules-waiver-for-nothing-3, rules-waiver-of-an-old-run-19).
+   - `w11` is titled "A command that did not record says so and leaves no record", and holds in 617 of 617. It holds because
+     checks.py line 313 and the model's check.rs leave NeuralSurgeon's rows out. The measurement `records` leaves them out too.
+   - Measured, smallest schedules, f9a021b, 3 of 3 runs each, and the model predicts all three:
+       review-half-a-training-1  the ledger cannot be written at the second record: exit 2, yet the FAIL stays and a gate fails.
+       review-half-a-training-2  a training with warnings is killed between its records, then `deploy f`: RECORDED. The newest word of
+                                 NeuralSurgeon on f is then FAIL.
+       review-half-a-training-3  the same without the kill: `deploy f` is REFUSED (training run is fail).
+   - Kind 4, small: a documentation gap or a minor defect of IntelligenceOS. No campaign number changes, as model and program agree. One
+     can defend the behaviour (an unfinished training does not count, and a gate without requirements does fail).
+     Nobody decided it here. ARCHITECTURE.md says that the command "ingests the NeuralSurgeon run, and records a training_run". That is
+     the order, and not what stays if the second part fails. I searched the documents by word and did not read every page.
+   - It touches "No new fault of IntelligenceOS was found", the row `w11`, and ADR-0076: "nothing half-written stays".
+   - scenario.rs (LIMITATIONS) still says that a kill between the two records is not modeled. For the model +m3 that is no longer so.
+   What would prove me wrong: a document that says NeuralSurgeon's record may stand alone.
+
+3. "w6 holds: 564, fails: 0" must not be read as its title says.
+   - Measured with my own code from the raw logs: at f9a021b, 26 deployments in 26 scenarios rest, at the moment of their record, on an
+     evaluation that no longer counted (outdated, its file changed, or of other weights). `w6` holds in all 26.
+   - `w1` reports 24 of them, and the page calls that "the gap in w1". It does not say that w6 holds in the same 24.
+   - The other two are reported by NO check: rules-promote-over-other-weights-4 and -6. The weights in the configuration changed between
+     the check and the record. So the known gap has 26 cases here, and not 24.
+   - 194 of the 564 never had any evidence that was not good. `w6` could hardly fail there.
+   - EXP-0117 knows one more hole: without `max_age`, evidence from the future counts. EXP-0118 does not repeat it beside the numbers.
+   - For gates I agree fully: each verdict at f9a021b equals the right one at some moment of its command. In 43 scenarios it was no
+     longer right when the answer came. At 209ae9f, 23 verdicts in 20 scenarios were right at no moment (T7, T10), as w6 says.
+
+4. Wrong audit records go unnoticed, and the page does not list this.
+   I damaged f9a021b in 13 ways that are not among the author's 98, and ran all 617 scenarios on each copy, once. (An undamaged build of
+   mine gave all 617 results again.) Nothing at all differs for four of them:
+       every record of a gateway request names the model "nobody" (87 scenarios send requests)
+       every deployment record says that its policy was NOT approved (478 scenarios have a deployment)
+       /healthz always says "ok"
+       an error of the model server leaves no outcome record
+   The first two matter: the ledger is the product's evidence, and w5, w14 and w3 hold although what the record says is false. The
+   harness's README says that the model in a request's record is not looked at; EXP-0118 leaves this out. "So the campaign says nothing
+   about 25 safeguards" is therefore a lower bound that depends on which copies were made.
+   The other nine are noticed: clock skew of 10 minutes (18 scenarios) or 1 minute (4), four missed refreshes (16), two attempts (15),
+   four attempts (1), max_age one second longer (28), a request record (87) or a deployment record (478) without its evaluation, a
+   deployment record without its training run (8). So limits are tested sharply, which speaks for the campaign.
+
+5. How much the passes weigh.
+   - 54.9 % (57,960 of 105,660) and 56.2 % (62,400 of 111,060) of the verdicts on checks are "nothing to judge". The page shows the
+     numbers, but not the share.
+   - `w9`: 461 of its 519 passes at f9a021b are in scenarios without any simulation. The page says it "can hardly fail" there, and not
+     how often. In the remaining 58 I found no error of w9. None of the 1,457 records that name an evaluation (1,368 at
+     209ae9f) names a simulation, and none of the 75 gates without requirements that had one in the ledger was decided by it.
+   - Never failed at either commit, so their passes have no counterexample from the two real programs: w4, w9, w10, w11. Only damaged
+     copies show that w4, w9, w10 and w11 can fail.
+   - Faults: I ran the 597 scenarios that have faults once more without them. At f9a021b 69 give the same result in everything; in
+     36 more only counts differ. At 209ae9f it is 99 of 567.
+   - `w18`: 9 of its 15 failures at f9a021b (api-rollbacks-1 to -9) also come without any fault. They come from the order of the commands.
+     "The group with no placed fault ... nothing fails" is true of its 20 scenarios, and not of fault-free schedules in general.
+
+6. Model and checks are one reading, twice. The 18 rules, with the same windows and the same exemption (finding 2), are in the model and
+   in the harness. Agreement between them is not a second opinion. The page says so for the source; it should say so for the checks.
+
+7. Small things.
+   - clock-evaluate-again-7: after the clock was set back, an evaluation recorded seconds ago is refused as "28s ago". The program
+     takes the time before it reads. It errs on the safe side. No check looks for a wrong refusal of a deployment.
+   - A read error for a moment reaches the user as "database disk image is malformed". The harness causes part of that. A user could
+     take it for a destroyed ledger.
+
+
+THE PAGE, SENTENCE BY SENTENCE (only those I would change)
+   "the harness holds it until the answer is out. Its source says why"      wrong as an explanation of these runs (1)
+   "For a request that comes later, the harness holds nothing"              right, confirmed with held-1
+   "No new fault of IntelligenceOS was found"                               too strong: add the half-recorded training (2)
+   "w6 ... holds 564 ... fails 0"                                           misses a limit: judged by a lenient moment (3)
+   "nothing fails that was not known: the gap in w1 ..."                    right for the checks; two cases of the gap have no check (3)
+   "the campaign says nothing about 25 safeguards"                          say "at least 25, of the 98 tried" (4)
+   "Not tested: ..."                                                        add: what records say, the health page, errors of a model (4)
+   "pushed before the first run"                                            I can confirm committed (local times), not pushed
+   All tables of numbers                                                    right, recomputed
+
+
+WHAT I CHECKED MYSELF
+   - Digests: all 1,204 scenario and prediction files, both programs and points.so against the campaign files. Scenarios, predictions,
+     campaign files and model are the same at 57ead85 and 6c1e421. Predictions committed 15:41:14 UTC, runs 15:45:18 to 15:50:14.
+   - All files in the two record archives equal the run folders (70,990 and 74,800 entries).
+   - 12,040 ledgers: 85,040 rows, each hash and each link recomputed with my own code, 0 wrong; each equals its log.
+   - Ten runs of a scenario are alike, in every step and in every judgement of mine (0 of 1,204 differ).
+   - All observations against all predictions: one scenario differs, at both commits, in four results. 0 not observable, 0 inconclusive,
+     no measurement missing. So nothing was passed over in the comparison.
+   - Every gate, deployment, rollback and request judged again from ledger, files, clock and configuration, with my own rules.
+   - Earlier runs: among 23,151 scenario files left in the working folders, copies of 613 of the 617 exist; no observation of any of them
+     from before the campaign is there.
+   - The 25 unnoticed damages: 10 + 7 + 4 + 2 + 2 is right. The scenarios have only the bindings `commit` and `wrong`, which fits.
+   - The author's test file `intelos_campaign` passes in my clone: 10 passed, 4 ignored.
+
+WHAT I RAN ON THE REAL PROGRAM
+   - 597 scenarios without their faults, once at each commit (567 compared at 209ae9f).
+   - 617 scenarios on my own build and on 13 damaged copies, once each.
+   - The API scenarios (34 and 38) with the harness's rule off, three times each; 38 on the copy that yields, rule on and off.
+     That copy is not repeatable: 15 and 18 of the 38 change from run to run. I use only the ticks of held-2 from it.
+   - 5 schedules of my own, three times each. They are in proposed/. Their predictions were made in the same minutes as the runs, so
+     they are demonstrations and no blind test.
+
+WHAT I COULD NOT CHECK
+   - That nothing else ran before the predictions were fixed. All times come from the one container where author, model and harness
+     work. Nobody outside witnessed them. The folders show nothing suspicious.
+   - Which program ran is only known from the build folder; the harness does not record it (the page says so).
+   - How the server's runtime chooses threads: inferred from ticks and one experiment, not read in its source.
+   - Why nine of the 30 damage pairs differ between model and program. The page leaves that open, and so do I.
+   - Chronos after 6c1e421: the repository moved on while I worked (c3f3f73 and open changes in the model). I did not read them, and
+     they are not mine.
+   - Real parallel work, power loss, other hosts, and how likely any of this is in use.
+
+RECOMMENDED
+   1. Record chains-from-the-api-11 as kind 1, with the harness's stopped thread as a second cause that hides it.
+   2. Tell IntelligenceOS's maintainer about the half-recorded training, with review-half-a-training-1 to -3. A sentence may be enough.
+   3. Put the limits of w6 and w11 beside their rows. Let a check compare what a record says with what was done.

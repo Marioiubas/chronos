@@ -1,0 +1,50 @@
+{
+  "schema": "chronos-corpus/2",
+  "finding": "IO-11",
+  "title": "The data of an evaluation changes while a deployment is being decided, and the deployment is recorded",
+  "kind": 4,
+  "scenario": {
+    "file": "../differential/intelos-control-small/small-data-changes-during-a-deploy.json",
+    "sha256": "311e8b3759a260fd65e5befadc3a7695fd03f46664f5955e1f04b291731406da"
+  },
+  "affected": {
+    "model": "intelos-control-f9a021b+m3",
+    "revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
+    "fix_commit": "none",
+    "check": "w1-good-evaluation-when-recorded"
+  },
+  "fixed": "not fixed",
+  "real_runs": [
+    {
+      "version": "0.1.0",
+      "revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
+      "check": "w1-good-evaluation-when-recorded",
+      "result": "fail",
+      "runs": 10,
+      "evidence_class": "implementation test (IntelligenceOS, local host)",
+      "host": "linux x86_64",
+      "binary_sha256": "6077ed6a48ca740778dd16cfb5661f45b44c6364f16818b6469284a01e8578da",
+      "archive_sha256": "5b9f455dcb780bd8de67254bb0195ea20248c5cfff1a200e2474f08f462f9af5",
+      "harness_revision": "5d3a7eae13e5476dc5bb687b55e172185e6f309d71a74c53d76ece64584fb5cb",
+      "scenario_sha256": "311e8b3759a260fd65e5befadc3a7695fd03f46664f5955e1f04b291731406da",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0119/differentials/f9a021b/small-data-changes-during-a-deploy-differential.json",
+        "sha256": "65315f30f5064765f5b735b524265af43e18ccc0eb004e3cd19b743cdcc75ac1"
+      }
+    }
+  ],
+  "upstream_tests": "not recorded",
+  "records": [
+    "../../docs/05-decisions/0076-intelligenceos-control-campaign.md",
+    "../../docs/06-experiments/EXP-0118-intelligenceos-control-runs.md",
+    "../../docs/06-experiments/EXP-0119-intelligenceos-campaign-triage.md"
+  ],
+  "limitations": [
+    "Known from the model and its harness before the campaign (EXP-0114, EXP-0115)",
+    "Small: the window is the time between two steps of one command",
+    "Whether the program or the document should change is for the maintainer",
+    "The older commit fails here too",
+    "The model server and codeproof are stand-ins"
+  ]
+}

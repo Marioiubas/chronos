@@ -1,0 +1,40 @@
+answers-01: 10 like each other
+answers-02: 10 like each other
+answers-03: 10 like each other
+answers-04: 10 like each other; fails w18
+answers-05: 10 like each other
+answers-06: 10 like each other
+answers-07: 10 like each other
+answers-08: 10 like each other
+answers-09: 10 like each other
+answers-10: 10 like each other
+answers-11: 10 like each other; fails w18
+answers-12: 10 like each other; fails w18
+answers-13: 10 like each other
+answers-14: 10 like each other
+answers-15: 10 like each other
+answers-16: 10 like each other; fails w18
+answers-17: 10 like each other
+answers-18: 10 like each other; fails w18
+answers-19: 10 like each other
+answers-20: 10 like each other
+answers-21: 10 like each other
+answers-22: 10 like each other
+answers-23: 10 like each other
+answers-24: 10 like each other
+answers-25: 10 like each other
+answers-26: 10 like each other
+answers-27: 10 like each other
+answers-28: 10 like each other
+answers-29: 10 like each other
+answers-30: 10 like each other
+answers-31: 10 like each other
+answers-32: 10 like each other
+answers-33: 10 like each other
+answers-34: 10 like each other
+answers-35: 10 like each other
+answers-36: 10 like each other
+small-evidence-lost-twice: 10 like each other; fails w5, w12, w14
+small-evidence-lost-then-back: 10 like each other; fails w12
+small-gateway-dies-after-sending: 10 like each other; fails w14
+209ae9f: 39 scenarios, 390 runs, 0 differ

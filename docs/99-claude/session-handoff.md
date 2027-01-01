@@ -9,13 +9,23 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2027-01-01, the runs of IntelligenceOS)
+## Latest (2027-01-01, the IntelligenceOS campaign is finished)
+
+- **W5 is done** ([EXP-0119](../06-experiments/EXP-0119-intelligenceos-campaign-triage.md)). The one miss is an error of the model. `IO-1` to `IO-11` are in the corpus; only `IO-11` (the gap in `w1`) is still open.
+- **An [AI review](../06-experiments/ai-review-intelligenceos-runs.md) supports the runs and corrected EXP-0118.** What hid the miss was the thread that the harness stops, and not its rule. `w11` does not look at NeuralSurgeon's records: a training can leave half of its record.
+- **Use the models `+m4` for new work.** `+m1` to `+m3`, `data/exp-0117/` and `data/exp-0118/` stay as recorded.
+- **Fixed now:** `rust/differential/intelos-control-small/` (14), `rust/differential/intelos-control-answers/` (36), and `data/exp-0119/`.
+- **The harness is `63633ba`** in the draft [IntelligenceOS#23](https://github.com/Marioiubas/intelligenceos/pull/23), with 79 scenarios. Its last two changes have not been reviewed. It refuses a build that another harness made: run `build.sh` again after a change.
+- **The owner has a [report](../06-experiments/intelligenceos-campaign-report.md) to paste.**
+- **The five campaigns of Phase 3 are finished.** What comes next is the owner's choice. The open points are in the backlog.
+
+## Before (2027-01-01, the runs of IntelligenceOS)
 
 - **W4 of [ADR-0076](../05-decisions/0076-intelligenceos-control-campaign.md) is done** ([EXP-0118](../06-experiments/EXP-0118-intelligenceos-control-runs.md)): 12,040 runs, and 616 of 617 scenarios as predicted at both commits. Its data in `docs/06-experiments/data/exp-0118/` stays as recorded.
 - **One prediction did not come out, and stays:** `chains-from-the-api-11`, at both commits. The control API takes the next request before the answer to the one before is out. The model `+m3` lets it wait, and so did the reviewer's model. `the_runs_are_as_recorded` expects the 40 discrepancies at each commit: do not silence them.
-- **The model `+m3` must not be used for the control API any more** where an answer is held back. A corrected one is `+m4`. The harness has the same inconsistency, in `harness.py`'s folder, `machine.py`: it holds a request only if it was waiting already.
+- **The model `+m3` must not be used for the control API any more** where an answer is held back. A corrected one is `+m4`. The harness's rule about it was blamed here at first. That was wrong (EXP-0119).
 - **The campaign does not ask for 25 of 98 safeguards** (EXP-0118, `damages.csv`). W2's known scenarios ask for 23 of them. Do not claim them for the campaign.
-- **W5 needs the owner's word:** a review of the runs by an agent that wrote neither side, the triage, small counterexamples, and the report to the maintainer.
+- **W5 followed.**
 
 ## Before (2027-01-01, predictions for how IntelligenceOS decides)
 
