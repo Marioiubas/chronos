@@ -95,7 +95,7 @@ The first eleven small ones ran with the harness at `5d3a7ea`, the other three a
 
 **Those 39 ran twice.** The first time was right after the push of their predictions, with the harness at `a2fc4b0`, but with programs that the older harness had built. An observation takes the harness's name from the build, so these files named `5d3a7ea`. I did not edit them. Since `63633ba` the harness refuses such a build. With new builds, whose programs have the same digests, all 780 runs were made again. **The 78 files are the same as before except for that name,** and the second ones are kept. The counts on this page count them once. The times of both are in `runs/` and `answers/runs/`. The campaign of EXP-0118 does not have this mistake: there both were `5d3a7ea`.
 
-**Checked on 2027-01-01** (Linux x86-64, Rust 1.97.0, JDK 25): 1,162 Rust tests pass, none fails, 10 are tools that run only on request; `clippy` and `fmt` are clean; 36 of 36 corpus entries; `java tools/Chronos.java verify` passes. The harness: 79 known scenarios three times at each commit, none differs. Its damaged copies were not run again here with the last changes.
+**Checked on 2027-01-01** (Linux x86-64, Rust 1.97.0, JDK 25): 1,162 Rust tests pass, none fails, 10 are tools that run only on request; `clippy` and `fmt` are clean; 36 of 36 corpus entries; `java tools/Chronos.java verify` passes. The harness: 79 known scenarios three times at each commit, none differs. Its 98 damaged copies ran again with the last changes, and all are as they should be: 94 are caught, and four cannot be told from the whole program.
 
 ## Limits
 
