@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "small-gateway-dies-after-sending",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "small-gateway-dies-after-sending.json",
+      "bytes": 1111,
+      "sha256": "484fabdc1973b86eb3aff9f01f70b2f2e22bb9f1c5b1721932ef41ef038ebcd7",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"small-gateway-dies-after-sending\",\n  \"model\": \"intelos-control-209ae9f+m3\",\n  \"scenario\": \"gateway-dies-after-sending\",\n  \"seed\": 1,\n  \"conditions\": {\n    \"jitter\": 0,\n    \"loss\": 0\n  },\n  \"cluster\": {\n    \"models\": [\n      {\n        \"name\": \"a\"\n      }\n    ]\n  },\n  \"horizon\": 1000,\n  \"workload\": [\n    {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"approve\": {}\n    },\n    {\n      \"at\": 20,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"a\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 40,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"a\"\n      }\n    },\n    {\n      \"at\": 60,\n      \"node\": \"n1\",\n      \"serve\": {}\n    },\n    {\n      \"at\": 120,\n      \"node\": \"n1\",\n      \"ask\": {\n        \"model\": \"x\"\n      }\n    }\n  ],\n  \"faults\": [\n    {\n      \"at\": 100,\n      \"kind\": \"kill\",\n      \"command\": 5,\n      \"before\": \"write-outcome\",\n      \"number\": 0\n    }\n  ],\n  \"description\": \"The gateway has sent a request to a model and is killed before it records the outcome. Something in the ledger should say that the request was sent.\"\n}\n"
+    },
+    "runs": 10,
+    "varied": "seed",
+    "model": "intelos-control-f9a021b+m3"
+  },
+  "identity_sha256": "4494ef1d1276b98e019dc5cbcfdeb019f832287bd24c8064507963577f64e0c0",
+  "results": {
+    "runs": {
+      "expected": 10,
+      "completed": 10,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "small-gateway-dies-after-sending-prediction.json",
+        "kind": "prediction",
+        "sha256": "79e462e966cac3f1d9b1f3dde430e70b03f34a560e5526a97a00034956d2a940",
+        "runs": 10
+      }
+    ]
+  },
+  "results_sha256": "b51f377c23c1afc51006610118b1697d5301499bd91a3982be14de9ed5381fe4",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "c3f3f73b96fa1f2056bdab1fd3839a8773e8c06b",
+    "tree": "dirty",
+    "sources": "e06ee0918de09bbe37a80c96eb4e39ebc9846b0caa76b5e1d55aecf183ce4220",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "small-gateway-dies-after-sending-prediction.json",
+      "bytes": 5133,
+      "sha256": "79e462e966cac3f1d9b1f3dde430e70b03f34a560e5526a97a00034956d2a940"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "bffe2c060f6f5f7b3ef0f93af79a67e8180cf4b6203e91c6eb250dd4b3cbccd2",
+    "execution_sha256": "bf183690fc88aa1af9ab1fe124abada3e005665264c8d2631b1cd991a77fb385",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "small-gateway-dies-after-sending",
+  "model": "intelos-control-209ae9f+m3",
+  "scenario": "gateway-dies-after-sending",
+  "seed": 1,
+  "conditions": {
+    "jitter": 0,
+    "loss": 0
+  },
+  "cluster": {
+    "models": [
+      {
+        "name": "a"
+      }
+    ]
+  },
+  "horizon": 1000,
+  "workload": [
+    {
+      "at": 1,
+      "node": "n1",
+      "approve": {}
+    },
+    {
+      "at": 20,
+      "node": "n1",
+      "evaluate": {
+        "model": "a",
+        "result": "pass"
+      }
+    },
+    {
+      "at": 40,
+      "node": "n1",
+      "deploy": {
+        "model": "a"
+      }
+    },
+    {
+      "at": 60,
+      "node": "n1",
+      "serve": {}
+    },
+    {
+      "at": 120,
+      "node": "n1",
+      "ask": {
+        "model": "x"
+      }
+    }
+  ],
+  "faults": [
+    {
+      "at": 100,
+      "kind": "kill",
+      "command": 5,
+      "before": "write-outcome",
+      "number": 0
+    }
+  ],
+  "description": "The gateway has sent a request to a model and is killed before it records the outcome. Something in the ledger should say that the request was sent."
+}

@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "small-evidence-lost-then-back",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "small-evidence-lost-then-back.json",
+      "bytes": 1254,
+      "sha256": "6b30c8db0807fc42e9de06714d9e31fc096f03aedf66a35f8dbdc707f7257553",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"small-evidence-lost-then-back\",\n  \"model\": \"intelos-control-209ae9f+m3\",\n  \"scenario\": \"evidence-lost-then-back\",\n  \"seed\": 1,\n  \"conditions\": {\n    \"jitter\": 0,\n    \"loss\": 0\n  },\n  \"cluster\": {\n    \"models\": [\n      {\n        \"name\": \"a\"\n      }\n    ]\n  },\n  \"horizon\": 1000,\n  \"workload\": [\n    {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"approve\": {}\n    },\n    {\n      \"at\": 20,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"a\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 40,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"a\"\n      }\n    },\n    {\n      \"at\": 60,\n      \"node\": \"n1\",\n      \"serve\": {}\n    },\n    {\n      \"at\": 116,\n      \"node\": \"n1\",\n      \"ask\": {\n        \"model\": \"x\"\n      }\n    },\n    {\n      \"at\": 220,\n      \"node\": \"n1\",\n      \"ask\": {\n        \"model\": \"x\"\n      }\n    }\n  ],\n  \"faults\": [\n    {\n      \"at\": 100,\n      \"kind\": \"unreadable\",\n      \"until\": 120\n    },\n    {\n      \"at\": 130,\n      \"kind\": \"unreadable\",\n      \"until\": 223\n    }\n  ],\n  \"description\": \"The ledger cannot be read for a moment, and then for a long time. It comes back just in time for the record of the second request. So nothing is wrong but the old evidence.\"\n}\n"
+    },
+    "runs": 10,
+    "varied": "seed",
+    "model": "intelos-control-209ae9f+m3"
+  },
+  "identity_sha256": "f329a98f339edd431b80bdefc9b41f52272901ede133a8edf5e47cdc460e99ec",
+  "results": {
+    "runs": {
+      "expected": 10,
+      "completed": 10,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "small-evidence-lost-then-back-prediction.json",
+        "kind": "prediction",
+        "sha256": "05dce0209ca108d88aab95d6cdbb5873676159defab206657a721de5dbc93118",
+        "runs": 10
+      }
+    ]
+  },
+  "results_sha256": "970f687be715d182dbe30b014a11253d3c7acb14eeea26f3936d7d5c84959a70",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "c3f3f73b96fa1f2056bdab1fd3839a8773e8c06b",
+    "tree": "dirty",
+    "sources": "e06ee0918de09bbe37a80c96eb4e39ebc9846b0caa76b5e1d55aecf183ce4220",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "small-evidence-lost-then-back-prediction.json",
+      "bytes": 5136,
+      "sha256": "05dce0209ca108d88aab95d6cdbb5873676159defab206657a721de5dbc93118"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "bffe2c060f6f5f7b3ef0f93af79a67e8180cf4b6203e91c6eb250dd4b3cbccd2",
+    "execution_sha256": "76064ce0e019ad813c7d345fdc2c5ee7ef81f5c99dac5eb4fde2c6a14c65e8b9",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}
