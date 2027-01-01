@@ -48,6 +48,11 @@ const MAX_MODELS: usize = 10;
 const NEURALSURGEON: &str = "neuralsurgeon";
 const EVENT_BUDGET: i64 = 5_000_000;
 
+/// What the first models say of a record's time. EXP-0116 showed that it matters more often than this says.
+const RECORD_TIME: &str = "A record's time is exact here. The real one is cut to whole seconds, which can matter only where an age is within a second of its limit.";
+/// What the corrected models say instead.
+const RECORD_TIME_AS_READ: &str = "A record's time is as the source has it: taken before the program waits for its turn to write, and cut to whole seconds. Here ten ticks are a second.";
+
 pub const LIMITATIONS: [&str; 15] = [
     "One finite seeded run of a simulation: evidence about this run, not a proof for all runs.",
     "The model is a reading of IntelligenceOS's source at one commit, not its code; a failure here is a reason to read and test the real code, not a finding about it.",
@@ -62,9 +67,17 @@ pub const LIMITATIONS: [&str; 15] = [
     "SQLite is taken at its word: an append is there in whole or not at all, and appends come one after the other. A program that waits up to 5 s for another one's transaction is not modeled, nor is losing power.",
     "A program is killed only right before one of its steps. A kill between an append and the answer is one before the step say.",
     "A ledger that cannot be written or read is so for every program at once, from one tick to another.",
-    "A record's time is exact here. The real one is cut to whole seconds, which can matter only where an age is within a second of its limit.",
+    RECORD_TIME,
     "A not_exercised check had nothing to examine in this run; it is not a pass. A hypothesis is reported but does not decide the verdict.",
 ];
+
+fn limitations(version: Version) -> Vec<&'static str> {
+    let of_this = |&one: &&'static str| match one {
+        RECORD_TIME if version.dates_as_read() => RECORD_TIME_AS_READ,
+        other => other,
+    };
+    LIMITATIONS.iter().map(of_this).collect()
+}
 
 /// Right before which step of which command. `number` counts how often the command reaches that step, from 0.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -837,7 +850,7 @@ pub fn run(scenario: &ControlScenario) -> Result<ControlRun> {
         checked.checks,
         ModelExtra {
             model_source: scenario.version.source().to_string(),
-            limitations: LIMITATIONS.to_vec(),
+            limitations: limitations(scenario.version),
             measurements: checked.measurements,
         },
     );

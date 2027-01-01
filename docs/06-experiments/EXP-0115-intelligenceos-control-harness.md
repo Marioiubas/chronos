@@ -70,7 +70,7 @@ Nothing here is an observation of production, and no gate of IntelligenceOS may 
 
 One of the 39 was written twice. Its first form said "the wrong binding" where the real thing was a missing file, and the two do not mean the same at `209ae9f`. That was an error of the harness, and the new form was predicted again before it ran.
 
-**On GitHub:** the workflow of the pull request ([run 53136943868](https://github.com/Marioiubas/intelligenceos/actions/runs/53136943868)) does the same with three runs of each scenario, the self-check at both commits, and the damaged copies. When this was written it was waiting for a machine. **Until it is green, the ADR's condition "in Linux CI" is open.**
+**On GitHub:** the workflow of the pull request ([run 53136943868](https://github.com/Marioiubas/intelligenceos/actions/runs/53136943868)) does the same with three runs of each scenario, the self-check at both commits, and the damaged copies. **All its five jobs are green** at `675ed8e` (2027-01-01), which meets the ADR's condition "in Linux CI". So are the two runs of IntelligenceOS's own tests.
 
 ## Does the harness notice its own mistakes?
 

@@ -144,7 +144,7 @@ Each is finished and reported before the next. W1 and W3 change only Chronos.
 
 **W1 is done** (2027-01-01, [EXP-0114](../06-experiments/EXP-0114-intelligenceos-control-model.md)). Both models give what the trials showed. They also show one small gap that is left at `f9a021b`, and the real program has it: a deployment is recorded although the data set changed, or the evaluation became too old, after it had looked.
 
-**W2 is built, and its CI run is open** (2027-01-01, [EXP-0115](../06-experiments/EXP-0115-intelligenceos-control-harness.md)). The harness is the draft pull request [IntelligenceOS#23](https://github.com/Marioiubas/intelligenceos/pull/23). 1,360 runs of the real program agree with the model, and 93 of 97 damaged copies are caught; for the other four it says what protects instead. EXP-0115 names the safeguards that no copy covers. The harness also found an error of the model, in the time that a record gets. Corrected models (`+m2`) come before W3.
+**W2 is done** (2027-01-01, [EXP-0115](../06-experiments/EXP-0115-intelligenceos-control-harness.md)). The harness is the draft pull request [IntelligenceOS#23](https://github.com/Marioiubas/intelligenceos/pull/23). 1,360 runs of the real program agree with the model, and 93 of 97 damaged copies are caught; for the other four it says what protects instead. EXP-0115 names the safeguards that no copy covers. The harness also found an error of the model, in the time that a record gets. Corrected models (`+m2`) are in place ([EXP-0116](../06-experiments/EXP-0116-intelligenceos-record-times.md)), and W3 uses them.
 
 | | Work | Done when | Shown wrong if |
 |---|---|---|---|

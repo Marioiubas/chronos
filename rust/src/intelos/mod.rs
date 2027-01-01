@@ -59,26 +59,36 @@ pub enum Version {
     Found,
     /// The default branch after their repair (its pull request 21).
     Repaired,
+    /// Model revision 2 of each: the same commit, with the time of a record corrected ([`Version::dates_as_read`]).
+    FoundM2,
+    RepairedM2,
 }
 
 impl Version {
-    pub const ALL: [Version; 2] = [Version::Found, Version::Repaired];
+    pub const ALL: [Version; 4] = [
+        Version::Found,
+        Version::Repaired,
+        Version::FoundM2,
+        Version::RepairedM2,
+    ];
 
     /// Its name in a `chronos-scenario/1` file.
     pub fn model(self) -> &'static str {
         match self {
             Version::Found => "intelos-control-209ae9f",
             Version::Repaired => "intelos-control-f9a021b",
+            Version::FoundM2 => "intelos-control-209ae9f+m2",
+            Version::RepairedM2 => "intelos-control-f9a021b+m2",
         }
     }
 
     /// The source it was read from: a campaign research pin, never an acceptance pin.
     pub fn source(self) -> &'static str {
         match self {
-            Version::Found => {
+            Version::Found | Version::FoundM2 => {
                 "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)"
             }
-            Version::Repaired => {
+            Version::Repaired | Version::RepairedM2 => {
                 "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)"
             }
         }
@@ -89,7 +99,14 @@ impl Version {
     }
 
     pub fn repaired(self) -> bool {
-        self == Version::Repaired
+        matches!(self, Version::Repaired | Version::RepairedM2)
+    }
+
+    /// The time of a record as the source has it (EXP-0115). A program takes it before it waits for its turn to write,
+    /// and keeps whole seconds. And an age that reaches its limit is over it, because time goes on within a tick. The
+    /// first models take the tick of the write: an error, kept because predictions name them.
+    pub fn dates_as_read(self) -> bool {
+        matches!(self, Version::FoundM2 | Version::RepairedM2)
     }
 
     pub fn has_step(self, step: Step) -> bool {
@@ -100,6 +117,8 @@ impl Version {
 
 /// How long the gateway decides from the same evidence: 5 s in the source.
 pub const REFRESH: i64 = 50;
+/// A second in the same measure: the ledger keeps no smaller part of one.
+pub const SECOND: i64 = 10;
 /// `MISSED_REFRESHES`: how many refreshes old the evidence may be while the ledger cannot be read, since `f9a021b`.
 pub const MISSED_REFRESHES: i64 = 3;
 /// `CLOCK_SKEW`: how far in the future a record may be, since `f9a021b`. 5 minutes in the source.

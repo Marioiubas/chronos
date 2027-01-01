@@ -11,7 +11,7 @@ use super::posture::{
 use super::scenario::{ControlScenario, Fault, What};
 use super::{
     About, Answer, Binding, Change, Choice, Claim, Command, Config, Control, Note, Order, Reason,
-    Status, Step, Trained, Version, ATTEMPTS, MISSED_REFRESHES, REFRESH, TASK,
+    Status, Step, Trained, Version, ATTEMPTS, MISSED_REFRESHES, REFRESH, SECOND, TASK,
 };
 use crate::error::{state, Result};
 use crate::network::{Message, NodeBehavior, NodeContext};
@@ -26,6 +26,9 @@ struct Task {
     step: Step,
     /// It has reached the step, and waits there or is held up.
     arrived: bool,
+    /// The clock right after the step before, where a program that writes takes the time of its record. None if it has
+    /// waited for something in use, because it takes the time after that.
+    came: Option<i64>,
     /// How often it has reached each step before.
     reached: BTreeMap<Step, i64>,
     answer: Answer,
@@ -66,6 +69,7 @@ impl Task {
             line,
             step,
             arrived: false,
+            came: None,
             reached: BTreeMap::new(),
             answer: Answer::Error,
             config: Config::default(),
@@ -250,6 +254,7 @@ impl Machine {
             Then::Go(step) => {
                 task.step = step;
                 task.arrived = false;
+                task.came = Some(context.now()?.ticks() as i64 + self.ahead);
                 self.arm(context, command)?;
             }
         }
@@ -340,6 +345,7 @@ impl Machine {
         }
         let shares = reads || matches!(step, Step::WriteDecision | Step::WriteOutcome);
         if asks && shares && self.reading.is_some_and(|c| c != command) {
+            task.came = None;
             return Ok(Then::Wait);
         }
         if (reads && !self.readable()) || (step == Step::Open && !self.writable()) {
@@ -466,7 +472,10 @@ impl Machine {
                 after_evaluation(task)
             }
             Step::ReadTraining => self.read_training(task),
-            Step::Append => self.append(context, command, task, clock),
+            Step::Append => {
+                let at = self.dated(task, clock);
+                self.append(context, command, task, at)
+            }
             Step::Look => {
                 task.looked = tick;
                 task.now = clock;
@@ -482,7 +491,8 @@ impl Machine {
             }
             Step::Route => self.route(context, command, task),
             Step::WriteDecision => {
-                match self.write_request(context, command, task, clock, DECISION, false) {
+                let at = self.dated(task, clock);
+                match self.write_request(context, command, task, at, DECISION, false) {
                     true => Then::Go(Step::Send),
                     false => task.says(Answer::NoRecord),
                 }
@@ -494,7 +504,8 @@ impl Machine {
             }
             Step::WriteOutcome => {
                 let refused = !matches!(task.answer, Answer::Served(_));
-                self.write_request(context, command, task, clock, OUTCOME, refused);
+                let at = self.dated(task, clock);
+                self.write_request(context, command, task, at, OUTCOME, refused);
                 Then::Go(Step::Say)
             }
             Step::Say => {
@@ -665,19 +676,21 @@ impl Machine {
         after_training(task)
     }
 
-    fn append(
-        &mut self,
-        context: Context<'_, '_>,
-        command: u64,
-        task: &mut Task,
-        clock: i64,
-    ) -> Then {
+    /// `ledger::append`: the time that a record gets. `clock` is now.
+    fn dated(&self, task: &Task, clock: i64) -> i64 {
+        match self.version.dates_as_read() {
+            true => task.came.unwrap_or(clock).div_euclid(SECOND) * SECOND,
+            false => clock,
+        }
+    }
+
+    fn append(&mut self, context: Context<'_, '_>, command: u64, task: &mut Task, at: i64) -> Then {
         let step = Step::Append;
         if !self.writable() {
             context.observe(Note::Failed { command, step });
             return task.says(Answer::Error);
         }
-        let new = self.record(command, task, clock);
+        let new = self.record(command, task, at);
         let (status, decision) = (new.status, new.kind == DEPLOYMENT);
         let appended = match (&task.line, self.version.repaired()) {
             (Command::Read { .. }, true) => self.ledger.append_reading(new),
@@ -709,11 +722,11 @@ impl Machine {
     }
 
     /// The record of a program; the ledger gives it its number.
-    fn record(&self, command: u64, task: &Task, clock: i64) -> Record {
+    fn record(&self, command: u64, task: &Task, at: i64) -> Record {
         let of = |kind, subject: &str, status, detail| Record {
             seq: 0,
             after: 0,
-            at: clock,
+            at,
             source: INTELOS.into(),
             subject: subject.into(),
             kind,
@@ -866,7 +879,7 @@ impl Machine {
         context: Context<'_, '_>,
         command: u64,
         task: &Task,
-        clock: i64,
+        at: i64,
         kind: &'static str,
         refused: bool,
     ) -> bool {
@@ -886,7 +899,7 @@ impl Machine {
         let new = Record {
             seq: 0,
             after: 0,
-            at: clock,
+            at,
             source: INTELOS.into(),
             subject: if tasked { TASK } else { "untasked" }.into(),
             kind,

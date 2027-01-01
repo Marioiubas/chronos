@@ -72,7 +72,9 @@ fn too_old(version: Version, config: &Config, now: i64, record: &Record) -> bool
         return false;
     };
     let age = now - record.at;
-    age > max || (version.repaired() && -age > CLOCK_SKEW)
+    age > max
+        || (version.dates_as_read() && age == max)
+        || (version.repaired() && -age > CLOCK_SKEW)
 }
 
 /// `staleness`, second part, with `binds_stale` and `commit_moved`.

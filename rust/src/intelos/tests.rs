@@ -121,7 +121,8 @@ const SHOWED: [(&str, [(&str, &str); 2]); 29] = [
 fn the_model_gives_what_the_trials_showed() {
     for ((name, showed), (file, _)) in SHOWED.iter().zip(FILES) {
         assert_eq!(*name, file);
-        for (version, (ended, checks)) in Version::ALL.into_iter().zip(showed) {
+        // The corrected models end as the first ones did: no fault here holds a record until its age matters.
+        for (version, (ended, checks)) in Version::ALL.into_iter().zip(showed.iter().cycle()) {
             for seed in 0..20 {
                 let scenario = ControlScenario {
                     seed,
@@ -139,6 +140,12 @@ fn the_model_gives_what_the_trials_showed() {
             }
         }
     }
+}
+
+/// The commit that a model is of.
+fn commit_of(version: Version) -> &'static str {
+    let of = version.model().strip_prefix("intelos-control-").unwrap();
+    of.strip_suffix("+m2").unwrap_or(of)
 }
 
 const REAL_SCENARIOS: &str =
@@ -188,7 +195,7 @@ fn the_model_answers_as_the_real_programs_did() {
                 version,
                 ..read.clone()
             };
-            let commit = version.model().strip_prefix("intelos-control-").unwrap();
+            let commit = commit_of(version);
             let real = line.get(commit).unwrap().as_str().unwrap();
             let got = outcome_of(&run(&scenario).unwrap(), &scenario);
             let got = in_their_words(&got, real, &scenario);
@@ -196,7 +203,7 @@ fn the_model_answers_as_the_real_programs_did() {
             compared += 1;
         }
     }
-    assert_eq!(compared, 430);
+    assert_eq!(compared, 860);
 }
 
 const REAL_CODES: &str =
@@ -245,14 +252,54 @@ fn the_model_ends_as_the_real_programs_did() {
             };
             let got = outcome_of(&run, &scenario);
             let got: Vec<String> = got.split(' ').filter_map(told).collect();
-            let commit = version.model().strip_prefix("intelos-control-").unwrap();
+            let commit = commit_of(version);
             let real = line.get(commit).unwrap().as_str().unwrap();
             assert_eq!(got.join(" "), real, "{} {commit}", scenario.name);
             compared += 1;
         }
     }
-    assert_eq!(compared, 600);
+    assert_eq!(compared, 1200);
 }
+
+const REAL_AGES: &str =
+    include_str!("../../../docs/06-experiments/data/exp-0116/real-answers-ages.jsonl");
+
+/// What the real programs answered where the time of a record matters (EXP-0116): every random case in which a first
+/// model was wrong, and some of the others. The corrected models are right in all of them.
+#[test]
+fn the_corrected_model_dates_records_as_the_real_programs_do() {
+    let (mut compared, mut wrong) = (0, 0);
+    for line in REAL_AGES.lines() {
+        let line = Json::parse(line).unwrap();
+        let read = ControlScenario::from_json(line.get("scenario").unwrap()).unwrap();
+        for version in Version::ALL {
+            let scenario = ControlScenario {
+                version,
+                ..read.clone()
+            };
+            let run = run(&scenario).unwrap();
+            let commit = commit_of(version);
+            let text = |key: &str| line.get(key).unwrap().as_str().unwrap();
+            let real = (text(commit), text(&format!("{commit} failed")));
+            let mut checks: Vec<String> =
+                failed(&run).split_whitespace().map(String::from).collect();
+            checks.sort_by_key(|c| c[1..].parse::<i64>().unwrap());
+            let mut theirs: Vec<&str> = real.1.split_whitespace().collect();
+            theirs.sort_by_key(|c| c[1..].parse::<i64>().unwrap());
+            let got = outcome_of(&run, &scenario);
+            let same = got == real.0 && checks == theirs;
+            if version.dates_as_read() {
+                assert!(same, "{} {version:?}: {got}, {checks:?}", scenario.name);
+                compared += 1;
+            } else {
+                wrong += usize::from(!same);
+            }
+        }
+    }
+    // The 99 that EXP-0116 counts, but for one in which only the number of attempts differs.
+    assert_eq!((compared, wrong), (310, 98));
+}
+
 fn steps_of(version: Version) -> impl Iterator<Item = Step> {
     Step::ALL
         .iter()
@@ -293,6 +340,8 @@ fn a_kill_and_a_pause_at_every_step() {
         (Version::Found, vec!["w14", "w17", "w18", "w2", "w8"]),
         // Two rollbacks by operators who do not say which deployment they mean.
         (Version::Repaired, vec!["w18"]),
+        (Version::FoundM2, vec!["w14", "w17", "w18", "w2", "w8"]),
+        (Version::RepairedM2, vec!["w18"]),
     ] {
         let mut seen = Seen::default();
         for name in [
@@ -515,6 +564,13 @@ fn random_runs() {
             ],
         ),
         (Version::Repaired, vec!["w1", "w13", "w18"]),
+        (
+            Version::FoundM2,
+            vec![
+                "w1", "w12", "w13", "w14", "w15", "w17", "w18", "w2", "w3", "w5", "w6", "w7", "w8",
+            ],
+        ),
+        (Version::RepairedM2, vec!["w1", "w13", "w18"]),
     ] {
         let mut seen = Seen::default();
         for seed in 0..10_000 {
@@ -585,12 +641,21 @@ fn the_age_and_the_skew_that_still_count() {
         posture::count(version, &config, now, records, &inputs)[0].counts
     };
     for version in Version::ALL {
-        assert_eq!(counts(version, 5100), Status::Pass);
+        assert_eq!(counts(version, 5099), Status::Pass);
+        // The clock goes on within a tick, so at the limit the real age is over it.
+        let at_the_limit = match version.dates_as_read() {
+            true => Status::Inconclusive,
+            false => Status::Pass,
+        };
+        assert_eq!(counts(version, 5100), at_the_limit);
         assert_eq!(counts(version, 5101), Status::Inconclusive);
         assert_eq!(counts(version, 2000), Status::Pass);
+        let ahead = match version.repaired() {
+            true => Status::Inconclusive,
+            false => Status::Pass,
+        };
+        assert_eq!(counts(version, 1999), ahead);
     }
-    assert_eq!(counts(Version::Found, 1999), Status::Pass);
-    assert_eq!(counts(Version::Repaired, 1999), Status::Inconclusive);
 }
 
 /// A gateway that cannot read its ledger chooses from evidence of up to three refreshes, and not one tick longer. It

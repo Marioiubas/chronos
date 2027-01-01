@@ -11,11 +11,11 @@ tags: [chronos]
 
 ## Latest (2027-01-01, a harness for how IntelligenceOS decides)
 
-- **W2 of [ADR-0076](../05-decisions/0076-intelligenceos-control-campaign.md) is built, and its CI run is open** ([EXP-0115](../06-experiments/EXP-0115-intelligenceos-control-harness.md)). The harness is the draft pull request [IntelligenceOS#23](https://github.com/Marioiubas/intelligenceos/pull/23), at `675ed8e`. It stays a draft. Nothing allows a merge.
+- **W2 of [ADR-0076](../05-decisions/0076-intelligenceos-control-campaign.md) is done, and its CI is green** ([EXP-0115](../06-experiments/EXP-0115-intelligenceos-control-harness.md)). The harness is the draft pull request [IntelligenceOS#23](https://github.com/Marioiubas/intelligenceos/pull/23), at `675ed8e`. It stays a draft. Nothing allows a merge.
 - **All 68 scenarios are known results for W3.** 29 are in `rust/scenarios/intelos/`; 39 and `ways.json` are in `docs/06-experiments/data/exp-0115/`.
-- **First in W3: the models `intelos-control-209ae9f+m2` and `intelos-control-f9a021b+m2`.** The program takes the time of a record before it waits for its turn to write. The scenario is in `data/exp-0115/held-before-the-write/`. The models of W1 stay as recorded.
+- **W3 uses the models `intelos-control-209ae9f+m2` and `intelos-control-f9a021b+m2`** ([EXP-0116](../06-experiments/EXP-0116-intelligenceos-record-times.md)). The program takes the time of a record before it waits for its turn to write. The models of W1 stay as recorded. The 1,900 scenarios of EXP-0116 are known results too.
 - **What the harness cannot try is listed in its README.** W3 must not claim anything about it.
-- **Next, on the owner's word: W3.**
+- **W3 is under way, on the owner's word.** W4, the runs, needs a new one.
 
 ## Before (2027-01-01, a model of how IntelligenceOS decides)
 

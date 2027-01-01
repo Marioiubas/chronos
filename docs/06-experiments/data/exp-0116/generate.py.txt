@@ -1,0 +1,45 @@
+"""Random scenarios in which ages and clocks matter and programs are held: agegen.py SEED N DIR"""
+import sys,os,json,random
+sys.dont_write_bytecode=True; sys.path.insert(0,'ios/harness/fault-schedule')
+from scenario import Scenario,Refused
+R=random.Random(int(sys.argv[1])); N=int(sys.argv[2]); D=sys.argv[3]; os.makedirs(D,exist_ok=True)
+STEPS=["open","read-approval","read-evaluations","check-inputs","read-deployments","append","append","append","append","say"]
+k=tried=0
+while k<N:
+    tried+=1
+    w=[];f=[];t=1;serving=False;api=False
+    age=R.choice([40,60,95,100,150,200,300]) 
+    def add(kind,what,gap=None):
+        global t
+        w.append({"at":t,"node":"n1",kind:what}); t+=gap or R.choice([12,15,20,23,31,40,55,70,110])
+    add("approve",{},20)
+    for _ in range(R.randrange(3,8)):
+        c=R.choice(["evaluate"]*4+["deploy"]*4+["gate"]*3+["envelope","rollback","promote","serve","ask","ask"])
+        if c=="evaluate": add(c,{"model":R.choice("aab"),"result":R.choice(["pass"]*5+["fail"])})
+        elif c=="deploy":
+            e={"model":R.choice("aab")}
+            if R.random()<.25: e["via"]="api"
+            add(c,e)
+        elif c=="envelope": add(c,{"id":f"e{len(w)}","source":"bench","model":R.choice("ab"),"result":"pass"})
+        elif c=="promote": add(c,{"model":R.choice("ab"),"better":True})
+        elif c=="serve":
+            if serving: continue
+            serving=True; add(c,{})
+        elif c=="ask":
+            if serving: add(c,{"model":"x"},60)
+        else: add(c,{})
+    if len(w)<3: continue
+    for _ in range(R.randrange(0,3)):
+        n=R.randrange(2,len(w)+1)
+        st=["look","read-evaluations","write-outcome","say"] if "ask" in w[n-1] else STEPS
+        f.append({"at":1,"kind":"pause","command":n,"before":R.choice(st),"number":0,"ticks":R.choice([7,25,60,99,130,200])})
+    if R.random()<.35: f.append({"at":R.randrange(2,t),"kind":"clock","by":R.choice([-300,-100,-35,-7,7,35,100,300,2995,3005,3500])})
+    f.sort(key=lambda x:x["at"])
+    n=f"ages-{sys.argv[1]}-{k}"
+    j={"schema":"chronos-scenario/1","name":n,"model":"intelos-control-209ae9f","scenario":n,"seed":1,"conditions":{"jitter":0,"loss":0},"cluster":{"models":[{"name":"a"},{"name":"b"}],"max_age":age},"horizon":2000,"workload":w,"faults":f}
+    p=f"{D}/{n}.json"; json.dump(j,open(p,"w"),indent=1)
+    try: Scenario(p); k+=1
+    except Refused as e:
+        os.remove(p)
+        if tried<4: print(e)
+print(k,"of",tried)

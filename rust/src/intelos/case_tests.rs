@@ -400,3 +400,75 @@ fn the_numbers_of_the_answers() {
     assert_eq!(numbers(Answer::Recorded(1, None)), [0, 201]);
     assert_eq!(numbers(Answer::Unchanged), [0, 200]);
 }
+
+/// EXP-0115: a program takes the time of its record before it waits for its turn to write. Evidence that was held there
+/// is as old as the program says, and not as the ledger's last write would.
+#[test]
+fn a_record_is_as_old_as_its_program_was_held() {
+    let deploy = r#"400 "deploy":{"model":"a"}"#;
+    let held = r#"{"at":1,"kind":"pause","command":2,"before":"append","ticks":200}"#;
+    for version in Version::ALL {
+        let run = case(version, Some(300), &[APPROVE, A_PASSES, deploy], held);
+        // Its step before the write is at 24, and the write at 225.
+        let (at, ends) = match version.dates_as_read() {
+            true => (20, "1:recorded 2:recorded 3:refused:evaluation"),
+            false => (225, "1:recorded 2:recorded 3:recorded x=a"),
+        };
+        assert_eq!((records(&run)[1].at, ended(&run).as_str()), (at, ends));
+        // And each says so of itself.
+        let says = run.report.extra.as_ref().unwrap().limitations.join(" ");
+        assert_eq!(
+            [
+                says.contains("record's time is exact"),
+                says.contains("cut to whole seconds. Here ten")
+            ],
+            [!version.dates_as_read(), version.dates_as_read()]
+        );
+    }
+}
+
+/// The clock of that moment, not of the write: it may have been set since. Whole seconds also before the clock's start.
+#[test]
+fn a_clock_that_is_set_while_a_program_waits_to_write() {
+    for (clock, at, first) in [(100, 20, 325), (-100, 20, 125)] {
+        let faults = format!(
+            r#"{{"at":1,"kind":"pause","command":2,"before":"append","ticks":200}},
+            {{"at":60,"kind":"clock","by":{clock}}}"#
+        );
+        for version in Version::ALL {
+            let run = case(version, None, &[APPROVE, A_PASSES], &faults);
+            let want = if version.dates_as_read() { at } else { first };
+            assert_eq!(records(&run)[1].at, want);
+        }
+    }
+    let run = case(
+        Version::RepairedM2,
+        None,
+        &[APPROVE, A_PASSES],
+        r#"{"at":10,"kind":"clock","by":-31}"#,
+    );
+    assert_eq!(records(&run)[1].at, -10);
+}
+
+/// The gateway's ledger is behind one lock. Who waits for it takes the time when it has it.
+#[test]
+fn a_request_that_waits_for_the_ledger_is_dated_after_that() {
+    let work = [
+        APPROVE,
+        A_PASSES,
+        r#"60 "deploy":{"model":"a"}"#,
+        r#"80 "serve":{}"#,
+        r#"133 "ask":{"model":"x"}"#,
+        r#"135 "ask":{"model":"x"}"#,
+    ];
+    // The second request reads the evidence again, and is held while it does. The first one still has to write.
+    let held = r#"{"at":1,"kind":"pause","command":6,"before":"read-deployments","ticks":40}"#;
+    let run = case(Version::RepairedM2, None, &work, held);
+    let of = |request: u64| -> Vec<i64> {
+        let mine = records(&run)
+            .into_iter()
+            .filter(|r| r.payload == format!("request {request}"));
+        mine.map(|r| r.at).collect()
+    };
+    assert_eq!((of(5), of(6)), (vec![130, 170], vec![180, 180]));
+}

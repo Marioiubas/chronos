@@ -178,7 +178,7 @@ rust/target/release/chronos predict rust/scenarios/intelos/evaluation-during-a-d
 
 A scenario file with `"model": "intelos-control-209ae9f"` runs a model of how IntelligenceOS decides from its ledger, as read from its source at
 `209ae9f`: one ledger, the commands that people start, one control API and one gateway. `intelos-control-f9a021b` is the same after the repair of
-T1 to T10. A tick is one step of a program, such as one read or one append, and no length of time.
+T1 to T10. With `+m2` at the end of a name, records get their time as the source has it: use these for new work. A tick is one step of a program, such as one read or one append, and no length of time.
 The workload is `approve`, `evaluate`, `train`, `read` (a CodeProof report), `envelope`, `deploy`, `rollback`, `promote`, `gate`, `serve` and `ask`, and
 `edit`, `data` and `project`, which change a file. The faults are `kill` and `pause` before a named step of a command, `unreadable` and `unwritable` for the ledger, and `clock`.
 

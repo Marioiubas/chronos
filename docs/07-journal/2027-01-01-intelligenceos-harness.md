@@ -26,7 +26,7 @@ tags: [chronos]
 
 ## Next
 
-The owner decides about W3, the predictions. Corrected models come first.
+The owner decided the same day to go on with W3, the predictions. The corrected models came first ([EXP-0116](../06-experiments/EXP-0116-intelligenceos-record-times.md)). The harness's CI is green.
 
 ## AI assistance
 
