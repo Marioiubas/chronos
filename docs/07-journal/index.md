@@ -161,6 +161,7 @@ explain-back observations separately from generated code explanations.
 - [2026-12-31 — IntelligenceOS's repair tested on Linux](2026-12-31-intelligenceos-repair-test.md)
 - [2027-01-01 — A model of how IntelligenceOS decides](2027-01-01-intelligenceos-model.md)
 - [2027-01-01 — A harness for how IntelligenceOS decides](2027-01-01-intelligenceos-harness.md)
+- [2027-01-01 — Predictions for how IntelligenceOS decides](2027-01-01-intelligenceos-predictions.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)

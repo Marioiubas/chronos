@@ -146,6 +146,8 @@ Each is finished and reported before the next. W1 and W3 change only Chronos.
 
 **W2 is done** (2027-01-01, [EXP-0115](../06-experiments/EXP-0115-intelligenceos-control-harness.md)). The harness is the draft pull request [IntelligenceOS#23](https://github.com/Marioiubas/intelligenceos/pull/23). 1,360 runs of the real program agree with the model, and 93 of 97 damaged copies are caught; for the other four it says what protects instead. EXP-0115 names the safeguards that no copy covers. The harness also found an error of the model, in the time that a record gets. Corrected models (`+m2`) are in place ([EXP-0116](../06-experiments/EXP-0116-intelligenceos-record-times.md)), and W3 uses them.
 
+**W3 is done** (2027-01-01, [EXP-0117](../06-experiments/EXP-0117-intelligenceos-control-predictions.md)). 617 scenarios and 1,204 predictions, and none has run. The first version, 614 scenarios, was replaced before any run: an independent AI review expected a quarter of it not to come out. **So two things were reopened, and it is said here openly.** The harness of W2 was corrected in the draft pull request (`675ed8e` became `857546f`), which goes beyond "W3 changes only Chronos". And the model got a third revision, `+m3`, which W3 uses instead of `+m2`.
+
 | | Work | Done when | Shown wrong if |
 |---|---|---|---|
 | W1 | The model, the checks with controls, scenarios for T1 to T10 and for what held | It gives those results as observed, and breaks no check in the fault-free controls | It needs a rule that is not in the source to do so |

@@ -620,7 +620,9 @@ plans record.
           - [ ] For IntelligenceOS's maintainer: data or age that change between a deployment's look and its record (`w1` at `f9a021b`, EXP-0114).
           - [x] W2: the harness, 68 scenarios, 97 damaged copies, and an [AI review](../06-experiments/ai-review-intelligenceos-harness.md) ([EXP-0115](../06-experiments/EXP-0115-intelligenceos-control-harness.md)). Draft pull request IntelligenceOS#23. Its CI is green.
           - [x] Before W3: corrected models `+m2` that take the time of a record before they wait to write it ([EXP-0116](../06-experiments/EXP-0116-intelligenceos-record-times.md)).
-          - [ ] W3 to W5: the predictions, the runs, the review. W3 is under way.
+          - [x] W3: 617 scenarios and 1,204 predictions, committed before any run, with corrected models `+m3` and a corrected harness ([EXP-0117](../06-experiments/EXP-0117-intelligenceos-control-predictions.md), [AI review](../06-experiments/ai-review-intelligenceos-predictions.md)).
+          - [ ] For IntelligenceOS's maintainer: without `max_age` an evaluation from the future counts, although `ARCHITECTURE.md` and `INTEGRATION_SPEC.md` promise otherwise without that condition (EXP-0117).
+          - [ ] W4 and W5: the runs, and the review of them. Each on the owner's word.
         - [ ] On the owner's word: in the comparison, count a predicted measurement that is missing, and a check that is `not_observable`, as a gap. The review of the NeuralSurgeon runs found that both are passed over in silence. It concerns every campaign, so an addition to ADR-0074 comes first.
         - [ ] The owner decides whether the Chronos repository stays public.
         - [ ] CodeProof says that 1.0.0-rc.8 repairs the four log faults of EXP-0077. Not tested here. On the owner's word: a new model, predictions and runs at rc.8 or later. The rc.5 model stays as it is.

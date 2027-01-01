@@ -586,7 +586,7 @@ fn trained_meanwhile(run: &ControlRun, message: &str) -> bool {
     let seq = number_after(message, "deployment #");
     let all: Vec<&Note> = notes(run).map(|(_, note)| note).collect();
     let recorded = |n: &&Note| matches!(n, Note::Appended { record, .. } if record.seq == seq);
-    let place = all.iter().position(|n| recorded(n)).unwrap();
+    let place = all.iter().position(recorded).unwrap();
     let Note::Appended { command, record } = all[place] else {
         unreachable!("it was just found")
     };

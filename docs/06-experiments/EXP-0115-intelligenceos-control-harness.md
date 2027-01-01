@@ -9,6 +9,8 @@ tags: [chronos]
 
 # EXP-0115 — Does the real IntelligenceOS decide as the model says, when its steps cross and its ledger fails? (ADR-0076, W2)
 
+> **Later the same day:** the review of W3 found mistakes in this harness that its 68 scenarios had not shown. `857546f` corrects them, with 76 scenarios and 98 damaged copies ([EXP-0117](EXP-0117-intelligenceos-control-predictions.md)). This record stays as it was for `675ed8e`.
+
 ## Question
 
 [ADR-0076](../05-decisions/0076-intelligenceos-control-campaign.md) asks for a harness in IntelligenceOS: a tool that runs the **real** program and puts a fault at a named read or write of the ledger. It is done when it reproduces W1's scenarios in Linux CI, and when a list of damaged copies of the program, one for each safeguard, is caught. It is shown wrong if a fault lands on another read or write than the one named and the harness does not notice.
