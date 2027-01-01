@@ -1617,3 +1617,128 @@ fn the_two_campaigns_are_whole() {
         assert!(named.eq(names), "{file}");
     }
 }
+
+/// Where W4's data is (EXP-0118).
+const RUNS: &str = "docs/06-experiments/data/exp-0118";
+
+/// Runs `chronos campaign` on what was recorded in W4. The harness's files are split again; the digests of the programs
+/// that ran are taken from the campaign file, because the programs are not here. No run was inconclusive. One scenario
+/// does not come out as predicted, at both commits, and stays counted.
+#[test]
+fn the_runs_are_as_recorded() {
+    let out = Path::new(env!("CARGO_TARGET_TMPDIR")).join("intelos-runs");
+    let _ = std::fs::remove_dir_all(&out);
+    for (model, runs, failed) in [(PINS[0], 5870, 3630), (PINS[1], 6170, 450)] {
+        let model = model.trim_end_matches("+m3");
+        let commit = pin(model);
+        let path = format!("rust/campaigns/{model}.json");
+        let campaign = Json::parse(&text_of(&path)).unwrap();
+        let platforms = campaign.get("platforms").and_then(Json::as_array).unwrap();
+        let digest = |key| platforms[0].get(key).and_then(Json::as_str).unwrap();
+        let digests = [digest("binary_sha256"), digest("archive_sha256")];
+        let observed = out.join(commit).join("observed");
+        for entry in
+            std::fs::read_dir(root().join(format!("{RUNS}/observations/{commit}"))).unwrap()
+        {
+            let file = entry.unwrap().path();
+            let folder = observed.join("program").join(file.file_stem().unwrap());
+            std::fs::create_dir_all(&folder).unwrap();
+            let text = std::fs::read_to_string(&file).unwrap();
+            assert!(!text.contains("inconclusive:"), "{}", file.display());
+            for (number, text) in one_run_each(&text, &|_| Vec::new(), digests) {
+                std::fs::write(folder.join(format!("run-{number}.json")), text).unwrap();
+            }
+        }
+        let folder = out.join(commit).join("result");
+        let [from, to] = [&observed, &folder].map(|p| p.to_str().unwrap());
+        let done = chronos(&["campaign", &path, from, to]);
+        let said = String::from_utf8(done.stdout).unwrap();
+        assert_eq!(done.status.code(), Some(1), "{model}: {said}");
+        let all = format!("differs: {runs} of {runs} runs compared, 0 gaps, 40 discrepancies");
+        assert_eq!(said.lines().last(), Some(all.as_str()), "{model}");
+        let made = std::fs::read_to_string(folder.join(format!("{model}-campaign.json"))).unwrap();
+        let recorded = text_of(&format!("{RUNS}/results/{commit}.json"));
+        assert!(
+            made == recorded,
+            "{model}: another result than the recorded one"
+        );
+        let table = std::fs::read_to_string(folder.join(format!("{model}-verdicts.csv"))).unwrap();
+        let fails = table.lines().filter(|l| l.contains(",fail,")).count();
+        assert_eq!(fails, failed, "{model}");
+        let differ: BTreeSet<&str> = said
+            .lines()
+            .filter(|l| l.contains(" discrepancy in "))
+            .map(|l| l.split([' ', ':']).nth(2).unwrap())
+            .collect();
+        assert_eq!(differ, BTreeSet::from(["chains-from-the-api-11"]));
+    }
+}
+
+/// What the model does, in the words of `steps-*.txt`: each read, record, answer, fault and kill with its tick.
+/// A try to write that wrote nothing is not in there; the answer that follows is.
+fn steps_of(run: &ControlRun, nobody: &BTreeSet<(i64, u64)>) -> BTreeSet<String> {
+    let mut found = BTreeSet::new();
+    for (tick, note) in notes(run) {
+        let (command, what) = match note {
+            Note::Read { command, step, .. } => (*command, step.to_string()),
+            Note::Failed { command, step }
+                if !matches!(
+                    step,
+                    Step::Open | Step::Append | Step::WriteDecision | Step::WriteOutcome
+                ) =>
+            {
+                (*command, step.to_string())
+            }
+            Note::Appended { command, record } => (*command, format!("#{}", record.seq)),
+            // Starting a service answers nobody, and the harness has no code for it.
+            Note::Said { command, .. } if nobody.contains(&(tick, *command)) => {
+                (*command, "=".to_string())
+            }
+            Note::Said { command, code, .. } => (*command, format!("={code}")),
+            Note::Struck { fault } => (0, format!("!{fault}")),
+            Note::Killed { commands, .. } => {
+                let all: Vec<String> = commands.iter().map(u64::to_string).collect();
+                (0, format!("x{}", all.join("+")))
+            }
+            _ => continue,
+        };
+        found.insert(format!("{tick}/{command}/{what}"));
+    }
+    found
+}
+
+/// More than the campaign asks: each read of the ledger, record, answer, fault and kill is the model's, at the same tick,
+/// in the first of the ten runs. Three scenarios differ, all for one reason: the control API takes the next request while
+/// the answer of the one before is still on its way, and the model lets it wait.
+#[test]
+fn the_real_program_takes_the_steps_of_the_model() {
+    let all = committed_scenarios();
+    let mut differ = Vec::new();
+    for model in PINS {
+        let commit = pin(model);
+        let text = text_of(&format!("{RUNS}/steps-{commit}.txt"));
+        for line in text.lines() {
+            let mut words = line.split(' ');
+            let name = words.next().unwrap();
+            let real: BTreeSet<String> = words.map(str::to_string).collect();
+            let nobody = real.iter().filter(|w| w.ends_with("/=")).map(|w| {
+                let mut parts = w.split('/');
+                let tick = parts.next().unwrap().parse().unwrap();
+                (tick, parts.next().unwrap().parse().unwrap())
+            });
+            let nobody = nobody.collect();
+            let run = run(&read(&all[name], model).unwrap()).unwrap();
+            if steps_of(&run, &nobody) != real {
+                differ.push(format!("{commit} {name}"));
+            }
+        }
+    }
+    let wanted = [
+        "209ae9f api-two-at-once-2",
+        "209ae9f chains-from-the-api-11",
+        "209ae9f chains-from-the-api-5",
+        "f9a021b api-two-at-once-2",
+        "f9a021b chains-from-the-api-11",
+    ];
+    assert_eq!(differ, wanted);
+}
