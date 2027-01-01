@@ -1,0 +1,199 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "simulation-alone",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "simulation-alone.json",
+      "bytes": 1611,
+      "sha256": "89b3131f7ba7fae0b3f1bdb0a17e84bc65128417c9073ed8a3df6ba63dfcd6de",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"simulation-alone\",\n  \"model\": \"intelos-control-209ae9f\",\n  \"scenario\": \"simulation-alone\",\n  \"seed\": 1,\n  \"conditions\": {\n    \"jitter\": 0,\n    \"loss\": 0\n  },\n  \"cluster\": {\n    \"models\": [\n      {\n        \"name\": \"a\"\n      }\n    ]\n  },\n  \"horizon\": 1000,\n  \"workload\": [\n    {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"envelope\": {\n        \"source\": \"chronos\",\n        \"subject\": \"simulation:raft\",\n        \"id\": \"e1\",\n        \"result\": \"pass\",\n        \"simulation\": \"valid\"\n      }\n    },\n    {\n      \"at\": 20,\n      \"node\": \"n1\",\n      \"gate\": {}\n    },\n    {\n      \"at\": 40,\n      \"node\": \"n1\",\n      \"gate\": {\n        \"requires\": [\n          \"chronos\"\n        ]\n      }\n    },\n    {\n      \"at\": 60,\n      \"node\": \"n1\",\n      \"approve\": {}\n    },\n    {\n      \"at\": 80,\n      \"node\": \"n1\",\n      \"envelope\": {\n        \"source\": \"chronos\",\n        \"model\": \"a\",\n        \"id\": \"e2\",\n        \"result\": \"pass\",\n        \"simulation\": \"false\"\n      }\n    },\n    {\n      \"at\": 100,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"a\"\n      }\n    },\n    {\n      \"at\": 120,\n      \"node\": \"n1\",\n      \"gate\": {}\n    },\n    {\n      \"at\": 140,\n      \"node\": \"n1\",\n      \"gate\": {\n        \"requires\": [\n          \"chronos\"\n        ]\n      }\n    },\n    {\n      \"at\": 160,\n      \"node\": \"n1\",\n      \"serve\": {}\n    },\n    {\n      \"at\": 180,\n      \"node\": \"n1\",\n      \"ask\": {\n        \"model\": \"a\",\n        \"task\": true\n      }\n    }\n  ],\n  \"faults\": [],\n  \"description\": \"A valid simulation is all the evidence there is, and then a record that only claims to be one.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "simulation-alone",
+      "model": "intelos-control-209ae9f",
+      "scenario": "simulation-alone",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "models": [
+          {
+            "name": "a"
+          }
+        ]
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "envelope": {
+            "source": "chronos",
+            "subject": "simulation:raft",
+            "id": "e1",
+            "result": "pass",
+            "part": false,
+            "simulation": "valid",
+            "binding": "nothing"
+          }
+        },
+        {
+          "at": 20,
+          "node": "n1",
+          "gate": {
+            "requires": []
+          }
+        },
+        {
+          "at": 40,
+          "node": "n1",
+          "gate": {
+            "requires": [
+              "chronos"
+            ]
+          }
+        },
+        {
+          "at": 60,
+          "node": "n1",
+          "approve": {}
+        },
+        {
+          "at": 80,
+          "node": "n1",
+          "envelope": {
+            "source": "chronos",
+            "model": "a",
+            "id": "e2",
+            "result": "pass",
+            "part": false,
+            "simulation": "false",
+            "binding": "nothing"
+          }
+        },
+        {
+          "at": 100,
+          "node": "n1",
+          "deploy": {
+            "alias": "x",
+            "model": "a",
+            "waive": false,
+            "via": "cli"
+          }
+        },
+        {
+          "at": 120,
+          "node": "n1",
+          "gate": {
+            "requires": []
+          }
+        },
+        {
+          "at": 140,
+          "node": "n1",
+          "gate": {
+            "requires": [
+              "chronos"
+            ]
+          }
+        },
+        {
+          "at": 160,
+          "node": "n1",
+          "serve": {}
+        },
+        {
+          "at": 180,
+          "node": "n1",
+          "ask": {
+            "model": "a",
+            "task": true
+          }
+        }
+      ],
+      "faults": [],
+      "description": "A valid simulation is all the evidence there is, and then a record that only claims to be one."
+    },
+    "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
+    "randomness": "SplitMix64 keyed streams, seeded from the run's seed (ADR-0007): one for the ticks of each step",
+    "scheduler": "logical ticks, each one step of a program and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0076)"
+  },
+  "identity_sha256": "0759633d3733c7af0f5e04a9458379ede9fd764c8d6c5b2681d2c089d8d76a7c",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "simulation-alone-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 18,
+        "passed": 5,
+        "failed": 0,
+        "not_exercised": 13,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "simulation-alone-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "ce2775d3630cf837b73d34ae486c4cdd1af5089e7ed0f30e0eba2583e1481c29",
+        "events": 115
+      },
+      {
+        "path": "simulation-alone-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "0da7b67b7e801fbf677897dc3a3184f3aa4e0157be4ed7b75221f83e07659008",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "198da032b24eb9361b64fb7b8ff651160964aa8d87f4421c2b2f8e8bb939100b",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "8e095e31d4289769f01f53ea16ee499e74fef81e",
+    "tree": "clean",
+    "sources": "5015046ec98fb53cda7817aadabbfa7dbb2c2d90907a8fb16599aeef6f124f6a",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "simulation-alone-trace.jsonl",
+      "bytes": 17347,
+      "sha256": "ce2775d3630cf837b73d34ae486c4cdd1af5089e7ed0f30e0eba2583e1481c29"
+    },
+    {
+      "path": "simulation-alone-invariants.json",
+      "bytes": 9831,
+      "sha256": "0da7b67b7e801fbf677897dc3a3184f3aa4e0157be4ed7b75221f83e07659008"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "d4ea2b8009a0af05ae5c3beb4417f6e0852626349ba1a1dd0a9d4f5d1b933713",
+    "execution_sha256": "df9dce342c1b5a79b18c3b877a1b0356cd09f3587a37922ab9ec70be99314f8a",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

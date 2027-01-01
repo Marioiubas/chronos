@@ -1,0 +1,184 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "too-old",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "too-old.json",
+      "bytes": 1273,
+      "sha256": "4ce0a1d636e3076f358cc620a32eb4a917aaea16f740419b57241c8fa9c6b318",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"too-old\",\n  \"model\": \"intelos-control-209ae9f\",\n  \"scenario\": \"too-old\",\n  \"seed\": 1,\n  \"conditions\": {\n    \"jitter\": 0,\n    \"loss\": 0\n  },\n  \"cluster\": {\n    \"models\": [\n      {\n        \"name\": \"a\"\n      }\n    ],\n    \"max_age\": 100\n  },\n  \"horizon\": 1000,\n  \"workload\": [\n    {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"approve\": {}\n    },\n    {\n      \"at\": 20,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"a\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 40,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"a\"\n      }\n    },\n    {\n      \"at\": 60,\n      \"node\": \"n1\",\n      \"serve\": {}\n    },\n    {\n      \"at\": 80,\n      \"node\": \"n1\",\n      \"ask\": {\n        \"model\": \"x\"\n      }\n    },\n    {\n      \"at\": 110,\n      \"node\": \"n1\",\n      \"ask\": {\n        \"model\": \"x\"\n      }\n    },\n    {\n      \"at\": 180,\n      \"node\": \"n1\",\n      \"ask\": {\n        \"model\": \"x\"\n      }\n    },\n    {\n      \"at\": 200,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"alias\": \"y\",\n        \"model\": \"a\"\n      }\n    },\n    {\n      \"at\": 220,\n      \"node\": \"n1\",\n      \"gate\": {}\n    }\n  ],\n  \"faults\": [],\n  \"description\": \"The evidence is too old when it is needed, and the gateway sees that at its next refresh.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "too-old",
+      "model": "intelos-control-209ae9f",
+      "scenario": "too-old",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "models": [
+          {
+            "name": "a"
+          }
+        ],
+        "max_age": 100
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "approve": {}
+        },
+        {
+          "at": 20,
+          "node": "n1",
+          "evaluate": {
+            "model": "a",
+            "result": "pass",
+            "part": false
+          }
+        },
+        {
+          "at": 40,
+          "node": "n1",
+          "deploy": {
+            "alias": "x",
+            "model": "a",
+            "waive": false,
+            "via": "cli"
+          }
+        },
+        {
+          "at": 60,
+          "node": "n1",
+          "serve": {}
+        },
+        {
+          "at": 80,
+          "node": "n1",
+          "ask": {
+            "model": "x",
+            "task": false
+          }
+        },
+        {
+          "at": 110,
+          "node": "n1",
+          "ask": {
+            "model": "x",
+            "task": false
+          }
+        },
+        {
+          "at": 180,
+          "node": "n1",
+          "ask": {
+            "model": "x",
+            "task": false
+          }
+        },
+        {
+          "at": 200,
+          "node": "n1",
+          "deploy": {
+            "alias": "y",
+            "model": "a",
+            "waive": false,
+            "via": "cli"
+          }
+        },
+        {
+          "at": 220,
+          "node": "n1",
+          "gate": {
+            "requires": []
+          }
+        }
+      ],
+      "faults": [],
+      "description": "The evidence is too old when it is needed, and the gateway sees that at its next refresh."
+    },
+    "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
+    "randomness": "SplitMix64 keyed streams, seeded from the run's seed (ADR-0007): one for the ticks of each step",
+    "scheduler": "logical ticks, each one step of a program and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0076)"
+  },
+  "identity_sha256": "ea12ab511e2fc47fb2e719e5e300d10f15b2a8c5383c0ff7080cc536b79d59c6",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "too-old-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 18,
+        "passed": 12,
+        "failed": 0,
+        "not_exercised": 6,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "too-old-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "7566826cb28e5ef29a1e3127ec972aedf4df47ceaf18f44001afdb375f49c9c0",
+        "events": 123
+      },
+      {
+        "path": "too-old-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "b7e4ba66e24dc2ac2a7287d00698a70dc0858950357322bffe9ff9fef9ed75c0",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "236e9c3a50cbf1a5976228e8c513e644921cd6428e0302b8023a7cc4435f9188",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "8e095e31d4289769f01f53ea16ee499e74fef81e",
+    "tree": "clean",
+    "sources": "5015046ec98fb53cda7817aadabbfa7dbb2c2d90907a8fb16599aeef6f124f6a",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "too-old-trace.jsonl",
+      "bytes": 18555,
+      "sha256": "7566826cb28e5ef29a1e3127ec972aedf4df47ceaf18f44001afdb375f49c9c0"
+    },
+    {
+      "path": "too-old-invariants.json",
+      "bytes": 9750,
+      "sha256": "b7e4ba66e24dc2ac2a7287d00698a70dc0858950357322bffe9ff9fef9ed75c0"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "d4ea2b8009a0af05ae5c3beb4417f6e0852626349ba1a1dd0a9d4f5d1b933713",
+    "execution_sha256": "4d0fcccd784034d2f98e22314b974e6307c830f71007bab39571e01fac350c8a",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

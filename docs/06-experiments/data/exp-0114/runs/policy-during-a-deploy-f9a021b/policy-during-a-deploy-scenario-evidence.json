@@ -1,0 +1,165 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "policy-during-a-deploy",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "policy-during-a-deploy.json",
+      "bytes": 1149,
+      "sha256": "d7ba8a0993eb165eb1c6dcb8495f4de9a9b581377a9db5dcd27473fc4f967233",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"policy-during-a-deploy\",\n  \"model\": \"intelos-control-f9a021b\",\n  \"scenario\": \"policy-during-a-deploy\",\n  \"seed\": 1,\n  \"conditions\": {\n    \"jitter\": 0,\n    \"loss\": 0\n  },\n  \"cluster\": {\n    \"models\": [\n      {\n        \"name\": \"a\"\n      },\n      {\n        \"name\": \"b\"\n      }\n    ]\n  },\n  \"horizon\": 1000,\n  \"workload\": [\n    {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"approve\": {}\n    },\n    {\n      \"at\": 20,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"a\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 40,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"a\"\n      }\n    },\n    {\n      \"at\": 50,\n      \"node\": \"n1\",\n      \"edit\": {\n        \"models\": [\n          {\n            \"name\": \"b\"\n          }\n        ]\n      }\n    },\n    {\n      \"at\": 51,\n      \"node\": \"n1\",\n      \"approve\": {}\n    }\n  ],\n  \"faults\": [\n    {\n      \"at\": 1,\n      \"kind\": \"pause\",\n      \"command\": 3,\n      \"before\": \"append\",\n      \"number\": 0,\n      \"ticks\": 40\n    }\n  ],\n  \"description\": \"A policy without the model is approved after deploy has read the evidence and before it records.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "policy-during-a-deploy",
+      "model": "intelos-control-f9a021b",
+      "scenario": "policy-during-a-deploy",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "models": [
+          {
+            "name": "a"
+          },
+          {
+            "name": "b"
+          }
+        ]
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "approve": {}
+        },
+        {
+          "at": 20,
+          "node": "n1",
+          "evaluate": {
+            "model": "a",
+            "result": "pass",
+            "part": false
+          }
+        },
+        {
+          "at": 40,
+          "node": "n1",
+          "deploy": {
+            "alias": "x",
+            "model": "a",
+            "waive": false,
+            "via": "cli"
+          }
+        },
+        {
+          "at": 50,
+          "node": "n1",
+          "edit": {
+            "models": [
+              {
+                "name": "b"
+              }
+            ]
+          }
+        },
+        {
+          "at": 51,
+          "node": "n1",
+          "approve": {}
+        }
+      ],
+      "faults": [
+        {
+          "at": 1,
+          "kind": "pause",
+          "command": 3,
+          "before": "append",
+          "number": 0,
+          "ticks": 40
+        }
+      ],
+      "description": "A policy without the model is approved after deploy has read the evidence and before it records."
+    },
+    "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
+    "randomness": "SplitMix64 keyed streams, seeded from the run's seed (ADR-0007): one for the ticks of each step",
+    "scheduler": "logical ticks, each one step of a program and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0076)"
+  },
+  "identity_sha256": "f00ba1e8444e375d850f28af385f02a73e95c685845c91af96ac74006c11d7eb",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "policy-during-a-deploy-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 18,
+        "passed": 2,
+        "failed": 0,
+        "not_exercised": 16,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "policy-during-a-deploy-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "97d6966acd07bd8a0334874a3f6f900c25d0e51ce384f829e27ab25274d4e61c",
+        "events": 66
+      },
+      {
+        "path": "policy-during-a-deploy-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "86b355105bcf2c9d6ac480acc8aff131a0f3163180be29008cb070f32901aafc",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "c2dac10fca6208586386889d1e53544c0b82070a8bf14e3e8ed3161f80ff2b91",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "8e095e31d4289769f01f53ea16ee499e74fef81e",
+    "tree": "clean",
+    "sources": "5015046ec98fb53cda7817aadabbfa7dbb2c2d90907a8fb16599aeef6f124f6a",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "policy-during-a-deploy-trace.jsonl",
+      "bytes": 9889,
+      "sha256": "97d6966acd07bd8a0334874a3f6f900c25d0e51ce384f829e27ab25274d4e61c"
+    },
+    {
+      "path": "policy-during-a-deploy-invariants.json",
+      "bytes": 9865,
+      "sha256": "86b355105bcf2c9d6ac480acc8aff131a0f3163180be29008cb070f32901aafc"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "d4ea2b8009a0af05ae5c3beb4417f6e0852626349ba1a1dd0a9d4f5d1b933713",
+    "execution_sha256": "c436a07a7e5e6cfb555138dab54a95401001b5cdaead9b3010cbf37c6231db36",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

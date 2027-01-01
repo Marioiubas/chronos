@@ -1,0 +1,266 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "refused",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "refused.json",
+      "bytes": 2240,
+      "sha256": "3a3fd83929a58faf27a8aa663d676cac0be93884c295eec140b7a801568d005d",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"refused\",\n  \"model\": \"intelos-control-209ae9f\",\n  \"scenario\": \"refused\",\n  \"seed\": 1,\n  \"conditions\": {\n    \"jitter\": 0,\n    \"loss\": 0\n  },\n  \"cluster\": {\n    \"models\": [\n      {\n        \"name\": \"a\"\n      },\n      {\n        \"name\": \"b\"\n      }\n    ]\n  },\n  \"horizon\": 1000,\n  \"workload\": [\n    {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"a\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 20,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"a\"\n      }\n    },\n    {\n      \"at\": 40,\n      \"node\": \"n1\",\n      \"approve\": {}\n    },\n    {\n      \"at\": 60,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"z\"\n      }\n    },\n    {\n      \"at\": 80,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"b\"\n      }\n    },\n    {\n      \"at\": 100,\n      \"node\": \"n1\",\n      \"rollback\": {}\n    },\n    {\n      \"at\": 120,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"a\"\n      }\n    },\n    {\n      \"at\": 140,\n      \"node\": \"n1\",\n      \"rollback\": {\n        \"via\": \"api\"\n      }\n    },\n    {\n      \"at\": 160,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"b\",\n        \"result\": \"fail\"\n      }\n    },\n    {\n      \"at\": 180,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"b\",\n        \"via\": \"api\"\n      }\n    },\n    {\n      \"at\": 200,\n      \"node\": \"n1\",\n      \"promote\": {\n        \"model\": \"b\"\n      }\n    },\n    {\n      \"at\": 220,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"b\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 240,\n      \"node\": \"n1\",\n      \"promote\": {\n        \"model\": \"b\",\n        \"better\": false\n      }\n    },\n    {\n      \"at\": 260,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"a\"\n      }\n    },\n    {\n      \"at\": 280,\n      \"node\": \"n1\",\n      \"gate\": {}\n    },\n    {\n      \"at\": 300,\n      \"node\": \"n1\",\n      \"serve\": {}\n    },\n    {\n      \"at\": 320,\n      \"node\": \"n1\",\n      \"ask\": {\n        \"model\": \"z\"\n      }\n    }\n  ],\n  \"faults\": [],\n  \"description\": \"What must be refused is refused and leaves no record: a policy nobody approved, a model that is not declared or has no passing evaluation, nothing to go back to, and a comparison that is not better.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "refused",
+      "model": "intelos-control-209ae9f",
+      "scenario": "refused",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "models": [
+          {
+            "name": "a"
+          },
+          {
+            "name": "b"
+          }
+        ]
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "evaluate": {
+            "model": "a",
+            "result": "pass",
+            "part": false
+          }
+        },
+        {
+          "at": 20,
+          "node": "n1",
+          "deploy": {
+            "alias": "x",
+            "model": "a",
+            "waive": false,
+            "via": "cli"
+          }
+        },
+        {
+          "at": 40,
+          "node": "n1",
+          "approve": {}
+        },
+        {
+          "at": 60,
+          "node": "n1",
+          "deploy": {
+            "alias": "x",
+            "model": "z",
+            "waive": false,
+            "via": "cli"
+          }
+        },
+        {
+          "at": 80,
+          "node": "n1",
+          "deploy": {
+            "alias": "x",
+            "model": "b",
+            "waive": false,
+            "via": "cli"
+          }
+        },
+        {
+          "at": 100,
+          "node": "n1",
+          "rollback": {
+            "alias": "x",
+            "names": false,
+            "via": "cli"
+          }
+        },
+        {
+          "at": 120,
+          "node": "n1",
+          "deploy": {
+            "alias": "x",
+            "model": "a",
+            "waive": false,
+            "via": "cli"
+          }
+        },
+        {
+          "at": 140,
+          "node": "n1",
+          "rollback": {
+            "alias": "x",
+            "names": false,
+            "via": "api"
+          }
+        },
+        {
+          "at": 160,
+          "node": "n1",
+          "evaluate": {
+            "model": "b",
+            "result": "fail",
+            "part": false
+          }
+        },
+        {
+          "at": 180,
+          "node": "n1",
+          "deploy": {
+            "alias": "x",
+            "model": "b",
+            "waive": false,
+            "via": "api"
+          }
+        },
+        {
+          "at": 200,
+          "node": "n1",
+          "promote": {
+            "alias": "x",
+            "model": "b",
+            "better": true,
+            "waive": false
+          }
+        },
+        {
+          "at": 220,
+          "node": "n1",
+          "evaluate": {
+            "model": "b",
+            "result": "pass",
+            "part": false
+          }
+        },
+        {
+          "at": 240,
+          "node": "n1",
+          "promote": {
+            "alias": "x",
+            "model": "b",
+            "better": false,
+            "waive": false
+          }
+        },
+        {
+          "at": 260,
+          "node": "n1",
+          "deploy": {
+            "alias": "x",
+            "model": "a",
+            "waive": false,
+            "via": "cli"
+          }
+        },
+        {
+          "at": 280,
+          "node": "n1",
+          "gate": {
+            "requires": []
+          }
+        },
+        {
+          "at": 300,
+          "node": "n1",
+          "serve": {}
+        },
+        {
+          "at": 320,
+          "node": "n1",
+          "ask": {
+            "model": "z",
+            "task": false
+          }
+        }
+      ],
+      "faults": [],
+      "description": "What must be refused is refused and leaves no record: a policy nobody approved, a model that is not declared or has no passing evaluation, nothing to go back to, and a comparison that is not better."
+    },
+    "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
+    "randomness": "SplitMix64 keyed streams, seeded from the run's seed (ADR-0007): one for the ticks of each step",
+    "scheduler": "logical ticks, each one step of a program and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0076)"
+  },
+  "identity_sha256": "d84bcfe08b23c6bd2768fff22aaf6818ef8225810d8ba7b4ad15fc2333f6af4c",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "refused-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 18,
+        "passed": 8,
+        "failed": 0,
+        "not_exercised": 10,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "refused-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "e8ed7b340be6f8f5b85373c6d84577f7b3d8243c2ce53e3b47251a959003fdc0",
+        "events": 222
+      },
+      {
+        "path": "refused-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "c2eee35e7e240017bcc886096914a17c4086a5bd5f4824c2f18ee5c6e9e289a4",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "be4176af5abb45d655c3af078838acb0267fdf331b9a923eb81c2655b34fb40a",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "8e095e31d4289769f01f53ea16ee499e74fef81e",
+    "tree": "clean",
+    "sources": "5015046ec98fb53cda7817aadabbfa7dbb2c2d90907a8fb16599aeef6f124f6a",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "refused-trace.jsonl",
+      "bytes": 33285,
+      "sha256": "e8ed7b340be6f8f5b85373c6d84577f7b3d8243c2ce53e3b47251a959003fdc0"
+    },
+    {
+      "path": "refused-invariants.json",
+      "bytes": 9786,
+      "sha256": "c2eee35e7e240017bcc886096914a17c4086a5bd5f4824c2f18ee5c6e9e289a4"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "d4ea2b8009a0af05ae5c3beb4417f6e0852626349ba1a1dd0a9d4f5d1b933713",
+    "execution_sha256": "3169d7c4432c48dd1d658a22b35e9bbca5e7bb3d7a96f3aeca224489cdef16d2",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

@@ -3,13 +3,21 @@ title: "Current session handoff"
 type: reference
 status: verified
 created: 2026-10-17
-updated: 2026-12-31
+updated: 2027-01-01
 tags: [chronos]
 ---
 
 # Current session handoff
 
-## Latest (2026-12-31, the repair of IntelligenceOS)
+## Latest (2027-01-01, a model of how IntelligenceOS decides)
+
+- **W1 of [ADR-0076](../05-decisions/0076-intelligenceos-control-campaign.md) is done** ([EXP-0114](../06-experiments/EXP-0114-intelligenceos-control-model.md)): `intelos-control-209ae9f` and `intelos-control-f9a021b` in `rust/src/intelos/`, 18 checks, 29 scenarios in `rust/scenarios/intelos/`. **They stay as recorded;** a changed commit of IntelligenceOS gets a new name.
+- **IntelligenceOS's pull request 21 is merged** as `f9a021b`, on the owner's word. That word was for this merge only.
+- **Open at `f9a021b`:** `w1`, when the data or the age change between look and record; `w13` and `w18`, which its documents except. The maintainer decides about the first.
+- **Next, on the owner's word: W2,** the harness, as a draft pull request in IntelligenceOS in its own folder. To hold a program at a named read, a small preloaded library was enough. Release it at the moment that the scenario says, and give it its own clock.
+- **For `w6` and `w9` the reviewer must have written neither side,** since an agent of Chronos wrote the posture groups.
+
+## Before (2026-12-31, the repair of IntelligenceOS)
 
 - **[ADR-0076](../05-decisions/0076-intelligenceos-control-campaign.md) is accepted, with all recommended answers. No model is built.**
 - **Ten findings, T1 to T10, stay private until their repair is merged.** Do not write their steps into this repository or into IntelligenceOS before that. Then they go into ADR-0076.

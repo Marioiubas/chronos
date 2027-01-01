@@ -1,0 +1,180 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "ledger-unreadable",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "ledger-unreadable.json",
+      "bytes": 1267,
+      "sha256": "097ea3941f736704d02c4aed647401d3e7241c242e015180a7a19d0334926ae5",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"ledger-unreadable\",\n  \"model\": \"intelos-control-209ae9f\",\n  \"scenario\": \"ledger-unreadable\",\n  \"seed\": 1,\n  \"conditions\": {\n    \"jitter\": 0,\n    \"loss\": 0\n  },\n  \"cluster\": {\n    \"models\": [\n      {\n        \"name\": \"a\"\n      }\n    ]\n  },\n  \"horizon\": 1000,\n  \"workload\": [\n    {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"approve\": {}\n    },\n    {\n      \"at\": 20,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"a\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 40,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"a\"\n      }\n    },\n    {\n      \"at\": 60,\n      \"node\": \"n1\",\n      \"serve\": {}\n    },\n    {\n      \"at\": 80,\n      \"node\": \"n1\",\n      \"ask\": {\n        \"model\": \"x\"\n      }\n    },\n    {\n      \"at\": 180,\n      \"node\": \"n1\",\n      \"ask\": {\n        \"model\": \"x\"\n      }\n    },\n    {\n      \"at\": 300,\n      \"node\": \"n1\",\n      \"ask\": {\n        \"model\": \"x\"\n      }\n    },\n    {\n      \"at\": 420,\n      \"node\": \"n1\",\n      \"ask\": {\n        \"model\": \"x\"\n      }\n    }\n  ],\n  \"faults\": [\n    {\n      \"at\": 100,\n      \"kind\": \"unreadable\",\n      \"until\": 400\n    }\n  ],\n  \"description\": \"The gateway can no longer read its ledger, and an evaluation that fails meanwhile is never seen.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "ledger-unreadable",
+      "model": "intelos-control-209ae9f",
+      "scenario": "ledger-unreadable",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "models": [
+          {
+            "name": "a"
+          }
+        ]
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "approve": {}
+        },
+        {
+          "at": 20,
+          "node": "n1",
+          "evaluate": {
+            "model": "a",
+            "result": "pass",
+            "part": false
+          }
+        },
+        {
+          "at": 40,
+          "node": "n1",
+          "deploy": {
+            "alias": "x",
+            "model": "a",
+            "waive": false,
+            "via": "cli"
+          }
+        },
+        {
+          "at": 60,
+          "node": "n1",
+          "serve": {}
+        },
+        {
+          "at": 80,
+          "node": "n1",
+          "ask": {
+            "model": "x",
+            "task": false
+          }
+        },
+        {
+          "at": 180,
+          "node": "n1",
+          "ask": {
+            "model": "x",
+            "task": false
+          }
+        },
+        {
+          "at": 300,
+          "node": "n1",
+          "ask": {
+            "model": "x",
+            "task": false
+          }
+        },
+        {
+          "at": 420,
+          "node": "n1",
+          "ask": {
+            "model": "x",
+            "task": false
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 100,
+          "kind": "unreadable",
+          "until": 400
+        }
+      ],
+      "description": "The gateway can no longer read its ledger, and an evaluation that fails meanwhile is never seen."
+    },
+    "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
+    "randomness": "SplitMix64 keyed streams, seeded from the run's seed (ADR-0007): one for the ticks of each step",
+    "scheduler": "logical ticks, each one step of a program and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0076)"
+  },
+  "identity_sha256": "3b642eae8c806c13954b7a0bcacfed60248f3732ee9f0d0eafa1110670b64963",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "ledger-unreadable-invariants.json",
+      "verdict": "fail",
+      "summary": {
+        "checks": 18,
+        "passed": 9,
+        "failed": 3,
+        "not_exercised": 6,
+        "violations": 4,
+        "hypothesis_violations": 1
+      },
+      "passed": false
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "ledger-unreadable-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "b4e10be5e24f088862699d6ef9a3f2c1d40ee8e2c68ef927c8db3684997869e8",
+        "events": 119
+      },
+      {
+        "path": "ledger-unreadable-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "45b779623af0cfe1ca34ed53f84e5b3caa91e404ed63a5d7772c83c4f36541d9",
+        "verdict": "fail",
+        "violations": 4
+      }
+    ]
+  },
+  "results_sha256": "ee6c1d7d92f0a6ed1188ebfa46f9f62c8c2ba085cdf736428325d6f940a20ddd",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "8e095e31d4289769f01f53ea16ee499e74fef81e",
+    "tree": "clean",
+    "sources": "5015046ec98fb53cda7817aadabbfa7dbb2c2d90907a8fb16599aeef6f124f6a",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "ledger-unreadable-trace.jsonl",
+      "bytes": 17701,
+      "sha256": "b4e10be5e24f088862699d6ef9a3f2c1d40ee8e2c68ef927c8db3684997869e8"
+    },
+    {
+      "path": "ledger-unreadable-invariants.json",
+      "bytes": 10725,
+      "sha256": "45b779623af0cfe1ca34ed53f84e5b3caa91e404ed63a5d7772c83c4f36541d9"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "d4ea2b8009a0af05ae5c3beb4417f6e0852626349ba1a1dd0a9d4f5d1b933713",
+    "execution_sha256": "6ed3001ff63d5d0ec335e0b3df86ed95f84487f04ffaed208fa1b2d0441a9e32",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

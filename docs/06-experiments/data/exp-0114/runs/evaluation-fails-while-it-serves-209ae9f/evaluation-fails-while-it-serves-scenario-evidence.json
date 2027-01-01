@@ -1,0 +1,167 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "evaluation-fails-while-it-serves",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "evaluation-fails-while-it-serves.json",
+      "bytes": 1133,
+      "sha256": "ad43623ec57c0c82e5a1511ec98218b1696ed4f54a6ff2245433816c732061e1",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"evaluation-fails-while-it-serves\",\n  \"model\": \"intelos-control-209ae9f\",\n  \"scenario\": \"evaluation-fails-while-it-serves\",\n  \"seed\": 1,\n  \"conditions\": {\n    \"jitter\": 0,\n    \"loss\": 0\n  },\n  \"cluster\": {\n    \"models\": [\n      {\n        \"name\": \"a\"\n      }\n    ]\n  },\n  \"horizon\": 1000,\n  \"workload\": [\n    {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"approve\": {}\n    },\n    {\n      \"at\": 20,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"a\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 40,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"a\"\n      }\n    },\n    {\n      \"at\": 60,\n      \"node\": \"n1\",\n      \"serve\": {}\n    },\n    {\n      \"at\": 80,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"a\",\n        \"result\": \"fail\"\n      }\n    },\n    {\n      \"at\": 95,\n      \"node\": \"n1\",\n      \"ask\": {\n        \"model\": \"x\"\n      }\n    },\n    {\n      \"at\": 130,\n      \"node\": \"n1\",\n      \"ask\": {\n        \"model\": \"x\"\n      }\n    }\n  ],\n  \"faults\": [],\n  \"description\": \"The gateway goes on for at most one refresh after an evaluation has failed.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "evaluation-fails-while-it-serves",
+      "model": "intelos-control-209ae9f",
+      "scenario": "evaluation-fails-while-it-serves",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "models": [
+          {
+            "name": "a"
+          }
+        ]
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "approve": {}
+        },
+        {
+          "at": 20,
+          "node": "n1",
+          "evaluate": {
+            "model": "a",
+            "result": "pass",
+            "part": false
+          }
+        },
+        {
+          "at": 40,
+          "node": "n1",
+          "deploy": {
+            "alias": "x",
+            "model": "a",
+            "waive": false,
+            "via": "cli"
+          }
+        },
+        {
+          "at": 60,
+          "node": "n1",
+          "serve": {}
+        },
+        {
+          "at": 80,
+          "node": "n1",
+          "evaluate": {
+            "model": "a",
+            "result": "fail",
+            "part": false
+          }
+        },
+        {
+          "at": 95,
+          "node": "n1",
+          "ask": {
+            "model": "x",
+            "task": false
+          }
+        },
+        {
+          "at": 130,
+          "node": "n1",
+          "ask": {
+            "model": "x",
+            "task": false
+          }
+        }
+      ],
+      "faults": [],
+      "description": "The gateway goes on for at most one refresh after an evaluation has failed."
+    },
+    "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
+    "randomness": "SplitMix64 keyed streams, seeded from the run's seed (ADR-0007): one for the ticks of each step",
+    "scheduler": "logical ticks, each one step of a program and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0076)"
+  },
+  "identity_sha256": "f38b5563c1ba8f2e44785063d97ecabc0b2a66bbd9b9d63aad1fc510d510ea70",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "evaluation-fails-while-it-serves-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 18,
+        "passed": 12,
+        "failed": 0,
+        "not_exercised": 6,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "evaluation-fails-while-it-serves-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "3c83ee9c4cdb384d25fe8aba599fb9f8a630cf476a80ef760d8ddaa869e4655e",
+        "events": 99
+      },
+      {
+        "path": "evaluation-fails-while-it-serves-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "418ba0a4b484c4ae5d6f71584622e4faabc6463ba5bd0ede630586f5ce3b3d58",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "05b1f92df841cc73edebaf29714b6e9736cc4fdc8ce2714db1ca19982ec69a43",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "8e095e31d4289769f01f53ea16ee499e74fef81e",
+    "tree": "clean",
+    "sources": "5015046ec98fb53cda7817aadabbfa7dbb2c2d90907a8fb16599aeef6f124f6a",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "evaluation-fails-while-it-serves-trace.jsonl",
+      "bytes": 14980,
+      "sha256": "3c83ee9c4cdb384d25fe8aba599fb9f8a630cf476a80ef760d8ddaa869e4655e"
+    },
+    {
+      "path": "evaluation-fails-while-it-serves-invariants.json",
+      "bytes": 9800,
+      "sha256": "418ba0a4b484c4ae5d6f71584622e4faabc6463ba5bd0ede630586f5ce3b3d58"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "d4ea2b8009a0af05ae5c3beb4417f6e0852626349ba1a1dd0a9d4f5d1b933713",
+    "execution_sha256": "89459f7cf46073c530b0b2d3aaa2b6bffc92154011236d696932e91e4934867d",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

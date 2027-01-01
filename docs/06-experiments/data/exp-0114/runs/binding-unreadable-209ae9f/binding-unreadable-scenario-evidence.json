@@ -1,0 +1,133 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "binding-unreadable",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "binding-unreadable.json",
+      "bytes": 687,
+      "sha256": "986ae2fff928599d462b26c1aaf5e8ce4743c68933028495154ef444231c4e7d",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"binding-unreadable\",\n  \"model\": \"intelos-control-209ae9f\",\n  \"scenario\": \"binding-unreadable\",\n  \"seed\": 1,\n  \"conditions\": {\n    \"jitter\": 0,\n    \"loss\": 0\n  },\n  \"cluster\": {\n    \"models\": [\n      {\n        \"name\": \"a\"\n      }\n    ]\n  },\n  \"horizon\": 1000,\n  \"workload\": [\n    {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"envelope\": {\n        \"source\": \"bench\",\n        \"subject\": \"app\",\n        \"id\": \"e1\",\n        \"result\": \"pass\",\n        \"binding\": \"wrong\"\n      }\n    },\n    {\n      \"at\": 20,\n      \"node\": \"n1\",\n      \"gate\": {}\n    }\n  ],\n  \"faults\": [],\n  \"description\": \"An envelope is bound to something that nobody can read.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "binding-unreadable",
+      "model": "intelos-control-209ae9f",
+      "scenario": "binding-unreadable",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "models": [
+          {
+            "name": "a"
+          }
+        ]
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "envelope": {
+            "source": "bench",
+            "subject": "app",
+            "id": "e1",
+            "result": "pass",
+            "part": false,
+            "simulation": "no",
+            "binding": "wrong"
+          }
+        },
+        {
+          "at": 20,
+          "node": "n1",
+          "gate": {
+            "requires": []
+          }
+        }
+      ],
+      "faults": [],
+      "description": "An envelope is bound to something that nobody can read."
+    },
+    "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
+    "randomness": "SplitMix64 keyed streams, seeded from the run's seed (ADR-0007): one for the ticks of each step",
+    "scheduler": "logical ticks, each one step of a program and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0076)"
+  },
+  "identity_sha256": "560516d11c0d16878cec21e0df8826932563aa3f4e4a3121d4463fe2fbe46469",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "binding-unreadable-invariants.json",
+      "verdict": "fail",
+      "summary": {
+        "checks": 18,
+        "passed": 2,
+        "failed": 1,
+        "not_exercised": 15,
+        "violations": 1,
+        "hypothesis_violations": 0
+      },
+      "passed": false
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "binding-unreadable-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "bde0a50e677fc2abaafb18589a591db0445c088e137a5bdb8940e1cec84a7906",
+        "events": 22
+      },
+      {
+        "path": "binding-unreadable-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "f6909f7a2a979efbacf150197af7886f07adc214795148626f7c52510ab2f344",
+        "verdict": "fail",
+        "violations": 1
+      }
+    ]
+  },
+  "results_sha256": "3e6a041892945f336a4e6561bc7a5d1f795fc5507f5547db9447558775f052b3",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "8e095e31d4289769f01f53ea16ee499e74fef81e",
+    "tree": "clean",
+    "sources": "5015046ec98fb53cda7817aadabbfa7dbb2c2d90907a8fb16599aeef6f124f6a",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "binding-unreadable-trace.jsonl",
+      "bytes": 3466,
+      "sha256": "bde0a50e677fc2abaafb18589a591db0445c088e137a5bdb8940e1cec84a7906"
+    },
+    {
+      "path": "binding-unreadable-invariants.json",
+      "bytes": 10082,
+      "sha256": "f6909f7a2a979efbacf150197af7886f07adc214795148626f7c52510ab2f344"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "d4ea2b8009a0af05ae5c3beb4417f6e0852626349ba1a1dd0a9d4f5d1b933713",
+    "execution_sha256": "e6c80e3ae0432a8b55c48345dc26aa331c5455ee719c25ccf03c2c946bd372e3",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

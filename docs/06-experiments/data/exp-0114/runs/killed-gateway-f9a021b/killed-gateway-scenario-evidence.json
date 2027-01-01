@@ -1,0 +1,179 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "killed-gateway",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "killed-gateway.json",
+      "bytes": 1269,
+      "sha256": "67e6ac9dcbbd24f18d244ee285edacf59107ee88e33254c058a45a3e6af9a81c",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"killed-gateway\",\n  \"model\": \"intelos-control-f9a021b\",\n  \"scenario\": \"killed-gateway\",\n  \"seed\": 1,\n  \"conditions\": {\n    \"jitter\": 0,\n    \"loss\": 0\n  },\n  \"cluster\": {\n    \"models\": [\n      {\n        \"name\": \"a\"\n      }\n    ]\n  },\n  \"horizon\": 1000,\n  \"workload\": [\n    {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"approve\": {}\n    },\n    {\n      \"at\": 20,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"a\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 40,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"a\"\n      }\n    },\n    {\n      \"at\": 60,\n      \"node\": \"n1\",\n      \"serve\": {}\n    },\n    {\n      \"at\": 80,\n      \"node\": \"n1\",\n      \"ask\": {\n        \"model\": \"x\"\n      }\n    },\n    {\n      \"at\": 100,\n      \"node\": \"n1\",\n      \"ask\": {\n        \"model\": \"x\"\n      }\n    },\n    {\n      \"at\": 120,\n      \"node\": \"n1\",\n      \"serve\": {}\n    },\n    {\n      \"at\": 140,\n      \"node\": \"n1\",\n      \"ask\": {\n        \"model\": \"x\"\n      }\n    }\n  ],\n  \"faults\": [\n    {\n      \"at\": 1,\n      \"kind\": \"kill\",\n      \"command\": 5,\n      \"before\": \"write-outcome\",\n      \"number\": 0\n    }\n  ],\n  \"description\": \"The gateway is killed while a model answers. Nobody answers until it is started again.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "killed-gateway",
+      "model": "intelos-control-f9a021b",
+      "scenario": "killed-gateway",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "models": [
+          {
+            "name": "a"
+          }
+        ]
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "approve": {}
+        },
+        {
+          "at": 20,
+          "node": "n1",
+          "evaluate": {
+            "model": "a",
+            "result": "pass",
+            "part": false
+          }
+        },
+        {
+          "at": 40,
+          "node": "n1",
+          "deploy": {
+            "alias": "x",
+            "model": "a",
+            "waive": false,
+            "via": "cli"
+          }
+        },
+        {
+          "at": 60,
+          "node": "n1",
+          "serve": {}
+        },
+        {
+          "at": 80,
+          "node": "n1",
+          "ask": {
+            "model": "x",
+            "task": false
+          }
+        },
+        {
+          "at": 100,
+          "node": "n1",
+          "ask": {
+            "model": "x",
+            "task": false
+          }
+        },
+        {
+          "at": 120,
+          "node": "n1",
+          "serve": {}
+        },
+        {
+          "at": 140,
+          "node": "n1",
+          "ask": {
+            "model": "x",
+            "task": false
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 1,
+          "kind": "kill",
+          "command": 5,
+          "before": "write-outcome",
+          "number": 0
+        }
+      ],
+      "description": "The gateway is killed while a model answers. Nobody answers until it is started again."
+    },
+    "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
+    "randomness": "SplitMix64 keyed streams, seeded from the run's seed (ADR-0007): one for the ticks of each step",
+    "scheduler": "logical ticks, each one step of a program and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0076)"
+  },
+  "identity_sha256": "d9c289e5e7a94d5e13dc8382ca702cb2fb51632dc376d6d717292639a82849b0",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "killed-gateway-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 18,
+        "passed": 11,
+        "failed": 0,
+        "not_exercised": 7,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "killed-gateway-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "1cc16640e11540b863ab3fbc1059bb1875c671072eff9f64da9ccc59bb3fe75b",
+        "events": 107
+      },
+      {
+        "path": "killed-gateway-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "ae275ce864edcd23ab2a858157c2013ce162540c97d3e458372dbc43a6645ccc",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "bf12bd1455e2f8d0b9bdb0acf682fb6d31dcbd62ea6af7487b9f833c8f8987cd",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "8e095e31d4289769f01f53ea16ee499e74fef81e",
+    "tree": "clean",
+    "sources": "5015046ec98fb53cda7817aadabbfa7dbb2c2d90907a8fb16599aeef6f124f6a",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "killed-gateway-trace.jsonl",
+      "bytes": 16062,
+      "sha256": "1cc16640e11540b863ab3fbc1059bb1875c671072eff9f64da9ccc59bb3fe75b"
+    },
+    {
+      "path": "killed-gateway-invariants.json",
+      "bytes": 9769,
+      "sha256": "ae275ce864edcd23ab2a858157c2013ce162540c97d3e458372dbc43a6645ccc"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "d4ea2b8009a0af05ae5c3beb4417f6e0852626349ba1a1dd0a9d4f5d1b933713",
+    "execution_sha256": "5f737df24353e4ee9e25769f47e696d313f0143c4a6ee969edb374f38904eb5b",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

@@ -1,0 +1,243 @@
+{"schema":"chronos-trace-json/1","trace_schema":"chronos-trace/4","evidence_class":"simulated result","name":"refused","model":"intelos-control-f9a021b","seed":1,"events":242,"trace_lines":244,"trace_sha256":"22127409446ba0648d67e88bf5d0c8306b2f8db44e69ff5eab1c8005cef11ccd"}
+{"seq":0,"tick":1,"event":"INPUT","node":"n1","kind":"Command","body":"Command[command=1]","delivered":true,"line":"t=1 INPUT n1 Command[command=1]"}
+{"seq":1,"tick":1,"event":"NOTE","node":"n1","kind":"Started","note":"Started[command=1, line=evaluate a finds pass]","line":"t=1 NOTE n1 Started[command=1, line=evaluate a finds pass]"}
+{"seq":2,"tick":2,"event":"TIMER","node":"n1","timer":"command-1","line":"t=2 TIMER n1 command-1"}
+{"seq":3,"tick":2,"event":"NOTE","node":"n1","kind":"Configured","note":"Configured[command=1, config=a=any+b=any]","line":"t=2 NOTE n1 Configured[command=1, config=a=any+b=any]"}
+{"seq":4,"tick":3,"event":"TIMER","node":"n1","timer":"command-1","line":"t=3 TIMER n1 command-1"}
+{"seq":5,"tick":3,"event":"NOTE","node":"n1","kind":"Checked","note":"Checked[command=1, data=1]","line":"t=3 NOTE n1 Checked[command=1, data=1]"}
+{"seq":6,"tick":4,"event":"TIMER","node":"n1","timer":"command-1","line":"t=4 TIMER n1 command-1"}
+{"seq":7,"tick":5,"event":"TIMER","node":"n1","timer":"command-1","line":"t=5 TIMER n1 command-1"}
+{"seq":8,"tick":5,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=1, step=read-approval, newest=0]","line":"t=5 NOTE n1 Read[command=1, step=read-approval, newest=0]"}
+{"seq":9,"tick":6,"event":"TIMER","node":"n1","timer":"command-1","line":"t=6 TIMER n1 command-1"}
+{"seq":10,"tick":6,"event":"NOTE","node":"n1","kind":"Appended","note":"Appended[command=1, record=#1 model_evaluation intelos/t/a pass at 6 weights=unknown data=1 part=false]","line":"t=6 NOTE n1 Appended[command=1, record=#1 model_evaluation intelos/t/a pass at 6 weights=unknown data=1 part=false]"}
+{"seq":11,"tick":7,"event":"TIMER","node":"n1","timer":"command-1","line":"t=7 TIMER n1 command-1"}
+{"seq":12,"tick":7,"event":"NOTE","node":"n1","kind":"Said","note":"Said[command=1, answer=recorded, record=#1, code=0]","line":"t=7 NOTE n1 Said[command=1, answer=recorded, record=#1, code=0]"}
+{"seq":13,"tick":20,"event":"INPUT","node":"n1","kind":"Command","body":"Command[command=2]","delivered":true,"line":"t=20 INPUT n1 Command[command=2]"}
+{"seq":14,"tick":20,"event":"NOTE","node":"n1","kind":"Started","note":"Started[command=2, line=deploy x=a]","line":"t=20 NOTE n1 Started[command=2, line=deploy x=a]"}
+{"seq":15,"tick":21,"event":"TIMER","node":"n1","timer":"command-2","line":"t=21 TIMER n1 command-2"}
+{"seq":16,"tick":21,"event":"NOTE","node":"n1","kind":"Configured","note":"Configured[command=2, config=a=any+b=any]","line":"t=21 NOTE n1 Configured[command=2, config=a=any+b=any]"}
+{"seq":17,"tick":22,"event":"TIMER","node":"n1","timer":"command-2","line":"t=22 TIMER n1 command-2"}
+{"seq":18,"tick":23,"event":"TIMER","node":"n1","timer":"command-2","line":"t=23 TIMER n1 command-2"}
+{"seq":19,"tick":23,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=2, step=read-newest, newest=1]","line":"t=23 NOTE n1 Read[command=2, step=read-newest, newest=1]"}
+{"seq":20,"tick":24,"event":"TIMER","node":"n1","timer":"command-2","line":"t=24 TIMER n1 command-2"}
+{"seq":21,"tick":24,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=2, step=read-approval, newest=1]","line":"t=24 NOTE n1 Read[command=2, step=read-approval, newest=1]"}
+{"seq":22,"tick":25,"event":"TIMER","node":"n1","timer":"command-2","line":"t=25 TIMER n1 command-2"}
+{"seq":23,"tick":25,"event":"NOTE","node":"n1","kind":"Said","note":"Said[command=2, answer=refused:policy, code=1]","line":"t=25 NOTE n1 Said[command=2, answer=refused:policy, code=1]"}
+{"seq":24,"tick":40,"event":"INPUT","node":"n1","kind":"Command","body":"Command[command=3]","delivered":true,"line":"t=40 INPUT n1 Command[command=3]"}
+{"seq":25,"tick":40,"event":"NOTE","node":"n1","kind":"Started","note":"Started[command=3, line=approve]","line":"t=40 NOTE n1 Started[command=3, line=approve]"}
+{"seq":26,"tick":41,"event":"TIMER","node":"n1","timer":"command-3","line":"t=41 TIMER n1 command-3"}
+{"seq":27,"tick":41,"event":"NOTE","node":"n1","kind":"Configured","note":"Configured[command=3, config=a=any+b=any]","line":"t=41 NOTE n1 Configured[command=3, config=a=any+b=any]"}
+{"seq":28,"tick":42,"event":"TIMER","node":"n1","timer":"command-3","line":"t=42 TIMER n1 command-3"}
+{"seq":29,"tick":43,"event":"TIMER","node":"n1","timer":"command-3","line":"t=43 TIMER n1 command-3"}
+{"seq":30,"tick":43,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=3, step=read-approval, newest=1]","line":"t=43 NOTE n1 Read[command=3, step=read-approval, newest=1]"}
+{"seq":31,"tick":44,"event":"TIMER","node":"n1","timer":"command-3","line":"t=44 TIMER n1 command-3"}
+{"seq":32,"tick":44,"event":"NOTE","node":"n1","kind":"Appended","note":"Appended[command=3, record=#2 policy_approval intelos/policy info at 44 policy=a=any+b=any]","line":"t=44 NOTE n1 Appended[command=3, record=#2 policy_approval intelos/policy info at 44 policy=a=any+b=any]"}
+{"seq":33,"tick":45,"event":"TIMER","node":"n1","timer":"command-3","line":"t=45 TIMER n1 command-3"}
+{"seq":34,"tick":45,"event":"NOTE","node":"n1","kind":"Said","note":"Said[command=3, answer=recorded, record=#2, code=0]","line":"t=45 NOTE n1 Said[command=3, answer=recorded, record=#2, code=0]"}
+{"seq":35,"tick":60,"event":"INPUT","node":"n1","kind":"Command","body":"Command[command=4]","delivered":true,"line":"t=60 INPUT n1 Command[command=4]"}
+{"seq":36,"tick":60,"event":"NOTE","node":"n1","kind":"Started","note":"Started[command=4, line=deploy x=z]","line":"t=60 NOTE n1 Started[command=4, line=deploy x=z]"}
+{"seq":37,"tick":61,"event":"TIMER","node":"n1","timer":"command-4","line":"t=61 TIMER n1 command-4"}
+{"seq":38,"tick":61,"event":"NOTE","node":"n1","kind":"Configured","note":"Configured[command=4, config=a=any+b=any]","line":"t=61 NOTE n1 Configured[command=4, config=a=any+b=any]"}
+{"seq":39,"tick":62,"event":"TIMER","node":"n1","timer":"command-4","line":"t=62 TIMER n1 command-4"}
+{"seq":40,"tick":63,"event":"TIMER","node":"n1","timer":"command-4","line":"t=63 TIMER n1 command-4"}
+{"seq":41,"tick":63,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=4, step=read-newest, newest=2]","line":"t=63 NOTE n1 Read[command=4, step=read-newest, newest=2]"}
+{"seq":42,"tick":64,"event":"TIMER","node":"n1","timer":"command-4","line":"t=64 TIMER n1 command-4"}
+{"seq":43,"tick":64,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=4, step=read-approval, newest=2]","line":"t=64 NOTE n1 Read[command=4, step=read-approval, newest=2]"}
+{"seq":44,"tick":65,"event":"TIMER","node":"n1","timer":"command-4","line":"t=65 TIMER n1 command-4"}
+{"seq":45,"tick":65,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=4, step=read-evaluations, newest=2]","line":"t=65 NOTE n1 Read[command=4, step=read-evaluations, newest=2]"}
+{"seq":46,"tick":66,"event":"TIMER","node":"n1","timer":"command-4","line":"t=66 TIMER n1 command-4"}
+{"seq":47,"tick":66,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=4, step=check-inputs, newest=2]","line":"t=66 NOTE n1 Read[command=4, step=check-inputs, newest=2]"}
+{"seq":48,"tick":67,"event":"TIMER","node":"n1","timer":"command-4","line":"t=67 TIMER n1 command-4"}
+{"seq":49,"tick":67,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=4, step=read-deployments, newest=2]","line":"t=67 NOTE n1 Read[command=4, step=read-deployments, newest=2]"}
+{"seq":50,"tick":68,"event":"TIMER","node":"n1","timer":"command-4","line":"t=68 TIMER n1 command-4"}
+{"seq":51,"tick":68,"event":"NOTE","node":"n1","kind":"Said","note":"Said[command=4, answer=refused:model, code=1]","line":"t=68 NOTE n1 Said[command=4, answer=refused:model, code=1]"}
+{"seq":52,"tick":80,"event":"INPUT","node":"n1","kind":"Command","body":"Command[command=5]","delivered":true,"line":"t=80 INPUT n1 Command[command=5]"}
+{"seq":53,"tick":80,"event":"NOTE","node":"n1","kind":"Started","note":"Started[command=5, line=deploy x=b]","line":"t=80 NOTE n1 Started[command=5, line=deploy x=b]"}
+{"seq":54,"tick":81,"event":"TIMER","node":"n1","timer":"command-5","line":"t=81 TIMER n1 command-5"}
+{"seq":55,"tick":81,"event":"NOTE","node":"n1","kind":"Configured","note":"Configured[command=5, config=a=any+b=any]","line":"t=81 NOTE n1 Configured[command=5, config=a=any+b=any]"}
+{"seq":56,"tick":82,"event":"TIMER","node":"n1","timer":"command-5","line":"t=82 TIMER n1 command-5"}
+{"seq":57,"tick":83,"event":"TIMER","node":"n1","timer":"command-5","line":"t=83 TIMER n1 command-5"}
+{"seq":58,"tick":83,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=5, step=read-newest, newest=2]","line":"t=83 NOTE n1 Read[command=5, step=read-newest, newest=2]"}
+{"seq":59,"tick":84,"event":"TIMER","node":"n1","timer":"command-5","line":"t=84 TIMER n1 command-5"}
+{"seq":60,"tick":84,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=5, step=read-approval, newest=2]","line":"t=84 NOTE n1 Read[command=5, step=read-approval, newest=2]"}
+{"seq":61,"tick":85,"event":"TIMER","node":"n1","timer":"command-5","line":"t=85 TIMER n1 command-5"}
+{"seq":62,"tick":85,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=5, step=read-evaluations, newest=2]","line":"t=85 NOTE n1 Read[command=5, step=read-evaluations, newest=2]"}
+{"seq":63,"tick":86,"event":"TIMER","node":"n1","timer":"command-5","line":"t=86 TIMER n1 command-5"}
+{"seq":64,"tick":86,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=5, step=check-inputs, newest=2]","line":"t=86 NOTE n1 Read[command=5, step=check-inputs, newest=2]"}
+{"seq":65,"tick":87,"event":"TIMER","node":"n1","timer":"command-5","line":"t=87 TIMER n1 command-5"}
+{"seq":66,"tick":87,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=5, step=read-deployments, newest=2]","line":"t=87 NOTE n1 Read[command=5, step=read-deployments, newest=2]"}
+{"seq":67,"tick":88,"event":"TIMER","node":"n1","timer":"command-5","line":"t=88 TIMER n1 command-5"}
+{"seq":68,"tick":88,"event":"NOTE","node":"n1","kind":"Said","note":"Said[command=5, answer=refused:evaluation, code=1]","line":"t=88 NOTE n1 Said[command=5, answer=refused:evaluation, code=1]"}
+{"seq":69,"tick":100,"event":"INPUT","node":"n1","kind":"Command","body":"Command[command=6]","delivered":true,"line":"t=100 INPUT n1 Command[command=6]"}
+{"seq":70,"tick":100,"event":"NOTE","node":"n1","kind":"Started","note":"Started[command=6, line=rollback x]","line":"t=100 NOTE n1 Started[command=6, line=rollback x]"}
+{"seq":71,"tick":101,"event":"TIMER","node":"n1","timer":"command-6","line":"t=101 TIMER n1 command-6"}
+{"seq":72,"tick":101,"event":"NOTE","node":"n1","kind":"Configured","note":"Configured[command=6, config=a=any+b=any]","line":"t=101 NOTE n1 Configured[command=6, config=a=any+b=any]"}
+{"seq":73,"tick":102,"event":"TIMER","node":"n1","timer":"command-6","line":"t=102 TIMER n1 command-6"}
+{"seq":74,"tick":103,"event":"TIMER","node":"n1","timer":"command-6","line":"t=103 TIMER n1 command-6"}
+{"seq":75,"tick":103,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=6, step=read-newest, newest=2]","line":"t=103 NOTE n1 Read[command=6, step=read-newest, newest=2]"}
+{"seq":76,"tick":104,"event":"TIMER","node":"n1","timer":"command-6","line":"t=104 TIMER n1 command-6"}
+{"seq":77,"tick":104,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=6, step=read-history, newest=2]","line":"t=104 NOTE n1 Read[command=6, step=read-history, newest=2]"}
+{"seq":78,"tick":105,"event":"TIMER","node":"n1","timer":"command-6","line":"t=105 TIMER n1 command-6"}
+{"seq":79,"tick":105,"event":"NOTE","node":"n1","kind":"Said","note":"Said[command=6, answer=refused:not-deployed, code=2]","line":"t=105 NOTE n1 Said[command=6, answer=refused:not-deployed, code=2]"}
+{"seq":80,"tick":120,"event":"INPUT","node":"n1","kind":"Command","body":"Command[command=7]","delivered":true,"line":"t=120 INPUT n1 Command[command=7]"}
+{"seq":81,"tick":120,"event":"NOTE","node":"n1","kind":"Started","note":"Started[command=7, line=deploy x=a]","line":"t=120 NOTE n1 Started[command=7, line=deploy x=a]"}
+{"seq":82,"tick":121,"event":"TIMER","node":"n1","timer":"command-7","line":"t=121 TIMER n1 command-7"}
+{"seq":83,"tick":121,"event":"NOTE","node":"n1","kind":"Configured","note":"Configured[command=7, config=a=any+b=any]","line":"t=121 NOTE n1 Configured[command=7, config=a=any+b=any]"}
+{"seq":84,"tick":122,"event":"TIMER","node":"n1","timer":"command-7","line":"t=122 TIMER n1 command-7"}
+{"seq":85,"tick":123,"event":"TIMER","node":"n1","timer":"command-7","line":"t=123 TIMER n1 command-7"}
+{"seq":86,"tick":123,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=7, step=read-newest, newest=2]","line":"t=123 NOTE n1 Read[command=7, step=read-newest, newest=2]"}
+{"seq":87,"tick":124,"event":"TIMER","node":"n1","timer":"command-7","line":"t=124 TIMER n1 command-7"}
+{"seq":88,"tick":124,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=7, step=read-approval, newest=2]","line":"t=124 NOTE n1 Read[command=7, step=read-approval, newest=2]"}
+{"seq":89,"tick":125,"event":"TIMER","node":"n1","timer":"command-7","line":"t=125 TIMER n1 command-7"}
+{"seq":90,"tick":125,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=7, step=read-evaluations, newest=2]","line":"t=125 NOTE n1 Read[command=7, step=read-evaluations, newest=2]"}
+{"seq":91,"tick":126,"event":"TIMER","node":"n1","timer":"command-7","line":"t=126 TIMER n1 command-7"}
+{"seq":92,"tick":126,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=7, step=check-inputs, newest=2]","line":"t=126 NOTE n1 Read[command=7, step=check-inputs, newest=2]"}
+{"seq":93,"tick":127,"event":"TIMER","node":"n1","timer":"command-7","line":"t=127 TIMER n1 command-7"}
+{"seq":94,"tick":127,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=7, step=read-deployments, newest=2]","line":"t=127 NOTE n1 Read[command=7, step=read-deployments, newest=2]"}
+{"seq":95,"tick":128,"event":"TIMER","node":"n1","timer":"command-7","line":"t=128 TIMER n1 command-7"}
+{"seq":96,"tick":128,"event":"NOTE","node":"n1","kind":"Appended","note":"Appended[command=7, record=#3 deployment intelos/x info at 128 model=a evaluation=#1 after=none]","line":"t=128 NOTE n1 Appended[command=7, record=#3 deployment intelos/x info at 128 model=a evaluation=#1 after=none]"}
+{"seq":97,"tick":129,"event":"TIMER","node":"n1","timer":"command-7","line":"t=129 TIMER n1 command-7"}
+{"seq":98,"tick":129,"event":"NOTE","node":"n1","kind":"Said","note":"Said[command=7, answer=recorded, record=#3, code=0]","line":"t=129 NOTE n1 Said[command=7, answer=recorded, record=#3, code=0]"}
+{"seq":99,"tick":140,"event":"INPUT","node":"n1","kind":"Command","body":"Command[command=8]","delivered":true,"line":"t=140 INPUT n1 Command[command=8]"}
+{"seq":100,"tick":140,"event":"NOTE","node":"n1","kind":"Started","note":"Started[command=8, line=rollback x by-api]","line":"t=140 NOTE n1 Started[command=8, line=rollback x by-api]"}
+{"seq":101,"tick":141,"event":"TIMER","node":"n1","timer":"command-8","line":"t=141 TIMER n1 command-8"}
+{"seq":102,"tick":142,"event":"TIMER","node":"n1","timer":"command-8","line":"t=142 TIMER n1 command-8"}
+{"seq":103,"tick":142,"event":"NOTE","node":"n1","kind":"Configured","note":"Configured[command=8, config=a=any+b=any]","line":"t=142 NOTE n1 Configured[command=8, config=a=any+b=any]"}
+{"seq":104,"tick":143,"event":"TIMER","node":"n1","timer":"command-8","line":"t=143 TIMER n1 command-8"}
+{"seq":105,"tick":144,"event":"TIMER","node":"n1","timer":"command-8","line":"t=144 TIMER n1 command-8"}
+{"seq":106,"tick":144,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=8, step=read-newest, newest=3]","line":"t=144 NOTE n1 Read[command=8, step=read-newest, newest=3]"}
+{"seq":107,"tick":145,"event":"TIMER","node":"n1","timer":"command-8","line":"t=145 TIMER n1 command-8"}
+{"seq":108,"tick":145,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=8, step=read-history, newest=3]","line":"t=145 NOTE n1 Read[command=8, step=read-history, newest=3]"}
+{"seq":109,"tick":146,"event":"TIMER","node":"n1","timer":"command-8","line":"t=146 TIMER n1 command-8"}
+{"seq":110,"tick":146,"event":"NOTE","node":"n1","kind":"Said","note":"Said[command=8, answer=refused:nothing-earlier, code=409]","line":"t=146 NOTE n1 Said[command=8, answer=refused:nothing-earlier, code=409]"}
+{"seq":111,"tick":160,"event":"INPUT","node":"n1","kind":"Command","body":"Command[command=9]","delivered":true,"line":"t=160 INPUT n1 Command[command=9]"}
+{"seq":112,"tick":160,"event":"NOTE","node":"n1","kind":"Started","note":"Started[command=9, line=evaluate b finds fail]","line":"t=160 NOTE n1 Started[command=9, line=evaluate b finds fail]"}
+{"seq":113,"tick":161,"event":"TIMER","node":"n1","timer":"command-9","line":"t=161 TIMER n1 command-9"}
+{"seq":114,"tick":161,"event":"NOTE","node":"n1","kind":"Configured","note":"Configured[command=9, config=a=any+b=any]","line":"t=161 NOTE n1 Configured[command=9, config=a=any+b=any]"}
+{"seq":115,"tick":162,"event":"TIMER","node":"n1","timer":"command-9","line":"t=162 TIMER n1 command-9"}
+{"seq":116,"tick":162,"event":"NOTE","node":"n1","kind":"Checked","note":"Checked[command=9, data=1]","line":"t=162 NOTE n1 Checked[command=9, data=1]"}
+{"seq":117,"tick":163,"event":"TIMER","node":"n1","timer":"command-9","line":"t=163 TIMER n1 command-9"}
+{"seq":118,"tick":164,"event":"TIMER","node":"n1","timer":"command-9","line":"t=164 TIMER n1 command-9"}
+{"seq":119,"tick":164,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=9, step=read-approval, newest=3]","line":"t=164 NOTE n1 Read[command=9, step=read-approval, newest=3]"}
+{"seq":120,"tick":165,"event":"TIMER","node":"n1","timer":"command-9","line":"t=165 TIMER n1 command-9"}
+{"seq":121,"tick":165,"event":"NOTE","node":"n1","kind":"Appended","note":"Appended[command=9, record=#4 model_evaluation intelos/t/b fail at 165 weights=unknown data=1 part=false]","line":"t=165 NOTE n1 Appended[command=9, record=#4 model_evaluation intelos/t/b fail at 165 weights=unknown data=1 part=false]"}
+{"seq":122,"tick":166,"event":"TIMER","node":"n1","timer":"command-9","line":"t=166 TIMER n1 command-9"}
+{"seq":123,"tick":166,"event":"NOTE","node":"n1","kind":"Said","note":"Said[command=9, answer=recorded, record=#4, code=1]","line":"t=166 NOTE n1 Said[command=9, answer=recorded, record=#4, code=1]"}
+{"seq":124,"tick":180,"event":"INPUT","node":"n1","kind":"Command","body":"Command[command=10]","delivered":true,"line":"t=180 INPUT n1 Command[command=10]"}
+{"seq":125,"tick":180,"event":"NOTE","node":"n1","kind":"Started","note":"Started[command=10, line=deploy x=b by-api]","line":"t=180 NOTE n1 Started[command=10, line=deploy x=b by-api]"}
+{"seq":126,"tick":181,"event":"TIMER","node":"n1","timer":"command-10","line":"t=181 TIMER n1 command-10"}
+{"seq":127,"tick":182,"event":"TIMER","node":"n1","timer":"command-10","line":"t=182 TIMER n1 command-10"}
+{"seq":128,"tick":182,"event":"NOTE","node":"n1","kind":"Configured","note":"Configured[command=10, config=a=any+b=any]","line":"t=182 NOTE n1 Configured[command=10, config=a=any+b=any]"}
+{"seq":129,"tick":183,"event":"TIMER","node":"n1","timer":"command-10","line":"t=183 TIMER n1 command-10"}
+{"seq":130,"tick":184,"event":"TIMER","node":"n1","timer":"command-10","line":"t=184 TIMER n1 command-10"}
+{"seq":131,"tick":184,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=10, step=read-newest, newest=4]","line":"t=184 NOTE n1 Read[command=10, step=read-newest, newest=4]"}
+{"seq":132,"tick":185,"event":"TIMER","node":"n1","timer":"command-10","line":"t=185 TIMER n1 command-10"}
+{"seq":133,"tick":185,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=10, step=read-approval, newest=4]","line":"t=185 NOTE n1 Read[command=10, step=read-approval, newest=4]"}
+{"seq":134,"tick":186,"event":"TIMER","node":"n1","timer":"command-10","line":"t=186 TIMER n1 command-10"}
+{"seq":135,"tick":186,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=10, step=read-evaluations, newest=4]","line":"t=186 NOTE n1 Read[command=10, step=read-evaluations, newest=4]"}
+{"seq":136,"tick":187,"event":"TIMER","node":"n1","timer":"command-10","line":"t=187 TIMER n1 command-10"}
+{"seq":137,"tick":187,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=10, step=check-inputs, newest=4]","line":"t=187 NOTE n1 Read[command=10, step=check-inputs, newest=4]"}
+{"seq":138,"tick":188,"event":"TIMER","node":"n1","timer":"command-10","line":"t=188 TIMER n1 command-10"}
+{"seq":139,"tick":188,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=10, step=read-deployments, newest=4]","line":"t=188 NOTE n1 Read[command=10, step=read-deployments, newest=4]"}
+{"seq":140,"tick":189,"event":"TIMER","node":"n1","timer":"command-10","line":"t=189 TIMER n1 command-10"}
+{"seq":141,"tick":189,"event":"NOTE","node":"n1","kind":"Said","note":"Said[command=10, answer=refused:evaluation, code=409]","line":"t=189 NOTE n1 Said[command=10, answer=refused:evaluation, code=409]"}
+{"seq":142,"tick":200,"event":"INPUT","node":"n1","kind":"Command","body":"Command[command=11]","delivered":true,"line":"t=200 INPUT n1 Command[command=11]"}
+{"seq":143,"tick":200,"event":"NOTE","node":"n1","kind":"Started","note":"Started[command=11, line=promote x=b better]","line":"t=200 NOTE n1 Started[command=11, line=promote x=b better]"}
+{"seq":144,"tick":201,"event":"TIMER","node":"n1","timer":"command-11","line":"t=201 TIMER n1 command-11"}
+{"seq":145,"tick":201,"event":"NOTE","node":"n1","kind":"Configured","note":"Configured[command=11, config=a=any+b=any]","line":"t=201 NOTE n1 Configured[command=11, config=a=any+b=any]"}
+{"seq":146,"tick":202,"event":"TIMER","node":"n1","timer":"command-11","line":"t=202 TIMER n1 command-11"}
+{"seq":147,"tick":203,"event":"TIMER","node":"n1","timer":"command-11","line":"t=203 TIMER n1 command-11"}
+{"seq":148,"tick":203,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=11, step=read-newest, newest=4]","line":"t=203 NOTE n1 Read[command=11, step=read-newest, newest=4]"}
+{"seq":149,"tick":204,"event":"TIMER","node":"n1","timer":"command-11","line":"t=204 TIMER n1 command-11"}
+{"seq":150,"tick":204,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=11, step=read-approval, newest=4]","line":"t=204 NOTE n1 Read[command=11, step=read-approval, newest=4]"}
+{"seq":151,"tick":205,"event":"TIMER","node":"n1","timer":"command-11","line":"t=205 TIMER n1 command-11"}
+{"seq":152,"tick":205,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=11, step=read-evaluations, newest=4]","line":"t=205 NOTE n1 Read[command=11, step=read-evaluations, newest=4]"}
+{"seq":153,"tick":206,"event":"TIMER","node":"n1","timer":"command-11","line":"t=206 TIMER n1 command-11"}
+{"seq":154,"tick":206,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=11, step=check-inputs, newest=4]","line":"t=206 NOTE n1 Read[command=11, step=check-inputs, newest=4]"}
+{"seq":155,"tick":207,"event":"TIMER","node":"n1","timer":"command-11","line":"t=207 TIMER n1 command-11"}
+{"seq":156,"tick":207,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=11, step=read-deployments, newest=4]","line":"t=207 NOTE n1 Read[command=11, step=read-deployments, newest=4]"}
+{"seq":157,"tick":208,"event":"TIMER","node":"n1","timer":"command-11","line":"t=208 TIMER n1 command-11"}
+{"seq":158,"tick":208,"event":"NOTE","node":"n1","kind":"Said","note":"Said[command=11, answer=refused:evaluation, code=1]","line":"t=208 NOTE n1 Said[command=11, answer=refused:evaluation, code=1]"}
+{"seq":159,"tick":220,"event":"INPUT","node":"n1","kind":"Command","body":"Command[command=12]","delivered":true,"line":"t=220 INPUT n1 Command[command=12]"}
+{"seq":160,"tick":220,"event":"NOTE","node":"n1","kind":"Started","note":"Started[command=12, line=evaluate b finds pass]","line":"t=220 NOTE n1 Started[command=12, line=evaluate b finds pass]"}
+{"seq":161,"tick":221,"event":"TIMER","node":"n1","timer":"command-12","line":"t=221 TIMER n1 command-12"}
+{"seq":162,"tick":221,"event":"NOTE","node":"n1","kind":"Configured","note":"Configured[command=12, config=a=any+b=any]","line":"t=221 NOTE n1 Configured[command=12, config=a=any+b=any]"}
+{"seq":163,"tick":222,"event":"TIMER","node":"n1","timer":"command-12","line":"t=222 TIMER n1 command-12"}
+{"seq":164,"tick":222,"event":"NOTE","node":"n1","kind":"Checked","note":"Checked[command=12, data=1]","line":"t=222 NOTE n1 Checked[command=12, data=1]"}
+{"seq":165,"tick":223,"event":"TIMER","node":"n1","timer":"command-12","line":"t=223 TIMER n1 command-12"}
+{"seq":166,"tick":224,"event":"TIMER","node":"n1","timer":"command-12","line":"t=224 TIMER n1 command-12"}
+{"seq":167,"tick":224,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=12, step=read-approval, newest=4]","line":"t=224 NOTE n1 Read[command=12, step=read-approval, newest=4]"}
+{"seq":168,"tick":225,"event":"TIMER","node":"n1","timer":"command-12","line":"t=225 TIMER n1 command-12"}
+{"seq":169,"tick":225,"event":"NOTE","node":"n1","kind":"Appended","note":"Appended[command=12, record=#5 model_evaluation intelos/t/b pass at 225 weights=unknown data=1 part=false]","line":"t=225 NOTE n1 Appended[command=12, record=#5 model_evaluation intelos/t/b pass at 225 weights=unknown data=1 part=false]"}
+{"seq":170,"tick":226,"event":"TIMER","node":"n1","timer":"command-12","line":"t=226 TIMER n1 command-12"}
+{"seq":171,"tick":226,"event":"NOTE","node":"n1","kind":"Said","note":"Said[command=12, answer=recorded, record=#5, code=0]","line":"t=226 NOTE n1 Said[command=12, answer=recorded, record=#5, code=0]"}
+{"seq":172,"tick":240,"event":"INPUT","node":"n1","kind":"Command","body":"Command[command=13]","delivered":true,"line":"t=240 INPUT n1 Command[command=13]"}
+{"seq":173,"tick":240,"event":"NOTE","node":"n1","kind":"Started","note":"Started[command=13, line=promote x=b not-better]","line":"t=240 NOTE n1 Started[command=13, line=promote x=b not-better]"}
+{"seq":174,"tick":241,"event":"TIMER","node":"n1","timer":"command-13","line":"t=241 TIMER n1 command-13"}
+{"seq":175,"tick":241,"event":"NOTE","node":"n1","kind":"Configured","note":"Configured[command=13, config=a=any+b=any]","line":"t=241 NOTE n1 Configured[command=13, config=a=any+b=any]"}
+{"seq":176,"tick":242,"event":"TIMER","node":"n1","timer":"command-13","line":"t=242 TIMER n1 command-13"}
+{"seq":177,"tick":243,"event":"TIMER","node":"n1","timer":"command-13","line":"t=243 TIMER n1 command-13"}
+{"seq":178,"tick":243,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=13, step=read-newest, newest=5]","line":"t=243 NOTE n1 Read[command=13, step=read-newest, newest=5]"}
+{"seq":179,"tick":244,"event":"TIMER","node":"n1","timer":"command-13","line":"t=244 TIMER n1 command-13"}
+{"seq":180,"tick":244,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=13, step=read-approval, newest=5]","line":"t=244 NOTE n1 Read[command=13, step=read-approval, newest=5]"}
+{"seq":181,"tick":245,"event":"TIMER","node":"n1","timer":"command-13","line":"t=245 TIMER n1 command-13"}
+{"seq":182,"tick":245,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=13, step=read-evaluations, newest=5]","line":"t=245 NOTE n1 Read[command=13, step=read-evaluations, newest=5]"}
+{"seq":183,"tick":246,"event":"TIMER","node":"n1","timer":"command-13","line":"t=246 TIMER n1 command-13"}
+{"seq":184,"tick":246,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=13, step=check-inputs, newest=5]","line":"t=246 NOTE n1 Read[command=13, step=check-inputs, newest=5]"}
+{"seq":185,"tick":247,"event":"TIMER","node":"n1","timer":"command-13","line":"t=247 TIMER n1 command-13"}
+{"seq":186,"tick":247,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=13, step=read-deployments, newest=5]","line":"t=247 NOTE n1 Read[command=13, step=read-deployments, newest=5]"}
+{"seq":187,"tick":248,"event":"TIMER","node":"n1","timer":"command-13","line":"t=248 TIMER n1 command-13"}
+{"seq":188,"tick":248,"event":"NOTE","node":"n1","kind":"Said","note":"Said[command=13, answer=refused:not-better, code=1]","line":"t=248 NOTE n1 Said[command=13, answer=refused:not-better, code=1]"}
+{"seq":189,"tick":260,"event":"INPUT","node":"n1","kind":"Command","body":"Command[command=14]","delivered":true,"line":"t=260 INPUT n1 Command[command=14]"}
+{"seq":190,"tick":260,"event":"NOTE","node":"n1","kind":"Started","note":"Started[command=14, line=deploy x=a]","line":"t=260 NOTE n1 Started[command=14, line=deploy x=a]"}
+{"seq":191,"tick":261,"event":"TIMER","node":"n1","timer":"command-14","line":"t=261 TIMER n1 command-14"}
+{"seq":192,"tick":261,"event":"NOTE","node":"n1","kind":"Configured","note":"Configured[command=14, config=a=any+b=any]","line":"t=261 NOTE n1 Configured[command=14, config=a=any+b=any]"}
+{"seq":193,"tick":262,"event":"TIMER","node":"n1","timer":"command-14","line":"t=262 TIMER n1 command-14"}
+{"seq":194,"tick":263,"event":"TIMER","node":"n1","timer":"command-14","line":"t=263 TIMER n1 command-14"}
+{"seq":195,"tick":263,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=14, step=read-newest, newest=5]","line":"t=263 NOTE n1 Read[command=14, step=read-newest, newest=5]"}
+{"seq":196,"tick":264,"event":"TIMER","node":"n1","timer":"command-14","line":"t=264 TIMER n1 command-14"}
+{"seq":197,"tick":264,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=14, step=read-approval, newest=5]","line":"t=264 NOTE n1 Read[command=14, step=read-approval, newest=5]"}
+{"seq":198,"tick":265,"event":"TIMER","node":"n1","timer":"command-14","line":"t=265 TIMER n1 command-14"}
+{"seq":199,"tick":265,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=14, step=read-evaluations, newest=5]","line":"t=265 NOTE n1 Read[command=14, step=read-evaluations, newest=5]"}
+{"seq":200,"tick":266,"event":"TIMER","node":"n1","timer":"command-14","line":"t=266 TIMER n1 command-14"}
+{"seq":201,"tick":266,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=14, step=check-inputs, newest=5]","line":"t=266 NOTE n1 Read[command=14, step=check-inputs, newest=5]"}
+{"seq":202,"tick":267,"event":"TIMER","node":"n1","timer":"command-14","line":"t=267 TIMER n1 command-14"}
+{"seq":203,"tick":267,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=14, step=read-deployments, newest=5]","line":"t=267 NOTE n1 Read[command=14, step=read-deployments, newest=5]"}
+{"seq":204,"tick":268,"event":"TIMER","node":"n1","timer":"command-14","line":"t=268 TIMER n1 command-14"}
+{"seq":205,"tick":268,"event":"NOTE","node":"n1","kind":"Said","note":"Said[command=14, answer=unchanged, code=0]","line":"t=268 NOTE n1 Said[command=14, answer=unchanged, code=0]"}
+{"seq":206,"tick":280,"event":"INPUT","node":"n1","kind":"Command","body":"Command[command=15]","delivered":true,"line":"t=280 INPUT n1 Command[command=15]"}
+{"seq":207,"tick":280,"event":"NOTE","node":"n1","kind":"Started","note":"Started[command=15, line=gate]","line":"t=280 NOTE n1 Started[command=15, line=gate]"}
+{"seq":208,"tick":281,"event":"TIMER","node":"n1","timer":"command-15","line":"t=281 TIMER n1 command-15"}
+{"seq":209,"tick":281,"event":"NOTE","node":"n1","kind":"Configured","note":"Configured[command=15, config=a=any+b=any]","line":"t=281 NOTE n1 Configured[command=15, config=a=any+b=any]"}
+{"seq":210,"tick":282,"event":"TIMER","node":"n1","timer":"command-15","line":"t=282 TIMER n1 command-15"}
+{"seq":211,"tick":283,"event":"TIMER","node":"n1","timer":"command-15","line":"t=283 TIMER n1 command-15"}
+{"seq":212,"tick":283,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=15, step=read-evaluations, newest=5]","line":"t=283 NOTE n1 Read[command=15, step=read-evaluations, newest=5]"}
+{"seq":213,"tick":284,"event":"TIMER","node":"n1","timer":"command-15","line":"t=284 TIMER n1 command-15"}
+{"seq":214,"tick":284,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=15, step=check-inputs, newest=5]","line":"t=284 NOTE n1 Read[command=15, step=check-inputs, newest=5]"}
+{"seq":215,"tick":285,"event":"TIMER","node":"n1","timer":"command-15","line":"t=285 TIMER n1 command-15"}
+{"seq":216,"tick":285,"event":"NOTE","node":"n1","kind":"Said","note":"Said[command=15, answer=pass, code=0]","line":"t=285 NOTE n1 Said[command=15, answer=pass, code=0]"}
+{"seq":217,"tick":300,"event":"INPUT","node":"n1","kind":"Command","body":"Command[command=16]","delivered":true,"line":"t=300 INPUT n1 Command[command=16]"}
+{"seq":218,"tick":300,"event":"NOTE","node":"n1","kind":"Started","note":"Started[command=16, line=serve]","line":"t=300 NOTE n1 Started[command=16, line=serve]"}
+{"seq":219,"tick":301,"event":"TIMER","node":"n1","timer":"command-16","line":"t=301 TIMER n1 command-16"}
+{"seq":220,"tick":301,"event":"NOTE","node":"n1","kind":"Configured","note":"Configured[command=16, config=a=any+b=any]","line":"t=301 NOTE n1 Configured[command=16, config=a=any+b=any]"}
+{"seq":221,"tick":302,"event":"TIMER","node":"n1","timer":"command-16","line":"t=302 TIMER n1 command-16"}
+{"seq":222,"tick":303,"event":"TIMER","node":"n1","timer":"command-16","line":"t=303 TIMER n1 command-16"}
+{"seq":223,"tick":303,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=16, step=read-approval, newest=5]","line":"t=303 NOTE n1 Read[command=16, step=read-approval, newest=5]"}
+{"seq":224,"tick":304,"event":"TIMER","node":"n1","timer":"command-16","line":"t=304 TIMER n1 command-16"}
+{"seq":225,"tick":304,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=16, step=read-evaluations, newest=5]","line":"t=304 NOTE n1 Read[command=16, step=read-evaluations, newest=5]"}
+{"seq":226,"tick":305,"event":"TIMER","node":"n1","timer":"command-16","line":"t=305 TIMER n1 command-16"}
+{"seq":227,"tick":305,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=16, step=check-inputs, newest=5]","line":"t=305 NOTE n1 Read[command=16, step=check-inputs, newest=5]"}
+{"seq":228,"tick":306,"event":"TIMER","node":"n1","timer":"command-16","line":"t=306 TIMER n1 command-16"}
+{"seq":229,"tick":306,"event":"NOTE","node":"n1","kind":"Read","note":"Read[command=16, step=read-deployments, newest=5]","line":"t=306 NOTE n1 Read[command=16, step=read-deployments, newest=5]"}
+{"seq":230,"tick":306,"event":"NOTE","node":"n1","kind":"Refreshed","note":"Refreshed[command=16]","line":"t=306 NOTE n1 Refreshed[command=16]"}
+{"seq":231,"tick":307,"event":"TIMER","node":"n1","timer":"command-16","line":"t=307 TIMER n1 command-16"}
+{"seq":232,"tick":307,"event":"NOTE","node":"n1","kind":"Said","note":"Said[command=16, answer=serving, code=0]","line":"t=307 NOTE n1 Said[command=16, answer=serving, code=0]"}
+{"seq":233,"tick":320,"event":"INPUT","node":"n1","kind":"Command","body":"Command[command=17]","delivered":true,"line":"t=320 INPUT n1 Command[command=17]"}
+{"seq":234,"tick":320,"event":"NOTE","node":"n1","kind":"Started","note":"Started[command=17, line=ask z]","line":"t=320 NOTE n1 Started[command=17, line=ask z]"}
+{"seq":235,"tick":321,"event":"TIMER","node":"n1","timer":"command-17","line":"t=321 TIMER n1 command-17"}
+{"seq":236,"tick":322,"event":"TIMER","node":"n1","timer":"command-17","line":"t=322 TIMER n1 command-17"}
+{"seq":237,"tick":322,"event":"NOTE","node":"n1","kind":"Routed","note":"Routed[command=17, looked=321, refreshed=306, choice=bad-request]","line":"t=322 NOTE n1 Routed[command=17, looked=321, refreshed=306, choice=bad-request]"}
+{"seq":238,"tick":323,"event":"TIMER","node":"n1","timer":"command-17","line":"t=323 TIMER n1 command-17"}
+{"seq":239,"tick":323,"event":"NOTE","node":"n1","kind":"Said","note":"Said[command=17, answer=bad-request, code=400]","line":"t=323 NOTE n1 Said[command=17, answer=bad-request, code=400]"}
+{"seq":240,"tick":1000,"event":"INPUT","node":"n1","kind":"End","body":"End[]","delivered":true,"line":"t=1000 INPUT n1 End[]"}
+{"seq":241,"tick":1000,"event":"NOTE","node":"n1","kind":"Kept","note":"Kept[records=5, intact=true]","line":"t=1000 NOTE n1 Kept[records=5, intact=true]"}

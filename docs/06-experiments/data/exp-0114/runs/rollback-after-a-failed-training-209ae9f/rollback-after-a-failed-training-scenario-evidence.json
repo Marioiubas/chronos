@@ -1,0 +1,199 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "rollback-after-a-failed-training",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "rollback-after-a-failed-training.json",
+      "bytes": 1580,
+      "sha256": "96ef07b1b5050043e92cfe053cb94d24ceaa4c0b4825fdf47fc0f18514216425",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"rollback-after-a-failed-training\",\n  \"model\": \"intelos-control-209ae9f\",\n  \"scenario\": \"rollback-after-a-failed-training\",\n  \"seed\": 1,\n  \"conditions\": {\n    \"jitter\": 0,\n    \"loss\": 0\n  },\n  \"cluster\": {\n    \"models\": [\n      {\n        \"name\": \"a\"\n      },\n      {\n        \"name\": \"f\",\n        \"weights\": \"w1\",\n        \"base\": \"a\"\n      }\n    ]\n  },\n  \"horizon\": 1000,\n  \"workload\": [\n    {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"approve\": {}\n    },\n    {\n      \"at\": 20,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"a\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 40,\n      \"node\": \"n1\",\n      \"train\": {\n        \"model\": \"f\",\n        \"weights\": \"w1\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 60,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"f\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 80,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"f\"\n      }\n    },\n    {\n      \"at\": 100,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"a\"\n      }\n    },\n    {\n      \"at\": 120,\n      \"node\": \"n1\",\n      \"train\": {\n        \"model\": \"f\",\n        \"weights\": \"w1\",\n        \"result\": \"fail\"\n      }\n    },\n    {\n      \"at\": 140,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"f\"\n      }\n    },\n    {\n      \"at\": 160,\n      \"node\": \"n1\",\n      \"rollback\": {\n        \"saw\": 6\n      }\n    }\n  ],\n  \"faults\": [],\n  \"description\": \"A fine-tune was deployed and replaced. Its newest training run failed. deploy refuses it, and so must rollback.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "rollback-after-a-failed-training",
+      "model": "intelos-control-209ae9f",
+      "scenario": "rollback-after-a-failed-training",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "models": [
+          {
+            "name": "a"
+          },
+          {
+            "name": "f",
+            "weights": "w1",
+            "base": "a"
+          }
+        ]
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "approve": {}
+        },
+        {
+          "at": 20,
+          "node": "n1",
+          "evaluate": {
+            "model": "a",
+            "result": "pass",
+            "part": false
+          }
+        },
+        {
+          "at": 40,
+          "node": "n1",
+          "train": {
+            "model": "f",
+            "weights": "w1",
+            "result": "pass"
+          }
+        },
+        {
+          "at": 60,
+          "node": "n1",
+          "evaluate": {
+            "model": "f",
+            "result": "pass",
+            "part": false
+          }
+        },
+        {
+          "at": 80,
+          "node": "n1",
+          "deploy": {
+            "alias": "x",
+            "model": "f",
+            "waive": false,
+            "via": "cli"
+          }
+        },
+        {
+          "at": 100,
+          "node": "n1",
+          "deploy": {
+            "alias": "x",
+            "model": "a",
+            "waive": false,
+            "via": "cli"
+          }
+        },
+        {
+          "at": 120,
+          "node": "n1",
+          "train": {
+            "model": "f",
+            "weights": "w1",
+            "result": "fail"
+          }
+        },
+        {
+          "at": 140,
+          "node": "n1",
+          "deploy": {
+            "alias": "x",
+            "model": "f",
+            "waive": false,
+            "via": "cli"
+          }
+        },
+        {
+          "at": 160,
+          "node": "n1",
+          "rollback": {
+            "alias": "x",
+            "saw": 6,
+            "names": false,
+            "via": "cli"
+          }
+        }
+      ],
+      "faults": [],
+      "description": "A fine-tune was deployed and replaced. Its newest training run failed. deploy refuses it, and so must rollback."
+    },
+    "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
+    "randomness": "SplitMix64 keyed streams, seeded from the run's seed (ADR-0007): one for the ticks of each step",
+    "scheduler": "logical ticks, each one step of a program and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0076)"
+  },
+  "identity_sha256": "33a7b69a9daffdbde015284002218a1cffe3e2cb908bbf64626fe30886ef53bd",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "rollback-after-a-failed-training-invariants.json",
+      "verdict": "fail",
+      "summary": {
+        "checks": 18,
+        "passed": 9,
+        "failed": 1,
+        "not_exercised": 8,
+        "violations": 1,
+        "hypothesis_violations": 0
+      },
+      "passed": false
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "rollback-after-a-failed-training-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "57a2c4558aa490a94160eef15188a83be8a7395cfa22e0a659bd93ec88e5da91",
+        "events": 133
+      },
+      {
+        "path": "rollback-after-a-failed-training-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "fc20becdb77143137ac4d18cb01ba5a2a7aca2df22c8a2fd1460f3224ce4a600",
+        "verdict": "fail",
+        "violations": 1
+      }
+    ]
+  },
+  "results_sha256": "d5845404847588f964de5c5a3f59086f3f0f8f6ecf7b27dd0fbad1bac2b77e46",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "8e095e31d4289769f01f53ea16ee499e74fef81e",
+    "tree": "clean",
+    "sources": "5015046ec98fb53cda7817aadabbfa7dbb2c2d90907a8fb16599aeef6f124f6a",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "rollback-after-a-failed-training-trace.jsonl",
+      "bytes": 20473,
+      "sha256": "57a2c4558aa490a94160eef15188a83be8a7395cfa22e0a659bd93ec88e5da91"
+    },
+    {
+      "path": "rollback-after-a-failed-training-invariants.json",
+      "bytes": 10040,
+      "sha256": "fc20becdb77143137ac4d18cb01ba5a2a7aca2df22c8a2fd1460f3224ce4a600"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "d4ea2b8009a0af05ae5c3beb4417f6e0852626349ba1a1dd0a9d4f5d1b933713",
+    "execution_sha256": "c0b803095195604f895c08f6cd33413cf5d438d3e8cacf00f9eeaccd63095d94",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

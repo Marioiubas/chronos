@@ -1,0 +1,179 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "two-rollbacks-by-number",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "two-rollbacks-by-number.json",
+      "bytes": 1287,
+      "sha256": "dbe19e89f26917b3294f7f1eb512df044c8cf603c3d9108a0862ffeed71e1f3d",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"two-rollbacks-by-number\",\n  \"model\": \"intelos-control-209ae9f\",\n  \"scenario\": \"two-rollbacks-by-number\",\n  \"seed\": 1,\n  \"conditions\": {\n    \"jitter\": 0,\n    \"loss\": 0\n  },\n  \"cluster\": {\n    \"models\": [\n      {\n        \"name\": \"a\"\n      },\n      {\n        \"name\": \"b\"\n      }\n    ]\n  },\n  \"horizon\": 1000,\n  \"workload\": [\n    {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"approve\": {}\n    },\n    {\n      \"at\": 20,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"a\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 40,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"b\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 60,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"a\"\n      }\n    },\n    {\n      \"at\": 80,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"b\"\n      }\n    },\n    {\n      \"at\": 100,\n      \"node\": \"n1\",\n      \"rollback\": {\n        \"saw\": 5,\n        \"names\": true,\n        \"via\": \"api\"\n      }\n    },\n    {\n      \"at\": 120,\n      \"node\": \"n1\",\n      \"rollback\": {\n        \"saw\": 5,\n        \"names\": true,\n        \"via\": \"api\"\n      }\n    }\n  ],\n  \"faults\": [],\n  \"description\": \"The same, and both say which deployment they mean. At 209ae9f there is no way to say it.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "two-rollbacks-by-number",
+      "model": "intelos-control-209ae9f",
+      "scenario": "two-rollbacks-by-number",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "models": [
+          {
+            "name": "a"
+          },
+          {
+            "name": "b"
+          }
+        ]
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "approve": {}
+        },
+        {
+          "at": 20,
+          "node": "n1",
+          "evaluate": {
+            "model": "a",
+            "result": "pass",
+            "part": false
+          }
+        },
+        {
+          "at": 40,
+          "node": "n1",
+          "evaluate": {
+            "model": "b",
+            "result": "pass",
+            "part": false
+          }
+        },
+        {
+          "at": 60,
+          "node": "n1",
+          "deploy": {
+            "alias": "x",
+            "model": "a",
+            "waive": false,
+            "via": "cli"
+          }
+        },
+        {
+          "at": 80,
+          "node": "n1",
+          "deploy": {
+            "alias": "x",
+            "model": "b",
+            "waive": false,
+            "via": "cli"
+          }
+        },
+        {
+          "at": 100,
+          "node": "n1",
+          "rollback": {
+            "alias": "x",
+            "saw": 5,
+            "names": true,
+            "via": "api"
+          }
+        },
+        {
+          "at": 120,
+          "node": "n1",
+          "rollback": {
+            "alias": "x",
+            "saw": 5,
+            "names": true,
+            "via": "api"
+          }
+        }
+      ],
+      "faults": [],
+      "description": "The same, and both say which deployment they mean. At 209ae9f there is no way to say it."
+    },
+    "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
+    "randomness": "SplitMix64 keyed streams, seeded from the run's seed (ADR-0007): one for the ticks of each step",
+    "scheduler": "logical ticks, each one step of a program and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0076)"
+  },
+  "identity_sha256": "2f80f045c686d1431219589d7f5399d3bda08df83c43f9aba9ce7257b9b358a9",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "two-rollbacks-by-number-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 18,
+        "passed": 8,
+        "failed": 1,
+        "not_exercised": 9,
+        "violations": 0,
+        "hypothesis_violations": 1
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "two-rollbacks-by-number-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "796073c35cd89009a64dba2a24718d33816ff282e4734f26296b5f240ad365fe",
+        "events": 113
+      },
+      {
+        "path": "two-rollbacks-by-number-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "bf0042114d99b9e10e22b209c5fceb57b076c446a80e4970e5be99bbccc2b14b",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "888c702759e29388ea4e2d462a9127001867afc6d8d8306d8c4b3f4168a55618",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "8e095e31d4289769f01f53ea16ee499e74fef81e",
+    "tree": "clean",
+    "sources": "5015046ec98fb53cda7817aadabbfa7dbb2c2d90907a8fb16599aeef6f124f6a",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "two-rollbacks-by-number-trace.jsonl",
+      "bytes": 17422,
+      "sha256": "796073c35cd89009a64dba2a24718d33816ff282e4734f26296b5f240ad365fe"
+    },
+    {
+      "path": "two-rollbacks-by-number-invariants.json",
+      "bytes": 10019,
+      "sha256": "bf0042114d99b9e10e22b209c5fceb57b076c446a80e4970e5be99bbccc2b14b"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "d4ea2b8009a0af05ae5c3beb4417f6e0852626349ba1a1dd0a9d4f5d1b933713",
+    "execution_sha256": "cb41255d14442069ff218da9ba5a471eaf8f419f08b9f7a5fc3ebb9aba129c31",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

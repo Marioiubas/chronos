@@ -1,0 +1,164 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "outcome-lost",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "outcome-lost.json",
+      "bytes": 1116,
+      "sha256": "e1f3b84c7e3a6d6d0c30c9c9a9b8f2fd21cf8971c2529c2ace119d921e069618",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"outcome-lost\",\n  \"model\": \"intelos-control-f9a021b\",\n  \"scenario\": \"outcome-lost\",\n  \"seed\": 1,\n  \"conditions\": {\n    \"jitter\": 0,\n    \"loss\": 0\n  },\n  \"cluster\": {\n    \"models\": [\n      {\n        \"name\": \"a\"\n      }\n    ]\n  },\n  \"horizon\": 1000,\n  \"workload\": [\n    {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"approve\": {}\n    },\n    {\n      \"at\": 20,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"a\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 40,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"a\"\n      }\n    },\n    {\n      \"at\": 60,\n      \"node\": \"n1\",\n      \"serve\": {}\n    },\n    {\n      \"at\": 80,\n      \"node\": \"n1\",\n      \"ask\": {\n        \"model\": \"x\"\n      }\n    }\n  ],\n  \"faults\": [\n    {\n      \"at\": 1,\n      \"kind\": \"pause\",\n      \"command\": 5,\n      \"before\": \"write-outcome\",\n      \"number\": 0,\n      \"ticks\": 20\n    },\n    {\n      \"at\": 85,\n      \"kind\": \"unwritable\",\n      \"until\": 120\n    }\n  ],\n  \"description\": \"The ledger fails while the model answers: what was written before it was sent is the only record.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "outcome-lost",
+      "model": "intelos-control-f9a021b",
+      "scenario": "outcome-lost",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "models": [
+          {
+            "name": "a"
+          }
+        ]
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "approve": {}
+        },
+        {
+          "at": 20,
+          "node": "n1",
+          "evaluate": {
+            "model": "a",
+            "result": "pass",
+            "part": false
+          }
+        },
+        {
+          "at": 40,
+          "node": "n1",
+          "deploy": {
+            "alias": "x",
+            "model": "a",
+            "waive": false,
+            "via": "cli"
+          }
+        },
+        {
+          "at": 60,
+          "node": "n1",
+          "serve": {}
+        },
+        {
+          "at": 80,
+          "node": "n1",
+          "ask": {
+            "model": "x",
+            "task": false
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 1,
+          "kind": "pause",
+          "command": 5,
+          "before": "write-outcome",
+          "number": 0,
+          "ticks": 20
+        },
+        {
+          "at": 85,
+          "kind": "unwritable",
+          "until": 120
+        }
+      ],
+      "description": "The ledger fails while the model answers: what was written before it was sent is the only record."
+    },
+    "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
+    "randomness": "SplitMix64 keyed streams, seeded from the run's seed (ADR-0007): one for the ticks of each step",
+    "scheduler": "logical ticks, each one step of a program and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0076)"
+  },
+  "identity_sha256": "3e695f30ba78954f32c0b21c6d5b48b2f485a03b7986433e28546ca669fa233a",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "outcome-lost-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 18,
+        "passed": 11,
+        "failed": 0,
+        "not_exercised": 7,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "outcome-lost-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "3122a82ea1d6dea9ae5bb1ca1154d595f397e2ab733cbab50d8986f05a1f8dcd",
+        "events": 82
+      },
+      {
+        "path": "outcome-lost-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "408def5534bef9e098b89b1608de5752ca22bebd2e642ae0a57b57996d519d14",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "052eabc47d3882ec4d0918a031b5138c2fcbe3c4ac5317e13cafe5d856d073d1",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "8e095e31d4289769f01f53ea16ee499e74fef81e",
+    "tree": "clean",
+    "sources": "5015046ec98fb53cda7817aadabbfa7dbb2c2d90907a8fb16599aeef6f124f6a",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "outcome-lost-trace.jsonl",
+      "bytes": 12269,
+      "sha256": "3122a82ea1d6dea9ae5bb1ca1154d595f397e2ab733cbab50d8986f05a1f8dcd"
+    },
+    {
+      "path": "outcome-lost-invariants.json",
+      "bytes": 9764,
+      "sha256": "408def5534bef9e098b89b1608de5752ca22bebd2e642ae0a57b57996d519d14"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "d4ea2b8009a0af05ae5c3beb4417f6e0852626349ba1a1dd0a9d4f5d1b933713",
+    "execution_sha256": "53f8a22fa4e56aed040465289b2feb293b9961e8cd218e822ba2ea83dd61ef25",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

@@ -3,7 +3,7 @@ title: "Development journal"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-12-31
+updated: 2027-01-01
 tags: [chronos]
 ---
 
@@ -159,6 +159,7 @@ explain-back observations separately from generated code explanations.
 - [2026-12-31 — A plan for IntelligenceOS](2026-12-31-intelligenceos-plan.md)
 - [2026-12-31 — A repair request for IntelligenceOS](2026-12-31-intelligenceos-request.md)
 - [2026-12-31 — IntelligenceOS's repair tested on Linux](2026-12-31-intelligenceos-repair-test.md)
+- [2027-01-01 — A model of how IntelligenceOS decides](2027-01-01-intelligenceos-model.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)

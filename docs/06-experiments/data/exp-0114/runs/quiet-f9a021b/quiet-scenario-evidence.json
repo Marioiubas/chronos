@@ -1,0 +1,289 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "quiet",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "quiet.json",
+      "bytes": 2752,
+      "sha256": "312f36f625aa9a6d66349bcce4f85836d78e8eff50159fb742720331bd67e8b6",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"quiet\",\n  \"model\": \"intelos-control-f9a021b\",\n  \"scenario\": \"quiet\",\n  \"seed\": 1,\n  \"conditions\": {\n    \"jitter\": 0,\n    \"loss\": 0\n  },\n  \"cluster\": {\n    \"models\": [\n      {\n        \"name\": \"a\"\n      },\n      {\n        \"name\": \"b\"\n      },\n      {\n        \"name\": \"f\",\n        \"weights\": \"w1\",\n        \"base\": \"a\"\n      }\n    ],\n    \"max_age\": 900\n  },\n  \"horizon\": 1000,\n  \"workload\": [\n    {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"approve\": {}\n    },\n    {\n      \"at\": 20,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"a\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 40,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"b\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 60,\n      \"node\": \"n1\",\n      \"train\": {\n        \"model\": \"f\",\n        \"weights\": \"w1\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 80,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"f\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 100,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"a\"\n      }\n    },\n    {\n      \"at\": 120,\n      \"node\": \"n1\",\n      \"promote\": {\n        \"model\": \"b\"\n      }\n    },\n    {\n      \"at\": 140,\n      \"node\": \"n1\",\n      \"rollback\": {\n        \"saw\": 7\n      }\n    },\n    {\n      \"at\": 160,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"f\"\n      }\n    },\n    {\n      \"at\": 180,\n      \"node\": \"n1\",\n      \"read\": {\n        \"subject\": \"app\",\n        \"report\": \"r1\",\n        \"commit\": 1,\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 200,\n      \"node\": \"n1\",\n      \"envelope\": {\n        \"source\": \"chronos\",\n        \"subject\": \"simulation:raft\",\n        \"id\": \"e1\",\n        \"result\": \"pass\",\n        \"simulation\": \"valid\"\n      }\n    },\n    {\n      \"at\": 220,\n      \"node\": \"n1\",\n      \"gate\": {}\n    },\n    {\n      \"at\": 240,\n      \"node\": \"n1\",\n      \"gate\": {\n        \"requires\": [\n          \"codeproof/app\"\n        ]\n      }\n    },\n    {\n      \"at\": 260,\n      \"node\": \"n1\",\n      \"rollback\": {\n        \"saw\": 9,\n        \"names\": true\n      }\n    },\n    {\n      \"at\": 280,\n      \"node\": \"n1\",\n      \"serve\": {}\n    },\n    {\n      \"at\": 300,\n      \"node\": \"n1\",\n      \"ask\": {\n        \"model\": \"x\"\n      }\n    },\n    {\n      \"at\": 320,\n      \"node\": \"n1\",\n      \"ask\": {\n        \"model\": \"b\",\n        \"task\": true\n      }\n    },\n    {\n      \"at\": 360,\n      \"node\": \"n1\",\n      \"ask\": {\n        \"model\": \"auto\",\n        \"task\": true\n      }\n    },\n    {\n      \"at\": 400,\n      \"node\": \"n1\",\n      \"ask\": {\n        \"model\": \"b\"\n      }\n    }\n  ],\n  \"faults\": [],\n  \"description\": \"No fault, one command after the other: everything is allowed and every check has something to look at.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "quiet",
+      "model": "intelos-control-f9a021b",
+      "scenario": "quiet",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "models": [
+          {
+            "name": "a"
+          },
+          {
+            "name": "b"
+          },
+          {
+            "name": "f",
+            "weights": "w1",
+            "base": "a"
+          }
+        ],
+        "max_age": 900
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "approve": {}
+        },
+        {
+          "at": 20,
+          "node": "n1",
+          "evaluate": {
+            "model": "a",
+            "result": "pass",
+            "part": false
+          }
+        },
+        {
+          "at": 40,
+          "node": "n1",
+          "evaluate": {
+            "model": "b",
+            "result": "pass",
+            "part": false
+          }
+        },
+        {
+          "at": 60,
+          "node": "n1",
+          "train": {
+            "model": "f",
+            "weights": "w1",
+            "result": "pass"
+          }
+        },
+        {
+          "at": 80,
+          "node": "n1",
+          "evaluate": {
+            "model": "f",
+            "result": "pass",
+            "part": false
+          }
+        },
+        {
+          "at": 100,
+          "node": "n1",
+          "deploy": {
+            "alias": "x",
+            "model": "a",
+            "waive": false,
+            "via": "cli"
+          }
+        },
+        {
+          "at": 120,
+          "node": "n1",
+          "promote": {
+            "alias": "x",
+            "model": "b",
+            "better": true,
+            "waive": false
+          }
+        },
+        {
+          "at": 140,
+          "node": "n1",
+          "rollback": {
+            "alias": "x",
+            "saw": 7,
+            "names": false,
+            "via": "cli"
+          }
+        },
+        {
+          "at": 160,
+          "node": "n1",
+          "deploy": {
+            "alias": "x",
+            "model": "f",
+            "waive": false,
+            "via": "cli"
+          }
+        },
+        {
+          "at": 180,
+          "node": "n1",
+          "read": {
+            "subject": "app",
+            "report": "r1",
+            "commit": 1,
+            "result": "pass"
+          }
+        },
+        {
+          "at": 200,
+          "node": "n1",
+          "envelope": {
+            "source": "chronos",
+            "subject": "simulation:raft",
+            "id": "e1",
+            "result": "pass",
+            "part": false,
+            "simulation": "valid",
+            "binding": "nothing"
+          }
+        },
+        {
+          "at": 220,
+          "node": "n1",
+          "gate": {
+            "requires": []
+          }
+        },
+        {
+          "at": 240,
+          "node": "n1",
+          "gate": {
+            "requires": [
+              "codeproof/app"
+            ]
+          }
+        },
+        {
+          "at": 260,
+          "node": "n1",
+          "rollback": {
+            "alias": "x",
+            "saw": 9,
+            "names": true,
+            "via": "cli"
+          }
+        },
+        {
+          "at": 280,
+          "node": "n1",
+          "serve": {}
+        },
+        {
+          "at": 300,
+          "node": "n1",
+          "ask": {
+            "model": "x",
+            "task": false
+          }
+        },
+        {
+          "at": 320,
+          "node": "n1",
+          "ask": {
+            "model": "b",
+            "task": true
+          }
+        },
+        {
+          "at": 360,
+          "node": "n1",
+          "ask": {
+            "model": "auto",
+            "task": true
+          }
+        },
+        {
+          "at": 400,
+          "node": "n1",
+          "ask": {
+            "model": "b",
+            "task": false
+          }
+        }
+      ],
+      "faults": [],
+      "description": "No fault, one command after the other: everything is allowed and every check has something to look at."
+    },
+    "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
+    "randomness": "SplitMix64 keyed streams, seeded from the run's seed (ADR-0007): one for the ticks of each step",
+    "scheduler": "logical ticks, each one step of a program and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0076)"
+  },
+  "identity_sha256": "293180e926e5d71141fb796b1d6768680a384a263845dd1e6e453bdd542de617",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "quiet-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 18,
+        "passed": 16,
+        "failed": 0,
+        "not_exercised": 2,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "quiet-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "5d316d5ccdb59388aa6c36d6610aa8a7189330cc74d615d7310d78724e9c9d4b",
+        "events": 281
+      },
+      {
+        "path": "quiet-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "543a69931a458148ebcb3051706ce9738e3cd2329f283fb0bc6cec28556db709",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "42ef37c345ebf3305fa04c06794f47d94bf57a6e9528c90b8088be544d6a6b0b",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "8e095e31d4289769f01f53ea16ee499e74fef81e",
+    "tree": "clean",
+    "sources": "5015046ec98fb53cda7817aadabbfa7dbb2c2d90907a8fb16599aeef6f124f6a",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "quiet-trace.jsonl",
+      "bytes": 44277,
+      "sha256": "5d316d5ccdb59388aa6c36d6610aa8a7189330cc74d615d7310d78724e9c9d4b"
+    },
+    {
+      "path": "quiet-invariants.json",
+      "bytes": 9710,
+      "sha256": "543a69931a458148ebcb3051706ce9738e3cd2329f283fb0bc6cec28556db709"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "d4ea2b8009a0af05ae5c3beb4417f6e0852626349ba1a1dd0a9d4f5d1b933713",
+    "execution_sha256": "48d9b41094ffd99172b1c0d59dac1a82bee23d65797fd0f892db9a02f78d83ce",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

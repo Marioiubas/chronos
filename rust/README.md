@@ -168,6 +168,27 @@ The workload is `run`, `restore` and `task`. The faults are `out-of-memory`, `de
 
 It is a simulated result, not Constellation's code ([EXP-0108](../docs/06-experiments/EXP-0108-constellation-executor-model.md)).
 
+## The IntelligenceOS control plane model (ADR-0076)
+
+```sh
+rust/target/release/chronos scenario rust/scenarios/intelos/evaluation-during-a-deploy.json build/c     # 1: a deployment after a failed evaluation
+rust/target/release/chronos scenario rust/scenarios/intelos/quiet.json build/c                          # 0: no check fails
+rust/target/release/chronos predict rust/scenarios/intelos/evaluation-during-a-deploy.json build/c runs=1 model=intelos-control-f9a021b
+```
+
+A scenario file with `"model": "intelos-control-209ae9f"` runs a model of how IntelligenceOS decides from its ledger, as read from its source at
+`209ae9f`: one ledger, the commands that people start, one control API and one gateway. `intelos-control-f9a021b` is the same after the repair of
+T1 to T10. A tick is one step of a program, such as one read or one append, and no length of time.
+The workload is `approve`, `evaluate`, `train`, `read` (a CodeProof report), `envelope`, `deploy`, `rollback`, `promote`, `gate`, `serve` and `ask`, and
+`edit`, `data` and `project`, which change a file. The faults are `kill` and `pause` before a named step of a command, `unreadable` and `unwritable` for the ledger, and `clock`.
+
+- **Results of evaluations are given,** not measured. So is whether a promotion is better.
+- **`saw` in a rollback** is the number of the command whose deployment its operator has seen. With `names` they say so (`--undo`), which `209ae9f` cannot do.
+- **An envelope bound to a `commit`** is bound to the first commit of the project that is its subject.
+- **Prices are left out,** so which of two equal models `auto` takes means nothing.
+
+It is a simulated result, not IntelligenceOS's code ([EXP-0114](../docs/06-experiments/EXP-0114-intelligenceos-control-model.md)).
+
 ## The ComputeMesh 1.2.1 model (IntelligenceOS I3)
 
 ```sh

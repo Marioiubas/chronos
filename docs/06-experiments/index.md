@@ -3,7 +3,7 @@ title: "Experiment register"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-12-31
+updated: 2027-01-01
 tags: [chronos]
 ---
 
@@ -142,6 +142,7 @@ Raft correctness, real distributed performance, or a production reliability clai
 | [AI review of the campaign's runs](ai-review-constellation-campaign-runs.md) | Do the runs support what EXP-0111 says (ADR-0071)? | Verified (AI review): the data are sound and prove less than was written; two statements were wrong |
 | [EXP-0112](EXP-0112-constellation-campaign-triage.md) | What came of the Constellation campaign (ADR-0075, K5)? | Verified (implementation tests on one Linux host): no discrepancy and no new fault; nine small failures in the corpus, only T7 still open; four safeguards that no test holds |
 | [EXP-0113](EXP-0113-intelligenceos-repair-on-linux.md) | Does IntelligenceOS's repair of T1 to T10 hold on Linux (ADR-0076)? | Verified (tests of a real program on one Linux host): it holds at `297a85b`; two gaps of the first repair are closed there |
+| [EXP-0114](EXP-0114-intelligenceos-control-model.md) | Does a model of IntelligenceOS's decisions give what the trials showed (ADR-0076, W1)? | Verified (simulated, and compared with the real programs on one Linux host): yes, at both commits; one small gap is left at `f9a021b`, and an [AI review](ai-review-intelligenceos-model.md) had to correct the model first |
 | [AI review of those predictions](ai-review-constellation-predictions.md) | Do the predictions follow from the source (ADR-0071)? | Verified (AI review): no wrong prediction in three looks; wrong names, claims that went too far and paths that nothing reached, all answered |
 | [Report to NeuralSurgeon](neuralsurgeon-campaign-report.md) | What should its maintainer know? | For the owner to paste: nothing to repair; T20 as an optional part |
 | [Report to Constellation](constellation-campaign-report.md) | What should its maintainer know? | For the owner to paste: no new fault, two questions, four places for a test |

@@ -1,0 +1,180 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "compared-with-other-weights",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "compared-with-other-weights.json",
+      "bytes": 1350,
+      "sha256": "b9b8ef9fffdcfd780bbfebb4142ddf10962f5887a73ac598468e81de770c94a3",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"compared-with-other-weights\",\n  \"model\": \"intelos-control-209ae9f\",\n  \"scenario\": \"compared-with-other-weights\",\n  \"seed\": 1,\n  \"conditions\": {\n    \"jitter\": 0,\n    \"loss\": 0\n  },\n  \"cluster\": {\n    \"models\": [\n      {\n        \"name\": \"a\",\n        \"weights\": \"w1\"\n      },\n      {\n        \"name\": \"b\"\n      }\n    ]\n  },\n  \"horizon\": 1000,\n  \"workload\": [\n    {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"approve\": {}\n    },\n    {\n      \"at\": 20,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"a\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 40,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"b\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 60,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"a\"\n      }\n    },\n    {\n      \"at\": 80,\n      \"node\": \"n1\",\n      \"edit\": {\n        \"models\": [\n          {\n            \"name\": \"a\",\n            \"weights\": \"w2\"\n          },\n          {\n            \"name\": \"b\"\n          }\n        ]\n      }\n    },\n    {\n      \"at\": 81,\n      \"node\": \"n1\",\n      \"approve\": {}\n    },\n    {\n      \"at\": 100,\n      \"node\": \"n1\",\n      \"promote\": {\n        \"model\": \"b\"\n      }\n    }\n  ],\n  \"faults\": [],\n  \"description\": \"The model in use has new weights and no evaluation of them. A promotion compares with the old one.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "compared-with-other-weights",
+      "model": "intelos-control-209ae9f",
+      "scenario": "compared-with-other-weights",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "models": [
+          {
+            "name": "a",
+            "weights": "w1"
+          },
+          {
+            "name": "b"
+          }
+        ]
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "approve": {}
+        },
+        {
+          "at": 20,
+          "node": "n1",
+          "evaluate": {
+            "model": "a",
+            "result": "pass",
+            "part": false
+          }
+        },
+        {
+          "at": 40,
+          "node": "n1",
+          "evaluate": {
+            "model": "b",
+            "result": "pass",
+            "part": false
+          }
+        },
+        {
+          "at": 60,
+          "node": "n1",
+          "deploy": {
+            "alias": "x",
+            "model": "a",
+            "waive": false,
+            "via": "cli"
+          }
+        },
+        {
+          "at": 80,
+          "node": "n1",
+          "edit": {
+            "models": [
+              {
+                "name": "a",
+                "weights": "w2"
+              },
+              {
+                "name": "b"
+              }
+            ]
+          }
+        },
+        {
+          "at": 81,
+          "node": "n1",
+          "approve": {}
+        },
+        {
+          "at": 100,
+          "node": "n1",
+          "promote": {
+            "alias": "x",
+            "model": "b",
+            "better": true,
+            "waive": false
+          }
+        }
+      ],
+      "faults": [],
+      "description": "The model in use has new weights and no evaluation of them. A promotion compares with the old one."
+    },
+    "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
+    "randomness": "SplitMix64 keyed streams, seeded from the run's seed (ADR-0007): one for the ticks of each step",
+    "scheduler": "logical ticks, each one step of a program and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0076)"
+  },
+  "identity_sha256": "2e3acce792140b1d18c73187c3534a8259b5e9d68c5b9f8ec6f2ae0abc7cb766",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "compared-with-other-weights-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 18,
+        "passed": 8,
+        "failed": 1,
+        "not_exercised": 9,
+        "violations": 0,
+        "hypothesis_violations": 1
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "compared-with-other-weights-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "a1c584692bdf9bca8c2cfbdf71adddca88d5c8865765dc2f221ba36d2de51c7c",
+        "events": 86
+      },
+      {
+        "path": "compared-with-other-weights-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "ee60407c0dd4de0346b54a9eba09653348a3fc455dcb0bc7b2d7776cee39d4d2",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "b5ed74c11f9028372fbef21f8f068b701d37ae490dcc5576d5567dea8a56518f",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "8e095e31d4289769f01f53ea16ee499e74fef81e",
+    "tree": "clean",
+    "sources": "5015046ec98fb53cda7817aadabbfa7dbb2c2d90907a8fb16599aeef6f124f6a",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "compared-with-other-weights-trace.jsonl",
+      "bytes": 13331,
+      "sha256": "a1c584692bdf9bca8c2cfbdf71adddca88d5c8865765dc2f221ba36d2de51c7c"
+    },
+    {
+      "path": "compared-with-other-weights-invariants.json",
+      "bytes": 10062,
+      "sha256": "ee60407c0dd4de0346b54a9eba09653348a3fc455dcb0bc7b2d7776cee39d4d2"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "d4ea2b8009a0af05ae5c3beb4417f6e0852626349ba1a1dd0a9d4f5d1b933713",
+    "execution_sha256": "cfb89595eb301e07e77fe7435f40304f3ab5ffb58d404205049482c556762996",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

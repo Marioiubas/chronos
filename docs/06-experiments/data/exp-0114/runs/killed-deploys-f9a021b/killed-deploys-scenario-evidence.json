@@ -1,0 +1,218 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "killed-deploys",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "killed-deploys.json",
+      "bytes": 1767,
+      "sha256": "f86184d6e1d40f61bc7ac854f2c3d97e8f0aba9e5f8a0fbe327644fcb44e65a5",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"killed-deploys\",\n  \"model\": \"intelos-control-f9a021b\",\n  \"scenario\": \"killed-deploys\",\n  \"seed\": 1,\n  \"conditions\": {\n    \"jitter\": 0,\n    \"loss\": 0\n  },\n  \"cluster\": {\n    \"models\": [\n      {\n        \"name\": \"a\"\n      },\n      {\n        \"name\": \"b\"\n      }\n    ]\n  },\n  \"horizon\": 1000,\n  \"workload\": [\n    {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"approve\": {}\n    },\n    {\n      \"at\": 20,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"a\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 40,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"b\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 60,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"a\"\n      }\n    },\n    {\n      \"at\": 80,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"a\"\n      }\n    },\n    {\n      \"at\": 100,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"b\",\n        \"via\": \"api\"\n      }\n    },\n    {\n      \"at\": 101,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"a\",\n        \"via\": \"api\"\n      }\n    },\n    {\n      \"at\": 130,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"b\",\n        \"via\": \"api\"\n      }\n    },\n    {\n      \"at\": 150,\n      \"node\": \"n1\",\n      \"gate\": {}\n    }\n  ],\n  \"faults\": [\n    {\n      \"at\": 1,\n      \"kind\": \"kill\",\n      \"command\": 4,\n      \"before\": \"append\",\n      \"number\": 0\n    },\n    {\n      \"at\": 1,\n      \"kind\": \"kill\",\n      \"command\": 5,\n      \"before\": \"say\",\n      \"number\": 0\n    },\n    {\n      \"at\": 1,\n      \"kind\": \"kill\",\n      \"command\": 6,\n      \"before\": \"append\",\n      \"number\": 0\n    }\n  ],\n  \"description\": \"deploy is killed right before it records and right after, on the command line and in the control API.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "killed-deploys",
+      "model": "intelos-control-f9a021b",
+      "scenario": "killed-deploys",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "models": [
+          {
+            "name": "a"
+          },
+          {
+            "name": "b"
+          }
+        ]
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "approve": {}
+        },
+        {
+          "at": 20,
+          "node": "n1",
+          "evaluate": {
+            "model": "a",
+            "result": "pass",
+            "part": false
+          }
+        },
+        {
+          "at": 40,
+          "node": "n1",
+          "evaluate": {
+            "model": "b",
+            "result": "pass",
+            "part": false
+          }
+        },
+        {
+          "at": 60,
+          "node": "n1",
+          "deploy": {
+            "alias": "x",
+            "model": "a",
+            "waive": false,
+            "via": "cli"
+          }
+        },
+        {
+          "at": 80,
+          "node": "n1",
+          "deploy": {
+            "alias": "x",
+            "model": "a",
+            "waive": false,
+            "via": "cli"
+          }
+        },
+        {
+          "at": 100,
+          "node": "n1",
+          "deploy": {
+            "alias": "x",
+            "model": "b",
+            "waive": false,
+            "via": "api"
+          }
+        },
+        {
+          "at": 101,
+          "node": "n1",
+          "deploy": {
+            "alias": "x",
+            "model": "a",
+            "waive": false,
+            "via": "api"
+          }
+        },
+        {
+          "at": 130,
+          "node": "n1",
+          "deploy": {
+            "alias": "x",
+            "model": "b",
+            "waive": false,
+            "via": "api"
+          }
+        },
+        {
+          "at": 150,
+          "node": "n1",
+          "gate": {
+            "requires": []
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 1,
+          "kind": "kill",
+          "command": 4,
+          "before": "append",
+          "number": 0
+        },
+        {
+          "at": 1,
+          "kind": "kill",
+          "command": 5,
+          "before": "say",
+          "number": 0
+        },
+        {
+          "at": 1,
+          "kind": "kill",
+          "command": 6,
+          "before": "append",
+          "number": 0
+        }
+      ],
+      "description": "deploy is killed right before it records and right after, on the command line and in the control API."
+    },
+    "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
+    "randomness": "SplitMix64 keyed streams, seeded from the run's seed (ADR-0007): one for the ticks of each step",
+    "scheduler": "logical ticks, each one step of a program and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0076)"
+  },
+  "identity_sha256": "d5af687e44e9c09b02d03c309bd00e6b5df597e5b740d2c1e9548d7e62595060",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "killed-deploys-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 18,
+        "passed": 8,
+        "failed": 0,
+        "not_exercised": 10,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "killed-deploys-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "e2268f8e84e92f28fb72b549da0560194d8ce6a1785b51ec2d18db1102665e98",
+        "events": 140
+      },
+      {
+        "path": "killed-deploys-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "4f6d1091331a9544d88d2aafc732c556918b97626cb6fc1609913ee8fd554998",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "64cb54ee5e315b6ce5722314e8eed96a03ac1583d1281e442880824cd1964b61",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "8e095e31d4289769f01f53ea16ee499e74fef81e",
+    "tree": "clean",
+    "sources": "5015046ec98fb53cda7817aadabbfa7dbb2c2d90907a8fb16599aeef6f124f6a",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "killed-deploys-trace.jsonl",
+      "bytes": 20526,
+      "sha256": "e2268f8e84e92f28fb72b549da0560194d8ce6a1785b51ec2d18db1102665e98"
+    },
+    {
+      "path": "killed-deploys-invariants.json",
+      "bytes": 9796,
+      "sha256": "4f6d1091331a9544d88d2aafc732c556918b97626cb6fc1609913ee8fd554998"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "d4ea2b8009a0af05ae5c3beb4417f6e0852626349ba1a1dd0a9d4f5d1b933713",
+    "execution_sha256": "86752bc4d7016aed7472c0fe9c5bb9a77eb30d2b20de563048fc552c1c4653cb",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

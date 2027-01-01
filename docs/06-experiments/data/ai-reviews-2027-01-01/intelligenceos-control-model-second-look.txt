@@ -1,0 +1,125 @@
+
+
+==========================================================================================================
+SECOND PART: the corrected model
+An AI agent wrote this part too. It is an AI review, not a human one.
+==========================================================================================================
+
+Subject: /home/user/chronos/rust/src/intelos and src/target/{intelos,control_strikes}.rs, as they were during this look
+(not committed). I copied them and changed nothing in the repository. Line numbers are those of the corrected files.
+
+
+IN SHORT
+
+- Most corrections are right. I ran findings 1, 2, 4, 5 and 8 again, and they now agree with both programs.
+- The correction of finding 6 is right for deploy, promote, rollback and gate. It is WRONG FOR `serve` (A).
+- It also broke something: w6 and w9 can now speak when nothing is wrong (B).
+- w9's new half is silent in two of the cases that it was made for (C).
+- A gate without requirements still differs after a training run is repeated (D).
+
+
+MY OWN MISTAKE IN THE FIRST PART
+
+Finding 6 said that a command takes the time before it opens the ledger. For deploy that is wrong, and you were right.
+My case came from my driver: it let the program go on at another tick than the model. Released at 575, both real
+programs refuse, as the model does. In the source, posture_opts() is called as an argument of Evidence::load, after
+open_ledger and after the approval was read (f9a021b control.rs l.370-376, 487-531; platform.rs l.763-773; for
+209ae9f control.rs l.326, 406). Your reading is right for these. The sentence is true only for `serve`.
+
+
+FINDINGS
+
+A. `serve` takes the time before it opens the ledger. The model takes it after. Most serious.
+   Source: platform.rs `posture: posture_opts(&ws)?` (209ae9f l.266, f9a021b l.269), then Gateway::new(), which opens
+   the ledger, reads the approval and loads the first evidence with that older time.
+   Model: machine.rs l.333 sets task.now at Open and ReadApproval for every command that is not a request.
+   Case (own/d1.py SERVE): max_age 400; approve; evaluate a at 110; deploy a; serve held before `open` from 305 to 610;
+   ask x at 620.
+   Real, both commits: served by a (200). Model: denied (403).
+   The same with a clock that jumps by 9000 while serve is held (SERVE-clock).
+   It matters for one refresh: the first evidence of a gateway may be older than max_age, and the model cannot show it.
+   Random (own/clk.py, seeds 70000-70109, both commits, one command held, 0 to 2 clock jumps): 220 runs. serve differs
+   in 25 of 58. deploy, gate, promote and rollback differ in 0 of 162.
+   With the time of `serve` taken at ReadConfig in my copy: 0 of 220 differ.
+   All 45 tests pass with the error and without it. case_tests.rs the_clock_is_read_before_the_evidence says "a
+   program" and tries only deploy and gate.
+
+B. w6 and w9 can speak although nothing is wrong. New with this correction.
+   The checker knows the clock when a command begins and when it reads (check.rs l.268). The model now uses the clock
+   of a moment between the two. Before, it used that of the read, which is one of the two.
+   Case W9 (own/d1.py): max_age 1000; a passing envelope; a passing simulation; a gate. The gate is paused before open
+   and before read-evaluations. The clock goes +9000 after the gate began and -9000 after it opened.
+   The gate says inconclusive, rightly: with the clock it looked at, the envelope is too old.
+   w9 says "command 3 said inconclusive although only simulations do not pass".
+   Case W6: the clock is +9000 when the gate begins, right when it opens, +9000 again when it reads.
+   The gate says pass, rightly. w6 says "command 2 said pass although #1 is too old".
+   Both at both commits, and both checks are marked as promised. Seen in the model only. It takes two or three clock
+   jumps inside one command, so it is rare, but generated schedules can make it.
+   To repair: keep every value that the clock had between the beginning and the read. Speak of "too old" only if all
+   of them say so, and call evidence good only if it is good with all of them.
+
+C. w9's new half does not see all it says. Title: a simulation "never makes such a gate fail".
+   It looks only if there is operational evidence and all of it is good (check.rs l.694-704). Two cases escape:
+   1. Only simulations, one failing. POSTURE_GROUPS.md names this case in its table: it must be 3, not 1.
+   2. A failing simulation beside operational evidence that is inconclusive. Must be 3, not 1.
+   I let simulations count in the gate in my copy. The gate then says fail (1) in both cases, at both commits.
+   w9: not_exercised in case 1, pass in case 2. No other check speaks.
+   The real programs and the undamaged model say inconclusive (3) in both, so this is a blind check, not a wrong model.
+   To repair: if the gate says fail, some operational record must fail. Case 1 would then have to count as observed.
+   The same limits text says that "only w9 looks for the reverse". It should name what w9 does not see, or w9 be widened.
+
+D. A gate without requirements still differs after a training run, and the reader lets it through.
+   The reader refuses `requires: ["neuralsurgeon"]` in a file that trains. But a gate without requirements counts that
+   record too. Its subject is the name of the NeuralSurgeon run (adapters/neuralsurgeon.rs l.292), so the record of an
+   earlier run with another name stays.
+   Case (own/d4.py): train f, warned; train f, pass, under another NeuralSurgeon name; gate.
+   Real, both commits: fail (1). Model: pass (0).
+   With the same name for both runs they agree. My earlier driver always used one name and so hid this.
+   The new limit says that the record exists and that a gate counts it. It does not say that the model then says pass
+   where the program says fail. To repair: refuse this gate as well, or write the second record.
+
+E. Small.
+   - w15 is promised at 209ae9f for requests too. I had found support for promote, and a general sentence
+     (INTEGRATION_SPEC.md l.58). For a request I know of no sentence. Arguable. By reading.
+   - is_simulation (check.rs l.763) agrees with classify() in contracts.rs l.116-118, as far as a file can say it.
+     I found no case where it speaks wrongly.
+   - w13 and w14 as promised at 209ae9f fit its documents.
+
+
+OWN ERRORS IN THE CORRECTIONS
+
+15 errors, one at a time, against the tests of intelos and control_strikes. 11 were noticed. 4 were not:
+  1 w9 calls evidence good if it is good with the first of the two clocks only
+  2 a name may be longer than 64 characters
+  3 a name may not have an underscore
+  4 the subject of a requirement may hold a space
+w9's new half is held by control tests. Its condition on false claims is held only by the random runs.
+
+
+WHAT I RAN
+
+- The tests of the corrected code: intelos and control_strikes, 45 of 45 pass. They include your 510 comparisons with codes.
+- Random runs against the real programs, new seeds, both commits, answers and exit codes:
+  50000-50109 one after another: 220 runs, 0 different.
+  60000-60109 and 90000-90099 held or killed: 420 runs, 2 different. Both are seed 60039, an artefact of my driver: it
+  killed the evaluation on which "better" in the next promotion rested.
+  As before, `names` is taken out at 209ae9f, and the wording of a refused promotion is not compared.
+  70000-70109 with clocks: 220 runs, see A.
+  An earlier try of the clock runs had two errors in my generator. I do not use its numbers.
+- Ledger records: 80000-80044 and 81000-81059, 210 runs, 1752 records, 0 different. The subject `untasked` is right now.
+- By hand at both commits: a changed max_age; the three not-deployed codes; a second serve that is killed before
+  read-config and before open, or that ends by itself; `auto` as a name; chronos records with a false claim about a
+  subject and about a model; names with `.` and `_` in front and with 64 characters; gates after training.
+  One difference: `auto` with two models that are equally good. Prices decide that, which is outside the model.
+
+
+WHAT I DID NOT CHECK
+
+- The 27 unnoticed errors of the first part, one by one. I read the new tests for them and ran only the 15 above.
+- Which cases were left out of real-answers-with-codes.jsonl, and whether its answers can be made again.
+- `serve` held between the opening and the evidence. `promote` and `rollback` held at the evidence query.
+- B and the blind cases in C with schedules made by the exploration. I wrote those files by hand.
+- The texts of EXP-0114 and of the README, apart from a few lines on the recorded answers.
+- Whether the full test suite passes. Something else was building, and I kept to two threads.
+
+Everything is in own/: d1.py (A, B), clk.py (A, random), d2.py (C), d3.py (by hand), d4.py (D), dmg2.py (errors).

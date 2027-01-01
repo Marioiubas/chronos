@@ -1,0 +1,228 @@
+An AI agent wrote this report. It is an AI review, not a human one. The reviewer wrote neither the model nor IntelligenceOS.
+
+Subject: the model of IntelligenceOS's control plane in chronos/rust (src/intelos, src/target/intelos.rs,
+src/target/control_strikes.rs, scenarios/intelos), against the sources and programs at 209ae9f and f9a021b.
+Paths are relative to chronos/rust/src unless they say otherwise. "Real" is the real program. Line numbers are those
+of the copy that I was given.
+
+
+IN SHORT
+
+- In the order of steps and in the decisions the model is close to both programs. 2400 random runs found no
+  disagreement that was not either one of the findings below or an artefact of my driver.
+- It has one rule that is not in the source (finding 2). By ADR-0076's own words ("Shown wrong if: it needs a rule
+  that is not in the source") milestone W1 is not met until that is repaired.
+- A record that comes from Chronos, or names itself a simulation, can stand in for real evidence in the model, and no
+  check says a word (finding 1). The real program refuses it.
+- One test of the copy fails as delivered (finding 3).
+
+
+1. WHAT I READ AND RAN
+
+Read: all of src/intelos, the two target files, ADR-0076, the recorded real answers, and at both commits
+control, platform, posture, policy, router, gateway, api, main, ledger and the documents in docs/ and README.
+
+Ran, with my own driver (own/drv.py, own/hold.c: it sets the clock and holds a program before a named access):
+- Tests on the unchanged copy: "intelos" 27 of 27 pass. "control_strikes" 1 of 2 FAILS (finding 3).
+- Random commands one after another, with ledger faults, clock jumps, a gateway, the API and simulation evidence:
+  seeds 100-399 at both commits, 600 runs. Answers and exit codes: 0 different.
+- Random commands that overlap, held or killed: seeds 2000-2499 at both commits, 1000 runs. 1 different (seed 2037 at
+  f9a021b), an artefact of my driver.
+- The same kinds, comparing the records in the ledger too: 800 runs, about 6980 records. 28 records differ, all only
+  in the subject of a request without a task (finding 13).
+  In these random runs I left out two differences that I already knew: the exit code of finding 4, and "names" at
+  209ae9f (finding 7). "0 different" holds without those two.
+- By hand: gateway with a slow model, kills between sending and recording, repeated envelopes, weights, lineage,
+  max_age, clocks, an unreadable and an unwritable ledger, and both at once.
+- 60,000 mutated scenario files: 53,660 refused, 6,340 ran, no panic.
+- About 5560 model runs for each commit to count what each check sees.
+- 120 own errors in the copy, behind a switch (own/damage.py, own/dam.txt). Section 4.
+- The minimiser on five failing runs.
+
+
+2. FINDINGS, FROM MOST TO LEAST SERIOUS
+
+1. A record from Chronos, or about a simulation, counts as real evidence if the file leaves one word out.
+   Where: intelos/scenario.rs envelope() l.493-552. Only `"simulation":"valid"` is checked. The default is "no", and
+   "no" is accepted for source `chronos` and for a subject that starts with `simulation:`.
+   Case: approve; ingest an envelope {source chronos, status pass} without "simulation"; gate without requirements;
+   the same about a model; deploy; serve; ask.
+   Model: gate pass (0), deployment recorded, request served.
+   Real, both commits: inconclusive (3), refused for its evaluation (1), denied (403).
+   w6 and w9 are both silent, because both take the word from the file (check.rs l.492, 516, 666, 736).
+   `requires: ["chronos"]` also passes in the model and is inconclusive in reality.
+   Why it is first: Chronos is the source of such evidence and wrote the model. The error is in Chronos's favour.
+   No test notices. Two own errors that widen it (a "valid" simulation from another source, or with another subject)
+   are not noticed either.
+   Confirmed with the real programs. To repair: refuse "no" for these records, and let w9 look at source and subject.
+
+2. A rule that is not in the source: a changed max_age voids the approval.
+   Where: intelos/machine.rs l.553 and l.724 compare the whole Config. check.rs l.401 (w3) does the same.
+   ARCHITECTURE.md (209ae9f l.158, f9a021b l.165): "posture and gate settings are excluded" from the policy digest.
+   Case: approve; evaluate a; change only max_age; deploy a; approve; serve; ask x.
+   Real, both commits: 4 recorded (0), 5 unchanged (0), 7 served by a (200).
+   Model: 4 refused:policy (1), 5 recorded (0), 7 bad-request.
+   Two harms. A campaign would report a difference that is not there. And w3, marked as promised, would speak against
+   a program that is right. Model and check share the error, so neither shows it. check.rs l.1-4 says that the checker
+   "does not share their mistakes"; here it does. With this rule taken out, every test still passes.
+   Confirmed with the real programs.
+
+3. A test fails in the copy that I was given.
+   target::control_strikes::tests::events_become_the_faults_of_a_scenario_file_and_strike, control_strikes.rs l.239:
+   got "unwritable approve+append", wanted "unwritable evaluate+open". The fault is at tick 5, and the approval is
+   still running then. The test is wrong, not the code: with tick 8 it passes.
+   `cargo test intelos` does not select it, so it is easy to miss. I saw that /home/user/chronos now has tick 8
+   in this test. I read one diff there and changed nothing.
+
+4. The exit code of a CLI rollback for a name that was never deployed.
+   Real, both commits: error, 2. Model: refused, 1 (machine.rs l.993).
+   w11 promises that "the exit status agrees with the answer", but agrees() (check.rs l.805) has the same table, so
+   it is silent. The committed scenario `refused`, command 6, has this case. The comparison with the recorded real
+   answers does not show it, since the recorded words hold no exit code.
+   Confirmed with the real programs. To repair: record the exit codes in exp-0114 and compare them.
+
+5. A second `serve` that is killed while it starts takes the running gateway with it.
+   Where: machine.rs kill() l.293. Any killed task "by the gateway" empties the gateway.
+   Case: serve; a second serve, killed before read-config, open or check-inputs; ask.
+   Real, both commits: served by a. Model: unreachable. Confirmed. No test notices it either way.
+
+6. The clock is read at another place.
+   Real: a command takes "now" before it opens the ledger. Model: at read-evaluations (machine.rs l.415).
+   Case: max_age 300; evaluate; deploy paused for 360 ticks right before `open`, and the evaluation gets too old in
+   between. Real, both commits: recorded (0). Model: refused:evaluation (1).
+   So the model hides a real way to break w1 ("is too old"). Its faults (pause, clock) are made for just that case.
+   w6 would not show it either, since it accepts either of two clocks (check.rs l.745). Confirmed.
+
+7. w17 judges at 209ae9f what nobody can ask there.
+   `rollback` with `names`: 209ae9f has no --undo (exit 2), and its API answers 400 "body must be {} or empty".
+   The model records a rollback and w17 fails. The scenario `two-rollbacks-by-number` is such a file, so its failure
+   at 209ae9f is not an observation of that program. LIMITATIONS and the scenario do not say so. Confirmed.
+
+8. A deployment that is called `auto`.
+   The reader accepts it. The model then follows the deployment (posture.rs route() l.225-233).
+   Real: `auto` always chooses among all models. Case: y and auto deployed to b, b then fails its evaluation, ask auto:
+   model denied (403), real served by a (200). Confirmed. This is not a question of price.
+
+9. A training run leaves two records, the model knows one.
+   Real `train` first appends a record of source `neuralsurgeon`, then the training run.
+   `gate -r neuralsurgeon` after a training: model inconclusive (3); real pass or fail. If the run failed by its exit
+   code, the neuralsurgeon record still passes. A kill between the two appends cannot be written down in the model.
+   LIMITATIONS does not name it. Confirmed for the gate; the kill between the two by reading.
+
+10. The reader accepts names that the real program refuses with exit 2.
+   Model `A`; alias `X` or `-x`; source `Bench`. Requirements `x/`, `/`, `/a`, `X`, `codeproof/`: model
+   inconclusive (3), real error (2). Where: scenario.rs names() l.249, word() l.303, work() l.464. Confirmed.
+
+11. Flags "promised" that do not fit the documents.
+   a. w13 (a refused request has a record) is false at both commits.
+      At 209ae9f that is wrong: ARCHITECTURE.md l.143 "every decision" becomes an inference record; VISION.md l.36
+      "Every evaluation, deployment, routing decision ..."; THREAT_MODEL.md l.17 "the refusal is audited".
+      ADR-0076 itself says so: its w5 is "answered or refused by policy has its audit record ... Yes".
+      The code split this off as w13 and turned the yes into a no without saying so.
+      At f9a021b false is right: THREAT_MODEL.md l.48 makes the exception.
+   b. w15 (a part is not enough) at 209ae9f is false. INTEGRATION_SPEC.md l.58 calls a partial run "inconclusive" and
+      README l.208 asks for "a passing full evaluation" for promote. At least for promote it was promised.
+   c. w14 at 209ae9f: the same sentences as in a. cover it. Arguable.
+   d. w6 at 209ae9f is true, also for "from the future" and for a commit that cannot be read. Its ARCHITECTURE section
+      4 lists only max_age and a moved commit. Only a general sentence (VISION.md l.98) supports it. Arguable.
+   e. w1 at f9a021b is true in full. The documents promise a second look for newer evaluations, deployments, training
+      runs and approvals. They do not for a data file or a clock that changes between the look and the record. The
+      scenario `data-during-a-deploy` is then called a broken promise. ADR-0076 says that "at that moment" is its
+      own reading; the check's text does not.
+   The other flags fit. By reading.
+
+12. What the checks cannot do. By reading, and from the counts.
+   a. w12 can not be exercised at f9a021b: 0 observations in about 5560 runs. A ledger that cannot be read cannot be
+      written there either, so nothing is sent. The report will always say not_exercised for a promised rule.
+   b. Never broken in my runs: w3, w4, w9, w10, w11, w16 at 209ae9f; at f9a021b only w1, w13 and w18 broke.
+      So for these only the negative controls show that they can speak.
+   c. w9 speaks on a gate only if there is no operational evidence, and then w6 speaks too. Its branch for a
+      deployment or a request cannot be reached from a file, since the reader allows no valid simulation about a
+      model. The random tests make no valid simulation. The other half of the promise, that a FAILING simulation does
+      not fail the operational gate (POSTURE_GROUPS.md), has no check.
+   d. Every check looks for a wrong yes, none for a wrong no. A program that refuses everything passes all 18.
+   e. w4 and w6 judge a request at the moment of the refresh. Evidence that passes its max_age up to 49 ticks later,
+      before it is sent, is not spoken of. This matches the real program, but w6's text says "outdated ... never".
+   f. w18 is silent if `saw` names a command that recorded nothing. Here "holds" and "could not tell" look the same.
+   g. agrees(), worthless(), other_weights() and training_problem() (check.rs l.736-830) are written anew, but from
+      the same reading as the model. Findings 1, 2 and 4 are what this hides.
+   h. Negative controls: each place that reports has one, except the text "is no evaluation" (check.rs l.779).
+
+13. Small things.
+   - A request without a task has the subject `intelos/untasked` in reality, and `intelos/t` in the model (machine.rs
+     l.877). No answer depends on it. Confirmed.
+   - At f9a021b, ledger unreadable and unwritable from the same tick: real "no-record", model "no-evidence"; both 503.
+     The real gateway still has the unchanged pages in memory. Partly an artefact of how I made the fault.
+   - A project report can go from pass to fail on a second reading in the model. The real one can only become
+     inconclusive. By reading.
+
+
+3. TEXTS THAT SAY MORE THAN THE CODE DOES
+
+- check.rs l.1-4: the checker "does not share their mistakes". See findings 1, 2, 4.
+- intelos/tests.rs l.175: "What the real programs answered". The comparison covers the words of the answers only. It
+  has no exit codes and no records. in_their_words() also turns every served `auto` into `*`, so an answer from a
+  model without evidence would not be seen there (l.148).
+- LIMITATIONS (scenario.rs l.49) does not name: the second record of `train`, the clock that is read earlier,
+  `names` at 209ae9f, and the name `auto`.
+- ADR-0076 w5 promises more than the code's w5 looks at (finding 11a).
+- ADR-0076 stops at w11. w12 to w18 are only in the code.
+
+
+4. OWN ERRORS THAT NO TEST NOTICED
+
+120 errors, one at a time. 93 were noticed. These 27 were not.
+For the minimiser and the strikes I ran the tests of intelos, target and exploration; for the rest those of intelos.
+I ran no other tests. I searched them for this target and found it named only in the envelope command.
+
+The target file with the minimiser (target/intelos.rs): none of its 8 errors was noticed. The minimiser has no test.
+  1 a command that a fault names may be removed        5 no fault is ever removed
+  2 the numbers in faults are not moved                6 `read as` takes any model name
+  3 `saw` is not moved                                 7 a sweep repeats the same seed
+  4 no command is ever removed                         8 the default horizon is not written down
+  On five real cases it gave a correct smaller run. In one (10 commands, jitter 3) its 2000 tries ran out: 964 of them
+  went into the horizon and 808 into start times, one tick at a time.
+
+The strikes (control_strikes.rs), with the test's tick put right, 3 of 5:
+  9 a killed program still counts as running
+ 10 a fault that is over still waits for a failure
+ 11 only the first waiting fault gets the state
+  (I suspected 10 to be a fault in the code for overlapping faults. The exploration skips those, so it cannot occur.)
+
+The reader (scenario.rs):
+ 12 a valid simulation from a source other than chronos       (weight: finding 1)
+ 13 a valid simulation with any subject                       (weight: finding 1)
+ 14 no workload at all      15 no models at all      16 more models than the limit
+
+The model (machine.rs, ledger.rs):
+ 17 max_age is not part of the approved policy      (this is what the real program does, finding 2)
+ 18 a second serve that is killed leaves the gateway (this is what the real program does, finding 5)
+ 19 a rollback by name forgets on a second try which deployment it was asked to undo
+ 20 every deployment is written as if it undid another one. The records are compared by no test
+ 21 the earliest deployment of a model counts for the waiver, also if it names no training run
+ 22 a training run that passed is noted as waived
+ 23, 24 the training run, or the predecessor, of the first try is kept for the second
+ 25 two readings with another status count as the same
+ 26 a reading that comes back gets no payload of its own
+  22 to 26 may change nothing that can be seen: a later step writes the value again, or the payload already differs. I
+  did not prove this.
+
+The checks (check.rs):
+ 27 a waiver given for another name counts too (w2)
+ Two more changes to the checks went unnoticed. They add rules, so I do not count them as errors: w18 speaks if `saw`
+ recorded nothing, and w6 speaks of a chronos record that claims nothing. The second should show finding 1; I did not
+ run that.
+
+
+5. WHAT I DID NOT LOOK AT
+
+- Prices, real models, streaming, data classes and locations, signatures, the statistics of evaluations.
+- Kills inside a SQLite transaction, loss of power, and waiting for a lock for seconds.
+- Whether the trials in ADR-0076 and the recorded answers in exp-0114 can be repeated. I used my own runs instead.
+- Runs of more than about a dozen commands. Three programs at every pair of steps: only at random.
+- Campaign files, predictions and the envelope command. The rest of Chronos's tests.
+- macOS and Windows. All runs were on one Linux host with a preloaded library that sets
+  the clock.
+- Whether the repair at f9a021b is good. I only asked whether the model does the same.
+
+The sources in the copy are as I got them. I added one file, chronos/rust/examples/rw.rs. Everything else is in own/.

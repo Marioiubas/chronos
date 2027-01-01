@@ -1,0 +1,219 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "rollback-to-a-waived-training",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "rollback-to-a-waived-training.json",
+      "bytes": 1786,
+      "sha256": "76b38b8e79de42462ffd5d5b1c6bbd777d0d7ac8e5c3d5ece3a4f151f0b4363c",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"rollback-to-a-waived-training\",\n  \"model\": \"intelos-control-209ae9f\",\n  \"scenario\": \"rollback-to-a-waived-training\",\n  \"seed\": 1,\n  \"conditions\": {\n    \"jitter\": 0,\n    \"loss\": 0\n  },\n  \"cluster\": {\n    \"models\": [\n      {\n        \"name\": \"a\"\n      },\n      {\n        \"name\": \"f\",\n        \"weights\": \"w1\",\n        \"base\": \"a\"\n      }\n    ]\n  },\n  \"horizon\": 1000,\n  \"workload\": [\n    {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"approve\": {}\n    },\n    {\n      \"at\": 20,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"a\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 40,\n      \"node\": \"n1\",\n      \"train\": {\n        \"model\": \"f\",\n        \"weights\": \"w1\",\n        \"result\": \"warned\"\n      }\n    },\n    {\n      \"at\": 60,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"f\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 80,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"f\"\n      }\n    },\n    {\n      \"at\": 100,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"f\",\n        \"waive\": true\n      }\n    },\n    {\n      \"at\": 120,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"a\"\n      }\n    },\n    {\n      \"at\": 140,\n      \"node\": \"n1\",\n      \"rollback\": {\n        \"saw\": 7\n      }\n    },\n    {\n      \"at\": 160,\n      \"node\": \"n1\",\n      \"train\": {\n        \"model\": \"f\",\n        \"weights\": \"w1\",\n        \"result\": \"warned\"\n      }\n    },\n    {\n      \"at\": 180,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"a\"\n      }\n    },\n    {\n      \"at\": 200,\n      \"node\": \"n1\",\n      \"rollback\": {\n        \"saw\": 10\n      }\n    }\n  ],\n  \"faults\": [],\n  \"description\": \"A person waived the warnings of the training run. Going back to that deployment repeats their decision.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "rollback-to-a-waived-training",
+      "model": "intelos-control-209ae9f",
+      "scenario": "rollback-to-a-waived-training",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "models": [
+          {
+            "name": "a"
+          },
+          {
+            "name": "f",
+            "weights": "w1",
+            "base": "a"
+          }
+        ]
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "approve": {}
+        },
+        {
+          "at": 20,
+          "node": "n1",
+          "evaluate": {
+            "model": "a",
+            "result": "pass",
+            "part": false
+          }
+        },
+        {
+          "at": 40,
+          "node": "n1",
+          "train": {
+            "model": "f",
+            "weights": "w1",
+            "result": "warned"
+          }
+        },
+        {
+          "at": 60,
+          "node": "n1",
+          "evaluate": {
+            "model": "f",
+            "result": "pass",
+            "part": false
+          }
+        },
+        {
+          "at": 80,
+          "node": "n1",
+          "deploy": {
+            "alias": "x",
+            "model": "f",
+            "waive": false,
+            "via": "cli"
+          }
+        },
+        {
+          "at": 100,
+          "node": "n1",
+          "deploy": {
+            "alias": "x",
+            "model": "f",
+            "waive": true,
+            "via": "cli"
+          }
+        },
+        {
+          "at": 120,
+          "node": "n1",
+          "deploy": {
+            "alias": "x",
+            "model": "a",
+            "waive": false,
+            "via": "cli"
+          }
+        },
+        {
+          "at": 140,
+          "node": "n1",
+          "rollback": {
+            "alias": "x",
+            "saw": 7,
+            "names": false,
+            "via": "cli"
+          }
+        },
+        {
+          "at": 160,
+          "node": "n1",
+          "train": {
+            "model": "f",
+            "weights": "w1",
+            "result": "warned"
+          }
+        },
+        {
+          "at": 180,
+          "node": "n1",
+          "deploy": {
+            "alias": "x",
+            "model": "a",
+            "waive": false,
+            "via": "cli"
+          }
+        },
+        {
+          "at": 200,
+          "node": "n1",
+          "rollback": {
+            "alias": "x",
+            "saw": 10,
+            "names": false,
+            "via": "cli"
+          }
+        }
+      ],
+      "faults": [],
+      "description": "A person waived the warnings of the training run. Going back to that deployment repeats their decision."
+    },
+    "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
+    "randomness": "SplitMix64 keyed streams, seeded from the run's seed (ADR-0007): one for the ticks of each step",
+    "scheduler": "logical ticks, each one step of a program and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0076)"
+  },
+  "identity_sha256": "628726d14cfff27d927b3bcaddd4ff5817a1e2d57b8b6e79ce197092085f3c0a",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "rollback-to-a-waived-training-invariants.json",
+      "verdict": "fail",
+      "summary": {
+        "checks": 18,
+        "passed": 9,
+        "failed": 1,
+        "not_exercised": 8,
+        "violations": 1,
+        "hypothesis_violations": 0
+      },
+      "passed": false
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "rollback-to-a-waived-training-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "a4f1876cc99583a52b7158be6ab1f3bf69ca972df163c7c0fe9836b3d93f1940",
+        "events": 169
+      },
+      {
+        "path": "rollback-to-a-waived-training-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "44c1ad1a79bbf8b3cc2b6d0c948a3b9eb4ec84eb1e12c1a4bc66d6b89b9cc6c7",
+        "verdict": "fail",
+        "violations": 1
+      }
+    ]
+  },
+  "results_sha256": "0588c5d57de652f346acfdb0b6c97b9e12a27dd9606c1f1c75b99c035ef20153",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "8e095e31d4289769f01f53ea16ee499e74fef81e",
+    "tree": "clean",
+    "sources": "5015046ec98fb53cda7817aadabbfa7dbb2c2d90907a8fb16599aeef6f124f6a",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "rollback-to-a-waived-training-trace.jsonl",
+      "bytes": 26127,
+      "sha256": "a4f1876cc99583a52b7158be6ab1f3bf69ca972df163c7c0fe9836b3d93f1940"
+    },
+    {
+      "path": "rollback-to-a-waived-training-invariants.json",
+      "bytes": 10037,
+      "sha256": "44c1ad1a79bbf8b3cc2b6d0c948a3b9eb4ec84eb1e12c1a4bc66d6b89b9cc6c7"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "d4ea2b8009a0af05ae5c3beb4417f6e0852626349ba1a1dd0a9d4f5d1b933713",
+    "execution_sha256": "a7a81da7963014642a3fc01eebbbc013acf3f536a678889ec74881511aed8525",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

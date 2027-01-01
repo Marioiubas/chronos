@@ -3,7 +3,7 @@ title: "Scoped development backlog"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2026-12-31
+updated: 2027-01-01
 tags: [chronos]
 ---
 
@@ -616,7 +616,9 @@ plans record.
           - [x] Both gaps are repaired at `297a85b`, tested on Linux (EXP-0113).
           - [x] Merged as `f9a021b` on the owner's word.
           - [x] The ten findings and both gaps are in ADR-0076 and EXP-0113.
-          - [ ] W1 to W5: the model, the harness, the predictions, the runs, the review.
+          - [x] W1: the model, 18 checks, 29 scenarios, and an [AI review](../06-experiments/ai-review-intelligenceos-model.md) ([EXP-0114](../06-experiments/EXP-0114-intelligenceos-control-model.md)).
+          - [ ] For IntelligenceOS's maintainer: data or age that change between a deployment's look and its record (`w1` at `f9a021b`, EXP-0114).
+          - [ ] W2 to W5: the harness, the predictions, the runs, the review. W2 waits for the owner's word.
         - [ ] On the owner's word: in the comparison, count a predicted measurement that is missing, and a check that is `not_observable`, as a gap. The review of the NeuralSurgeon runs found that both are passed over in silence. It concerns every campaign, so an addition to ADR-0074 comes first.
         - [ ] The owner decides whether the Chronos repository stays public.
         - [ ] CodeProof says that 1.0.0-rc.8 repairs the four log faults of EXP-0077. Not tested here. On the owner's word: a new model, predictions and runs at rc.8 or later. The rc.5 model stays as it is.

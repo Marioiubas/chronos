@@ -1,0 +1,234 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "three-programs",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "three-programs.json",
+      "bytes": 1977,
+      "sha256": "7eb8ae2865670d644784081674b598bca2b7cc2ec21bfe07681d73ac1a51cb05",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"three-programs\",\n  \"model\": \"intelos-control-209ae9f\",\n  \"scenario\": \"three-programs\",\n  \"seed\": 1,\n  \"conditions\": {\n    \"jitter\": 0,\n    \"loss\": 0\n  },\n  \"cluster\": {\n    \"models\": [\n      {\n        \"name\": \"a\"\n      },\n      {\n        \"name\": \"b\"\n      }\n    ]\n  },\n  \"horizon\": 1000,\n  \"workload\": [\n    {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"approve\": {}\n    },\n    {\n      \"at\": 20,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"a\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 40,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"b\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 60,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"a\"\n      }\n    },\n    {\n      \"at\": 80,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"b\"\n      }\n    },\n    {\n      \"at\": 100,\n      \"node\": \"n1\",\n      \"serve\": {}\n    },\n    {\n      \"at\": 120,\n      \"node\": \"n1\",\n      \"rollback\": {\n        \"saw\": 5,\n        \"names\": true\n      }\n    },\n    {\n      \"at\": 122,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"alias\": \"y\",\n        \"model\": \"a\"\n      }\n    },\n    {\n      \"at\": 124,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"a\",\n        \"result\": \"fail\"\n      }\n    },\n    {\n      \"at\": 126,\n      \"node\": \"n1\",\n      \"ask\": {\n        \"model\": \"x\"\n      }\n    },\n    {\n      \"at\": 200,\n      \"node\": \"n1\",\n      \"ask\": {\n        \"model\": \"x\"\n      }\n    },\n    {\n      \"at\": 220,\n      \"node\": \"n1\",\n      \"ask\": {\n        \"model\": \"y\"\n      }\n    }\n  ],\n  \"faults\": [\n    {\n      \"at\": 1,\n      \"kind\": \"pause\",\n      \"command\": 7,\n      \"before\": \"append\",\n      \"number\": 0,\n      \"ticks\": 30\n    },\n    {\n      \"at\": 1,\n      \"kind\": \"pause\",\n      \"command\": 8,\n      \"before\": \"append\",\n      \"number\": 0,\n      \"ticks\": 34\n    }\n  ],\n  \"description\": \"An evaluation fails while one operator deploys and another rolls back, and the gateway serves.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "three-programs",
+      "model": "intelos-control-209ae9f",
+      "scenario": "three-programs",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "models": [
+          {
+            "name": "a"
+          },
+          {
+            "name": "b"
+          }
+        ]
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "approve": {}
+        },
+        {
+          "at": 20,
+          "node": "n1",
+          "evaluate": {
+            "model": "a",
+            "result": "pass",
+            "part": false
+          }
+        },
+        {
+          "at": 40,
+          "node": "n1",
+          "evaluate": {
+            "model": "b",
+            "result": "pass",
+            "part": false
+          }
+        },
+        {
+          "at": 60,
+          "node": "n1",
+          "deploy": {
+            "alias": "x",
+            "model": "a",
+            "waive": false,
+            "via": "cli"
+          }
+        },
+        {
+          "at": 80,
+          "node": "n1",
+          "deploy": {
+            "alias": "x",
+            "model": "b",
+            "waive": false,
+            "via": "cli"
+          }
+        },
+        {
+          "at": 100,
+          "node": "n1",
+          "serve": {}
+        },
+        {
+          "at": 120,
+          "node": "n1",
+          "rollback": {
+            "alias": "x",
+            "saw": 5,
+            "names": true,
+            "via": "cli"
+          }
+        },
+        {
+          "at": 122,
+          "node": "n1",
+          "deploy": {
+            "alias": "y",
+            "model": "a",
+            "waive": false,
+            "via": "cli"
+          }
+        },
+        {
+          "at": 124,
+          "node": "n1",
+          "evaluate": {
+            "model": "a",
+            "result": "fail",
+            "part": false
+          }
+        },
+        {
+          "at": 126,
+          "node": "n1",
+          "ask": {
+            "model": "x",
+            "task": false
+          }
+        },
+        {
+          "at": 200,
+          "node": "n1",
+          "ask": {
+            "model": "x",
+            "task": false
+          }
+        },
+        {
+          "at": 220,
+          "node": "n1",
+          "ask": {
+            "model": "y",
+            "task": false
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 1,
+          "kind": "pause",
+          "command": 7,
+          "before": "append",
+          "number": 0,
+          "ticks": 30
+        },
+        {
+          "at": 1,
+          "kind": "pause",
+          "command": 8,
+          "before": "append",
+          "number": 0,
+          "ticks": 34
+        }
+      ],
+      "description": "An evaluation fails while one operator deploys and another rolls back, and the gateway serves."
+    },
+    "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
+    "randomness": "SplitMix64 keyed streams, seeded from the run's seed (ADR-0007): one for the ticks of each step",
+    "scheduler": "logical ticks, each one step of a program and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0076)"
+  },
+  "identity_sha256": "58182faabc669d61d76cfeed7bca96bcedba9fd0f02adee0594ab0ab1c9c29e4",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "three-programs-invariants.json",
+      "verdict": "fail",
+      "summary": {
+        "checks": 18,
+        "passed": 12,
+        "failed": 1,
+        "not_exercised": 5,
+        "violations": 2,
+        "hypothesis_violations": 0
+      },
+      "passed": false
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "three-programs-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "89d610fa76d71e7b1d6e13f75a3ac56fd925ec231a7cb218909869a2172808df",
+        "events": 180
+      },
+      {
+        "path": "three-programs-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "f85042f6c4f092693059d54760e6765120484fe2cdc9d2d5da143b46b38fa264",
+        "verdict": "fail",
+        "violations": 2
+      }
+    ]
+  },
+  "results_sha256": "539fd6ed3e53043c9b52aaf404d89d5f337a711abbae0f7f821e72ee3c626a2c",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "8e095e31d4289769f01f53ea16ee499e74fef81e",
+    "tree": "clean",
+    "sources": "5015046ec98fb53cda7817aadabbfa7dbb2c2d90907a8fb16599aeef6f124f6a",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "three-programs-trace.jsonl",
+      "bytes": 27497,
+      "sha256": "89d610fa76d71e7b1d6e13f75a3ac56fd925ec231a7cb218909869a2172808df"
+    },
+    {
+      "path": "three-programs-invariants.json",
+      "bytes": 10224,
+      "sha256": "f85042f6c4f092693059d54760e6765120484fe2cdc9d2d5da143b46b38fa264"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "d4ea2b8009a0af05ae5c3beb4417f6e0852626349ba1a1dd0a9d4f5d1b933713",
+    "execution_sha256": "58f5578e8e44a350ae4858d689ab115c6e7c948d61e7b60c30017d556044f6b2",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

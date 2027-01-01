@@ -1,0 +1,193 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "policy-changes-while-it-serves",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "policy-changes-while-it-serves.json",
+      "bytes": 1471,
+      "sha256": "e559f1f26941adeada83f89d35dd72d145b1de822c7d870bb037ba51e11f62b6",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"policy-changes-while-it-serves\",\n  \"model\": \"intelos-control-209ae9f\",\n  \"scenario\": \"policy-changes-while-it-serves\",\n  \"seed\": 1,\n  \"conditions\": {\n    \"jitter\": 0,\n    \"loss\": 0\n  },\n  \"cluster\": {\n    \"models\": [\n      {\n        \"name\": \"a\"\n      },\n      {\n        \"name\": \"b\"\n      }\n    ]\n  },\n  \"horizon\": 1000,\n  \"workload\": [\n    {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"approve\": {}\n    },\n    {\n      \"at\": 20,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"a\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 40,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"b\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 60,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"a\"\n      }\n    },\n    {\n      \"at\": 80,\n      \"node\": \"n1\",\n      \"serve\": {}\n    },\n    {\n      \"at\": 100,\n      \"node\": \"n1\",\n      \"edit\": {\n        \"models\": [\n          {\n            \"name\": \"b\"\n          }\n        ]\n      }\n    },\n    {\n      \"at\": 101,\n      \"node\": \"n1\",\n      \"approve\": {}\n    },\n    {\n      \"at\": 170,\n      \"node\": \"n1\",\n      \"ask\": {\n        \"model\": \"x\"\n      }\n    },\n    {\n      \"at\": 190,\n      \"node\": \"n1\",\n      \"serve\": {}\n    },\n    {\n      \"at\": 210,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"a\"\n      }\n    }\n  ],\n  \"faults\": [],\n  \"description\": \"A running gateway keeps the policy it started with, also when another one is approved.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "policy-changes-while-it-serves",
+      "model": "intelos-control-209ae9f",
+      "scenario": "policy-changes-while-it-serves",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "models": [
+          {
+            "name": "a"
+          },
+          {
+            "name": "b"
+          }
+        ]
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "approve": {}
+        },
+        {
+          "at": 20,
+          "node": "n1",
+          "evaluate": {
+            "model": "a",
+            "result": "pass",
+            "part": false
+          }
+        },
+        {
+          "at": 40,
+          "node": "n1",
+          "evaluate": {
+            "model": "b",
+            "result": "pass",
+            "part": false
+          }
+        },
+        {
+          "at": 60,
+          "node": "n1",
+          "deploy": {
+            "alias": "x",
+            "model": "a",
+            "waive": false,
+            "via": "cli"
+          }
+        },
+        {
+          "at": 80,
+          "node": "n1",
+          "serve": {}
+        },
+        {
+          "at": 100,
+          "node": "n1",
+          "edit": {
+            "models": [
+              {
+                "name": "b"
+              }
+            ]
+          }
+        },
+        {
+          "at": 101,
+          "node": "n1",
+          "approve": {}
+        },
+        {
+          "at": 170,
+          "node": "n1",
+          "ask": {
+            "model": "x",
+            "task": false
+          }
+        },
+        {
+          "at": 190,
+          "node": "n1",
+          "serve": {}
+        },
+        {
+          "at": 210,
+          "node": "n1",
+          "deploy": {
+            "alias": "x",
+            "model": "a",
+            "waive": false,
+            "via": "cli"
+          }
+        }
+      ],
+      "faults": [],
+      "description": "A running gateway keeps the policy it started with, also when another one is approved."
+    },
+    "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
+    "randomness": "SplitMix64 keyed streams, seeded from the run's seed (ADR-0007): one for the ticks of each step",
+    "scheduler": "logical ticks, each one step of a program and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0076)"
+  },
+  "identity_sha256": "15f3560f08bf0be5a172b28524f3bc82f391ecf0a64619d17f097a596456250c",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "policy-changes-while-it-serves-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 18,
+        "passed": 11,
+        "failed": 0,
+        "not_exercised": 7,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "policy-changes-while-it-serves-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "953b38228ec71a029c798ae7dc090d41ab32005784ae3fc619225a0f179a6454",
+        "events": 134
+      },
+      {
+        "path": "policy-changes-while-it-serves-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "42b0a2098c696e44290e4470c85b85e7c6c6ba228020355f055c415996923b36",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "aa511491817e2629b3a772678fb2e98e0c02f4c9f325cee3a5da692a6b8e022b",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "8e095e31d4289769f01f53ea16ee499e74fef81e",
+    "tree": "clean",
+    "sources": "5015046ec98fb53cda7817aadabbfa7dbb2c2d90907a8fb16599aeef6f124f6a",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "policy-changes-while-it-serves-trace.jsonl",
+      "bytes": 20199,
+      "sha256": "953b38228ec71a029c798ae7dc090d41ab32005784ae3fc619225a0f179a6454"
+    },
+    {
+      "path": "policy-changes-while-it-serves-invariants.json",
+      "bytes": 9805,
+      "sha256": "42b0a2098c696e44290e4470c85b85e7c6c6ba228020355f055c415996923b36"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "d4ea2b8009a0af05ae5c3beb4417f6e0852626349ba1a1dd0a9d4f5d1b933713",
+    "execution_sha256": "d45b3050f8c0ebcc1396d91fc1212d6e368d914cd36ce991e4b030c8eb472d6d",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

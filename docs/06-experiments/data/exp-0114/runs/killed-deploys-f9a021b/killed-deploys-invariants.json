@@ -1,0 +1,274 @@
+{
+  "schema": "chronos-invariants/1",
+  "evidence_class": "simulated result",
+  "name": "killed-deploys",
+  "model": "intelos-control-f9a021b",
+  "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
+  "scenario": "killed-deploys",
+  "seed": 1,
+  "trace_sha256": "14e365649c881fab02f9f356d44b10149a590852b7fe57cbd621d8d1f76550fc",
+  "verdict": "pass",
+  "summary": {
+    "checks": 18,
+    "passed": 8,
+    "failed": 0,
+    "not_exercised": 10,
+    "violations": 0,
+    "hypothesis_violations": 0
+  },
+  "checks": [
+    {
+      "id": "w1-good-evaluation-when-recorded",
+      "kind": "invariant",
+      "title": "When a deployment is recorded, the newest evaluation of its model passes, is fresh, and is of the pinned weights",
+      "status": "pass",
+      "observations": 2,
+      "observed_from": [
+        "Configured",
+        "Started",
+        "Appended"
+      ],
+      "violations": []
+    },
+    {
+      "id": "w2-every-way-has-the-same-rules",
+      "kind": "invariant",
+      "title": "However a fine-tune is deployed, its newest training run made the pinned weights, and passed or was waived",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Configured",
+        "Appended"
+      ],
+      "violations": []
+    },
+    {
+      "id": "w3-approved-policy",
+      "kind": "invariant",
+      "title": "A deployment is recorded only under the policy that was approved last",
+      "status": "pass",
+      "observations": 2,
+      "observed_from": [
+        "Configured",
+        "Appended"
+      ],
+      "violations": []
+    },
+    {
+      "id": "w4-current-evidence-for-a-request",
+      "kind": "invariant",
+      "title": "While the gateway can read the ledger, it sends a request for a task only to a model whose newest evaluation, at most one refresh ago, passes and is of the pinned weights",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Refreshed",
+        "Routed",
+        "Sent"
+      ],
+      "violations": []
+    },
+    {
+      "id": "w5-answered-is-recorded",
+      "kind": "invariant",
+      "title": "A request that was answered has a record",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Appended",
+        "Said"
+      ],
+      "violations": []
+    },
+    {
+      "id": "w6-unverifiable-never-passes",
+      "kind": "invariant",
+      "title": "Evidence that is missing, failed, outdated, from the future, or cannot be verified never makes a gate or a deployment pass, nor, as of the gateway's last refresh, a request",
+      "status": "pass",
+      "observations": 3,
+      "observed_from": [
+        "Read",
+        "Appended",
+        "Sent",
+        "Said"
+      ],
+      "violations": []
+    },
+    {
+      "id": "w7-newer-result-counts",
+      "kind": "invariant",
+      "title": "When a report is read again, the result of this reading is what counts",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Checked",
+        "Appended",
+        "Said"
+      ],
+      "violations": []
+    },
+    {
+      "id": "w8-names-what-it-replaced",
+      "kind": "invariant",
+      "title": "A deployment names the one that was in force when it was recorded",
+      "status": "pass",
+      "observations": 2,
+      "observed_from": [
+        "Appended"
+      ],
+      "violations": []
+    },
+    {
+      "id": "w9-simulation-stays-apart",
+      "kind": "invariant",
+      "title": "A simulation never makes a gate without requirements, a deployment or a request pass, and never makes such a gate fail",
+      "status": "pass",
+      "observations": 2,
+      "observed_from": [
+        "Read",
+        "Appended",
+        "Sent",
+        "Said"
+      ],
+      "violations": []
+    },
+    {
+      "id": "w10-recorded-stays-recorded",
+      "kind": "invariant",
+      "title": "What was reported as recorded is in the ledger at the end, and each record follows the one before it",
+      "status": "pass",
+      "observations": 5,
+      "observed_from": [
+        "Appended",
+        "Said",
+        "Kept"
+      ],
+      "violations": []
+    },
+    {
+      "id": "w11-refusal-leaves-nothing",
+      "kind": "invariant",
+      "title": "A command that did not record says so and leaves no record, and the exit status agrees with the answer",
+      "status": "pass",
+      "observations": 10,
+      "observed_from": [
+        "Appended",
+        "Said"
+      ],
+      "violations": []
+    },
+    {
+      "id": "w12-no-request-on-lost-evidence",
+      "kind": "invariant",
+      "title": "While the gateway cannot read the ledger, it sends no request on evidence that is three refreshes old",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Refreshed",
+        "Failed",
+        "Sent"
+      ],
+      "violations": []
+    },
+    {
+      "id": "w13-refused-is-recorded",
+      "kind": "hypothesis",
+      "title": "A request that the policy refused has a record",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Appended",
+        "Said"
+      ],
+      "violations": []
+    },
+    {
+      "id": "w14-sent-is-recorded",
+      "kind": "invariant",
+      "title": "A request that was sent to a model has a record, also if nobody got the answer",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Sent",
+        "Appended",
+        "Said",
+        "Killed"
+      ],
+      "violations": []
+    },
+    {
+      "id": "w15-a-part-is-not-enough",
+      "kind": "invariant",
+      "title": "An evaluation on a part of the data allows no deployment and no request",
+      "status": "pass",
+      "observations": 2,
+      "observed_from": [
+        "Appended",
+        "Sent"
+      ],
+      "violations": []
+    },
+    {
+      "id": "w16-compared-with-what-runs",
+      "kind": "invariant",
+      "title": "A promotion was compared with an evaluation of the weights that the model in use is pinned to",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Configured",
+        "Appended"
+      ],
+      "violations": []
+    },
+    {
+      "id": "w17-undoes-the-one-it-names",
+      "kind": "invariant",
+      "title": "A rollback that names a deployment undoes that one or none",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Started",
+        "Appended"
+      ],
+      "violations": []
+    },
+    {
+      "id": "w18-undoes-what-was-seen",
+      "kind": "hypothesis",
+      "title": "A rollback that names none undoes the deployment that its operator saw",
+      "status": "not_exercised",
+      "observations": 0,
+      "observed_from": [
+        "Started",
+        "Appended"
+      ],
+      "violations": []
+    }
+  ],
+  "measurements": {
+    "commands_not_over": 0,
+    "records": 5,
+    "deployments_recorded": 2,
+    "commands_refused": 0,
+    "decisions_made_again": 0,
+    "requests_sent": 0,
+    "faults_in_the_file": 3,
+    "faults_that_struck": 3
+  },
+  "limitations": [
+    "One finite seeded run of a simulation: evidence about this run, not a proof for all runs.",
+    "The model is a reading of IntelligenceOS's source at one commit, not its code; a failure here is a reason to read and test the real code, not a finding about it.",
+    "A tick is one step: one read, one check, one append or one answer. Ticks give an order. A refresh of 50 ticks and a clock that jumps only place their ends in that order; nothing here says how fast or how likely anything is.",
+    "What an evaluation, a training run, a comparison or another tool finds is given in the file, and so is whether a record satisfies the contract for simulations.",
+    "There is one task. Not modeled: data classes and locations, prices and qualities (the first name wins), requests that stream, errors of a model, the health page, signed policies, and a policy without require_evaluation.",
+    "At 209ae9f a rollback cannot say which deployment it undoes. There names is what the operator means, and the program is not told.",
+    "A training run writes one record here. The real one may write a second one of NeuralSurgeon's before it, which a gate counts too; a kill between the two is not modeled. Two runs of a model are taken to have one name there: under another name the record of the first one stays, and a gate without requirements goes on counting it.",
+    "w12 has nothing to look at where no request is sent while the ledger cannot be written, as at f9a021b. w18 is silent if the deployment that an operator saw was not recorded.",
+    "A ledger that can be neither read nor written is refused as one that cannot be read; the real gateway may name the other reason.",
+    "The checks look for a yes that should have been a no. Only w9 looks for the reverse, a gate that a simulation makes fail. The checks and the model come from one reading of the source: what it got wrong is wrong in both.",
+    "SQLite is taken at its word: an append is there in whole or not at all, and appends come one after the other. A program that waits up to 5 s for another one's transaction is not modeled, nor is losing power.",
+    "A program is killed only right before one of its steps. A kill between an append and the answer is one before the step say.",
+    "A ledger that cannot be written or read is so for every program at once, from one tick to another.",
+    "A record's time is exact here. The real one is cut to whole seconds, which can matter only where an age is within a second of its limit.",
+    "A not_exercised check had nothing to examine in this run; it is not a pass. A hypothesis is reported but does not decide the verdict."
+  ]
+}

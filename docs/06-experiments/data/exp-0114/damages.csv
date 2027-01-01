@@ -1,0 +1,134 @@
+part,damage,tests_that_fail
+posture,a record is never too old,8
+posture,a record of the limit itself is too old,1
+posture,a record from the future counts,5
+posture,a record at the limit of the clock skew does not count,1
+posture,other data does not matter,4
+posture,a binding that nobody can read is passed over,3
+posture,a commit that moved does not matter,4
+posture,a commit that cannot be read is passed over,3
+posture,a false claim counts as a pass,4
+posture,a stale record keeps its status,8
+posture,a gate without evidence passes,5
+posture,simulations count in the gate,5
+posture,a requirement looks at the source alone,2
+posture,the first evaluation of a model counts,3
+posture,other weights do not matter,4
+posture,a part is enough to answer,4
+posture,an evaluation that does not pass is enough,7
+machine,the gateway keeps its evidence,7
+machine,evidence of 50 ticks is fresh,1
+machine,old evidence is used when the ledger cannot be read,5
+machine,evidence of 150 ticks is used without a refresh,1
+machine,a rollback takes the newest waiver without looking at the run,3
+machine,a rollback never waives,4
+machine,a rollback undoes what it finds,5
+machine,a rollback goes to the newest deployment,6
+machine,any policy is approved,5
+machine,a promotion compares parts,2
+machine,a promotion compares with other data,2
+machine,a promotion compares with a stale one,2
+machine,a promotion compares with a part,1
+machine,a promotion compares with other weights,2
+machine,a waived run is taken when it passed,4
+machine,a training run that failed is enough,5
+machine,a training run of other weights is enough,2
+machine,a full ledger is written,1
+machine,a decision is not made again,4
+machine,a decision is made again for ever,2
+machine,the attempt keeps the deployment that it replaces,0
+machine,a part passes when it is recorded,3
+machine,a report has no result in its name,0
+machine,a report has no commit in its name,1
+machine,a request is refused without a record,2
+machine,a request is sent before its record,5
+machine,a request goes on without its record,4
+machine,a second gateway takes the place of the first,4
+machine,two requests read at once,1
+machine,the control API works on two at once,1
+machine,a kill of the gateway spares the other requests,1
+machine,a kill leaves the gateway running,5
+machine,the same model is deployed again,3
+machine,a fine-tune needs no training run,7
+machine,the old rollback asks for the training run,2
+ledger,a decision is recorded although a newer record is there,6
+ledger,a reading is a repetition of any status,0
+ledger,a reading is never a repetition,2
+check,w1 looks at no weights,1
+check,w1 looks at nothing but weights,5
+check,w2 takes every run for waived,3
+check,w2 takes no run for waived,6
+check,w2 takes an older waiver,3
+check,w2 looks at no weights,1
+check,w3 takes every approval,3
+check,w3 takes the age for policy,6
+check,w8 sees nothing,4
+check,w16 looks at nothing,2
+check,w17 and w18 see nothing,4
+check,w17 speaks for w18,4
+check,w9 passes over an evaluation,2
+check,w15 passes over a part,3
+check,w12 allows one tick more,1
+check,w12 is never looked at,3
+check,w4 allows one tick more,1
+check,w4 passes over a newer one,1
+check,w4 passes over the status,1
+check,w14 finds every record,4
+check,w14 is not looked at for a kill,3
+check,w5 takes a refusal for a record,1
+check,w13 takes any record for one of the refusal,1
+check,w7 passes over the status,2
+check,w7 passes over a newer one,2
+check,w7 blames what came after the check,1
+check,w11 passes over what is left,1
+check,w11 passes over the status,1
+check,w6 takes an empty gate for a good one,1
+check,w6 passes over a record of the gate,3
+check,w9 passes over the gate,1
+check,w10 takes every record for there,1
+check,w10 passes over the number of records,1
+machine,a gateway looks at the clock after it opened the ledger,2
+check,w9 blames the simulation for a right failure,1
+check,w9 lets a failure alone,1
+check,w9 knows the last clock only,3
+check,no clock in between counts,1
+check,nothing is too old,3
+check,one of two clocks is enough to be too old,3
+check,nothing is from the future,2
+check,a false claim is worth something,1
+check,a simulation that does not say so is worth something,1
+check,other data are worth something,3
+check,a commit that moved is worth something,1
+check,a commit that cannot be read is worth something,1
+machine,the clock is read with the evidence,3
+machine,the clock is read at the start alone,2
+machine,the age is a part of the policy,9
+machine,a starting gateway is the running one,11
+machine,every request is for the task,1
+machine,the attempt keeps the training run,0
+machine,every deployment undoes the one before it,1
+machine,an earlier deployment without a training run counts,2
+posture,a deployment called auto is served,1
+check,w2 takes a waiver of another name,1
+check,w9 does not ask why a gate fails,1
+check,w9 blames the simulation for everything,1
+check,w9 blames the simulation that was asked for,3
+check,w11 takes 1 for a rollback of nothing,4
+check,a model without an evaluation is fine,1
+scenario,a simulation may hide what it is,1
+scenario,a valid simulation from anyone,1
+scenario,a valid simulation of anything,1
+scenario,a scenario without commands,1
+scenario,a cluster without models,1
+scenario,too many models,1
+intelos,a command that a fault names goes,1
+intelos,the numbers of the commands stay,1
+intelos,saw stays,1
+intelos,no command goes,1
+intelos,no fault goes,1
+intelos,any name is a model,1
+intelos,every run has the first seed,1
+intelos,the horizon is not written,2
+control_strikes,a killed program goes on,1
+control_strikes,only the first trouble is told,1
+control_strikes,a trouble that is over still waits,1

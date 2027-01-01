@@ -1,0 +1,161 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "report-fails-later",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "report-fails-later.json",
+      "bytes": 1195,
+      "sha256": "32b78fb58f06c6276bd32563d57f7b48106a04acf7bd6458ff009ee77929d48d",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"report-fails-later\",\n  \"model\": \"intelos-control-209ae9f\",\n  \"scenario\": \"report-fails-later\",\n  \"seed\": 1,\n  \"conditions\": {\n    \"jitter\": 0,\n    \"loss\": 0\n  },\n  \"cluster\": {\n    \"models\": [\n      {\n        \"name\": \"a\"\n      }\n    ]\n  },\n  \"horizon\": 1000,\n  \"workload\": [\n    {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"read\": {\n        \"subject\": \"app\",\n        \"report\": \"r1\",\n        \"commit\": 1,\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 20,\n      \"node\": \"n1\",\n      \"gate\": {\n        \"requires\": [\n          \"codeproof\"\n        ]\n      }\n    },\n    {\n      \"at\": 40,\n      \"node\": \"n1\",\n      \"read\": {\n        \"subject\": \"app\",\n        \"report\": \"r1\",\n        \"commit\": 1,\n        \"result\": \"inconclusive\"\n      }\n    },\n    {\n      \"at\": 60,\n      \"node\": \"n1\",\n      \"gate\": {\n        \"requires\": [\n          \"codeproof\"\n        ]\n      }\n    },\n    {\n      \"at\": 80,\n      \"node\": \"n1\",\n      \"read\": {\n        \"subject\": \"app\",\n        \"report\": \"r1\",\n        \"commit\": 1,\n        \"result\": \"inconclusive\"\n      }\n    }\n  ],\n  \"faults\": [],\n  \"description\": \"The same report is read again, and its check fails now.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "report-fails-later",
+      "model": "intelos-control-209ae9f",
+      "scenario": "report-fails-later",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "models": [
+          {
+            "name": "a"
+          }
+        ]
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "read": {
+            "subject": "app",
+            "report": "r1",
+            "commit": 1,
+            "result": "pass"
+          }
+        },
+        {
+          "at": 20,
+          "node": "n1",
+          "gate": {
+            "requires": [
+              "codeproof"
+            ]
+          }
+        },
+        {
+          "at": 40,
+          "node": "n1",
+          "read": {
+            "subject": "app",
+            "report": "r1",
+            "commit": 1,
+            "result": "inconclusive"
+          }
+        },
+        {
+          "at": 60,
+          "node": "n1",
+          "gate": {
+            "requires": [
+              "codeproof"
+            ]
+          }
+        },
+        {
+          "at": 80,
+          "node": "n1",
+          "read": {
+            "subject": "app",
+            "report": "r1",
+            "commit": 1,
+            "result": "inconclusive"
+          }
+        }
+      ],
+      "faults": [],
+      "description": "The same report is read again, and its check fails now."
+    },
+    "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
+    "randomness": "SplitMix64 keyed streams, seeded from the run's seed (ADR-0007): one for the ticks of each step",
+    "scheduler": "logical ticks, each one step of a program and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0076)"
+  },
+  "identity_sha256": "d49d9dd18b28186e43136b120e4733a0319acd98f85823f74e31f12072e2697e",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "report-fails-later-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 18,
+        "passed": 3,
+        "failed": 1,
+        "not_exercised": 14,
+        "violations": 0,
+        "hypothesis_violations": 2
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "report-fails-later-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "9749eced7fd109eebece9bdbe200fd104683d595a1d284ab2eb936319fa7aeb4",
+        "events": 55
+      },
+      {
+        "path": "report-fails-later-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "950cca2903d0ef44e926c84eb508231d1d103d36903a781aba4408c9a8c7b26e",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "3a0432a9738d40c868ed3c724979e45c9d5a3e15168e188431698ad218381d5b",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "8e095e31d4289769f01f53ea16ee499e74fef81e",
+    "tree": "clean",
+    "sources": "5015046ec98fb53cda7817aadabbfa7dbb2c2d90907a8fb16599aeef6f124f6a",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "report-fails-later-trace.jsonl",
+      "bytes": 8125,
+      "sha256": "9749eced7fd109eebece9bdbe200fd104683d595a1d284ab2eb936319fa7aeb4"
+    },
+    {
+      "path": "report-fails-later-invariants.json",
+      "bytes": 10258,
+      "sha256": "950cca2903d0ef44e926c84eb508231d1d103d36903a781aba4408c9a8c7b26e"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "d4ea2b8009a0af05ae5c3beb4417f6e0852626349ba1a1dd0a9d4f5d1b933713",
+    "execution_sha256": "3e29a093c4dc1be3c18d2fb51c3c54d3e3240673fca4086781227c8a6930c935",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

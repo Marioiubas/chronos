@@ -1,0 +1,189 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "evidence-keeps-changing",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "evidence-keeps-changing.json",
+      "bytes": 1504,
+      "sha256": "254ddbcf3b2e81dea59ac7e430bc5d4bf5a362ca2d28c1709e9bf866daaab6c4",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"evidence-keeps-changing\",\n  \"model\": \"intelos-control-f9a021b\",\n  \"scenario\": \"evidence-keeps-changing\",\n  \"seed\": 1,\n  \"conditions\": {\n    \"jitter\": 0,\n    \"loss\": 0\n  },\n  \"cluster\": {\n    \"models\": [\n      {\n        \"name\": \"a\"\n      }\n    ]\n  },\n  \"horizon\": 1000,\n  \"workload\": [\n    {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"approve\": {}\n    },\n    {\n      \"at\": 20,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"a\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 40,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"a\"\n      }\n    },\n    {\n      \"at\": 60,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"a\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 100,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"a\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 145,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"a\",\n        \"result\": \"pass\"\n      }\n    }\n  ],\n  \"faults\": [\n    {\n      \"at\": 1,\n      \"kind\": \"pause\",\n      \"command\": 3,\n      \"before\": \"append\",\n      \"number\": 0,\n      \"ticks\": 40\n    },\n    {\n      \"at\": 1,\n      \"kind\": \"pause\",\n      \"command\": 3,\n      \"before\": \"append\",\n      \"number\": 1,\n      \"ticks\": 40\n    },\n    {\n      \"at\": 1,\n      \"kind\": \"pause\",\n      \"command\": 3,\n      \"before\": \"append\",\n      \"number\": 2,\n      \"ticks\": 40\n    }\n  ],\n  \"description\": \"Whenever deploy is about to record, another evaluation is there.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "evidence-keeps-changing",
+      "model": "intelos-control-f9a021b",
+      "scenario": "evidence-keeps-changing",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "models": [
+          {
+            "name": "a"
+          }
+        ]
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "approve": {}
+        },
+        {
+          "at": 20,
+          "node": "n1",
+          "evaluate": {
+            "model": "a",
+            "result": "pass",
+            "part": false
+          }
+        },
+        {
+          "at": 40,
+          "node": "n1",
+          "deploy": {
+            "alias": "x",
+            "model": "a",
+            "waive": false,
+            "via": "cli"
+          }
+        },
+        {
+          "at": 60,
+          "node": "n1",
+          "evaluate": {
+            "model": "a",
+            "result": "pass",
+            "part": false
+          }
+        },
+        {
+          "at": 100,
+          "node": "n1",
+          "evaluate": {
+            "model": "a",
+            "result": "pass",
+            "part": false
+          }
+        },
+        {
+          "at": 145,
+          "node": "n1",
+          "evaluate": {
+            "model": "a",
+            "result": "pass",
+            "part": false
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 1,
+          "kind": "pause",
+          "command": 3,
+          "before": "append",
+          "number": 0,
+          "ticks": 40
+        },
+        {
+          "at": 1,
+          "kind": "pause",
+          "command": 3,
+          "before": "append",
+          "number": 1,
+          "ticks": 40
+        },
+        {
+          "at": 1,
+          "kind": "pause",
+          "command": 3,
+          "before": "append",
+          "number": 2,
+          "ticks": 40
+        }
+      ],
+      "description": "Whenever deploy is about to record, another evaluation is there."
+    },
+    "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
+    "randomness": "SplitMix64 keyed streams, seeded from the run's seed (ADR-0007): one for the ticks of each step",
+    "scheduler": "logical ticks, each one step of a program and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0076)"
+  },
+  "identity_sha256": "685d74ec5085a2da90dee55ba0dab8b77ad6a3742c9c216ba33242d0228f83d3",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "evidence-keeps-changing-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 18,
+        "passed": 2,
+        "failed": 0,
+        "not_exercised": 16,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "evidence-keeps-changing-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "c28c8a8e4a1e6d28dec82990bd051f21d11641c4bc2369314e3167c04a85a847",
+        "events": 118
+      },
+      {
+        "path": "evidence-keeps-changing-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "dbd0d23e0fe8041e3a2423747fed6b7cbd2920cd8e5d42ed8ff8f4f868c2a327",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "e94335ddc52bf1ab8e03c295448b1d2ccc863513a0c5778b41a19cc17bfd0731",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "8e095e31d4289769f01f53ea16ee499e74fef81e",
+    "tree": "clean",
+    "sources": "5015046ec98fb53cda7817aadabbfa7dbb2c2d90907a8fb16599aeef6f124f6a",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "evidence-keeps-changing-trace.jsonl",
+      "bytes": 17401,
+      "sha256": "c28c8a8e4a1e6d28dec82990bd051f21d11641c4bc2369314e3167c04a85a847"
+    },
+    {
+      "path": "evidence-keeps-changing-invariants.json",
+      "bytes": 9868,
+      "sha256": "dbd0d23e0fe8041e3a2423747fed6b7cbd2920cd8e5d42ed8ff8f4f868c2a327"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "d4ea2b8009a0af05ae5c3beb4417f6e0852626349ba1a1dd0a9d4f5d1b933713",
+    "execution_sha256": "569c6185ea35a534821cdd9ebe638667bd009cd6999fa6b25b3c35ad641ae813",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

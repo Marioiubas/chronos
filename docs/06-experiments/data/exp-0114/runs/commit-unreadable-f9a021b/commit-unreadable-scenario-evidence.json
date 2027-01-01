@@ -1,0 +1,168 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "commit-unreadable",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "commit-unreadable.json",
+      "bytes": 1257,
+      "sha256": "d37336d077a41568e12293e425847df6144556afbef65a2e722cde60a9838e0a",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"commit-unreadable\",\n  \"model\": \"intelos-control-f9a021b\",\n  \"scenario\": \"commit-unreadable\",\n  \"seed\": 1,\n  \"conditions\": {\n    \"jitter\": 0,\n    \"loss\": 0\n  },\n  \"cluster\": {\n    \"models\": [\n      {\n        \"name\": \"a\"\n      }\n    ]\n  },\n  \"horizon\": 1000,\n  \"workload\": [\n    {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"read\": {\n        \"subject\": \"app\",\n        \"report\": \"r1\",\n        \"commit\": 1,\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 20,\n      \"node\": \"n1\",\n      \"gate\": {\n        \"requires\": [\n          \"codeproof\"\n        ]\n      }\n    },\n    {\n      \"at\": 30,\n      \"node\": \"n1\",\n      \"project\": {\n        \"name\": \"app\",\n        \"commit\": 2,\n        \"readable\": false\n      }\n    },\n    {\n      \"at\": 40,\n      \"node\": \"n1\",\n      \"gate\": {\n        \"requires\": [\n          \"codeproof\"\n        ]\n      }\n    },\n    {\n      \"at\": 50,\n      \"node\": \"n1\",\n      \"project\": {\n        \"name\": \"app\",\n        \"commit\": 2\n      }\n    },\n    {\n      \"at\": 60,\n      \"node\": \"n1\",\n      \"gate\": {\n        \"requires\": [\n          \"codeproof\"\n        ]\n      }\n    }\n  ],\n  \"faults\": [],\n  \"description\": \"A report is about a commit, and git cannot say any more which one is checked out.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "commit-unreadable",
+      "model": "intelos-control-f9a021b",
+      "scenario": "commit-unreadable",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "models": [
+          {
+            "name": "a"
+          }
+        ]
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "read": {
+            "subject": "app",
+            "report": "r1",
+            "commit": 1,
+            "result": "pass"
+          }
+        },
+        {
+          "at": 20,
+          "node": "n1",
+          "gate": {
+            "requires": [
+              "codeproof"
+            ]
+          }
+        },
+        {
+          "at": 30,
+          "node": "n1",
+          "project": {
+            "name": "app",
+            "commit": 2,
+            "readable": false
+          }
+        },
+        {
+          "at": 40,
+          "node": "n1",
+          "gate": {
+            "requires": [
+              "codeproof"
+            ]
+          }
+        },
+        {
+          "at": 50,
+          "node": "n1",
+          "project": {
+            "name": "app",
+            "commit": 2,
+            "readable": true
+          }
+        },
+        {
+          "at": 60,
+          "node": "n1",
+          "gate": {
+            "requires": [
+              "codeproof"
+            ]
+          }
+        }
+      ],
+      "faults": [],
+      "description": "A report is about a commit, and git cannot say any more which one is checked out."
+    },
+    "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
+    "randomness": "SplitMix64 keyed streams, seeded from the run's seed (ADR-0007): one for the ticks of each step",
+    "scheduler": "logical ticks, each one step of a program and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0076)"
+  },
+  "identity_sha256": "c139ab27e30102806f6ab7a9c315894d63f56927fdd15d16963fbb8147051cf4",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "commit-unreadable-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 18,
+        "passed": 4,
+        "failed": 0,
+        "not_exercised": 14,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "commit-unreadable-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "4b313889e1c8e268e7ccdd73ce47785986f92088daec28e739f40f3e56b2f7b1",
+        "events": 50
+      },
+      {
+        "path": "commit-unreadable-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "2e376226446b92dc1e2ca5c48799e6effa4737b684b4cd1f218b2b8a79517b95",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "16b1351baab085d7732babadf19e384ca487298df0e285e223c76d2d12cbbbef",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "8e095e31d4289769f01f53ea16ee499e74fef81e",
+    "tree": "clean",
+    "sources": "5015046ec98fb53cda7817aadabbfa7dbb2c2d90907a8fb16599aeef6f124f6a",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "commit-unreadable-trace.jsonl",
+      "bytes": 7571,
+      "sha256": "4b313889e1c8e268e7ccdd73ce47785986f92088daec28e739f40f3e56b2f7b1"
+    },
+    {
+      "path": "commit-unreadable-invariants.json",
+      "bytes": 9837,
+      "sha256": "2e376226446b92dc1e2ca5c48799e6effa4737b684b4cd1f218b2b8a79517b95"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "d4ea2b8009a0af05ae5c3beb4417f6e0852626349ba1a1dd0a9d4f5d1b933713",
+    "execution_sha256": "3e5a9522c027ea183d646000455ad6fc3430824e2c840bb4764c79fac9de99f2",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

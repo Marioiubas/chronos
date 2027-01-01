@@ -1,0 +1,156 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "clock-was-ahead",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "clock-was-ahead.json",
+      "bytes": 948,
+      "sha256": "d30c1b291f906879ebf9e4c1e953229e601420546c5c64b0ab01af5dbbf39623",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"clock-was-ahead\",\n  \"model\": \"intelos-control-209ae9f\",\n  \"scenario\": \"clock-was-ahead\",\n  \"seed\": 1,\n  \"conditions\": {\n    \"jitter\": 0,\n    \"loss\": 0\n  },\n  \"cluster\": {\n    \"models\": [\n      {\n        \"name\": \"a\"\n      }\n    ],\n    \"max_age\": 100\n  },\n  \"horizon\": 1000,\n  \"workload\": [\n    {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"approve\": {}\n    },\n    {\n      \"at\": 20,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"a\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 40,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"a\"\n      }\n    },\n    {\n      \"at\": 60,\n      \"node\": \"n1\",\n      \"gate\": {}\n    }\n  ],\n  \"faults\": [\n    {\n      \"at\": 10,\n      \"kind\": \"clock\",\n      \"by\": 20000\n    },\n    {\n      \"at\": 35,\n      \"kind\": \"clock\",\n      \"by\": -20000\n    }\n  ],\n  \"description\": \"The clock is two hours ahead while the evaluation runs, and is set right.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "clock-was-ahead",
+      "model": "intelos-control-209ae9f",
+      "scenario": "clock-was-ahead",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "models": [
+          {
+            "name": "a"
+          }
+        ],
+        "max_age": 100
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "approve": {}
+        },
+        {
+          "at": 20,
+          "node": "n1",
+          "evaluate": {
+            "model": "a",
+            "result": "pass",
+            "part": false
+          }
+        },
+        {
+          "at": 40,
+          "node": "n1",
+          "deploy": {
+            "alias": "x",
+            "model": "a",
+            "waive": false,
+            "via": "cli"
+          }
+        },
+        {
+          "at": 60,
+          "node": "n1",
+          "gate": {
+            "requires": []
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 10,
+          "kind": "clock",
+          "by": 20000
+        },
+        {
+          "at": 35,
+          "kind": "clock",
+          "by": -20000
+        }
+      ],
+      "description": "The clock is two hours ahead while the evaluation runs, and is set right."
+    },
+    "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
+    "randomness": "SplitMix64 keyed streams, seeded from the run's seed (ADR-0007): one for the ticks of each step",
+    "scheduler": "logical ticks, each one step of a program and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0076)"
+  },
+  "identity_sha256": "3c52c7a55a242bae5d1424db11b695557f1cefc15986e8dd9fb6a5f800bad1dc",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "clock-was-ahead-invariants.json",
+      "verdict": "fail",
+      "summary": {
+        "checks": 18,
+        "passed": 6,
+        "failed": 2,
+        "not_exercised": 10,
+        "violations": 3,
+        "hypothesis_violations": 0
+      },
+      "passed": false
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "clock-was-ahead-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "84e704f80ba1e79c888c38efad25497b8b065f0391590823c5e6030fa19554fb",
+        "events": 60
+      },
+      {
+        "path": "clock-was-ahead-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "137daf3326863348750c1a792f045f075390afa653e0ed3792d29a0389e089a7",
+        "verdict": "fail",
+        "violations": 3
+      }
+    ]
+  },
+  "results_sha256": "2e78a8ff025e40770637d2b7a1be76a742c63eae6d48a9fdcc200381d678a8a5",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "8e095e31d4289769f01f53ea16ee499e74fef81e",
+    "tree": "clean",
+    "sources": "5015046ec98fb53cda7817aadabbfa7dbb2c2d90907a8fb16599aeef6f124f6a",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "clock-was-ahead-trace.jsonl",
+      "bytes": 9115,
+      "sha256": "84e704f80ba1e79c888c38efad25497b8b065f0391590823c5e6030fa19554fb"
+    },
+    {
+      "path": "clock-was-ahead-invariants.json",
+      "bytes": 10464,
+      "sha256": "137daf3326863348750c1a792f045f075390afa653e0ed3792d29a0389e089a7"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "d4ea2b8009a0af05ae5c3beb4417f6e0852626349ba1a1dd0a9d4f5d1b933713",
+    "execution_sha256": "908e9c427bfe18e6a85e80db170f18d3982a00dcb77d6031e4e3594e3d49bf95",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

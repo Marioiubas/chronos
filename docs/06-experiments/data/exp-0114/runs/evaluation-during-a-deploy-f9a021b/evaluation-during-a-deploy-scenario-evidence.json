@@ -1,0 +1,155 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "evaluation-during-a-deploy",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "evaluation-during-a-deploy.json",
+      "bytes": 1005,
+      "sha256": "553e9171c7ed1cd58e0abc85e866427d68adf27315d5b11a39cb674cf76b33f1",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"evaluation-during-a-deploy\",\n  \"model\": \"intelos-control-f9a021b\",\n  \"scenario\": \"evaluation-during-a-deploy\",\n  \"seed\": 1,\n  \"conditions\": {\n    \"jitter\": 0,\n    \"loss\": 0\n  },\n  \"cluster\": {\n    \"models\": [\n      {\n        \"name\": \"a\"\n      }\n    ]\n  },\n  \"horizon\": 1000,\n  \"workload\": [\n    {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"approve\": {}\n    },\n    {\n      \"at\": 20,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"a\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 40,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"a\"\n      }\n    },\n    {\n      \"at\": 50,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"a\",\n        \"result\": \"fail\"\n      }\n    }\n  ],\n  \"faults\": [\n    {\n      \"at\": 1,\n      \"kind\": \"pause\",\n      \"command\": 3,\n      \"before\": \"append\",\n      \"number\": 0,\n      \"ticks\": 40\n    }\n  ],\n  \"description\": \"An evaluation fails after deploy has read the evidence and before it records.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "evaluation-during-a-deploy",
+      "model": "intelos-control-f9a021b",
+      "scenario": "evaluation-during-a-deploy",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "models": [
+          {
+            "name": "a"
+          }
+        ]
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "approve": {}
+        },
+        {
+          "at": 20,
+          "node": "n1",
+          "evaluate": {
+            "model": "a",
+            "result": "pass",
+            "part": false
+          }
+        },
+        {
+          "at": 40,
+          "node": "n1",
+          "deploy": {
+            "alias": "x",
+            "model": "a",
+            "waive": false,
+            "via": "cli"
+          }
+        },
+        {
+          "at": 50,
+          "node": "n1",
+          "evaluate": {
+            "model": "a",
+            "result": "fail",
+            "part": false
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 1,
+          "kind": "pause",
+          "command": 3,
+          "before": "append",
+          "number": 0,
+          "ticks": 40
+        }
+      ],
+      "description": "An evaluation fails after deploy has read the evidence and before it records."
+    },
+    "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
+    "randomness": "SplitMix64 keyed streams, seeded from the run's seed (ADR-0007): one for the ticks of each step",
+    "scheduler": "logical ticks, each one step of a program and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0076)"
+  },
+  "identity_sha256": "a5e64beaaff5438a202de32cce8d41866ee9916e077489fee1a4348226a01b3d",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "evaluation-during-a-deploy-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 18,
+        "passed": 2,
+        "failed": 0,
+        "not_exercised": 16,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "evaluation-during-a-deploy-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "516cc0cc8d44c79e8a5904d5f9d95d237b297a5f9c4521af1c18ae90e5ecdbb5",
+        "events": 72
+      },
+      {
+        "path": "evaluation-during-a-deploy-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "2a3aabb7b198e0cc77ba0a71bff01b325b37c4f64535d58135a8953712493271",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "ae0bcca186965793e68c0619758b26406b93f9aec5c919ae6e1cf000dc4ab29e",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "8e095e31d4289769f01f53ea16ee499e74fef81e",
+    "tree": "clean",
+    "sources": "5015046ec98fb53cda7817aadabbfa7dbb2c2d90907a8fb16599aeef6f124f6a",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "evaluation-during-a-deploy-trace.jsonl",
+      "bytes": 10717,
+      "sha256": "516cc0cc8d44c79e8a5904d5f9d95d237b297a5f9c4521af1c18ae90e5ecdbb5"
+    },
+    {
+      "path": "evaluation-during-a-deploy-invariants.json",
+      "bytes": 9873,
+      "sha256": "2a3aabb7b198e0cc77ba0a71bff01b325b37c4f64535d58135a8953712493271"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "d4ea2b8009a0af05ae5c3beb4417f6e0852626349ba1a1dd0a9d4f5d1b933713",
+    "execution_sha256": "652dada927d85acfc2fa78180b048b3ec2849c186b8b3e54c9bf3de6556487d2",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

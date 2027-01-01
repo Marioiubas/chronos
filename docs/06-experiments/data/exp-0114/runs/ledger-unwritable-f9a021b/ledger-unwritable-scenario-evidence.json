@@ -1,0 +1,200 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "ledger-unwritable",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "ledger-unwritable.json",
+      "bytes": 1546,
+      "sha256": "656048a4e01d9e72eeb088d82046c400488559616eeb549d9e71e693e8ff4120",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"ledger-unwritable\",\n  \"model\": \"intelos-control-f9a021b\",\n  \"scenario\": \"ledger-unwritable\",\n  \"seed\": 1,\n  \"conditions\": {\n    \"jitter\": 0,\n    \"loss\": 0\n  },\n  \"cluster\": {\n    \"models\": [\n      {\n        \"name\": \"a\"\n      },\n      {\n        \"name\": \"b\"\n      }\n    ]\n  },\n  \"horizon\": 1000,\n  \"workload\": [\n    {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"approve\": {}\n    },\n    {\n      \"at\": 20,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"a\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 40,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"a\"\n      }\n    },\n    {\n      \"at\": 60,\n      \"node\": \"n1\",\n      \"serve\": {}\n    },\n    {\n      \"at\": 80,\n      \"node\": \"n1\",\n      \"ask\": {\n        \"model\": \"x\"\n      }\n    },\n    {\n      \"at\": 100,\n      \"node\": \"n1\",\n      \"ask\": {\n        \"model\": \"b\",\n        \"task\": true\n      }\n    },\n    {\n      \"at\": 120,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"b\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 140,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"b\"\n      }\n    },\n    {\n      \"at\": 160,\n      \"node\": \"n1\",\n      \"gate\": {}\n    },\n    {\n      \"at\": 180,\n      \"node\": \"n1\",\n      \"gate\": {}\n    }\n  ],\n  \"faults\": [\n    {\n      \"at\": 78,\n      \"kind\": \"unwritable\",\n      \"until\": 175\n    }\n  ],\n  \"description\": \"The ledger can be read but not written: programs end with an error, and the gateway is asked for something that is allowed and something that is not.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "ledger-unwritable",
+      "model": "intelos-control-f9a021b",
+      "scenario": "ledger-unwritable",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "models": [
+          {
+            "name": "a"
+          },
+          {
+            "name": "b"
+          }
+        ]
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "approve": {}
+        },
+        {
+          "at": 20,
+          "node": "n1",
+          "evaluate": {
+            "model": "a",
+            "result": "pass",
+            "part": false
+          }
+        },
+        {
+          "at": 40,
+          "node": "n1",
+          "deploy": {
+            "alias": "x",
+            "model": "a",
+            "waive": false,
+            "via": "cli"
+          }
+        },
+        {
+          "at": 60,
+          "node": "n1",
+          "serve": {}
+        },
+        {
+          "at": 80,
+          "node": "n1",
+          "ask": {
+            "model": "x",
+            "task": false
+          }
+        },
+        {
+          "at": 100,
+          "node": "n1",
+          "ask": {
+            "model": "b",
+            "task": true
+          }
+        },
+        {
+          "at": 120,
+          "node": "n1",
+          "evaluate": {
+            "model": "b",
+            "result": "pass",
+            "part": false
+          }
+        },
+        {
+          "at": 140,
+          "node": "n1",
+          "deploy": {
+            "alias": "x",
+            "model": "b",
+            "waive": false,
+            "via": "cli"
+          }
+        },
+        {
+          "at": 160,
+          "node": "n1",
+          "gate": {
+            "requires": []
+          }
+        },
+        {
+          "at": 180,
+          "node": "n1",
+          "gate": {
+            "requires": []
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 78,
+          "kind": "unwritable",
+          "until": 175
+        }
+      ],
+      "description": "The ledger can be read but not written: programs end with an error, and the gateway is asked for something that is allowed and something that is not."
+    },
+    "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
+    "randomness": "SplitMix64 keyed streams, seeded from the run's seed (ADR-0007): one for the ticks of each step",
+    "scheduler": "logical ticks, each one step of a program and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0076)"
+  },
+  "identity_sha256": "8dbbd89d6c5f3a188d918dc771e1ed3c95d2726d215c1ef6a7a6ae77c1221a87",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "ledger-unwritable-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 18,
+        "passed": 8,
+        "failed": 1,
+        "not_exercised": 9,
+        "violations": 0,
+        "hypothesis_violations": 1
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "ledger-unwritable-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "c2c34115e51aa1f2ebdd0f3b72a53301c603324b2179a7f6b39608d0e9ee40b7",
+        "events": 121
+      },
+      {
+        "path": "ledger-unwritable-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "415e6eb9fb48af26b8d23662b76d131a55cc21da4740a2d28842235642e4e562",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "64bd0f62e85d6c046dad1b25e5bee53f8b3dc5e450fa5078b4d153c023162db5",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "8e095e31d4289769f01f53ea16ee499e74fef81e",
+    "tree": "clean",
+    "sources": "5015046ec98fb53cda7817aadabbfa7dbb2c2d90907a8fb16599aeef6f124f6a",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "ledger-unwritable-trace.jsonl",
+      "bytes": 17974,
+      "sha256": "c2c34115e51aa1f2ebdd0f3b72a53301c603324b2179a7f6b39608d0e9ee40b7"
+    },
+    {
+      "path": "ledger-unwritable-invariants.json",
+      "bytes": 9983,
+      "sha256": "415e6eb9fb48af26b8d23662b76d131a55cc21da4740a2d28842235642e4e562"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "d4ea2b8009a0af05ae5c3beb4417f6e0852626349ba1a1dd0a9d4f5d1b933713",
+    "execution_sha256": "4014e3d9a3523fb8cb2ae68f11acc1982ae41168e7ed66e3bb1562c8598ad768",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

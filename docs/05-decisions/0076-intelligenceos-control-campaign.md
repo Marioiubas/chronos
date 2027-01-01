@@ -3,7 +3,7 @@ title: "ADR-0076 — Phase 3, fifth campaign: IntelligenceOS's decisions"
 type: adr
 status: accepted
 created: 2026-12-31
-updated: 2026-12-31
+updated: 2027-01-01
 tags: [chronos]
 ---
 
@@ -136,9 +136,13 @@ A new target in `rust/src/target/`, with the model name `intelos-control-209ae9f
 
 Every check gets a negative control in the model.
 
+**Since W1 there are seven more,** `w12` to `w18` ([EXP-0114](../06-experiments/EXP-0114-intelligenceos-control-model.md)). A check has one rule, and the repair promises more than before. `w13` and `w14` are parts of `w5`: a refusal, and a gateway that dies.
+
 ### Milestones
 
 Each is finished and reported before the next. W1 and W3 change only Chronos.
+
+**W1 is done** (2027-01-01, [EXP-0114](../06-experiments/EXP-0114-intelligenceos-control-model.md)). Both models give what the trials showed. They also show one small gap that is left at `f9a021b`, and the real program has it: a deployment is recorded although the data set changed, or the evaluation became too old, after it had looked.
 
 | | Work | Done when | Shown wrong if |
 |---|---|---|---|

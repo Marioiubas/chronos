@@ -1,0 +1,200 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "rollback-overtaken",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "rollback-overtaken.json",
+      "bytes": 1478,
+      "sha256": "b97c30c71d930e20c47492982a396d33498de7b853d4e35caaf4a3fc19286783",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"rollback-overtaken\",\n  \"model\": \"intelos-control-209ae9f\",\n  \"scenario\": \"rollback-overtaken\",\n  \"seed\": 1,\n  \"conditions\": {\n    \"jitter\": 0,\n    \"loss\": 0\n  },\n  \"cluster\": {\n    \"models\": [\n      {\n        \"name\": \"a\"\n      },\n      {\n        \"name\": \"b\"\n      },\n      {\n        \"name\": \"c\"\n      }\n    ]\n  },\n  \"horizon\": 1000,\n  \"workload\": [\n    {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"approve\": {}\n    },\n    {\n      \"at\": 20,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"a\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 40,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"b\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 60,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"c\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 80,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"a\"\n      }\n    },\n    {\n      \"at\": 100,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"b\"\n      }\n    },\n    {\n      \"at\": 120,\n      \"node\": \"n1\",\n      \"rollback\": {\n        \"saw\": 6\n      }\n    },\n    {\n      \"at\": 130,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"c\"\n      }\n    }\n  ],\n  \"faults\": [\n    {\n      \"at\": 1,\n      \"kind\": \"pause\",\n      \"command\": 7,\n      \"before\": \"append\",\n      \"number\": 0,\n      \"ticks\": 40\n    }\n  ],\n  \"description\": \"A rollback is held up, and another deployment is recorded before it can record.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "rollback-overtaken",
+      "model": "intelos-control-209ae9f",
+      "scenario": "rollback-overtaken",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "models": [
+          {
+            "name": "a"
+          },
+          {
+            "name": "b"
+          },
+          {
+            "name": "c"
+          }
+        ]
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "approve": {}
+        },
+        {
+          "at": 20,
+          "node": "n1",
+          "evaluate": {
+            "model": "a",
+            "result": "pass",
+            "part": false
+          }
+        },
+        {
+          "at": 40,
+          "node": "n1",
+          "evaluate": {
+            "model": "b",
+            "result": "pass",
+            "part": false
+          }
+        },
+        {
+          "at": 60,
+          "node": "n1",
+          "evaluate": {
+            "model": "c",
+            "result": "pass",
+            "part": false
+          }
+        },
+        {
+          "at": 80,
+          "node": "n1",
+          "deploy": {
+            "alias": "x",
+            "model": "a",
+            "waive": false,
+            "via": "cli"
+          }
+        },
+        {
+          "at": 100,
+          "node": "n1",
+          "deploy": {
+            "alias": "x",
+            "model": "b",
+            "waive": false,
+            "via": "cli"
+          }
+        },
+        {
+          "at": 120,
+          "node": "n1",
+          "rollback": {
+            "alias": "x",
+            "saw": 6,
+            "names": false,
+            "via": "cli"
+          }
+        },
+        {
+          "at": 130,
+          "node": "n1",
+          "deploy": {
+            "alias": "x",
+            "model": "c",
+            "waive": false,
+            "via": "cli"
+          }
+        }
+      ],
+      "faults": [
+        {
+          "at": 1,
+          "kind": "pause",
+          "command": 7,
+          "before": "append",
+          "number": 0,
+          "ticks": 40
+        }
+      ],
+      "description": "A rollback is held up, and another deployment is recorded before it can record."
+    },
+    "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
+    "randomness": "SplitMix64 keyed streams, seeded from the run's seed (ADR-0007): one for the ticks of each step",
+    "scheduler": "logical ticks, each one step of a program and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0076)"
+  },
+  "identity_sha256": "c18bb3ee2466fced7f9cfee9f470a3158c507bf8309a2650a491bac2e0f28c79",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "rollback-overtaken-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 18,
+        "passed": 8,
+        "failed": 1,
+        "not_exercised": 9,
+        "violations": 0,
+        "hypothesis_violations": 1
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "rollback-overtaken-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "cd388cc01157d9c56b6f7b23b7bbe95e6ed9719c221c19db9218ebfeee35309c",
+        "events": 125
+      },
+      {
+        "path": "rollback-overtaken-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "6c6d8fc64accff8cfa2e444717d1b7a75b61a486654f829e5b86bcb19b53a3fb",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "d21e084828f9ccc291c5dbbf5ecfbd9319a1fdc4996336bf07def1fc57c104ff",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "8e095e31d4289769f01f53ea16ee499e74fef81e",
+    "tree": "clean",
+    "sources": "5015046ec98fb53cda7817aadabbfa7dbb2c2d90907a8fb16599aeef6f124f6a",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "rollback-overtaken-trace.jsonl",
+      "bytes": 19305,
+      "sha256": "cd388cc01157d9c56b6f7b23b7bbe95e6ed9719c221c19db9218ebfeee35309c"
+    },
+    {
+      "path": "rollback-overtaken-invariants.json",
+      "bytes": 10016,
+      "sha256": "6c6d8fc64accff8cfa2e444717d1b7a75b61a486654f829e5b86bcb19b53a3fb"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "d4ea2b8009a0af05ae5c3beb4417f6e0852626349ba1a1dd0a9d4f5d1b933713",
+    "execution_sha256": "e62c0c59396706d55884cd0e8a243af3a760a5aa1d6d20657059c56b26825830",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

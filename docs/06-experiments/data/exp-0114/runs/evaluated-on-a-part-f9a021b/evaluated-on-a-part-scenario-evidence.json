@@ -1,0 +1,176 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "scenario",
+  "experiment": "evaluated-on-a-part",
+  "identity": {
+    "command": "scenario",
+    "scenario_file": {
+      "file": "evaluated-on-a-part.json",
+      "bytes": 1273,
+      "sha256": "ee6a5675d8c003490c51261e5e20006c5743ba67ce0c8b80df93478ad4b41507",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"evaluated-on-a-part\",\n  \"model\": \"intelos-control-f9a021b\",\n  \"scenario\": \"evaluated-on-a-part\",\n  \"seed\": 1,\n  \"conditions\": {\n    \"jitter\": 0,\n    \"loss\": 0\n  },\n  \"cluster\": {\n    \"models\": [\n      {\n        \"name\": \"a\"\n      },\n      {\n        \"name\": \"b\"\n      }\n    ]\n  },\n  \"horizon\": 1000,\n  \"workload\": [\n    {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"approve\": {}\n    },\n    {\n      \"at\": 20,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"a\",\n        \"result\": \"pass\",\n        \"part\": true\n      }\n    },\n    {\n      \"at\": 40,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"a\"\n      }\n    },\n    {\n      \"at\": 60,\n      \"node\": \"n1\",\n      \"envelope\": {\n        \"source\": \"bench\",\n        \"model\": \"b\",\n        \"id\": \"e1\",\n        \"result\": \"pass\",\n        \"part\": true\n      }\n    },\n    {\n      \"at\": 80,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"b\"\n      }\n    },\n    {\n      \"at\": 100,\n      \"node\": \"n1\",\n      \"serve\": {}\n    },\n    {\n      \"at\": 120,\n      \"node\": \"n1\",\n      \"ask\": {\n        \"model\": \"a\",\n        \"task\": true\n      }\n    }\n  ],\n  \"faults\": [],\n  \"description\": \"eval --limit measures a part of the data and passes; so does another tool that says so.\"\n}\n"
+    },
+    "resolved": {
+      "schema": "chronos-scenario/1",
+      "name": "evaluated-on-a-part",
+      "model": "intelos-control-f9a021b",
+      "scenario": "evaluated-on-a-part",
+      "seed": 1,
+      "conditions": {
+        "jitter": 0,
+        "loss": 0
+      },
+      "cluster": {
+        "models": [
+          {
+            "name": "a"
+          },
+          {
+            "name": "b"
+          }
+        ]
+      },
+      "horizon": 1000,
+      "workload": [
+        {
+          "at": 1,
+          "node": "n1",
+          "approve": {}
+        },
+        {
+          "at": 20,
+          "node": "n1",
+          "evaluate": {
+            "model": "a",
+            "result": "pass",
+            "part": true
+          }
+        },
+        {
+          "at": 40,
+          "node": "n1",
+          "deploy": {
+            "alias": "x",
+            "model": "a",
+            "waive": false,
+            "via": "cli"
+          }
+        },
+        {
+          "at": 60,
+          "node": "n1",
+          "envelope": {
+            "source": "bench",
+            "model": "b",
+            "id": "e1",
+            "result": "pass",
+            "part": true,
+            "simulation": "no",
+            "binding": "nothing"
+          }
+        },
+        {
+          "at": 80,
+          "node": "n1",
+          "deploy": {
+            "alias": "x",
+            "model": "b",
+            "waive": false,
+            "via": "cli"
+          }
+        },
+        {
+          "at": 100,
+          "node": "n1",
+          "serve": {}
+        },
+        {
+          "at": 120,
+          "node": "n1",
+          "ask": {
+            "model": "a",
+            "task": true
+          }
+        }
+      ],
+      "faults": [],
+      "description": "eval --limit measures a part of the data and passes; so does another tool that says so."
+    },
+    "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
+    "randomness": "SplitMix64 keyed streams, seeded from the run's seed (ADR-0007): one for the ticks of each step",
+    "scheduler": "logical ticks, each one step of a program and no length of time; events ordered by (time, insertion sequence), ties in insertion order (ADR-0001, ADR-0076)"
+  },
+  "identity_sha256": "6681037d95a4a9e6d1e8c01b77295cfbeb0c71e6757ea3ac55300a4c9d4ff463",
+  "results": {
+    "runs": {
+      "expected": 1,
+      "completed": 1,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "report": "evaluated-on-a-part-invariants.json",
+      "verdict": "pass",
+      "summary": {
+        "checks": 18,
+        "passed": 3,
+        "failed": 0,
+        "not_exercised": 15,
+        "violations": 0,
+        "hypothesis_violations": 0
+      },
+      "passed": true
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "evaluated-on-a-part-trace.jsonl",
+        "kind": "trace-json-lines",
+        "sha256": "dcc2ea5b7117a708247ab23ab6661782d87f33437d0b03c4744691c8c95eada8",
+        "events": 94
+      },
+      {
+        "path": "evaluated-on-a-part-invariants.json",
+        "kind": "invariant-report",
+        "sha256": "e943a8499ccc864e4c5bd4b3c54fbd98fc2a5183339b15641df5e57affaf0eee",
+        "verdict": "pass",
+        "violations": 0
+      }
+    ]
+  },
+  "results_sha256": "fce7ca3e08ea713d7684309c7211837cd9fef100e4ff8563ae655e19d3322bf8",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "8e095e31d4289769f01f53ea16ee499e74fef81e",
+    "tree": "clean",
+    "sources": "5015046ec98fb53cda7817aadabbfa7dbb2c2d90907a8fb16599aeef6f124f6a",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "evaluated-on-a-part-trace.jsonl",
+      "bytes": 14315,
+      "sha256": "dcc2ea5b7117a708247ab23ab6661782d87f33437d0b03c4744691c8c95eada8"
+    },
+    {
+      "path": "evaluated-on-a-part-invariants.json",
+      "bytes": 9851,
+      "sha256": "e943a8499ccc864e4c5bd4b3c54fbd98fc2a5183339b15641df5e57affaf0eee"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "d4ea2b8009a0af05ae5c3beb4417f6e0852626349ba1a1dd0a9d4f5d1b933713",
+    "execution_sha256": "6db9c2882185be63f5bda62c36d23ed99db7a05a782b36d0bdf6db369783b65d",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}
