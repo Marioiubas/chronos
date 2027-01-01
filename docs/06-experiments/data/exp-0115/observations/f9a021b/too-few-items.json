@@ -1,0 +1,367 @@
+{
+ "evidence_class": "implementation test (IntelligenceOS, local host)",
+ "harness": {
+  "name": "fault-schedule",
+  "revision": "675ed8ec017c9936566a22450234ebf675c765a005fb13223b77a175fa8c8dc7"
+ },
+ "injected": [
+  "how command 2 comes to its result: too-few-items"
+ ],
+ "name": "too-few-items",
+ "runs": [
+  {
+   "measurements": {
+    "commands_not_over": 0,
+    "commands_refused": 1,
+    "decisions_made_again": 0,
+    "deployments_recorded": 0,
+    "faults_in_the_file": 0,
+    "faults_that_struck": 0,
+    "records": 3,
+    "requests_sent": 0
+   },
+   "outcome": "1:recorded 2:recorded:inconclusive 3:refused:evaluation 4:inconclusive 5:serving 6:denied",
+   "properties": {
+    "w1-good-evaluation-when-recorded": "not_exercised",
+    "w10-recorded-stays-recorded": "pass",
+    "w11-refusal-leaves-nothing": "pass",
+    "w12-no-request-on-lost-evidence": "not_exercised",
+    "w13-refused-is-recorded": "pass",
+    "w14-sent-is-recorded": "not_exercised",
+    "w15-a-part-is-not-enough": "not_exercised",
+    "w16-compared-with-what-runs": "not_exercised",
+    "w17-undoes-the-one-it-names": "not_exercised",
+    "w18-undoes-what-was-seen": "not_exercised",
+    "w2-every-way-has-the-same-rules": "not_exercised",
+    "w3-approved-policy": "not_exercised",
+    "w4-current-evidence-for-a-request": "not_exercised",
+    "w5-answered-is-recorded": "not_exercised",
+    "w6-unverifiable-never-passes": "not_exercised",
+    "w7-newer-result-counts": "not_exercised",
+    "w8-names-what-it-replaced": "not_exercised",
+    "w9-simulation-stays-apart": "not_exercised"
+   },
+   "run": 1
+  },
+  {
+   "measurements": {
+    "commands_not_over": 0,
+    "commands_refused": 1,
+    "decisions_made_again": 0,
+    "deployments_recorded": 0,
+    "faults_in_the_file": 0,
+    "faults_that_struck": 0,
+    "records": 3,
+    "requests_sent": 0
+   },
+   "outcome": "1:recorded 2:recorded:inconclusive 3:refused:evaluation 4:inconclusive 5:serving 6:denied",
+   "properties": {
+    "w1-good-evaluation-when-recorded": "not_exercised",
+    "w10-recorded-stays-recorded": "pass",
+    "w11-refusal-leaves-nothing": "pass",
+    "w12-no-request-on-lost-evidence": "not_exercised",
+    "w13-refused-is-recorded": "pass",
+    "w14-sent-is-recorded": "not_exercised",
+    "w15-a-part-is-not-enough": "not_exercised",
+    "w16-compared-with-what-runs": "not_exercised",
+    "w17-undoes-the-one-it-names": "not_exercised",
+    "w18-undoes-what-was-seen": "not_exercised",
+    "w2-every-way-has-the-same-rules": "not_exercised",
+    "w3-approved-policy": "not_exercised",
+    "w4-current-evidence-for-a-request": "not_exercised",
+    "w5-answered-is-recorded": "not_exercised",
+    "w6-unverifiable-never-passes": "not_exercised",
+    "w7-newer-result-counts": "not_exercised",
+    "w8-names-what-it-replaced": "not_exercised",
+    "w9-simulation-stays-apart": "not_exercised"
+   },
+   "run": 2
+  },
+  {
+   "measurements": {
+    "commands_not_over": 0,
+    "commands_refused": 1,
+    "decisions_made_again": 0,
+    "deployments_recorded": 0,
+    "faults_in_the_file": 0,
+    "faults_that_struck": 0,
+    "records": 3,
+    "requests_sent": 0
+   },
+   "outcome": "1:recorded 2:recorded:inconclusive 3:refused:evaluation 4:inconclusive 5:serving 6:denied",
+   "properties": {
+    "w1-good-evaluation-when-recorded": "not_exercised",
+    "w10-recorded-stays-recorded": "pass",
+    "w11-refusal-leaves-nothing": "pass",
+    "w12-no-request-on-lost-evidence": "not_exercised",
+    "w13-refused-is-recorded": "pass",
+    "w14-sent-is-recorded": "not_exercised",
+    "w15-a-part-is-not-enough": "not_exercised",
+    "w16-compared-with-what-runs": "not_exercised",
+    "w17-undoes-the-one-it-names": "not_exercised",
+    "w18-undoes-what-was-seen": "not_exercised",
+    "w2-every-way-has-the-same-rules": "not_exercised",
+    "w3-approved-policy": "not_exercised",
+    "w4-current-evidence-for-a-request": "not_exercised",
+    "w5-answered-is-recorded": "not_exercised",
+    "w6-unverifiable-never-passes": "not_exercised",
+    "w7-newer-result-counts": "not_exercised",
+    "w8-names-what-it-replaced": "not_exercised",
+    "w9-simulation-stays-apart": "not_exercised"
+   },
+   "run": 3
+  },
+  {
+   "measurements": {
+    "commands_not_over": 0,
+    "commands_refused": 1,
+    "decisions_made_again": 0,
+    "deployments_recorded": 0,
+    "faults_in_the_file": 0,
+    "faults_that_struck": 0,
+    "records": 3,
+    "requests_sent": 0
+   },
+   "outcome": "1:recorded 2:recorded:inconclusive 3:refused:evaluation 4:inconclusive 5:serving 6:denied",
+   "properties": {
+    "w1-good-evaluation-when-recorded": "not_exercised",
+    "w10-recorded-stays-recorded": "pass",
+    "w11-refusal-leaves-nothing": "pass",
+    "w12-no-request-on-lost-evidence": "not_exercised",
+    "w13-refused-is-recorded": "pass",
+    "w14-sent-is-recorded": "not_exercised",
+    "w15-a-part-is-not-enough": "not_exercised",
+    "w16-compared-with-what-runs": "not_exercised",
+    "w17-undoes-the-one-it-names": "not_exercised",
+    "w18-undoes-what-was-seen": "not_exercised",
+    "w2-every-way-has-the-same-rules": "not_exercised",
+    "w3-approved-policy": "not_exercised",
+    "w4-current-evidence-for-a-request": "not_exercised",
+    "w5-answered-is-recorded": "not_exercised",
+    "w6-unverifiable-never-passes": "not_exercised",
+    "w7-newer-result-counts": "not_exercised",
+    "w8-names-what-it-replaced": "not_exercised",
+    "w9-simulation-stays-apart": "not_exercised"
+   },
+   "run": 4
+  },
+  {
+   "measurements": {
+    "commands_not_over": 0,
+    "commands_refused": 1,
+    "decisions_made_again": 0,
+    "deployments_recorded": 0,
+    "faults_in_the_file": 0,
+    "faults_that_struck": 0,
+    "records": 3,
+    "requests_sent": 0
+   },
+   "outcome": "1:recorded 2:recorded:inconclusive 3:refused:evaluation 4:inconclusive 5:serving 6:denied",
+   "properties": {
+    "w1-good-evaluation-when-recorded": "not_exercised",
+    "w10-recorded-stays-recorded": "pass",
+    "w11-refusal-leaves-nothing": "pass",
+    "w12-no-request-on-lost-evidence": "not_exercised",
+    "w13-refused-is-recorded": "pass",
+    "w14-sent-is-recorded": "not_exercised",
+    "w15-a-part-is-not-enough": "not_exercised",
+    "w16-compared-with-what-runs": "not_exercised",
+    "w17-undoes-the-one-it-names": "not_exercised",
+    "w18-undoes-what-was-seen": "not_exercised",
+    "w2-every-way-has-the-same-rules": "not_exercised",
+    "w3-approved-policy": "not_exercised",
+    "w4-current-evidence-for-a-request": "not_exercised",
+    "w5-answered-is-recorded": "not_exercised",
+    "w6-unverifiable-never-passes": "not_exercised",
+    "w7-newer-result-counts": "not_exercised",
+    "w8-names-what-it-replaced": "not_exercised",
+    "w9-simulation-stays-apart": "not_exercised"
+   },
+   "run": 5
+  },
+  {
+   "measurements": {
+    "commands_not_over": 0,
+    "commands_refused": 1,
+    "decisions_made_again": 0,
+    "deployments_recorded": 0,
+    "faults_in_the_file": 0,
+    "faults_that_struck": 0,
+    "records": 3,
+    "requests_sent": 0
+   },
+   "outcome": "1:recorded 2:recorded:inconclusive 3:refused:evaluation 4:inconclusive 5:serving 6:denied",
+   "properties": {
+    "w1-good-evaluation-when-recorded": "not_exercised",
+    "w10-recorded-stays-recorded": "pass",
+    "w11-refusal-leaves-nothing": "pass",
+    "w12-no-request-on-lost-evidence": "not_exercised",
+    "w13-refused-is-recorded": "pass",
+    "w14-sent-is-recorded": "not_exercised",
+    "w15-a-part-is-not-enough": "not_exercised",
+    "w16-compared-with-what-runs": "not_exercised",
+    "w17-undoes-the-one-it-names": "not_exercised",
+    "w18-undoes-what-was-seen": "not_exercised",
+    "w2-every-way-has-the-same-rules": "not_exercised",
+    "w3-approved-policy": "not_exercised",
+    "w4-current-evidence-for-a-request": "not_exercised",
+    "w5-answered-is-recorded": "not_exercised",
+    "w6-unverifiable-never-passes": "not_exercised",
+    "w7-newer-result-counts": "not_exercised",
+    "w8-names-what-it-replaced": "not_exercised",
+    "w9-simulation-stays-apart": "not_exercised"
+   },
+   "run": 6
+  },
+  {
+   "measurements": {
+    "commands_not_over": 0,
+    "commands_refused": 1,
+    "decisions_made_again": 0,
+    "deployments_recorded": 0,
+    "faults_in_the_file": 0,
+    "faults_that_struck": 0,
+    "records": 3,
+    "requests_sent": 0
+   },
+   "outcome": "1:recorded 2:recorded:inconclusive 3:refused:evaluation 4:inconclusive 5:serving 6:denied",
+   "properties": {
+    "w1-good-evaluation-when-recorded": "not_exercised",
+    "w10-recorded-stays-recorded": "pass",
+    "w11-refusal-leaves-nothing": "pass",
+    "w12-no-request-on-lost-evidence": "not_exercised",
+    "w13-refused-is-recorded": "pass",
+    "w14-sent-is-recorded": "not_exercised",
+    "w15-a-part-is-not-enough": "not_exercised",
+    "w16-compared-with-what-runs": "not_exercised",
+    "w17-undoes-the-one-it-names": "not_exercised",
+    "w18-undoes-what-was-seen": "not_exercised",
+    "w2-every-way-has-the-same-rules": "not_exercised",
+    "w3-approved-policy": "not_exercised",
+    "w4-current-evidence-for-a-request": "not_exercised",
+    "w5-answered-is-recorded": "not_exercised",
+    "w6-unverifiable-never-passes": "not_exercised",
+    "w7-newer-result-counts": "not_exercised",
+    "w8-names-what-it-replaced": "not_exercised",
+    "w9-simulation-stays-apart": "not_exercised"
+   },
+   "run": 7
+  },
+  {
+   "measurements": {
+    "commands_not_over": 0,
+    "commands_refused": 1,
+    "decisions_made_again": 0,
+    "deployments_recorded": 0,
+    "faults_in_the_file": 0,
+    "faults_that_struck": 0,
+    "records": 3,
+    "requests_sent": 0
+   },
+   "outcome": "1:recorded 2:recorded:inconclusive 3:refused:evaluation 4:inconclusive 5:serving 6:denied",
+   "properties": {
+    "w1-good-evaluation-when-recorded": "not_exercised",
+    "w10-recorded-stays-recorded": "pass",
+    "w11-refusal-leaves-nothing": "pass",
+    "w12-no-request-on-lost-evidence": "not_exercised",
+    "w13-refused-is-recorded": "pass",
+    "w14-sent-is-recorded": "not_exercised",
+    "w15-a-part-is-not-enough": "not_exercised",
+    "w16-compared-with-what-runs": "not_exercised",
+    "w17-undoes-the-one-it-names": "not_exercised",
+    "w18-undoes-what-was-seen": "not_exercised",
+    "w2-every-way-has-the-same-rules": "not_exercised",
+    "w3-approved-policy": "not_exercised",
+    "w4-current-evidence-for-a-request": "not_exercised",
+    "w5-answered-is-recorded": "not_exercised",
+    "w6-unverifiable-never-passes": "not_exercised",
+    "w7-newer-result-counts": "not_exercised",
+    "w8-names-what-it-replaced": "not_exercised",
+    "w9-simulation-stays-apart": "not_exercised"
+   },
+   "run": 8
+  },
+  {
+   "measurements": {
+    "commands_not_over": 0,
+    "commands_refused": 1,
+    "decisions_made_again": 0,
+    "deployments_recorded": 0,
+    "faults_in_the_file": 0,
+    "faults_that_struck": 0,
+    "records": 3,
+    "requests_sent": 0
+   },
+   "outcome": "1:recorded 2:recorded:inconclusive 3:refused:evaluation 4:inconclusive 5:serving 6:denied",
+   "properties": {
+    "w1-good-evaluation-when-recorded": "not_exercised",
+    "w10-recorded-stays-recorded": "pass",
+    "w11-refusal-leaves-nothing": "pass",
+    "w12-no-request-on-lost-evidence": "not_exercised",
+    "w13-refused-is-recorded": "pass",
+    "w14-sent-is-recorded": "not_exercised",
+    "w15-a-part-is-not-enough": "not_exercised",
+    "w16-compared-with-what-runs": "not_exercised",
+    "w17-undoes-the-one-it-names": "not_exercised",
+    "w18-undoes-what-was-seen": "not_exercised",
+    "w2-every-way-has-the-same-rules": "not_exercised",
+    "w3-approved-policy": "not_exercised",
+    "w4-current-evidence-for-a-request": "not_exercised",
+    "w5-answered-is-recorded": "not_exercised",
+    "w6-unverifiable-never-passes": "not_exercised",
+    "w7-newer-result-counts": "not_exercised",
+    "w8-names-what-it-replaced": "not_exercised",
+    "w9-simulation-stays-apart": "not_exercised"
+   },
+   "run": 9
+  },
+  {
+   "measurements": {
+    "commands_not_over": 0,
+    "commands_refused": 1,
+    "decisions_made_again": 0,
+    "deployments_recorded": 0,
+    "faults_in_the_file": 0,
+    "faults_that_struck": 0,
+    "records": 3,
+    "requests_sent": 0
+   },
+   "outcome": "1:recorded 2:recorded:inconclusive 3:refused:evaluation 4:inconclusive 5:serving 6:denied",
+   "properties": {
+    "w1-good-evaluation-when-recorded": "not_exercised",
+    "w10-recorded-stays-recorded": "pass",
+    "w11-refusal-leaves-nothing": "pass",
+    "w12-no-request-on-lost-evidence": "not_exercised",
+    "w13-refused-is-recorded": "pass",
+    "w14-sent-is-recorded": "not_exercised",
+    "w15-a-part-is-not-enough": "not_exercised",
+    "w16-compared-with-what-runs": "not_exercised",
+    "w17-undoes-the-one-it-names": "not_exercised",
+    "w18-undoes-what-was-seen": "not_exercised",
+    "w2-every-way-has-the-same-rules": "not_exercised",
+    "w3-approved-policy": "not_exercised",
+    "w4-current-evidence-for-a-request": "not_exercised",
+    "w5-answered-is-recorded": "not_exercised",
+    "w6-unverifiable-never-passes": "not_exercised",
+    "w7-newer-result-counts": "not_exercised",
+    "w8-names-what-it-replaced": "not_exercised",
+    "w9-simulation-stays-apart": "not_exercised"
+   },
+   "run": 10
+  }
+ ],
+ "scenario": {
+  "file": "too-few-items.json",
+  "sha256": "6fa93bfb0e7d2fbad152aa29ee5939e1724dea746298952c0dde892666af5874"
+ },
+ "schema": "chronos-observation/1",
+ "system": {
+  "name": "intelligenceos",
+  "revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498"
+ },
+ "time_mapping": "one tick is one step of each program, and the programs are told that it lasts 0.1 s; nothing waits for time to pass, and no duration is measured",
+ "volatile": {
+  "host": "linux x86_64",
+  "python": "3.13.18"
+ }
+}

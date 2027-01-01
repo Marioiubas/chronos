@@ -1,0 +1,28 @@
+  nothing to see: clock-was-ahead: fault 1 10 ticks later
+  nothing to see: ledger-unreadable-for-long: fault 1 5 ticks later
+  nothing to see: ledger-unreadable-for-long: fault 1 30 ticks later
+  nothing to see: ledger-unreadable-for-long: fault 1 60 ticks later
+  nothing to see: ledger-unreadable-for-long: fault 1 over -60 ticks later
+  nothing to see: ledger-unreadable-for-long: fault 1 over -20 ticks later
+  nothing to see: ledger-unreadable-for-long: fault 1 over 20 ticks later
+  nothing to see: ledger-unreadable-for-long: fault 1 over 60 ticks later
+  nothing to see: ledger-unreadable: fault 1 5 ticks later
+  nothing to see: ledger-unreadable: fault 1 30 ticks later
+  nothing to see: ledger-unreadable: fault 1 60 ticks later
+  nothing to see: ledger-unreadable: fault 1 over -60 ticks later
+  nothing to see: ledger-unreadable: fault 1 over -20 ticks later
+  nothing to see: ledger-unreadable: fault 1 over 20 ticks later
+  nothing to see: ledger-unwritable: fault 1 5 ticks later
+  nothing to see: outcome-lost: fault 2 5 ticks later
+  nothing to see: outcome-lost: fault 2 over -60 ticks later
+  nothing to see: outcome-lost: fault 2 over 20 ticks later
+  nothing to see: outcome-lost: fault 2 over 60 ticks later
+    14 failures left out that it objects to
+  5889 failures put in that it objects to
+    19 misplaced faults that change nothing that can be seen
+    65 misplaced faults that did not strike, which the run says
+   216 misplaced faults that the witness objects to
+  5106 places that the witness confirms
+   342 records with another time that it objects to
+ 24448 wrong places that it objects to
+209ae9f: 0 missed

@@ -9,12 +9,20 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2027-01-01, a model of how IntelligenceOS decides)
+## Latest (2027-01-01, a harness for how IntelligenceOS decides)
+
+- **W2 of [ADR-0076](../05-decisions/0076-intelligenceos-control-campaign.md) is built, and its CI run is open** ([EXP-0115](../06-experiments/EXP-0115-intelligenceos-control-harness.md)). The harness is the draft pull request [IntelligenceOS#23](https://github.com/Marioiubas/intelligenceos/pull/23), at `675ed8e`. It stays a draft. Nothing allows a merge.
+- **All 68 scenarios are known results for W3.** 29 are in `rust/scenarios/intelos/`; 39 and `ways.json` are in `docs/06-experiments/data/exp-0115/`.
+- **First in W3: the models `intelos-control-209ae9f+m2` and `intelos-control-f9a021b+m2`.** The program takes the time of a record before it waits for its turn to write. The scenario is in `data/exp-0115/held-before-the-write/`. The models of W1 stay as recorded.
+- **What the harness cannot try is listed in its README.** W3 must not claim anything about it.
+- **Next, on the owner's word: W3.**
+
+## Before (2027-01-01, a model of how IntelligenceOS decides)
 
 - **W1 of [ADR-0076](../05-decisions/0076-intelligenceos-control-campaign.md) is done** ([EXP-0114](../06-experiments/EXP-0114-intelligenceos-control-model.md)): `intelos-control-209ae9f` and `intelos-control-f9a021b` in `rust/src/intelos/`, 18 checks, 29 scenarios in `rust/scenarios/intelos/`. **They stay as recorded;** a changed commit of IntelligenceOS gets a new name.
 - **IntelligenceOS's pull request 21 is merged** as `f9a021b`, on the owner's word. That word was for this merge only.
 - **Open at `f9a021b`:** `w1`, when the data or the age change between look and record; `w13` and `w18`, which its documents except. The maintainer decides about the first.
-- **Next, on the owner's word: W2,** the harness, as a draft pull request in IntelligenceOS in its own folder. To hold a program at a named read, a small preloaded library was enough. Release it at the moment that the scenario says, and give it its own clock.
+- **Next was W2,** the harness. To hold a program at a named read, a small preloaded library was enough. Release it at the moment that the scenario says, and give it its own clock.
 - **For `w6` and `w9` the reviewer must have written neither side,** since an agent of Chronos wrote the posture groups.
 
 ## Before (2026-12-31, the repair of IntelligenceOS)

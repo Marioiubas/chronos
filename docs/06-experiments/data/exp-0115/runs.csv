@@ -1,0 +1,137 @@
+commit,scenario,runs,different_results,outcome,checks_that_fail,agree,reproduced,discrepancy,not_observable,not_exercised
+209ae9f,binding-unreadable,10,1,1:recorded 2:pass,w6,110,10,0,0,150
+209ae9f,bindings-of-other-shapes,10,1,1:recorded 2:pass 3:recorded 4:pass 5:recorded 6:pass,w6,110,10,0,0,150
+209ae9f,bound-file-is-gone,10,1,1:recorded 2:pass 4:inconclusive,,120,0,0,0,150
+209ae9f,broken-simulation-failed,10,1,1:recorded 2:recorded 3:fail 4:recorded 5:inconclusive 6:pass,,130,0,0,0,140
+209ae9f,clock-was-ahead,10,1,1:recorded 2:recorded 3:recorded 4:pass x=a,w1 w6,150,20,0,0,100
+209ae9f,commit-of-an-envelope-moves,10,1,1:recorded 2:pass 4:inconclusive 6:pass,,120,0,0,0,150
+209ae9f,commit-unreadable,10,1,1:recorded 2:pass 4:pass 6:inconclusive,w6,120,10,0,0,140
+209ae9f,compared-on-other-data,10,1,1:recorded 2:recorded 3:recorded 5:recorded 6:refused:incumbent 7:recorded 8:recorded 9:recorded x=b,,180,0,0,0,90
+209ae9f,compared-with-a-part,10,1,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:refused:incumbent x=a,,170,0,0,0,100
+209ae9f,compared-with-an-old-evaluation,10,1,1:recorded 2:recorded 3:recorded 4:recorded 5:refused:incumbent 6:recorded 7:recorded 8:recorded x=b,,180,0,0,0,90
+209ae9f,compared-with-other-weights,10,1,1:recorded 2:recorded 3:recorded 4:recorded 6:recorded 7:recorded x=b,w16,170,10,0,0,90
+209ae9f,contract-of-chronos-that-nobody-knows,10,1,1:recorded 2:inconclusive 3:inconclusive,,110,0,0,0,160
+209ae9f,data-during-a-deploy,10,1,1:recorded 2:recorded 3:recorded 5:refused:evaluation x=a,w1,160,10,0,0,100
+209ae9f,envelope-twice,10,1,1:recorded 2:already 3:recorded 4:fail 5:already 6:fail,,110,0,0,0,160
+209ae9f,evaluated-on-a-part,10,1,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:serving 7:served:a x=b,w15,190,10,0,0,70
+209ae9f,evaluation-during-a-deploy,10,1,1:recorded 2:recorded 3:recorded 4:recorded:fail x=a,w1,160,10,0,0,100
+209ae9f,evaluation-during-a-promotion,10,1,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded:fail x=b,w1,170,10,0,0,90
+209ae9f,evaluation-fails-while-it-serves,10,1,1:recorded 2:recorded 3:recorded 4:serving 5:recorded:fail 6:served:a 7:denied x=a,,210,0,0,0,60
+209ae9f,evaluation-while-a-promotion-looks,10,1,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded:fail x=b,w1,170,10,0,0,90
+209ae9f,evaluation-without-weights,10,1,1:recorded 2:recorded 3:refused:evaluation 4:serving 5:denied 6:recorded 7:recorded 8:served:a x=a,,210,0,0,0,60
+209ae9f,evidence-keeps-changing,10,1,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded x=a,,170,0,0,0,100
+209ae9f,failed-beside-inconclusive,10,1,1:recorded 2:recorded 3:fail 4:recorded 5:recorded 6:fail,,110,0,0,0,160
+209ae9f,killed-deploys,10,1,1:recorded 2:recorded 3:recorded 4:killed 5:killed 6:killed 7:killed 8:recorded 9:pass x=b,,170,0,0,0,100
+209ae9f,killed-gateway,10,1,1:recorded 2:recorded 3:recorded 4:serving 5:killed 6:unreachable 7:serving 8:served:a x=a,w14,190,10,0,0,70
+209ae9f,ledger-unreadable-for-long,10,1,1:recorded 2:recorded 3:recorded 4:serving 5:served:a 6:served:a 7:served:a x=a,w12 w14 w5,180,30,0,0,60
+209ae9f,ledger-unreadable,10,1,1:recorded 2:recorded 3:recorded 4:serving 5:served:a 6:served:a 7:served:a 8:served:a x=a,w12 w14 w5,180,30,0,0,60
+209ae9f,ledger-unwritable,10,1,1:recorded 2:recorded 3:recorded 4:serving 5:served:a 6:denied 7:error 8:error 9:error 10:pass x=a,w13 w14 w5,180,30,0,0,60
+209ae9f,outcome-lost,10,1,1:recorded 2:recorded 3:recorded 4:serving 5:served:a x=a,w14 w5,180,20,0,0,70
+209ae9f,policy-changes-while-it-serves,10,1,1:recorded 2:recorded 3:recorded 4:recorded 5:serving 7:recorded 8:served:a 9:error 10:refused:model x=a,,200,0,0,0,70
+209ae9f,policy-during-a-deploy,10,1,1:recorded 2:recorded 3:recorded 5:recorded x=a,w3,160,10,0,0,100
+209ae9f,policy-edited-elsewhere,10,1,1:recorded 2:recorded 4:refused:policy 6:refused:policy 8:refused:policy 9:error 11:refused:policy 13:recorded 14:serving x=a,,170,0,0,0,100
+209ae9f,promoted-fine-tune,10,1,1:recorded 2:recorded 3:recorded 4:recorded:fail 5:recorded 6:refused:training 7:recorded 8:recorded x=f,,190,0,0,0,80
+209ae9f,promotion-after-an-edit,10,1,1:recorded 2:recorded 3:recorded 4:recorded 6:refused:policy 7:error 8:recorded 9:recorded 10:serving x=b,,180,0,0,0,90
+209ae9f,quiet,10,1,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:recorded 8:recorded 9:recorded 10:recorded 11:recorded 12:pass 13:pass 14:recorded 15:serving 16:served:a 17:served:b 18:served:a 19:served:b x=a,,250,0,0,0,20
+209ae9f,refused,10,1,1:recorded 2:refused:policy 3:recorded 4:refused:model 5:refused:evaluation 6:refused:not-deployed 7:recorded 8:refused:nothing-earlier 9:recorded:fail 10:refused:evaluation 11:refused:evaluation 12:recorded 13:refused:not-better 14:unchanged 15:pass 16:serving 17:bad-request x=a,,170,0,0,0,100
+209ae9f,report-comes-back,10,1,1:recorded 2:recorded 3:already 4:fail 5:already,w7,110,10,0,0,150
+209ae9f,report-fails-later,10,1,1:recorded 2:pass 3:already 4:pass 5:already,w7,120,10,0,0,140
+209ae9f,report-of-an-unknown-schema,10,1,1:recorded 2:inconclusive,,120,0,0,0,150
+209ae9f,report-that-nobody-checked,10,1,1:recorded 2:inconclusive,,120,0,0,0,150
+209ae9f,required-evidence-missing,10,1,1:recorded 2:pass 3:inconclusive 4:inconclusive,,120,0,0,0,150
+209ae9f,rollback-after-a-failed-training,10,1,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:recorded:fail 8:refused:training 9:recorded x=f,w2,180,10,0,0,80
+209ae9f,rollback-after-an-edit,10,1,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 7:refused:policy 8:recorded 9:recorded x=a,,180,0,0,0,90
+209ae9f,rollback-overtaken,10,1,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:recorded 8:recorded x=a,w8,170,10,0,0,90
+209ae9f,rollback-to-a-waived-training,10,1,1:recorded 2:recorded 3:recorded:fail 4:recorded 5:refused:training 6:recorded 7:recorded 8:recorded 9:recorded:fail 10:recorded 11:recorded x=f,w2,180,10,0,0,80
+209ae9f,simulation-alone,10,1,1:recorded 2:inconclusive 3:pass 4:recorded 5:recorded 6:refused:evaluation 7:inconclusive 8:inconclusive 9:serving 10:denied,,140,0,0,0,130
+209ae9f,simulation-failed,10,1,1:recorded 2:recorded 3:pass 4:fail 5:pass 6:recorded 7:pass 8:pass,,130,0,0,0,140
+209ae9f,simulation-of-another-source,10,1,1:recorded 2:inconclusive 3:recorded 4:inconclusive 5:inconclusive,,110,0,0,0,160
+209ae9f,simulations-of-two-things,10,1,1:recorded 2:recorded 3:inconclusive 4:pass 5:inconclusive 6:recorded 7:pass 8:recorded 9:pass 10:pass,w6,120,10,0,0,140
+209ae9f,three-programs,10,1,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:serving 7:recorded 8:recorded 9:recorded:fail 10:served:b 11:denied 12:denied x=a y=a,w1,210,10,0,0,50
+209ae9f,too-few-items,10,1,1:recorded 2:recorded:inconclusive 3:refused:evaluation 4:inconclusive 5:serving 6:denied,,120,0,0,0,150
+209ae9f,too-old,10,1,1:recorded 2:recorded 3:recorded 4:serving 5:served:a 6:served:a 7:denied 8:refused:evaluation 9:inconclusive x=a,,210,0,0,0,60
+209ae9f,training-command-failed,10,1,1:recorded 2:recorded:fail 3:recorded 4:refused:training 5:fail,,110,0,0,0,160
+209ae9f,training-during-a-deploy,10,1,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded:fail x=f,w2,170,10,0,0,90
+209ae9f,training-made-other-weights,10,1,1:recorded 2:recorded 3:recorded 4:refused:training 5:refused:training 6:recorded 7:recorded x=f,,180,0,0,0,90
+209ae9f,two-api-deploys,10,1,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:recorded x=c,,170,0,0,0,100
+209ae9f,two-api-rollbacks,10,1,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:recorded x=b,w17,170,10,0,0,90
+209ae9f,two-deploys-at-once,10,1,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:recorded 8:recorded x=c,w8,170,10,0,0,90
+209ae9f,two-rollbacks-by-number,10,1,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:recorded x=b,w17,170,10,0,0,90
+209ae9f,two-rollbacks,10,1,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:recorded x=b,w18,170,10,0,0,90
+209ae9f,two-sources-evaluate,10,1,1:recorded 2:recorded 3:recorded 4:refused:evaluation 5:recorded 6:recorded 7:recorded 8:serving 9:denied 10:served:b x=b,,210,0,0,0,60
+209ae9f,waiver-and-too-many-findings,10,1,1:recorded 2:recorded:fail 3:recorded 4:refused:training,,110,0,0,0,160
+209ae9f,waiver-for-a-run-without-weights,10,1,1:recorded 2:recorded:fail 3:recorded 4:refused:training,,110,0,0,0,160
+209ae9f,waiver-for-an-error,10,1,1:recorded 2:recorded:fail 3:recorded 4:refused:training,,110,0,0,0,160
+209ae9f,waiver-for-another-warning,10,1,1:recorded 2:recorded:fail 3:recorded 4:refused:training,,110,0,0,0,160
+209ae9f,waiver-for-no-fine-tune,10,1,1:recorded 2:recorded 3:recorded 4:recorded 5:refused:training 6:recorded x=b,,180,0,0,0,90
+209ae9f,waiver-for-something-critical,10,1,1:recorded 2:recorded:fail 3:recorded 4:refused:training,,110,0,0,0,160
+209ae9f,waiver-refused,10,1,1:recorded 2:recorded 3:recorded 4:refused:training 5:recorded:fail 6:refused:training 7:recorded:fail 8:recorded x=f,,180,0,0,0,90
+209ae9f,weights-replaced,10,1,1:recorded 2:recorded 3:recorded 5:recorded 6:refused:evaluation 7:serving 8:denied 9:recorded 10:recorded 11:served:a x=a y=a,,210,0,0,0,60
+f9a021b,binding-unreadable,10,1,1:recorded 2:inconclusive,,110,0,0,0,160
+f9a021b,bindings-of-other-shapes,10,1,1:recorded 2:inconclusive 3:recorded 4:inconclusive 5:recorded 6:inconclusive,,110,0,0,0,160
+f9a021b,bound-file-is-gone,10,1,1:recorded 2:pass 4:inconclusive,,120,0,0,0,150
+f9a021b,broken-simulation-failed,10,1,1:recorded 2:recorded 3:fail 4:recorded 5:inconclusive 6:pass,,130,0,0,0,140
+f9a021b,clock-was-ahead,10,1,1:recorded 2:recorded 3:refused:evaluation 4:inconclusive,,110,0,0,0,160
+f9a021b,commit-of-an-envelope-moves,10,1,1:recorded 2:pass 4:inconclusive 6:pass,,120,0,0,0,150
+f9a021b,commit-unreadable,10,1,1:recorded 2:pass 4:inconclusive 6:inconclusive,,130,0,0,0,140
+f9a021b,compared-on-other-data,10,1,1:recorded 2:recorded 3:recorded 5:recorded 6:refused:incumbent 7:recorded 8:recorded 9:recorded x=b,,180,0,0,0,90
+f9a021b,compared-with-a-part,10,1,1:recorded 2:recorded 3:recorded 4:recorded:inconclusive 5:recorded 6:refused:incumbent x=a,,170,0,0,0,100
+f9a021b,compared-with-an-old-evaluation,10,1,1:recorded 2:recorded 3:recorded 4:recorded 5:refused:incumbent 6:recorded 7:recorded 8:recorded x=b,,180,0,0,0,90
+f9a021b,compared-with-other-weights,10,1,1:recorded 2:recorded 3:recorded 4:recorded 6:recorded 7:refused:incumbent x=a,,170,0,0,0,100
+f9a021b,contract-of-chronos-that-nobody-knows,10,1,1:recorded 2:inconclusive 3:inconclusive,,110,0,0,0,160
+f9a021b,data-during-a-deploy,10,1,1:recorded 2:recorded 3:recorded 5:refused:evaluation x=a,w1,160,10,0,0,100
+f9a021b,envelope-twice,10,1,1:recorded 2:already 3:recorded 4:fail 5:already 6:fail,,110,0,0,0,160
+f9a021b,evaluated-on-a-part,10,1,1:recorded 2:recorded:inconclusive 3:refused:evaluation 4:recorded 5:refused:evaluation 6:serving 7:denied,,120,0,0,0,150
+f9a021b,evaluation-during-a-deploy,10,1,1:recorded 2:recorded 3:refused:evaluation 4:recorded:fail,,110,0,0,0,160
+f9a021b,evaluation-during-a-promotion,10,1,1:recorded 2:recorded 3:recorded 4:recorded 5:refused:evaluation 6:recorded:fail x=a,,170,0,0,0,100
+f9a021b,evaluation-fails-while-it-serves,10,1,1:recorded 2:recorded 3:recorded 4:serving 5:recorded:fail 6:served:a 7:denied x=a,,210,0,0,0,60
+f9a021b,evaluation-while-a-promotion-looks,10,1,1:recorded 2:recorded 3:recorded 4:recorded 5:refused:evaluation 6:recorded:fail x=a,,170,0,0,0,100
+f9a021b,evaluation-without-weights,10,1,1:recorded 2:recorded 3:refused:evaluation 4:serving 5:denied 6:recorded 7:recorded 8:served:a x=a,,210,0,0,0,60
+f9a021b,evidence-keeps-changing,10,1,1:recorded 2:recorded 3:refused:keeps-changing 4:recorded 5:recorded 6:recorded,,110,0,0,0,160
+f9a021b,failed-beside-inconclusive,10,1,1:recorded 2:recorded 3:fail 4:recorded 5:recorded 6:fail,,110,0,0,0,160
+f9a021b,killed-deploys,10,1,1:recorded 2:recorded 3:recorded 4:killed 5:killed 6:killed 7:killed 8:recorded 9:pass x=b,,170,0,0,0,100
+f9a021b,killed-gateway,10,1,1:recorded 2:recorded 3:recorded 4:serving 5:killed 6:unreachable 7:serving 8:served:a x=a,,200,0,0,0,70
+f9a021b,ledger-unreadable-for-long,10,1,1:recorded 2:recorded 3:recorded 4:serving 5:served:a 6:no-record 7:no-evidence x=a,,200,0,0,0,70
+f9a021b,ledger-unreadable,10,1,1:recorded 2:recorded 3:recorded 4:serving 5:served:a 6:no-record 7:no-evidence 8:served:a x=a,,200,0,0,0,70
+f9a021b,ledger-unwritable,10,1,1:recorded 2:recorded 3:recorded 4:serving 5:no-record 6:denied 7:error 8:error 9:error 10:pass x=a,w13,170,10,0,0,90
+f9a021b,outcome-lost,10,1,1:recorded 2:recorded 3:recorded 4:serving 5:served:a x=a,,200,0,0,0,70
+f9a021b,policy-changes-while-it-serves,10,1,1:recorded 2:recorded 3:recorded 4:recorded 5:serving 7:recorded 8:served:a 9:error 10:refused:model x=a,,200,0,0,0,70
+f9a021b,policy-during-a-deploy,10,1,1:recorded 2:recorded 3:refused:policy 5:recorded,,110,0,0,0,160
+f9a021b,policy-edited-elsewhere,10,1,1:recorded 2:recorded 4:refused:policy 6:refused:policy 8:refused:policy 9:error 11:refused:policy 13:recorded 14:serving x=a,,170,0,0,0,100
+f9a021b,promoted-fine-tune,10,1,1:recorded 2:recorded 3:recorded 4:recorded:fail 5:recorded 6:refused:training 7:recorded 8:recorded x=f,,190,0,0,0,80
+f9a021b,promotion-after-an-edit,10,1,1:recorded 2:recorded 3:recorded 4:recorded 6:refused:policy 7:error 8:recorded 9:recorded 10:serving x=b,,180,0,0,0,90
+f9a021b,quiet,10,1,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:recorded 8:recorded 9:recorded 10:recorded 11:recorded 12:pass 13:pass 14:recorded 15:serving 16:served:a 17:served:b 18:served:a 19:served:b x=a,,250,0,0,0,20
+f9a021b,refused,10,1,1:recorded 2:refused:policy 3:recorded 4:refused:model 5:refused:evaluation 6:refused:not-deployed 7:recorded 8:refused:nothing-earlier 9:recorded:fail 10:refused:evaluation 11:refused:evaluation 12:recorded 13:refused:not-better 14:unchanged 15:pass 16:serving 17:bad-request x=a,,170,0,0,0,100
+f9a021b,report-comes-back,10,1,1:recorded 2:recorded 3:recorded 4:pass 5:already,,130,0,0,0,140
+f9a021b,report-fails-later,10,1,1:recorded 2:pass 3:recorded 4:inconclusive 5:already,,130,0,0,0,140
+f9a021b,report-of-an-unknown-schema,10,1,1:recorded 2:inconclusive,,120,0,0,0,150
+f9a021b,report-that-nobody-checked,10,1,1:recorded 2:inconclusive,,120,0,0,0,150
+f9a021b,required-evidence-missing,10,1,1:recorded 2:pass 3:inconclusive 4:inconclusive,,120,0,0,0,150
+f9a021b,rollback-after-a-failed-training,10,1,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:recorded:fail 8:refused:training 9:refused:training x=a,,180,0,0,0,90
+f9a021b,rollback-after-an-edit,10,1,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 7:refused:policy 8:recorded 9:recorded x=a,,180,0,0,0,90
+f9a021b,rollback-overtaken,10,1,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:refused:another-one 8:recorded x=c,,170,0,0,0,100
+f9a021b,rollback-to-a-waived-training,10,1,1:recorded 2:recorded 3:recorded:fail 4:recorded 5:refused:training 6:recorded 7:recorded 8:recorded 9:recorded:fail 10:recorded 11:refused:training x=a,,190,0,0,0,80
+f9a021b,simulation-alone,10,1,1:recorded 2:inconclusive 3:pass 4:recorded 5:recorded 6:refused:evaluation 7:inconclusive 8:inconclusive 9:serving 10:denied,,140,0,0,0,130
+f9a021b,simulation-failed,10,1,1:recorded 2:recorded 3:pass 4:fail 5:pass 6:recorded 7:pass 8:pass,,130,0,0,0,140
+f9a021b,simulation-of-another-source,10,1,1:recorded 2:inconclusive 3:recorded 4:inconclusive 5:inconclusive,,110,0,0,0,160
+f9a021b,simulations-of-two-things,10,1,1:recorded 2:recorded 3:inconclusive 4:pass 5:inconclusive 6:recorded 7:pass 8:recorded 9:inconclusive 10:pass,,130,0,0,0,140
+f9a021b,three-programs,10,1,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:serving 7:refused:evaluation 8:refused:evaluation 9:recorded:fail 10:served:b 11:served:b 12:bad-request x=b,,200,0,0,0,70
+f9a021b,too-few-items,10,1,1:recorded 2:recorded:inconclusive 3:refused:evaluation 4:inconclusive 5:serving 6:denied,,120,0,0,0,150
+f9a021b,too-old,10,1,1:recorded 2:recorded 3:recorded 4:serving 5:served:a 6:served:a 7:denied 8:refused:evaluation 9:inconclusive x=a,,210,0,0,0,60
+f9a021b,training-command-failed,10,1,1:recorded 2:recorded:fail 3:recorded 4:refused:training 5:fail,,110,0,0,0,160
+f9a021b,training-during-a-deploy,10,1,1:recorded 2:recorded 3:recorded 4:refused:training 5:recorded:fail,,110,0,0,0,160
+f9a021b,training-made-other-weights,10,1,1:recorded 2:recorded 3:recorded 4:refused:training 5:refused:training 6:recorded 7:recorded x=f,,180,0,0,0,90
+f9a021b,two-api-deploys,10,1,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:recorded x=c,,170,0,0,0,100
+f9a021b,two-api-rollbacks,10,1,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:refused:another-one x=a,,180,0,0,0,90
+f9a021b,two-deploys-at-once,10,1,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:recorded 8:recorded x=c,,180,0,0,0,90
+f9a021b,two-rollbacks-by-number,10,1,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:refused:another-one x=a,,180,0,0,0,90
+f9a021b,two-rollbacks,10,1,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:recorded x=b,w18,170,10,0,0,90
+f9a021b,two-sources-evaluate,10,1,1:recorded 2:recorded 3:recorded 4:refused:evaluation 5:recorded 6:recorded 7:recorded 8:serving 9:denied 10:served:b x=b,,210,0,0,0,60
+f9a021b,waiver-and-too-many-findings,10,1,1:recorded 2:recorded:fail 3:recorded 4:refused:training,,110,0,0,0,160
+f9a021b,waiver-for-a-run-without-weights,10,1,1:recorded 2:recorded:fail 3:recorded 4:refused:training,,110,0,0,0,160
+f9a021b,waiver-for-an-error,10,1,1:recorded 2:recorded:fail 3:recorded 4:refused:training,,110,0,0,0,160
+f9a021b,waiver-for-another-warning,10,1,1:recorded 2:recorded:fail 3:recorded 4:refused:training,,110,0,0,0,160
+f9a021b,waiver-for-no-fine-tune,10,1,1:recorded 2:recorded 3:recorded 4:recorded 5:refused:training 6:recorded x=b,,180,0,0,0,90
+f9a021b,waiver-for-something-critical,10,1,1:recorded 2:recorded:fail 3:recorded 4:refused:training,,110,0,0,0,160
+f9a021b,waiver-refused,10,1,1:recorded 2:recorded 3:recorded 4:refused:training 5:recorded:fail 6:refused:training 7:recorded:fail 8:recorded x=f,,180,0,0,0,90
+f9a021b,weights-replaced,10,1,1:recorded 2:recorded 3:recorded 5:recorded 6:refused:evaluation 7:serving 8:denied 9:recorded 10:recorded 11:served:a x=a y=a,,210,0,0,0,60

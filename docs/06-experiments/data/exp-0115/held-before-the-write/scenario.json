@@ -1,0 +1,53 @@
+{
+ "schema": "chronos-scenario/1",
+ "name": "held-before-the-write",
+ "model": "intelos-control-209ae9f",
+ "scenario": "held-before-the-write",
+ "seed": 1,
+ "conditions": {
+  "jitter": 0,
+  "loss": 0
+ },
+ "cluster": {
+  "models": [
+   {
+    "name": "a"
+   }
+  ],
+  "max_age": 300
+ },
+ "horizon": 1000,
+ "workload": [
+  {
+   "at": 1,
+   "node": "n1",
+   "approve": {}
+  },
+  {
+   "at": 20,
+   "node": "n1",
+   "evaluate": {
+    "model": "a",
+    "result": "pass"
+   }
+  },
+  {
+   "at": 400,
+   "node": "n1",
+   "deploy": {
+    "model": "a"
+   }
+  }
+ ],
+ "faults": [
+  {
+   "at": 1,
+   "kind": "pause",
+   "command": 2,
+   "before": "append",
+   "number": 0,
+   "ticks": 200
+  }
+ ],
+ "description": "probe"
+}

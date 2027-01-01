@@ -1,0 +1,174 @@
+REVIEW OF harness/fault-schedule AND ITS WORKFLOW (last commit 2ce012d)
+This review was made by an AI agent that wrote neither the program, nor the harness, nor the model. It accepts nothing.
+
+All paths below without a leading slash are in harness/fault-schedule/ of the checkout, or, for s/, *.py and dmg*, in
+/tmp/claude-0/s/881417319849/scratchpad/rw2/own (called OWN). To run a scenario of mine (nothing of the checkout is changed):
+  cd OWN; ./go.sh f9a021b some-new-folder s/NAME.json        (or 209ae9f)
+go.sh deletes the output folder that it is given, inside OWN, before it runs. OWN/ios is a copy of the harness, unchanged.
+
+SUMMARY
+The mechanics are good. All 45 scenarios come out as known at both commits, also on a loaded machine, and all 68 copies behave as
+damaged.py says. I could not make the unchanged driver put a fault in a wrong place without the witness seeing it.
+What is not good enough is the coverage of w6 and w9, the vocabulary for simulations (it makes w1, w6 and w9 fail for a program
+that did nothing wrong), and a few sentences of the README. W2's condition "one damaged copy for each safeguard" is not met.
+
+================================================================================================================
+FINDINGS, BY WEIGHT
+================================================================================================================
+
+1. HIGH. Without the check of the pinned weights in deployments and requests, nothing is caught.
+   damaged.py:55 ("an evaluation of other weights is enough"); src/router.rs:295 of f9a021b.
+   That copy damages a function with two users: the router (deploy, rollback, requests) and promote. It is caught by one scenario,
+   compared-with-other-weights, and by w16, which is about promotions. If only the router's use is taken out
+   (`reasons.extend(other_weights(...))`), none of the 45 scenarios notices, although "the same pinned weights" is in the titles
+   of w1 and w4 and in THREAT_MODEL.md. It is the same for an evaluation that does not say which weights it measured.
+   See: OWN/own_copies2.py, copies 19 and 06; results OWN/dmg3.txt and OWN/dmg3/damaged.csv. Both are caught (w1, w4) only by my
+   scenarios s/weights-replaced.json and s/evaluation-without-weights.json. 06 was also run with the 45 alone: OWN/dmg1.txt.
+   Expected: a copy for each place where a safeguard is used, and a scenario that deploys and asks after the pin has changed.
+
+2. HIGH (w9). "A simulation never makes such a gate fail" has never been tried, and cannot be.
+   workspace.py:16 and 197-203; title in checks.py; README table.
+   The only valid simulation in the harness is one that passed; a failing one is refused ("the simulation that is at hand
+   passed"). So that half of w9 is only ever looked at with simulations that could not make a gate fail. A failing simulation that
+   failed the gate is the very fault for which the posture groups were made (POSTURE_GROUPS.md, "The problem"). A program that
+   counts failing simulations as operational is not caught by the 45 scenarios: OWN/own_copies.py copy 01, OWN/dmg1.txt.
+   The repository has a valid failing one: contracts/.../fixtures/valid/power-later-torn-scenario-envelope.json.
+   With it (OWN/ios-failing-sim, s/failing-sim-beside-good.json) the whole program passes and the damaged one fails w9. So the
+   check is right and lacks only its input.
+   Expected: a valid failing simulation in the vocabulary, a scenario, and the copy. Until then the README has to say so.
+
+3. HIGH (w6, w9). Other rules of the documents about evidence that is set aside or cannot be verified are in no copy and not in
+   the README's list "No copy covers these safeguards". The 45 scenarios catch none of these copies (OWN/dmg1.txt):
+     02 a broken claim to be a simulation is put into the simulation group, which hides its failure (POSTURE_GROUPS "Fail closed")
+     03 a subject `simulation:` of another source is no claim any more (same place)
+     04 a bound file that is gone counts as unchanged (INTEGRATION_SPEC 5)
+     05 the commit that an envelope is bound to is never looked at (same; only CodeProof's own commit is tried)
+     08 a CodeProof report of an unknown schema passes
+     09 a CodeProof report that nobody checked passes (INTEGRATION_SPEC 3, rule 2)
+     10 too few samples are enough
+     12 a waiver for another detector is enough
+     13 an error can be waived like a warning
+     14 reading the same envelope twice is an error
+     15 a fail beside an inconclusive one becomes inconclusive
+   02, 03, 05, 14 and 15 can be said in today's format and are caught by s/broken-sim-beside-good, s/sim-subject-of-another-source,
+   s/named-commit-moves, s/envelope-twice and s/fail-beside-inconclusive (OWN/dmg3.txt). The others need new words.
+   (13 may be meant by "the reasons of a failed training other than its exit status". The rest is not.)
+   Expected: copies, or lines in the README's list. ADR-0076 asks W2 to name every safeguard that no copy covers.
+
+4. HIGH (w1, w6, w9). The workspace drops words about simulations, and the checks believe them. The result is a false alarm.
+   workspace.py:197 (only "valid" does anything), 209-215; checks.py:76 and 349-350; scenario.py checks names but no values.
+   a) "simulation": "false" on a record of another source and subject changes nothing in the file that is ingested. The program
+      rightly takes it as plain evidence, and the checks say that it "claims to be a simulation and is none".
+      s/sim-label-only.json: w6 and w9 fail. s/sim-label-on-an-evaluation.json: w1, w6 and w9 fail.
+      The model takes the word as a real claim and predicts a refusal, so here harness and model describe different runs.
+   b) "simulation": "valid" ignores source, subject and binding and always gives the same fixture.
+      s/sim-bound.json: "binding": "wrong" is dropped, the gate passes, w6 fails. The model predicts inconclusive.
+      s/sim-other-subject.json and s/sim-two-subjects.json: the gate is inconclusive, and the model predicts pass.
+   In W3 and W4 these would look like discoveries about IntelligenceOS.
+   Compare: `python3 cmp.py RUNFOLDER pred2` (predictions are in OWN/pred and OWN/pred2).
+   Expected: write what the scenario says, or refuse it.
+
+5. MEDIUM. "So is everything else that scenario.py does not know [refused]" is not true. Nor is scenario.py:1, "it never leaves
+   something out".
+   - `waive` with `via: api` is dropped (machine.py:582). s/waive-over-api.json: refused, without a word that the waiver was never
+     sent. w2 (checks.py:422) would even count it as given. The model refuses the scenario: "The control API takes no waiver".
+   - `"via": "API"` runs the command line instead. s/bad-word.json. The model refuses it.
+   - `names` without `saw` asks to undo #0. s/names-nothing-seen.json. The model refuses it.
+   - `names` is dropped at 209ae9f (workspace.py:186), and w17 then fails for a name that the program was never given. A scenario's
+     description says this; the README and the check do not.
+   - Values that were not foreseen, and two envelopes with one id, are taken as well. The model refuses them.
+
+6. MEDIUM. The fault "unreadable" is harder than a failing disk, and w12's failure at 209ae9f depends on that.
+   points.c:107-108. While the ledger is unreadable, the library makes SQLite forget its pages before each statement. Without this
+   one call the gateway goes on from its own memory and refreshes its evidence, and w12 no longer fails at 209ae9f in either of the
+   two scenarios where it is known to fail. At f9a021b request 7 of ledger-unreadable ends as `no-record` and not `no-evidence`.
+   See: OWN/points-keeps-cache.c; runs OWN/cache1 (f9a021b) and OWN/cache2 (209ae9f). There the witness objects, as it should;
+   what the checks say without it is in cache2/runs/*/1/found.txt.
+   It is a fair way to make the fault certain, but it is help for the fault, and only a comment in C says so.
+   "Unreadable" also makes every write fail (points.c:224), and that is said nowhere.
+   Expected: both in the README, and w12 at 209ae9f reported with this condition.
+
+7. MEDIUM. The README describes the disk fault wrongly (line 65): "the kernel refuses the lock that SQLite asks for".
+   No lock is refused and the kernel refuses nothing. fcntl is passed on. points.c:223-246 lets pread fail with EIO and pwrite with
+   ENOSPC. ENOSPC is a full disk, and line 94 lists "a full disk" among what the harness cannot see.
+
+8. MEDIUM (w6). For a gate, "outdated" means outdated at every moment since the command began. checks.py:249 and 351.
+   s/gate-held-until-too-old.json: max_age is 100 ticks, and the gate is held for 500 just before it reads the evidence. It says
+   pass on evidence that is more than 500 ticks old at the reading, and w6 passes, at both commits. The model agrees. The program
+   takes the time before it reads. This may be acceptable, but neither the title nor the README says so. (For a deployment w1 would
+   see it.)
+
+9. MEDIUM. The witness has a blind spot at `check-inputs`. witness.py:112, 168, 170.
+   For this step it does not ask whether the program is already about to use the ledger again. I changed the driver in a copy
+   (OWN/ios-shifted) so that it puts this fault one read later, just before `SELECT * FROM records WHERE seq = N`.
+   s/held-at-check-inputs.json and s/killed-at-check-inputs.json: the witness confirms both. When the evidence binds a file it objects.
+   `harness.py check` over seven of the 45 scenarios does notice this driver (24 missed, OWN/chk2.txt), and the unchanged driver is
+   right at this place. So no result is wrong today, but "the witness would have said so" does not hold here.
+
+10. MEDIUM. The gateway cannot be held at a write while another request comes. machine.py:671, 355-376.
+   s/two-requests-one-held.json: inconclusive, "command 7 waits for another one in the gateway". The ledger is behind one lock.
+   Also, to tell the two writes apart the driver sends the gateway an additional POST /v1/route, and only if a fault names a write of
+   that request. If the evidence is due for a refresh just then, both wait for each other until the 30 s are over:
+   s/held-write-51.json and -52 are inconclusive; -50 and -53 are fine. So the harness does something that depends on where a fault
+   is, and it is honest about it only as "the gateway does not explain its choice". The README mentions neither.
+
+11. MEDIUM. `run` stays green for a scenario that known.json does not have. harness.py:137-141, 150.
+   Each run is then compared with itself. s/sim-label-only.json with --known: fails w6 and w9, "1 not known", exit 0. Three runs that
+   differ from each other would be green as well (read, not run). known.json is found by name, and holds no digest of the scenario.
+   Expected in CI: an unknown scenario is an error.
+
+12. LOW. README line 123 calls the whole of w13 a question: "at that commit no document promises them". That is too wide.
+   THREAT_MODEL.md line 17 says at both commits that "the refusal is audited", and ADR-0076 marks w5, of which w13 is a part, as
+   promised, except for a ledger that cannot be written. The only known failure of w13 (ledger-unwritable) is that exception, so
+   to ask about that failure is right. A missing record with a healthy ledger would be a broken promise, not a question.
+   Related: w6 fails at 209ae9f in clock-was-ahead, commit-unreadable and binding-unreadable. The general rule is promised there
+   (ADR-0076 names README.md), but I found none of these three cases in docs/ of that commit. The README could say so.
+
+13. LOW. What a request's record says is checked by nothing. checks.py:447, 481.
+   w5 and w14 ask for any record of the command. Copies 16 (the decision names another model), 17 (the outcome has another
+   request_id) and 18 (no data class) of own_copies2.py are not caught (OWN/dmg3.txt), and are not in the list of gaps.
+   THREAT_MODEL.md promises class, task, model, location, and the same request_id.
+
+14. LOW. Speed can make a run inconclusive. machine.py:392-410: a program counts as waiting if it is quiet for about 30 ms.
+   s/two-api-and-git.json with a `git` that takes 0.3 s (PATH=OWN/slow:$PATH): "command 5 waits for another one in the api". With
+   16 busy processes and the normal git, 60 of 60 runs were right. No scenario of the 45 has such a wait. I saw no wrong result,
+   only inconclusive.
+
+15. LOW. Not every log is the same each time. In two-api-deploys and two-api-rollbacks the order of the first point of the second
+   command and the answer to the first changes (29:11 and 24:16 in 40 runs; `python3 difflogs.py quiet1`). Outcomes and checks are
+   always the same. "So one thread runs at a time" and machine.py's "the order of everything is the same each time" are a little
+   too strong.
+
+16. LOW. Workflow and files.
+   - workspace.py:16 reads the simulation from contracts/ of the checkout and not of the pinned commit, and the workflow's `paths`
+     do not have contracts/. A change there can change results at pinned commits without a run.
+   - "Rust as in ci.yml": ci.yml takes `stable`; the workflow pins 1.97.0.
+   - damaged.py keeps every workspace: about 0.75 GB beside the build. Nothing says that it needs this.
+
+================================================================================================================
+WHAT HELD
+================================================================================================================
+Ran:
+- All 45 scenarios at both commits: 0 differ. Eight runs each at f9a021b with 12 busy processes: 360 runs, 0 differ.
+- damaged.py whole: "0 copies are not as they should be". 47 are caught by a check, 17 by the comparison, 4 are missed as listed.
+  No copy is caught only by an inconclusive run. None that is caught looked trivial or equivalent to me; the one caught for
+  another reason than its name is finding 1. OWN/dmg2.txt, OWN/dmg2/damaged.csv.
+- `harness.py check` on seven scenarios of mine: 2206 wrong places, and the witness objected to each; 436 right ones confirmed.
+  6 "missed" are all finding 10. I did not run `check` over all 45 with the unchanged driver.
+- Faults beside a running and after a killed gateway, with the log file of SQLite left behind, and two faults at one place (the
+  second does not strike, and faults_that_struck says so): placed rightly.
+- w6 and w9 judged rightly: simulations alone, a broken claim beside good evidence, a simulation that is too old beside good
+  evidence, trainings that warned or failed in gates, a commit that moves, missing sources.
+- README facts: 18 titles equal checks.py, 68 copies, 45 scenarios, 29 identical to files in Chronos and 16 not, and the table of
+  what fails at each commit.
+Read only:
+- Workflow: contents: read, credentials not kept, no secrets used, actions pinned by digest (I did not compare the digests with
+  their tags, because that needs the network). Uploaded logs hold only made-up tokens ("command-2", "harness-token-of-no-value").
+  It goes red on a difference, on an inconclusive run, on a miss of `check`, and on a copy that is not as listed; not on finding 11.
+- Harm: it listens only on 127.x addresses, kills only what it started, deletes only its own run folders, refuses an output folder
+  that exists, and gives the programs a small environment of their own. After my runs the checkout was unchanged.
+- The stand-in server and the files never see a fault. The exceptions in the driver are findings 6 and 10.
+Not shown: that the predictions for the 16 new scenarios were made before they ran. Nothing in the folder can show it.
+
+LIMITS OF THIS REVIEW: one machine. My damaged copies are debug builds, as in damaged.py. One command of mine with a clean-up in
+it was refused by a safety check; I ran the test without the clean-up, and nothing is missing because of it.

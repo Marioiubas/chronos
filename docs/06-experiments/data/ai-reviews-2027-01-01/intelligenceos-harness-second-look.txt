@@ -1,0 +1,168 @@
+This review was made by an AI agent that wrote neither the program, nor the harness, nor the model. It accepts nothing.
+SECOND REVIEW OF harness/fault-schedule (last commit 4c27e6e; the change is 2ce012d..4c27e6e)
+
+Paths without a leading slash are in harness/fault-schedule/ of the checkout, or, for s/, t/, k/, *.py, *.sh and dmg*, in
+/tmp/claude-0/s/881417319849/scratchpad/rw2/own (called OWN). To run a scenario of mine with an unchanged copy of the new harness:
+  cd OWN; ./go2.sh f9a021b some-new-folder t/s/NAME.json        (or 209ae9f; the folder must not be there yet)
+"src/..." is the source of f9a021b.
+
+SUMMARY
+All 16 findings are answered, except that number 5 is answered only in part, and number 3 in the sense of its ten examples only.
+The change is good: 61 scenarios as known at both commits, 85 copies as damaged.py says, each new copy caught for the reason in
+its name, and the witness objects to every shifted driver that I made. The new mistakes are in how scenarios are read (part B).
+None of them touches the 61 scenarios. W2's condition "a copy for each safeguard, or named as not covered" is still not met:
+part C has 25 copies of mine that no scenario notices, for safeguards that are in neither list.
+
+================================================================================================================
+A. THE 16 FINDINGS
+================================================================================================================
+ 1 pinned weights in deployments and requests   ANSWERED. Two copies; w1 and w4 fail in weights-replaced, evaluation-without-weights.
+ 2 a valid simulation that failed               ANSWERED. simulation-failed; the copy fails w9.
+ 3 ten safeguards about evidence                ANSWERED for the ten: each has a copy. Others are still missing: part C.
+ 4 the workspace drops words about simulations  ANSWERED. They are written now, or refused. My scenarios s/sim-*.json end as the
+                                                model says at both commits.
+ 5 what scenario.py does not refuse             PARTLY. Every example I gave is refused, and 45 of 45 scenarios of mine are taken or
+                                                refused as by the model. The new, wider sentence of the README is not true: B1-B4.
+ 6 "unreadable" is harder than a bad disk       ANSWERED, in the README.
+ 7 the sentence about locks                     ANSWERED.
+ 8 what "outdated" means for a gate             ANSWERED, in the README.
+ 9 the witness at check-inputs                  ANSWERED. I moved the driver's place to just before the next statement, just after the
+                                                next read, and just after the read before. All 9 runs are inconclusive because of the
+                                                witness (OWN/sh1.txt, sh2.txt, sh3.txt; drivers in OWN/ios2s1..3).
+10 the gateway held at a write                  ANSWERED as a limit. s/held-write-51, -52 and two-requests-one-held are still
+                                                inconclusive, never wrong. The README says so.
+11 an unknown scenario was green                ANSWERED. Unknown name, or known name with one number changed: exit 2. See B5 for ways.
+12 w13 called a question as a whole             ANSWERED.
+13 what a request's record says                 ANSWERED: listed as not covered.
+14 speed                                        ANSWERED, in the README.
+15 order in the logs                            ANSWERED, in the README.
+16 workflow and files                           ANSWERED. Simulations come from the pinned commit, and the versions and space are stated.
+
+================================================================================================================
+B. NEW OR REMAINING MISTAKES, BY WEIGHT
+================================================================================================================
+
+B1. MEDIUM. The name of a scenario is not checked, and is used as a path. scenario.py:129, 134; harness.py:141, 143.
+   A scenario whose name is "../../../escaped/x" makes a folder and a file outside --out. The model refuses such a name ("lowercase
+   words joined by hyphens"). I ran it deep inside OWN: the files were in t/deep/escaped, the output was to be t/deep/er/out.
+   (I removed them.) A name that is a list or an object ends in a Python error, a number is taken.
+   See: t/s/.._.._.._escaped_x.json with an --out that has three harmless folders above it.
+   Expected: refuse what the model refuses, before anything is written. I missed this in the first review.
+
+B2. MEDIUM. README lines 84-85 ("every field and every value that scenario.py does not know, and every combination that the model
+   refuses") is not true. OWN/fuzz.py changes one value in one of the 61 scenarios and asks both. Of 2500: both refuse 1754, both
+   take 317, the harness takes what the model refuses about 130, the harness ends with a Python error 292 (the model refuses all those),
+   and the harness refuses what the model takes 6 (ways.json, or a fault without "number").
+   Taken by the harness and refused by the model:
+     "at": 0; a command without "node"; no "conditions", or without loss or jitter; loss false or []; "faults" or "workload" as {};
+     a seed or a "scenario" of any kind; "until" after the horizon; a requirement with a tab in it; at 209ae9f, a fault before
+     `read-newest`, a step that this version does not have (the fault never strikes and the run is green: t/s/step-that-is-not-there).
+   "until" after the horizon is the one that misleads: the witness then objects ("there from [900] instead of [900, 4000]"), which
+   reads like an error of the driver. See t/s/until-after-the-end.json.
+   A Python error ends with 1, as a difference does, and not with 2, as a refusal does.
+   Expected: check the types and these values, or a narrower sentence.
+
+B3. MEDIUM. A scenario without "horizon" means something else to the harness than to the model. scenario.py:134 has 1000, the
+   model's default is 5000. t/s/no-horizon.json (gate at 1500) is refused here and predicted there. t/s/no-horizon-pause.json
+   (held for 2000 ticks) ends here with the gate still running, and is predicted to pass. Expected: 5000, or a horizon is demanded.
+
+B4. MEDIUM. Scenarios that both take, and for which the model is told something that is not so. No scenario of the 61 does this.
+   a) Training a model that has no "base": predicted as recorded; here KeyError 'base', inconclusive (workspace.py:182).
+      t/s/train-without-base.json. Both commits. Expected: refuse.
+   b) A subject such as `simulation:a:b`, with "simulation": "valid": the contract does not allow the name, so the envelope is not
+      valid. Predicted pass, real inconclusive. scenario.py:27 `subject`. t/s/odd-simulation-name.json. Both commits.
+   c) A broken and then a valid simulation of one subject: the broken one is written with kind "check", the valid one with
+      "simulation_run", so the second does not replace the first. Predicted: 4 inconclusive, 5 pass. Real: fail, fail.
+      workspace.py:224, 246. t/s/broken-then-good-simulation.json. Both commits.
+      Expected: the same kind for a claim that is false, or refuse the two together.
+   d) The same report once with `pass` and once with `fail`: for the model one file, here two. At 209ae9f predicted "already" and
+      w7 fails, real "recorded" and w7 holds. t/s/same-report-other-verdict.json. (pass and then inconclusive is right: that is the
+      check of the report, which report-fails-later uses.)
+   e) max_age within a few ticks of the age: the ledger writes whole seconds (a tick is a tenth of one). With max_age 60, ages from
+      58 on are too old here; 59 to 63 are predicted to pass. t/s/age-*.json. Worth a sentence in the README.
+
+B5. LOW. ways.json belongs to a scenario only by its name, and the digest in known.json does not cover it. scenario.py:186-197.
+   Another scenario that bears the name of one in ways.json gets its way. If it has fewer commands, it ends with IndexError instead
+   of a refusal (k/waiver-for-an-error.json). If ways.json changes, `--known` says nothing about it; only a changed outcome would.
+   Expected: the digest of the scenario in ways.json too, or the ways' digest in known.json.
+
+B6. LOW. `a-file-of-it` is not the same as "bound to a commit" when the repository cannot be read. workspace.py:133-139, 237.
+   The file is still there, so the program rightly says pass; the model says inconclusive at f9a021b, and w6 accuses the program
+   ("#1 is about a commit that cannot be checked"). t/s/file-and-unreadable.json with the way that OWN/ios2w/.../ways.json gives
+   it. A false alarm, possible and not in use. Expected: read_ways refuses it if the project becomes unreadable.
+
+ANSWER to "is what the model was told still true at both commits?": for the 7 scenarios in ways.json, yes, by reading and by running
+them. Beyond them I gave ways at random to 218 generated scenarios (115 at f9a021b, 103 at 209ae9f); the only 2 that
+differ do so because of B4d.
+
+================================================================================================================
+C. SAFEGUARDS OF f9a021b THAT ARE IN NEITHER LIST
+================================================================================================================
+The first part was RUN: OWN/own_copies3.py, 33 copies, with all 61 scenarios; results in OWN/dmg5.txt and OWN/dmg5/damaged.csv. Eight
+were noticed (3, 4, 5, 7, 10, 21, 26, 27: they need a copy only if you want one, and 5 and 27 are noticed by the comparison alone).
+The other 25 were not. "(n)" is the number of the copy. By weight:
+
+Which configuration is approved, and which models may serve
+ - (20) The approval covers providers, tasks, policy and gateway, not only the models. src/policy.rs:34. Every scenario edits only the
+   models. So nothing would notice a program in which the classes of data, the locations or `require_evaluation` can be changed
+   without an approval. This is the one I would add first.
+ - (30) An unknown field in the configuration is refused, so that a rule with a typing error is not simply absent. src/spec.rs:166.
+ - (13) The pinned digest of a dataset (`dataset_sha256`): "an evaluation set cannot change silently". src/eval.rs:43. For eval, train,
+   promote.
+ - (32) A dataset without items. src/eval.rs:88.
+Training runs and waivers
+ - (6) A training command that fails makes the run fail. src/train.rs:92. `"result": "fail"` comes only from findings.
+ - (17) Only NeuralSurgeon's warnings can be waived, not a run with other problems. src/control.rs, `ok_run`, second half.
+ - (16) A `critical` finding is an error. (18) A waiver that matches nothing is refused. (19) So is a waiver for a promotion of a model
+   that is no fine-tune. src/control.rs, `lineage`.
+ - (8, 9) A NeuralSurgeon run that was never analysed, or has an unknown format, is inconclusive. src/adapters/neuralsurgeon.rs. Read
+   only, the same place: a run that is still running or has an unknown status. Your list has only "stopped before its end".
+ - (25) A training run is bound to its data. src/train.rs:142.
+Evidence
+ - (1, 2) A binding of another shape: `binds` that is no object, `binds.files` that is none, a digest that is no text. src/posture.rs.
+   "a binding that cannot be checked is passed over" damages all of them at once and is caught through `binds.git` alone.
+ - (24) A contract `chronos.*` that nobody knows, named by another source, is a claim all the same. src/contracts.rs, `claims_unknown`.
+ - (11, 12) The approved configuration and the key (with --require-signature) are given to CodeProof's check. src/adapters/codeproof.rs,
+   `run_check_proof`. "policies with signatures and keys" in your list is another thing. Here the stand-in for codeproof would have to
+   look at its arguments. Read only: a file without verdict or proof_hash is refused.
+The control API
+ - (14) An unknown field of a deployment is refused, for instance a waiver, which the API does not take. src/api.rs:391.
+ - (15) A body of a rollback that is not understood is refused, and does not become "undo the newest". src/api.rs, `rollback`.
+Requests
+ - (23) A record never holds the content of a request. src/gateway.rs, `audit_detail`; docs/THREAT_MODEL.md. Your line on what a
+   record says does not name this, and it is a promise about what must NOT be there.
+ - (22) A record that was there already does not count as written. src/gateway.rs, `audit`.
+ - (29) An unknown task is an error. src/router.rs. Read only: so are an unknown class and an unknown model.
+ - Read only: the client's own credentials are not passed on to the model server.
+Deployments
+ - (28) A rollback goes back to the last OTHER model, and is refused if there is none. src/control.rs, `rollback_once`.
+ - (31) A deployment of the same model for another task is a new one. src/control.rs. Read only, likewise `earlier_waiver`'s task.
+   With the one task of the workspace neither can be tried.
+ - Read only: a promotion is refused if the alias is not deployed or the model in use has no evaluation.
+Not a safeguard by itself: (33) leaving out `info` in the newest verdicts. Here it changes nothing that can be seen.
+
+What to do: most need one line in the README's list. Worth a scenario: 20, 6, 17, 13, 14/15, 23.
+
+================================================================================================================
+D. WHAT I TRIED THAT HELD
+================================================================================================================
+RUN
+ - All 61 scenarios twice at both commits with --known: nothing differs. At f9a021b w1, w13, w18 fail in one scenario each. At
+   209ae9f all fail somewhere but w4, w9, w10, w11, and w6 in just the three cases that the README names (two of four scenarios are
+   the same case, a binding that nobody can read).
+ - damaged.py, all 85 copies: "0 copies are not as they should be"; 62 by a check, 19 by the comparison, 4 known misses. Each of the
+   copies that are new is caught by the scenario made for it and, but for two, by the check that one would expect.
+   The two (fail hidden by inconclusive; an envelope read again is an error) are caught by the comparison.
+ - 2060 generated scenarios without faults (OWN/gen.py, batch.sh), at both commits, against the model: 60 to try the generator, then
+   600 with everything allowed (12 differ, all because of B4c, B4d, B4e), and then those without these three: 700 without ways, none
+   differs, and 700 of which 218 have ways, 2 differ (B4d). The first 60 showed B4a.
+ - My 45 scenarios: taken or refused as by the model. Those taken (37 and 26) end as predicted, except the three of finding 10.
+ - harness.py check at f9a021b for 8 of the new scenarios and one of mine: 0 missed. Not for all 61.
+ - 29 scenarios are byte for byte those of Chronos, 32 are not there, and all digests in known.json are right.
+ - The made simulations: the two examples are the files of the pinned commit, and valid ones with pass, fail and inconclusive are
+   taken as simulations at both commits.
+ONLY READ
+ - The rest of the diff, the workflow (I did not run it on a server), all of the source named in the question, and the model's reader.
+NOT TRIED
+ - damaged.py with my generated scenarios, another machine, and generated scenarios with faults.
+The checkout, the builds and /home/user/chronos are unchanged, and nothing was pushed or sent.
