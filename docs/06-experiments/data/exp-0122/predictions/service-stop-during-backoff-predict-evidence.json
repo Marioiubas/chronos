@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "service-stop-during-backoff",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "service-stop-during-backoff.json",
+      "bytes": 865,
+      "sha256": "c5fa987271021f6ec31fe235e0c4b641327e9791bbc13db18232a69bf2af7807",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"service-stop-during-backoff\",\n  \"model\": \"computemesh-1.7.0\",\n  \"scenario\": \"restart-bound-gap\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"workers\": 1, \"slots\": 2},\n  \"horizon\": 400,\n  \"workload\": [\n    {\"at\": 5, \"service\": {\"replicas\": 1}},\n    {\"at\": 60, \"exit\": {\"job\": 1, \"slot\": 0}},\n    {\"at\": 120, \"exit\": {\"job\": 1, \"slot\": 0}},\n    {\"at\": 180, \"exit\": {\"job\": 1, \"slot\": 0}},\n    {\"at\": 184, \"cancel\": 1}\n  ],\n  \"description\": \"ADR-0062, the gap rc.9 documents: one replica exits three times, and the service is stopped 1 s after the third exit, inside its 4 s backoff. The third restart was counted when it became due and never started, so restarts equals starts (3 and 3). Real counterpart (rc.9 harness): kill -9 of each replica process, then cmesh service stop at tick 184.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed"
+  },
+  "identity_sha256": "3b47b87bd044a385906dc20c5bba013ba70c818963bcf4c1d43dd543d2e506b9",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "service-stop-during-backoff-prediction.json",
+        "kind": "prediction",
+        "sha256": "11efe0a92ae3b70ef3b4a04caead21be5928461f126352c5d6587880c5014481",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "83fcf5c7993d4bf93295584617612742c07c521a8c5e757e722e43975bbc43ba",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "157b47bd24deb8a54e9b0732ee0edba852cb8648",
+    "tree": "clean",
+    "sources": "17f8f5bfb4463fd1c2a45ef8a8a90b86901e0e0c08bdad34bb1f6900f9f54978",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "service-stop-during-backoff-prediction.json",
+      "bytes": 6467,
+      "sha256": "11efe0a92ae3b70ef3b4a04caead21be5928461f126352c5d6587880c5014481"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "6fef158c6a4315bff29c377b2e48bca008479c90396e3f482df3af60b68ba2c2",
+    "execution_sha256": "25f316ffc91382a02504915c90965d75a1fc6b6ce839687cf3915070898e8160",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "service-stop-not-saved-short-hold",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "service-stop-not-saved-short-hold.json",
+      "bytes": 1049,
+      "sha256": "cd66c4a25e0ee0f776aa3c6eaebf868448ca1455a24bef3bd3bd9a68c5437cf7",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"service-stop-not-saved-short-hold\",\n  \"model\": \"computemesh-1.7.0\",\n  \"scenario\": \"stop-whose-commit-fails-and-whose-end-is-saved-at-once\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"workers\": 1, \"slots\": 2},\n  \"horizon\": 400,\n  \"workload\": [\n    {\"at\": 5, \"service\": {\"replicas\": 1, \"health\": {\"interval\": 1, \"threshold\": 3, \"start_period\": 2}}},\n    {\"at\": 60, \"cancel\": 1}\n  ],\n  \"faults\": [\n    {\"at\": 50, \"kind\": \"commit-hold\"},\n    {\"at\": 86, \"kind\": \"commit-release\"},\n    {\"at\": 140, \"kind\": \"crash\", \"node\": \"n1\"},\n    {\"at\": 150, \"kind\": \"recover\", \"node\": \"n1\"}\n  ],\n  \"description\": \"ADR-0078, finding C1-1 under its repair: as service-stop-not-saved, but the disk is released 1.25 s after the stop was told to have failed. The end of the replica waits for the disk within its first attempt and is saved, so nothing is tried again. The coordinator is killed at t=140 and restarted at t=150: the stop is gone, and the replica runs again and counts one restart.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed"
+  },
+  "identity_sha256": "2e12c69617c1dadef12a11dfc7ce429be613f9d669f199f5fd55f16b608f8637",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "service-stop-not-saved-short-hold-prediction.json",
+        "kind": "prediction",
+        "sha256": "c778d0bd997caa93c04ee7b7ebd63173a218621da1315212cca9c37818dccc19",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "2c85db6f5461f20d9699e82c44319c3f2864720b12f89b0151b0fd3cc491b542",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "157b47bd24deb8a54e9b0732ee0edba852cb8648",
+    "tree": "clean",
+    "sources": "17f8f5bfb4463fd1c2a45ef8a8a90b86901e0e0c08bdad34bb1f6900f9f54978",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "service-stop-not-saved-short-hold-prediction.json",
+      "bytes": 6479,
+      "sha256": "c778d0bd997caa93c04ee7b7ebd63173a218621da1315212cca9c37818dccc19"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "6fef158c6a4315bff29c377b2e48bca008479c90396e3f482df3af60b68ba2c2",
+    "execution_sha256": "52f868ee3e67baeda63d7bc91f5fca62ed2b3bf0b3e8d4f1e2dc96b3f28aee01",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

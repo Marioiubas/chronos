@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "service-two-replicas-backoff",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "service-two-replicas-backoff.json",
+      "bytes": 981,
+      "sha256": "744163c8b8a3857ff6ad36873ebbab0e1dce216e571d63b5994d287abbb9b418",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"service-two-replicas-backoff\",\n  \"model\": \"computemesh-1.7.0\",\n  \"scenario\": \"restart-bound-gap-per-replica\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"workers\": 1, \"slots\": 2},\n  \"horizon\": 400,\n  \"workload\": [\n    {\"at\": 5, \"service\": {\"replicas\": 2}},\n    {\"at\": 60, \"exit\": {\"job\": 1, \"slot\": 0}},\n    {\"at\": 60, \"exit\": {\"job\": 1, \"slot\": 1}},\n    {\"at\": 120, \"exit\": {\"job\": 1, \"slot\": 0}},\n    {\"at\": 120, \"exit\": {\"job\": 1, \"slot\": 1}},\n    {\"at\": 180, \"exit\": {\"job\": 1, \"slot\": 0}},\n    {\"at\": 180, \"exit\": {\"job\": 1, \"slot\": 1}},\n    {\"at\": 184, \"cancel\": 1}\n  ],\n  \"description\": \"ADR-0062, rc.9's allowance is per replica: as service-stop-during-backoff with two replicas, both waiting out their backoff at the stop, so restarts is two ahead of the real restarts (6 starts, restarts 6). Real counterpart (rc.9 harness): kill -9 of each replica process, then cmesh service stop at tick 184.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed"
+  },
+  "identity_sha256": "92c00cab563966149a819401f053843bbec2e03c58e3b9fa398eb9858d141b46",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "service-two-replicas-backoff-prediction.json",
+        "kind": "prediction",
+        "sha256": "c8cd131087bfe82317bf2d3ed5815bb725a31e05645a5c0153defc80ed5ec9eb",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "a707b5355009308880fe6ddfc2482c7cb9068866a8607880fdab4bf3d6f98e49",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "157b47bd24deb8a54e9b0732ee0edba852cb8648",
+    "tree": "clean",
+    "sources": "17f8f5bfb4463fd1c2a45ef8a8a90b86901e0e0c08bdad34bb1f6900f9f54978",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "service-two-replicas-backoff-prediction.json",
+      "bytes": 6470,
+      "sha256": "c8cd131087bfe82317bf2d3ed5815bb725a31e05645a5c0153defc80ed5ec9eb"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "6fef158c6a4315bff29c377b2e48bca008479c90396e3f482df3af60b68ba2c2",
+    "execution_sha256": "213aa6b01c131c76a743bedc97406ba9d0d782c38bb3e763aa887ebe58b383ea",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

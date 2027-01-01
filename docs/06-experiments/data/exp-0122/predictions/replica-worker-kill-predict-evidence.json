@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "replica-worker-kill",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "replica-worker-kill.json",
+      "bytes": 705,
+      "sha256": "3831fc049f639cf4c54b16f4ff20c4cf757e6ccb0a6b254bcdf54d95973ec41c",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"replica-worker-kill\",\n  \"model\": \"computemesh-1.7.0\",\n  \"scenario\": \"worker-crash-recover\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"workers\": 2, \"slots\": 2},\n  \"horizon\": 600,\n  \"workload\": [{\"at\": 5, \"service\": {\"replicas\": 2}}],\n  \"faults\": [{\"at\": 100, \"kind\": \"crash\", \"node\": \"n2\"}, {\"at\": 200, \"kind\": \"recover\", \"node\": \"n2\"}],\n  \"description\": \"ADR-0053 \\u00a74.4, s1, s3 and s8: two replicas on two workers; worker n2's process is killed at t=100 and restarted at t=200. Its replica is lost, placed again on n3, and attempts do not count the loss (D-1). Real counterpart (E5): SIGKILL of the worker, then a restart.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed"
+  },
+  "identity_sha256": "702ba6c3a437f4f6a7925e1b8f5b0d3b1669b7b8c577593bb5d49cae1538eadd",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "replica-worker-kill-prediction.json",
+        "kind": "prediction",
+        "sha256": "def293cc8c0872a9f85fd522601340b4bfe4a182522e1e20b1195b81bda63272",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "2ead182523fd57aa0cd2fb4dd8de1a26cf206b5cde3205e1c1f747c52aad697c",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "157b47bd24deb8a54e9b0732ee0edba852cb8648",
+    "tree": "clean",
+    "sources": "17f8f5bfb4463fd1c2a45ef8a8a90b86901e0e0c08bdad34bb1f6900f9f54978",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "replica-worker-kill-prediction.json",
+      "bytes": 6492,
+      "sha256": "def293cc8c0872a9f85fd522601340b4bfe4a182522e1e20b1195b81bda63272"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "6fef158c6a4315bff29c377b2e48bca008479c90396e3f482df3af60b68ba2c2",
+    "execution_sha256": "c2aa385f3cf63470cdf5397ef6d3c02e37f848f271cd0559f9e7a3f2e06a20da",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

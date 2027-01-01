@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "service-stop-not-saved-again-in-time",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "service-stop-not-saved-again-in-time.json",
+      "bytes": 915,
+      "sha256": "89084a90a5ef48448c638f916a4c963a8332d6fdf722cf19c28c81154e0013f4",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"service-stop-not-saved-again-in-time\",\n  \"model\": \"computemesh-1.7.0\",\n  \"scenario\": \"stop-repeated-before-the-coordinator-restart\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"workers\": 1, \"slots\": 2},\n  \"horizon\": 400,\n  \"workload\": [\n    {\"at\": 5, \"service\": {\"replicas\": 1, \"health\": {\"interval\": 1, \"threshold\": 3, \"start_period\": 2}}},\n    {\"at\": 60, \"cancel\": 1},\n    {\"at\": 120, \"cancel\": 1}\n  ],\n  \"faults\": [\n    {\"at\": 50, \"kind\": \"commit-hold\"},\n    {\"at\": 106, \"kind\": \"commit-release\"},\n    {\"at\": 140, \"kind\": \"crash\", \"node\": \"n1\"},\n    {\"at\": 150, \"kind\": \"recover\", \"node\": \"n1\"}\n  ],\n  \"description\": \"ADR-0078, finding C1-1 under its repair: the user repeats the failed stop once the disk is released, as the documents advise. That stop is saved, with a new finish mark, so the service stays stopped after the restart.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed"
+  },
+  "identity_sha256": "aab9e8322d896681ad696c1627caa06f9f7195359f28642738583eb49ba3b0a9",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "service-stop-not-saved-again-in-time-prediction.json",
+        "kind": "prediction",
+        "sha256": "db96f60c71a1c433f771f590881a06e119c83df752d11b4990773030af7646fa",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "defc248f37ad0f6e59124c6ea57a27a27e34c85a5d66ac429ab71059f4132b02",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "157b47bd24deb8a54e9b0732ee0edba852cb8648",
+    "tree": "clean",
+    "sources": "17f8f5bfb4463fd1c2a45ef8a8a90b86901e0e0c08bdad34bb1f6900f9f54978",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "service-stop-not-saved-again-in-time-prediction.json",
+      "bytes": 6477,
+      "sha256": "db96f60c71a1c433f771f590881a06e119c83df752d11b4990773030af7646fa"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "6fef158c6a4315bff29c377b2e48bca008479c90396e3f482df3af60b68ba2c2",
+    "execution_sha256": "a32833b5b29504daef6b52445047d5e868cb85064f64fb4982b00b22a5ffab9d",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

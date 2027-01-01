@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "service-stop-not-saved-again-after-restart",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "service-stop-not-saved-again-after-restart.json",
+      "bytes": 1036,
+      "sha256": "3a6d043434b4cf3ca39f3301dfd4f580899f8f6744c2464d96fc43bfb98f016c",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"service-stop-not-saved-again-after-restart\",\n  \"model\": \"computemesh-1.7.0\",\n  \"scenario\": \"stop-repeated-after-the-coordinator-restart\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"workers\": 1, \"slots\": 2},\n  \"horizon\": 440,\n  \"workload\": [\n    {\"at\": 5, \"service\": {\"replicas\": 1, \"health\": {\"interval\": 1, \"threshold\": 3, \"start_period\": 2}}},\n    {\"at\": 60, \"cancel\": 1},\n    {\"at\": 220, \"cancel\": 1}\n  ],\n  \"faults\": [\n    {\"at\": 50, \"kind\": \"commit-hold\"},\n    {\"at\": 106, \"kind\": \"commit-release\"},\n    {\"at\": 140, \"kind\": \"crash\", \"node\": \"n1\"},\n    {\"at\": 150, \"kind\": \"recover\", \"node\": \"n1\"},\n    {\"at\": 260, \"kind\": \"crash\", \"node\": \"n1\"},\n    {\"at\": 270, \"kind\": \"recover\", \"node\": \"n1\"}\n  ],\n  \"description\": \"ADR-0078, finding C1-1 under its repair: the lost stop is undone by the first restart and the service runs again. The user repeats the stop at t=220; it is saved, and after a second restart of the coordinator the service stays stopped.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed"
+  },
+  "identity_sha256": "bbc6bdc905557832d169e93822ad9cc6032f5f8bf536b123603acb673da30fd9",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "service-stop-not-saved-again-after-restart-prediction.json",
+        "kind": "prediction",
+        "sha256": "40c501c35414cf8105a0be2395cbbb71e1fa477150c5de04618dc70330329e04",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "9e913b32838986c1e9333ae60bb7879ed31dd2f5387eb61d4c9e25fb32e21f20",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "157b47bd24deb8a54e9b0732ee0edba852cb8648",
+    "tree": "clean",
+    "sources": "17f8f5bfb4463fd1c2a45ef8a8a90b86901e0e0c08bdad34bb1f6900f9f54978",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "service-stop-not-saved-again-after-restart-prediction.json",
+      "bytes": 6489,
+      "sha256": "40c501c35414cf8105a0be2395cbbb71e1fa477150c5de04618dc70330329e04"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "6fef158c6a4315bff29c377b2e48bca008479c90396e3f482df3af60b68ba2c2",
+    "execution_sha256": "877813996bfd4bbd503fb47d90da7517984456ae19bfc0c8362b834f83e95eac",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

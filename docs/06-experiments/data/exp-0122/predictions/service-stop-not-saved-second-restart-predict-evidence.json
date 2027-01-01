@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "service-stop-not-saved-second-restart",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "service-stop-not-saved-second-restart.json",
+      "bytes": 967,
+      "sha256": "e34021e69f74936340928fd2899da550611754001a0b4997ff71c7ab8c248610",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"service-stop-not-saved-second-restart\",\n  \"model\": \"computemesh-1.7.0\",\n  \"scenario\": \"stop-whose-commit-fails-then-two-coordinator-restarts\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"workers\": 1, \"slots\": 2},\n  \"horizon\": 440,\n  \"workload\": [\n    {\"at\": 5, \"service\": {\"replicas\": 1, \"health\": {\"interval\": 1, \"threshold\": 3, \"start_period\": 2}}},\n    {\"at\": 60, \"cancel\": 1}\n  ],\n  \"faults\": [\n    {\"at\": 50, \"kind\": \"commit-hold\"},\n    {\"at\": 106, \"kind\": \"commit-release\"},\n    {\"at\": 140, \"kind\": \"crash\", \"node\": \"n1\"},\n    {\"at\": 150, \"kind\": \"recover\", \"node\": \"n1\"},\n    {\"at\": 240, \"kind\": \"crash\", \"node\": \"n1\"},\n    {\"at\": 250, \"kind\": \"recover\", \"node\": \"n1\"}\n  ],\n  \"description\": \"ADR-0078, finding C1-1 under its repair: as service-stop-not-saved, and the coordinator is killed and restarted a second time. The replica runs again each time and counts two restarts in all.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed"
+  },
+  "identity_sha256": "cb07212e30e40a73d0fc15a1d796e6a6bba2bc4dfd149d394accad4657b16977",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "service-stop-not-saved-second-restart-prediction.json",
+        "kind": "prediction",
+        "sha256": "5b36e6129d17dd07062f7bc3fac7f2e062438e7543d211e2c02eac4102cee319",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "c66a3a525496d413904e19370cdcfbe38a92b81a08eed7c372697365250eeea2",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "157b47bd24deb8a54e9b0732ee0edba852cb8648",
+    "tree": "clean",
+    "sources": "17f8f5bfb4463fd1c2a45ef8a8a90b86901e0e0c08bdad34bb1f6900f9f54978",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "service-stop-not-saved-second-restart-prediction.json",
+      "bytes": 6487,
+      "sha256": "5b36e6129d17dd07062f7bc3fac7f2e062438e7543d211e2c02eac4102cee319"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "6fef158c6a4315bff29c377b2e48bca008479c90396e3f482df3af60b68ba2c2",
+    "execution_sha256": "26356accdcb51273cb7071ce4bc12807517e75101d4bfff1587016e0dd463856",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

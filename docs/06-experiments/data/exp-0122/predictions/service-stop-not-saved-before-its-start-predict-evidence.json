@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "service-stop-not-saved-before-its-start",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "service-stop-not-saved-before-its-start.json",
+      "bytes": 1085,
+      "sha256": "dfd848a86cd7aaa40c9164f80a5524bbf5ba468f0a3b49afb8b32af0896e6021",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"service-stop-not-saved-before-its-start\",\n  \"model\": \"computemesh-1.7.0\",\n  \"scenario\": \"stop-of-a-replica-whose-start-record-waits-and-whose-commit-fails\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"workers\": 1, \"slots\": 2},\n  \"horizon\": 400,\n  \"workload\": [\n    {\"at\": 5, \"service\": {\"replicas\": 1, \"health\": {\"interval\": 1, \"threshold\": 3, \"start_period\": 2}}},\n    {\"at\": 24, \"cancel\": 1}\n  ],\n  \"faults\": [\n    {\"at\": 1, \"kind\": \"crash\", \"node\": \"n2\"},\n    {\"at\": 10, \"kind\": \"commit-hold\"},\n    {\"at\": 13, \"kind\": \"recover\", \"node\": \"n2\"},\n    {\"at\": 60, \"kind\": \"commit-release\"},\n    {\"at\": 100, \"kind\": \"crash\", \"node\": \"n1\"},\n    {\"at\": 110, \"kind\": \"recover\", \"node\": \"n1\"}\n  ],\n  \"description\": \"ADR-0078, finding C1-1 under its repair: the worker joins while the disk is held. The replica is dispatched, its Assign waits for its start record, and the service is stopped. Neither is saved and no process has started. After the restart the replica starts for the first time and counts no restart.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed"
+  },
+  "identity_sha256": "5301916dee01f37555ec851e336f215dc6d958281bca8b635bdd6656b13351b6",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "service-stop-not-saved-before-its-start-prediction.json",
+        "kind": "prediction",
+        "sha256": "0914ff0c4c0746b5dd11d94663108264729489f568828b0869271789cafdf1c7",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "cda180845750b1f9de2f1e7a67d7a9e7ef44700d4b6b4c6e14c297d0fd780618",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "157b47bd24deb8a54e9b0732ee0edba852cb8648",
+    "tree": "clean",
+    "sources": "17f8f5bfb4463fd1c2a45ef8a8a90b86901e0e0c08bdad34bb1f6900f9f54978",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "service-stop-not-saved-before-its-start-prediction.json",
+      "bytes": 6499,
+      "sha256": "0914ff0c4c0746b5dd11d94663108264729489f568828b0869271789cafdf1c7"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "6fef158c6a4315bff29c377b2e48bca008479c90396e3f482df3af60b68ba2c2",
+    "execution_sha256": "1ff55209831be9b12e3e54c71ea1ef1e492932f2d9217af0ddbbe309763c7706",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

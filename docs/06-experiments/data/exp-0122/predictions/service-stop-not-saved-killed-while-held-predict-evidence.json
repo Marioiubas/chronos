@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "service-stop-not-saved-killed-while-held",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "service-stop-not-saved-killed-while-held.json",
+      "bytes": 983,
+      "sha256": "93c234af4a108613546ccd9a1fe3fca719d16e43faac36028742dcb12e4391a6",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"service-stop-not-saved-killed-while-held\",\n  \"model\": \"computemesh-1.7.0\",\n  \"scenario\": \"stop-whose-commit-fails-then-coordinator-killed-before-any-save\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"workers\": 1, \"slots\": 2},\n  \"horizon\": 400,\n  \"workload\": [\n    {\"at\": 5, \"service\": {\"replicas\": 1, \"health\": {\"interval\": 1, \"threshold\": 3, \"start_period\": 2}}},\n    {\"at\": 60, \"cancel\": 1}\n  ],\n  \"faults\": [\n    {\"at\": 50, \"kind\": \"commit-hold\"},\n    {\"at\": 110, \"kind\": \"crash\", \"node\": \"n1\"},\n    {\"at\": 114, \"kind\": \"commit-release\"},\n    {\"at\": 120, \"kind\": \"recover\", \"node\": \"n1\"}\n  ],\n  \"description\": \"ADR-0078, finding C1-1 under its repair: the disk is held until the coordinator is dead, so neither the stop nor the end of the replica is ever saved: the kept change is tried once and dies with the coordinator. The disk still says that the replica runs. It runs again and counts one restart.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed"
+  },
+  "identity_sha256": "c711390d147af3311fadb2464616c86f8512c35c38ebe1f49d30a35c61df2db7",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "service-stop-not-saved-killed-while-held-prediction.json",
+        "kind": "prediction",
+        "sha256": "554d45f0c824bc9c87106056142a37c656c409928ee0f90eef2f891d9b4d98c7",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "3e80920f500ffc0edfcd538944e33b30083857b847351f659591272baa42bbfd",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "157b47bd24deb8a54e9b0732ee0edba852cb8648",
+    "tree": "clean",
+    "sources": "17f8f5bfb4463fd1c2a45ef8a8a90b86901e0e0c08bdad34bb1f6900f9f54978",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "service-stop-not-saved-killed-while-held-prediction.json",
+      "bytes": 6493,
+      "sha256": "554d45f0c824bc9c87106056142a37c656c409928ee0f90eef2f891d9b4d98c7"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "6fef158c6a4315bff29c377b2e48bca008479c90396e3f482df3af60b68ba2c2",
+    "execution_sha256": "47ea0e2cd772f93a19f100fe0cc28052aa8c58fe253654d99438f6386100c194",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

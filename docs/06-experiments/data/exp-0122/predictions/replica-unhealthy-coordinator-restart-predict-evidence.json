@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "replica-unhealthy-coordinator-restart",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "replica-unhealthy-coordinator-restart.json",
+      "bytes": 868,
+      "sha256": "25123af44d3dceaa32861f6d481f85cc179b46240509578b9c589f40a5da5066",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"replica-unhealthy-coordinator-restart\",\n  \"model\": \"computemesh-1.7.0\",\n  \"scenario\": \"coordinator-crash-while-unhealthy\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"workers\": 2, \"slots\": 2},\n  \"horizon\": 400,\n  \"workload\": [{\"at\": 5, \"service\": {\"replicas\": 1, \"health\": {\"interval\": 1, \"threshold\": 3, \"start_period\": 2}}}],\n  \"faults\": [{\"at\": 100, \"kind\": \"health-fail\", \"job\": 1, \"slot\": 0}, {\"at\": 117, \"kind\": \"crash\", \"node\": \"n1\"}, {\"at\": 125, \"kind\": \"recover\", \"node\": \"n1\"}, {\"at\": 130, \"kind\": \"health-pass\", \"job\": 1, \"slot\": 0}],\n  \"description\": \"ADR-0065, s1, s5 and s3c: probes fail from t=100 to t=130; the coordinator is killed at t=117 and restarted at t=125, after the first unhealthy kill and before its restart has run. The replica is placed again after the restart.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed"
+  },
+  "identity_sha256": "32d56e2c3c4ba5337a10be8e7f785093cef8e97150ebd981d3f08a45f7a0d96e",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "replica-unhealthy-coordinator-restart-prediction.json",
+        "kind": "prediction",
+        "sha256": "93bb1edca00393ee5cffac340ee0ba23243adb450a8ab851ecbae51145845377",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "af2bed6c57d65971945a9b4cfccbd0950bfb78d49fda083b7c4f5b0546cff810",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "157b47bd24deb8a54e9b0732ee0edba852cb8648",
+    "tree": "clean",
+    "sources": "17f8f5bfb4463fd1c2a45ef8a8a90b86901e0e0c08bdad34bb1f6900f9f54978",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "replica-unhealthy-coordinator-restart-prediction.json",
+      "bytes": 6503,
+      "sha256": "93bb1edca00393ee5cffac340ee0ba23243adb450a8ab851ecbae51145845377"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "6fef158c6a4315bff29c377b2e48bca008479c90396e3f482df3af60b68ba2c2",
+    "execution_sha256": "2fc2630bb1d6d7c16d21b8691dbec1ef3c7dca84f8b8e1a7b84e6a37a89eb0e8",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "service-stop-not-saved-during-backoff",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "service-stop-not-saved-during-backoff.json",
+      "bytes": 1132,
+      "sha256": "83aad53692a0e1ba534e7af806c466c5d7e38eb2e4cef353f65301b064e35d9f",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"service-stop-not-saved-during-backoff\",\n  \"model\": \"computemesh-1.7.0\",\n  \"scenario\": \"stop-during-a-restart-backoff-whose-commit-fails-then-coordinator-restart\",\n  \"seed\": 1,\n  \"conditions\": {\"jitter\": 0, \"loss\": 0},\n  \"cluster\": {\"workers\": 1, \"slots\": 2},\n  \"horizon\": 440,\n  \"workload\": [\n    {\"at\": 5, \"service\": {\"replicas\": 1, \"health\": {\"interval\": 1, \"threshold\": 3, \"start_period\": 2}}},\n    {\"at\": 60, \"exit\": {\"job\": 1, \"slot\": 0}},\n    {\"at\": 120, \"exit\": {\"job\": 1, \"slot\": 0}},\n    {\"at\": 180, \"exit\": {\"job\": 1, \"slot\": 0}},\n    {\"at\": 184, \"cancel\": 1}\n  ],\n  \"faults\": [\n    {\"at\": 183, \"kind\": \"commit-hold\"},\n    {\"at\": 215, \"kind\": \"commit-release\"},\n    {\"at\": 240, \"kind\": \"crash\", \"node\": \"n1\"},\n    {\"at\": 250, \"kind\": \"recover\", \"node\": \"n1\"}\n  ],\n  \"description\": \"ADR-0078, finding C1-1 under its repair: the replica exits three times, and the disk is held once the third exit is saved. The service is stopped inside the 4 s backoff, so nothing runs when the stop fails. The disk never learns of the stop: after the restart the replica is started again.\"\n}\n"
+    },
+    "runs": 20,
+    "varied": "seed"
+  },
+  "identity_sha256": "fc75caf3c0577893d974af162bbea632c6bc1fc215eb3045874e72d91266ce8f",
+  "results": {
+    "runs": {
+      "expected": 20,
+      "completed": 20,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "service-stop-not-saved-during-backoff-prediction.json",
+        "kind": "prediction",
+        "sha256": "0d47a2d02da9ee3d3640439cff557bf6fbb3981fe05415827e7fae09539cb96b",
+        "runs": 20
+      }
+    ]
+  },
+  "results_sha256": "4f5614cb6b5a628a208e63ae0f8df49bea38b131e1ce032cbf7aeacee945586e",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "157b47bd24deb8a54e9b0732ee0edba852cb8648",
+    "tree": "clean",
+    "sources": "17f8f5bfb4463fd1c2a45ef8a8a90b86901e0e0c08bdad34bb1f6900f9f54978",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "service-stop-not-saved-during-backoff-prediction.json",
+      "bytes": 6479,
+      "sha256": "0d47a2d02da9ee3d3640439cff557bf6fbb3981fe05415827e7fae09539cb96b"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "6fef158c6a4315bff29c377b2e48bca008479c90396e3f482df3af60b68ba2c2",
+    "execution_sha256": "fa6e39745d9339ef1be1901b58f7030fd9de37e9001c0f859c176aca78b71e02",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}
