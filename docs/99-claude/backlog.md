@@ -487,7 +487,8 @@ plans record.
         - [x] The maintainer changed the code: [`c5da8ee`](https://github.com/Marioiubas/computemesh/commit/c5da8ee670f34694161bb7f391c5d18aa6f0e460) on ComputeMesh's `main`, after 1.4.0 and not
           released yet. #42's three tests pass on it, unchanged.
         - [x] #42 closed without merging (2026-12-23, on the owner's word). `main` has its tests.
-        - [ ] Once a ComputeMesh release has the fix: a new model version, so that corpus entry C1-1 gets a fixed side.
+        - [ ] ComputeMesh has released the fix: `c5da8ee` is in 1.4.1 and every later tag up to 1.7.0 (looked up 2027-01-01, not tested here). On the owner's
+          word: a new model version, so that corpus entry C1-1 gets a fixed side.
       - [ ] Ask ComputeMesh's maintainer whether `restarts` may count a failed start that the
         coordinator never heard of (`s3c-restart-bound`).
       - [ ] Phase 2, one toolkit for several repositories
@@ -496,7 +497,7 @@ plans record.
         - [x] `i7` missed a cancelled job assigned again after a restart. Corrected as `computemesh-1.3.0+m2`
           ([ADR-0067](../05-decisions/0067-i7-across-restarts.md)).
         - [x] P2: one interface for both targets, `rust/src/target/`, and `observation-check`. No output changed.
-        - [ ] The Sandbox drafts (#3, #5) can now be judged against it, with the Phase 3 ADR for Sandbox.
+        - [x] The Sandbox drafts (#3, #5) were closed on the owner's word; the campaign is ADR-0070.
         - [x] P3: `minimize passes=2` ([EXP-0071](../06-experiments/EXP-0071-minimize-by-component.md)).
         - [x] P4: `chronos-space/2` and coverage ([EXP-0072](../06-experiments/EXP-0072-generated-schedules.md)).
         - [x] `s5` misjudged a replica that ends in the tick it starts. Corrected as `computemesh-1.3.0+m3`
@@ -629,7 +630,7 @@ plans record.
           - [ ] On the owner's word: checks that compare what a record says with what was done: the model of a request, the policy of a deployment, the health page, an error of the model server. They are new checks, with new predictions (finding 4 of the review).
         - [ ] On the owner's word: in the comparison, count a predicted measurement that is missing, and a check that is `not_observable`, as a gap. The review of the NeuralSurgeon runs found that both are passed over in silence. It concerns every campaign, so an addition to ADR-0074 comes first.
         - [ ] The owner decides whether the Chronos repository stays public.
-        - [ ] CodeProof says that 1.0.0-rc.8 repairs the four log faults of EXP-0077. Not tested here. On the owner's word: a new model, predictions and runs at rc.8 or later. The rc.5 model stays as it is.
+        - [ ] CodeProof says that 1.0.0-rc.8 repairs the four log faults of EXP-0077. Not tested here. On the owner's word: a new model, predictions and runs at rc.8 or later. The rc.5 model stays as it is. CodeProof's `main` is at rc.14, and rc.15 is an open pull request (looked up 2027-01-01). Its changelog says that rc.8 missed one case of a file-size limit, repaired in rc.9, so the newest release is the one to test.
         - [ ] After AegisQ passes gate P0a and has gateway or vault code: an ADR for it.
   - [x] #17's description points to ADR-0059, EXP-0061 and the rc.9 record, and states the Windows
     concern as open.
