@@ -1,0 +1,60 @@
+import sys, json
+sys.path.insert(0,'/home/user/codeproof/tests/chronos-log-rc14')
+import harness as h
+d=sys.argv[1]
+def load():
+    ps=[]
+    for n in range(1,7):
+        class C: number=n
+        p=h.Process(C()); p.command=C(); p.events=h.read_events(f"{d}/command-{n}.events"); ps.append(p)
+    return ps
+final=open(d+"/log.jsonl","rb").read()
+kills={1}
+ps=load()
+for p in ps:
+    for e in p.events:
+        if e.kind=="struck" and e.result in kills: e.ended=e.begun+5*h.TICK_NS
+queues=[[(e,p) for e in p.events if e.kind!="loaded"] for p in ps]
+files=h.Files(kills); order=[]
+while any(queues):
+    heads=sorted((q for q in queues if q), key=lambda q:q[0][0].ended)
+    limit=heads[0][0][0].ended; why=None
+    for q in heads:
+        e,p=q[0]
+        if e.begun>limit: why="begins after"; break
+        if files.possible(e,p.command.number): break
+    else: why="none possible"
+    if why:
+        print("stuck:",why,"locked",files.locked)
+        t=heads[0][0][0].begun
+        for e,n in order[-8:]: print("  done",n,e.kind,e.step,e.result,e.begun-t,e.ended-t)
+        for q in heads:
+            for e,p in q[:4]: print("  next",p.command.number,e.kind,e.step,e.result,e.begun-t,e.ended-t)
+        break
+    files.happen(e,p.command.number); order.append((e,p.command.number)); q.pop(0)
+else: print("explained", files.log==final)
+# full search: any order that respects the real time order
+ps=load()
+for p in ps:
+    for e in p.events:
+        if e.kind=="struck" and e.result in kills: e.ended=e.begun+5*h.TICK_NS
+Q=[[e for e in p.events if e.kind!="loaded"] for p in ps]
+import copy
+sys.setrecursionlimit(10000)
+start=(tuple([0]*6),)
+stack=[([0]*6, h.Files(kills))]; seen=set(); best=0; ok=False
+while stack:
+    pos,f=stack.pop()
+    key=(tuple(pos),f.path,tuple(sorted(f.locked.items())),f.log)
+    if key in seen: continue
+    seen.add(key); best=max(best,sum(pos))
+    heads=[(Q[i][pos[i]],i) for i in range(6) if pos[i]<len(Q[i])]
+    if not heads:
+        if f.log==final: ok=True;break
+        continue
+    limit=min(e.ended for e,_ in heads)
+    for e,i in sorted(heads,key=lambda x:-x[0].ended):
+        if e.begun<=limit and f.possible(e,i+1):
+            g=copy.copy(f); g.locked=dict(f.locked); g.kept=dict(f.kept); g.happen(e,i+1)
+            q=list(pos); q[i]+=1; stack.append((q,g))
+print("full search finds an order:",ok,"states",len(seen),"events",sum(map(len,Q)),"best",best)

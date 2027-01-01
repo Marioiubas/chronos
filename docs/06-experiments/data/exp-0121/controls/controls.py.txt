@@ -1,0 +1,46 @@
+#!/usr/bin/env python3
+"""controls.py HARNESS BUILD OUT: runs scenarios on a CodeProof from which one repair at a time was taken out.
+
+BUILD is a build of the pinned source with repairs-removed.patch, where WITHOUT=NAME switches one repair off. Each must be
+reported by the check that is named for it. It never runs the pinned program itself.
+"""
+import concurrent.futures, os, sys
+sys.path.insert(0, sys.argv[1])
+import harness
+
+CONTROLS = (
+    ("newline", "killed-before-write-newline", "l3-log-stays-valid"), ("flock", "two-takeovers", "l2-one-lock-holder"),
+    ("flock", "gate-same-layer", "l2-one-lock-holder"), ("same-file", "old-file-new-holder", "l2-one-lock-holder"),
+    ("time", "clock-back", "l3-log-stays-valid"),
+    ("revoked", "revoked-while-waiting", "l5-revoked-key-stays-out"), ("revoked", "claim-revoked", "l5-revoked-key-stays-out"),
+    ("log-error", "gate-cannot-lock", "l6-unlogged-gate-fails"), ("floors", "floors-one-gate", "l7-serial-seen-by-gate"),
+    ("floors-in-lock", "floors-two-gates", "l7b-serial-order-in-log"), ("take-back", "disk-entry", "l8-refused-leaves-nothing"),
+    ("claim", "control-takeover", "l9-dead-lock-stops-nobody"), ("settle", "nameless-dead", "l9-dead-lock-stops-nobody"),
+    ("decision", "floors-one-gate", "l10-decision-is-logged"),
+    # Two writers that start together, without delays: what the missing system lock does by itself.
+    ("flock", "no-delay-takeovers", None), ("flock", "no-delay-appends", None),
+)
+build, good = harness.load_build(sys.argv[2]), True
+need_path = lambda name: os.path.join(sys.argv[1], "scenarios", name + ".json")
+real = harness.Bench.__init__
+
+class Without(harness.Bench):
+    def __init__(self, build, directory):
+        real(self, build, directory)
+        self.env["WITHOUT"] = os.path.basename(directory).split("--")[0]
+
+harness.Bench = Without
+
+def one(c):
+    repair, name, check = c
+    return c, harness.run_once(build, need_path(name), os.path.join(sys.argv[3], f"{repair}--{name}"))
+
+os.makedirs(sys.argv[3])
+with concurrent.futures.ThreadPoolExecutor(4) as pool:
+    for (repair, name, wanted), (_, _, checks, troubles, seen) in pool.map(one, CONTROLS):
+        failed = [c for c, found in checks.failed.items() if found] if checks else []
+        ok = wanted is None or wanted in failed
+        good = good and ok
+        print(f"{'ok  ' if ok else 'FAIL'} without {repair}: {name}: {seen}: failed {', '.join(failed) or 'nothing'}"
+              + "".join(f"\n       doubt: {t}" for t in troubles), flush=True)
+sys.exit(0 if good else 1)

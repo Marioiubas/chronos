@@ -1,0 +1,7 @@
+{
+  "revision": "8cf309c6cac0bf36a20a95d7cdd84220ee82aae3",
+  "archive_sha256": "0f673cdbe4065e2ab774dc3ebb8b5db3aea3571d7bffdb2f1566b7da5419a3c1",
+  "binary_sha256": "f4e34cfda6fedd387947facebda82ac1ffe9cbe2ea0f4229c972e3ef5f989479",
+  "steps_sha256": "c7d282f2ca95b3ca8aca28fb2aedf70e32aa26556139332183cfe3d6c89cebbe",
+  "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)"
+}

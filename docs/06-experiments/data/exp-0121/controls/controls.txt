@@ -1,0 +1,16 @@
+ok   without newline: killed-before-write-newline: 1:0 2:killed 3:0 4:2 5:2 log:unreadable 0: failed l1-reported-is-logged, l3-log-stays-valid, l6-unlogged-gate-fails, l10-decision-is-logged
+ok   without flock: two-takeovers: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2: failed l2-one-lock-holder
+ok   without flock: gate-same-layer: 1:0 2:0 3:0 4:0 log:valid 0,1,2: failed l2-one-lock-holder
+ok   without same-file: old-file-new-holder: 1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3: failed l2-one-lock-holder
+ok   without time: clock-back: 1:0 2:0 3:1 4:2 5:1 log:INVALID 0,1: failed l3-log-stays-valid
+ok   without revoked: revoked-while-waiting: 1:0 2:0 3:0 4:2 5:1 log:INVALID 0,1,2: failed l3-log-stays-valid, l5-revoked-key-stays-out
+ok   without revoked: claim-revoked: 1:0 2:killed 3:0 4:0 5:1 log:INVALID 0,1,2: failed l3-log-stays-valid, l5-revoked-key-stays-out
+ok   without log-error: gate-cannot-lock: 1:0 2:killed 3:0 4:0 log:valid 0: failed l1-reported-is-logged, l6-unlogged-gate-fails, l10-decision-is-logged
+ok   without floors: floors-one-gate: 1:0 2:0 3:0 log:valid 0,1: failed l7-serial-seen-by-gate, l7b-serial-order-in-log
+ok   without floors-in-lock: floors-two-gates: 1:0 2:0 3:0 4:0 log:valid 0,1,2: failed l7b-serial-order-in-log
+ok   without take-back: disk-entry: 1:0 2:2 3:2 4:2 log:unreadable 0: failed l8-refused-leaves-nothing
+ok   without claim: control-takeover: 1:0 2:killed 3:2 4:2 5:0 log:valid 0: failed l9-dead-lock-stops-nobody
+ok   without settle: nameless-dead: 1:0 2:killed 3:2 4:0 log:valid 0: failed l9-dead-lock-stops-nobody
+ok   without decision: floors-one-gate: 1:0 2:2 3:0 log:valid 0: failed l10-decision-is-logged
+ok   without flock: no-delay-takeovers: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2: failed nothing
+ok   without flock: no-delay-appends: 1:0 2:0 3:0 4:0 5:0 log:valid 0,1,2,3: failed l2-one-lock-holder

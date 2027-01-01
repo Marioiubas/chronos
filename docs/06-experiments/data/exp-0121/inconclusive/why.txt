@@ -1,0 +1,25 @@
+stuck: begins after locked {}
+  done 4 step look-lock 0 -23886 -17129
+  done 5 step create-lock -17 -16422 -12767
+  done 5 step open-lock 0 -10092 -8002
+  done 4 step create-lock -17 -8554 -5560
+  done 5 step take-lock 0 -7200 -5500
+  done 5 step check-lock 1 -4573 -2793
+  done 4 step open-lock 0 -2900 -797
+  done 5 closed None 0 1507 2895
+  next 4 step take-lock -11 0 3580
+  next 4 closed None 0 4995 6260
+  next 4 step look-lock 0 20137987 20141886
+  next 4 step create-lock -17 20150473 20152914
+  next 3 step look-lock 0 18852 20738
+  next 3 step create-lock -17 26877 28332
+  next 3 step open-lock 0 30376 31547
+  next 3 step take-lock 0 32712 33154
+  next 5 step look-lock 0 20121707 20131959
+  next 5 step create-lock -17 20145989 20150278
+  next 5 step open-lock 0 20153482 20156495
+  next 5 step take-lock 0 20157432 20159603
+  next 6 step verify-read 1412 17419425276 17419429941
+  next 6 step verify-read 1412 17419570256 17419571501
+  next 6 step exit 0 17419810432 17419810783
+full search finds an order: True states 4426 events 4424 best 4424

@@ -1,0 +1,822 @@
+claim-killed-after run 5: success: 1:0 2:killed 3:killed 4:0 5:0 log:valid 0,1
+claim-killed-after run 2: success: 1:0 2:killed 3:killed 4:0 5:0 log:valid 0,1
+claim-killed-after run 4: success: 1:0 2:killed 3:killed 4:0 5:0 log:valid 0,1
+claim-killed-after run 7: success: 1:0 2:killed 3:killed 4:0 5:0 log:valid 0,1
+claim-killed-after run 6: success: 1:0 2:killed 3:killed 4:0 5:0 log:valid 0,1
+claim-killed-after run 1: success: 1:0 2:killed 3:killed 4:0 5:0 log:valid 0,1
+claim-killed-after run 3: success: 1:0 2:killed 3:killed 4:0 5:0 log:valid 0,1
+claim-killed-after run 8: success: 1:0 2:killed 3:killed 4:0 5:0 log:valid 0,1
+claim-killed-after run 10: success: 1:0 2:killed 3:killed 4:0 5:0 log:valid 0,1
+claim-killed-before run 1: success: 1:0 2:killed 3:killed 4:0 5:0 log:valid 0,1
+claim-killed-after run 9: success: 1:0 2:killed 3:killed 4:0 5:0 log:valid 0,1
+claim-killed-before run 2: success: 1:0 2:killed 3:killed 4:0 5:0 log:valid 0,1
+claim-killed-before run 4: success: 1:0 2:killed 3:killed 4:0 5:0 log:valid 0,1
+claim-killed-before run 5: success: 1:0 2:killed 3:killed 4:0 5:0 log:valid 0,1
+claim-killed-before run 3: success: 1:0 2:killed 3:killed 4:0 5:0 log:valid 0,1
+claim-killed-before run 6: success: 1:0 2:killed 3:killed 4:0 5:0 log:valid 0,1
+claim-killed-before run 7: success: 1:0 2:killed 3:killed 4:0 5:0 log:valid 0,1
+claim-killed-before run 8: success: 1:0 2:killed 3:killed 4:0 5:0 log:valid 0,1
+claim-killed-before run 9: success: 1:0 2:killed 3:killed 4:0 5:0 log:valid 0,1
+claim-killed-during run 1: success: 1:0 2:killed 3:killed 4:0 5:0 log:valid 0,1
+claim-killed-before run 10: success: 1:0 2:killed 3:killed 4:0 5:0 log:valid 0,1
+claim-killed-during run 2: success: 1:0 2:killed 3:killed 4:0 5:0 log:valid 0,1
+claim-killed-during run 4: success: 1:0 2:killed 3:killed 4:0 5:0 log:valid 0,1
+claim-killed-during run 3: success: 1:0 2:killed 3:killed 4:0 5:0 log:valid 0,1
+claim-paused-at-check-lock run 1: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-check-lock run 2: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-killed-during run 5: success: 1:0 2:killed 3:killed 4:0 5:0 log:valid 0,1
+claim-killed-during run 6: success: 1:0 2:killed 3:killed 4:0 5:0 log:valid 0,1
+claim-killed-during run 10: success: 1:0 2:killed 3:killed 4:0 5:0 log:valid 0,1
+claim-killed-during run 9: success: 1:0 2:killed 3:killed 4:0 5:0 log:valid 0,1
+claim-killed-during run 8: success: 1:0 2:killed 3:killed 4:0 5:0 log:valid 0,1
+claim-killed-during run 7: success: 1:0 2:killed 3:killed 4:0 5:0 log:valid 0,1
+claim-paused-at-check-lock run 3: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-check-lock run 4: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-check-lock run 5: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-check-lock run 6: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-check-lock run 7: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-check-lock run 10: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-check-lock run 9: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-check-lock run 8: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-create-lock run 2: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-create-lock run 1: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-create-lock run 3: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-create-lock run 4: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-create-lock run 6: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-create-lock run 5: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-create-lock run 8: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-create-lock run 7: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-create-lock run 9: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-create-lock run 10: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-open-lock run 1: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-open-lock run 2: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-open-lock run 3: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-open-lock run 4: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-open-lock run 6: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-open-lock run 5: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-open-lock run 8: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-open-lock run 7: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-open-lock run 9: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-open-lock run 10: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-read-log run 1: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-read-log run 2: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-read-log run 3: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-read-log run 4: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-read-log run 6: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-read-log run 5: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-read-log run 7: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-read-log run 8: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-read-log run 9: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-read-log run 10: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-take-lock run 1: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-take-lock run 2: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-take-lock run 4: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-take-lock run 3: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-take-lock run 5: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-take-lock run 6: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-take-lock run 7: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-take-lock run 8: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-take-lock run 9: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-paused-at-take-lock run 10: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claim-revoked run 2: success: 1:0 2:killed 3:0 4:2 5:0 log:valid 0,1
+claim-revoked run 1: success: 1:0 2:killed 3:0 4:2 5:0 log:valid 0,1
+claim-revoked run 3: success: 1:0 2:killed 3:0 4:2 5:0 log:valid 0,1
+claim-revoked run 4: success: 1:0 2:killed 3:0 4:2 5:0 log:valid 0,1
+claim-revoked run 7: success: 1:0 2:killed 3:0 4:2 5:0 log:valid 0,1
+claim-revoked run 8: success: 1:0 2:killed 3:0 4:2 5:0 log:valid 0,1
+claim-revoked run 5: success: 1:0 2:killed 3:0 4:2 5:0 log:valid 0,1
+claim-revoked run 6: success: 1:0 2:killed 3:0 4:2 5:0 log:valid 0,1
+claim-revoked run 9: success: 1:0 2:killed 3:0 4:2 5:0 log:valid 0,1
+claim-revoked run 10: success: 1:0 2:killed 3:0 4:2 5:0 log:valid 0,1
+claims-crossed run 1: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claims-crossed run 2: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claims-crossed run 3: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claims-crossed run 5: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claims-crossed run 4: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claims-crossed run 6: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+clock-a-little-back run 1: success: 1:0 2:0 3:0 log:valid 0,1
+clock-a-little-back run 3: success: 1:0 2:0 3:0 log:valid 0,1
+clock-a-little-back run 2: success: 1:0 2:0 3:0 log:valid 0,1
+clock-a-little-back run 4: success: 1:0 2:0 3:0 log:valid 0,1
+claims-crossed run 7: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claims-crossed run 8: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claims-crossed run 9: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+claims-crossed run 10: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+clock-a-little-back run 5: success: 1:0 2:0 3:0 log:valid 0,1
+clock-a-little-back run 7: success: 1:0 2:0 3:0 log:valid 0,1
+clock-a-little-back run 8: success: 1:0 2:0 3:0 log:valid 0,1
+clock-a-little-back run 6: success: 1:0 2:0 3:0 log:valid 0,1
+clock-back run 1: success: 1:0 2:2 3:0 4:0 5:0 log:valid 0,1
+clock-a-little-back run 9: success: 1:0 2:0 3:0 log:valid 0,1
+clock-a-little-back run 10: success: 1:0 2:0 3:0 log:valid 0,1
+clock-back run 2: success: 1:0 2:2 3:0 4:0 5:0 log:valid 0,1
+clock-back run 3: success: 1:0 2:2 3:0 4:0 5:0 log:valid 0,1
+clock-back run 5: success: 1:0 2:2 3:0 4:0 5:0 log:valid 0,1
+clock-back run 4: success: 1:0 2:2 3:0 4:0 5:0 log:valid 0,1
+clock-back run 6: success: 1:0 2:2 3:0 4:0 5:0 log:valid 0,1
+clock-back run 7: success: 1:0 2:2 3:0 4:0 5:0 log:valid 0,1
+clock-back run 8: success: 1:0 2:2 3:0 4:0 5:0 log:valid 0,1
+clock-back run 9: success: 1:0 2:2 3:0 4:0 5:0 log:valid 0,1
+clock-back run 10: success: 1:0 2:2 3:0 4:0 5:0 log:valid 0,1
+clock-corrected run 1: success: 1:0 2:0 3:2 4:0 5:2 log:valid 0,1
+clock-corrected run 3: success: 1:0 2:0 3:2 4:0 5:2 log:valid 0,1
+clock-corrected run 2: success: 1:0 2:0 3:2 4:0 5:2 log:valid 0,1
+clock-corrected run 4: success: 1:0 2:0 3:2 4:0 5:2 log:valid 0,1
+clock-corrected run 5: success: 1:0 2:0 3:2 4:0 5:2 log:valid 0,1
+clock-corrected run 7: success: 1:0 2:0 3:2 4:0 5:2 log:valid 0,1
+clock-corrected run 6: success: 1:0 2:0 3:2 4:0 5:2 log:valid 0,1
+clock-corrected run 8: success: 1:0 2:0 3:2 4:0 5:2 log:valid 0,1
+clock-corrected run 9: success: 1:0 2:0 3:2 4:0 5:2 log:valid 0,1
+clock-corrected run 10: success: 1:0 2:0 3:2 4:0 5:2 log:valid 0,1
+clock-too-far-back run 1: success: 1:0 2:2 3:2 4:0 5:0 log:valid 0,1
+clock-too-far-back run 2: success: 1:0 2:2 3:2 4:0 5:0 log:valid 0,1
+clock-too-far-back run 3: success: 1:0 2:2 3:2 4:0 5:0 log:valid 0,1
+clock-too-far-back run 5: success: 1:0 2:2 3:2 4:0 5:0 log:valid 0,1
+clock-too-far-back run 4: success: 1:0 2:2 3:2 4:0 5:0 log:valid 0,1
+clock-too-far-back run 6: success: 1:0 2:2 3:2 4:0 5:0 log:valid 0,1
+clock-too-far-back run 7: success: 1:0 2:2 3:2 4:0 5:0 log:valid 0,1
+clock-too-far-back run 8: success: 1:0 2:2 3:2 4:0 5:0 log:valid 0,1
+clock-too-far-back run 9: success: 1:0 2:2 3:2 4:0 5:0 log:valid 0,1
+clock-too-far-back run 10: success: 1:0 2:2 3:2 4:0 5:0 log:valid 0,1
+clocks-that-differ run 1: success: 1:0 2:0 3:0 4:0 5:0 log:valid 0,1,2,3
+clocks-that-differ run 2: success: 1:0 2:0 3:0 4:0 5:0 log:valid 0,1,2,3
+clocks-that-differ run 3: success: 1:0 2:0 3:0 4:0 5:0 log:valid 0,1,2,3
+clocks-that-differ run 4: success: 1:0 2:0 3:0 4:0 5:0 log:valid 0,1,2,3
+clocks-that-differ run 5: success: 1:0 2:0 3:0 4:0 5:0 log:valid 0,1,2,3
+clocks-that-differ run 6: success: 1:0 2:0 3:0 4:0 5:0 log:valid 0,1,2,3
+clocks-that-differ run 8: success: 1:0 2:0 3:0 4:0 5:0 log:valid 0,1,2,3
+clocks-that-differ run 7: success: 1:0 2:0 3:0 4:0 5:0 log:valid 0,1,2,3
+clocks-that-differ run 9: success: 1:0 2:0 3:0 4:0 5:0 log:valid 0,1,2,3
+clocks-that-differ run 10: success: 1:0 2:0 3:0 4:0 5:0 log:valid 0,1,2,3
+control-same-delays run 1: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+control-same-delays run 2: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+control-same-delays run 4: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+control-same-delays run 3: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+control-same-delays run 5: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+control-same-delays run 6: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+control-takeover run 1: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+control-takeover run 2: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+control-same-delays run 7: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+control-same-delays run 8: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+control-takeover run 3: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+control-takeover run 4: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+control-same-delays run 9: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+control-same-delays run 10: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+control-takeover run 5: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+control-takeover run 6: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+control-takeover run 7: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+control-takeover run 8: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+control-two-appends run 1: success: 1:0 2:0 3:0 log:valid 0,1
+control-two-appends run 2: success: 1:0 2:0 3:0 log:valid 0,1
+control-takeover run 9: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+control-takeover run 10: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+control-two-appends run 3: success: 1:0 2:0 3:0 log:valid 0,1
+control-two-appends run 4: success: 1:0 2:0 3:0 log:valid 0,1
+control-two-appends run 5: success: 1:0 2:0 3:0 log:valid 0,1
+control-two-appends run 6: success: 1:0 2:0 3:0 log:valid 0,1
+control-two-appends run 7: success: 1:0 2:0 3:0 log:valid 0,1
+control-two-appends run 8: success: 1:0 2:0 3:0 log:valid 0,1
+control-two-appends run 9: success: 1:0 2:0 3:0 log:valid 0,1
+control-two-appends run 10: success: 1:0 2:0 3:0 log:valid 0,1
+disk-after-open-line run 2: success: 1:0 2:killed 3:2 4:0 5:0 log:valid 0,1,2
+disk-after-open-line run 1: success: 1:0 2:killed 3:2 4:0 5:0 log:valid 0,1,2
+disk-after-open-line run 3: success: 1:0 2:killed 3:2 4:0 5:0 log:valid 0,1,2
+disk-after-open-line run 4: success: 1:0 2:killed 3:2 4:0 5:0 log:valid 0,1,2
+disk-after-open-line run 5: success: 1:0 2:killed 3:2 4:0 5:0 log:valid 0,1,2
+disk-after-open-line run 6: success: 1:0 2:killed 3:2 4:0 5:0 log:valid 0,1,2
+disk-after-open-line run 8: success: 1:0 2:killed 3:2 4:0 5:0 log:valid 0,1,2
+disk-after-open-line run 7: success: 1:0 2:killed 3:2 4:0 5:0 log:valid 0,1,2
+disk-after-open-line run 9: success: 1:0 2:killed 3:2 4:0 5:0 log:valid 0,1,2
+disk-after-open-line run 10: success: 1:0 2:killed 3:2 4:0 5:0 log:valid 0,1,2
+disk-claim-name run 1: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+disk-claim-name run 2: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+disk-claim-name run 3: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+disk-claim-name run 4: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+disk-claim-name run 5: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+disk-claim-name run 6: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+disk-claim-name run 8: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+disk-claim-name run 7: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+disk-claim-name run 9: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+disk-claim-name run 10: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+disk-decision run 1: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+disk-decision run 2: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+disk-decision run 4: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+disk-decision run 3: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+disk-decision run 6: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+disk-decision run 5: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+disk-decision run 7: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+disk-decision run 8: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+disk-decision run 9: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+disk-decision run 10: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+disk-entry-stays-half run 1: success: 1:0 2:2 3:2 4:2 log:unreadable 0
+disk-entry-stays-half run 2: success: 1:0 2:2 3:2 4:2 log:unreadable 0
+disk-entry-stays-half run 3: success: 1:0 2:2 3:2 4:2 log:unreadable 0
+disk-entry-stays-half run 4: success: 1:0 2:2 3:2 4:2 log:unreadable 0
+disk-entry-stays-half run 5: success: 1:0 2:2 3:2 4:2 log:unreadable 0
+disk-entry-stays-half run 6: success: 1:0 2:2 3:2 4:2 log:unreadable 0
+disk-entry-stays-half run 7: success: 1:0 2:2 3:2 4:2 log:unreadable 0
+disk-entry-stays-half run 8: success: 1:0 2:2 3:2 4:2 log:unreadable 0
+disk-entry-stays-half run 10: success: 1:0 2:2 3:2 4:2 log:unreadable 0
+disk-entry-stays-half run 9: success: 1:0 2:2 3:2 4:2 log:unreadable 0
+disk-entry-stays-whole run 1: success: 1:0 2:2 3:0 4:0 log:valid 0,1,2
+disk-entry-stays-whole run 2: success: 1:0 2:2 3:0 4:0 log:valid 0,1,2
+disk-entry-stays-whole run 3: success: 1:0 2:2 3:0 4:0 log:valid 0,1,2
+disk-entry-stays-whole run 4: success: 1:0 2:2 3:0 4:0 log:valid 0,1,2
+disk-entry-stays-whole run 5: success: 1:0 2:2 3:0 4:0 log:valid 0,1,2
+disk-entry-stays-whole run 6: success: 1:0 2:2 3:0 4:0 log:valid 0,1,2
+disk-entry-stays-whole run 7: success: 1:0 2:2 3:0 4:0 log:valid 0,1,2
+disk-entry-stays-whole run 8: success: 1:0 2:2 3:0 4:0 log:valid 0,1,2
+disk-entry-stays-whole run 9: success: 1:0 2:2 3:0 4:0 log:valid 0,1,2
+disk-entry-stays-whole run 10: success: 1:0 2:2 3:0 4:0 log:valid 0,1,2
+disk-entry run 1: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+disk-entry run 2: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+disk-entry run 3: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+disk-entry run 4: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+disk-entry run 5: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+disk-entry run 6: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+disk-entry run 8: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+disk-entry run 7: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+disk-entry run 9: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+disk-first-entry run 1: success: 1:2 2:0 3:0 4:0 log:valid 0
+disk-entry run 10: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+disk-first-entry run 2: success: 1:2 2:0 3:0 4:0 log:valid 0
+disk-first-entry run 4: success: 1:2 2:0 3:0 4:0 log:valid 0
+disk-first-entry run 3: success: 1:2 2:0 3:0 4:0 log:valid 0
+disk-first-entry run 5: success: 1:2 2:0 3:0 4:0 log:valid 0
+disk-first-entry run 6: success: 1:2 2:0 3:0 4:0 log:valid 0
+disk-first-entry run 7: success: 1:2 2:0 3:0 4:0 log:valid 0
+disk-first-entry run 8: success: 1:2 2:0 3:0 4:0 log:valid 0
+disk-first-entry run 9: success: 1:2 2:0 3:0 4:0 log:valid 0
+disk-first-entry run 10: success: 1:2 2:0 3:0 4:0 log:valid 0
+disk-lock-name run 2: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+disk-lock-name run 1: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+disk-lock-name run 4: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+disk-lock-name run 3: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+disk-lock-name run 5: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+disk-lock-name run 6: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+disk-lock-name run 7: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+disk-lock-name run 8: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+disk-lock-name run 10: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+disk-lock-name run 9: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+disk-sync run 1: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+disk-sync run 2: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+disk-sync run 3: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+disk-sync run 4: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+disk-sync run 5: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+disk-sync run 6: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+disk-sync run 7: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+disk-sync run 8: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+disk-sync run 9: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+disk-sync run 10: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+empty-lock run 1: success: 1:0 2:killed 3:2 4:0 log:valid 0
+empty-lock run 2: success: 1:0 2:killed 3:2 4:0 log:valid 0
+empty-lock run 3: success: 1:0 2:killed 3:2 4:0 log:valid 0
+empty-lock run 4: success: 1:0 2:killed 3:2 4:0 log:valid 0
+empty-lock run 5: success: 1:0 2:killed 3:2 4:0 log:valid 0
+empty-lock run 6: success: 1:0 2:killed 3:2 4:0 log:valid 0
+floors-newer-gate run 1: success: 1:0 2:0 3:0 log:valid 0,1
+floors-newer-gate run 2: success: 1:0 2:0 3:0 log:valid 0,1
+empty-lock run 8: success: 1:0 2:killed 3:2 4:0 log:valid 0
+empty-lock run 7: success: 1:0 2:killed 3:2 4:0 log:valid 0
+floors-newer-gate run 3: success: 1:0 2:0 3:0 log:valid 0,1
+floors-newer-gate run 4: success: 1:0 2:0 3:0 log:valid 0,1
+floors-newer-gate run 5: success: 1:0 2:0 3:0 log:valid 0,1
+floors-newer-gate run 6: success: 1:0 2:0 3:0 log:valid 0,1
+floors-newer-gate run 7: success: 1:0 2:0 3:0 log:valid 0,1
+floors-newer-gate run 8: success: 1:0 2:0 3:0 log:valid 0,1
+empty-lock run 9: success: 1:0 2:killed 3:2 4:0 log:valid 0
+empty-lock run 10: success: 1:0 2:killed 3:2 4:0 log:valid 0
+floors-newer-gate run 9: success: 1:0 2:0 3:0 log:valid 0,1
+floors-newer-gate run 10: success: 1:0 2:0 3:0 log:valid 0,1
+floors-one-gate run 1: success: 1:0 2:2 3:0 log:valid 0
+floors-one-gate run 2: success: 1:0 2:2 3:0 log:valid 0
+floors-one-gate run 3: success: 1:0 2:2 3:0 log:valid 0
+floors-one-gate run 4: success: 1:0 2:2 3:0 log:valid 0
+floors-one-gate run 5: success: 1:0 2:2 3:0 log:valid 0
+floors-one-gate run 6: success: 1:0 2:2 3:0 log:valid 0
+floors-one-gate run 7: success: 1:0 2:2 3:0 log:valid 0
+floors-one-gate run 8: success: 1:0 2:2 3:0 log:valid 0
+floors-one-gate run 9: success: 1:0 2:2 3:0 log:valid 0
+floors-one-gate run 10: success: 1:0 2:2 3:0 log:valid 0
+floors-two-gates run 1: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+floors-two-gates run 2: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+floors-two-gates run 3: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+floors-two-gates run 4: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+floors-two-gates run 6: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+floors-two-gates run 5: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+floors-two-gates run 7: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+floors-two-gates run 8: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+gate-after-clock-back run 1: success: 1:0 2:2 3:0 log:valid 0,1
+gate-after-clock-back run 2: success: 1:0 2:2 3:0 log:valid 0,1
+gate-after-clock-back run 3: success: 1:0 2:2 3:0 log:valid 0,1
+gate-after-clock-back run 4: success: 1:0 2:2 3:0 log:valid 0,1
+gate-after-clock-back run 5: success: 1:0 2:2 3:0 log:valid 0,1
+gate-after-clock-back run 6: success: 1:0 2:2 3:0 log:valid 0,1
+gate-after-clock-back run 7: success: 1:0 2:2 3:0 log:valid 0,1
+gate-after-clock-back run 8: success: 1:0 2:2 3:0 log:valid 0,1
+gate-after-clock-back run 10: success: 1:0 2:2 3:0 log:valid 0,1
+gate-after-clock-back run 9: success: 1:0 2:2 3:0 log:valid 0,1
+floors-two-gates run 10: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+floors-two-gates run 9: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+gate-cannot-lock run 1: success: 1:0 2:killed 3:2 4:0 log:valid 0
+gate-cannot-lock run 2: success: 1:0 2:killed 3:2 4:0 log:valid 0
+gate-cannot-lock run 3: success: 1:0 2:killed 3:2 4:0 log:valid 0
+gate-cannot-lock run 4: success: 1:0 2:killed 3:2 4:0 log:valid 0
+gate-cannot-lock run 5: success: 1:0 2:killed 3:2 4:0 log:valid 0
+gate-cannot-lock run 6: success: 1:0 2:killed 3:2 4:0 log:valid 0
+gate-cannot-lock run 7: success: 1:0 2:killed 3:2 4:0 log:valid 0
+gate-cannot-lock run 8: success: 1:0 2:killed 3:2 4:0 log:valid 0
+gate-joins-line run 1: success: 1:0 2:killed 3:0 4:0 log:valid 0,1,2
+gate-joins-line run 2: success: 1:0 2:killed 3:0 4:0 log:valid 0,1,2
+gate-joins-line run 4: success: 1:0 2:killed 3:0 4:0 log:valid 0,1,2
+gate-joins-line run 3: success: 1:0 2:killed 3:0 4:0 log:valid 0,1,2
+gate-cannot-lock run 9: success: 1:0 2:killed 3:2 4:0 log:valid 0
+gate-cannot-lock run 10: success: 1:0 2:killed 3:2 4:0 log:valid 0
+gate-joins-line run 5: success: 1:0 2:killed 3:0 4:0 log:valid 0,1,2
+gate-joins-line run 6: success: 1:0 2:killed 3:0 4:0 log:valid 0,1,2
+gate-joins-line run 7: success: 1:0 2:killed 3:0 4:0 log:valid 0,1,2
+gate-joins-line run 8: success: 1:0 2:killed 3:0 4:0 log:valid 0,1,2
+gate-joins-line run 9: success: 1:0 2:killed 3:0 4:0 log:valid 0,1,2
+gate-joins-line run 10: success: 1:0 2:killed 3:0 4:0 log:valid 0,1,2
+gate-key-revoked-meanwhile run 1: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+gate-key-revoked-meanwhile run 2: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+gate-key-revoked-meanwhile run 4: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+gate-key-revoked-meanwhile run 3: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+gate-key-revoked-meanwhile run 5: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+gate-key-revoked-meanwhile run 6: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+gate-key-revoked-meanwhile run 7: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+gate-key-revoked-meanwhile run 8: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+gate-meets-dead-gate run 2: success: 1:0 2:killed 3:2 4:0 5:0 log:valid 0,1,2
+gate-meets-dead-gate run 1: success: 1:0 2:killed 3:2 4:0 5:0 log:valid 0,1,2
+gate-key-revoked-meanwhile run 9: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+gate-key-revoked-meanwhile run 10: success: 1:0 2:2 3:0 4:0 log:valid 0,1
+gate-meets-dead-gate run 3: success: 1:0 2:killed 3:2 4:0 5:0 log:valid 0,1,2
+gate-meets-dead-gate run 4: success: 1:0 2:killed 3:2 4:0 5:0 log:valid 0,1,2
+gate-meets-dead-gate run 6: success: 1:0 2:killed 3:2 4:0 5:0 log:valid 0,1,2
+gate-meets-dead-gate run 5: success: 1:0 2:killed 3:2 4:0 5:0 log:valid 0,1,2
+gate-meets-dead-gate run 8: success: 1:0 2:killed 3:2 4:0 5:0 log:valid 0,1,2
+gate-meets-dead-gate run 7: success: 1:0 2:killed 3:2 4:0 5:0 log:valid 0,1,2
+gate-meets-dead-gate run 9: success: 1:0 2:killed 3:2 4:0 5:0 log:valid 0,1,2
+gate-meets-dead-gate run 10: success: 1:0 2:killed 3:2 4:0 5:0 log:valid 0,1,2
+gate-same-layer run 1: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+gate-same-layer run 2: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+gate-same-layer run 3: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+gate-same-layer run 4: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+gate-same-layer run 6: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+gate-same-layer run 5: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+gate-same-layer run 7: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+gate-same-layer run 8: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+gate-same-layer run 9: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+gate-same-layer run 10: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+gates-old-first run 1: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+gates-old-first run 2: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+gates-old-first run 4: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+gates-old-first run 3: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+gates-old-first run 5: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+gates-old-first run 6: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+gates-old-first run 7: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+gates-old-first run 8: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+gates-old-first run 9: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+gates-old-first run 10: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+gates-old-waits run 1: success: 1:0 2:0 3:2 4:0 log:valid 0,1
+gates-old-waits run 2: success: 1:0 2:0 3:2 4:0 log:valid 0,1
+gates-old-waits run 3: success: 1:0 2:0 3:2 4:0 log:valid 0,1
+gates-old-waits run 4: success: 1:0 2:0 3:2 4:0 log:valid 0,1
+gates-old-waits run 5: success: 1:0 2:0 3:2 4:0 log:valid 0,1
+gates-old-waits run 6: success: 1:0 2:0 3:2 4:0 log:valid 0,1
+gates-old-waits run 7: success: 1:0 2:0 3:2 4:0 log:valid 0,1
+gates-old-waits run 8: success: 1:0 2:0 3:2 4:0 log:valid 0,1
+half-entry-gate run 1: success: 1:0 2:killed 3:2 4:2 5:2 log:unreadable 0
+half-entry-gate run 2: success: 1:0 2:killed 3:2 4:2 5:2 log:unreadable 0
+gates-old-waits run 9: success: 1:0 2:0 3:2 4:0 log:valid 0,1
+gates-old-waits run 10: success: 1:0 2:0 3:2 4:0 log:valid 0,1
+half-entry-gate run 3: success: 1:0 2:killed 3:2 4:2 5:2 log:unreadable 0
+half-entry-gate run 4: success: 1:0 2:killed 3:2 4:2 5:2 log:unreadable 0
+half-entry-gate run 5: success: 1:0 2:killed 3:2 4:2 5:2 log:unreadable 0
+half-entry-gate run 6: success: 1:0 2:killed 3:2 4:2 5:2 log:unreadable 0
+half-entry-gate run 7: success: 1:0 2:killed 3:2 4:2 5:2 log:unreadable 0
+half-entry-gate run 8: success: 1:0 2:killed 3:2 4:2 5:2 log:unreadable 0
+half-entry-gate run 9: success: 1:0 2:killed 3:2 4:2 5:2 log:unreadable 0
+half-entry-gate run 10: success: 1:0 2:killed 3:2 4:2 5:2 log:unreadable 0
+half-entry run 1: success: 1:0 2:killed 3:2 4:2 log:unreadable 0
+half-entry run 2: success: 1:0 2:killed 3:2 4:2 log:unreadable 0
+half-entry run 4: success: 1:0 2:killed 3:2 4:2 log:unreadable 0
+half-entry run 3: success: 1:0 2:killed 3:2 4:2 log:unreadable 0
+half-entry run 5: success: 1:0 2:killed 3:2 4:2 log:unreadable 0
+half-entry run 6: success: 1:0 2:killed 3:2 4:2 log:unreadable 0
+half-entry run 7: success: 1:0 2:killed 3:2 4:2 log:unreadable 0
+half-entry run 8: success: 1:0 2:killed 3:2 4:2 log:unreadable 0
+half-first-entry run 2: success: 1:killed 2:2 3:2 log:unreadable
+half-first-entry run 1: success: 1:killed 2:2 3:2 log:unreadable
+half-entry run 9: success: 1:0 2:killed 3:2 4:2 log:unreadable 0
+half-entry run 10: success: 1:0 2:killed 3:2 4:2 log:unreadable 0
+half-first-entry run 3: success: 1:killed 2:2 3:2 log:unreadable
+half-first-entry run 4: success: 1:killed 2:2 3:2 log:unreadable
+half-first-entry run 5: success: 1:killed 2:2 3:2 log:unreadable
+half-first-entry run 6: success: 1:killed 2:2 3:2 log:unreadable
+half-first-entry run 7: success: 1:killed 2:2 3:2 log:unreadable
+half-first-entry run 8: success: 1:killed 2:2 3:2 log:unreadable
+half-first-entry run 9: success: 1:killed 2:2 3:2 log:unreadable
+half-first-entry run 10: success: 1:killed 2:2 3:2 log:unreadable
+half-name-dead run 1: success: 1:0 2:killed 3:0 4:0 log:valid 0,1
+half-name-dead run 2: success: 1:0 2:killed 3:0 4:0 log:valid 0,1
+half-name-dead run 3: success: 1:0 2:killed 3:0 4:0 log:valid 0,1
+half-name-dead run 4: success: 1:0 2:killed 3:0 4:0 log:valid 0,1
+half-name-dead run 6: success: 1:0 2:killed 3:0 4:0 log:valid 0,1
+half-name-dead run 5: success: 1:0 2:killed 3:0 4:0 log:valid 0,1
+half-name-dead run 7: success: 1:0 2:killed 3:0 4:0 log:valid 0,1
+half-name-dead run 8: success: 1:0 2:killed 3:0 4:0 log:valid 0,1
+killed-after-prepare-decision run 2: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-after-prepare-decision run 1: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-after-prepare-decision run 3: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-after-prepare-decision run 4: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-after-prepare-decision run 5: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-after-prepare-decision run 6: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+half-name-dead run 9: success: 1:0 2:killed 3:0 4:0 log:valid 0,1
+half-name-dead run 10: success: 1:0 2:killed 3:0 4:0 log:valid 0,1
+killed-after-prepare-decision run 7: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-after-prepare-decision run 8: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-after-prepare-decision run 10: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-after-prepare-decision run 9: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-check-lock run 1: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-check-lock run 2: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-check-lock run 3: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-check-lock run 4: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-check-lock run 5: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-check-lock run 6: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-check-lock run 7: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-check-lock run 8: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-check-lock run 9: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-check-lock run 10: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-create-lock run 1: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-create-lock run 2: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-create-lock run 4: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-create-lock run 3: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-create-lock run 5: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-create-lock run 6: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-create-lock run 7: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-create-lock run 8: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-create-lock run 9: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-create-lock run 10: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-exit run 1: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-exit run 2: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-exit run 4: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-exit run 3: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-exit run 5: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-exit run 6: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-exit run 7: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-exit run 8: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-exit run 10: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-exit run 9: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-gate-read run 1: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-gate-read run 2: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-gate-read run 3: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-gate-read run 4: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-gate-read run 5: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-gate-read run 6: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-gate-read run 8: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-gate-read run 7: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-gate-read run 9: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-gate-read run 10: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-newline run 1: success: 1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3
+killed-before-newline run 2: success: 1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3
+killed-before-newline run 3: success: 1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3
+killed-before-newline run 4: success: 1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3
+killed-before-newline run 5: success: 1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3
+killed-before-newline run 6: success: 1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3
+killed-before-newline run 7: success: 1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3
+killed-before-newline run 8: success: 1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3
+killed-before-newline run 9: success: 1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3
+killed-before-newline run 10: success: 1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3
+killed-before-open-lock run 1: success: 1:0 2:killed 3:killed 4:0 5:0 6:0 log:valid 0,1,2
+killed-before-open-lock run 2: success: 1:0 2:killed 3:killed 4:0 5:0 6:0 log:valid 0,1,2
+killed-before-open-lock run 4: success: 1:0 2:killed 3:killed 4:0 5:0 6:0 log:valid 0,1,2
+killed-before-open-lock run 3: success: 1:0 2:killed 3:killed 4:0 5:0 6:0 log:valid 0,1,2
+killed-before-open-lock run 5: success: 1:0 2:killed 3:killed 4:0 5:0 6:0 log:valid 0,1,2
+killed-before-open-lock run 6: success: 1:0 2:killed 3:killed 4:0 5:0 6:0 log:valid 0,1,2
+killed-before-open-lock run 7: success: 1:0 2:killed 3:killed 4:0 5:0 6:0 log:valid 0,1,2
+killed-before-open-lock run 8: success: 1:0 2:killed 3:killed 4:0 5:0 6:0 log:valid 0,1,2
+killed-before-open-lock run 9: success: 1:0 2:killed 3:killed 4:0 5:0 6:0 log:valid 0,1,2
+killed-before-open-lock run 10: success: 1:0 2:killed 3:killed 4:0 5:0 6:0 log:valid 0,1,2
+killed-before-open-log run 1: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-open-log run 2: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-open-log run 4: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-open-log run 3: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-open-log run 5: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-open-log run 6: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-open-log run 7: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-open-log run 8: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-open-log run 10: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-open-log run 9: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-prepare-decision run 1: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-prepare-decision run 2: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-prepare-decision run 3: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-prepare-decision run 4: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-prepare-decision run 5: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-prepare-decision run 6: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-prepare-decision run 8: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-prepare-decision run 7: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-prepare-decision run 10: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-prepare-decision run 9: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-read-log run 1: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-read-log run 2: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-read-log run 3: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-read-log run 4: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-read-log run 5: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-read-log run 6: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-read-log run 7: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-read-log run 8: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-read-log run 9: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-read-log run 10: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-remove-lock run 1: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-remove-lock run 2: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-remove-lock run 3: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-remove-lock run 4: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-remove-lock run 5: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-remove-lock run 6: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-remove-lock run 7: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-remove-lock run 8: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-remove-lock run 9: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-remove-lock run 10: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-reread-lock run 2: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-reread-lock run 1: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-reread-lock run 3: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-reread-lock run 4: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-reread-lock run 5: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-reread-lock run 6: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-reread-lock run 7: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-reread-lock run 8: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-reread-lock run 9: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-reread-lock run 10: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-sync run 1: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-sync run 2: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-sync run 3: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-sync run 4: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-sync run 5: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-sync run 6: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-sync run 7: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-sync run 8: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-sync run 9: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-sync run 10: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-take-lock run 1: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-take-lock run 2: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-take-lock run 3: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-take-lock run 4: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-take-lock run 5: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-take-lock run 6: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-take-lock run 8: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-take-lock run 7: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-take-lock run 9: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-take-lock run 10: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-take-over run 1: success: 1:0 2:killed 3:killed 4:0 5:0 log:valid 0,1
+killed-before-take-over run 2: success: 1:0 2:killed 3:killed 4:0 5:0 log:valid 0,1
+killed-before-take-over run 3: success: 1:0 2:killed 3:killed 4:0 5:0 log:valid 0,1
+killed-before-take-over run 4: success: 1:0 2:killed 3:killed 4:0 5:0 log:valid 0,1
+killed-before-take-over run 6: success: 1:0 2:killed 3:killed 4:0 5:0 log:valid 0,1
+killed-before-take-over run 5: success: 1:0 2:killed 3:killed 4:0 5:0 log:valid 0,1
+killed-before-take-over run 7: success: 1:0 2:killed 3:killed 4:0 5:0 log:valid 0,1
+killed-before-take-over run 8: success: 1:0 2:killed 3:killed 4:0 5:0 log:valid 0,1
+killed-before-take-over run 9: success: 1:0 2:killed 3:killed 4:0 5:0 log:valid 0,1
+killed-before-take-over run 10: success: 1:0 2:killed 3:killed 4:0 5:0 log:valid 0,1
+killed-before-write-decision run 2: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-write-decision run 1: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-write-decision run 4: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-write-decision run 3: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-write-decision run 5: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-write-decision run 6: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-write-decision run 7: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-write-decision run 8: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-write-decision run 9: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-write-decision run 10: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-write-entry run 1: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-write-entry run 2: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-write-entry run 3: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-write-entry run 4: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-write-entry run 5: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-write-entry run 6: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-write-entry run 7: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-write-entry run 8: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-write-entry run 10: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-write-entry run 9: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+killed-before-write-newline run 1: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-write-newline run 2: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-write-newline run 3: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-write-newline run 4: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-write-newline run 5: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-write-newline run 6: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-write-newline run 7: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-write-newline run 8: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-write-newline run 9: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-before-write-newline run 10: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2,3
+killed-with-empty-log run 1: success: 1:killed 2:0 3:0 4:0 log:valid 0
+killed-with-empty-log run 2: success: 1:killed 2:0 3:0 4:0 log:valid 0
+killed-with-empty-log run 3: success: 1:killed 2:0 3:0 4:0 log:valid 0
+killed-with-empty-log run 4: success: 1:killed 2:0 3:0 4:0 log:valid 0
+killed-with-empty-log run 5: success: 1:killed 2:0 3:0 4:0 log:valid 0
+killed-with-empty-log run 6: success: 1:killed 2:0 3:0 4:0 log:valid 0
+killed-with-empty-log run 7: success: 1:killed 2:0 3:0 4:0 log:valid 0
+killed-with-empty-log run 8: success: 1:killed 2:0 3:0 4:0 log:valid 0
+killed-with-empty-log run 9: success: 1:killed 2:0 3:0 4:0 log:valid 0
+killed-with-empty-log run 10: success: 1:killed 2:0 3:0 4:0 log:valid 0
+nameless-creator-late run 1: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+nameless-creator-late run 2: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+nameless-creator-late run 4: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+nameless-creator-late run 3: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+nameless-creator-late run 5: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+nameless-creator-late run 6: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+nameless-creator-late run 7: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+nameless-creator-late run 8: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+nameless-creator-late run 10: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+nameless-creator-late run 9: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+nameless-creator run 1: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+nameless-creator run 2: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+nameless-creator run 3: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+nameless-creator run 4: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+nameless-creator run 5: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+nameless-creator run 6: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+nameless-dead-refused run 1: success: 1:0 2:killed 3:2 4:0 log:valid 0
+nameless-dead-refused run 2: success: 1:0 2:killed 3:2 4:0 log:valid 0
+nameless-dead-refused run 3: success: 1:0 2:killed 3:2 4:0 log:valid 0
+nameless-dead-refused run 4: success: 1:0 2:killed 3:2 4:0 log:valid 0
+nameless-creator run 7: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+nameless-creator run 8: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+nameless-creator run 9: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+nameless-creator run 10: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+nameless-dead-refused run 5: success: 1:0 2:killed 3:2 4:0 log:valid 0
+nameless-dead-refused run 6: success: 1:0 2:killed 3:2 4:0 log:valid 0
+nameless-dead-refused run 7: success: 1:0 2:killed 3:2 4:0 log:valid 0
+nameless-dead-refused run 8: success: 1:0 2:killed 3:2 4:0 log:valid 0
+nameless-dead-refused run 10: success: 1:0 2:killed 3:2 4:0 log:valid 0
+nameless-dead-refused run 9: success: 1:0 2:killed 3:2 4:0 log:valid 0
+nameless-dead-two run 1: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+nameless-dead-two run 2: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+nameless-dead-two run 3: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+nameless-dead-two run 4: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+nameless-dead-two run 5: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+nameless-dead-two run 6: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+nameless-dead-two run 7: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+nameless-dead-two run 8: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+nameless-dead run 1: success: 1:0 2:killed 3:0 4:0 log:valid 0,1
+nameless-dead run 2: success: 1:0 2:killed 3:0 4:0 log:valid 0,1
+nameless-dead-two run 10: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+nameless-dead-two run 9: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+nameless-dead run 3: success: 1:0 2:killed 3:0 4:0 log:valid 0,1
+nameless-dead run 4: success: 1:0 2:killed 3:0 4:0 log:valid 0,1
+nameless-dead run 5: success: 1:0 2:killed 3:0 4:0 log:valid 0,1
+nameless-dead run 6: success: 1:0 2:killed 3:0 4:0 log:valid 0,1
+nameless-dead run 7: success: 1:0 2:killed 3:0 4:0 log:valid 0,1
+nameless-dead run 8: success: 1:0 2:killed 3:0 4:0 log:valid 0,1
+nameless-dead run 9: success: 1:0 2:killed 3:0 4:0 log:valid 0,1
+nameless-dead run 10: success: 1:0 2:killed 3:0 4:0 log:valid 0,1
+no-delay-appends run 1: success: 1:0 2:0 3:0 4:0 5:0 log:valid 0,1,2,3
+no-delay-appends run 2: success: 1:0 2:0 3:0 4:0 5:0 log:valid 0,1,2,3
+no-delay-appends run 3: success: 1:0 2:0 3:0 4:0 5:0 log:valid 0,1,2,3
+no-delay-appends run 4: success: 1:0 2:0 3:0 4:0 5:0 log:valid 0,1,2,3
+no-delay-appends run 5: success: 1:0 2:0 3:0 4:0 5:0 log:valid 0,1,2,3
+no-delay-appends run 6: success: 1:0 2:0 3:0 4:0 5:0 log:valid 0,1,2,3
+no-delay-appends run 7: success: 1:0 2:0 3:0 4:0 5:0 log:valid 0,1,2,3
+no-delay-appends run 8: success: 1:0 2:0 3:0 4:0 5:0 log:valid 0,1,2,3
+no-delay-appends run 9: success: 1:0 2:0 3:0 4:0 5:0 log:valid 0,1,2,3
+no-delay-appends run 10: success: 1:0 2:0 3:0 4:0 5:0 log:valid 0,1,2,3
+no-delay-first-entries run 1: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+no-delay-first-entries run 2: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+no-delay-first-entries run 3: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+no-delay-first-entries run 4: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+no-delay-first-entries run 5: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+no-delay-first-entries run 6: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+no-delay-first-entries run 7: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+no-delay-first-entries run 8: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+no-delay-first-entries run 9: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+no-delay-first-entries run 10: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+no-delay-gates run 1: success: 1:0 2:0 3:2 4:0 5:0 log:valid 0,1,2
+no-delay-gates run 2: success: 1:0 2:0 3:2 4:0 5:0 log:valid 0,1,2
+no-delay-gates run 3: success: 1:0 2:0 3:2 4:0 5:0 log:valid 0,1,2
+no-delay-gates run 4: success: 1:0 2:0 3:2 4:0 5:0 log:valid 0,1,2
+no-delay-gates run 5: success: 1:0 2:0 3:2 4:0 5:0 log:valid 0,1,2
+no-delay-gates run 6: success: 1:0 2:0 3:2 4:0 5:0 log:valid 0,1,2
+no-delay-gates run 8: success: 1:0 2:0 3:2 4:0 5:0 log:valid 0,1,2
+no-delay-gates run 7: success: 1:0 2:0 3:2 4:0 5:0 log:valid 0,1,2
+no-delay-gates run 9: success: 1:0 2:0 3:2 4:0 5:0 log:valid 0,1,2
+no-delay-gates run 10: success: 1:0 2:0 3:2 4:0 5:0 log:valid 0,1,2
+no-delay-nameless run 2: success: 1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3
+no-delay-nameless run 1: success: 1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3
+no-delay-nameless run 3: success: 1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3
+no-delay-nameless run 4: success: 1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3
+no-delay-nameless run 5: success: 1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3
+no-delay-nameless run 6: success: 1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3
+no-delay-nameless run 7: success: 1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3
+no-delay-nameless run 8: success: 1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3
+no-delay-takeovers run 1: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+no-delay-takeovers run 2: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+no-delay-nameless run 9: inconclusive: 1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3
+    no order of the events explains their results and the log's bytes
+no-delay-nameless run 10: success: 1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3
+no-delay-takeovers run 4: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+no-delay-takeovers run 3: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+no-delay-takeovers run 5: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+no-delay-takeovers run 6: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+no-delay-takeovers run 7: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+no-delay-takeovers run 8: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+no-delay-three-gates run 2: success: 1:0 2:2 3:2 4:0 5:0 log:valid 0,1
+no-delay-three-gates run 1: success: 1:0 2:2 3:0 4:0 5:0 log:valid 0,1,2
+no-delay-takeovers run 9: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+no-delay-takeovers run 10: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+no-delay-three-gates run 3: success: 1:0 2:2 3:0 4:0 5:0 log:valid 0,1,2
+no-delay-three-gates run 4: success: 1:0 2:2 3:2 4:0 5:0 log:valid 0,1
+no-delay-three-gates run 5: success: 1:0 2:2 3:0 4:0 5:0 log:valid 0,1,2
+no-delay-three-gates run 6: success: 1:0 2:0 3:0 4:0 5:0 log:valid 0,1,2,3
+no-delay-three-gates run 7: success: 1:0 2:2 3:2 4:0 5:0 log:valid 0,1
+no-delay-three-gates run 8: success: 1:0 2:2 3:0 4:0 5:0 log:valid 0,1,2
+no-delay-three-gates run 9: success: 1:0 2:2 3:2 4:0 5:0 log:valid 0,1
+no-delay-three-gates run 10: success: 1:0 2:0 3:0 4:0 5:0 log:valid 0,1,2,3
+old-file-new-holder run 1: success: 1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3
+old-file-new-holder run 2: success: 1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3
+old-file-new-holder run 3: success: 1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3
+old-file-new-holder run 4: success: 1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3
+old-file-new-holder run 5: success: 1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3
+old-file-new-holder run 6: success: 1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3
+old-file-new-holder run 7: success: 1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3
+old-file-new-holder run 8: success: 1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3
+one-patience-enough run 1: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+one-patience-enough run 2: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+one-patience-enough run 3: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+one-patience-enough run 4: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+old-file-new-holder run 9: success: 1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3
+old-file-new-holder run 10: success: 1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3
+one-patience-enough run 5: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+one-patience-enough run 6: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+one-patience-enough run 7: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+one-patience-enough run 8: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+one-patience-enough run 9: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+one-patience-enough run 10: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+one-patience-spent run 1: success: 1:0 2:0 3:2 4:0 log:valid 0,1
+one-patience-spent run 2: success: 1:0 2:0 3:2 4:0 log:valid 0,1
+one-patience-spent run 3: success: 1:0 2:0 3:2 4:0 log:valid 0,1
+one-patience-spent run 4: success: 1:0 2:0 3:2 4:0 log:valid 0,1
+one-patience-spent run 5: success: 1:0 2:0 3:2 4:0 log:valid 0,1
+one-patience-spent run 6: success: 1:0 2:0 3:2 4:0 log:valid 0,1
+one-patience-spent run 7: success: 1:0 2:0 3:2 4:0 log:valid 0,1
+one-patience-spent run 8: success: 1:0 2:0 3:2 4:0 log:valid 0,1
+one-patience-spent run 9: success: 1:0 2:0 3:2 4:0 log:valid 0,1
+one-patience-spent run 10: success: 1:0 2:0 3:2 4:0 log:valid 0,1
+revoked-while-waiting run 1: success: 1:0 2:0 3:2 4:2 5:0 log:valid 0,1
+revoked-while-waiting run 2: success: 1:0 2:0 3:2 4:2 5:0 log:valid 0,1
+revoked-while-waiting run 3: success: 1:0 2:0 3:2 4:2 5:0 log:valid 0,1
+revoked-while-waiting run 4: success: 1:0 2:0 3:2 4:2 5:0 log:valid 0,1
+revoked-while-waiting run 5: success: 1:0 2:0 3:2 4:2 5:0 log:valid 0,1
+revoked-while-waiting run 6: success: 1:0 2:0 3:2 4:2 5:0 log:valid 0,1
+revoked-while-waiting run 7: success: 1:0 2:0 3:2 4:2 5:0 log:valid 0,1
+revoked-while-waiting run 8: success: 1:0 2:0 3:2 4:2 5:0 log:valid 0,1
+revoked-while-waiting run 9: success: 1:0 2:0 3:2 4:2 5:0 log:valid 0,1
+revoked-while-waiting run 10: success: 1:0 2:0 3:2 4:2 5:0 log:valid 0,1
+takeover-after-newline run 1: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+takeover-after-newline run 2: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+takeover-after-newline run 4: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+takeover-after-newline run 3: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+takeover-after-newline run 5: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+takeover-after-newline run 6: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+takeover-after-newline run 7: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+takeover-after-newline run 8: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+takeover-after-newline run 9: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+takeover-after-newline run 10: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+two-takeovers run 2: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+two-takeovers run 1: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+two-takeovers run 3: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+two-takeovers run 4: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+two-takeovers run 5: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+two-takeovers run 6: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+unlocked-creator-late run 1: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+unlocked-creator-late run 2: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+two-takeovers run 7: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+two-takeovers run 8: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+two-takeovers run 9: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+two-takeovers run 10: success: 1:0 2:killed 3:0 4:0 5:0 log:valid 0,1,2
+unlocked-creator-late run 3: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+unlocked-creator-late run 4: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+unlocked-creator-late run 5: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+unlocked-creator-late run 6: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+unlocked-creator-late run 7: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+unlocked-creator-late run 8: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+unlocked-creator-late run 10: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+unlocked-creator-late run 9: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+unlocked-creator run 1: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+unlocked-creator run 2: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+unlocked-creator run 3: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+unlocked-creator run 4: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+unlocked-creator run 5: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+unlocked-creator run 6: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+unlocked-creator run 7: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+unlocked-creator run 8: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+unlocked-creator run 9: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+unlocked-creator run 10: success: 1:0 2:0 3:0 4:0 log:valid 0,1,2
+unreadable-lock run 1: success: 1:0 2:killed 3:2 4:0 log:valid 0
+unreadable-lock run 2: success: 1:0 2:killed 3:2 4:0 log:valid 0
+unreadable-lock run 3: success: 1:0 2:killed 3:2 4:0 log:valid 0
+unreadable-lock run 4: success: 1:0 2:killed 3:2 4:0 log:valid 0
+unreadable-lock run 5: success: 1:0 2:killed 3:2 4:0 log:valid 0
+unreadable-lock run 6: success: 1:0 2:killed 3:2 4:0 log:valid 0
+unreadable-lock run 7: success: 1:0 2:killed 3:2 4:0 log:valid 0
+unreadable-lock run 8: success: 1:0 2:killed 3:2 4:0 log:valid 0
+unreadable-lock run 9: success: 1:0 2:killed 3:2 4:0 log:valid 0
+unreadable-lock run 10: success: 1:0 2:killed 3:2 4:0 log:valid 0
+819 of 820 runs happened as their scenarios say

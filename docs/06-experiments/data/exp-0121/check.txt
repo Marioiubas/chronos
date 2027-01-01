@@ -1,0 +1,136 @@
+ok   made-up-l1-lost: l1 fail 
+ok   made-up-l1-twice: l1 fail 
+ok   made-up-l1-kept: l1 pass 
+ok   made-up-l2-two-holders: l2 fail 
+ok   made-up-l2-live-lock-removed: l2 fail 
+ok   made-up-l2-old-file: l2 fail 
+ok   made-up-l2-not-free: l2 pass 
+ok   made-up-l2-one-holder: l2 pass 
+ok   made-up-l3-broken: l3 fail 
+ok   made-up-l3-kept: l3 pass 
+ok   made-up-l5-relies: l5 fail 
+ok   made-up-l5-other-key: l5 pass 
+ok   made-up-l5-refused: l5 pass 
+ok   made-up-l5-before: l5 not_exercised 
+ok   made-up-l6-unlogged: l6 fail 
+ok   made-up-l6-logged: l6 pass 
+ok   made-up-l7-older: l7 fail 
+ok   made-up-l7-newer: l7 pass 
+ok   made-up-l7-refused: l7 pass 
+ok   made-up-l7-other-key: l7 not_exercised 
+ok   made-up-l7-read-first: l7 not_exercised 
+ok   made-up-l7b-read-first: l7b fail 
+ok   made-up-l7b-newer: l7b pass 
+ok   made-up-l8-left: l8 fail 
+ok   made-up-l8-taken-back: l8 pass 
+ok   made-up-l8-not-cut: l8 fail 
+ok   made-up-l8-said: l8 not_exercised 
+ok   made-up-l9-refused: l9 fail 
+ok   made-up-l9-refused-early: l9 not_exercised 
+ok   made-up-l9-refused-paused: l9 not_exercised 
+ok   made-up-l9-nameless-refused: l9 fail 
+ok   made-up-l9-nameless-early: l9 not_exercised 
+ok   made-up-l9-taken-over: l9 pass 
+ok   made-up-l10-unlogged: l10 fail 
+ok   made-up-l10-missing: l10 fail 
+ok   made-up-l10-logged: l10 pass 
+ok   made-up-l11-stops: l11 fail 
+ok   made-up-l11-goes-on: l11 pass 
+ok   made-up-l11-nobody-killed: l11 not_exercised 
+ok   made-up-all: 11 checks, each seen to pass and to fail
+ok   kill-after-gate-read: struck after gate-read
+ok   kill-before-gate-read: struck after the start
+ok   kill-before-look-lock: struck after gate-read
+ok   kill-after-look-lock: struck after look-lock
+ok   kill-before-create-lock: struck after look-lock
+ok   kill-after-create-lock: struck after create-lock
+ok   pause-before-gate-read: struck after the start
+ok   pause-before-look-lock: struck after gate-read
+ok   kill-before-write-lock: struck after create-lock
+ok   kill-during-write-lock: struck after write-lock
+ok   pause-before-create-lock: struck after look-lock
+ok   kill-after-write-lock: struck after write-lock
+ok   fail-at-write-lock: struck after create-lock
+ok   pause-before-write-lock: struck after create-lock
+ok   kill-before-take-lock: struck after write-lock
+ok   kill-before-open-lock: struck after create-lock
+ok   kill-after-take-lock: struck after take-lock
+ok   kill-after-open-lock: struck after open-lock
+ok   kill-before-check-lock: struck after take-lock
+ok   pause-before-open-lock: struck after create-lock
+ok   pause-before-take-lock: struck after write-lock
+ok   kill-after-check-lock: struck after check-lock
+ok   pause-before-check-lock: struck after take-lock
+ok   kill-before-take-over: struck after check-lock
+ok   kill-during-take-over: struck after take-over
+ok   kill-before-read-log: struck after check-lock
+ok   kill-after-take-over: struck after take-over
+ok   pause-before-take-over: struck after check-lock
+ok   kill-after-read-log: struck after read-log
+ok   fail-at-take-over: struck after check-lock
+ok   kill-before-read-clock: struck after read-log
+ok   kill-after-read-clock: struck after read-clock
+ok   kill-before-prepare-decision: struck after read-clock
+ok   pause-before-read-log: struck after check-lock
+ok   kill-after-prepare-decision: struck after prepare-decision
+ok   fail-at-prepare-decision: struck after read-clock
+ok   pause-before-read-clock: struck after read-log
+ok   kill-before-open-log: struck after prepare-decision
+ok   kill-after-open-log: struck after open-log
+ok   kill-before-write-entry: struck after open-log
+ok   pause-before-prepare-decision: struck after read-clock
+ok   kill-after-write-entry: struck after write-entry
+ok   pause-before-open-log: struck after prepare-decision
+ok   kill-before-write-newline: struck after write-entry
+ok   pause-before-write-entry: struck after open-log
+ok   kill-before-sync: struck after write-entry
+ok   kill-after-sync: struck after sync
+ok   fail-at-sync: struck after write-entry
+ok   kill-during-write-entry: struck after write-entry
+ok   pause-before-sync: struck after write-entry
+ok   fail-at-write-entry: struck after open-log
+ok   kill-before-take-back: struck after write-entry
+ok   kill-after-take-back: struck after take-back
+ok   kill-before-write-decision: struck after sync
+ok   fail-at-take-back: struck after write-entry
+ok   kill-after-write-decision: struck after write-decision
+ok   kill-before-reread-lock: struck after write-decision
+ok   pause-before-take-back: struck after write-entry
+ok   kill-after-reread-lock: struck after reread-lock
+ok   kill-before-remove-lock: struck after reread-lock
+ok   pause-before-write-decision: struck after sync
+ok   kill-after-remove-lock: struck after remove-lock
+ok   kill-before-exit: struck after remove-lock
+ok   pause-before-reread-lock: struck after write-decision
+ok   pause-before-remove-lock: struck after reread-lock
+ok   pause-before-exit: struck after remove-lock
+ok   kill-before-verify-read: struck after the start
+ok   noticed-late-kill-create-lock: command 1: strace saw look-lock create-lock, the events say look-lock
+ok   noticed-late-kill-write-lock: command 1: strace saw look-lock create-lock write-lock, the events say look-lock create-lock
+ok   noticed-late-kill-take-lock: command 1: strace saw look-lock create-lock write-lock take-lock, the events say look-lock create-lock write-lock
+ok   noticed-late-kill-open-log: no order of the events explains their results and the log's bytes; command 1: strace saw look-lock create-lock write-lock take-lock check-lock read-log open-log, the events say look-lock create-lock write-lock take-lock check-lock read-log
+ok   kill-after-verify-read: struck after verify-read
+ok   noticed-late-kill-write-entry: no order of the events explains their results and the log's bytes; command 1: strace saw look-lock create-lock write-lock take-lock check-lock read-log open-log write-entry, the events say look-lock create-lock write-lock take-lock check-lock read-log open-log
+ok   noticed-late-kill-sync: command 1: strace saw look-lock create-lock write-lock take-lock check-lock read-log open-log write-entry sync, the events say look-lock create-lock write-lock take-lock check-lock read-log open-log write-entry
+ok   noticed-late-kill-remove-lock: command 1: strace saw look-lock create-lock write-lock take-lock check-lock read-log open-log write-entry sync reread-lock remove-lock, the events say look-lock create-lock write-lock take-lock check-lock read-log open-log write-entry sync reread-lock
+ok   noticed-no-error-write-lock: fault 1: the disk was to report an error at write-lock, and write-lock gave 76
+ok   noticed-no-error-write-entry: fault 1: the disk was to report an error at write-entry, and write-entry gave 353
+ok   pause-before-verify-read: struck after the start
+ok   noticed-no-error-sync: fault 1: the disk was to report an error at sync, and sync gave 0
+ok   noticed-no-strike: fault 1 (kill before take-over) struck nothing
+ok   noticed-short-pause: fault 1: strace saw 0.05 s before write-entry, not 0.5 s
+ok   scenarios-read: 82 scenarios, 6 known; none was run here
+ok   fixture-layer: 1:0 log:valid 0
+ok   fixture-key: 1:0 log:valid 0
+ok   fixture-approval: 1:0 log:valid 0
+ok   fixture-revocation: 1:0 log:valid 0
+ok   honest: 1:0 2:0 log:valid 0,1
+ok   noticed-entry-event-lost: no order of the events explains their results and the log's bytes; command 1: sync after open-log is not in the source
+ok   noticed-lock-event-lost: command 1: check-lock after write-lock is not in the source
+ok   noticed-last-step-lost: command 1 has no last step
+ok   noticed-killed-unseen: command 1 ended with -9, the events say not killed
+ok   noticed-log-changed: no order of the events explains their results and the log's bytes
+ok   unchanged: the same records, not changed, raise no doubt
+ok   plain: [0, 0] [0, 1] valid
+ok   gate-without-log: exits 0
+135 checks: every fault struck where it was named, and every wrong one was noticed

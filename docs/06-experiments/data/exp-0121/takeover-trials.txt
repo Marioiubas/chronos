@@ -1,0 +1,6 @@
+## together, 1000 trials
+   1000 exits 0 0, 1 took over, verify-log 0
+## waiting, 500 trials
+    500 exits 0 0, 1 took over, verify-log 0
+## repaired, 1000 trials
+   1000 exits 0 0, 0 took over, verify-log 0

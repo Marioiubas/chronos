@@ -1,0 +1,74 @@
+{
+  "schema": "chronos-observation/1",
+  "evidence_class": "implementation test (CodeProof, local host)",
+  "name": "old-file-new-holder-run-6",
+  "system": {
+    "name": "codeproof",
+    "revision": "8cf309c6cac0bf36a20a95d7cdd84220ee82aae3"
+  },
+  "harness": {
+    "name": "codeproof tests/chronos-log-rc14",
+    "revision": "245fec40623e0c945843ee2b794ef901344fb051"
+  },
+  "scenario": {
+    "file": "old-file-new-holder.json",
+    "sha256": "3abb78b78710cb9dbf641b51db8992ea66408c1a1e6b359d110b2674b6245379"
+  },
+  "time_mapping": "1 tick = 10 ms for the start of commands, pauses, clocks and the lock wait; a step takes as long as it takes",
+  "injected": [
+    "kill n1 before write-entry, from tick 200: struck command 2",
+    "pause n2 before take-lock for 4 s, from tick 400: struck command 3",
+    "pause n1 before write-entry for 5 s, from tick 600: struck command 5"
+  ],
+  "runs": [
+    {
+      "run": 1,
+      "outcome": "1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3",
+      "properties": {
+        "l1-reported-is-logged": "pass",
+        "l2-one-lock-holder": "pass",
+        "l3-log-stays-valid": "pass",
+        "l5-revoked-key-stays-out": "not_exercised",
+        "l6-unlogged-gate-fails": "not_exercised",
+        "l7-serial-seen-by-gate": "not_exercised",
+        "l7b-serial-order-in-log": "not_exercised",
+        "l8-refused-leaves-nothing": "not_exercised",
+        "l9-dead-lock-stops-nobody": "pass",
+        "l10-decision-is-logged": "not_exercised",
+        "l11-dead-entry-stops-nobody": "not_exercised"
+      },
+      "measurements": {
+        "commands_started": 6,
+        "faults_not_struck": 0,
+        "appends_reported": 4,
+        "appends_refused": 0,
+        "writers_killed": 1,
+        "dead_locks_taken_over": 1,
+        "log_lines": 4
+      }
+    }
+  ],
+  "volatile": {
+    "harness_run": 6,
+    "run_status": "success",
+    "inconclusive_because": [],
+    "outcome_seen": "1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3",
+    "violations": {},
+    "milliseconds": 18137,
+    "harness_changed_since": false,
+    "binary": {
+      "archive_sha256": "0f673cdbe4065e2ab774dc3ebb8b5db3aea3571d7bffdb2f1566b7da5419a3c1",
+      "binary_sha256": "f4e34cfda6fedd387947facebda82ac1ffe9cbe2ea0f4229c972e3ef5f989479",
+      "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+      "steps_sha256": "c7d282f2ca95b3ca8aca28fb2aedf70e32aa26556139332183cfe3d6c89cebbe"
+    },
+    "host": "Linux 6.18.44-fc-v5796 x86_64",
+    "watched_by_strace": [
+      1,
+      2,
+      3,
+      5
+    ],
+    "exit_reasons": {}
+  }
+}
