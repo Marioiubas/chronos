@@ -1,0 +1,24 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "clock-promote-and-rollback-10",
+  "model": "intelos-control-f9a021b+m2",
+  "scenario": "clock-promote-and-rollback-10",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"models":[{"name":"a"},{"name":"b"}],"max_age":200},
+  "horizon": 1500,
+  "workload": [
+    {"at":1,"node":"n1","approve":{}},
+    {"at":21,"node":"n1","evaluate":{"model":"a","result":"pass"}},
+    {"at":41,"node":"n1","evaluate":{"model":"b","result":"pass"}},
+    {"at":61,"node":"n1","deploy":{"model":"b"}},
+    {"at":81,"node":"n1","promote":{"model":"a","better":true}},
+    {"at":101,"node":"n1","rollback":{"saw":5,"names":true}},
+    {"at":121,"node":"n1","gate":{}}
+  ],
+  "faults": [
+    {"at":8,"kind":"clock","by":95},
+    {"at":109,"kind":"clock","by":305}
+  ],
+  "description": "Not among the 4450 different earlier runs that were kept. Generated from the space intelos-clock-promote-and-rollback: age-200 promote-and-rollback, events clock:95@8 clock:305@109. Taken for this: the clock is set forward after check-inputs of rollback, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w1 (gap) at 209ae9f; w1 (gap) at f9a021b. Known is only that, and not that the other checks hold here."
+}

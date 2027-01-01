@@ -1,0 +1,265 @@
+{
+ "schema": "chronos-space/2",
+ "name": "intelos-gates-simulation-first",
+ "base": {
+  "model": "intelos-control-f9a021b+m2",
+  "scenario": "generated",
+  "conditions": {
+   "jitter": 0,
+   "loss": 0
+  },
+  "horizon": 2000,
+  "cluster": {
+   "models": [
+    {
+     "name": "a"
+    },
+    {
+     "name": "b"
+    }
+   ]
+  },
+  "workload": [
+   {
+    "at": 1,
+    "node": "n1",
+    "approve": {}
+   }
+  ]
+ },
+ "seeds": {
+  "from": 1,
+  "to": 1
+ },
+ "axes": [
+  {
+   "name": "cluster",
+   "path": "cluster",
+   "labels": [
+    "no-age"
+   ],
+   "values": [
+    {
+     "models": [
+      {
+       "name": "a"
+      },
+      {
+       "name": "b"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "commands",
+   "path": "workload",
+   "labels": [
+    "simulation-first"
+   ],
+   "values": [
+    [
+     {
+      "at": 1,
+      "node": "n1",
+      "approve": {}
+     },
+     {
+      "at": 21,
+      "node": "n1",
+      "envelope": {
+       "source": "chronos",
+       "id": "e1",
+       "result": "fail",
+       "subject": "simulation:s1",
+       "simulation": "valid"
+      }
+     },
+     {
+      "at": 41,
+      "node": "n1",
+      "evaluate": {
+       "model": "a",
+       "result": "pass"
+      }
+     },
+     {
+      "at": 61,
+      "node": "n1",
+      "gate": {}
+     },
+     {
+      "at": 81,
+      "node": "n1",
+      "envelope": {
+       "source": "chronos",
+       "id": "e2",
+       "result": "pass",
+       "subject": "simulation:s1",
+       "simulation": "valid"
+      }
+     },
+     {
+      "at": 101,
+      "node": "n1",
+      "gate": {
+       "requires": [
+        "chronos"
+       ]
+      }
+     },
+     {
+      "at": 121,
+      "node": "n1",
+      "envelope": {
+       "source": "chronos",
+       "id": "e5",
+       "result": "inconclusive",
+       "subject": "simulation:s1",
+       "simulation": "valid"
+      }
+     },
+     {
+      "at": 141,
+      "node": "n1",
+      "gate": {}
+     }
+    ]
+   ]
+  }
+ ],
+ "generate": {
+  "events": [
+   {
+    "event": "pause",
+    "on": [
+     "2/open/0/15",
+     "2/open/0/25",
+     "2/open/0/45",
+     "2/open/0/65",
+     "2/run-check/0/15",
+     "2/run-check/0/25",
+     "2/run-check/0/45",
+     "2/run-check/0/65",
+     "2/append/0/15",
+     "2/append/0/25",
+     "2/append/0/45",
+     "2/append/0/65",
+     "3/run-check/0/15",
+     "3/run-check/0/25",
+     "3/run-check/0/45",
+     "3/run-check/0/65",
+     "3/open/0/15",
+     "3/open/0/25",
+     "3/open/0/45",
+     "3/open/0/65",
+     "3/append/0/15",
+     "3/append/0/25",
+     "3/append/0/45",
+     "3/append/0/65",
+     "4/open/0/15",
+     "4/open/0/25",
+     "4/open/0/45",
+     "4/open/0/65",
+     "4/read-evaluations/0/15",
+     "4/read-evaluations/0/25",
+     "4/read-evaluations/0/45",
+     "4/read-evaluations/0/65",
+     "4/check-inputs/0/15",
+     "4/check-inputs/0/25",
+     "4/check-inputs/0/45",
+     "4/check-inputs/0/65",
+     "5/open/0/15",
+     "5/open/0/25",
+     "5/open/0/45",
+     "5/open/0/65",
+     "5/run-check/0/15",
+     "5/run-check/0/25",
+     "5/run-check/0/45",
+     "5/run-check/0/65",
+     "5/append/0/15",
+     "5/append/0/25",
+     "5/append/0/45",
+     "5/append/0/65",
+     "6/open/0/15",
+     "6/open/0/25",
+     "6/open/0/45",
+     "6/open/0/65",
+     "6/read-evaluations/0/15",
+     "6/read-evaluations/0/25",
+     "6/read-evaluations/0/45",
+     "6/read-evaluations/0/65",
+     "6/check-inputs/0/15",
+     "6/check-inputs/0/25",
+     "6/check-inputs/0/45",
+     "6/check-inputs/0/65",
+     "7/open/0/15",
+     "7/open/0/25",
+     "7/open/0/45",
+     "7/open/0/65",
+     "7/run-check/0/15",
+     "7/run-check/0/25",
+     "7/run-check/0/45",
+     "7/run-check/0/65",
+     "7/append/0/15",
+     "7/append/0/25",
+     "7/append/0/45",
+     "7/append/0/65",
+     "8/open/0/15",
+     "8/open/0/25",
+     "8/open/0/45",
+     "8/open/0/65",
+     "8/read-evaluations/0/15",
+     "8/read-evaluations/0/25",
+     "8/read-evaluations/0/45",
+     "8/read-evaluations/0/65",
+     "8/check-inputs/0/15",
+     "8/check-inputs/0/25",
+     "8/check-inputs/0/45",
+     "8/check-inputs/0/65"
+    ],
+    "at_most": 3
+   },
+   {
+    "event": "kill",
+    "on": [
+     "2/open/0",
+     "2/append/0",
+     "2/say/0",
+     "3/open/0",
+     "3/append/0",
+     "3/say/0",
+     "4/open/0",
+     "4/check-inputs/0",
+     "4/say/0",
+     "5/open/0",
+     "5/append/0",
+     "5/say/0",
+     "6/open/0",
+     "6/check-inputs/0",
+     "6/say/0",
+     "7/open/0",
+     "7/append/0",
+     "7/say/0",
+     "8/open/0",
+     "8/check-inputs/0",
+     "8/say/0"
+    ],
+    "at_most": 1
+   }
+  ],
+  "ticks": {
+   "from": 1,
+   "to": 1,
+   "step": 1
+  },
+  "at_most": 3,
+  "sample": {
+   "schedules": 1000,
+   "seed": 6
+  }
+ },
+ "target": "invariants",
+ "keep": 0,
+ "description": "Gates with and without requirements, over simulations, reports, and evidence that a project or the data leaves behind. Programs are held or killed between their steps."
+}

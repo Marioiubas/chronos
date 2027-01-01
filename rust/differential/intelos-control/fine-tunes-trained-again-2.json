@@ -1,0 +1,27 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "fine-tunes-trained-again-2",
+  "model": "intelos-control-f9a021b+m2",
+  "scenario": "fine-tunes-trained-again-2",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"models":[{"name":"a"},{"name":"b"},{"name":"f","weights":"w1","base":"a"}]},
+  "horizon": 2000,
+  "workload": [
+    {"at":1,"node":"n1","approve":{}},
+    {"at":21,"node":"n1","evaluate":{"model":"f","result":"pass"}},
+    {"at":41,"node":"n1","evaluate":{"model":"a","result":"pass"}},
+    {"at":61,"node":"n1","train":{"model":"f","weights":"w1","result":"warned"}},
+    {"at":81,"node":"n1","deploy":{"model":"f","waive":true}},
+    {"at":101,"node":"n1","deploy":{"model":"a"}},
+    {"at":121,"node":"n1","rollback":{"saw":6,"names":true}},
+    {"at":141,"node":"n1","train":{"model":"f","weights":"w1","result":"warned"}},
+    {"at":161,"node":"n1","rollback":{"saw":7,"names":true}},
+    {"at":181,"node":"n1","rollback":{"saw":7,"names":true}}
+  ],
+  "faults": [
+    {"at":1,"kind":"pause","command":7,"before":"say","number":0,"ticks":45},
+    {"at":1,"kind":"pause","command":10,"before":"read-config","number":0,"ticks":45}
+  ],
+  "description": "Not among the 4450 different earlier runs that were kept. Generated from the space intelos-fine-tunes-trained-again: fine-tune trained-again, events pause:7/say/0/45@1 pause:10/read-config/0/45@1. Taken for this: a training with fail after the record or the answer of rollback, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w2 (T1), w17 (T6) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+}

@@ -1,0 +1,26 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "limits-of-the-gateway-10",
+  "model": "intelos-control-f9a021b+m2",
+  "scenario": "limits-of-the-gateway-10",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"models":[{"name":"a"},{"name":"b"}]},
+  "horizon": 2000,
+  "workload": [
+    {"at":1,"node":"n1","approve":{}},
+    {"at":21,"node":"n1","evaluate":{"model":"a","result":"pass"}},
+    {"at":41,"node":"n1","evaluate":{"model":"b","result":"pass"}},
+    {"at":61,"node":"n1","deploy":{"model":"a"}},
+    {"at":81,"node":"n1","serve":{}},
+    {"at":140,"node":"n1","ask":{"model":"x"}},
+    {"at":185,"node":"n1","ask":{"model":"x"}},
+    {"at":285,"node":"n1","ask":{"model":"x"}}
+  ],
+  "faults": [
+    {"at":176,"kind":"pause","command":7,"before":"look","number":0,"ticks":7},
+    {"at":176,"kind":"pause","command":8,"before":"look","number":0,"ticks":15},
+    {"at":196,"kind":"unreadable","until":396}
+  ],
+  "description": "Not among the 4450 different earlier runs that were kept. Generated from the space intelos-limits-of-the-gateway: gateway, events pause:7/look/0/7@176 pause:8/look/0/15@176 unreadable@196+200. Taken for this: a request on evidence of 49 ticks, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w5 (T2), w12 (T2), w14 (T2) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+}

@@ -1,0 +1,219 @@
+{
+  "schema": "chronos-prediction/1",
+  "evidence_class": "simulated result",
+  "name": "gates-simulation-first-1",
+  "model": "intelos-control-f9a021b+m2",
+  "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
+  "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
+  "scenario": {
+    "file": "gates-simulation-first-1.json",
+    "sha256": "f1e706ef7c5ca33c454453112d794a8306dad6939db494b986d2bb5a32172c30"
+  },
+  "sweep": {
+    "seed_from": 1,
+    "seed_to": 10,
+    "runs": 10,
+    "varied": "seed"
+  },
+  "outcomes": [
+    {
+      "outcome": "1:recorded 2:recorded 3:killed 4:inconclusive 5:recorded 6:pass 7:recorded 8:inconclusive",
+      "runs": 10
+    }
+  ],
+  "properties": [
+    {
+      "id": "w1-good-evaluation-when-recorded",
+      "kind": "invariant",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 10
+    },
+    {
+      "id": "w2-every-way-has-the-same-rules",
+      "kind": "invariant",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 10
+    },
+    {
+      "id": "w3-approved-policy",
+      "kind": "invariant",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 10
+    },
+    {
+      "id": "w4-current-evidence-for-a-request",
+      "kind": "invariant",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 10
+    },
+    {
+      "id": "w5-answered-is-recorded",
+      "kind": "invariant",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 10
+    },
+    {
+      "id": "w6-unverifiable-never-passes",
+      "kind": "invariant",
+      "predicted": "holds",
+      "pass": 10,
+      "fail": 0,
+      "not_exercised": 0
+    },
+    {
+      "id": "w7-newer-result-counts",
+      "kind": "invariant",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 10
+    },
+    {
+      "id": "w8-names-what-it-replaced",
+      "kind": "invariant",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 10
+    },
+    {
+      "id": "w9-simulation-stays-apart",
+      "kind": "invariant",
+      "predicted": "holds",
+      "pass": 10,
+      "fail": 0,
+      "not_exercised": 0
+    },
+    {
+      "id": "w10-recorded-stays-recorded",
+      "kind": "invariant",
+      "predicted": "holds",
+      "pass": 10,
+      "fail": 0,
+      "not_exercised": 0
+    },
+    {
+      "id": "w11-refusal-leaves-nothing",
+      "kind": "invariant",
+      "predicted": "holds",
+      "pass": 10,
+      "fail": 0,
+      "not_exercised": 0
+    },
+    {
+      "id": "w12-no-request-on-lost-evidence",
+      "kind": "invariant",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 10
+    },
+    {
+      "id": "w13-refused-is-recorded",
+      "kind": "hypothesis",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 10
+    },
+    {
+      "id": "w14-sent-is-recorded",
+      "kind": "invariant",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 10
+    },
+    {
+      "id": "w15-a-part-is-not-enough",
+      "kind": "invariant",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 10
+    },
+    {
+      "id": "w16-compared-with-what-runs",
+      "kind": "invariant",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 10
+    },
+    {
+      "id": "w17-undoes-the-one-it-names",
+      "kind": "invariant",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 10
+    },
+    {
+      "id": "w18-undoes-what-was-seen",
+      "kind": "hypothesis",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 10
+    }
+  ],
+  "measurements": [
+    {
+      "name": "commands_not_over",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "name": "records",
+      "min": 4,
+      "max": 4
+    },
+    {
+      "name": "deployments_recorded",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "name": "commands_refused",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "name": "decisions_made_again",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "name": "requests_sent",
+      "min": 0,
+      "max": 0
+    },
+    {
+      "name": "faults_in_the_file",
+      "min": 3,
+      "max": 3
+    },
+    {
+      "name": "faults_that_struck",
+      "min": 3,
+      "max": 3
+    }
+  ],
+  "limitations": [
+    "A prediction is the set of what finite seeded runs of a model produced: simulated results, not a proof and not a measurement.",
+    "The sweep varies the seed only; the scenario's own jitter and loss apply to every run.",
+    "The outcome is what each command answered: recorded, unchanged, refused with its reason, a verdict, or for a request the model that served it or why none did; and at the end which model each deployment name serves.",
+    "The model is a reading of IntelligenceOS's source at the named revision, not its code (ADR-0047)."
+  ]
+}
+

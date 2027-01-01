@@ -1,0 +1,26 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "gates-in-time-report-comes-back-3",
+  "model": "intelos-control-f9a021b+m2",
+  "scenario": "gates-in-time-report-comes-back-3",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"models":[{"name":"a"},{"name":"b"}],"max_age":100},
+  "horizon": 2000,
+  "workload": [
+    {"at":1,"node":"n1","approve":{}},
+    {"at":21,"node":"n1","read":{"subject":"p","report":"r1","commit":1,"result":"pass"}},
+    {"at":41,"node":"n1","gate":{}},
+    {"at":61,"node":"n1","read":{"subject":"p","report":"r2","commit":1,"result":"fail"}},
+    {"at":81,"node":"n1","gate":{}},
+    {"at":101,"node":"n1","read":{"subject":"p","report":"r1","commit":1,"result":"pass"}},
+    {"at":121,"node":"n1","gate":{"requires":["codeproof/p"]}},
+    {"at":141,"node":"n1","read":{"subject":"p","report":"r1","commit":1,"result":"inconclusive"}},
+    {"at":161,"node":"n1","gate":{}}
+  ],
+  "faults": [
+    {"at":5,"kind":"unwritable","until":8},
+    {"at":65,"kind":"pause","command":8,"before":"append","number":0,"ticks":65}
+  ],
+  "description": "Not among the 4450 different earlier runs that were kept. Generated from the space intelos-gates-in-time-report-comes-back: age-100 report-comes-back, events unwritable@5+3 pause:8/append/0/65@65. Taken for this: unwritable at append of approve, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w7 (T4) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+}

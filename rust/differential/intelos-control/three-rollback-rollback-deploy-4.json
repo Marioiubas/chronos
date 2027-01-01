@@ -1,0 +1,25 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "three-rollback-rollback-deploy-4",
+  "model": "intelos-control-f9a021b+m2",
+  "scenario": "three-rollback-rollback-deploy-4",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"models":[{"name":"a"},{"name":"b"}]},
+  "horizon": 2000,
+  "workload": [
+    {"at":1,"node":"n1","approve":{}},
+    {"at":21,"node":"n1","evaluate":{"model":"a","result":"pass"}},
+    {"at":41,"node":"n1","evaluate":{"model":"b","result":"pass"}},
+    {"at":61,"node":"n1","deploy":{"model":"b"}},
+    {"at":81,"node":"n1","deploy":{"model":"a"}},
+    {"at":111,"node":"n1","rollback":{"saw":5,"names":true}},
+    {"at":112,"node":"n1","rollback":{"saw":5}},
+    {"at":113,"node":"n1","deploy":{"model":"a"}}
+  ],
+  "faults": [
+    {"at":1,"kind":"pause","command":6,"before":"read-approval","number":0,"ticks":25},
+    {"at":1,"kind":"pause","command":7,"before":"read-history","number":0,"ticks":60}
+  ],
+  "description": "Not among the 4450 different earlier runs that were kept. Generated from the space intelos-three-rollback-rollback-deploy: rollback-rollback-deploy, events pause:6/read-approval/0/25@1 pause:7/read-history/0/60@1. Taken for this: it fails w18 at 209ae9f and w18 at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w18 (documented) at 209ae9f; w18 (documented) at f9a021b. Known is only that, and not that the other checks hold here."
+}

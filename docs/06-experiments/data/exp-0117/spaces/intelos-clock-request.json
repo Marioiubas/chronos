@@ -1,0 +1,190 @@
+{
+ "schema": "chronos-space/2",
+ "name": "intelos-clock-request",
+ "base": {
+  "model": "intelos-control-f9a021b+m2",
+  "scenario": "generated",
+  "conditions": {
+   "jitter": 0,
+   "loss": 0
+  },
+  "horizon": 1500,
+  "cluster": {
+   "models": [
+    {
+     "name": "a"
+    },
+    {
+     "name": "b"
+    }
+   ]
+  },
+  "workload": [
+   {
+    "at": 1,
+    "node": "n1",
+    "approve": {}
+   }
+  ]
+ },
+ "seeds": {
+  "from": 1,
+  "to": 1
+ },
+ "axes": [
+  {
+   "name": "cluster",
+   "path": "cluster",
+   "labels": [
+    "age-100",
+    "age-200",
+    "no-age"
+   ],
+   "values": [
+    {
+     "models": [
+      {
+       "name": "a"
+      },
+      {
+       "name": "b"
+      }
+     ],
+     "max_age": 100
+    },
+    {
+     "models": [
+      {
+       "name": "a"
+      },
+      {
+       "name": "b"
+      }
+     ],
+     "max_age": 200
+    },
+    {
+     "models": [
+      {
+       "name": "a"
+      },
+      {
+       "name": "b"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "commands",
+   "path": "workload",
+   "labels": [
+    "request"
+   ],
+   "values": [
+    [
+     {
+      "at": 1,
+      "node": "n1",
+      "approve": {}
+     },
+     {
+      "at": 21,
+      "node": "n1",
+      "evaluate": {
+       "model": "a",
+       "result": "pass"
+      }
+     },
+     {
+      "at": 41,
+      "node": "n1",
+      "deploy": {
+       "model": "a"
+      }
+     },
+     {
+      "at": 61,
+      "node": "n1",
+      "serve": {}
+     },
+     {
+      "at": 120,
+      "node": "n1",
+      "ask": {
+       "model": "x"
+      }
+     },
+     {
+      "at": 190,
+      "node": "n1",
+      "ask": {
+       "model": "x"
+      }
+     },
+     {
+      "at": 260,
+      "node": "n1",
+      "ask": {
+       "model": "x"
+      }
+     },
+     {
+      "at": 330,
+      "node": "n1",
+      "ask": {
+       "model": "x"
+      }
+     }
+    ]
+   ]
+  }
+ ],
+ "generate": {
+  "events": [
+   {
+    "event": "clock",
+    "on": [
+     "-3500",
+     "-300",
+     "-60",
+     "60",
+     "95",
+     "300",
+     "3100"
+    ],
+    "at_most": 1
+   },
+   {
+    "event": "clock",
+    "on": [
+     "-55",
+     "305"
+    ],
+    "at_most": 1
+   },
+   {
+    "event": "pause",
+    "on": [
+     "2/append/0/110",
+     "3/read-evaluations/0/40",
+     "3/append/0/110"
+    ],
+    "at_most": 1
+   }
+  ],
+  "ticks": {
+   "from": 1,
+   "to": 342,
+   "step": 2
+  },
+  "at_most": 2,
+  "sample": {
+   "schedules": 1600,
+   "seed": 4
+  }
+ },
+ "target": "invariants",
+ "keep": 0,
+ "description": "The clock is set between any two steps, once or twice, while evidence has a greatest age; and a program is held meanwhile."
+}

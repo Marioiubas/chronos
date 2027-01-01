@@ -1,0 +1,298 @@
+{
+ "schema": "chronos-space/2",
+ "name": "intelos-rules-waiver-of-an-old-run",
+ "base": {
+  "model": "intelos-control-f9a021b+m2",
+  "scenario": "generated",
+  "conditions": {
+   "jitter": 0,
+   "loss": 0
+  },
+  "horizon": 2000,
+  "cluster": {
+   "models": [
+    {
+     "name": "a"
+    },
+    {
+     "name": "b"
+    }
+   ]
+  },
+  "workload": [
+   {
+    "at": 1,
+    "node": "n1",
+    "approve": {}
+   }
+  ]
+ },
+ "seeds": {
+  "from": 1,
+  "to": 1
+ },
+ "axes": [
+  {
+   "name": "cluster",
+   "path": "cluster",
+   "labels": [
+    "no-age"
+   ],
+   "values": [
+    {
+     "models": [
+      {
+       "name": "a"
+      },
+      {
+       "name": "b"
+      },
+      {
+       "name": "f",
+       "weights": "w1",
+       "base": "a"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "commands",
+   "path": "workload",
+   "labels": [
+    "waiver-of-an-old-run"
+   ],
+   "values": [
+    [
+     {
+      "at": 1,
+      "node": "n1",
+      "approve": {}
+     },
+     {
+      "at": 21,
+      "node": "n1",
+      "evaluate": {
+       "model": "f",
+       "result": "pass"
+      }
+     },
+     {
+      "at": 41,
+      "node": "n1",
+      "evaluate": {
+       "model": "a",
+       "result": "pass"
+      }
+     },
+     {
+      "at": 61,
+      "node": "n1",
+      "train": {
+       "model": "f",
+       "weights": "w1",
+       "result": "warned"
+      }
+     },
+     {
+      "at": 81,
+      "node": "n1",
+      "deploy": {
+       "model": "f",
+       "waive": true
+      }
+     },
+     {
+      "at": 101,
+      "node": "n1",
+      "deploy": {
+       "model": "a"
+      }
+     },
+     {
+      "at": 121,
+      "node": "n1",
+      "train": {
+       "model": "f",
+       "weights": "w1",
+       "result": "pass"
+      }
+     },
+     {
+      "at": 141,
+      "node": "n1",
+      "rollback": {
+       "saw": 6,
+       "names": true
+      }
+     },
+     {
+      "at": 161,
+      "node": "n1",
+      "promote": {
+       "model": "a",
+       "better": true
+      }
+     },
+     {
+      "at": 181,
+      "node": "n1",
+      "train": {
+       "model": "f",
+       "weights": "w1",
+       "result": "warned"
+      }
+     },
+     {
+      "at": 201,
+      "node": "n1",
+      "rollback": {
+       "saw": 9,
+       "names": true
+      }
+     }
+    ]
+   ]
+  }
+ ],
+ "generate": {
+  "events": [
+   {
+    "event": "kill",
+    "on": [
+     "4/open/0",
+     "4/append/0",
+     "4/say/0",
+     "5/open/0",
+     "5/append/0",
+     "5/say/0",
+     "6/open/0",
+     "6/append/0",
+     "6/say/0",
+     "7/open/0",
+     "7/append/0",
+     "7/say/0",
+     "8/open/0",
+     "8/append/0",
+     "8/say/0",
+     "9/open/0",
+     "9/append/0",
+     "9/say/0",
+     "10/open/0",
+     "10/append/0",
+     "10/say/0",
+     "11/open/0",
+     "11/append/0",
+     "11/say/0"
+    ],
+    "at_most": 1
+   },
+   {
+    "event": "pause",
+    "on": [
+     "4/run-check/0/10",
+     "4/run-check/0/25",
+     "4/run-check/0/45",
+     "4/open/0/10",
+     "4/open/0/25",
+     "4/open/0/45",
+     "4/append/0/10",
+     "4/append/0/25",
+     "4/append/0/45",
+     "5/open/0/10",
+     "5/open/0/25",
+     "5/open/0/45",
+     "5/read-evaluations/0/10",
+     "5/read-evaluations/0/25",
+     "5/read-evaluations/0/45",
+     "5/check-inputs/0/10",
+     "5/check-inputs/0/25",
+     "5/check-inputs/0/45",
+     "5/append/0/10",
+     "5/append/0/25",
+     "5/append/0/45",
+     "6/open/0/10",
+     "6/open/0/25",
+     "6/open/0/45",
+     "6/read-evaluations/0/10",
+     "6/read-evaluations/0/25",
+     "6/read-evaluations/0/45",
+     "6/check-inputs/0/10",
+     "6/check-inputs/0/25",
+     "6/check-inputs/0/45",
+     "6/append/0/10",
+     "6/append/0/25",
+     "6/append/0/45",
+     "7/run-check/0/10",
+     "7/run-check/0/25",
+     "7/run-check/0/45",
+     "7/open/0/10",
+     "7/open/0/25",
+     "7/open/0/45",
+     "7/append/0/10",
+     "7/append/0/25",
+     "7/append/0/45",
+     "8/open/0/10",
+     "8/open/0/25",
+     "8/open/0/45",
+     "8/read-evaluations/0/10",
+     "8/read-evaluations/0/25",
+     "8/read-evaluations/0/45",
+     "8/check-inputs/0/10",
+     "8/check-inputs/0/25",
+     "8/check-inputs/0/45",
+     "8/append/0/10",
+     "8/append/0/25",
+     "8/append/0/45",
+     "9/open/0/10",
+     "9/open/0/25",
+     "9/open/0/45",
+     "9/read-evaluations/0/10",
+     "9/read-evaluations/0/25",
+     "9/read-evaluations/0/45",
+     "9/check-inputs/0/10",
+     "9/check-inputs/0/25",
+     "9/check-inputs/0/45",
+     "9/append/0/10",
+     "9/append/0/25",
+     "9/append/0/45",
+     "10/run-check/0/10",
+     "10/run-check/0/25",
+     "10/run-check/0/45",
+     "10/open/0/10",
+     "10/open/0/25",
+     "10/open/0/45",
+     "10/append/0/10",
+     "10/append/0/25",
+     "10/append/0/45",
+     "11/open/0/10",
+     "11/open/0/25",
+     "11/open/0/45",
+     "11/read-evaluations/0/10",
+     "11/read-evaluations/0/25",
+     "11/read-evaluations/0/45",
+     "11/check-inputs/0/10",
+     "11/check-inputs/0/25",
+     "11/check-inputs/0/45",
+     "11/append/0/10",
+     "11/append/0/25",
+     "11/append/0/45"
+    ],
+    "at_most": 2
+   }
+  ],
+  "ticks": {
+   "from": 1,
+   "to": 1,
+   "step": 1
+  },
+  "at_most": 2,
+  "sample": {
+   "schedules": 1000,
+   "seed": 10
+  }
+ },
+ "target": "invariants",
+ "keep": 0,
+ "description": "What the repaired commit asks of a promotion, a deployment and a rollback, one rule at a time, with programs that are killed or held."
+}

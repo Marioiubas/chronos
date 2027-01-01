@@ -1,0 +1,27 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "gates-one-report-for-two-commits-6",
+  "model": "intelos-control-f9a021b+m2",
+  "scenario": "gates-one-report-for-two-commits-6",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"models":[{"name":"a"},{"name":"b"}]},
+  "horizon": 2000,
+  "workload": [
+    {"at":1,"node":"n1","approve":{}},
+    {"at":21,"node":"n1","read":{"subject":"p","report":"r1","commit":1,"result":"pass"}},
+    {"at":41,"node":"n1","gate":{"requires":["codeproof"]}},
+    {"at":61,"node":"n1","project":{"name":"p","commit":2}},
+    {"at":81,"node":"n1","gate":{"requires":["codeproof/p"]}},
+    {"at":101,"node":"n1","read":{"subject":"p","report":"r1","commit":2,"result":"pass"}},
+    {"at":121,"node":"n1","gate":{}},
+    {"at":141,"node":"n1","read":{"subject":"p","report":"r1","commit":2,"result":"inconclusive"}},
+    {"at":161,"node":"n1","gate":{}}
+  ],
+  "faults": [
+    {"at":1,"kind":"pause","command":3,"before":"check-inputs","number":0,"ticks":65},
+    {"at":1,"kind":"pause","command":7,"before":"read-evaluations","number":0,"ticks":65},
+    {"at":1,"kind":"pause","command":8,"before":"run-check","number":0,"ticks":25}
+  ],
+  "description": "Not among the 4450 different earlier runs that were kept. Generated from the space intelos-gates-one-report-for-two-commits: no-age one-report-for-two-commits, events pause:3/check-inputs/0/65@1 pause:7/read-evaluations/0/65@1 pause:8/run-check/0/25@1. Taken for this: a project that moves during the look of gate, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w7 (T4) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+}

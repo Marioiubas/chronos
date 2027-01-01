@@ -1,0 +1,208 @@
+{
+ "schema": "chronos-space/2",
+ "name": "intelos-api-two-at-once",
+ "base": {
+  "model": "intelos-control-f9a021b+m2",
+  "scenario": "generated",
+  "conditions": {
+   "jitter": 0,
+   "loss": 0
+  },
+  "horizon": 2000,
+  "cluster": {
+   "models": [
+    {
+     "name": "a"
+    },
+    {
+     "name": "b"
+    }
+   ]
+  },
+  "workload": [
+   {
+    "at": 1,
+    "node": "n1",
+    "approve": {}
+   }
+  ]
+ },
+ "seeds": {
+  "from": 1,
+  "to": 1
+ },
+ "axes": [
+  {
+   "name": "commands",
+   "path": "workload",
+   "labels": [
+    "two-at-once"
+   ],
+   "values": [
+    [
+     {
+      "at": 1,
+      "node": "n1",
+      "approve": {}
+     },
+     {
+      "at": 21,
+      "node": "n1",
+      "evaluate": {
+       "model": "a",
+       "result": "pass"
+      }
+     },
+     {
+      "at": 41,
+      "node": "n1",
+      "evaluate": {
+       "model": "b",
+       "result": "pass"
+      }
+     },
+     {
+      "at": 61,
+      "node": "n1",
+      "deploy": {
+       "model": "b"
+      }
+     },
+     {
+      "at": 91,
+      "node": "n1",
+      "deploy": {
+       "model": "a",
+       "via": "api"
+      }
+     },
+     {
+      "at": 92,
+      "node": "n1",
+      "deploy": {
+       "model": "a",
+       "alias": "y",
+       "via": "api"
+      }
+     },
+     {
+      "at": 93,
+      "node": "n1",
+      "rollback": {
+       "saw": 4,
+       "names": true,
+       "via": "api"
+      }
+     }
+    ]
+   ]
+  }
+ ],
+ "generate": {
+  "events": [
+   {
+    "event": "pause",
+    "on": [
+     "5/enter/0/8",
+     "5/enter/0/30",
+     "5/enter/0/60",
+     "5/read-newest/0/8",
+     "5/read-newest/0/30",
+     "5/read-newest/0/60",
+     "5/read-approval/0/8",
+     "5/read-approval/0/30",
+     "5/read-approval/0/60",
+     "5/read-evaluations/0/8",
+     "5/read-evaluations/0/30",
+     "5/read-evaluations/0/60",
+     "5/check-inputs/0/8",
+     "5/check-inputs/0/30",
+     "5/check-inputs/0/60",
+     "5/append/0/8",
+     "5/append/0/30",
+     "5/append/0/60",
+     "5/say/0/8",
+     "5/say/0/30",
+     "5/say/0/60",
+     "6/enter/0/8",
+     "6/enter/0/30",
+     "6/enter/0/60",
+     "6/read-newest/0/8",
+     "6/read-newest/0/30",
+     "6/read-newest/0/60",
+     "6/read-approval/0/8",
+     "6/read-approval/0/30",
+     "6/read-approval/0/60",
+     "6/read-evaluations/0/8",
+     "6/read-evaluations/0/30",
+     "6/read-evaluations/0/60",
+     "6/check-inputs/0/8",
+     "6/check-inputs/0/30",
+     "6/check-inputs/0/60",
+     "6/append/0/8",
+     "6/append/0/30",
+     "6/append/0/60",
+     "6/say/0/8",
+     "6/say/0/30",
+     "6/say/0/60",
+     "7/enter/0/8",
+     "7/enter/0/30",
+     "7/enter/0/60",
+     "7/read-newest/0/8",
+     "7/read-newest/0/30",
+     "7/read-newest/0/60",
+     "7/read-history/0/8",
+     "7/read-history/0/30",
+     "7/read-history/0/60",
+     "7/read-approval/0/8",
+     "7/read-approval/0/30",
+     "7/read-approval/0/60",
+     "7/read-evaluations/0/8",
+     "7/read-evaluations/0/30",
+     "7/read-evaluations/0/60",
+     "7/check-inputs/0/8",
+     "7/check-inputs/0/30",
+     "7/check-inputs/0/60",
+     "7/append/0/8",
+     "7/append/0/30",
+     "7/append/0/60",
+     "7/say/0/8",
+     "7/say/0/30",
+     "7/say/0/60"
+    ],
+    "at_most": 2
+   },
+   {
+    "event": "kill",
+    "on": [
+     "5/enter/0",
+     "5/read-config/0",
+     "5/append/0",
+     "5/say/0",
+     "6/enter/0",
+     "6/read-config/0",
+     "6/append/0",
+     "6/say/0",
+     "7/enter/0",
+     "7/read-config/0",
+     "7/append/0",
+     "7/say/0"
+    ],
+    "at_most": 1
+   }
+  ],
+  "ticks": {
+   "from": 1,
+   "to": 1,
+   "step": 1
+  },
+  "at_most": 2,
+  "sample": {
+   "schedules": 2000,
+   "seed": 9
+  }
+ },
+ "target": "invariants",
+ "keep": 0,
+ "description": "The control API gets several requests at once. It is held or killed in one of them, and another program changes the ledger beside it."
+}

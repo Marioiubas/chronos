@@ -1,0 +1,24 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "three-promote-fail-deploy-3",
+  "model": "intelos-control-f9a021b+m2",
+  "scenario": "three-promote-fail-deploy-3",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"models":[{"name":"a"},{"name":"b"}]},
+  "horizon": 2000,
+  "workload": [
+    {"at":1,"node":"n1","approve":{}},
+    {"at":21,"node":"n1","evaluate":{"model":"a","result":"pass"}},
+    {"at":41,"node":"n1","evaluate":{"model":"b","result":"pass"}},
+    {"at":61,"node":"n1","deploy":{"model":"b"}},
+    {"at":91,"node":"n1","promote":{"model":"a","better":true}},
+    {"at":92,"node":"n1","evaluate":{"model":"b","result":"fail"}},
+    {"at":93,"node":"n1","deploy":{"model":"a"}}
+  ],
+  "faults": [
+    {"at":1,"kind":"pause","command":5,"before":"append","number":0,"ticks":60},
+    {"at":1,"kind":"pause","command":6,"before":"run-check","number":0,"ticks":60}
+  ],
+  "description": "Not among the 4450 different earlier runs that were kept. Generated from the space intelos-three-promote-fail-deploy: promote-fail-deploy, events pause:5/append/0/60@1 pause:6/run-check/0/60@1. Taken for this: an evaluation of another model with fail after read-deployments of promote, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w8 (T6) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+}

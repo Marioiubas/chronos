@@ -1,0 +1,31 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "ledger-then-another-is-deployed-2",
+  "model": "intelos-control-f9a021b+m2",
+  "scenario": "ledger-then-another-is-deployed-2",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"models":[{"name":"a"},{"name":"b"}]},
+  "horizon": 2000,
+  "workload": [
+    {"at":1,"node":"n1","approve":{}},
+    {"at":21,"node":"n1","evaluate":{"model":"a","result":"pass"}},
+    {"at":41,"node":"n1","evaluate":{"model":"b","result":"pass"}},
+    {"at":61,"node":"n1","deploy":{"model":"a"}},
+    {"at":81,"node":"n1","serve":{}},
+    {"at":120,"node":"n1","ask":{"model":"x"}},
+    {"at":150,"node":"n1","deploy":{"model":"b"}},
+    {"at":180,"node":"n1","ask":{"model":"x"}},
+    {"at":240,"node":"n1","ask":{"model":"x"}},
+    {"at":300,"node":"n1","ask":{"model":"x"}},
+    {"at":360,"node":"n1","ask":{"model":"x"}},
+    {"at":420,"node":"n1","ask":{"model":"x"}},
+    {"at":480,"node":"n1","ask":{"model":"x"}},
+    {"at":540,"node":"n1","ask":{"model":"x"}}
+  ],
+  "faults": [
+    {"at":152,"kind":"unreadable","until":212},
+    {"at":248,"kind":"unwritable","until":508}
+  ],
+  "description": "Not among the 4450 different earlier runs that were kept. Generated from the space intelos-ledger-then-another-is-deployed: then-another-is-deployed, events unreadable@152+60 unwritable@248+260. Taken for this: deploy answers error while the ledger is unreadable, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w5 (T2 and T3), w14 (T2 and T3) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+}

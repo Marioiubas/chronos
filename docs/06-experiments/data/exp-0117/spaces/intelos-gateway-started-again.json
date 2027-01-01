@@ -1,0 +1,246 @@
+{
+ "schema": "chronos-space/2",
+ "name": "intelos-gateway-started-again",
+ "base": {
+  "model": "intelos-control-f9a021b+m2",
+  "scenario": "generated",
+  "conditions": {
+   "jitter": 0,
+   "loss": 0
+  },
+  "horizon": 2000,
+  "cluster": {
+   "models": [
+    {
+     "name": "a"
+    },
+    {
+     "name": "b"
+    }
+   ]
+  },
+  "workload": [
+   {
+    "at": 1,
+    "node": "n1",
+    "approve": {}
+   }
+  ]
+ },
+ "seeds": {
+  "from": 1,
+  "to": 1
+ },
+ "axes": [
+  {
+   "name": "cluster",
+   "path": "cluster",
+   "labels": [
+    "no-age",
+    "age-250"
+   ],
+   "values": [
+    {
+     "models": [
+      {
+       "name": "a"
+      },
+      {
+       "name": "b"
+      }
+     ]
+    },
+    {
+     "models": [
+      {
+       "name": "a"
+      },
+      {
+       "name": "b"
+      }
+     ],
+     "max_age": 250
+    }
+   ]
+  },
+  {
+   "name": "commands",
+   "path": "workload",
+   "labels": [
+    "started-again"
+   ],
+   "values": [
+    [
+     {
+      "at": 1,
+      "node": "n1",
+      "approve": {}
+     },
+     {
+      "at": 21,
+      "node": "n1",
+      "evaluate": {
+       "model": "a",
+       "result": "pass"
+      }
+     },
+     {
+      "at": 41,
+      "node": "n1",
+      "evaluate": {
+       "model": "b",
+       "result": "pass"
+      }
+     },
+     {
+      "at": 61,
+      "node": "n1",
+      "deploy": {
+       "model": "a"
+      }
+     },
+     {
+      "at": 81,
+      "node": "n1",
+      "serve": {}
+     },
+     {
+      "at": 120,
+      "node": "n1",
+      "ask": {
+       "model": "x"
+      }
+     },
+     {
+      "at": 180,
+      "node": "n1",
+      "evaluate": {
+       "model": "a",
+       "result": "fail"
+      }
+     },
+     {
+      "at": 200,
+      "node": "n1",
+      "serve": {}
+     },
+     {
+      "at": 240,
+      "node": "n1",
+      "ask": {
+       "model": "x"
+      }
+     },
+     {
+      "at": 300,
+      "node": "n1",
+      "ask": {
+       "model": "x"
+      }
+     }
+    ]
+   ]
+  }
+ ],
+ "generate": {
+  "events": [
+   {
+    "event": "pause",
+    "on": [
+     "6/look/0/12",
+     "6/look/0/30",
+     "6/send/0/12",
+     "6/send/0/30",
+     "6/say/0/12",
+     "6/say/0/30",
+     "6/read-evaluations/0/12",
+     "6/read-evaluations/0/30",
+     "6/check-inputs/0/12",
+     "6/check-inputs/0/30",
+     "7/open/0/12",
+     "7/open/0/30",
+     "7/append/0/12",
+     "7/append/0/30",
+     "7/say/0/12",
+     "7/say/0/30",
+     "8/open/0/12",
+     "8/open/0/30",
+     "8/read-evaluations/0/12",
+     "8/read-evaluations/0/30",
+     "8/check-inputs/0/12",
+     "8/check-inputs/0/30",
+     "8/say/0/12",
+     "8/say/0/30",
+     "9/look/0/12",
+     "9/look/0/30",
+     "9/send/0/12",
+     "9/send/0/30",
+     "9/say/0/12",
+     "9/say/0/30",
+     "9/read-evaluations/0/12",
+     "9/read-evaluations/0/30",
+     "9/check-inputs/0/12",
+     "9/check-inputs/0/30",
+     "10/look/0/12",
+     "10/look/0/30",
+     "10/send/0/12",
+     "10/send/0/30",
+     "10/say/0/12",
+     "10/say/0/30",
+     "10/read-evaluations/0/12",
+     "10/read-evaluations/0/30",
+     "10/check-inputs/0/12",
+     "10/check-inputs/0/30"
+    ],
+    "at_most": 2
+   },
+   {
+    "event": "kill",
+    "on": [
+     "6/look/0",
+     "6/send/0",
+     "6/write-outcome/0",
+     "6/say/0",
+     "6/write-decision/0",
+     "7/append/0",
+     "7/say/0",
+     "8/say/0",
+     "9/look/0",
+     "9/send/0",
+     "9/write-outcome/0",
+     "9/say/0",
+     "9/write-decision/0",
+     "10/look/0",
+     "10/send/0",
+     "10/write-outcome/0",
+     "10/say/0",
+     "10/write-decision/0"
+    ],
+    "at_most": 1
+   },
+   {
+    "event": "clock",
+    "on": [
+     "-60",
+     "30",
+     "60",
+     "200"
+    ],
+    "at_most": 1
+   }
+  ],
+  "ticks": {
+   "from": 1,
+   "to": 321,
+   "step": 40
+  },
+  "at_most": 2,
+  "sample": {
+   "schedules": 1000,
+   "seed": 8
+  }
+ },
+ "target": "invariants",
+ "keep": 0,
+ "description": "The gateway goes on with the evidence it has, and reads it again after 50 ticks. What counts changes before, between and after; and it is killed, held, or started again."
+}

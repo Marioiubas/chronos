@@ -1,0 +1,118 @@
+part,damage_to_a_copy_of_the_model,new_scenarios_that_notice_at_209ae9f,known_ones_at_209ae9f,new_scenarios_that_notice_at_f9a021b,known_ones_at_f9a021b,examples_at_f9a021b
+what the evidence says,a record is never too old,72,1,69,1,clock-deploy-and-gate-10 clock-deploy-and-gate-13 clock-deploy-and-gate-14
+what the evidence says,the limit of the age is that of the other commit,1,0,2,0,clock-evaluate-again-2 limits-age-2
+what the evidence says,a record as old as it may be counts,1,0,2,0,clock-evaluate-again-2 limits-age-2
+what the evidence says,a record from the future counts,0,0,17,1,clock-deploy-and-gate-1 clock-deploy-and-gate-2 clock-deploy-and-gate-4
+what the evidence says,a record at the limit of the clock skew does not count,0,0,1,0,limits-clock-skew-3
+what the evidence says,other data does not matter,16,1,18,1,gates-data-move-1 gates-data-move-2 gates-data-move-3
+what the evidence says,a binding that nobody can read is passed over,0,0,5,1,gates-bound-1 gates-in-time-bound-1 gates-in-time-bound-3
+what the evidence says,a commit that moved does not matter,15,1,15,1,gates-bound-1 gates-in-time-bound-2 gates-in-time-bound-4
+what the evidence says,a commit that cannot be read is passed over,0,0,3,1,gates-in-time-project-moves-1 gates-project-moves-1 no-faults-gate-project-moves-1
+what the evidence says,a false claim counts as a pass,21,1,21,1,gates-in-time-simulation-of-a-tool-1 gates-in-time-simulation-that-is-none-11 gates-in-time-simulation-that-is-none-15
+what the evidence says,a stale record keeps its status,100,3,116,5,clock-deploy-and-gate-1 clock-deploy-and-gate-10 clock-deploy-and-gate-13
+what the evidence says,a gate without evidence passes,36,1,36,1,gates-in-time-one-report-for-two-commits-2 gates-in-time-simulation-alone-1 gates-in-time-simulation-alone-2
+what the evidence says,simulations count in the gate,30,1,30,1,gates-in-time-simulation-alone-1 gates-in-time-simulation-alone-2 gates-in-time-simulation-alone-3
+what the evidence says,a requirement looks at the source alone,18,0,18,0,gates-in-time-simulation-beside-1 gates-in-time-simulation-that-is-none-10 gates-in-time-simulation-that-is-none-12
+what the evidence says,the first evaluation of a model counts,10,0,10,0,rules-two-who-measure-1 rules-two-who-measure-10 rules-two-who-measure-11
+what the evidence says,other weights do not matter,6,0,12,1,rules-deploy-other-weights-1 rules-deploy-other-weights-2 rules-deploy-other-weights-3
+what the evidence says,a part is enough to answer,0,0,0,1,
+what the evidence says,an evaluation that does not pass is enough,104,6,134,8,api-fails-meanwhile-1 api-fails-meanwhile-10 api-fails-meanwhile-3
+what the evidence says,a deployment called auto is served,4,0,4,0,rules-a-name-that-is-a-word-1 rules-a-name-that-is-a-word-2 rules-a-name-that-is-a-word-4
+the commands and the gateway,the gateway keeps its evidence,95,6,94,6,clock-request-1 clock-request-2 clock-request-3
+the commands and the gateway,evidence of 50 ticks is fresh,2,0,1,0,limits-of-the-gateway-1
+the commands and the gateway,old evidence is used when the ledger cannot be read,0,0,14,1,ledger-fails-and-passes-1 ledger-fails-and-passes-2 ledger-fails-and-passes-3
+the commands and the gateway,evidence of 150 ticks is used without a refresh,0,0,1,0,limits-of-the-gateway-5
+the commands and the gateway,a rollback takes the newest waiver without looking at the run,0,0,16,1,rules-waiver-of-an-old-run-1 rules-waiver-of-an-old-run-11 rules-waiver-of-an-old-run-12
+the commands and the gateway,a rollback never waives,0,0,7,1,fine-tunes-trained-again-2 fine-tunes-trained-again-8 no-faults-one-after-the-other-trained-again-1
+the commands and the gateway,a rollback undoes what it finds,0,0,89,2,api-rollbacks-4 api-rollbacks-5 api-rollbacks-6
+the commands and the gateway,a rollback goes to the newest deployment,174,7,137,7,api-rollbacks-2 api-two-at-once-1 chains-d-p-d-r-r-2
+the commands and the gateway,any policy is approved,39,3,41,3,chains-policy-between-1 chains-policy-between-2 chains-policy-between-3
+the commands and the gateway,a promotion compares parts,7,0,0,0,
+the commands and the gateway,a promotion compares with other data,0,0,0,0,
+the commands and the gateway,a promotion compares with a stale one,5,0,5,0,limits-clock-skew-6 rules-promote-over-an-old-one-1 rules-promote-over-an-old-one-2
+the commands and the gateway,a promotion compares with a part,6,0,6,0,rules-promote-over-a-part-2 rules-promote-over-a-part-3 rules-promote-over-a-part-4
+the commands and the gateway,a promotion compares with other weights,0,0,7,1,rules-promote-over-other-weights-11 rules-promote-over-other-weights-13 rules-promote-over-other-weights-14
+the commands and the gateway,a waived run is taken when it passed,4,0,4,0,rules-waiver-for-nothing-1 rules-waiver-for-nothing-2 rules-waiver-for-nothing-3
+the commands and the gateway,a training run that failed is enough,10,2,35,2,fine-tunes-fails-and-passes-1 fine-tunes-fails-and-passes-11 fine-tunes-fails-and-passes-12
+the commands and the gateway,a training run of other weights is enough,14,0,20,0,fine-tunes-other-weights-2 fine-tunes-other-weights-3 fine-tunes-other-weights-4
+the commands and the gateway,a full ledger is written,22,0,22,0,gates-in-time-bound-1 gates-in-time-bound-2 gates-in-time-one-report-for-two-commits-2
+the commands and the gateway,a decision is not made again,0,0,118,5,api-api-and-program-3 api-fails-meanwhile-10 api-fails-meanwhile-3
+the commands and the gateway,a decision is made again for ever,0,0,1,1,rules-keeps-changing-3
+the commands and the gateway,the attempt keeps the deployment that it replaces,0,0,0,0,
+the commands and the gateway,a part passes when it is recorded,0,0,18,1,gateway-part-1 gateway-part-3 gateway-part-4
+the commands and the gateway,a report has no result in its name,0,0,0,0,
+the commands and the gateway,a report has no commit in its name,10,0,0,0,
+the commands and the gateway,a request is refused without a record,33,4,40,4,clock-request-3 clock-request-5 clock-request-6
+the commands and the gateway,a request is sent before its record,0,0,27,4,gateway-fails-late-3 gateway-started-again-1 ledger-fails-and-passes-2
+the commands and the gateway,a request goes on without its record,0,0,24,2,ledger-fails-and-passes-2 ledger-fails-and-passes-3 ledger-fails-and-passes-4
+the commands and the gateway,a second gateway takes the place of the first,0,1,0,1,
+the commands and the gateway,two requests read at once,0,0,0,0,
+the commands and the gateway,the control API works on two at once,21,0,21,0,api-api-and-program-2 api-fails-meanwhile-2 api-fails-meanwhile-6
+the commands and the gateway,a kill of the gateway spares the other requests,0,0,0,0,
+the commands and the gateway,a kill leaves the gateway running,8,1,9,1,gateway-fails-late-5 gateway-part-1 gateway-part-4
+the commands and the gateway,the same model is deployed again,32,1,34,1,api-api-and-program-1 api-api-and-program-2 api-api-and-program-3
+the commands and the gateway,a fine-tune needs no training run,35,2,67,2,fine-tunes-fails-and-passes-1 fine-tunes-fails-and-passes-11 fine-tunes-fails-and-passes-12
+the commands and the gateway,the old rollback asks for the training run,36,2,0,0,
+the commands and the gateway,a gateway looks at the clock after it opened the ledger,0,0,0,0,
+the commands and the gateway,the clock is read with the evidence,12,0,9,0,clock-deploy-and-gate-5 clock-promote-and-rollback-12 clock-promote-and-rollback-24
+the commands and the gateway,the clock is read at the start alone,4,0,10,0,clock-deploy-and-gate-10 clock-evaluate-again-2 clock-evaluate-again-8
+the commands and the gateway,the age is a part of the policy,118,3,118,3,clock-deploy-and-gate-1 clock-deploy-and-gate-10 clock-deploy-and-gate-12
+the commands and the gateway,a starting gateway is the running one,114,12,115,12,clock-request-1 clock-request-10 clock-request-2
+the commands and the gateway,every request is for the task,0,0,0,0,
+the commands and the gateway,the attempt keeps the training run,0,0,0,0,
+the commands and the gateway,every deployment undoes the one before it,0,0,0,0,
+the commands and the gateway,an earlier deployment without a training run counts,0,0,0,0,
+the ledger,a decision is recorded although a newer record is there,0,0,82,6,api-api-and-program-3 api-fails-meanwhile-3 chains-d-d-r-r-r-1
+the ledger,a reading is a repetition of any status,0,0,0,0,
+the ledger,a reading is never a repetition,0,0,3,2,gates-in-time-report-comes-back-5 gates-report-comes-back-1 gates-report-comes-back-7
+the checks of the model,w1 looks at no weights,1,0,0,0,
+the checks of the model,w1 looks at nothing but weights,46,4,27,1,clock-deploy-and-gate-2 clock-deploy-and-gate-3 clock-deploy-and-gate-4
+the checks of the model,w2 takes every run for waived,18,1,0,0,
+the checks of the model,w2 takes no run for waived,8,0,28,1,fine-tunes-trained-again-1 fine-tunes-trained-again-2 fine-tunes-trained-again-3
+the checks of the model,w2 takes an older waiver,18,1,0,0,
+the checks of the model,w2 looks at no weights,5,0,0,0,
+the checks of the model,w3 takes every approval,7,1,0,0,
+the checks of the model,w3 takes the age for policy,105,3,103,2,clock-deploy-and-gate-12 clock-deploy-and-gate-13 clock-deploy-and-gate-14
+the checks of the model,w8 sees nothing,52,2,0,0,
+the checks of the model,w16 looks at nothing,8,1,0,0,
+the checks of the model,w17 and w18 see nothing,57,2,17,1,api-rollbacks-3 api-rollbacks-4 api-rollbacks-5
+the checks of the model,w17 speaks for w18,32,6,31,4,api-rollbacks-3 api-rollbacks-4 api-rollbacks-5
+the checks of the model,w9 passes over an evaluation,0,0,0,0,
+the checks of the model,w15 passes over a part,7,1,0,0,
+the checks of the model,w12 allows one tick more,1,0,0,0,
+the checks of the model,w12 is never looked at,20,1,2,0,ledger-gate-and-rollback-1 moments-denied-1
+the checks of the model,w4 allows one tick more,0,0,0,0,
+the checks of the model,w4 passes over a newer one,0,0,0,0,
+the checks of the model,w4 passes over the status,0,0,0,0,
+the checks of the model,w14 finds every record,28,4,0,0,
+the checks of the model,w14 is not looked at for a kill,4,1,2,0,gateway-policy-7 rules-a-name-that-is-a-word-6
+the checks of the model,w5 takes a refusal for a record,0,0,0,0,
+the checks of the model,w13 takes any record for one of the refusal,0,0,0,0,
+the checks of the model,w7 passes over the status,9,1,0,0,
+the checks of the model,w7 passes over a newer one,2,1,0,0,
+the checks of the model,w7 blames what came after the check,0,0,0,0,
+the checks of the model,w11 passes over what is left,0,0,0,0,
+the checks of the model,w11 passes over the status,0,0,0,0,
+the checks of the model,w6 takes an empty gate for a good one,0,0,0,0,
+the checks of the model,w6 passes over a record of the gate,17,2,0,0,
+the checks of the model,w9 passes over the gate,0,0,0,0,
+the checks of the model,w10 takes every record for there,0,0,0,0,
+the checks of the model,w10 passes over the number of records,0,0,0,0,
+the checks of the model,w9 blames the simulation for a right failure,0,0,0,0,
+the checks of the model,w9 lets a failure alone,0,0,0,0,
+the checks of the model,w9 knows the last clock only,7,0,6,0,clock-deploy-and-gate-5 clock-promote-and-rollback-12 clock-promote-and-rollback-24
+the checks of the model,no clock in between counts,0,0,0,0,
+the checks of the model,nothing is too old,21,0,21,0,clock-deploy-and-gate-3 clock-promote-and-rollback-10 clock-promote-and-rollback-12
+the checks of the model,one of two clocks is enough to be too old,7,0,7,0,clock-promote-and-rollback-12 clock-promote-and-rollback-24 clock-promote-and-rollback-25
+the checks of the model,nothing is from the future,17,1,7,0,clock-deploy-and-gate-2 clock-deploy-and-gate-4 clock-deploy-and-gate-5
+the checks of the model,a false claim is worth something,0,0,0,0,
+the checks of the model,a simulation that does not say so is worth something,0,0,0,0,
+the checks of the model,other data are worth something,3,1,2,1,rules-promote-after-new-data-6 three-data-deploy-gate-2
+the checks of the model,a commit that moved is worth something,0,0,0,0,
+the checks of the model,a commit that cannot be read is worth something,3,0,0,0,
+the checks of the model,w2 takes a waiver of another name,0,0,0,0,
+the checks of the model,w9 does not ask why a gate fails,0,0,0,0,
+the checks of the model,w9 blames the simulation for everything,3,0,3,0,gates-in-time-simulation-beside-1 gates-in-time-simulation-first-1 gates-in-time-simulation-first-2
+the checks of the model,w9 blames the simulation that was asked for,16,0,16,0,gates-in-time-simulation-alone-1 gates-in-time-simulation-alone-2 gates-in-time-simulation-alone-3
+the checks of the model,w11 takes 1 for a rollback of nothing,16,1,19,1,chains-fails-between-1 chains-fails-between-10 chains-policy-between-1
+the checks of the model,a model without an evaluation is fine,0,0,0,0,

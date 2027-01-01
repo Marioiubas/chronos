@@ -1,0 +1,27 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "moments-denied-1",
+  "model": "intelos-control-f9a021b+m2",
+  "scenario": "moments-denied-1",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"models":[{"name":"a"},{"name":"b"}]},
+  "horizon": 2000,
+  "workload": [
+    {"at":1,"node":"n1","approve":{}},
+    {"at":21,"node":"n1","evaluate":{"model":"a","result":"pass"}},
+    {"at":41,"node":"n1","evaluate":{"model":"b","result":"pass"}},
+    {"at":61,"node":"n1","deploy":{"model":"a"}},
+    {"at":81,"node":"n1","serve":{}},
+    {"at":100,"node":"n1","evaluate":{"model":"a","result":"fail"}},
+    {"at":160,"node":"n1","ask":{"model":"x"}},
+    {"at":230,"node":"n1","ask":{"model":"x"}},
+    {"at":300,"node":"n1","evaluate":{"model":"a","result":"pass"}},
+    {"at":360,"node":"n1","ask":{"model":"x"}}
+  ],
+  "faults": [
+    {"at":159,"kind":"unreadable","until":163},
+    {"at":65,"kind":"unwritable","until":69}
+  ],
+  "description": "Not among the 4450 different earlier runs that were kept. Generated from the space intelos-moments-denied: denied, events unreadable@159+4 unwritable@65+4. Taken for this: w12 is not_exercised at 209ae9f and pass at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+}

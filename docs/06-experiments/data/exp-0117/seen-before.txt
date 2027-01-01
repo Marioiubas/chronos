@@ -1,0 +1,36 @@
+# In which words each check failed before, at which commit, in a scenario where the real program gave what the model says.
+# N is a number, X a model or its weights.
+209ae9f w1 deployment N of X was recorded when its newest evaluation N does not pass
+209ae9f w1 deployment N of X was recorded when its newest evaluation N is bound to something that nobody can read
+209ae9f w1 deployment N of X was recorded when its newest evaluation N is from the future
+209ae9f w1 deployment N of X was recorded when its newest evaluation N is too old
+209ae9f w1 deployment N of X was recorded when its newest evaluation N was made with data N
+209ae9f w12 request N was sent on evidence that was N ticks old
+209ae9f w13 request N was refused without a record
+209ae9f w14 request N was sent without a record
+209ae9f w15 deployment N of X rests on evaluation N which measured only a part of the data
+209ae9f w15 request N rests on evaluation N which measured only a part of the data
+209ae9f w16 deployment N of X was compared with evaluation N which is not of the pinned weights X
+209ae9f w17 deployment N of X undoes N and its operator meant N
+209ae9f w17 deployment N of X undoes N and its operator meant none
+209ae9f w18 deployment N of X undoes N and its operator meant N
+209ae9f w2 deployment N of X has the training run N which did not pass
+209ae9f w3 deployment N of X follows a policy that is not the approved one
+209ae9f w5 request N was answered without a record
+209ae9f w6 command N said pass although N is about a commit that cannot be checked
+209ae9f w6 command N said pass although N is bound to something that nobody can read
+209ae9f w6 command N said pass although N is from the future
+209ae9f w6 deployment N of X rests on evaluation N which is bound to something that nobody can read
+209ae9f w6 deployment N of X rests on evaluation N which is from the future
+209ae9f w6 request N rests on evaluation N which is from the future
+209ae9f w7 command N found fail again as in N but N counts
+209ae9f w7 command N found inconclusive again as in N but N counts
+209ae9f w7 command N found inconclusive and the ledger keeps pass in N
+209ae9f w7 command N found pass again as in N but N counts
+209ae9f w7 command N found pass and the ledger keeps inconclusive in N
+209ae9f w8 deployment N of X says that it replaces N but N was in force
+209ae9f w8 deployment N of X says that it replaces none but N was in force
+f9a021b w1 deployment N of X was recorded when its newest evaluation N is too old
+f9a021b w1 deployment N of X was recorded when its newest evaluation N was made with data N
+f9a021b w13 request N was refused without a record
+f9a021b w18 deployment N of X undoes N and its operator meant N

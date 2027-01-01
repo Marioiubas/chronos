@@ -1,0 +1,188 @@
+{
+ "schema": "chronos-space/2",
+ "name": "intelos-limits-of-the-gateway",
+ "base": {
+  "model": "intelos-control-f9a021b+m2",
+  "scenario": "generated",
+  "conditions": {
+   "jitter": 0,
+   "loss": 0
+  },
+  "horizon": 2000,
+  "cluster": {
+   "models": [
+    {
+     "name": "a"
+    },
+    {
+     "name": "b"
+    }
+   ]
+  },
+  "workload": [
+   {
+    "at": 1,
+    "node": "n1",
+    "approve": {}
+   }
+  ]
+ },
+ "seeds": {
+  "from": 1,
+  "to": 1
+ },
+ "axes": [
+  {
+   "name": "commands",
+   "path": "workload",
+   "labels": [
+    "gateway"
+   ],
+   "values": [
+    [
+     {
+      "at": 1,
+      "node": "n1",
+      "approve": {}
+     },
+     {
+      "at": 21,
+      "node": "n1",
+      "evaluate": {
+       "model": "a",
+       "result": "pass"
+      }
+     },
+     {
+      "at": 41,
+      "node": "n1",
+      "evaluate": {
+       "model": "b",
+       "result": "pass"
+      }
+     },
+     {
+      "at": 61,
+      "node": "n1",
+      "deploy": {
+       "model": "a"
+      }
+     },
+     {
+      "at": 81,
+      "node": "n1",
+      "serve": {}
+     },
+     {
+      "at": 140,
+      "node": "n1",
+      "ask": {
+       "model": "x"
+      }
+     },
+     {
+      "at": 185,
+      "node": "n1",
+      "ask": {
+       "model": "x"
+      }
+     },
+     {
+      "at": 285,
+      "node": "n1",
+      "ask": {
+       "model": "x"
+      }
+     }
+    ]
+   ]
+  }
+ ],
+ "generate": {
+  "events": [
+   {
+    "event": "pause",
+    "on": [
+     "7/look/0/1",
+     "7/look/0/2",
+     "7/look/0/3",
+     "7/look/0/4",
+     "7/look/0/5",
+     "7/look/0/6",
+     "7/look/0/7",
+     "7/look/0/8",
+     "7/look/0/9",
+     "7/look/0/10",
+     "7/look/0/11",
+     "7/look/0/12",
+     "7/look/0/13",
+     "7/look/0/14",
+     "7/look/0/15",
+     "7/look/0/16",
+     "7/look/0/17",
+     "7/look/0/18",
+     "7/look/0/19",
+     "7/look/0/20"
+    ],
+    "at_most": 1
+   },
+   {
+    "event": "pause",
+    "on": [
+     "8/look/0/1",
+     "8/look/0/2",
+     "8/look/0/3",
+     "8/look/0/4",
+     "8/look/0/5",
+     "8/look/0/6",
+     "8/look/0/7",
+     "8/look/0/8",
+     "8/look/0/9",
+     "8/look/0/10",
+     "8/look/0/11",
+     "8/look/0/12",
+     "8/look/0/13",
+     "8/look/0/14",
+     "8/look/0/15",
+     "8/look/0/16",
+     "8/look/0/17",
+     "8/look/0/18",
+     "8/look/0/19",
+     "8/look/0/20",
+     "8/look/0/21",
+     "8/look/0/22",
+     "8/look/0/23",
+     "8/look/0/24",
+     "8/look/0/25",
+     "8/look/0/26",
+     "8/look/0/27",
+     "8/look/0/28",
+     "8/look/0/29",
+     "8/look/0/30"
+    ],
+    "at_most": 1
+   },
+   {
+    "event": "unreadable",
+    "at_most": 1,
+    "for": [
+     140,
+     200
+    ]
+   }
+  ],
+  "ticks": {
+   "from": 176,
+   "to": 196,
+   "step": 10
+  },
+  "at_most": 3,
+  "sample": {
+   "schedules": 2500,
+   "seed": 11
+  }
+ },
+ "target": "invariants",
+ "keep": 0,
+ "description": "The gateway's evidence is exactly as old as it may be, or a tick more or less, and the ledger can be read then or not."
+}

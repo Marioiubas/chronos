@@ -1,0 +1,240 @@
+{
+ "schema": "chronos-space/2",
+ "name": "intelos-rules-keeps-changing",
+ "base": {
+  "model": "intelos-control-f9a021b+m2",
+  "scenario": "generated",
+  "conditions": {
+   "jitter": 0,
+   "loss": 0
+  },
+  "horizon": 2000,
+  "cluster": {
+   "models": [
+    {
+     "name": "a"
+    },
+    {
+     "name": "b"
+    }
+   ]
+  },
+  "workload": [
+   {
+    "at": 1,
+    "node": "n1",
+    "approve": {}
+   }
+  ]
+ },
+ "seeds": {
+  "from": 1,
+  "to": 1
+ },
+ "axes": [
+  {
+   "name": "commands",
+   "path": "workload",
+   "labels": [
+    "keeps-changing"
+   ],
+   "values": [
+    [
+     {
+      "at": 1,
+      "node": "n1",
+      "approve": {}
+     },
+     {
+      "at": 21,
+      "node": "n1",
+      "evaluate": {
+       "model": "a",
+       "result": "pass"
+      }
+     },
+     {
+      "at": 41,
+      "node": "n1",
+      "evaluate": {
+       "model": "b",
+       "result": "pass"
+      }
+     },
+     {
+      "at": 61,
+      "node": "n1",
+      "deploy": {
+       "model": "b"
+      }
+     },
+     {
+      "at": 101,
+      "node": "n1",
+      "deploy": {
+       "model": "a"
+      }
+     },
+     {
+      "at": 105,
+      "node": "n1",
+      "evaluate": {
+       "model": "b",
+       "result": "pass"
+      }
+     },
+     {
+      "at": 112,
+      "node": "n1",
+      "evaluate": {
+       "model": "a",
+       "result": "pass"
+      }
+     },
+     {
+      "at": 119,
+      "node": "n1",
+      "evaluate": {
+       "model": "a",
+       "result": "inconclusive"
+      }
+     },
+     {
+      "at": 126,
+      "node": "n1",
+      "evaluate": {
+       "model": "b",
+       "result": "pass"
+      }
+     },
+     {
+      "at": 133,
+      "node": "n1",
+      "evaluate": {
+       "model": "a",
+       "result": "pass"
+      }
+     },
+     {
+      "at": 140,
+      "node": "n1",
+      "evaluate": {
+       "model": "a",
+       "result": "pass"
+      }
+     },
+     {
+      "at": 160,
+      "node": "n1",
+      "gate": {}
+     }
+    ]
+   ]
+  }
+ ],
+ "generate": {
+  "events": [
+   {
+    "event": "pause",
+    "on": [
+     "5/read-newest/0/3",
+     "5/read-newest/0/6",
+     "5/read-newest/0/9",
+     "5/read-newest/0/12",
+     "5/read-newest/0/15",
+     "5/read-newest/0/18",
+     "5/read-newest/0/21",
+     "5/read-newest/0/24",
+     "5/read-newest/0/27",
+     "5/read-newest/0/30",
+     "5/read-evaluations/0/3",
+     "5/read-evaluations/0/6",
+     "5/read-evaluations/0/9",
+     "5/read-evaluations/0/12",
+     "5/read-evaluations/0/15",
+     "5/read-evaluations/0/18",
+     "5/read-evaluations/0/21",
+     "5/read-evaluations/0/24",
+     "5/read-evaluations/0/27",
+     "5/read-evaluations/0/30",
+     "5/check-inputs/0/3",
+     "5/check-inputs/0/6",
+     "5/check-inputs/0/9",
+     "5/check-inputs/0/12",
+     "5/check-inputs/0/15",
+     "5/check-inputs/0/18",
+     "5/check-inputs/0/21",
+     "5/check-inputs/0/24",
+     "5/check-inputs/0/27",
+     "5/check-inputs/0/30",
+     "5/append/0/3",
+     "5/append/0/6",
+     "5/append/0/9",
+     "5/append/0/12",
+     "5/append/0/15",
+     "5/append/0/18",
+     "5/append/0/21",
+     "5/append/0/24",
+     "5/append/0/27",
+     "5/append/0/30"
+    ],
+    "at_most": 1
+   },
+   {
+    "event": "pause",
+    "on": [
+     "6/open/0/4",
+     "6/open/0/9",
+     "6/open/0/14",
+     "6/append/0/4",
+     "6/append/0/9",
+     "6/append/0/14",
+     "7/open/0/4",
+     "7/open/0/9",
+     "7/open/0/14",
+     "7/append/0/4",
+     "7/append/0/9",
+     "7/append/0/14",
+     "8/open/0/4",
+     "8/open/0/9",
+     "8/open/0/14",
+     "8/append/0/4",
+     "8/append/0/9",
+     "8/append/0/14",
+     "9/open/0/4",
+     "9/open/0/9",
+     "9/open/0/14",
+     "9/append/0/4",
+     "9/append/0/9",
+     "9/append/0/14",
+     "10/open/0/4",
+     "10/open/0/9",
+     "10/open/0/14",
+     "10/append/0/4",
+     "10/append/0/9",
+     "10/append/0/14",
+     "11/open/0/4",
+     "11/open/0/9",
+     "11/open/0/14",
+     "11/append/0/4",
+     "11/append/0/9",
+     "11/append/0/14"
+    ],
+    "at_most": 2
+   }
+  ],
+  "ticks": {
+   "from": 1,
+   "to": 1,
+   "step": 1
+  },
+  "at_most": 2,
+  "sample": {
+   "schedules": 1000,
+   "seed": 10
+  }
+ },
+ "target": "invariants",
+ "keep": 0,
+ "description": "A deployment beside one evaluation after the other."
+}

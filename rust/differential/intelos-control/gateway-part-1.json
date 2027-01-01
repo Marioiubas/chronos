@@ -1,0 +1,28 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "gateway-part-1",
+  "model": "intelos-control-f9a021b+m2",
+  "scenario": "gateway-part-1",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"models":[{"name":"a"},{"name":"b"}],"max_age":250},
+  "horizon": 2000,
+  "workload": [
+    {"at":1,"node":"n1","approve":{}},
+    {"at":21,"node":"n1","evaluate":{"model":"a","result":"pass"}},
+    {"at":41,"node":"n1","evaluate":{"model":"b","result":"pass"}},
+    {"at":61,"node":"n1","deploy":{"model":"a"}},
+    {"at":81,"node":"n1","serve":{}},
+    {"at":120,"node":"n1","evaluate":{"model":"a","result":"pass","part":true}},
+    {"at":133,"node":"n1","ask":{"model":"x"}},
+    {"at":190,"node":"n1","ask":{"model":"x"}},
+    {"at":215,"node":"n1","deploy":{"model":"a"}},
+    {"at":250,"node":"n1","ask":{"model":"x"}},
+    {"at":310,"node":"n1","ask":{"model":"b","task":true}}
+  ],
+  "faults": [
+    {"at":41,"kind":"pause","command":7,"before":"look","number":0,"ticks":12},
+    {"at":241,"kind":"kill","command":10,"before":"write-outcome","number":0}
+  ],
+  "description": "Not among the 4450 different earlier runs that were kept. Generated from the space intelos-gateway-part: age-250 part, events pause:7/look/0/12@41 kill:10/write-outcome/0@241. Taken for this: w14 is fail at 209ae9f and not_exercised at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w14 (T3), w15 (T8) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+}

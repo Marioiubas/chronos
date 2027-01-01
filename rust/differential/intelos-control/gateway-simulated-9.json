@@ -1,0 +1,30 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "gateway-simulated-9",
+  "model": "intelos-control-f9a021b+m2",
+  "scenario": "gateway-simulated-9",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"models":[{"name":"a"},{"name":"b"}]},
+  "horizon": 2000,
+  "workload": [
+    {"at":1,"node":"n1","approve":{}},
+    {"at":21,"node":"n1","evaluate":{"model":"a","result":"pass"}},
+    {"at":41,"node":"n1","evaluate":{"model":"b","result":"pass"}},
+    {"at":61,"node":"n1","envelope":{"source":"chronos","id":"e1","result":"fail","subject":"simulation:s1","simulation":"valid"}},
+    {"at":81,"node":"n1","deploy":{"model":"a"}},
+    {"at":101,"node":"n1","serve":{}},
+    {"at":140,"node":"n1","ask":{"model":"x"}},
+    {"at":170,"node":"n1","envelope":{"source":"chronos","id":"e2","result":"pass","subject":"simulation:s2","simulation":"valid"}},
+    {"at":200,"node":"n1","ask":{"model":"x"}},
+    {"at":260,"node":"n1","ask":{"model":"b","task":true}},
+    {"at":320,"node":"n1","envelope":{"source":"bench","id":"e9","result":"fail","model":"a"}},
+    {"at":345,"node":"n1","ask":{"model":"x"}},
+    {"at":410,"node":"n1","ask":{"model":"x"}}
+  ],
+  "faults": [
+    {"at":41,"kind":"pause","command":11,"before":"open","number":0,"ticks":12},
+    {"at":121,"kind":"kill","command":12,"before":"write-outcome","number":0}
+  ],
+  "description": "Not among the 4450 different earlier runs that were kept. Generated from the space intelos-gateway-simulated: no-age simulated, events pause:11/open/0/12@41 kill:12/write-outcome/0@121. Taken for this: held before open of envelope, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+}

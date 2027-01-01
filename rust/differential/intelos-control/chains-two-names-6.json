@@ -1,0 +1,27 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "chains-two-names-6",
+  "model": "intelos-control-f9a021b+m2",
+  "scenario": "chains-two-names-6",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"models":[{"name":"a"},{"name":"b"}]},
+  "horizon": 2000,
+  "workload": [
+    {"at":1,"node":"n1","approve":{}},
+    {"at":21,"node":"n1","evaluate":{"model":"a","result":"pass"}},
+    {"at":41,"node":"n1","evaluate":{"model":"b","result":"pass"}},
+    {"at":61,"node":"n1","deploy":{"model":"b"}},
+    {"at":81,"node":"n1","deploy":{"model":"a","alias":"y"}},
+    {"at":101,"node":"n1","deploy":{"model":"a"}},
+    {"at":121,"node":"n1","deploy":{"model":"b","alias":"y"}},
+    {"at":141,"node":"n1","rollback":{"saw":6}},
+    {"at":161,"node":"n1","rollback":{"saw":7,"alias":"y"}},
+    {"at":181,"node":"n1","promote":{"model":"a","better":true,"alias":"y"}}
+  ],
+  "faults": [
+    {"at":1,"kind":"kill","command":8,"before":"say","number":0},
+    {"at":1,"kind":"kill","command":10,"before":"read-evaluations","number":0}
+  ],
+  "description": "Not among the 4450 different earlier runs that were kept. Generated from the space intelos-chains-two-names: two two-names, events kill:8/say/0@1 kill:10/read-evaluations/0@1. Taken for this: killed before read-evaluations of promote, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+}

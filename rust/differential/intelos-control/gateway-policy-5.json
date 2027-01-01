@@ -1,0 +1,28 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "gateway-policy-5",
+  "model": "intelos-control-f9a021b+m2",
+  "scenario": "gateway-policy-5",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"models":[{"name":"a"},{"name":"b"}]},
+  "horizon": 2000,
+  "workload": [
+    {"at":1,"node":"n1","approve":{}},
+    {"at":21,"node":"n1","evaluate":{"model":"a","result":"pass"}},
+    {"at":41,"node":"n1","evaluate":{"model":"b","result":"pass"}},
+    {"at":61,"node":"n1","deploy":{"model":"a"}},
+    {"at":81,"node":"n1","serve":{}},
+    {"at":120,"node":"n1","edit":{"models":[{"name":"a"},{"name":"b"},{"name":"c"}]}},
+    {"at":133,"node":"n1","ask":{"model":"x"}},
+    {"at":190,"node":"n1","ask":{"model":"x"}},
+    {"at":215,"node":"n1","approve":{}},
+    {"at":250,"node":"n1","ask":{"model":"x"}},
+    {"at":310,"node":"n1","ask":{"model":"c","task":true}}
+  ],
+  "faults": [
+    {"at":81,"kind":"pause","command":8,"before":"send","number":0,"ticks":30},
+    {"at":241,"kind":"pause","command":11,"before":"say","number":0,"ticks":12}
+  ],
+  "description": "Not among the 4450 different earlier runs that were kept. Generated from the space intelos-gateway-policy: no-age policy, events pause:8/send/0/30@81 pause:11/say/0/12@241. Taken for this: an approval after the record or the answer of ask, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+}

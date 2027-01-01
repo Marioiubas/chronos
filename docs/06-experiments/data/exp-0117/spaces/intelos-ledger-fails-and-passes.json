@@ -1,0 +1,186 @@
+{
+ "schema": "chronos-space/2",
+ "name": "intelos-ledger-fails-and-passes",
+ "base": {
+  "model": "intelos-control-f9a021b+m2",
+  "scenario": "generated",
+  "conditions": {
+   "jitter": 0,
+   "loss": 0
+  },
+  "horizon": 2000,
+  "cluster": {
+   "models": [
+    {
+     "name": "a"
+    },
+    {
+     "name": "b"
+    }
+   ]
+  },
+  "workload": [
+   {
+    "at": 1,
+    "node": "n1",
+    "approve": {}
+   }
+  ]
+ },
+ "seeds": {
+  "from": 1,
+  "to": 1
+ },
+ "axes": [
+  {
+   "name": "commands",
+   "path": "workload",
+   "labels": [
+    "fails-and-passes"
+   ],
+   "values": [
+    [
+     {
+      "at": 1,
+      "node": "n1",
+      "approve": {}
+     },
+     {
+      "at": 21,
+      "node": "n1",
+      "evaluate": {
+       "model": "a",
+       "result": "pass"
+      }
+     },
+     {
+      "at": 41,
+      "node": "n1",
+      "evaluate": {
+       "model": "b",
+       "result": "pass"
+      }
+     },
+     {
+      "at": 61,
+      "node": "n1",
+      "deploy": {
+       "model": "a"
+      }
+     },
+     {
+      "at": 81,
+      "node": "n1",
+      "serve": {}
+     },
+     {
+      "at": 120,
+      "node": "n1",
+      "ask": {
+       "model": "x"
+      }
+     },
+     {
+      "at": 150,
+      "node": "n1",
+      "evaluate": {
+       "model": "a",
+       "result": "fail"
+      }
+     },
+     {
+      "at": 180,
+      "node": "n1",
+      "ask": {
+       "model": "x"
+      }
+     },
+     {
+      "at": 230,
+      "node": "n1",
+      "evaluate": {
+       "model": "a",
+       "result": "pass"
+      }
+     },
+     {
+      "at": 260,
+      "node": "n1",
+      "ask": {
+       "model": "x"
+      }
+     },
+     {
+      "at": 320,
+      "node": "n1",
+      "ask": {
+       "model": "x"
+      }
+     },
+     {
+      "at": 380,
+      "node": "n1",
+      "ask": {
+       "model": "x"
+      }
+     },
+     {
+      "at": 440,
+      "node": "n1",
+      "ask": {
+       "model": "x"
+      }
+     },
+     {
+      "at": 500,
+      "node": "n1",
+      "ask": {
+       "model": "x"
+      }
+     }
+    ]
+   ]
+  }
+ ],
+ "generate": {
+  "events": [
+   {
+    "event": "unreadable",
+    "at_most": 2,
+    "for": [
+     20,
+     60,
+     110,
+     180,
+     260,
+     null
+    ]
+   },
+   {
+    "event": "unwritable",
+    "at_most": 2,
+    "for": [
+     20,
+     60,
+     110,
+     180,
+     260,
+     null
+    ]
+   }
+  ],
+  "ticks": {
+   "from": 96,
+   "to": 456,
+   "step": 8
+  },
+  "at_most": 2,
+  "sample": {
+   "schedules": 2500,
+   "seed": 2
+  }
+ },
+ "target": "invariants",
+ "keep": 0,
+ "description": "The ledger cannot be read or written for a while, at every moment of a gateway's life, once or twice."
+}

@@ -1,0 +1,32 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "ledger-gate-and-rollback-1",
+  "model": "intelos-control-f9a021b+m2",
+  "scenario": "ledger-gate-and-rollback-1",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"models":[{"name":"a"},{"name":"b"}]},
+  "horizon": 2000,
+  "workload": [
+    {"at":1,"node":"n1","approve":{}},
+    {"at":21,"node":"n1","evaluate":{"model":"a","result":"pass"}},
+    {"at":41,"node":"n1","evaluate":{"model":"b","result":"pass"}},
+    {"at":61,"node":"n1","deploy":{"model":"a"}},
+    {"at":81,"node":"n1","deploy":{"model":"b"}},
+    {"at":101,"node":"n1","serve":{}},
+    {"at":130,"node":"n1","ask":{"model":"x"}},
+    {"at":160,"node":"n1","gate":{}},
+    {"at":190,"node":"n1","ask":{"model":"x"}},
+    {"at":220,"node":"n1","rollback":{"saw":5}},
+    {"at":250,"node":"n1","ask":{"model":"x"}},
+    {"at":280,"node":"n1","gate":{}},
+    {"at":310,"node":"n1","ask":{"model":"x"}},
+    {"at":370,"node":"n1","ask":{"model":"x"}},
+    {"at":430,"node":"n1","ask":{"model":"x"}}
+  ],
+  "faults": [
+    {"at":432,"kind":"unreadable","until":452},
+    {"at":264,"kind":"unreadable","until":374}
+  ],
+  "description": "Not among the 4450 different earlier runs that were kept. Generated from the space intelos-ledger-gate-and-rollback: gate-and-rollback, events unreadable@432+20 unreadable@264+110. Taken for this: w12 is fail at 209ae9f and pass at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w5 (T2), w12 (T2), w14 (T2) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+}

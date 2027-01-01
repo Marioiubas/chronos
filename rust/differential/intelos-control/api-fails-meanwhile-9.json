@@ -1,0 +1,25 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "api-fails-meanwhile-9",
+  "model": "intelos-control-f9a021b+m2",
+  "scenario": "api-fails-meanwhile-9",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"models":[{"name":"a"},{"name":"b"}]},
+  "horizon": 2000,
+  "workload": [
+    {"at":1,"node":"n1","approve":{}},
+    {"at":21,"node":"n1","evaluate":{"model":"a","result":"pass"}},
+    {"at":41,"node":"n1","evaluate":{"model":"b","result":"pass"}},
+    {"at":61,"node":"n1","deploy":{"model":"b"}},
+    {"at":91,"node":"n1","deploy":{"model":"a","via":"api"}},
+    {"at":92,"node":"n1","evaluate":{"model":"a","result":"fail"}},
+    {"at":93,"node":"n1","deploy":{"model":"b","alias":"y","via":"api"}},
+    {"at":94,"node":"n1","deploy":{"model":"a","alias":"y","via":"api"}}
+  ],
+  "faults": [
+    {"at":1,"kind":"pause","command":8,"before":"say","number":0,"ticks":30},
+    {"at":1,"kind":"kill","command":5,"before":"read-config","number":0}
+  ],
+  "description": "Not among the 4450 different earlier runs that were kept. Generated from the space intelos-api-fails-meanwhile: fails-meanwhile, events pause:8/say/0/30@1 kill:5/read-config/0@1. Taken for this: an evaluation with fail before the look of deploy, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+}

@@ -1,0 +1,27 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "gateway-auto-2",
+  "model": "intelos-control-f9a021b+m2",
+  "scenario": "gateway-auto-2",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"models":[{"name":"a"},{"name":"b"}],"max_age":250},
+  "horizon": 2000,
+  "workload": [
+    {"at":1,"node":"n1","approve":{}},
+    {"at":21,"node":"n1","evaluate":{"model":"a","result":"pass"}},
+    {"at":41,"node":"n1","evaluate":{"model":"b","result":"pass"}},
+    {"at":61,"node":"n1","serve":{}},
+    {"at":100,"node":"n1","ask":{"model":"auto","task":true}},
+    {"at":130,"node":"n1","evaluate":{"model":"a","result":"fail"}},
+    {"at":170,"node":"n1","ask":{"model":"auto","task":true}},
+    {"at":200,"node":"n1","evaluate":{"model":"b","result":"fail"}},
+    {"at":240,"node":"n1","ask":{"model":"auto","task":true}},
+    {"at":300,"node":"n1","ask":{"model":"auto"}}
+  ],
+  "faults": [
+    {"at":81,"kind":"pause","command":7,"before":"read-evaluations","number":0,"ticks":30},
+    {"at":281,"kind":"clock","by":200}
+  ],
+  "description": "Not among the 4450 different earlier runs that were kept. Generated from the space intelos-gateway-auto: age-250 auto, events pause:7/read-evaluations/0/30@81 clock:200@281. Taken for this: an evaluation with fail during the look of ask, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+}

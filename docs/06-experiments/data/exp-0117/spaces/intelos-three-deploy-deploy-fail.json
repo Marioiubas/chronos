@@ -1,0 +1,161 @@
+{
+ "schema": "chronos-space/2",
+ "name": "intelos-three-deploy-deploy-fail",
+ "base": {
+  "model": "intelos-control-f9a021b+m2",
+  "scenario": "generated",
+  "conditions": {
+   "jitter": 0,
+   "loss": 0
+  },
+  "horizon": 2000,
+  "cluster": {
+   "models": [
+    {
+     "name": "a"
+    },
+    {
+     "name": "b"
+    }
+   ]
+  },
+  "workload": [
+   {
+    "at": 1,
+    "node": "n1",
+    "approve": {}
+   }
+  ]
+ },
+ "seeds": {
+  "from": 1,
+  "to": 1
+ },
+ "axes": [
+  {
+   "name": "commands",
+   "path": "workload",
+   "labels": [
+    "deploy-deploy-fail"
+   ],
+   "values": [
+    [
+     {
+      "at": 1,
+      "node": "n1",
+      "approve": {}
+     },
+     {
+      "at": 21,
+      "node": "n1",
+      "evaluate": {
+       "model": "a",
+       "result": "pass"
+      }
+     },
+     {
+      "at": 41,
+      "node": "n1",
+      "evaluate": {
+       "model": "b",
+       "result": "pass"
+      }
+     },
+     {
+      "at": 61,
+      "node": "n1",
+      "deploy": {
+       "model": "b"
+      }
+     },
+     {
+      "at": 91,
+      "node": "n1",
+      "deploy": {
+       "model": "a"
+      }
+     },
+     {
+      "at": 92,
+      "node": "n1",
+      "deploy": {
+       "model": "a",
+       "alias": "y"
+      }
+     },
+     {
+      "at": 93,
+      "node": "n1",
+      "evaluate": {
+       "model": "a",
+       "result": "fail"
+      }
+     }
+    ]
+   ]
+  }
+ ],
+ "generate": {
+  "events": [
+   {
+    "event": "pause",
+    "on": [
+     "5/read-newest/0/25",
+     "5/read-newest/0/60",
+     "5/read-approval/0/25",
+     "5/read-approval/0/60",
+     "5/read-evaluations/0/25",
+     "5/read-evaluations/0/60",
+     "5/check-inputs/0/25",
+     "5/check-inputs/0/60",
+     "5/append/0/25",
+     "5/append/0/60",
+     "5/say/0/25",
+     "5/say/0/60"
+    ],
+    "at_most": 1
+   },
+   {
+    "event": "pause",
+    "on": [
+     "6/read-newest/0/25",
+     "6/read-newest/0/60",
+     "6/read-approval/0/25",
+     "6/read-approval/0/60",
+     "6/read-evaluations/0/25",
+     "6/read-evaluations/0/60",
+     "6/check-inputs/0/25",
+     "6/check-inputs/0/60",
+     "6/append/0/25",
+     "6/append/0/60",
+     "6/say/0/25",
+     "6/say/0/60"
+    ],
+    "at_most": 1
+   },
+   {
+    "event": "pause",
+    "on": [
+     "7/run-check/0/25",
+     "7/run-check/0/60",
+     "7/open/0/25",
+     "7/open/0/60",
+     "7/append/0/25",
+     "7/append/0/60",
+     "7/say/0/25",
+     "7/say/0/60"
+    ],
+    "at_most": 1
+   }
+  ],
+  "ticks": {
+   "from": 1,
+   "to": 1,
+   "step": 1
+  },
+  "at_most": 2
+ },
+ "target": "invariants",
+ "keep": 0,
+ "description": "Three programs at once, and two of them are held: at every pair of their steps, for a short and a long time."
+}

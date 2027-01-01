@@ -1,0 +1,216 @@
+{
+ "schema": "chronos-space/2",
+ "name": "intelos-gates-in-time-simulation-first",
+ "base": {
+  "model": "intelos-control-f9a021b+m2",
+  "scenario": "generated",
+  "conditions": {
+   "jitter": 0,
+   "loss": 0
+  },
+  "horizon": 2000,
+  "cluster": {
+   "models": [
+    {
+     "name": "a"
+    },
+    {
+     "name": "b"
+    }
+   ]
+  },
+  "workload": [
+   {
+    "at": 1,
+    "node": "n1",
+    "approve": {}
+   }
+  ]
+ },
+ "seeds": {
+  "from": 1,
+  "to": 1
+ },
+ "axes": [
+  {
+   "name": "cluster",
+   "path": "cluster",
+   "labels": [
+    "age-100",
+    "age-60"
+   ],
+   "values": [
+    {
+     "models": [
+      {
+       "name": "a"
+      },
+      {
+       "name": "b"
+      }
+     ],
+     "max_age": 100
+    },
+    {
+     "models": [
+      {
+       "name": "a"
+      },
+      {
+       "name": "b"
+      }
+     ],
+     "max_age": 60
+    }
+   ]
+  },
+  {
+   "name": "commands",
+   "path": "workload",
+   "labels": [
+    "simulation-first"
+   ],
+   "values": [
+    [
+     {
+      "at": 1,
+      "node": "n1",
+      "approve": {}
+     },
+     {
+      "at": 21,
+      "node": "n1",
+      "envelope": {
+       "source": "chronos",
+       "id": "e1",
+       "result": "fail",
+       "subject": "simulation:s1",
+       "simulation": "valid"
+      }
+     },
+     {
+      "at": 41,
+      "node": "n1",
+      "evaluate": {
+       "model": "a",
+       "result": "pass"
+      }
+     },
+     {
+      "at": 61,
+      "node": "n1",
+      "gate": {}
+     },
+     {
+      "at": 81,
+      "node": "n1",
+      "envelope": {
+       "source": "chronos",
+       "id": "e2",
+       "result": "pass",
+       "subject": "simulation:s1",
+       "simulation": "valid"
+      }
+     },
+     {
+      "at": 101,
+      "node": "n1",
+      "gate": {
+       "requires": [
+        "chronos"
+       ]
+      }
+     },
+     {
+      "at": 121,
+      "node": "n1",
+      "envelope": {
+       "source": "chronos",
+       "id": "e5",
+       "result": "inconclusive",
+       "subject": "simulation:s1",
+       "simulation": "valid"
+      }
+     },
+     {
+      "at": 141,
+      "node": "n1",
+      "gate": {}
+     }
+    ]
+   ]
+  }
+ ],
+ "generate": {
+  "events": [
+   {
+    "event": "clock",
+    "on": [
+     "-300",
+     "-60",
+     "60",
+     "300",
+     "3100"
+    ],
+    "at_most": 2
+   },
+   {
+    "event": "unreadable",
+    "at_most": 1,
+    "for": [
+     1,
+     3,
+     20
+    ]
+   },
+   {
+    "event": "unwritable",
+    "at_most": 1,
+    "for": [
+     1,
+     3,
+     20
+    ]
+   },
+   {
+    "event": "pause",
+    "on": [
+     "2/append/0/25",
+     "2/append/0/65",
+     "3/append/0/25",
+     "3/append/0/65",
+     "4/read-evaluations/0/25",
+     "4/read-evaluations/0/65",
+     "4/check-inputs/0/25",
+     "4/check-inputs/0/65",
+     "5/append/0/25",
+     "5/append/0/65",
+     "6/read-evaluations/0/25",
+     "6/read-evaluations/0/65",
+     "6/check-inputs/0/25",
+     "6/check-inputs/0/65",
+     "7/append/0/25",
+     "7/append/0/65",
+     "8/read-evaluations/0/25",
+     "8/read-evaluations/0/65",
+     "8/check-inputs/0/25",
+     "8/check-inputs/0/65"
+    ],
+    "at_most": 1
+   }
+  ],
+  "ticks": {
+   "from": 5,
+   "to": 165,
+   "step": 2
+  },
+  "at_most": 2,
+  "sample": {
+   "schedules": 500,
+   "seed": 7
+  }
+ },
+ "target": "invariants",
+ "keep": 0,
+ "description": "The same with a greatest age, a clock that is set, and a ledger that fails."
+}

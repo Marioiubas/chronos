@@ -1,0 +1,25 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "three-rollback-rollback-deploy-6",
+  "model": "intelos-control-f9a021b+m2",
+  "scenario": "three-rollback-rollback-deploy-6",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"models":[{"name":"a"},{"name":"b"}]},
+  "horizon": 2000,
+  "workload": [
+    {"at":1,"node":"n1","approve":{}},
+    {"at":21,"node":"n1","evaluate":{"model":"a","result":"pass"}},
+    {"at":41,"node":"n1","evaluate":{"model":"b","result":"pass"}},
+    {"at":61,"node":"n1","deploy":{"model":"b"}},
+    {"at":81,"node":"n1","deploy":{"model":"a"}},
+    {"at":111,"node":"n1","rollback":{"saw":5,"names":true}},
+    {"at":112,"node":"n1","rollback":{"saw":5}},
+    {"at":113,"node":"n1","deploy":{"model":"a"}}
+  ],
+  "faults": [
+    {"at":1,"kind":"pause","command":6,"before":"append","number":0,"ticks":60},
+    {"at":1,"kind":"pause","command":7,"before":"append","number":0,"ticks":25}
+  ],
+  "description": "Not among the 4450 different earlier runs that were kept. Generated from the space intelos-three-rollback-rollback-deploy: rollback-rollback-deploy, events pause:6/append/0/60@1 pause:7/append/0/25@1. Taken for this: held before append of rollback beside two, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w8 (T6) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+}

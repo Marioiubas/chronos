@@ -1,0 +1,25 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "clock-request-5",
+  "model": "intelos-control-f9a021b+m2",
+  "scenario": "clock-request-5",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"models":[{"name":"a"},{"name":"b"}],"max_age":200},
+  "horizon": 1500,
+  "workload": [
+    {"at":1,"node":"n1","approve":{}},
+    {"at":21,"node":"n1","evaluate":{"model":"a","result":"pass"}},
+    {"at":41,"node":"n1","deploy":{"model":"a"}},
+    {"at":61,"node":"n1","serve":{}},
+    {"at":120,"node":"n1","ask":{"model":"x"}},
+    {"at":190,"node":"n1","ask":{"model":"x"}},
+    {"at":260,"node":"n1","ask":{"model":"x"}},
+    {"at":330,"node":"n1","ask":{"model":"x"}}
+  ],
+  "faults": [
+    {"at":127,"kind":"clock","by":3100},
+    {"at":313,"kind":"clock","by":305}
+  ],
+  "description": "Not among the 4450 different earlier runs that were kept. Generated from the space intelos-clock-request: age-200 request, events clock:3100@127 clock:305@313. Taken for this: the clock is set far forward after the record or the answer of ask, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+}

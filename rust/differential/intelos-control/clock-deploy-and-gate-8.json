@@ -1,0 +1,24 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "clock-deploy-and-gate-8",
+  "model": "intelos-control-f9a021b+m2",
+  "scenario": "clock-deploy-and-gate-8",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"models":[{"name":"a"},{"name":"b"}]},
+  "horizon": 1500,
+  "workload": [
+    {"at":1,"node":"n1","approve":{}},
+    {"at":21,"node":"n1","evaluate":{"model":"a","result":"pass"}},
+    {"at":41,"node":"n1","evaluate":{"model":"b","result":"pass"}},
+    {"at":61,"node":"n1","deploy":{"model":"a"}},
+    {"at":81,"node":"n1","gate":{}},
+    {"at":101,"node":"n1","deploy":{"model":"b"}},
+    {"at":121,"node":"n1","gate":{}}
+  ],
+  "faults": [
+    {"at":70,"kind":"clock","by":-300},
+    {"at":83,"kind":"pause","command":6,"before":"append","number":0,"ticks":40}
+  ],
+  "description": "Not among the 4450 different earlier runs that were kept. Generated from the space intelos-clock-deploy-and-gate: no-age deploy-and-gate, events clock:-300@70 pause:6/append/0/40@83. Taken for this: the clock is set back after append of deploy, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+}
