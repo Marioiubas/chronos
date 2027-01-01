@@ -1,0 +1,69 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "predict",
+  "experiment": "small-evidence-lost-twice",
+  "identity": {
+    "command": "predict",
+    "scenario_file": {
+      "file": "small-evidence-lost-twice.json",
+      "bytes": 1270,
+      "sha256": "f6260ec1860e3a5d28e5971fd82123057cd93d5aa5a4cd70f8d0841208ecd5b1",
+      "text": "{\n  \"schema\": \"chronos-scenario/1\",\n  \"name\": \"small-evidence-lost-twice\",\n  \"model\": \"intelos-control-209ae9f+m3\",\n  \"scenario\": \"evidence-lost-twice\",\n  \"seed\": 1,\n  \"conditions\": {\n    \"jitter\": 0,\n    \"loss\": 0\n  },\n  \"cluster\": {\n    \"models\": [\n      {\n        \"name\": \"a\"\n      }\n    ]\n  },\n  \"horizon\": 1000,\n  \"workload\": [\n    {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"approve\": {}\n    },\n    {\n      \"at\": 20,\n      \"node\": \"n1\",\n      \"evaluate\": {\n        \"model\": \"a\",\n        \"result\": \"pass\"\n      }\n    },\n    {\n      \"at\": 40,\n      \"node\": \"n1\",\n      \"deploy\": {\n        \"model\": \"a\"\n      }\n    },\n    {\n      \"at\": 60,\n      \"node\": \"n1\",\n      \"serve\": {}\n    },\n    {\n      \"at\": 116,\n      \"node\": \"n1\",\n      \"ask\": {\n        \"model\": \"x\"\n      }\n    },\n    {\n      \"at\": 300,\n      \"node\": \"n1\",\n      \"ask\": {\n        \"model\": \"x\"\n      }\n    }\n  ],\n  \"faults\": [\n    {\n      \"at\": 100,\n      \"kind\": \"unreadable\",\n      \"until\": 120\n    },\n    {\n      \"at\": 140,\n      \"kind\": \"unreadable\"\n    }\n  ],\n  \"description\": \"The ledger cannot be read for a moment, and later not any more. A gateway may answer the first request, and not the second. Like small-request-on-lost-evidence, but a repaired gateway has something to judge here too.\"\n}\n"
+    },
+    "runs": 10,
+    "varied": "seed",
+    "model": "intelos-control-209ae9f+m3"
+  },
+  "identity_sha256": "b3d9f236b76ef8ee3c30882466a6a127c506c5d1fca5485813d6e97eceba2953",
+  "results": {
+    "runs": {
+      "expected": 10,
+      "completed": 10,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "outcomes": 1,
+      "invariant_failure_runs": 10
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "small-evidence-lost-twice-prediction.json",
+        "kind": "prediction",
+        "sha256": "b135f9e1a2af66e2674a58abebeeca9bed8326edf2e6dbd22d8cd32bb8376223",
+        "runs": 10
+      }
+    ]
+  },
+  "results_sha256": "146f1f1a8cc781949cbf02745b2b985ce55a5834e9326cb680bf970edc64fdaf",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "c3f3f73b96fa1f2056bdab1fd3839a8773e8c06b",
+    "tree": "dirty",
+    "sources": "e06ee0918de09bbe37a80c96eb4e39ebc9846b0caa76b5e1d55aecf183ce4220",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "small-evidence-lost-twice-prediction.json",
+      "bytes": 5128,
+      "sha256": "b135f9e1a2af66e2674a58abebeeca9bed8326edf2e6dbd22d8cd32bb8376223"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "bffe2c060f6f5f7b3ef0f93af79a67e8180cf4b6203e91c6eb250dd4b3cbccd2",
+    "execution_sha256": "d2cb2f8a97584050be9209eccdf79fd5be49bd98ca4633a453ef1277131913d0",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "small-evidence-lost-twice",
+  "model": "intelos-control-209ae9f+m3",
+  "scenario": "evidence-lost-twice",
+  "seed": 1,
+  "conditions": {
+    "jitter": 0,
+    "loss": 0
+  },
+  "cluster": {
+    "models": [
+      {
+        "name": "a"
+      }
+    ]
+  },
+  "horizon": 1000,
+  "workload": [
+    {
+      "at": 1,
+      "node": "n1",
+      "approve": {}
+    },
+    {
+      "at": 20,
+      "node": "n1",
+      "evaluate": {
+        "model": "a",
+        "result": "pass"
+      }
+    },
+    {
+      "at": 40,
+      "node": "n1",
+      "deploy": {
+        "model": "a"
+      }
+    },
+    {
+      "at": 60,
+      "node": "n1",
+      "serve": {}
+    },
+    {
+      "at": 116,
+      "node": "n1",
+      "ask": {
+        "model": "x"
+      }
+    },
+    {
+      "at": 300,
+      "node": "n1",
+      "ask": {
+        "model": "x"
+      }
+    }
+  ],
+  "faults": [
+    {
+      "at": 100,
+      "kind": "unreadable",
+      "until": 120
+    },
+    {
+      "at": 140,
+      "kind": "unreadable"
+    }
+  ],
+  "description": "The ledger cannot be read for a moment, and later not any more. A gateway may answer the first request, and not the second. Like small-request-on-lost-evidence, but a repaired gateway has something to judge here too."
+}
