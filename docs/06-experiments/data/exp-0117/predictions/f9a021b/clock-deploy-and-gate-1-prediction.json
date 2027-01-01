@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "clock-deploy-and-gate-1",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "clock-deploy-and-gate-1.json",
-    "sha256": "a2d4689cb13f838eba579574baf9f30f7a590b9954f6cf74676a08c514376d6f"
+    "sha256": "155a7bee46bc464e27fd22419ade27ee19044f425a2427cadc63191aa8e25e06"
   },
   "sweep": {
     "seed_from": 1,

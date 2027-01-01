@@ -62,14 +62,19 @@ pub enum Version {
     /// Model revision 2 of each: the same commit, with the time of a record corrected ([`Version::dates_as_read`]).
     FoundM2,
     RepairedM2,
+    /// Model revision 3 of each: what the review of the campaign's first predictions found ([`Version::reviewed`]).
+    FoundM3,
+    RepairedM3,
 }
 
 impl Version {
-    pub const ALL: [Version; 4] = [
+    pub const ALL: [Version; 6] = [
         Version::Found,
         Version::Repaired,
         Version::FoundM2,
         Version::RepairedM2,
+        Version::FoundM3,
+        Version::RepairedM3,
     ];
 
     /// Its name in a `chronos-scenario/1` file.
@@ -79,16 +84,18 @@ impl Version {
             Version::Repaired => "intelos-control-f9a021b",
             Version::FoundM2 => "intelos-control-209ae9f+m2",
             Version::RepairedM2 => "intelos-control-f9a021b+m2",
+            Version::FoundM3 => "intelos-control-209ae9f+m3",
+            Version::RepairedM3 => "intelos-control-f9a021b+m3",
         }
     }
 
     /// The source it was read from: a campaign research pin, never an acceptance pin.
     pub fn source(self) -> &'static str {
         match self {
-            Version::Found | Version::FoundM2 => {
+            Version::Found | Version::FoundM2 | Version::FoundM3 => {
                 "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)"
             }
-            Version::Repaired | Version::RepairedM2 => {
+            Version::Repaired | Version::RepairedM2 | Version::RepairedM3 => {
                 "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)"
             }
         }
@@ -99,14 +106,29 @@ impl Version {
     }
 
     pub fn repaired(self) -> bool {
-        matches!(self, Version::Repaired | Version::RepairedM2)
+        matches!(
+            self,
+            Version::Repaired | Version::RepairedM2 | Version::RepairedM3
+        )
     }
 
     /// The time of a record as the source has it (EXP-0115). A program takes it before it waits for its turn to write,
     /// and keeps whole seconds. And an age that reaches its limit is over it, because time goes on within a tick. The
     /// first models take the tick of the write: an error, kept because predictions name them.
     pub fn dates_as_read(self) -> bool {
-        matches!(self, Version::FoundM2 | Version::RepairedM2)
+        matches!(self, Version::FoundM2 | Version::RepairedM2) || self.reviewed()
+    }
+
+    /// What the first models have otherwise than the source, and an independent review found by comparing them with real
+    /// runs (EXP-0117):
+    ///
+    /// - Requests that wait for the control API are served in the order in which they came.
+    /// - The evaluations are fetched from the ledger once more where the bound inputs are looked at.
+    /// - Where the ledger cannot be read, a command that only asks whether it may refuses, and does not fail.
+    /// - NeuralSurgeon's own record of a training run is in the ledger, right before the one that counts.
+    /// - A deployment that a rollback names is looked up when the rollback is started.
+    pub fn reviewed(self) -> bool {
+        matches!(self, Version::FoundM3 | Version::RepairedM3)
     }
 
     pub fn has_step(self, step: Step) -> bool {
@@ -387,6 +409,14 @@ impl Command {
         }
     }
 
+    /// It decides from the evidence what a name serves.
+    pub fn deploys(&self) -> bool {
+        matches!(
+            self,
+            Command::Deploy { .. } | Command::Promote { .. } | Command::Rollback { .. }
+        )
+    }
+
     pub fn by_api(&self) -> bool {
         matches!(
             self,
@@ -496,6 +526,8 @@ words! {
         Incumbent = "incumbent",
         NotBetter = "not-better",
         KeepsChanging = "keeps-changing",
+        /// The ledger could not be read.
+        Ledger = "ledger",
     }
 }
 

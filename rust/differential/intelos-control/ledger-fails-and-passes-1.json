@@ -1,7 +1,7 @@
 {
   "schema": "chronos-scenario/1",
   "name": "ledger-fails-and-passes-1",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "scenario": "ledger-fails-and-passes-1",
   "seed": 1,
   "conditions": {"jitter": 0, "loss": 0},
@@ -24,8 +24,8 @@
     {"at":500,"node":"n1","ask":{"model":"x"}}
   ],
   "faults": [
-    {"at":440,"kind":"unreadable","until":550},
-    {"at":240,"kind":"unreadable","until":420}
+    {"at":208,"kind":"unreadable","until":388},
+    {"at":424,"kind":"unreadable","until":604}
   ],
-  "description": "Not among the 4450 different earlier runs that were kept. Generated from the space intelos-ledger-fails-and-passes: fails-and-passes, events unreadable@440+110 unreadable@240+180. Taken for this: nothing may answer on evidence of 6 missed refreshes, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w13 (T3) at 209ae9f; w13 (documented) at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-ledger-fails-and-passes: fails-and-passes, events unreadable@208+180 unreadable@424+180. Taken for this: nothing may answer on evidence of 6 missed refreshes, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w13 (T3) at 209ae9f; w13 (documented) at f9a021b. Known is only that, and not that the other checks hold here."
 }

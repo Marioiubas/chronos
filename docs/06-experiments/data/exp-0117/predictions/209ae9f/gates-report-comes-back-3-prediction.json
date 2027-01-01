@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "gates-report-comes-back-3",
-  "model": "intelos-control-209ae9f+m2",
+  "model": "intelos-control-209ae9f+m3",
   "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "gates-report-comes-back-3.json",
-    "sha256": "4a222c1f004dd5d066a7e4292247934a0951818877208d39b788b93738e1fad8"
+    "sha256": "4f8f1c7a73de7005771b7f81c97baa5ad6f7f5bcd8dc31599b981bf5f94015c3"
   },
   "sweep": {
     "seed_from": 1,

@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "no-faults-together-deploys-1",
-  "model": "intelos-control-209ae9f+m2",
+  "model": "intelos-control-209ae9f+m3",
   "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "no-faults-together-deploys-1.json",
-    "sha256": "15062807a794af82b20c5002f14f489073fb43b43041567eec5795cbe8c3c5d2"
+    "sha256": "72dca0473af78584a3b1cd1ae47d2751de4eddef0b644382c559ceaf199a7cd0"
   },
   "sweep": {
     "seed_from": 1,

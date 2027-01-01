@@ -1,7 +1,7 @@
 {
   "schema": "chronos-scenario/1",
   "name": "three-approve-deploy-fail-2",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "scenario": "three-approve-deploy-fail-2",
   "seed": 1,
   "conditions": {"jitter": 0, "loss": 0},
@@ -21,5 +21,5 @@
     {"at":1,"kind":"pause","command":6,"before":"append","number":0,"ticks":25},
     {"at":1,"kind":"pause","command":8,"before":"append","number":0,"ticks":60}
   ],
-  "description": "Not among the 4450 different earlier runs that were kept. Generated from the space intelos-three-approve-deploy-fail: approve-deploy-fail, events pause:6/append/0/25@1 pause:8/append/0/60@1. Taken for this: held before append of evaluate beside one, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-three-approve-deploy-fail: approve-deploy-fail, events pause:6/append/0/25@1 pause:8/append/0/60@1. Taken for this: held before append of evaluate beside one, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

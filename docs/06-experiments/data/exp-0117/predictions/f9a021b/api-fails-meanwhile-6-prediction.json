@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "api-fails-meanwhile-6",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "api-fails-meanwhile-6.json",
-    "sha256": "90311f8ad20fb1ba198c0fd57ced22d7c83134ecfabb3a8c725099cde7dd71d1"
+    "sha256": "6df237512bb5efb8d1aca9885e7fb56814b96f8dd319332e23d1ad7a9bfb2871"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:killed 7:recorded 8:recorded x=a y=b",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:killed 7:recorded 8:recorded x=a y=a",
       "runs": 10
     }
   ],

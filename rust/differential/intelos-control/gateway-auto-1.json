@@ -1,11 +1,11 @@
 {
   "schema": "chronos-scenario/1",
   "name": "gateway-auto-1",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "scenario": "gateway-auto-1",
   "seed": 1,
   "conditions": {"jitter": 0, "loss": 0},
-  "cluster": {"models":[{"name":"a"},{"name":"b"}],"max_age":250},
+  "cluster": {"models":[{"name":"a"},{"name":"b"}]},
   "horizon": 2000,
   "workload": [
     {"at":1,"node":"n1","approve":{}},
@@ -23,5 +23,5 @@
     {"at":121,"kind":"pause","command":7,"before":"say","number":0,"ticks":30},
     {"at":201,"kind":"clock","by":-60}
   ],
-  "description": "Not among the 4450 different earlier runs that were kept. Generated from the space intelos-gateway-auto: age-250 auto, events pause:7/say/0/30@121 clock:-60@201. Taken for this: the clock is set back after the record or the answer of ask, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-gateway-auto: no-age auto, events pause:7/say/0/30@121 clock:-60@201. Taken for this: the clock is set back after the record or the answer of ask, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

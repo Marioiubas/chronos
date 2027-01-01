@@ -1,0 +1,105 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "explore",
+  "experiment": "intelos-limits-clock-skew",
+  "identity": {
+    "command": "explore",
+    "space_file": {
+      "file": "intelos-limits-clock-skew.json",
+      "bytes": 3347,
+      "sha256": "2eeb01c25b59e7e57b76b8b9607d2793ddd90909882a61ba1b341589eb3f2e99",
+      "text": "{\n \"schema\": \"chronos-space/2\",\n \"name\": \"intelos-limits-clock-skew\",\n \"base\": {\n  \"model\": \"intelos-control-f9a021b+m3\",\n  \"scenario\": \"generated\",\n  \"conditions\": {\n   \"jitter\": 0,\n   \"loss\": 0\n  },\n  \"horizon\": 2000,\n  \"cluster\": {\n   \"models\": [\n    {\n     \"name\": \"a\"\n    },\n    {\n     \"name\": \"b\"\n    }\n   ]\n  },\n  \"workload\": [\n   {\n    \"at\": 1,\n    \"node\": \"n1\",\n    \"approve\": {}\n   }\n  ]\n },\n \"seeds\": {\n  \"from\": 1,\n  \"to\": 1\n },\n \"axes\": [\n  {\n   \"name\": \"cluster\",\n   \"path\": \"cluster\",\n   \"labels\": [\n    \"age-100\"\n   ],\n   \"values\": [\n    {\n     \"models\": [\n      {\n       \"name\": \"a\"\n      },\n      {\n       \"name\": \"b\"\n      }\n     ],\n     \"max_age\": 100\n    }\n   ]\n  },\n  {\n   \"name\": \"commands\",\n   \"path\": \"workload\",\n   \"labels\": [\n    \"clock-skew\"\n   ],\n   \"values\": [\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"approve\": {}\n     },\n     {\n      \"at\": 21,\n      \"node\": \"n1\",\n      \"evaluate\": {\n       \"model\": \"a\",\n       \"result\": \"pass\"\n      }\n     },\n     {\n      \"at\": 41,\n      \"node\": \"n1\",\n      \"evaluate\": {\n       \"model\": \"b\",\n       \"result\": \"pass\"\n      }\n     },\n     {\n      \"at\": 61,\n      \"node\": \"n1\",\n      \"deploy\": {\n       \"model\": \"b\"\n      }\n     },\n     {\n      \"at\": 81,\n      \"node\": \"n1\",\n      \"deploy\": {\n       \"model\": \"a\"\n      }\n     },\n     {\n      \"at\": 101,\n      \"node\": \"n1\",\n      \"gate\": {}\n     },\n     {\n      \"at\": 121,\n      \"node\": \"n1\",\n      \"promote\": {\n       \"model\": \"b\",\n       \"better\": true\n      }\n     }\n    ]\n   ]\n  }\n ],\n \"generate\": {\n  \"events\": [\n   {\n    \"event\": \"clock\",\n    \"on\": [\n     \"3000\"\n    ],\n    \"at_most\": 1\n   },\n   {\n    \"event\": \"clock\",\n    \"on\": [\n     \"-3001\",\n     \"-3002\",\n     \"-3003\",\n     \"-3004\",\n     \"-3005\",\n     \"-3006\",\n     \"-3007\",\n     \"-3008\",\n     \"-3009\",\n     \"-3010\",\n     \"-3011\",\n     \"-3012\",\n     \"-3013\",\n     \"-3014\",\n     \"-3015\",\n     \"-3016\",\n     \"-3017\",\n     \"-3018\",\n     \"-3019\",\n     \"-3020\",\n     \"-3021\",\n     \"-3022\",\n     \"-3023\",\n     \"-3024\",\n     \"-3025\",\n     \"-3026\",\n     \"-3027\",\n     \"-3028\",\n     \"-3029\",\n     \"-3030\",\n     \"-3031\",\n     \"-3032\",\n     \"-3033\",\n     \"-3034\",\n     \"-3035\",\n     \"-3036\",\n     \"-3037\",\n     \"-3038\",\n     \"-3039\",\n     \"-3040\",\n     \"-3041\",\n     \"-3042\",\n     \"-3043\",\n     \"-3044\",\n     \"-3045\",\n     \"-3046\",\n     \"-3047\",\n     \"-3048\",\n     \"-3049\",\n     \"-3050\",\n     \"-3051\",\n     \"-3052\",\n     \"-3053\",\n     \"-3054\",\n     \"-3055\",\n     \"-3056\",\n     \"-3057\",\n     \"-3058\",\n     \"-3059\",\n     \"-3060\",\n     \"-3061\",\n     \"-3062\",\n     \"-3063\",\n     \"-3064\",\n     \"-3065\",\n     \"-3066\",\n     \"-3067\",\n     \"-3068\",\n     \"-3069\",\n     \"-3070\",\n     \"-3071\",\n     \"-3072\",\n     \"-3073\",\n     \"-3074\",\n     \"-3075\",\n     \"-3076\",\n     \"-3077\",\n     \"-3078\",\n     \"-3079\",\n     \"-3080\",\n     \"-3081\",\n     \"-3082\",\n     \"-3083\",\n     \"-3084\",\n     \"-3085\",\n     \"-3086\",\n     \"-3087\",\n     \"-3088\",\n     \"-3089\",\n     \"-3090\",\n     \"-3091\",\n     \"-3092\",\n     \"-3093\",\n     \"-3094\",\n     \"-3095\",\n     \"-3096\",\n     \"-3097\",\n     \"-3098\",\n     \"-3099\"\n    ],\n    \"at_most\": 1\n   }\n  ],\n  \"ticks\": {\n   \"from\": 18,\n   \"to\": 98,\n   \"step\": 10\n  },\n  \"at_most\": 2,\n  \"sample\": {\n   \"schedules\": 3000,\n   \"seed\": 11\n  }\n },\n \"target\": \"invariants\",\n \"keep\": 0,\n \"description\": \"The clock was ahead by as much as is allowed, or a tick more or less.\"\n}\n"
+    },
+    "target": "invariants",
+    "order": "the first axis outermost, then each later axis, then the schedules with fewer events first, the seeds innermost (ADR-0066)"
+  },
+  "identity_sha256": "c88dbaf11362c682a4f42e5af6c4e36da6a951b48dd45c69e75aabe0621a121d",
+  "results": {
+    "runs": {
+      "expected": 3000,
+      "completed": 3000,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "target": "invariants",
+      "found": 480,
+      "invariant_violation_runs": 480,
+      "combinations": 8920,
+      "schedules": 3000,
+      "skipped_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "intelos-limits-clock-skew-runs.csv",
+        "kind": "exploration-runs-table",
+        "sha256": "ec67f89d486a417e0d7ac6bc9e0780d87ac353752ab5e67984cafa700d0d45fd",
+        "rows": 3000
+      },
+      {
+        "path": "intelos-limits-clock-skew-cells.csv",
+        "kind": "exploration-cells-table",
+        "sha256": "08009c3252306f8e90b4294aa79ebde34c67d692684fb9f3c28371fb1457716f",
+        "rows": 1
+      },
+      {
+        "path": "intelos-limits-clock-skew-coverage.csv",
+        "kind": "exploration-coverage-table",
+        "sha256": "e681c207cb0e4252ccb16334d37008c83a8c0541fe2159edc5a6deb91c9d3d39",
+        "rows": 25
+      },
+      {
+        "path": "intelos-limits-clock-skew-skipped.csv",
+        "kind": "exploration-skipped-table",
+        "sha256": "d2c79d93bf8f0035e8bfff8593ace07bea3844fc410c8e50e66c73fa51f25e32",
+        "rows": 0
+      }
+    ]
+  },
+  "results_sha256": "6271e9600c79c79ac82c432fe0b1cbe16418a50c5149fc94eae3daeb62ee7aa5",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "c328dfb013ffe0c635534b6179f723690d2a04b4",
+    "tree": "dirty",
+    "sources": "9ba593b9c6e4a27e612158d21abe8782c329ce14ba6157a242aeefdd053ca3f4",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "intelos-limits-clock-skew-runs.csv",
+      "bytes": 488912,
+      "sha256": "03c6bfed2333a7cbb871643b8ef32cbcc376a8ca2325ee75aaeb676a9a3c5aef"
+    },
+    {
+      "path": "intelos-limits-clock-skew-cells.csv",
+      "bytes": 380,
+      "sha256": "3367aba8429044edb3f9a4d73181dedec909d750e35c2e9590e0437c961ca069"
+    },
+    {
+      "path": "intelos-limits-clock-skew-coverage.csv",
+      "bytes": 1338,
+      "sha256": "e6a128332fa7762464dc9f7d63f680ef10f87f62fb342bea7ed4c3968d299ab2"
+    },
+    {
+      "path": "intelos-limits-clock-skew-skipped.csv",
+      "bytes": 233,
+      "sha256": "2cb2b038c4705d700f0acf07b736dfa1598e068e9682574e32a6ad35dd529548"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "adfa7db90bbe5fccd31997044e1d519596ae19b15ec38d6e179b5cc5d34ed684",
+    "execution_sha256": "b4221cb874cff698ddf5a778416bff635166e32ebbfa1a3a8a1789bb5bff5ccd",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

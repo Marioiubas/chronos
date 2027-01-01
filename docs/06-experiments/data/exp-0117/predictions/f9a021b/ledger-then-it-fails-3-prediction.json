@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "ledger-then-it-fails-3",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "ledger-then-it-fails-3.json",
-    "sha256": "032787478e329ec685fb09d4649271f712e46cc11fea38bbe06e8817e60ffae3"
+    "sha256": "de457c83c105b23297f9ff279ff1ec334a7a9e9eca7830bc8e302d3a1cce47af"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:served:a 7:recorded:fail 8:no-record 9:denied 10:denied 11:denied 12:denied 13:denied 14:denied x=a",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:no-record 7:recorded:fail 8:denied 9:denied 10:denied 11:denied 12:denied 13:denied 14:no-evidence x=a",
       "runs": 10
     }
   ],
@@ -49,18 +49,18 @@
     {
       "id": "w4-current-evidence-for-a-request",
       "kind": "invariant",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     },
     {
       "id": "w5-answered-is-recorded",
       "kind": "invariant",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     },
     {
       "id": "w6-unverifiable-never-passes",
@@ -129,10 +129,10 @@
     {
       "id": "w14-sent-is-recorded",
       "kind": "invariant",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     },
     {
       "id": "w15-a-part-is-not-enough",
@@ -175,8 +175,8 @@
     },
     {
       "name": "records",
-      "min": 12,
-      "max": 12
+      "min": 9,
+      "max": 9
     },
     {
       "name": "deployments_recorded",
@@ -195,8 +195,8 @@
     },
     {
       "name": "requests_sent",
-      "min": 1,
-      "max": 1
+      "min": 0,
+      "max": 0
     },
     {
       "name": "faults_in_the_file",

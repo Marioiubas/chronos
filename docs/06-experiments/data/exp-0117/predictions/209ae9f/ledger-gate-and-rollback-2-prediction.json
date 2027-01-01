@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "ledger-gate-and-rollback-2",
-  "model": "intelos-control-209ae9f+m2",
+  "model": "intelos-control-209ae9f+m3",
   "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "ledger-gate-and-rollback-2.json",
-    "sha256": "934c45b2e56ab939908056db06b4ed89df2f73aa0bb305643dba795cec3cdd11"
+    "sha256": "17a24635d17c4b46a0c801e483e8e7871d3e8c528863b710e180a5072ce4b0c2"
   },
   "sweep": {
     "seed_from": 1,
@@ -175,8 +175,8 @@
     },
     {
       "name": "records",
-      "min": 10,
-      "max": 10
+      "min": 9,
+      "max": 9
     },
     {
       "name": "deployments_recorded",

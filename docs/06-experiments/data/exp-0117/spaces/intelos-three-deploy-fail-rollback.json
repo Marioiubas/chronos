@@ -2,7 +2,7 @@
  "schema": "chronos-space/2",
  "name": "intelos-three-deploy-fail-rollback",
  "base": {
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "scenario": "generated",
   "conditions": {
    "jitter": 0,

@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "gates-simulation-that-is-none-5",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "gates-simulation-that-is-none-5.json",
-    "sha256": "c5dd7629f516e09f221469834341346af90041bc3718dcb142d983693259d65a"
+    "sha256": "aa8b3dc51568573ee83ef545527dee2d548c394c1f1155e07a670439a42a4200"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:inconclusive 6:pass 7:killed",
+      "outcome": "1:recorded 2:killed 3:recorded 4:recorded 5:inconclusive 6:pass 7:refused:evaluation",
       "runs": 10
     }
   ],
@@ -175,8 +175,8 @@
     },
     {
       "name": "records",
-      "min": 4,
-      "max": 4
+      "min": 3,
+      "max": 3
     },
     {
       "name": "deployments_recorded",
@@ -185,8 +185,8 @@
     },
     {
       "name": "commands_refused",
-      "min": 0,
-      "max": 0
+      "min": 1,
+      "max": 1
     },
     {
       "name": "decisions_made_again",

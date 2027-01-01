@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "limits-clock-skew-3",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "limits-clock-skew-3.json",
-    "sha256": "e0e94d44f641d48aae2fa4cd71482d8363368e0fa1be7b57817bcc7e7ac539ce"
+    "sha256": "6ceadad28b58f22726e0a6cbe705101d92e5bd265685b259b46c45c91116160a"
   },
   "sweep": {
     "seed_from": 1,

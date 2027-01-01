@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "rules-promote-over-other-weights-7",
-  "model": "intelos-control-209ae9f+m2",
+  "model": "intelos-control-209ae9f+m3",
   "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "rules-promote-over-other-weights-7.json",
-    "sha256": "3dd61d270fbc5a74201c2fc7ee9b7c3aa1877e20b18ba8e487a59ddc7a0c6481"
+    "sha256": "45dcbc76ebd82c1eb1d4fd917453cd2563455b1a10ffdfa061c3b95095735e52"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 7:recorded 8:recorded 9:recorded 10:unchanged 11:refused:training x=a",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:refused:policy 7:recorded 8:refused:not-deployed 9:recorded 10:refused:not-deployed 11:refused:training",
       "runs": 10
     }
   ],
@@ -25,26 +25,26 @@
     {
       "id": "w1-good-evaluation-when-recorded",
       "kind": "invariant",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     },
     {
       "id": "w2-every-way-has-the-same-rules",
       "kind": "invariant",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     },
     {
       "id": "w3-approved-policy",
       "kind": "invariant",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     },
     {
       "id": "w4-current-evidence-for-a-request",
@@ -65,10 +65,10 @@
     {
       "id": "w6-unverifiable-never-passes",
       "kind": "invariant",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     },
     {
       "id": "w7-newer-result-counts",
@@ -81,18 +81,18 @@
     {
       "id": "w8-names-what-it-replaced",
       "kind": "hypothesis",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     },
     {
       "id": "w9-simulation-stays-apart",
       "kind": "invariant",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     },
     {
       "id": "w10-recorded-stays-recorded",
@@ -137,18 +137,18 @@
     {
       "id": "w15-a-part-is-not-enough",
       "kind": "invariant",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     },
     {
       "id": "w16-compared-with-what-runs",
       "kind": "hypothesis",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     },
     {
       "id": "w17-undoes-the-one-it-names",
@@ -175,18 +175,18 @@
     },
     {
       "name": "records",
-      "min": 8,
-      "max": 8
+      "min": 6,
+      "max": 6
     },
     {
       "name": "deployments_recorded",
-      "min": 2,
-      "max": 2
+      "min": 0,
+      "max": 0
     },
     {
       "name": "commands_refused",
-      "min": 1,
-      "max": 1
+      "min": 4,
+      "max": 4
     },
     {
       "name": "decisions_made_again",

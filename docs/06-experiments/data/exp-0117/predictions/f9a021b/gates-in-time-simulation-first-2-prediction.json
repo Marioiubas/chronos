@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "gates-in-time-simulation-first-2",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "gates-in-time-simulation-first-2.json",
-    "sha256": "b4e4948997a1cabb803b5dd2272c0791ada4b0b16ae1cd31aead48f3aa5b63e0"
+    "sha256": "8009660d892969bbbe4798617940b0edd35a3f78085c8bcc2cb650ee9d7580aa"
   },
   "sweep": {
     "seed_from": 1,

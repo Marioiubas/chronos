@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "chains-policy-between-3",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "chains-policy-between-3.json",
-    "sha256": "a75d54190770b50da34746218df328c92bf1b56bbb613f0acbfbfc54f51046a7"
+    "sha256": "fcbda23c8140f26e4914b28bd3acec39eb7b3c6cef27464c2274151d429deecf"
   },
   "sweep": {
     "seed_from": 1,

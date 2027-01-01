@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "limits-of-the-gateway-6",
-  "model": "intelos-control-209ae9f+m2",
+  "model": "intelos-control-209ae9f+m3",
   "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "limits-of-the-gateway-6.json",
-    "sha256": "6245065c9d3c2eb150630f8cf93be03b6d2500e1b441e11db8881467ab83b132"
+    "sha256": "3247c771277a8f7c644830a8c80517072d1c9b9afa116a6008222fc1390bfecf"
   },
   "sweep": {
     "seed_from": 1,

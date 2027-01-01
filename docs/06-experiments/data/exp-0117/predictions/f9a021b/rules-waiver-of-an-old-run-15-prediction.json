@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "rules-waiver-of-an-old-run-15",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "rules-waiver-of-an-old-run-15.json",
-    "sha256": "c59e1e18c836e75be334a54a7c8d940e02d74ebbf0f96a910aad424f4bec05eb"
+    "sha256": "7c2121e15d444dc5edde838e53a8a5296d31be05e5cbe7a2cfcf9eaac024ffa6"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded:fail 5:recorded 6:recorded 7:recorded 8:refused:training 9:unchanged 10:recorded:fail 11:refused:another-one x=a",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded:fail 5:refused:training 6:recorded 7:recorded 8:refused:nothing-earlier 9:unchanged 10:recorded:fail 11:refused:another-one x=a",
       "runs": 10
     }
   ],
@@ -33,10 +33,10 @@
     {
       "id": "w2-every-way-has-the-same-rules",
       "kind": "invariant",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     },
     {
       "id": "w3-approved-policy",
@@ -175,23 +175,23 @@
     },
     {
       "name": "records",
-      "min": 8,
-      "max": 8
+      "min": 7,
+      "max": 7
     },
     {
       "name": "deployments_recorded",
-      "min": 2,
-      "max": 2
+      "min": 1,
+      "max": 1
     },
     {
       "name": "commands_refused",
-      "min": 2,
-      "max": 2
+      "min": 3,
+      "max": 3
     },
     {
       "name": "decisions_made_again",
-      "min": 0,
-      "max": 0
+      "min": 1,
+      "max": 1
     },
     {
       "name": "requests_sent",

@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "three-data-deploy-gate-11",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "three-data-deploy-gate-11.json",
-    "sha256": "b33427eae14a8356830e74b4e4f496701a4f794bade61b1cf2937890d2759b13"
+    "sha256": "c137bb4d09eeba5cb3ad48b41781796d2eaa7cf9f467e1ef416d11c643080e24"
   },
   "sweep": {
     "seed_from": 1,

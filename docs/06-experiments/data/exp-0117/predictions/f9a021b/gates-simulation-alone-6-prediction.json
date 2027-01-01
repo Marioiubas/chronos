@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "gates-simulation-alone-6",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "gates-simulation-alone-6.json",
-    "sha256": "e424bba4061620efaa4d1e28cec49b6643906a47323ea0f5bcf68d41657277d5"
+    "sha256": "1a643fde5c2633fe44dee1ddcf7bff07e764726a545e20056e8c716b2fbd0bce"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:inconclusive 4:recorded 5:pass 6:inconclusive 7:recorded 8:pass",
+      "outcome": "1:recorded 2:recorded 3:inconclusive 4:recorded 5:fail 6:inconclusive 7:recorded 8:pass",
       "runs": 10
     }
   ],

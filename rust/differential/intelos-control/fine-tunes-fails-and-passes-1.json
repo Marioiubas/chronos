@@ -1,7 +1,7 @@
 {
   "schema": "chronos-scenario/1",
   "name": "fine-tunes-fails-and-passes-1",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "scenario": "fine-tunes-fails-and-passes-1",
   "seed": 1,
   "conditions": {"jitter": 0, "loss": 0},
@@ -13,7 +13,7 @@
     {"at":41,"node":"n1","evaluate":{"model":"a","result":"pass"}},
     {"at":61,"node":"n1","train":{"model":"f","weights":"w1","result":"pass"}},
     {"at":81,"node":"n1","deploy":{"model":"f"}},
-    {"at":101,"node":"n1","promote":{"model":"a","better":true}},
+    {"at":101,"node":"n1","deploy":{"model":"a"}},
     {"at":121,"node":"n1","train":{"model":"f","weights":"w1","result":"fail"}},
     {"at":141,"node":"n1","rollback":{"saw":6,"names":true}},
     {"at":161,"node":"n1","promote":{"model":"f","better":true}},
@@ -22,8 +22,8 @@
     {"at":221,"node":"n1","rollback":{"saw":11,"names":true}}
   ],
   "faults": [
-    {"at":1,"kind":"pause","command":6,"before":"check-inputs","number":0,"ticks":25},
-    {"at":1,"kind":"pause","command":6,"before":"say","number":0,"ticks":70}
+    {"at":1,"kind":"kill","command":6,"before":"read-evaluations","number":0},
+    {"at":1,"kind":"pause","command":5,"before":"append","number":0,"ticks":45}
   ],
-  "description": "Not among the 4450 different earlier runs that were kept. Generated from the space intelos-fine-tunes-fails-and-passes: fine-tune fails-and-passes, events pause:6/check-inputs/0/25@1 pause:6/say/0/70@1. Taken for this: a training with pass after the record or the answer of promote, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w2 (T1), w17 (T6) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-fine-tunes-fails-and-passes: fine-tune fails-and-passes, events kill:6/read-evaluations/0@1 pause:5/append/0/45@1. Taken for this: w1 is pass at 209ae9f and not_exercised at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w2 (T5) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

@@ -1,7 +1,7 @@
 {
   "schema": "chronos-scenario/1",
   "name": "ledger-gate-and-rollback-5",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "scenario": "ledger-gate-and-rollback-5",
   "seed": 1,
   "conditions": {"jitter": 0, "loss": 0},
@@ -25,8 +25,8 @@
     {"at":430,"node":"n1","ask":{"model":"x"}}
   ],
   "faults": [
-    {"at":352,"kind":"unwritable","until":372},
-    {"at":96,"kind":"unwritable","until":156}
+    {"at":96,"kind":"unreadable","until":116},
+    {"at":352,"kind":"unwritable"}
   ],
-  "description": "Not among the 4450 different earlier runs that were kept. Generated from the space intelos-ledger-gate-and-rollback: gate-and-rollback, events unwritable@352+20 unwritable@96+60. Taken for this: serve answers error while the ledger is unwritable, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-ledger-gate-and-rollback: gate-and-rollback, events unreadable@96+20 unwritable@352+stays. Taken for this: unreadable at open of serve, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

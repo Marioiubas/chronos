@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "rules-promote-over-an-old-one-8",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "rules-promote-over-an-old-one-8.json",
-    "sha256": "3b175f357735c12793b78e1602954d4e72a96ca0c66c6dba7e93668ebf9456a2"
+    "sha256": "8baab18da4c8337065113628047ba27c3e1e2b1b74ac3f5649cbf205919e62e8"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:pass 5:pass 6:recorded 7:refused:incumbent 8:recorded 9:recorded x=b",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:pass 5:pass 6:recorded 7:refused:incumbent 8:recorded 9:killed x=b",
       "runs": 10
     }
   ],

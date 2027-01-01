@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "clock-deploy-and-gate-13",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "clock-deploy-and-gate-13.json",
-    "sha256": "4ec9949043a644e8038a00c6eb60aca8bad822c1bd982284ed29e61ddcbe3314"
+    "sha256": "3590fd4ca23f1c6755b5a6058d6b1f7c5a0f0d24f9c891d5a5a6fc2ab350835d"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:refused:evaluation 5:pass 6:recorded 7:pass x=b",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:pass 6:recorded 7:inconclusive x=b",
       "runs": 10
     }
   ],
@@ -175,23 +175,23 @@
     },
     {
       "name": "records",
-      "min": 4,
-      "max": 4
+      "min": 5,
+      "max": 5
     },
     {
       "name": "deployments_recorded",
-      "min": 1,
-      "max": 1
+      "min": 2,
+      "max": 2
     },
     {
       "name": "commands_refused",
-      "min": 1,
-      "max": 1
+      "min": 0,
+      "max": 0
     },
     {
       "name": "decisions_made_again",
-      "min": 1,
-      "max": 1
+      "min": 0,
+      "max": 0
     },
     {
       "name": "requests_sent",

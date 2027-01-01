@@ -1,11 +1,11 @@
 {
   "schema": "chronos-scenario/1",
   "name": "gateway-rolled-back-10",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "scenario": "gateway-rolled-back-10",
   "seed": 1,
   "conditions": {"jitter": 0, "loss": 0},
-  "cluster": {"models":[{"name":"a"},{"name":"b"}],"max_age":250},
+  "cluster": {"models":[{"name":"a"},{"name":"b"}]},
   "horizon": 2000,
   "workload": [
     {"at":1,"node":"n1","approve":{}},
@@ -21,8 +21,8 @@
     {"at":290,"node":"n1","ask":{"model":"x"}}
   ],
   "faults": [
-    {"at":41,"kind":"pause","command":6,"before":"say","number":0,"ticks":30},
-    {"at":161,"kind":"pause","command":9,"before":"say","number":0,"ticks":12}
+    {"at":161,"kind":"pause","command":8,"before":"check-inputs","number":0,"ticks":30},
+    {"at":1,"kind":"pause","command":11,"before":"send","number":0,"ticks":30}
   ],
-  "description": "Not among the 4450 different earlier runs that were kept. Generated from the space intelos-gateway-rolled-back: age-250 rolled-back, events pause:6/say/0/30@41 pause:9/say/0/12@161. Taken for this: held before say of rollback, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-gateway-rolled-back: no-age rolled-back, events pause:8/check-inputs/0/30@161 pause:11/send/0/30@1. Taken for this: a deployment during the look of ask, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

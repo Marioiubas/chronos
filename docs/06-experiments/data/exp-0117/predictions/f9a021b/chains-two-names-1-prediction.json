@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "chains-two-names-1",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "chains-two-names-1.json",
-    "sha256": "175b449800086694db44f235406f6b88d63d2790ce1f7c8d70c941f74db2b39b"
+    "sha256": "f3bb36fc5e0f6818ad9c5f4b82d62b03a2da93f1ee8d3393d74ae5613dddcee7"
   },
   "sweep": {
     "seed_from": 1,

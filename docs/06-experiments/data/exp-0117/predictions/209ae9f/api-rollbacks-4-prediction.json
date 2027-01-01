@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "api-rollbacks-4",
-  "model": "intelos-control-209ae9f+m2",
+  "model": "intelos-control-209ae9f+m3",
   "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "api-rollbacks-4.json",
-    "sha256": "dcb986f698a5ae30daf188fb8027b22e60e244d2d8a90915b5b9ca9398186f17"
+    "sha256": "e9eb515112d5028dfb21b0c59cfedf4ea5239d2e23e92d4eeb6aedace0aa7f93"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:recorded 8:killed x=b",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:killed 8:killed x=b",
       "runs": 10
     }
   ],
@@ -153,18 +153,18 @@
     {
       "id": "w17-undoes-the-one-it-names",
       "kind": "hypothesis",
-      "predicted": "fails",
-      "pass": 0,
-      "fail": 10,
+      "predicted": "holds",
+      "pass": 10,
+      "fail": 0,
       "not_exercised": 0
     },
     {
       "id": "w18-undoes-what-was-seen",
       "kind": "hypothesis",
-      "predicted": "fails",
+      "predicted": "not_exercised",
       "pass": 0,
-      "fail": 10,
-      "not_exercised": 0
+      "fail": 0,
+      "not_exercised": 10
     }
   ],
   "measurements": [
@@ -175,13 +175,13 @@
     },
     {
       "name": "records",
-      "min": 8,
-      "max": 8
+      "min": 6,
+      "max": 6
     },
     {
       "name": "deployments_recorded",
-      "min": 5,
-      "max": 5
+      "min": 3,
+      "max": 3
     },
     {
       "name": "commands_refused",

@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "rules-waiver-for-nothing-2",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "rules-waiver-for-nothing-2.json",
-    "sha256": "5da6da177b23e4c5492946e0db618b536cd96075e0c778edd91d9aeba5f09371"
+    "sha256": "a6ddb714cf0a7c1f619a5ce2bb0c572545993169bdbccaab28b43168f00e5c43"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:refused:training 6:refused:training 7:recorded 8:refused:training 9:recorded:fail 10:refused:training x=a",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:refused:training 6:recorded 7:killed 8:refused:not-deployed 9:recorded:fail 10:refused:training x=f",
       "runs": 10
     }
   ],
@@ -33,10 +33,10 @@
     {
       "id": "w2-every-way-has-the-same-rules",
       "kind": "invariant",
-      "predicted": "not_exercised",
-      "pass": 0,
+      "predicted": "holds",
+      "pass": 10,
       "fail": 0,
-      "not_exercised": 10
+      "not_exercised": 0
     },
     {
       "id": "w3-approved-policy",
@@ -185,13 +185,13 @@
     },
     {
       "name": "commands_refused",
-      "min": 4,
-      "max": 4
+      "min": 3,
+      "max": 3
     },
     {
       "name": "decisions_made_again",
-      "min": 1,
-      "max": 1
+      "min": 0,
+      "max": 0
     },
     {
       "name": "requests_sent",

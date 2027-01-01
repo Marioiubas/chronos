@@ -1,0 +1,29 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "gateway-part-of-a-tool-6",
+  "model": "intelos-control-f9a021b+m3",
+  "scenario": "gateway-part-of-a-tool-6",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"models":[{"name":"a"},{"name":"b"}],"max_age":250},
+  "horizon": 2000,
+  "workload": [
+    {"at":1,"node":"n1","approve":{}},
+    {"at":21,"node":"n1","evaluate":{"model":"a","result":"pass"}},
+    {"at":41,"node":"n1","evaluate":{"model":"b","result":"pass"}},
+    {"at":61,"node":"n1","deploy":{"model":"a"}},
+    {"at":81,"node":"n1","serve":{}},
+    {"at":120,"node":"n1","envelope":{"source":"bench","id":"e1","result":"pass","model":"a","part":true}},
+    {"at":133,"node":"n1","ask":{"model":"x"}},
+    {"at":190,"node":"n1","ask":{"model":"x"}},
+    {"at":215,"node":"n1","deploy":{"model":"a","alias":"y"}},
+    {"at":250,"node":"n1","ask":{"model":"a","task":true}},
+    {"at":275,"node":"n1","evaluate":{"model":"a","result":"pass"}},
+    {"at":310,"node":"n1","ask":{"model":"x"}}
+  ],
+  "faults": [
+    {"at":121,"kind":"pause","command":11,"before":"open","number":0,"ticks":12},
+    {"at":1,"kind":"kill","command":7,"before":"look","number":0}
+  ],
+  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-gateway-part-of-a-tool: age-250 part-of-a-tool, events pause:11/open/0/12@121 kill:7/look/0@1. Taken for this: held before open of evaluate, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w15 (T8) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+}

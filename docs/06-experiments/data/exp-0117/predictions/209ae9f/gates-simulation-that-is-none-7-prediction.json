@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "gates-simulation-that-is-none-7",
-  "model": "intelos-control-209ae9f+m2",
+  "model": "intelos-control-209ae9f+m3",
   "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "gates-simulation-that-is-none-7.json",
-    "sha256": "03623dbc6357754af92a478c680f7134b3f282d27879d504d04accd803b90a87"
+    "sha256": "557ae678a06ac1f9fd85dca462cd7062cd058e057bfc994716ac20401414e02b"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:killed 3:recorded 4:recorded 5:inconclusive 6:pass 7:refused:evaluation",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:inconclusive 6:pass 7:recorded x=a",
       "runs": 10
     }
   ],
@@ -25,10 +25,10 @@
     {
       "id": "w1-good-evaluation-when-recorded",
       "kind": "invariant",
-      "predicted": "not_exercised",
-      "pass": 0,
+      "predicted": "holds",
+      "pass": 10,
       "fail": 0,
-      "not_exercised": 10
+      "not_exercised": 0
     },
     {
       "id": "w2-every-way-has-the-same-rules",
@@ -41,10 +41,10 @@
     {
       "id": "w3-approved-policy",
       "kind": "invariant",
-      "predicted": "not_exercised",
-      "pass": 0,
+      "predicted": "holds",
+      "pass": 10,
       "fail": 0,
-      "not_exercised": 10
+      "not_exercised": 0
     },
     {
       "id": "w4-current-evidence-for-a-request",
@@ -81,10 +81,10 @@
     {
       "id": "w8-names-what-it-replaced",
       "kind": "hypothesis",
-      "predicted": "not_exercised",
-      "pass": 0,
+      "predicted": "holds",
+      "pass": 10,
       "fail": 0,
-      "not_exercised": 10
+      "not_exercised": 0
     },
     {
       "id": "w9-simulation-stays-apart",
@@ -137,10 +137,10 @@
     {
       "id": "w15-a-part-is-not-enough",
       "kind": "invariant",
-      "predicted": "not_exercised",
-      "pass": 0,
+      "predicted": "holds",
+      "pass": 10,
       "fail": 0,
-      "not_exercised": 10
+      "not_exercised": 0
     },
     {
       "id": "w16-compared-with-what-runs",
@@ -175,18 +175,18 @@
     },
     {
       "name": "records",
-      "min": 3,
-      "max": 3
+      "min": 5,
+      "max": 5
     },
     {
       "name": "deployments_recorded",
-      "min": 0,
-      "max": 0
+      "min": 1,
+      "max": 1
     },
     {
       "name": "commands_refused",
-      "min": 1,
-      "max": 1
+      "min": 0,
+      "max": 0
     },
     {
       "name": "decisions_made_again",

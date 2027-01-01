@@ -1,7 +1,7 @@
 {
   "schema": "chronos-scenario/1",
   "name": "chains-d-r-d-p-r-1",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "scenario": "chains-d-r-d-p-r-1",
   "seed": 1,
   "conditions": {"jitter": 0, "loss": 0},
@@ -20,8 +20,8 @@
     {"at":181,"node":"n1","rollback":{"saw":9,"names":true}}
   ],
   "faults": [
-    {"at":1,"kind":"pause","command":9,"before":"open","number":0,"ticks":45},
-    {"at":1,"kind":"pause","command":9,"before":"check-inputs","number":0,"ticks":25}
+    {"at":1,"kind":"pause","command":4,"before":"append","number":0,"ticks":25},
+    {"at":1,"kind":"pause","command":7,"before":"say","number":0,"ticks":45}
   ],
-  "description": "Not among the 4450 different earlier runs that were kept. Generated from the space intelos-chains-d-r-d-p-r: two d-r-d-p-r, events pause:9/open/0/45@1 pause:9/check-inputs/0/25@1. Taken for this: w16 is not_exercised at 209ae9f and pass at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w17 (T6) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-chains-d-r-d-p-r: two d-r-d-p-r, events pause:4/append/0/25@1 pause:7/say/0/45@1. Taken for this: d-r-d-p-r, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w8 (T6), w17 (T6) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

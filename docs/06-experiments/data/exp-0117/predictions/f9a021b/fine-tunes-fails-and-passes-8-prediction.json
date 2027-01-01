@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "fine-tunes-fails-and-passes-8",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "fine-tunes-fails-and-passes-8.json",
-    "sha256": "da3d4ab114303ea50a8e34ececde55fa82fc7773047b8cca3e4dcbfaa06dd0c1"
+    "sha256": "edb4dbbcf254309b85ead50f7debad004de487fa9cbdf4bc54db9a3929669529"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:recorded:fail 8:refused:another-one 9:unchanged 10:recorded 11:recorded 12:recorded x=a",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:recorded:fail 8:refused:training 9:refused:training 10:recorded 11:killed 12:refused:another-one x=a",
       "runs": 10
     }
   ],
@@ -145,18 +145,18 @@
     {
       "id": "w16-compared-with-what-runs",
       "kind": "invariant",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     },
     {
       "id": "w17-undoes-the-one-it-names",
       "kind": "invariant",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     },
     {
       "id": "w18-undoes-what-was-seen",
@@ -175,23 +175,23 @@
     },
     {
       "name": "records",
-      "min": 10,
-      "max": 10
+      "min": 8,
+      "max": 8
     },
     {
       "name": "deployments_recorded",
-      "min": 4,
-      "max": 4
+      "min": 2,
+      "max": 2
     },
     {
       "name": "commands_refused",
-      "min": 1,
-      "max": 1
+      "min": 3,
+      "max": 3
     },
     {
       "name": "decisions_made_again",
-      "min": 2,
-      "max": 2
+      "min": 0,
+      "max": 0
     },
     {
       "name": "requests_sent",

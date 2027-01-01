@@ -14,9 +14,11 @@ pub const OUTCOME: &str = "inference";
 /// What this model calls every report and envelope that is no evaluation.
 pub const REPORT: &str = "report";
 
-/// Sources: the program itself, CodeProof's reader, and the only one that may send simulations.
+/// Sources: the program itself, the readers of CodeProof and NeuralSurgeon, and the only one that may send simulations.
 pub const INTELOS: &str = "intelos";
 pub const CODEPROOF: &str = "codeproof";
+/// It says itself what it makes of a training run.
+pub const NEURALSURGEON: &str = "neuralsurgeon";
 pub const CHRONOS: &str = "chronos";
 /// How the subjects of simulations begin.
 pub const SIMULATION: &str = "simulation:";

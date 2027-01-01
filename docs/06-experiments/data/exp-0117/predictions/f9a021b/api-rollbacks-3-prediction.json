@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "api-rollbacks-3",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "api-rollbacks-3.json",
-    "sha256": "9e221078798bbda99d9b20417c520896043cbb3c05d1991d1d6d5a58974a1e81"
+    "sha256": "89e49ff9d82205efaecaab13e929eee3df6bf0b5079b215379d2343b27b03546"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:killed 8:recorded x=a",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:killed 8:killed x=b",
       "runs": 10
     }
   ],
@@ -161,10 +161,10 @@
     {
       "id": "w18-undoes-what-was-seen",
       "kind": "hypothesis",
-      "predicted": "fails",
+      "predicted": "not_exercised",
       "pass": 0,
-      "fail": 10,
-      "not_exercised": 0
+      "fail": 0,
+      "not_exercised": 10
     }
   ],
   "measurements": [
@@ -175,13 +175,13 @@
     },
     {
       "name": "records",
-      "min": 7,
-      "max": 7
+      "min": 6,
+      "max": 6
     },
     {
       "name": "deployments_recorded",
-      "min": 4,
-      "max": 4
+      "min": 3,
+      "max": 3
     },
     {
       "name": "commands_refused",

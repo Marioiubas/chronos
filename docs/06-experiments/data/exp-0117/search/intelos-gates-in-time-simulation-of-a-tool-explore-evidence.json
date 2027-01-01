@@ -1,0 +1,105 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "explore",
+  "experiment": "intelos-gates-in-time-simulation-of-a-tool",
+  "identity": {
+    "command": "explore",
+    "space_file": {
+      "file": "intelos-gates-in-time-simulation-of-a-tool.json",
+      "bytes": 3060,
+      "sha256": "cd8f77f3b89afac4183c13bd23619f387ae38959f32711136fc13180b28cc7a1",
+      "text": "{\n \"schema\": \"chronos-space/2\",\n \"name\": \"intelos-gates-in-time-simulation-of-a-tool\",\n \"base\": {\n  \"model\": \"intelos-control-f9a021b+m3\",\n  \"scenario\": \"generated\",\n  \"conditions\": {\n   \"jitter\": 0,\n   \"loss\": 0\n  },\n  \"horizon\": 2000,\n  \"cluster\": {\n   \"models\": [\n    {\n     \"name\": \"a\"\n    },\n    {\n     \"name\": \"b\"\n    }\n   ]\n  },\n  \"workload\": [\n   {\n    \"at\": 1,\n    \"node\": \"n1\",\n    \"approve\": {}\n   }\n  ]\n },\n \"seeds\": {\n  \"from\": 1,\n  \"to\": 1\n },\n \"axes\": [\n  {\n   \"name\": \"cluster\",\n   \"path\": \"cluster\",\n   \"labels\": [\n    \"age-100\",\n    \"age-60\"\n   ],\n   \"values\": [\n    {\n     \"models\": [\n      {\n       \"name\": \"a\"\n      },\n      {\n       \"name\": \"b\"\n      }\n     ],\n     \"max_age\": 100\n    },\n    {\n     \"models\": [\n      {\n       \"name\": \"a\"\n      },\n      {\n       \"name\": \"b\"\n      }\n     ],\n     \"max_age\": 60\n    }\n   ]\n  },\n  {\n   \"name\": \"commands\",\n   \"path\": \"workload\",\n   \"labels\": [\n    \"simulation-of-a-tool\"\n   ],\n   \"values\": [\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"approve\": {}\n     },\n     {\n      \"at\": 21,\n      \"node\": \"n1\",\n      \"evaluate\": {\n       \"model\": \"a\",\n       \"result\": \"pass\"\n      }\n     },\n     {\n      \"at\": 41,\n      \"node\": \"n1\",\n      \"envelope\": {\n       \"source\": \"bench\",\n       \"id\": \"e3\",\n       \"result\": \"pass\",\n       \"subject\": \"simulation:s3\",\n       \"simulation\": \"false\"\n      }\n     },\n     {\n      \"at\": 61,\n      \"node\": \"n1\",\n      \"gate\": {}\n     },\n     {\n      \"at\": 81,\n      \"node\": \"n1\",\n      \"envelope\": {\n       \"source\": \"bench\",\n       \"id\": \"e4\",\n       \"result\": \"pass\",\n       \"subject\": \"p\"\n      }\n     },\n     {\n      \"at\": 101,\n      \"node\": \"n1\",\n      \"gate\": {\n       \"requires\": [\n        \"bench\"\n       ]\n      }\n     },\n     {\n      \"at\": 121,\n      \"node\": \"n1\",\n      \"gate\": {\n       \"requires\": [\n        \"bench/p\"\n       ]\n      }\n     }\n    ]\n   ]\n  }\n ],\n \"generate\": {\n  \"events\": [\n   {\n    \"event\": \"clock\",\n    \"on\": [\n     \"-300\",\n     \"-60\",\n     \"60\",\n     \"300\",\n     \"3100\"\n    ],\n    \"at_most\": 2\n   },\n   {\n    \"event\": \"unreadable\",\n    \"at_most\": 1,\n    \"for\": [\n     1,\n     3,\n     20\n    ]\n   },\n   {\n    \"event\": \"unwritable\",\n    \"at_most\": 1,\n    \"for\": [\n     1,\n     3,\n     20\n    ]\n   },\n   {\n    \"event\": \"pause\",\n    \"on\": [\n     \"2/append/0/25\",\n     \"2/append/0/65\",\n     \"3/append/0/25\",\n     \"3/append/0/65\",\n     \"4/read-evaluations/0/25\",\n     \"4/read-evaluations/0/65\",\n     \"4/check-inputs/0/25\",\n     \"4/check-inputs/0/65\",\n     \"5/append/0/25\",\n     \"5/append/0/65\",\n     \"6/read-evaluations/0/25\",\n     \"6/read-evaluations/0/65\",\n     \"6/check-inputs/0/25\",\n     \"6/check-inputs/0/65\",\n     \"7/read-evaluations/0/25\",\n     \"7/read-evaluations/0/65\",\n     \"7/check-inputs/0/25\",\n     \"7/check-inputs/0/65\"\n    ],\n    \"at_most\": 1\n   }\n  ],\n  \"ticks\": {\n   \"from\": 5,\n   \"to\": 165,\n   \"step\": 2\n  },\n  \"at_most\": 2,\n  \"sample\": {\n   \"schedules\": 500,\n   \"seed\": 7\n  }\n },\n \"target\": \"invariants\",\n \"keep\": 0,\n \"description\": \"The same with a greatest age, a clock that is set, and a ledger that fails.\"\n}\n"
+    },
+    "target": "invariants",
+    "order": "the first axis outermost, then each later axis, then the schedules with fewer events first, the seeds innermost (ADR-0066)"
+  },
+  "identity_sha256": "e1424736c5a4e2a62264c56e4f39d5aa7f833e92d72b1138f624a75d1db78da2",
+  "results": {
+    "runs": {
+      "expected": 996,
+      "completed": 996,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "target": "invariants",
+      "found": 0,
+      "invariant_violation_runs": 0,
+      "combinations": 1639117,
+      "schedules": 500,
+      "skipped_runs": 4
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "intelos-gates-in-time-simulation-of-a-tool-runs.csv",
+        "kind": "exploration-runs-table",
+        "sha256": "bf8c8d53a59e647a74c192a5550f1df525c09fa655bfb80704afee80e783226d",
+        "rows": 996
+      },
+      {
+        "path": "intelos-gates-in-time-simulation-of-a-tool-cells.csv",
+        "kind": "exploration-cells-table",
+        "sha256": "cecd07df20a61dd8c7b4f01d28796bdcbea14bd381d0b0b641e2bd17139ba921",
+        "rows": 2
+      },
+      {
+        "path": "intelos-gates-in-time-simulation-of-a-tool-coverage.csv",
+        "kind": "exploration-coverage-table",
+        "sha256": "e70d0b11c02446e9b73beb753f60a5780c8b49579a21d128f2da6da67ca03fd5",
+        "rows": 42
+      },
+      {
+        "path": "intelos-gates-in-time-simulation-of-a-tool-skipped.csv",
+        "kind": "exploration-skipped-table",
+        "sha256": "ea284db927b3abdd735668f3fc0123e7c1066ef51d845bcc0e23f38a258220d1",
+        "rows": 4
+      }
+    ]
+  },
+  "results_sha256": "7586f69109d42dfe977ab4e8f2d5fb92cc27ec05ed5568349841782857a1ff72",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "c328dfb013ffe0c635534b6179f723690d2a04b4",
+    "tree": "dirty",
+    "sources": "9ba593b9c6e4a27e612158d21abe8782c329ce14ba6157a242aeefdd053ca3f4",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "intelos-gates-in-time-simulation-of-a-tool-runs.csv",
+      "bytes": 197421,
+      "sha256": "e6aeb69ed68a15fc96b3212d925445da62b653ca6a905561799a2e943e7edbdb"
+    },
+    {
+      "path": "intelos-gates-in-time-simulation-of-a-tool-cells.csv",
+      "bytes": 406,
+      "sha256": "c2a981ec4f7c6c6b34a7e8adda5d47aa993d04ed225a0ae91065b00559816cce"
+    },
+    {
+      "path": "intelos-gates-in-time-simulation-of-a-tool-coverage.csv",
+      "bytes": 2065,
+      "sha256": "103dc2f826b3cd34c234751326c759816412264f0406bbbf5b22f55167ddc81f"
+    },
+    {
+      "path": "intelos-gates-in-time-simulation-of-a-tool-skipped.csv",
+      "bytes": 761,
+      "sha256": "ef448c3ebf42677db057c5128c0af6a0d071bd43a139f0a4f7d39686a56adb18"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "adfa7db90bbe5fccd31997044e1d519596ae19b15ec38d6e179b5cc5d34ed684",
+    "execution_sha256": "f10bd875f8999ed71efdc18a39b71b74761c315683ea32094e70e9f37f6face5",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

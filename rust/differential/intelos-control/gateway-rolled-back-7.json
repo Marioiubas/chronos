@@ -1,7 +1,7 @@
 {
   "schema": "chronos-scenario/1",
   "name": "gateway-rolled-back-7",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "scenario": "gateway-rolled-back-7",
   "seed": 1,
   "conditions": {"jitter": 0, "loss": 0},
@@ -21,8 +21,8 @@
     {"at":290,"node":"n1","ask":{"model":"x"}}
   ],
   "faults": [
-    {"at":41,"kind":"pause","command":9,"before":"append","number":0,"ticks":12},
-    {"at":241,"kind":"pause","command":11,"before":"say","number":0,"ticks":12}
+    {"at":201,"kind":"pause","command":9,"before":"append","number":0,"ticks":12},
+    {"at":161,"kind":"kill","command":10,"before":"write-outcome","number":0}
   ],
-  "description": "Not among the 4450 different earlier runs that were kept. Generated from the space intelos-gateway-rolled-back: age-250 rolled-back, events pause:9/append/0/12@41 pause:11/say/0/12@241. Taken for this: held before append of rollback, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-gateway-rolled-back: age-250 rolled-back, events pause:9/append/0/12@201 kill:10/write-outcome/0@161. Taken for this: held before append of rollback, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w14 (T3) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

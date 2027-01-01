@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "gateway-rolled-back-6",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "gateway-rolled-back-6.json",
-    "sha256": "c3ee85e6b750c60cedbab492ccd32381e0a1c4aa639c3fca5b534dd532b69ac2"
+    "sha256": "fa8f6293858c5f1d79cb3d83b72a2cb15ab707126ab0846bf9d0a5120cbea11a"
   },
   "sweep": {
     "seed_from": 1,

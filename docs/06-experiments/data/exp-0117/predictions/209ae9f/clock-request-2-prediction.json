@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "clock-request-2",
-  "model": "intelos-control-209ae9f+m2",
+  "model": "intelos-control-209ae9f+m3",
   "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "clock-request-2.json",
-    "sha256": "70963c34fc09e2fcd9afff6d9fb28c75fa689e0c3655a5f8938b750689858c25"
+    "sha256": "d5767acfdbb3e60f1b99bef81a3a029d2e93fc43dd77dab7d18c17152ee4e31d"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:serving 5:served:a 6:served:a 7:served:a 8:served:a x=a",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:serving 5:denied 6:served:a 7:served:a 8:served:a x=a",
       "runs": 10
     }
   ],
@@ -65,9 +65,9 @@
     {
       "id": "w6-unverifiable-never-passes",
       "kind": "invariant",
-      "predicted": "holds",
-      "pass": 10,
-      "fail": 0,
+      "predicted": "fails",
+      "pass": 0,
+      "fail": 10,
       "not_exercised": 0
     },
     {
@@ -121,10 +121,10 @@
     {
       "id": "w13-refused-is-recorded",
       "kind": "invariant",
-      "predicted": "not_exercised",
-      "pass": 0,
+      "predicted": "holds",
+      "pass": 10,
       "fail": 0,
-      "not_exercised": 10
+      "not_exercised": 0
     },
     {
       "id": "w14-sent-is-recorded",
@@ -195,8 +195,8 @@
     },
     {
       "name": "requests_sent",
-      "min": 4,
-      "max": 4
+      "min": 3,
+      "max": 3
     },
     {
       "name": "faults_in_the_file",

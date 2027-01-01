@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "three-pass-fail-deploy-1",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "three-pass-fail-deploy-1.json",
-    "sha256": "1d910e59c7563fa15810a4b42c77bc70ec933eac0e164b3822d9d383c9c310de"
+    "sha256": "e0f8131dd3e4b242421138a11d93b85ca8eb2b6622219e0d71b38d0ff7d7779f"
   },
   "sweep": {
     "seed_from": 1,

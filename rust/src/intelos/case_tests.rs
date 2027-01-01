@@ -302,14 +302,16 @@ fn what_the_deployments_say() {
         };
         let said: Vec<_> = records(&run).iter().filter_map(said).collect();
         let before = |m: &str, seq| Some((m.to_string(), seq));
+        // NeuralSurgeon's record of each training has the number before it.
+        let (one, two) = if version.reviewed() { (1, 2) } else { (0, 0) };
         assert_eq!(
             said,
             [
                 (4, None, None, None),
-                (6, before("a", 4), None, Some((5, true))),
-                (7, before("f", 6), Some(6), None),
-                (9, before("a", 7), None, Some((8, false))),
-                (10, None, None, Some((8, false))),
+                (6 + one, before("a", 4), None, Some((5 + one, true))),
+                (7 + one, before("f", 6 + one), Some(6 + one), None),
+                (9 + two, before("a", 7 + one), None, Some((8 + two, false))),
+                (10 + two, None, None, Some((8 + two, false))),
             ]
         );
         assert_eq!(failed(&run), [""; 0]);
@@ -471,4 +473,159 @@ fn a_request_that_waits_for_the_ledger_is_dated_after_that() {
         mine.map(|r| r.at).collect()
     };
     assert_eq!((of(5), of(6)), (vec![130, 170], vec![180, 180]));
+}
+
+/// The ends of one schedule under the second and the third revision of both models. What the third one says is what the
+/// real programs did with the scenario of the harness in IntelligenceOS that is named beside it (EXP-0117).
+fn revised(work: &[&str], faults: &str) -> [[String; 2]; 2] {
+    [
+        [Version::FoundM2, Version::FoundM3],
+        [Version::RepairedM2, Version::RepairedM3],
+    ]
+    .map(|pair| pair.map(|version| ended(&case(version, None, work, faults))))
+}
+
+/// `api-first-come`: two requests wait for the control API, and the first one gets it.
+#[test]
+fn who_comes_first_to_the_control_api_is_served_first() {
+    let work = [
+        APPROVE,
+        A_PASSES,
+        B_PASSES,
+        r#"61 "deploy":{"model":"b"}"#,
+        r#"91 "deploy":{"model":"a","via":"api"}"#,
+        r#"92 "deploy":{"model":"a","alias":"y","via":"api"}"#,
+        r#"93 "rollback":{"saw":4,"names":true,"via":"api"}"#,
+    ];
+    let faults = r#"{"at":1,"kind":"pause","command":5,"before":"read-evaluations","ticks":30},
+        {"at":1,"kind":"kill","command":7,"before":"say"}"#;
+    let all = "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded";
+    let [found, repaired] = revised(&work, faults);
+    assert_eq!(found[0], format!("{all} 6:killed 7:killed x=b"));
+    assert_eq!(found[1], format!("{all} 6:recorded 7:killed x=b y=a"));
+    assert_eq!(repaired[0], format!("{all} 6:killed 7:killed x=a"));
+    assert_eq!(repaired[1], format!("{all} 6:recorded 7:killed x=a y=a"));
+    // A program that is gone keeps nobody waiting.
+    let killed = r#"{"at":1,"kind":"pause","command":5,"before":"read-evaluations","ticks":30},
+        {"at":1,"kind":"kill","command":5,"before":"append"}"#;
+    for version in [Version::FoundM3, Version::RepairedM3] {
+        let run = case(version, None, &work, killed);
+        assert!(ended(&run).starts_with("1:recorded 2:recorded 3:recorded 4:recorded 5:killed"));
+        let over = run
+            .report
+            .extra
+            .as_ref()
+            .unwrap()
+            .measurements
+            .get("commands_not_over");
+        assert_eq!(over, Some(&Json::int(0)));
+    }
+}
+
+/// `trained-again-and-a-gate`: NeuralSurgeon's record of a failed training stays the newest of its run.
+#[test]
+fn a_second_training_does_not_replace_the_record_of_the_first() {
+    let work = [
+        APPROVE,
+        r#"21 "train":{"model":"f","weights":"w1","result":"fail"}"#,
+        r#"41 "gate":{}"#,
+        r#"61 "train":{"model":"f","weights":"w1","result":"pass"}"#,
+        r#"81 "gate":{}"#,
+        r#"101 "evaluate":{"model":"f","result":"pass"}"#,
+        r#"121 "deploy":{"model":"f"}"#,
+    ];
+    for [before, now] in revised(&work, "") {
+        let of = |gate: &str| {
+            format!(
+                "1:recorded 2:recorded:fail 3:fail 4:recorded 5:{gate} 6:recorded 7:recorded x=f"
+            )
+        };
+        assert_eq!([before, now], [of("pass"), of("fail")]);
+    }
+    let run = case(Version::RepairedM3, None, &work, "");
+    let sources: Vec<(&str, &str)> = records(&run)
+        .iter()
+        .filter(|r| r.kind == super::ledger::TRAINING)
+        .map(|r| (r.source.as_str(), r.subject.as_str()))
+        .collect();
+    let one = |run| [("neuralsurgeon", run), ("intelos", "t/f")];
+    assert_eq!(sources, [one("run-2"), one("run-4")].concat());
+    // The harness does not count them, and neither does the report.
+    let counted = run
+        .report
+        .extra
+        .as_ref()
+        .unwrap()
+        .measurements
+        .get("records")
+        .cloned();
+    assert_eq!(counted, Some(Json::int(5)));
+    assert_eq!(records(&run).len(), 7);
+}
+
+/// `rollback-names-what-is-to-come`: the number is an argument of the program, so it is there when the program starts.
+#[test]
+fn a_rollback_knows_from_its_start_which_deployment_it_names() {
+    let work = [
+        APPROVE,
+        A_PASSES,
+        B_PASSES,
+        r#"61 "deploy":{"model":"a"}"#,
+        r#"81 "deploy":{"model":"b"}"#,
+        r#"101 "rollback":{"saw":5,"names":true}"#,
+    ];
+    let held = r#"{"at":1,"kind":"pause","command":5,"before":"append","ticks":13}"#;
+    let all = "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded";
+    let ends = |version| ended(&case(version, None, &work, held));
+    assert_eq!(ends(Version::RepairedM2), format!("{all} 6:recorded x=a"));
+    let refused = format!("{all} 6:refused:another-one x=b");
+    assert_eq!(ends(Version::RepairedM3), refused);
+}
+
+/// `unreadable-at-the-approval` and `unreadable-at-the-inputs`: a command that reads its policy refuses if it cannot, and
+/// the evaluation that it found is fetched once more.
+#[test]
+fn a_ledger_that_cannot_be_read_while_a_command_decides() {
+    let work = [
+        APPROVE,
+        A_PASSES,
+        r#"61 "deploy":{"model":"a"}"#,
+        r#"101 "gate":{}"#,
+    ];
+    let steps = |version: Version| {
+        let run = case(version, None, &work, "");
+        let of = |e: &TraceEvent<super::Control>| match e {
+            TraceEvent::Observed(
+                at,
+                _,
+                Note::Read {
+                    command: 3, step, ..
+                },
+            ) => Some((step.word(), at.ticks())),
+            _ => None,
+        };
+        run.network
+            .trace()
+            .iter()
+            .filter_map(of)
+            .collect::<Vec<_>>()
+    };
+    for (version, approval, inputs) in [
+        (Version::FoundM2, "error", "recorded"),
+        (Version::FoundM3, "refused:ledger", "error"),
+        (Version::RepairedM2, "error", "recorded"),
+        (Version::RepairedM3, "refused:ledger", "error"),
+    ] {
+        for (step, want) in [("read-approval", approval), ("check-inputs", inputs)] {
+            let steps = steps(version);
+            let at = steps.iter().find(|s| s.0 == step).unwrap().1;
+            let until = at + 1;
+            let fault = format!(r#"{{"at":{at},"kind":"unreadable","until":{until}}}"#);
+            let ends = ended(&case(version, None, &work, &fault));
+            assert!(
+                ends.contains(&format!("3:{want}")),
+                "{version:?} {step}: {ends}"
+            );
+        }
+    }
 }

@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "clock-promote-and-rollback-3",
-  "model": "intelos-control-209ae9f+m2",
+  "model": "intelos-control-209ae9f+m3",
   "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "clock-promote-and-rollback-3.json",
-    "sha256": "18d76302ac103570ceb12940682c56476a174a8ec0308db9d8663cf46c07eb21"
+    "sha256": "11851e0f022da0bff824e6b5d8c46b1bca810091f0991311119dc709dd0cd3ce"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:refused:nothing-earlier 7:inconclusive x=a",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:refused:not-deployed 6:refused:not-deployed 7:pass x=b",
       "runs": 10
     }
   ],
@@ -65,9 +65,9 @@
     {
       "id": "w6-unverifiable-never-passes",
       "kind": "invariant",
-      "predicted": "holds",
-      "pass": 10,
-      "fail": 0,
+      "predicted": "fails",
+      "pass": 0,
+      "fail": 10,
       "not_exercised": 0
     },
     {
@@ -145,10 +145,10 @@
     {
       "id": "w16-compared-with-what-runs",
       "kind": "hypothesis",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     },
     {
       "id": "w17-undoes-the-one-it-names",
@@ -175,18 +175,18 @@
     },
     {
       "name": "records",
-      "min": 5,
-      "max": 5
+      "min": 4,
+      "max": 4
     },
     {
       "name": "deployments_recorded",
-      "min": 2,
-      "max": 2
+      "min": 1,
+      "max": 1
     },
     {
       "name": "commands_refused",
-      "min": 1,
-      "max": 1
+      "min": 2,
+      "max": 2
     },
     {
       "name": "decisions_made_again",

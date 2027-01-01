@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "clock-promote-and-rollback-4",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "clock-promote-and-rollback-4.json",
-    "sha256": "11af68b39a02c193d2e93537afe65fde548985b57c93a9b69f2296502406b0fe"
+    "sha256": "f5c60e94ce6869d69e7c16d6f7164b6351b4e47e9111d50e456b2a010042e4ba"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:pass x=b",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:refused:evaluation 7:inconclusive x=a",
       "runs": 10
     }
   ],
@@ -153,10 +153,10 @@
     {
       "id": "w17-undoes-the-one-it-names",
       "kind": "invariant",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     },
     {
       "id": "w18-undoes-what-was-seen",
@@ -175,18 +175,18 @@
     },
     {
       "name": "records",
-      "min": 6,
-      "max": 6
+      "min": 5,
+      "max": 5
     },
     {
       "name": "deployments_recorded",
-      "min": 3,
-      "max": 3
+      "min": 2,
+      "max": 2
     },
     {
       "name": "commands_refused",
-      "min": 0,
-      "max": 0
+      "min": 1,
+      "max": 1
     },
     {
       "name": "decisions_made_again",

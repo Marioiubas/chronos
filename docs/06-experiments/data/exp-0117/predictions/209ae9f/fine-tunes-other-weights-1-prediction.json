@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "fine-tunes-other-weights-1",
-  "model": "intelos-control-209ae9f+m2",
+  "model": "intelos-control-209ae9f+m3",
   "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "fine-tunes-other-weights-1.json",
-    "sha256": "dd8e9e6c1e2e1a044ce74025d7ffd93e0db11dbffba63f7414018dd2ee15bf09"
+    "sha256": "d77be1f68548215d92fcae621ef767daacfa30e7d73f1ff770838276eae44eb8"
   },
   "sweep": {
     "seed_from": 1,

@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "three-deploy-promote-pass-7",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "three-deploy-promote-pass-7.json",
-    "sha256": "4875a0a9b85d771fe80f9ea86b5947cc2d225cfeb77d073412e88ae737aa0750"
+    "sha256": "e70b4edfaf8cec3da48b63c2e29fb31ed845bddbc358e2a041f76e730b34d429"
   },
   "sweep": {
     "seed_from": 1,

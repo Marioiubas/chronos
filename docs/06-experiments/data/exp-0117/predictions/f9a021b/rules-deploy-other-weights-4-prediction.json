@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "rules-deploy-other-weights-4",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "rules-deploy-other-weights-4.json",
-    "sha256": "4b120e48ec15999eed163d395d8ece572bf6831432fe29deb61312f097da0dff"
+    "sha256": "e2e0fa4bf71dc1c206e54671454b5c1e3b199fcc38542f1b11ab86d36d085388"
   },
   "sweep": {
     "seed_from": 1,

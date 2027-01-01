@@ -5,10 +5,12 @@ use chronos::differential::Prediction;
 use chronos::digest::sha256;
 use chronos::evidence::Json;
 use chronos::exploration::{Point, Space};
-use chronos::intelos::ledger::{Detail, Record, EVALUATION};
+use chronos::intelos::ledger::{Detail, Record, EVALUATION, NEURALSURGEON, TRAINING};
+use chronos::intelos::outcome::outcome;
 use chronos::intelos::scenario::{run, ControlRun, ControlScenario, What};
 use chronos::intelos::{
-    Answer, Change, Choice, Claim, Command, Note, Status, Step, CLOCK_SKEW, REFRESH,
+    Answer, Change, Choice, Claim, Command, Note, Status, Step, CLOCK_SKEW, MISSED_REFRESHES,
+    REFRESH,
 };
 use chronos::network::TraceEvent;
 use chronos::scenario::report::Classified;
@@ -20,7 +22,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 const DATA: &str = "docs/06-experiments/data/exp-0117";
 const SCENARIOS: &str = "rust/differential/intelos-control";
 /// The newest commit comes last.
-const PINS: [&str; 2] = ["intelos-control-209ae9f+m2", "intelos-control-f9a021b+m2"];
+const PINS: [&str; 2] = ["intelos-control-209ae9f+m3", "intelos-control-f9a021b+m3"];
 /// Each group is the spaces whose names begin with it.
 const GROUPS: [&str; 13] = [
     "three",
@@ -40,7 +42,7 @@ const GROUPS: [&str; 13] = [
 const ORDER_SEED: i64 = 20_270_101;
 const ORDER_KEY: i64 = 76;
 /// How many different runs `tried-before.txt` has.
-const EARLIER: usize = 4450;
+const EARLIER: usize = 6446;
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
@@ -156,6 +158,8 @@ fn beside(record: &Record, line: &Command) -> Option<String> {
         Detail::Deployment(_) => Some("a deployment".into()),
         Detail::Training { .. } => Some(format!("a training with {status}")),
         Detail::Approval(_) => Some("an approval".into()),
+        // It comes with the training that it is about.
+        Detail::Evidence if record.source == NEURALSURGEON => None,
         Detail::Evidence => {
             let what = if record.claim == Claim::No {
                 "a report"
@@ -478,9 +482,24 @@ fn step(active: &mut BTreeMap<u64, Now>, command: u64, step: &'static str) {
 }
 
 /// Whether the harness can carry this run out. Its README says what it cannot: two requests in the gateway at once, a
-/// fault in a request that no gateway has taken, and a fault before a write of a request while the evidence is due to be
-/// read again or cannot be read.
+/// fault in a request that no gateway has taken, a fault before a write of a request while the evidence is due to be
+/// read again or cannot be read, and two models that are each called better than the other.
 fn the_harness_can(s: &ControlScenario, run: &ControlRun) -> bool {
+    let better: BTreeSet<&str> = s
+        .workload
+        .iter()
+        .filter_map(|w| match &w.line {
+            Command::Promote {
+                model,
+                better: true,
+                ..
+            } => Some(model.as_str()),
+            _ => None,
+        })
+        .collect();
+    if better.len() > 1 {
+        return false;
+    }
     let named: BTreeSet<u64> = s
         .faults
         .iter()
@@ -551,6 +570,46 @@ fn form(check: &str, message: &str) -> String {
     format!("{check} {}", words_of(message))
 }
 
+/// The number behind this word in a message.
+fn number_after(message: &str, word: &str) -> u64 {
+    let rest = message
+        .split_once(word)
+        .unwrap_or_else(|| panic!("{message}"))
+        .1;
+    let digits = rest.split(|c: char| !c.is_ascii_digit()).next().unwrap();
+    digits.parse().unwrap()
+}
+
+/// Whether the model of this deployment was trained again after its command had looked. Then the check that T1 misses
+/// would have seen nothing, and what is missing is a new decision (T5).
+fn trained_meanwhile(run: &ControlRun, message: &str) -> bool {
+    let seq = number_after(message, "deployment #");
+    let all: Vec<&Note> = notes(run).map(|(_, note)| note).collect();
+    let recorded = |n: &&Note| matches!(n, Note::Appended { record, .. } if record.seq == seq);
+    let place = all.iter().position(|n| recorded(n)).unwrap();
+    let Note::Appended { command, record } = all[place] else {
+        unreachable!("it was just found")
+    };
+    let Detail::Deployment(d) = &record.detail else {
+        panic!("{message}")
+    };
+    let subject = format!("t/{}", d.model);
+    all[..place]
+        .iter()
+        .rev()
+        .take_while(|n| !matches!(n, Note::Read { command: c, .. } if c == command))
+        .any(|n| matches!(n, Note::Appended { record, .. } if record.kind == TRAINING && record.subject == subject))
+}
+
+/// Whether this request went out on evidence that the repaired commit no longer uses.
+fn on_old_evidence(run: &ControlRun, message: &str) -> bool {
+    let request = number_after(message, "request ");
+    notes(run).any(|(_, note)| {
+        matches!(note, Note::Routed { command, looked, refreshed, .. }
+            if *command == request && looked - refreshed >= REFRESH * MISSED_REFRESHES)
+    })
+}
+
 /// The earlier trial that showed the same, for each violation of a check. T1 to T10 are ADR-0076's. `gap` is the one that
 /// EXP-0114 found: evidence that changes, without a record, between a deployment's look and its record. `documented` is
 /// what IntelligenceOS's documents leave open.
@@ -565,16 +624,10 @@ fn known(s: &ControlScenario, run: &ControlRun, check: &str) -> BTreeSet<&'stati
     let repaired = s.version.repaired();
     let one = |v: &Classified| {
         let says = |text: &str| v.message.contains(text);
-        let tick = v.tick.unwrap();
-        // Whether the ledger can be read then.
-        let unreadable = notes(run)
-            .filter(|(t, _)| *t <= tick)
-            .fold(false, |now, (_, note)| match note {
-                Note::Ledger { readable, .. } => !readable,
-                _ => now,
-            });
         match check {
             "w1" if says("does not pass") && !repaired => "T5",
+            // Another record that came between the look and the record, as one that fails does.
+            "w1" if says("claims to be a simulation") && !repaired => "T5",
             "w1" if says("from the future") && !repaired => "T7",
             "w1" if says("nobody can read") && !repaired => "T10",
             // The same approval of another policy that makes `w3` fail.
@@ -582,15 +635,16 @@ fn known(s: &ControlScenario, run: &ControlRun, check: &str) -> BTreeSet<&'stati
             "w1" if says("from the future") || says("is too old") || says("was made with data") => {
                 "gap"
             }
-            "w2" if !repaired => "T1",
+            "w2" if !repaired => match trained_meanwhile(run, &v.message) {
+                true => "T5",
+                false => "T1",
+            },
             "w3" if !repaired => "T5",
-            "w5" | "w14" if !repaired => {
-                if unreadable {
-                    "T2"
-                } else {
-                    "T3"
-                }
-            }
+            // It was sent although nothing could be written. If its evidence was too old as well, either repair stops it.
+            "w5" | "w14" if !repaired => match on_old_evidence(run, &v.message) {
+                true => "T2 or T3",
+                false => "T3",
+            },
             "w6" if says("from the future") && !repaired => "T7",
             "w6" if (says("a commit that cannot be checked") || says("nobody can read"))
                 && !repaired =>
@@ -630,13 +684,13 @@ fn failures(s: &ControlScenario, run: &ControlRun, seen: &BTreeSet<String>) -> V
         } else {
             ", in a form not seen on the real program"
         };
-        format!("{check} ({}{more})", causes.join(" and "))
+        format!("{check} ({}{more})", causes.join(", "))
     };
     failing(run).iter().map(one).collect()
 }
 
 fn pin(model: &str) -> &str {
-    model.rsplit('-').next().unwrap().trim_end_matches("+m2")
+    model.rsplit('-').next().unwrap().trim_end_matches("+m3")
 }
 
 /// The commits that have every step that the scenario names.
@@ -647,8 +701,9 @@ fn pins_of(text: &str) -> Vec<&'static str> {
 }
 
 /// What a scenario does: who takes which step in which order, and what it comes to. Ticks, names of files and faults that
-/// change nothing of that are left out, so that an equal run counts once.
-fn does(text: &str) -> String {
+/// change nothing of that are left out, so that an equal run counts once. `clock`: whether it says when the clock is set,
+/// which a program only sees in the ages that it finds.
+fn does(text: &str, clock: bool) -> String {
     let of = |model| {
         let run = run(&read(text, model).unwrap()).unwrap();
         let word = |note: &Note| match note {
@@ -677,10 +732,9 @@ fn does(text: &str) -> String {
                 command, answer, ..
             } => Some(format!("{command} says {answer}")),
             Note::Killed { commands, .. } => Some(format!("killed {commands:?}")),
-            Note::Clock { ahead } => Some(format!(
-                "clock {}",
-                if *ahead < 0 { "behind" } else { "ahead" }
-            )),
+            Note::Clock { ahead } => {
+                clock.then(|| format!("clock {}", if *ahead < 0 { "behind" } else { "ahead" }))
+            }
             Note::Struck { .. } | Note::Ledger { .. } | Note::Kept { .. } => None,
         };
         let notes: Vec<String> = notes(&run).filter_map(|(_, note)| word(note)).collect();
@@ -693,9 +747,15 @@ fn does(text: &str) -> String {
         .join(" | ")
 }
 
-/// The first 16 digits of its SHA-256, as `tried-before.txt` has them.
-fn mark(text: &str) -> String {
-    sha256::hex_digest(does(text).as_bytes())[..16].to_string()
+/// The first 16 digits of its SHA-256, as `tried-before.txt` has them. For the schedules that are about a limit, where
+/// the clock is set is part of what they do.
+fn mark(text: &str, limits: bool) -> String {
+    sha256::hex_digest(does(text, limits).as_bytes())[..16].to_string()
+}
+
+/// The marks of a run that was tried, in both ways.
+fn marks(text: &str) -> [String; 2] {
+    [mark(text, false), mark(text, true)]
 }
 
 /// The lines of a list beside the data, without its head.
@@ -837,11 +897,12 @@ fn choose(
             .find(|c| c.candidate.features.contains(&feature));
         let mut by = there.map(|c| c.name.clone());
         if by.is_none() {
-            let fits =
-                |c: &Candidate| c.features.contains(&feature) && !taken.contains(&mark(&c.text));
+            let fits = |c: &Candidate| {
+                c.features.contains(&feature) && !taken.contains(&mark(&c.text, group == "limits"))
+            };
             let place = all.iter().position(|c| c.as_ref().is_some_and(fits));
             if let Some(candidate) = place.and_then(|i| all[i].take()) {
-                taken.insert(mark(&candidate.text));
+                taken.extend(marks(&candidate.text));
                 let stem = match group {
                     "no-faults" => format!(
                         "{group}-{}",
@@ -992,6 +1053,31 @@ fn write_the_scenarios() {
     std::fs::write(root().join(format!("{DATA}/features.csv")), table(&shown)).unwrap();
 }
 
+/// Drew schedules that no list has and that were not taken, `EACH` from every space, for runs before the predictions are
+/// fixed: what they show of the model and the harness can still be corrected. From then on they are tried.
+#[test]
+#[ignore = "writes other schedules of the same spaces"]
+fn draw_neighbours() {
+    let to = PathBuf::from(std::env::var("TO").unwrap());
+    let each: usize = std::env::var("EACH").unwrap().parse().unwrap();
+    let mut taken = list_of("tried-before.txt");
+    taken.extend(committed_scenarios().values().flat_map(|t| marks(t)));
+    for list in candidates() {
+        let mut drawn: BTreeMap<String, usize> = BTreeMap::new();
+        for c in list.iter().rev() {
+            let n = drawn.entry(c.space.clone()).or_default();
+            if *n == each || marks(&c.text).iter().any(|m| taken.contains(m)) {
+                continue;
+            }
+            taken.extend(marks(&c.text));
+            *n += 1;
+            let name = format!("nb-{}-{n}", c.space);
+            let text = file(&c.text, &name, "A neighbour.", &BTreeSet::new());
+            std::fs::write(to.join(format!("{name}.json")), text).unwrap();
+        }
+    }
+}
+
 /// The forms of all violations in these runs, each with its commit.
 fn forms<'a>(texts: impl Iterator<Item = &'a str>) -> BTreeSet<String> {
     let mut out = BTreeSet::new();
@@ -1016,8 +1102,9 @@ fn forms<'a>(texts: impl Iterator<Item = &'a str>) -> BTreeSet<String> {
 fn write_what_was_tried_before() {
     let of = |name: &str| std::fs::read_to_string(std::env::var(name).unwrap()).unwrap();
     let tried = of("TRIED");
-    let marks: BTreeSet<String> = tried.lines().map(mark).collect();
-    let head = format!("# {} different runs, from {} files, that the real program made before this campaign and that were kept.\n# Each line is the start of the SHA-256 of what one does; see `does` in rust/tests/intelos_campaign.rs.\n", marks.len(), tried.lines().count());
+    let marks: BTreeSet<String> = tried.lines().flat_map(marks).collect();
+    let runs: BTreeSet<String> = tried.lines().map(|t| mark(t, true)).collect();
+    let head = format!("# {} different runs, from {} files, that the real program made before this campaign and that were kept.\n# Each line is the start of the SHA-256 of what one does, with and without where the clock is set; see `does` in rust/tests/intelos_campaign.rs.\n", runs.len(), tried.lines().count());
     let write = |name: &str, head: &str, lines: BTreeSet<String>| {
         let lines: Vec<String> = lines.into_iter().collect();
         std::fs::write(
@@ -1045,7 +1132,7 @@ fn committed_scenarios() -> BTreeMap<String, String> {
     names.map(read).collect()
 }
 
-/// The scenarios in this repository that the real programs of both commits ran (EXP-0114, EXP-0116).
+/// The scenarios in this repository that the real programs ran before (EXP-0114, EXP-0116, EXP-0117).
 fn kept_here() -> Vec<String> {
     let mut all = Vec::new();
     for entry in std::fs::read_dir(root().join("rust/scenarios/intelos")).unwrap() {
@@ -1055,6 +1142,7 @@ fn kept_here() -> Vec<String> {
         "exp-0114/real-answers-cases",
         "exp-0114/real-answers-with-codes",
         "exp-0116/real-answers-ages",
+        "exp-0117/real-answers-neighbours",
     ] {
         let scenario = |line: &str| {
             Json::parse(line)
@@ -1075,11 +1163,14 @@ fn kept_here() -> Vec<String> {
 #[test]
 fn none_was_tried_before() {
     let tried = list_of("tried-before.txt");
-    assert_eq!(tried.len(), EARLIER);
+    assert!(tried.len() >= EARLIER);
+    let head = format!("# {EARLIER} different runs, ");
+    assert!(text_of(&format!("{DATA}/tried-before.txt")).starts_with(&head));
     let here = kept_here();
-    assert_eq!(here.len(), 29 + 186 + 300 + 155);
+    assert_eq!(here.len(), 29 + 186 + 300 + 155 + 516);
     for text in &here {
-        assert!(tried.contains(&mark(text)), "not in the list: {text}");
+        let there = marks(text).iter().all(|m| tried.contains(m));
+        assert!(there, "not in the list: {text}");
     }
     let (seen, here) = (
         list_of("seen-before.txt"),
@@ -1088,10 +1179,47 @@ fn none_was_tried_before() {
     assert!(here.is_subset(&seen), "{:?}", here.difference(&seen));
     let mut marks = BTreeSet::new();
     for (name, text) in committed_scenarios() {
-        let mark = mark(&text);
+        let mark = mark(&text, name.starts_with("limits-"));
         assert!(!tried.contains(&mark), "{name} was tried before");
         assert!(marks.insert(mark), "{name} does the same as another one");
     }
+}
+
+/// Schedules of the same spaces that were drawn when the models had been corrected, and that no correction was made from.
+/// They ran on the real programs before the predictions were fixed.
+#[test]
+fn the_corrected_models_were_right_about_all_neighbours() {
+    let mut compared = 0;
+    for line in text_of(&format!("{DATA}/real-answers-neighbours.jsonl")).lines() {
+        let line = Json::parse(line).unwrap();
+        let scenario = line.get("scenario").unwrap().compact();
+        for model in PINS {
+            let real = |more: &str| line.get(&format!("{}{more}", pin(model)));
+            let Some(ended) = real("") else {
+                assert!(read(&scenario, model).is_none(), "{scenario}");
+                continue;
+            };
+            let run = run(&read(&scenario, model).unwrap()).unwrap();
+            let commands = Json::parse(&scenario)
+                .unwrap()
+                .get("workload")
+                .unwrap()
+                .as_array()
+                .unwrap()
+                .len();
+            let got = (
+                outcome(run.network.trace(), commands),
+                failing(&run).join(" "),
+            );
+            let fails = real(" failed").and_then(Json::as_str).unwrap();
+            assert_eq!(got.0, ended.as_str().unwrap(), "{model}: {scenario}");
+            assert_eq!(got.1, fails, "{model}: {scenario}");
+            let records = real(" records").and_then(Json::as_int);
+            assert_eq!(Some(i128::from(measured(&run, "records"))), records);
+            compared += 1;
+        }
+    }
+    assert_eq!(compared, 998);
 }
 
 #[test]
@@ -1312,6 +1440,40 @@ fn an_observation_is_split_without_a_change() {
     }
 }
 
+/// A fault that strikes need not matter. This leaves out one after the other, and all at once, and looks whether an
+/// outcome or a check is different at a commit.
+#[test]
+fn how_many_faults_matter() {
+    let ends = |s: &ControlScenario| {
+        let run = run(s).unwrap();
+        let checks = run.report.checks.iter().map(|c| c.status());
+        let checks: Vec<&str> = checks.collect();
+        (
+            outcome(run.network.trace(), s.workload.len()),
+            checks.join(" "),
+        )
+    };
+    let (mut faults, mut matter, mut with, mut idle) = (0, 0, 0, 0);
+    for text in committed_scenarios().values() {
+        let all: Vec<ControlScenario> = PINS.iter().filter_map(|m| read(text, m)).collect();
+        let whole: Vec<_> = all.iter().map(ends).collect();
+        let differs = |keep: &dyn Fn(usize) -> bool| {
+            all.iter().zip(&whole).any(|(s, whole)| {
+                let mut other = s.clone();
+                let mut i = 0..;
+                other.faults.retain(|_| keep(i.next().unwrap()));
+                ends(&other) != *whole
+            })
+        };
+        let n = all[0].faults.len();
+        faults += n;
+        matter += (0..n).filter(|i| differs(&|k| k != *i)).count();
+        with += usize::from(n > 0);
+        idle += usize::from(n > 0 && !differs(&|_| false));
+    }
+    assert_eq!((faults, matter, with, idle), (1255, 761, 597, 82));
+}
+
 /// `OBSERVED` is what `harness.py run --out` made, `PROGRAM` the program that ran, `ARCHIVE` the archive of its source,
 /// and `TO` the folder for the campaign.
 #[test]
@@ -1352,7 +1514,7 @@ fn the_two_campaigns_are_whole() {
     std::fs::create_dir_all(nothing.join("program")).unwrap();
     let all = committed_scenarios();
     for model in PINS {
-        let file = model.trim_end_matches("+m2");
+        let file = model.trim_end_matches("+m3");
         let path = format!("rust/campaigns/{file}.json");
         let fits = all.iter().filter(|(_, text)| read(text, model).is_some());
         let names: Vec<&str> = fits.map(|(name, _)| name.as_str()).collect();

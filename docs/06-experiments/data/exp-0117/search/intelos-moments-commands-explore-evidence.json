@@ -1,0 +1,105 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "explore",
+  "experiment": "intelos-moments-commands",
+  "identity": {
+    "command": "explore",
+    "space_file": {
+      "file": "intelos-moments-commands.json",
+      "bytes": 1894,
+      "sha256": "3c4ea47f054c3fbd09599199a623bb223b85f99bf5a109feb683b68e2f7b0302",
+      "text": "{\n \"schema\": \"chronos-space/2\",\n \"name\": \"intelos-moments-commands\",\n \"base\": {\n  \"model\": \"intelos-control-f9a021b+m3\",\n  \"scenario\": \"generated\",\n  \"conditions\": {\n   \"jitter\": 0,\n   \"loss\": 0\n  },\n  \"horizon\": 2000,\n  \"cluster\": {\n   \"models\": [\n    {\n     \"name\": \"a\"\n    },\n    {\n     \"name\": \"b\"\n    }\n   ]\n  },\n  \"workload\": [\n   {\n    \"at\": 1,\n    \"node\": \"n1\",\n    \"approve\": {}\n   }\n  ]\n },\n \"seeds\": {\n  \"from\": 1,\n  \"to\": 1\n },\n \"axes\": [\n  {\n   \"name\": \"commands\",\n   \"path\": \"workload\",\n   \"labels\": [\n    \"commands\"\n   ],\n   \"values\": [\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"approve\": {}\n     },\n     {\n      \"at\": 21,\n      \"node\": \"n1\",\n      \"evaluate\": {\n       \"model\": \"a\",\n       \"result\": \"pass\"\n      }\n     },\n     {\n      \"at\": 41,\n      \"node\": \"n1\",\n      \"evaluate\": {\n       \"model\": \"b\",\n       \"result\": \"pass\"\n      }\n     },\n     {\n      \"at\": 61,\n      \"node\": \"n1\",\n      \"deploy\": {\n       \"model\": \"b\"\n      }\n     },\n     {\n      \"at\": 81,\n      \"node\": \"n1\",\n      \"deploy\": {\n       \"model\": \"a\"\n      }\n     },\n     {\n      \"at\": 101,\n      \"node\": \"n1\",\n      \"rollback\": {\n       \"saw\": 5,\n       \"names\": true\n      }\n     },\n     {\n      \"at\": 121,\n      \"node\": \"n1\",\n      \"promote\": {\n       \"model\": \"a\",\n       \"better\": true\n      }\n     },\n     {\n      \"at\": 141,\n      \"node\": \"n1\",\n      \"gate\": {}\n     }\n    ]\n   ]\n  }\n ],\n \"generate\": {\n  \"events\": [\n   {\n    \"event\": \"unreadable\",\n    \"at_most\": 2,\n    \"for\": [\n     1,\n     2,\n     4\n    ]\n   },\n   {\n    \"event\": \"unwritable\",\n    \"at_most\": 2,\n    \"for\": [\n     1,\n     2,\n     4\n    ]\n   }\n  ],\n  \"ticks\": {\n   \"from\": 2,\n   \"to\": 153,\n   \"step\": 1\n  },\n  \"at_most\": 2,\n  \"sample\": {\n   \"schedules\": 2000,\n   \"seed\": 3\n  }\n },\n \"target\": \"invariants\",\n \"keep\": 0,\n \"description\": \"The ledger fails for a few ticks, between two steps of a request or a command.\"\n}\n"
+    },
+    "target": "invariants",
+    "order": "the first axis outermost, then each later axis, then the schedules with fewer events first, the seeds innermost (ADR-0066)"
+  },
+  "identity_sha256": "fcc93b88015ace3e66ab2349a2e7480c57bc68b78de2498097b109d01fd3987e",
+  "results": {
+    "runs": {
+      "expected": 1943,
+      "completed": 1943,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "target": "invariants",
+      "found": 0,
+      "invariant_violation_runs": 0,
+      "combinations": 416329,
+      "schedules": 2000,
+      "skipped_runs": 57
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "intelos-moments-commands-runs.csv",
+        "kind": "exploration-runs-table",
+        "sha256": "376d79d63f2a34024ea389871658506dc95f53a0e227556bf5f15f5e50c3dcec",
+        "rows": 1943
+      },
+      {
+        "path": "intelos-moments-commands-cells.csv",
+        "kind": "exploration-cells-table",
+        "sha256": "136bb70f0b596ce8fa07cf5fc0aa335590cff841bbdc5394df2cb9f18fc06a3b",
+        "rows": 1
+      },
+      {
+        "path": "intelos-moments-commands-coverage.csv",
+        "kind": "exploration-coverage-table",
+        "sha256": "3788ab59752a41689ff798c39ef7315e412a1883b831f337e9e71d220b8e26e8",
+        "rows": 66
+      },
+      {
+        "path": "intelos-moments-commands-skipped.csv",
+        "kind": "exploration-skipped-table",
+        "sha256": "2ad0059164b5dec17a6f2d8988c5e744e7a1601aa5d2adeea6b53feb4de03352",
+        "rows": 57
+      }
+    ]
+  },
+  "results_sha256": "affb86f8e5cac5a9c6188888c6b38d094a9a4b2b9375b5865d86c42961ab6cfc",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "c328dfb013ffe0c635534b6179f723690d2a04b4",
+    "tree": "dirty",
+    "sources": "9ba593b9c6e4a27e612158d21abe8782c329ce14ba6157a242aeefdd053ca3f4",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "intelos-moments-commands-runs.csv",
+      "bytes": 294819,
+      "sha256": "a65563d0946f356af7a2ad0acfeeb829bc1ff8f1142cc63de7d335fd76a94f36"
+    },
+    {
+      "path": "intelos-moments-commands-cells.csv",
+      "bytes": 320,
+      "sha256": "1165b2da6cfcfa25209d3570af2755d586ba737ef4ae5df02d751bc0c32de765"
+    },
+    {
+      "path": "intelos-moments-commands-coverage.csv",
+      "bytes": 3247,
+      "sha256": "3848a1786d18686a50802a5adc298c6736f05c88cb3c3bff6bad12b3411e613b"
+    },
+    {
+      "path": "intelos-moments-commands-skipped.csv",
+      "bytes": 6417,
+      "sha256": "c4d6c5b707eca12edc594f97e95794250ebae815e5f8d02214dc68a795050c99"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "adfa7db90bbe5fccd31997044e1d519596ae19b15ec38d6e179b5cc5d34ed684",
+    "execution_sha256": "107136028bfe3a4652f58bf871082747bf4ca83741c5f6197100f3e5c86a294e",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

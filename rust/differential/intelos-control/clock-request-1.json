@@ -1,11 +1,11 @@
 {
   "schema": "chronos-scenario/1",
   "name": "clock-request-1",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "scenario": "clock-request-1",
   "seed": 1,
   "conditions": {"jitter": 0, "loss": 0},
-  "cluster": {"models":[{"name":"a"},{"name":"b"}]},
+  "cluster": {"models":[{"name":"a"},{"name":"b"}],"max_age":200},
   "horizon": 1500,
   "workload": [
     {"at":1,"node":"n1","approve":{}},
@@ -18,8 +18,8 @@
     {"at":330,"node":"n1","ask":{"model":"x"}}
   ],
   "faults": [
-    {"at":269,"kind":"clock","by":-3500},
-    {"at":125,"kind":"clock","by":305}
+    {"at":129,"kind":"clock","by":-3500},
+    {"at":183,"kind":"clock","by":305}
   ],
-  "description": "Not among the 4450 different earlier runs that were kept. Generated from the space intelos-clock-request: no-age request, events clock:-3500@269 clock:305@125. Taken for this: the clock is set far back after the record or the answer of ask, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-clock-request: age-200 request, events clock:-3500@129 clock:305@183. Taken for this: the clock is set far back after the record or the answer of ask, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w6 (T7) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

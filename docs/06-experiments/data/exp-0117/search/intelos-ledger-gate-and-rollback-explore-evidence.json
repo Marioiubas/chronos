@@ -1,0 +1,105 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "explore",
+  "experiment": "intelos-ledger-gate-and-rollback",
+  "identity": {
+    "command": "explore",
+    "space_file": {
+      "file": "intelos-ledger-gate-and-rollback.json",
+      "bytes": 2570,
+      "sha256": "40de7edfdbe5cf3c12680787193a4dffd22f833f9aec003bb0d6ebaed533a076",
+      "text": "{\n \"schema\": \"chronos-space/2\",\n \"name\": \"intelos-ledger-gate-and-rollback\",\n \"base\": {\n  \"model\": \"intelos-control-f9a021b+m3\",\n  \"scenario\": \"generated\",\n  \"conditions\": {\n   \"jitter\": 0,\n   \"loss\": 0\n  },\n  \"horizon\": 2000,\n  \"cluster\": {\n   \"models\": [\n    {\n     \"name\": \"a\"\n    },\n    {\n     \"name\": \"b\"\n    }\n   ]\n  },\n  \"workload\": [\n   {\n    \"at\": 1,\n    \"node\": \"n1\",\n    \"approve\": {}\n   }\n  ]\n },\n \"seeds\": {\n  \"from\": 1,\n  \"to\": 1\n },\n \"axes\": [\n  {\n   \"name\": \"commands\",\n   \"path\": \"workload\",\n   \"labels\": [\n    \"gate-and-rollback\"\n   ],\n   \"values\": [\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"approve\": {}\n     },\n     {\n      \"at\": 21,\n      \"node\": \"n1\",\n      \"evaluate\": {\n       \"model\": \"a\",\n       \"result\": \"pass\"\n      }\n     },\n     {\n      \"at\": 41,\n      \"node\": \"n1\",\n      \"evaluate\": {\n       \"model\": \"b\",\n       \"result\": \"pass\"\n      }\n     },\n     {\n      \"at\": 61,\n      \"node\": \"n1\",\n      \"deploy\": {\n       \"model\": \"a\"\n      }\n     },\n     {\n      \"at\": 81,\n      \"node\": \"n1\",\n      \"deploy\": {\n       \"model\": \"b\"\n      }\n     },\n     {\n      \"at\": 101,\n      \"node\": \"n1\",\n      \"serve\": {}\n     },\n     {\n      \"at\": 130,\n      \"node\": \"n1\",\n      \"ask\": {\n       \"model\": \"x\"\n      }\n     },\n     {\n      \"at\": 160,\n      \"node\": \"n1\",\n      \"gate\": {}\n     },\n     {\n      \"at\": 190,\n      \"node\": \"n1\",\n      \"ask\": {\n       \"model\": \"x\"\n      }\n     },\n     {\n      \"at\": 220,\n      \"node\": \"n1\",\n      \"rollback\": {\n       \"saw\": 5\n      }\n     },\n     {\n      \"at\": 250,\n      \"node\": \"n1\",\n      \"ask\": {\n       \"model\": \"x\"\n      }\n     },\n     {\n      \"at\": 280,\n      \"node\": \"n1\",\n      \"gate\": {}\n     },\n     {\n      \"at\": 310,\n      \"node\": \"n1\",\n      \"ask\": {\n       \"model\": \"x\"\n      }\n     },\n     {\n      \"at\": 370,\n      \"node\": \"n1\",\n      \"ask\": {\n       \"model\": \"x\"\n      }\n     },\n     {\n      \"at\": 430,\n      \"node\": \"n1\",\n      \"ask\": {\n       \"model\": \"x\"\n      }\n     }\n    ]\n   ]\n  }\n ],\n \"generate\": {\n  \"events\": [\n   {\n    \"event\": \"unreadable\",\n    \"at_most\": 2,\n    \"for\": [\n     20,\n     60,\n     110,\n     180,\n     260,\n     null\n    ]\n   },\n   {\n    \"event\": \"unwritable\",\n    \"at_most\": 2,\n    \"for\": [\n     20,\n     60,\n     110,\n     180,\n     260,\n     null\n    ]\n   }\n  ],\n  \"ticks\": {\n   \"from\": 96,\n   \"to\": 456,\n   \"step\": 8\n  },\n  \"at_most\": 2,\n  \"sample\": {\n   \"schedules\": 2500,\n   \"seed\": 2\n  }\n },\n \"target\": \"invariants\",\n \"keep\": 0,\n \"description\": \"The ledger cannot be read or written for a while, at every moment of a gateway's life, once or twice.\"\n}\n"
+    },
+    "target": "invariants",
+    "order": "the first axis outermost, then each later axis, then the schedules with fewer events first, the seeds innermost (ADR-0066)"
+  },
+  "identity_sha256": "4edec5720e4aaecbac877f95622d2ef71075f34ea1f6599e6b1a7380f2eb6bc7",
+  "results": {
+    "runs": {
+      "expected": 1032,
+      "completed": 1032,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "target": "invariants",
+      "found": 0,
+      "invariant_violation_runs": 0,
+      "combinations": 152629,
+      "schedules": 2500,
+      "skipped_runs": 1468
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "intelos-ledger-gate-and-rollback-runs.csv",
+        "kind": "exploration-runs-table",
+        "sha256": "0d126c26d3f99e4a859b42a2c687d6e9e1c21236b2acdc5edb50eb0f87397fce",
+        "rows": 1032
+      },
+      {
+        "path": "intelos-ledger-gate-and-rollback-cells.csv",
+        "kind": "exploration-cells-table",
+        "sha256": "e7b43b1b1bcc1a291c9c483b3647754026945f1b28042a2b303d6c54a0c86dc0",
+        "rows": 1
+      },
+      {
+        "path": "intelos-ledger-gate-and-rollback-coverage.csv",
+        "kind": "exploration-coverage-table",
+        "sha256": "d901da10461a11301da33eb7b340e2a1a8eb4fbf099564a75105051cbaae4768",
+        "rows": 37
+      },
+      {
+        "path": "intelos-ledger-gate-and-rollback-skipped.csv",
+        "kind": "exploration-skipped-table",
+        "sha256": "1220170fb5f0d30d02af4dce9b3f075df206a26b55b0469f24932d7d88a18b55",
+        "rows": 1468
+      }
+    ]
+  },
+  "results_sha256": "09b4d4aca17e081e991afc8fe56d1fb4927110837382127b003fb1b9ae4e96bf",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "c328dfb013ffe0c635534b6179f723690d2a04b4",
+    "tree": "dirty",
+    "sources": "9ba593b9c6e4a27e612158d21abe8782c329ce14ba6157a242aeefdd053ca3f4",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "intelos-ledger-gate-and-rollback-runs.csv",
+      "bytes": 179014,
+      "sha256": "236bf3c2d1cb28b3ec0a39f7ad70b19cf2422d17ad0dd5a3f25d731d4424168f"
+    },
+    {
+      "path": "intelos-ledger-gate-and-rollback-cells.csv",
+      "bytes": 337,
+      "sha256": "16cb2d88f361b7abc92f80eb89df1b922db7f89c855a76a34fbbda4b4a22c58e"
+    },
+    {
+      "path": "intelos-ledger-gate-and-rollback-coverage.csv",
+      "bytes": 1883,
+      "sha256": "ff2d2a044e4cd9c687c7a0ef664850ada643dc68bf65bfaaac71b17c9aa0a69a"
+    },
+    {
+      "path": "intelos-ledger-gate-and-rollback-skipped.csv",
+      "bytes": 187938,
+      "sha256": "ff4e4685f85c63a3a6b9af90b48a4d6ac095b3467fe8102f187b2b6629d6ef65"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "adfa7db90bbe5fccd31997044e1d519596ae19b15ec38d6e179b5cc5d34ed684",
+    "execution_sha256": "493af78c2455d500e9ee76b7aa64a5d6018059383ce51183a33856af26abddc6",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

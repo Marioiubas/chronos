@@ -1,7 +1,7 @@
 {
   "schema": "chronos-scenario/1",
   "name": "chains-from-the-api-11",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "scenario": "chains-from-the-api-11",
   "seed": 1,
   "conditions": {"jitter": 0, "loss": 0},
@@ -19,8 +19,8 @@
     {"at":161,"node":"n1","rollback":{"saw":8,"via":"api"}}
   ],
   "faults": [
-    {"at":1,"kind":"pause","command":4,"before":"read-config","number":0,"ticks":25},
-    {"at":1,"kind":"pause","command":5,"before":"read-approval","number":0,"ticks":70}
+    {"at":1,"kind":"kill","command":8,"before":"say","number":0},
+    {"at":1,"kind":"pause","command":6,"before":"say","number":0,"ticks":70}
   ],
-  "description": "Not among the 4450 different earlier runs that were kept. Generated from the space intelos-chains-from-the-api: two from-the-api, events pause:4/read-config/0/25@1 pause:5/read-approval/0/70@1. Taken for this: it fails w17 w18 at 209ae9f and w18 at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w17 (T6), w18 (documented) at 209ae9f; w18 (documented) at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-chains-from-the-api: two from-the-api, events kill:8/say/0@1 pause:6/say/0/70@1. Taken for this: 2 commands are killed at once, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w18 (documented) at 209ae9f; w18 (documented) at f9a021b. Known is only that, and not that the other checks hold here."
 }

@@ -1,7 +1,7 @@
 {
   "schema": "chronos-scenario/1",
   "name": "gates-in-time-simulation-alone-2",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "scenario": "gates-in-time-simulation-alone-2",
   "seed": 1,
   "conditions": {"jitter": 0, "loss": 0},
@@ -18,8 +18,8 @@
     {"at":141,"node":"n1","gate":{}}
   ],
   "faults": [
-    {"at":129,"kind":"unreadable","until":132},
-    {"at":9,"kind":"pause","command":3,"before":"read-evaluations","number":0,"ticks":25}
+    {"at":123,"kind":"clock","by":60},
+    {"at":39,"kind":"pause","command":3,"before":"read-evaluations","number":0,"ticks":25}
   ],
-  "description": "Not among the 4450 different earlier runs that were kept. Generated from the space intelos-gates-in-time-simulation-alone: age-100 simulation-alone, events unreadable@129+3 pause:3/read-evaluations/0/25@9. Taken for this: a simulation with fail before the look of gate, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-gates-in-time-simulation-alone: age-100 simulation-alone, events clock:60@123 pause:3/read-evaluations/0/25@39. Taken for this: a simulation with fail before the look of gate, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

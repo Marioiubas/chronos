@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "rules-waiver-of-an-old-run-16",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "rules-waiver-of-an-old-run-16.json",
-    "sha256": "8cf23e2d75b21d4703c034020c2506972f7e33b4ddb46f21a19373a4fed09330"
+    "sha256": "15a2bc5b4ecd7633f8903bbb8386b51ae66d134d76966e6bf5ce738a23528ec2"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded:fail 5:recorded 6:recorded 7:recorded 8:recorded 9:recorded 10:recorded:fail 11:refused:training x=a",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded:fail 5:recorded 6:recorded 7:recorded 8:recorded 9:unchanged 10:recorded:fail 11:killed x=f",
       "runs": 10
     }
   ],
@@ -145,10 +145,10 @@
     {
       "id": "w16-compared-with-what-runs",
       "kind": "invariant",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     },
     {
       "id": "w17-undoes-the-one-it-names",
@@ -175,23 +175,23 @@
     },
     {
       "name": "records",
-      "min": 10,
-      "max": 10
+      "min": 9,
+      "max": 9
     },
     {
       "name": "deployments_recorded",
-      "min": 4,
-      "max": 4
+      "min": 3,
+      "max": 3
     },
     {
       "name": "commands_refused",
-      "min": 1,
-      "max": 1
+      "min": 0,
+      "max": 0
     },
     {
       "name": "decisions_made_again",
-      "min": 1,
-      "max": 1
+      "min": 0,
+      "max": 0
     },
     {
       "name": "requests_sent",

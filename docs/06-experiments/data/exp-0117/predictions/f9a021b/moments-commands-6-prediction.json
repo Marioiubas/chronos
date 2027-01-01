@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "moments-commands-6",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "moments-commands-6.json",
-    "sha256": "41a85f1aa9637a81d7a2ea31426a9c9a528316cc09178e52e483b8fa58d9971f"
+    "sha256": "e6f737bff750cf24583a78110b64351b3b4dd155249b0344d5f120301ca7560b"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:error 8:error x=b",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:error 7:unchanged 8:pass x=a",
       "runs": 10
     }
   ],
@@ -153,10 +153,10 @@
     {
       "id": "w17-undoes-the-one-it-names",
       "kind": "invariant",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     },
     {
       "id": "w18-undoes-what-was-seen",
@@ -175,13 +175,13 @@
     },
     {
       "name": "records",
-      "min": 6,
-      "max": 6
+      "min": 5,
+      "max": 5
     },
     {
       "name": "deployments_recorded",
-      "min": 3,
-      "max": 3
+      "min": 2,
+      "max": 2
     },
     {
       "name": "commands_refused",

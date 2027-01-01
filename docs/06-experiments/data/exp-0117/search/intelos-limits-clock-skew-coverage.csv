@@ -1,0 +1,27 @@
+# chronos-results/1 experiment=intelos-limits-clock-skew runs=3000 revision=c328dfb013ffe0c635534b6179f723690d2a04b4 tree=dirty sources=9ba593b9c6e4a27e612158d21abe8782c329ce14ba6157a242aeefdd053ca3f4 rust=1.97.0
+item,name,state,runs,found
+space,combinations,,8920,
+space,schedules,,3000,
+space,skipped-runs,,0,
+space,runs,,3000,480
+space,distinct-traces,,3000,
+check-exercised,w1-good-evaluation-when-recorded,,2708,480
+check-exercised,w2-every-way-has-the-same-rules,,0,0
+check-exercised,w3-approved-policy,,2708,480
+check-exercised,w4-current-evidence-for-a-request,,0,0
+check-exercised,w5-answered-is-recorded,,0,0
+check-exercised,w6-unverifiable-never-passes,,2879,480
+check-exercised,w7-newer-result-counts,,0,0
+check-exercised,w8-names-what-it-replaced,,2708,480
+check-exercised,w9-simulation-stays-apart,,2708,480
+check-exercised,w10-recorded-stays-recorded,,3000,480
+check-exercised,w11-refusal-leaves-nothing,,3000,480
+check-exercised,w12-no-request-on-lost-evidence,,0,0
+check-exercised,w13-refused-is-recorded,,0,0
+check-exercised,w14-sent-is-recorded,,0,0
+check-exercised,w15-a-part-is-not-enough,,2708,480
+check-exercised,w16-compared-with-what-runs,,1531,228
+check-exercised,w17-undoes-the-one-it-names,,0,0
+check-exercised,w18-undoes-what-was-seen,,0,0
+event-struck,clock,back,2999,480
+event-struck,clock,forward,2731,449

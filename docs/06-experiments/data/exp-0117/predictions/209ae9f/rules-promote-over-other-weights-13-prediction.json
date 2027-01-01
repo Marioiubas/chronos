@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "rules-promote-over-other-weights-13",
-  "model": "intelos-control-209ae9f+m2",
+  "model": "intelos-control-209ae9f+m3",
   "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "rules-promote-over-other-weights-13.json",
-    "sha256": "a52ba0cc2ad77925326b4a6ce05f3643b9a65dd65602c2ebe4b14cd8bfd23d33"
+    "sha256": "a5fc1e8de9f8724b2e181ebd8d431b99bf66e0453a0cdd7d65e8916ba11d9c71"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:killed 5:recorded 7:recorded 8:recorded 9:recorded 10:unchanged 11:refused:training x=a",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 7:recorded 8:refused:policy 9:recorded 10:recorded 11:refused:training x=a",
       "runs": 10
     }
   ],
@@ -145,9 +145,9 @@
     {
       "id": "w16-compared-with-what-runs",
       "kind": "hypothesis",
-      "predicted": "fails",
-      "pass": 0,
-      "fail": 10,
+      "predicted": "holds",
+      "pass": 10,
+      "fail": 0,
       "not_exercised": 0
     },
     {
@@ -185,8 +185,8 @@
     },
     {
       "name": "commands_refused",
-      "min": 1,
-      "max": 1
+      "min": 2,
+      "max": 2
     },
     {
       "name": "decisions_made_again",

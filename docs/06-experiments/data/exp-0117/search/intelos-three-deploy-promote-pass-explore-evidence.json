@@ -1,0 +1,105 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "explore",
+  "experiment": "intelos-three-deploy-promote-pass",
+  "identity": {
+    "command": "explore",
+    "space_file": {
+      "file": "intelos-three-deploy-promote-pass.json",
+      "bytes": 2632,
+      "sha256": "0d3aa3b2ba5d812b100de241857a966cf2158048e6f372b45bb21582bb11e2bd",
+      "text": "{\n \"schema\": \"chronos-space/2\",\n \"name\": \"intelos-three-deploy-promote-pass\",\n \"base\": {\n  \"model\": \"intelos-control-f9a021b+m3\",\n  \"scenario\": \"generated\",\n  \"conditions\": {\n   \"jitter\": 0,\n   \"loss\": 0\n  },\n  \"horizon\": 2000,\n  \"cluster\": {\n   \"models\": [\n    {\n     \"name\": \"a\"\n    },\n    {\n     \"name\": \"b\"\n    }\n   ]\n  },\n  \"workload\": [\n   {\n    \"at\": 1,\n    \"node\": \"n1\",\n    \"approve\": {}\n   }\n  ]\n },\n \"seeds\": {\n  \"from\": 1,\n  \"to\": 1\n },\n \"axes\": [\n  {\n   \"name\": \"commands\",\n   \"path\": \"workload\",\n   \"labels\": [\n    \"deploy-promote-pass\"\n   ],\n   \"values\": [\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"approve\": {}\n     },\n     {\n      \"at\": 21,\n      \"node\": \"n1\",\n      \"evaluate\": {\n       \"model\": \"a\",\n       \"result\": \"pass\"\n      }\n     },\n     {\n      \"at\": 41,\n      \"node\": \"n1\",\n      \"evaluate\": {\n       \"model\": \"b\",\n       \"result\": \"pass\"\n      }\n     },\n     {\n      \"at\": 61,\n      \"node\": \"n1\",\n      \"deploy\": {\n       \"model\": \"b\"\n      }\n     },\n     {\n      \"at\": 91,\n      \"node\": \"n1\",\n      \"deploy\": {\n       \"model\": \"a\"\n      }\n     },\n     {\n      \"at\": 92,\n      \"node\": \"n1\",\n      \"promote\": {\n       \"model\": \"a\",\n       \"better\": true\n      }\n     },\n     {\n      \"at\": 93,\n      \"node\": \"n1\",\n      \"evaluate\": {\n       \"model\": \"b\",\n       \"result\": \"pass\"\n      }\n     }\n    ]\n   ]\n  }\n ],\n \"generate\": {\n  \"events\": [\n   {\n    \"event\": \"pause\",\n    \"on\": [\n     \"5/read-newest/0/25\",\n     \"5/read-newest/0/60\",\n     \"5/read-approval/0/25\",\n     \"5/read-approval/0/60\",\n     \"5/read-evaluations/0/25\",\n     \"5/read-evaluations/0/60\",\n     \"5/check-inputs/0/25\",\n     \"5/check-inputs/0/60\",\n     \"5/append/0/25\",\n     \"5/append/0/60\",\n     \"5/say/0/25\",\n     \"5/say/0/60\"\n    ],\n    \"at_most\": 1\n   },\n   {\n    \"event\": \"pause\",\n    \"on\": [\n     \"6/read-newest/0/25\",\n     \"6/read-newest/0/60\",\n     \"6/read-approval/0/25\",\n     \"6/read-approval/0/60\",\n     \"6/read-evaluations/0/25\",\n     \"6/read-evaluations/0/60\",\n     \"6/check-inputs/0/25\",\n     \"6/check-inputs/0/60\",\n     \"6/append/0/25\",\n     \"6/append/0/60\",\n     \"6/say/0/25\",\n     \"6/say/0/60\"\n    ],\n    \"at_most\": 1\n   },\n   {\n    \"event\": \"pause\",\n    \"on\": [\n     \"7/run-check/0/25\",\n     \"7/run-check/0/60\",\n     \"7/open/0/25\",\n     \"7/open/0/60\",\n     \"7/append/0/25\",\n     \"7/append/0/60\",\n     \"7/say/0/25\",\n     \"7/say/0/60\"\n    ],\n    \"at_most\": 1\n   }\n  ],\n  \"ticks\": {\n   \"from\": 1,\n   \"to\": 1,\n   \"step\": 1\n  },\n  \"at_most\": 2\n },\n \"target\": \"invariants\",\n \"keep\": 0,\n \"description\": \"Three programs at once, and two of them are held: at every pair of their steps, for a short and a long time.\"\n}\n"
+    },
+    "target": "invariants",
+    "order": "the first axis outermost, then each later axis, then the schedules with fewer events first, the seeds innermost (ADR-0066)"
+  },
+  "identity_sha256": "d17fd7c25e784fa02e30419c067fef72d26439c9fc7c2650674def330894b0a9",
+  "results": {
+    "runs": {
+      "expected": 369,
+      "completed": 369,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "target": "invariants",
+      "found": 0,
+      "invariant_violation_runs": 0,
+      "combinations": 369,
+      "schedules": 369,
+      "skipped_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "intelos-three-deploy-promote-pass-runs.csv",
+        "kind": "exploration-runs-table",
+        "sha256": "aa6dd7c66575547971794c6218316da347b6b8e0f78bdf96ec20c4a48ba09d5f",
+        "rows": 369
+      },
+      {
+        "path": "intelos-three-deploy-promote-pass-cells.csv",
+        "kind": "exploration-cells-table",
+        "sha256": "0b53937e9730869825e27dad9efca20dc7294f8a9e2c785257b20ecbaf1d278e",
+        "rows": 1
+      },
+      {
+        "path": "intelos-three-deploy-promote-pass-coverage.csv",
+        "kind": "exploration-coverage-table",
+        "sha256": "0dc72110c8d33397ad9934f9395cd90011454a6268d5d75381062bd62497fe91",
+        "rows": 43
+      },
+      {
+        "path": "intelos-three-deploy-promote-pass-skipped.csv",
+        "kind": "exploration-skipped-table",
+        "sha256": "d2c79d93bf8f0035e8bfff8593ace07bea3844fc410c8e50e66c73fa51f25e32",
+        "rows": 0
+      }
+    ]
+  },
+  "results_sha256": "a382fafe2cf7bfe67d3326db39b9fd67d648e63032fffd23bd5e189339e91975",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "c328dfb013ffe0c635534b6179f723690d2a04b4",
+    "tree": "dirty",
+    "sources": "9ba593b9c6e4a27e612158d21abe8782c329ce14ba6157a242aeefdd053ca3f4",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "intelos-three-deploy-promote-pass-runs.csv",
+      "bytes": 68747,
+      "sha256": "1e5f3b59dc777e2362d53e3c6ca63fc89e34de26c545404608e3a51fe7ac2ddf"
+    },
+    {
+      "path": "intelos-three-deploy-promote-pass-cells.csv",
+      "bytes": 338,
+      "sha256": "af9c43fd211553b0c6f34c681334b574d22155a9ab1e2bb1e46d8fcb5bac3186"
+    },
+    {
+      "path": "intelos-three-deploy-promote-pass-coverage.csv",
+      "bytes": 2240,
+      "sha256": "cc05cad62a6881c3a96de18277dc17019931d974cb1822ee03087b68a2720b37"
+    },
+    {
+      "path": "intelos-three-deploy-promote-pass-skipped.csv",
+      "bytes": 240,
+      "sha256": "e859ef4c07fa3ab295b16edb3dde01aa6b78e2ae0b6c544a738184735e74a996"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "adfa7db90bbe5fccd31997044e1d519596ae19b15ec38d6e179b5cc5d34ed684",
+    "execution_sha256": "6dc51fa503deddb0192866b763a9ae50cb92323c08f561ff249b720b1eb42979",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

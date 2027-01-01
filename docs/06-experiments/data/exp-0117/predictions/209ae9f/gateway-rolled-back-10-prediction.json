@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "gateway-rolled-back-10",
-  "model": "intelos-control-209ae9f+m2",
+  "model": "intelos-control-209ae9f+m3",
   "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "gateway-rolled-back-10.json",
-    "sha256": "b11e8e40407aac8804ae85a8ea780f05a01e94a9de7b987c5cf35a3c1410fd4b"
+    "sha256": "a9ca6a76b79da0d5c7f257b7dd085c9f62c286a949ea2dea73607fc17088841e"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:recorded 7:served:a 8:served:b 9:recorded 10:served:b 11:denied x=a",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:recorded 7:served:a 8:served:a 9:recorded 10:served:a 11:served:a x=a",
       "runs": 10
     }
   ],
@@ -121,10 +121,10 @@
     {
       "id": "w13-refused-is-recorded",
       "kind": "invariant",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     },
     {
       "id": "w14-sent-is-recorded",
@@ -195,8 +195,8 @@
     },
     {
       "name": "requests_sent",
-      "min": 3,
-      "max": 3
+      "min": 4,
+      "max": 4
     },
     {
       "name": "faults_in_the_file",

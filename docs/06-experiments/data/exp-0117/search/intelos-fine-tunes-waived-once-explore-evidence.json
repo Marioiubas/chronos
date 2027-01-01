@@ -1,0 +1,105 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "explore",
+  "experiment": "intelos-fine-tunes-waived-once",
+  "identity": {
+    "command": "explore",
+    "space_file": {
+      "file": "intelos-fine-tunes-waived-once.json",
+      "bytes": 6448,
+      "sha256": "2522ec507c716c9057173ed34abb3ec5d84fcb5b59c3b1d5e373c03945234763",
+      "text": "{\n \"schema\": \"chronos-space/2\",\n \"name\": \"intelos-fine-tunes-waived-once\",\n \"base\": {\n  \"model\": \"intelos-control-f9a021b+m3\",\n  \"scenario\": \"generated\",\n  \"conditions\": {\n   \"jitter\": 0,\n   \"loss\": 0\n  },\n  \"horizon\": 2000,\n  \"cluster\": {\n   \"models\": [\n    {\n     \"name\": \"a\"\n    },\n    {\n     \"name\": \"b\"\n    }\n   ]\n  },\n  \"workload\": [\n   {\n    \"at\": 1,\n    \"node\": \"n1\",\n    \"approve\": {}\n   }\n  ]\n },\n \"seeds\": {\n  \"from\": 1,\n  \"to\": 1\n },\n \"axes\": [\n  {\n   \"name\": \"cluster\",\n   \"path\": \"cluster\",\n   \"labels\": [\n    \"fine-tune\"\n   ],\n   \"values\": [\n    {\n     \"models\": [\n      {\n       \"name\": \"a\"\n      },\n      {\n       \"name\": \"b\"\n      },\n      {\n       \"name\": \"f\",\n       \"weights\": \"w1\",\n       \"base\": \"a\"\n      }\n     ]\n    }\n   ]\n  },\n  {\n   \"name\": \"commands\",\n   \"path\": \"workload\",\n   \"labels\": [\n    \"waived-once\"\n   ],\n   \"values\": [\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"approve\": {}\n     },\n     {\n      \"at\": 21,\n      \"node\": \"n1\",\n      \"evaluate\": {\n       \"model\": \"f\",\n       \"result\": \"pass\"\n      }\n     },\n     {\n      \"at\": 41,\n      \"node\": \"n1\",\n      \"evaluate\": {\n       \"model\": \"a\",\n       \"result\": \"pass\"\n      }\n     },\n     {\n      \"at\": 61,\n      \"node\": \"n1\",\n      \"train\": {\n       \"model\": \"f\",\n       \"weights\": \"w1\",\n       \"result\": \"warned\"\n      }\n     },\n     {\n      \"at\": 81,\n      \"node\": \"n1\",\n      \"deploy\": {\n       \"model\": \"a\"\n      }\n     },\n     {\n      \"at\": 101,\n      \"node\": \"n1\",\n      \"promote\": {\n       \"model\": \"f\",\n       \"better\": true,\n       \"waive\": true\n      }\n     },\n     {\n      \"at\": 121,\n      \"node\": \"n1\",\n      \"deploy\": {\n       \"model\": \"a\"\n      }\n     },\n     {\n      \"at\": 141,\n      \"node\": \"n1\",\n      \"rollback\": {\n       \"saw\": 7,\n       \"names\": true\n      }\n     },\n     {\n      \"at\": 161,\n      \"node\": \"n1\",\n      \"rollback\": {\n       \"saw\": 8,\n       \"names\": true\n      }\n     }\n    ]\n   ]\n  }\n ],\n \"generate\": {\n  \"events\": [\n   {\n    \"event\": \"kill\",\n    \"on\": [\n     \"4/open/0\",\n     \"4/append/0\",\n     \"4/say/0\",\n     \"5/open/0\",\n     \"5/read-evaluations/0\",\n     \"5/append/0\",\n     \"5/say/0\",\n     \"6/open/0\",\n     \"6/read-evaluations/0\",\n     \"6/append/0\",\n     \"6/say/0\",\n     \"7/open/0\",\n     \"7/read-evaluations/0\",\n     \"7/append/0\",\n     \"7/say/0\",\n     \"8/open/0\",\n     \"8/read-evaluations/0\",\n     \"8/append/0\",\n     \"8/say/0\",\n     \"9/open/0\",\n     \"9/read-evaluations/0\",\n     \"9/append/0\",\n     \"9/say/0\"\n    ],\n    \"at_most\": 2\n   },\n   {\n    \"event\": \"pause\",\n    \"on\": [\n     \"4/read-config/0/25\",\n     \"4/read-config/0/45\",\n     \"4/read-config/0/70\",\n     \"4/run-check/0/25\",\n     \"4/run-check/0/45\",\n     \"4/run-check/0/70\",\n     \"4/open/0/25\",\n     \"4/open/0/45\",\n     \"4/open/0/70\",\n     \"4/append/0/25\",\n     \"4/append/0/45\",\n     \"4/append/0/70\",\n     \"4/say/0/25\",\n     \"4/say/0/45\",\n     \"4/say/0/70\",\n     \"5/read-config/0/25\",\n     \"5/read-config/0/45\",\n     \"5/read-config/0/70\",\n     \"5/open/0/25\",\n     \"5/open/0/45\",\n     \"5/open/0/70\",\n     \"5/read-newest/0/25\",\n     \"5/read-newest/0/45\",\n     \"5/read-newest/0/70\",\n     \"5/read-approval/0/25\",\n     \"5/read-approval/0/45\",\n     \"5/read-approval/0/70\",\n     \"5/read-evaluations/0/25\",\n     \"5/read-evaluations/0/45\",\n     \"5/read-evaluations/0/70\",\n     \"5/check-inputs/0/25\",\n     \"5/check-inputs/0/45\",\n     \"5/check-inputs/0/70\",\n     \"5/append/0/25\",\n     \"5/append/0/45\",\n     \"5/append/0/70\",\n     \"5/say/0/25\",\n     \"5/say/0/45\",\n     \"5/say/0/70\",\n     \"6/read-config/0/25\",\n     \"6/read-config/0/45\",\n     \"6/read-config/0/70\",\n     \"6/open/0/25\",\n     \"6/open/0/45\",\n     \"6/open/0/70\",\n     \"6/read-newest/0/25\",\n     \"6/read-newest/0/45\",\n     \"6/read-newest/0/70\",\n     \"6/read-approval/0/25\",\n     \"6/read-approval/0/45\",\n     \"6/read-approval/0/70\",\n     \"6/read-evaluations/0/25\",\n     \"6/read-evaluations/0/45\",\n     \"6/read-evaluations/0/70\",\n     \"6/check-inputs/0/25\",\n     \"6/check-inputs/0/45\",\n     \"6/check-inputs/0/70\",\n     \"6/append/0/25\",\n     \"6/append/0/45\",\n     \"6/append/0/70\",\n     \"6/say/0/25\",\n     \"6/say/0/45\",\n     \"6/say/0/70\",\n     \"7/read-config/0/25\",\n     \"7/read-config/0/45\",\n     \"7/read-config/0/70\",\n     \"7/open/0/25\",\n     \"7/open/0/45\",\n     \"7/open/0/70\",\n     \"7/read-newest/0/25\",\n     \"7/read-newest/0/45\",\n     \"7/read-newest/0/70\",\n     \"7/read-approval/0/25\",\n     \"7/read-approval/0/45\",\n     \"7/read-approval/0/70\",\n     \"7/read-evaluations/0/25\",\n     \"7/read-evaluations/0/45\",\n     \"7/read-evaluations/0/70\",\n     \"7/check-inputs/0/25\",\n     \"7/check-inputs/0/45\",\n     \"7/check-inputs/0/70\",\n     \"7/append/0/25\",\n     \"7/append/0/45\",\n     \"7/append/0/70\",\n     \"7/say/0/25\",\n     \"7/say/0/45\",\n     \"7/say/0/70\",\n     \"8/read-config/0/25\",\n     \"8/read-config/0/45\",\n     \"8/read-config/0/70\",\n     \"8/open/0/25\",\n     \"8/open/0/45\",\n     \"8/open/0/70\",\n     \"8/read-newest/0/25\",\n     \"8/read-newest/0/45\",\n     \"8/read-newest/0/70\",\n     \"8/read-history/0/25\",\n     \"8/read-history/0/45\",\n     \"8/read-history/0/70\",\n     \"8/read-approval/0/25\",\n     \"8/read-approval/0/45\",\n     \"8/read-approval/0/70\",\n     \"8/read-evaluations/0/25\",\n     \"8/read-evaluations/0/45\",\n     \"8/read-evaluations/0/70\",\n     \"8/check-inputs/0/25\",\n     \"8/check-inputs/0/45\",\n     \"8/check-inputs/0/70\",\n     \"8/append/0/25\",\n     \"8/append/0/45\",\n     \"8/append/0/70\",\n     \"8/say/0/25\",\n     \"8/say/0/45\",\n     \"8/say/0/70\",\n     \"9/read-config/0/25\",\n     \"9/read-config/0/45\",\n     \"9/read-config/0/70\",\n     \"9/open/0/25\",\n     \"9/open/0/45\",\n     \"9/open/0/70\",\n     \"9/read-newest/0/25\",\n     \"9/read-newest/0/45\",\n     \"9/read-newest/0/70\",\n     \"9/read-history/0/25\",\n     \"9/read-history/0/45\",\n     \"9/read-history/0/70\",\n     \"9/read-approval/0/25\",\n     \"9/read-approval/0/45\",\n     \"9/read-approval/0/70\",\n     \"9/read-evaluations/0/25\",\n     \"9/read-evaluations/0/45\",\n     \"9/read-evaluations/0/70\",\n     \"9/check-inputs/0/25\",\n     \"9/check-inputs/0/45\",\n     \"9/check-inputs/0/70\",\n     \"9/append/0/25\",\n     \"9/append/0/45\",\n     \"9/append/0/70\",\n     \"9/say/0/25\",\n     \"9/say/0/45\",\n     \"9/say/0/70\"\n    ],\n    \"at_most\": 2\n   }\n  ],\n  \"ticks\": {\n   \"from\": 1,\n   \"to\": 1,\n   \"step\": 1\n  },\n  \"at_most\": 2,\n  \"sample\": {\n   \"schedules\": 1200,\n   \"seed\": 5\n  }\n },\n \"target\": \"invariants\",\n \"keep\": 0,\n \"description\": \"A chain of deployments, promotions and rollbacks, one after the other, with programs that are killed, or held so that the next ones overtake them.\"\n}\n"
+    },
+    "target": "invariants",
+    "order": "the first axis outermost, then each later axis, then the schedules with fewer events first, the seeds innermost (ADR-0066)"
+  },
+  "identity_sha256": "e8a18b955b369e794de84810c0fe23c4491cbaf42574d751bbddbff9eb062139",
+  "results": {
+    "runs": {
+      "expected": 1200,
+      "completed": 1200,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "target": "invariants",
+      "found": 0,
+      "invariant_violation_runs": 0,
+      "combinations": 13531,
+      "schedules": 1200,
+      "skipped_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "intelos-fine-tunes-waived-once-runs.csv",
+        "kind": "exploration-runs-table",
+        "sha256": "6a3fa8a635a5a1b6c590fb82d595fa5ff8ff764ec12e35ce182c890da743af5e",
+        "rows": 1200
+      },
+      {
+        "path": "intelos-fine-tunes-waived-once-cells.csv",
+        "kind": "exploration-cells-table",
+        "sha256": "173167415a59d325c693d414daeb641f57b1d334b98d90da37d16d66273e7d1f",
+        "rows": 1
+      },
+      {
+        "path": "intelos-fine-tunes-waived-once-coverage.csv",
+        "kind": "exploration-coverage-table",
+        "sha256": "a83b959028c564b5517f47985f70535b200fca6020653acead983d19ba95e425",
+        "rows": 107
+      },
+      {
+        "path": "intelos-fine-tunes-waived-once-skipped.csv",
+        "kind": "exploration-skipped-table",
+        "sha256": "d2c79d93bf8f0035e8bfff8593ace07bea3844fc410c8e50e66c73fa51f25e32",
+        "rows": 0
+      }
+    ]
+  },
+  "results_sha256": "628fe3c4794790bda9dc782950d3c7222210558b64cc126dd5cd169cb4158f29",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "c328dfb013ffe0c635534b6179f723690d2a04b4",
+    "tree": "dirty",
+    "sources": "9ba593b9c6e4a27e612158d21abe8782c329ce14ba6157a242aeefdd053ca3f4",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "intelos-fine-tunes-waived-once-runs.csv",
+      "bytes": 224628,
+      "sha256": "895f61d4892eca1326bd98f4b489d2be8cc3fb39a5ccb6af9973746b201399e2"
+    },
+    {
+      "path": "intelos-fine-tunes-waived-once-cells.csv",
+      "bytes": 347,
+      "sha256": "d5dc01ebe6a165682fdb6050a4ca802e7bc05a554aaabd0ac77d7459d3781d66"
+    },
+    {
+      "path": "intelos-fine-tunes-waived-once-coverage.csv",
+      "bytes": 5421,
+      "sha256": "a01747bfb82e5f11ac164c25b2a4b056fcbfc5edc285fdc1dd7142bb75a5afa8"
+    },
+    {
+      "path": "intelos-fine-tunes-waived-once-skipped.csv",
+      "bytes": 238,
+      "sha256": "7b545780f01fe81e9a8668cacc485366ccfdf1e8f30e5f68a23d4f23b1a93df9"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "adfa7db90bbe5fccd31997044e1d519596ae19b15ec38d6e179b5cc5d34ed684",
+    "execution_sha256": "983e5377e6412606ce70cb82d6aca2f22416c2294100da9932fe6551c27cde39",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

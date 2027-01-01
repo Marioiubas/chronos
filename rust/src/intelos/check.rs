@@ -9,7 +9,7 @@
 //! true, said more exactly, or left open.
 
 use super::ledger::{
-    Detail, Record, APPROVAL, CHRONOS, DEPLOYMENT, EVALUATION, SIMULATION, TRAINING,
+    Detail, Record, APPROVAL, CHRONOS, DEPLOYMENT, EVALUATION, NEURALSURGEON, SIMULATION, TRAINING,
 };
 use super::outcome::in_force;
 use super::scenario::ControlScenario;
@@ -209,7 +209,17 @@ pub fn check(trace: &[TraceEvent<Control>], scenario: &ControlScenario) -> Check
             "commands_not_over",
             Json::int(scenario.workload.len() as i64 - books.over),
         ),
-        ("records", Json::int(books.records.len() as u64)),
+        // Without NeuralSurgeon's, which the program writes beside its own.
+        (
+            "records",
+            Json::int(
+                books
+                    .records
+                    .iter()
+                    .filter(|r| r.source != NEURALSURGEON)
+                    .count() as u64,
+            ),
+        ),
         ("deployments_recorded", Json::int(books.deployments)),
         ("commands_refused", Json::int(books.refusals)),
         ("decisions_made_again", Json::int(books.again)),
@@ -639,6 +649,10 @@ impl Books {
             }
         }
         if !matches!(line, Command::Ask { .. }) {
+            let appended: Vec<u64> = appended
+                .into_iter()
+                .filter(|seq| self.record(*seq).is_none_or(|r| r.source != NEURALSURGEON))
+                .collect();
             let records: &[u64] = match answer {
                 Answer::Recorded(seq, _) => &[*seq],
                 _ => &[],

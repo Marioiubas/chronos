@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "api-two-at-once-2",
-  "model": "intelos-control-209ae9f+m2",
+  "model": "intelos-control-209ae9f+m3",
   "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "api-two-at-once-2.json",
-    "sha256": "06a7ed3e6c2044d269eee294410e721cd74693fc3b5c2b1f9892668c717c7f3a"
+    "sha256": "c9154a57b5e72bcd445f500e9119278e348d14bc316fcdbb2ff588f9f23504ce"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:killed 7:recorded x=b",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:recorded x=b y=a",
       "runs": 10
     }
   ],
@@ -175,13 +175,13 @@
     },
     {
       "name": "records",
-      "min": 6,
-      "max": 6
+      "min": 7,
+      "max": 7
     },
     {
       "name": "deployments_recorded",
-      "min": 3,
-      "max": 3
+      "min": 4,
+      "max": 4
     },
     {
       "name": "commands_refused",

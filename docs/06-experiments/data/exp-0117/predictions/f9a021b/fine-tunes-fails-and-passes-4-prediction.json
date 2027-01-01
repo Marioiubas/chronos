@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "fine-tunes-fails-and-passes-4",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "fine-tunes-fails-and-passes-4.json",
-    "sha256": "803cf6e860f7ac6879668d769633f7a9e67dfa656150fe8b86837edd6c91e0be"
+    "sha256": "8622a7668e6b07b7d381b7a7d11c79429d72501731c72cf159eb057f7b137235"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:recorded:fail 8:refused:another-one 9:recorded 10:recorded 11:unchanged 12:refused:another-one x=f",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:recorded:fail 8:refused:nothing-earlier 9:unchanged 10:recorded 11:unchanged 12:refused:another-one x=f",
       "runs": 10
     }
   ],
@@ -145,10 +145,10 @@
     {
       "id": "w16-compared-with-what-runs",
       "kind": "invariant",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     },
     {
       "id": "w17-undoes-the-one-it-names",
@@ -175,13 +175,13 @@
     },
     {
       "name": "records",
-      "min": 9,
-      "max": 9
+      "min": 8,
+      "max": 8
     },
     {
       "name": "deployments_recorded",
-      "min": 3,
-      "max": 3
+      "min": 2,
+      "max": 2
     },
     {
       "name": "commands_refused",
@@ -190,8 +190,8 @@
     },
     {
       "name": "decisions_made_again",
-      "min": 3,
-      "max": 3
+      "min": 2,
+      "max": 2
     },
     {
       "name": "requests_sent",

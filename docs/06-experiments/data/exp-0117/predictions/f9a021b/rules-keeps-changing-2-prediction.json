@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "rules-keeps-changing-2",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "rules-keeps-changing-2.json",
-    "sha256": "44b088863dd83bc12d8560ff58ba4612795cfd6099c602dbeda0f573edfa1a5c"
+    "sha256": "2fed206e4e1316d507ea5b33ad960ed11a8cd60b910bb906e374dc5c3b50fa8a"
   },
   "sweep": {
     "seed_from": 1,

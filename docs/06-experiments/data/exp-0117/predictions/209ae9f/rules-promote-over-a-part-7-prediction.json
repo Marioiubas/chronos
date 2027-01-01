@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "rules-promote-over-a-part-7",
-  "model": "intelos-control-209ae9f+m2",
+  "model": "intelos-control-209ae9f+m3",
   "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "rules-promote-over-a-part-7.json",
-    "sha256": "581b2391766009d00790ae030477de11d9b4a568baa1654b7dc75beade50d1c7"
+    "sha256": "49405730991bffc33171336fb38686a1d79f1f8d85c29853f3df2c2125fd5fa6"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:refused:incumbent 7:recorded 8:recorded 9:unchanged 10:recorded 11:recorded x=b",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:refused:not-deployed 7:recorded 8:recorded 9:unchanged 10:recorded 11:recorded x=b",
       "runs": 10
     }
   ],
@@ -137,9 +137,9 @@
     {
       "id": "w15-a-part-is-not-enough",
       "kind": "invariant",
-      "predicted": "holds",
-      "pass": 10,
-      "fail": 0,
+      "predicted": "fails",
+      "pass": 0,
+      "fail": 10,
       "not_exercised": 0
     },
     {

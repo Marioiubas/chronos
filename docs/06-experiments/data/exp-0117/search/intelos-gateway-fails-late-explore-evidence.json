@@ -1,0 +1,105 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "explore",
+  "experiment": "intelos-gateway-fails-late",
+  "identity": {
+    "command": "explore",
+    "space_file": {
+      "file": "intelos-gateway-fails-late.json",
+      "bytes": 4402,
+      "sha256": "2650ad69aca90a61f8612d0c3bbfa86ac3aacb655fdce0fa88fff4f50ded8317",
+      "text": "{\n \"schema\": \"chronos-space/2\",\n \"name\": \"intelos-gateway-fails-late\",\n \"base\": {\n  \"model\": \"intelos-control-f9a021b+m3\",\n  \"scenario\": \"generated\",\n  \"conditions\": {\n   \"jitter\": 0,\n   \"loss\": 0\n  },\n  \"horizon\": 2000,\n  \"cluster\": {\n   \"models\": [\n    {\n     \"name\": \"a\"\n    },\n    {\n     \"name\": \"b\"\n    }\n   ]\n  },\n  \"workload\": [\n   {\n    \"at\": 1,\n    \"node\": \"n1\",\n    \"approve\": {}\n   }\n  ]\n },\n \"seeds\": {\n  \"from\": 1,\n  \"to\": 1\n },\n \"axes\": [\n  {\n   \"name\": \"cluster\",\n   \"path\": \"cluster\",\n   \"labels\": [\n    \"no-age\",\n    \"age-250\"\n   ],\n   \"values\": [\n    {\n     \"models\": [\n      {\n       \"name\": \"a\"\n      },\n      {\n       \"name\": \"b\"\n      }\n     ]\n    },\n    {\n     \"models\": [\n      {\n       \"name\": \"a\"\n      },\n      {\n       \"name\": \"b\"\n      }\n     ],\n     \"max_age\": 250\n    }\n   ]\n  },\n  {\n   \"name\": \"commands\",\n   \"path\": \"workload\",\n   \"labels\": [\n    \"fails-late\"\n   ],\n   \"values\": [\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"approve\": {}\n     },\n     {\n      \"at\": 21,\n      \"node\": \"n1\",\n      \"evaluate\": {\n       \"model\": \"a\",\n       \"result\": \"pass\"\n      }\n     },\n     {\n      \"at\": 41,\n      \"node\": \"n1\",\n      \"evaluate\": {\n       \"model\": \"b\",\n       \"result\": \"pass\"\n      }\n     },\n     {\n      \"at\": 61,\n      \"node\": \"n1\",\n      \"deploy\": {\n       \"model\": \"a\"\n      }\n     },\n     {\n      \"at\": 81,\n      \"node\": \"n1\",\n      \"serve\": {}\n     },\n     {\n      \"at\": 120,\n      \"node\": \"n1\",\n      \"evaluate\": {\n       \"model\": \"a\",\n       \"result\": \"fail\"\n      }\n     },\n     {\n      \"at\": 133,\n      \"node\": \"n1\",\n      \"ask\": {\n       \"model\": \"x\"\n      }\n     },\n     {\n      \"at\": 190,\n      \"node\": \"n1\",\n      \"ask\": {\n       \"model\": \"x\"\n      }\n     },\n     {\n      \"at\": 250,\n      \"node\": \"n1\",\n      \"evaluate\": {\n       \"model\": \"a\",\n       \"result\": \"pass\"\n      }\n     },\n     {\n      \"at\": 262,\n      \"node\": \"n1\",\n      \"ask\": {\n       \"model\": \"x\"\n      }\n     },\n     {\n      \"at\": 330,\n      \"node\": \"n1\",\n      \"ask\": {\n       \"model\": \"x\"\n      }\n     }\n    ]\n   ]\n  }\n ],\n \"generate\": {\n  \"events\": [\n   {\n    \"event\": \"pause\",\n    \"on\": [\n     \"6/open/0/12\",\n     \"6/open/0/30\",\n     \"6/append/0/12\",\n     \"6/append/0/30\",\n     \"6/say/0/12\",\n     \"6/say/0/30\",\n     \"7/look/0/12\",\n     \"7/look/0/30\",\n     \"7/send/0/12\",\n     \"7/send/0/30\",\n     \"7/say/0/12\",\n     \"7/say/0/30\",\n     \"7/read-evaluations/0/12\",\n     \"7/read-evaluations/0/30\",\n     \"7/check-inputs/0/12\",\n     \"7/check-inputs/0/30\",\n     \"8/look/0/12\",\n     \"8/look/0/30\",\n     \"8/send/0/12\",\n     \"8/send/0/30\",\n     \"8/say/0/12\",\n     \"8/say/0/30\",\n     \"8/read-evaluations/0/12\",\n     \"8/read-evaluations/0/30\",\n     \"8/check-inputs/0/12\",\n     \"8/check-inputs/0/30\",\n     \"9/open/0/12\",\n     \"9/open/0/30\",\n     \"9/append/0/12\",\n     \"9/append/0/30\",\n     \"9/say/0/12\",\n     \"9/say/0/30\",\n     \"10/look/0/12\",\n     \"10/look/0/30\",\n     \"10/send/0/12\",\n     \"10/send/0/30\",\n     \"10/say/0/12\",\n     \"10/say/0/30\",\n     \"10/read-evaluations/0/12\",\n     \"10/read-evaluations/0/30\",\n     \"10/check-inputs/0/12\",\n     \"10/check-inputs/0/30\",\n     \"11/look/0/12\",\n     \"11/look/0/30\",\n     \"11/send/0/12\",\n     \"11/send/0/30\",\n     \"11/say/0/12\",\n     \"11/say/0/30\",\n     \"11/read-evaluations/0/12\",\n     \"11/read-evaluations/0/30\",\n     \"11/check-inputs/0/12\",\n     \"11/check-inputs/0/30\"\n    ],\n    \"at_most\": 2\n   },\n   {\n    \"event\": \"kill\",\n    \"on\": [\n     \"6/append/0\",\n     \"6/say/0\",\n     \"7/look/0\",\n     \"7/send/0\",\n     \"7/write-outcome/0\",\n     \"7/say/0\",\n     \"7/write-decision/0\",\n     \"8/look/0\",\n     \"8/send/0\",\n     \"8/write-outcome/0\",\n     \"8/say/0\",\n     \"8/write-decision/0\",\n     \"9/append/0\",\n     \"9/say/0\",\n     \"10/look/0\",\n     \"10/send/0\",\n     \"10/write-outcome/0\",\n     \"10/say/0\",\n     \"10/write-decision/0\",\n     \"11/look/0\",\n     \"11/send/0\",\n     \"11/write-outcome/0\",\n     \"11/say/0\",\n     \"11/write-decision/0\"\n    ],\n    \"at_most\": 1\n   },\n   {\n    \"event\": \"clock\",\n    \"on\": [\n     \"-60\",\n     \"30\",\n     \"60\",\n     \"200\"\n    ],\n    \"at_most\": 1\n   }\n  ],\n  \"ticks\": {\n   \"from\": 1,\n   \"to\": 321,\n   \"step\": 40\n  },\n  \"at_most\": 2,\n  \"sample\": {\n   \"schedules\": 1000,\n   \"seed\": 8\n  }\n },\n \"target\": \"invariants\",\n \"keep\": 0,\n \"description\": \"The gateway goes on with the evidence it has, and reads it again after 50 ticks. What counts changes before, between and after; and it is killed, held, or started again.\"\n}\n"
+    },
+    "target": "invariants",
+    "order": "the first axis outermost, then each later axis, then the schedules with fewer events first, the seeds innermost (ADR-0066)"
+  },
+  "identity_sha256": "a082f2518b50f5cb05bd26ed6ac18c0fa2a4554d57e77cf3229fa0fa397100b4",
+  "results": {
+    "runs": {
+      "expected": 2000,
+      "completed": 2000,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "target": "invariants",
+      "found": 0,
+      "invariant_violation_runs": 0,
+      "combinations": 235711,
+      "schedules": 1000,
+      "skipped_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "intelos-gateway-fails-late-runs.csv",
+        "kind": "exploration-runs-table",
+        "sha256": "3a7749fd414bc671ac3145d576129de4eecf35280203d872e05f1a5882da495d",
+        "rows": 2000
+      },
+      {
+        "path": "intelos-gateway-fails-late-cells.csv",
+        "kind": "exploration-cells-table",
+        "sha256": "cbccb975c56a44891d51d137282295ae5c40d035cbd160b96b3755f594ba0779",
+        "rows": 2
+      },
+      {
+        "path": "intelos-gateway-fails-late-coverage.csv",
+        "kind": "exploration-coverage-table",
+        "sha256": "17da15f098c55e5573b52a651f177ec1d7ec8acf322d5ec57a08b3d70f1f2be2",
+        "rows": 49
+      },
+      {
+        "path": "intelos-gateway-fails-late-skipped.csv",
+        "kind": "exploration-skipped-table",
+        "sha256": "d2c79d93bf8f0035e8bfff8593ace07bea3844fc410c8e50e66c73fa51f25e32",
+        "rows": 0
+      }
+    ]
+  },
+  "results_sha256": "7cb4a1c5a6c53556e927f2af044ead83c3f9b9576c3fc1edf21d81bb76901797",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "c328dfb013ffe0c635534b6179f723690d2a04b4",
+    "tree": "dirty",
+    "sources": "9ba593b9c6e4a27e612158d21abe8782c329ce14ba6157a242aeefdd053ca3f4",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "intelos-gateway-fails-late-runs.csv",
+      "bytes": 354790,
+      "sha256": "b0bcec654c8b5f3026910d83a8a41108b4a59c119ddce357abd342b9d2717fdd"
+    },
+    {
+      "path": "intelos-gateway-fails-late-cells.csv",
+      "bytes": 373,
+      "sha256": "f61a4cbe7f20804388a37b8e75aed63ac82fbabbc77e9278ca7566daad0aa614"
+    },
+    {
+      "path": "intelos-gateway-fails-late-coverage.csv",
+      "bytes": 2420,
+      "sha256": "e5c712f1e4627943a4311f84c3104a7577ec1ae2cc169d68109d659a25075fd9"
+    },
+    {
+      "path": "intelos-gateway-fails-late-skipped.csv",
+      "bytes": 234,
+      "sha256": "8741fc6b0c284e73e9cad2079dcf45c7b8aa9e225ca22ef1fefc7b0a5f13f1ac"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "adfa7db90bbe5fccd31997044e1d519596ae19b15ec38d6e179b5cc5d34ed684",
+    "execution_sha256": "988cd01a684c0fe132dcd1455d16e42ee63564941e621e80716ec682ae0fb903",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

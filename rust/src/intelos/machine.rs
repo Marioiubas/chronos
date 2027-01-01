@@ -3,7 +3,7 @@
 
 use super::ledger::{
     Appended, Deployed, Detail, Ledger, Record, APPROVAL, CODEPROOF, DECISION, DEPLOYMENT,
-    EVALUATION, INTELOS, OUTCOME, REPORT, TRAINING,
+    EVALUATION, INTELOS, NEURALSURGEON, OUTCOME, REPORT, TRAINING,
 };
 use super::posture::{
     count, deployable, gate, latest, other_weights, route, Counted, Evidence, Inputs,
@@ -15,7 +15,7 @@ use super::{
 };
 use crate::error::{state, Result};
 use crate::network::{Message, NodeBehavior, NodeContext};
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 type Context<'a, 'b> = &'a mut NodeContext<'b, Control>;
 
@@ -149,6 +149,8 @@ pub struct Machine {
     gateway: Option<Gateway>,
     /// `write_lock` of the control API, and the gateway's lock on its ledger.
     changing: Option<u64>,
+    /// The commands that wait for the first, in the order in which they came.
+    queue: VecDeque<u64>,
     reading: Option<u64>,
 }
 
@@ -176,6 +178,7 @@ impl Machine {
             deployed: BTreeMap::new(),
             gateway: None,
             changing: None,
+            queue: VecDeque::new(),
             reading: None,
         }
     }
@@ -219,6 +222,14 @@ impl Machine {
         let mut task = Task::new(line, first);
         if first == Step::Say {
             task.answer = Answer::Unreachable;
+        }
+        if let Command::Rollback {
+            saw, names: true, ..
+        } = task.line
+        {
+            if self.version.repaired() && self.version.reviewed() {
+                task.undo = Some(self.named(saw));
+            }
         }
         self.tasks.insert(command, task);
         self.arm(context, command)
@@ -309,6 +320,7 @@ impl Machine {
         }
         if api {
             self.changing = None;
+            self.queue.clear();
         }
         if gateway {
             self.gateway = None;
@@ -348,10 +360,21 @@ impl Machine {
             task.came = None;
             return Ok(Then::Wait);
         }
-        if (reads && !self.readable()) || (step == Step::Open && !self.writable()) {
+        // Each evaluation is fetched once more, by its number. A gate needs none.
+        let fetches = self.version.reviewed()
+            && step == Step::CheckInputs
+            && !matches!(task.line, Command::Gate { .. })
+            && task.latest.iter().any(|r| r.kind == EVALUATION);
+        if ((reads || fetches) && !self.readable()) || (step == Step::Open && !self.writable()) {
             context.observe(Note::Failed { command, step });
             if !asks {
-                return Ok(task.says(Answer::Error));
+                let only_asks = self.version.reviewed()
+                    && task.line.deploys()
+                    && matches!(step, Step::ReadApproval | Step::ReadTraining);
+                return Ok(match only_asks {
+                    true => task.refuses(Reason::Ledger),
+                    false => task.says(Answer::Error),
+                });
             }
             self.reading = None;
             let gateway = self.running();
@@ -369,13 +392,21 @@ impl Machine {
             });
         }
         Ok(match step {
-            Step::Enter => match self.changing {
-                Some(_) => Then::Wait,
-                None => {
-                    self.changing = Some(command);
-                    Then::Go(Step::ReadConfig)
+            Step::Enter => {
+                let in_line = self.version.reviewed();
+                if in_line && !self.queue.contains(&command) {
+                    self.queue.push_back(command);
                 }
-            },
+                let first = !in_line || self.queue.front() == Some(&command);
+                match first && self.changing.is_none() {
+                    false => Then::Wait,
+                    true => {
+                        self.queue.pop_front();
+                        self.changing = Some(command);
+                        Then::Go(Step::ReadConfig)
+                    }
+                }
+            }
             Step::ReadConfig => {
                 task.config = self.config.clone();
                 context.observe(Note::Configured {
@@ -401,18 +432,21 @@ impl Machine {
                     _ => Then::Go(Step::Open),
                 }
             }
-            Step::Open => Then::Go(match task.line {
-                Command::Deploy { .. } | Command::Promote { .. } | Command::Rollback { .. }
-                    if self.version.has_step(Step::ReadNewest) =>
-                {
-                    Step::ReadNewest
+            Step::Open => {
+                if self.version.reviewed() && matches!(task.line, Command::Train { .. }) {
+                    self.append_finding(context, command, task, clock);
                 }
-                Command::Rollback { .. } => Step::ReadHistory,
-                Command::Gate { .. } => Step::ReadEvaluations,
-                Command::Train { .. } | Command::Ingest(_) => Step::Append,
-                Command::Read { .. } => Step::RunCheck,
-                _ => Step::ReadApproval,
-            }),
+                Then::Go(match task.line {
+                    ref line if line.deploys() && self.version.has_step(Step::ReadNewest) => {
+                        Step::ReadNewest
+                    }
+                    Command::Rollback { .. } => Step::ReadHistory,
+                    Command::Gate { .. } => Step::ReadEvaluations,
+                    Command::Train { .. } | Command::Ingest(_) => Step::Append,
+                    Command::Read { .. } => Step::RunCheck,
+                    _ => Step::ReadApproval,
+                })
+            }
             Step::ReadNewest => {
                 task.since = newest;
                 Then::Go(match task.line {
@@ -524,6 +558,12 @@ impl Machine {
         self.ledger.newest_of(INTELOS, &subject, TRAINING)
     }
 
+    /// The deployment of the command that an operator names. One that was never recorded has no number that could be in
+    /// force.
+    fn named(&self, saw: Option<u64>) -> u64 {
+        self.deployed.get(&saw.unwrap_or(0)).copied().unwrap_or(0)
+    }
+
     /// `rollback`, up to the model to go back to.
     fn read_history(&self, task: &mut Task) -> Then {
         let Command::Rollback {
@@ -546,10 +586,8 @@ impl Machine {
         };
         let (model, seq) = (deployed(current).model.clone(), current.seq);
         if self.version.repaired() {
-            // A deployment that was never recorded has no number that could be in force.
-            let named = || self.deployed.get(&saw.unwrap_or(0)).copied().unwrap_or(0);
             let undo = match names {
-                true => *task.undo.get_or_insert_with(named),
+                true => *task.undo.get_or_insert_with(|| self.named(saw)),
                 false => *task.undo.get_or_insert(seq),
             };
             if undo != seq {
@@ -718,6 +756,21 @@ impl Machine {
                 task.previous = None;
                 Then::Go(Step::Open)
             }
+        }
+    }
+
+    /// What NeuralSurgeon makes of a training run, as `neuralsurgeon::ingest_run` reads it. Each run is a subject of its
+    /// own, so a later one does not replace it.
+    fn append_finding(&mut self, context: Context<'_, '_>, command: u64, task: &Task, clock: i64) {
+        let found = Record {
+            source: NEURALSURGEON.into(),
+            subject: format!("run-{command}"),
+            detail: Detail::Evidence,
+            ..self.record(command, task, clock.div_euclid(SECOND) * SECOND)
+        };
+        if let Appended::New(record) = self.ledger.append(found) {
+            let record = *record;
+            context.observe(Note::Appended { command, record });
         }
     }
 

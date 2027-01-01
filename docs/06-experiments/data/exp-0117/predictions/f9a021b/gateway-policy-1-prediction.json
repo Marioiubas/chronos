@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "gateway-policy-1",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "gateway-policy-1.json",
-    "sha256": "884c0cd6b8464b9ee8154dbdc324072e76f1fc2d9ba74c375dc8721cee6928a9"
+    "sha256": "e63fed634459f6288b7e56927d22a11a032236a2ebc1e299bfa8f25d16b5451a"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:serving 7:served:a 8:served:a 9:recorded 10:served:a 11:bad-request x=a",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:serving 7:served:a 8:served:a 9:killed 10:served:a 11:bad-request x=a",
       "runs": 10
     }
   ],

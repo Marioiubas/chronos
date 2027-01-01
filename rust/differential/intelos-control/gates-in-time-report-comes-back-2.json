@@ -1,11 +1,11 @@
 {
   "schema": "chronos-scenario/1",
   "name": "gates-in-time-report-comes-back-2",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "scenario": "gates-in-time-report-comes-back-2",
   "seed": 1,
   "conditions": {"jitter": 0, "loss": 0},
-  "cluster": {"models":[{"name":"a"},{"name":"b"}],"max_age":100},
+  "cluster": {"models":[{"name":"a"},{"name":"b"}],"max_age":60},
   "horizon": 2000,
   "workload": [
     {"at":1,"node":"n1","approve":{}},
@@ -19,8 +19,8 @@
     {"at":161,"node":"n1","gate":{}}
   ],
   "faults": [
-    {"at":165,"kind":"clock","by":-300},
-    {"at":15,"kind":"pause","command":3,"before":"read-evaluations","number":0,"ticks":65}
+    {"at":37,"kind":"clock","by":300},
+    {"at":25,"kind":"pause","command":3,"before":"read-evaluations","number":0,"ticks":65}
   ],
-  "description": "Not among the 4450 different earlier runs that were kept. Generated from the space intelos-gates-in-time-report-comes-back: age-100 report-comes-back, events clock:-300@165 pause:3/read-evaluations/0/65@15. Taken for this: a report with fail before the look of gate, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w7 (T4) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-gates-in-time-report-comes-back: age-60 report-comes-back, events clock:300@37 pause:3/read-evaluations/0/65@25. Taken for this: a report with fail before the look of gate, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w7 (T4) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

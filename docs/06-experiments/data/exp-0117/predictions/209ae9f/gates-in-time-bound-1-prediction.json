@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "gates-in-time-bound-1",
-  "model": "intelos-control-209ae9f+m2",
+  "model": "intelos-control-209ae9f+m3",
   "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "gates-in-time-bound-1.json",
-    "sha256": "06c1a3f126e4fd01f3f36c031e9fdca80363dd463f8d0fad16a086f49895cb5a"
+    "sha256": "555aed93c21cfedd35fa072222a4e8aa622fbedd4f60d0e297774f019daca1b6"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:error 3:recorded 4:pass 6:error 7:recorded 8:pass 9:pass",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:inconclusive 6:inconclusive 7:recorded 8:inconclusive 9:pass",
       "runs": 10
     }
   ],
@@ -175,8 +175,8 @@
     },
     {
       "name": "records",
-      "min": 3,
-      "max": 3
+      "min": 4,
+      "max": 4
     },
     {
       "name": "deployments_recorded",

@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "rules-promote-after-new-data-2",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "rules-promote-after-new-data-2.json",
-    "sha256": "4b19606fab3cfe9ed622ea38e6ecbc749f928710049924443290c504ff8dab39"
+    "sha256": "ec37ae5c07226112d436bb998e311b2f07ad01e1cc2b55218fbceab113e30010"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:refused:evaluation 6:recorded 7:refused:not-deployed 8:recorded 9:refused:not-deployed 10:pass",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:refused:evaluation 6:killed 7:refused:not-deployed 8:recorded 9:refused:not-deployed 10:pass",
       "runs": 10
     }
   ],

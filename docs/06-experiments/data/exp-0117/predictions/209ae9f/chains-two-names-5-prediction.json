@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "chains-two-names-5",
-  "model": "intelos-control-209ae9f+m2",
+  "model": "intelos-control-209ae9f+m3",
   "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "chains-two-names-5.json",
-    "sha256": "bb2468ba19d8579dbe207c9a847a40d4c1ca058a89cd1b73a226e684fba73f87"
+    "sha256": "6f092d49ad1671581fb4a85ffb7519fe1f938e050a769db27c8a0e86871383ee"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:recorded 8:killed 9:recorded 10:recorded x=a y=a",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:recorded 8:recorded 9:refused:nothing-earlier 10:recorded x=b y=a",
       "runs": 10
     }
   ],
@@ -81,9 +81,9 @@
     {
       "id": "w8-names-what-it-replaced",
       "kind": "hypothesis",
-      "predicted": "fails",
-      "pass": 0,
-      "fail": 10,
+      "predicted": "holds",
+      "pass": 10,
+      "fail": 0,
       "not_exercised": 0
     },
     {
@@ -185,8 +185,8 @@
     },
     {
       "name": "commands_refused",
-      "min": 0,
-      "max": 0
+      "min": 1,
+      "max": 1
     },
     {
       "name": "decisions_made_again",

@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "chains-from-the-api-4",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "chains-from-the-api-4.json",
-    "sha256": "6a33960f2853f1ba8c0e78b39efae01936a46e5319ec7e604ff86f557afaf5d0"
+    "sha256": "86cf93f149e66856b743c821722bd42bb8b82174ec69718a57cacbd8c97e12d4"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:refused:another-one 7:unchanged 8:recorded 9:recorded x=b",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:refused:nothing-earlier 7:unchanged 8:recorded 9:recorded x=b",
       "runs": 10
     }
   ],

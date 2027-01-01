@@ -1,7 +1,7 @@
 {
   "schema": "chronos-scenario/1",
   "name": "chains-d-p-d-r-r-1",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "scenario": "chains-d-p-d-r-r-1",
   "seed": 1,
   "conditions": {"jitter": 0, "loss": 0},
@@ -18,8 +18,8 @@
     {"at":141,"node":"n1","rollback":{"saw":7,"names":true}}
   ],
   "faults": [
-    {"at":1,"kind":"kill","command":5,"before":"open","number":0},
-    {"at":1,"kind":"pause","command":4,"before":"say","number":0,"ticks":25}
+    {"at":1,"kind":"pause","command":4,"before":"append","number":0,"ticks":70},
+    {"at":1,"kind":"pause","command":8,"before":"read-newest","number":0,"ticks":70}
   ],
-  "description": "Not among the 4450 different earlier runs that were kept. Generated from the space intelos-chains-d-p-d-r-r: two d-p-d-r-r, events kill:5/open/0@1 pause:4/say/0/25@1. Taken for this: killed before open of promote, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-chains-d-p-d-r-r: two d-p-d-r-r, events pause:4/append/0/70@1 pause:8/read-newest/0/70@1. Taken for this: deploy looks 2 times and answers unchanged, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at f9a021b. Known is only that, and not that the other checks hold here."
 }

@@ -1,7 +1,7 @@
 {
   "schema": "chronos-scenario/1",
   "name": "ledger-requests-1",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "scenario": "ledger-requests-1",
   "seed": 1,
   "conditions": {"jitter": 0, "loss": 0},
@@ -23,8 +23,8 @@
     {"at":540,"node":"n1","ask":{"model":"x"}}
   ],
   "faults": [
-    {"at":152,"kind":"unreadable"},
-    {"at":112,"kind":"unwritable","until":132}
+    {"at":344,"kind":"unreadable","until":364},
+    {"at":408,"kind":"unreadable"}
   ],
-  "description": "Not among the 4450 different earlier runs that were kept. Generated from the space intelos-ledger-requests: requests, events unreadable@152+stays unwritable@112+20. Taken for this: a model may answer on evidence of 9 missed refreshes, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w5 (T2 and T3), w12 (T2), w14 (T2 and T3) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-ledger-requests: requests, events unreadable@344+20 unreadable@408+stays. Taken for this: w12 is fail at 209ae9f and pass at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w5 (T2 or T3, T3), w12 (T2), w14 (T2 or T3, T3) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

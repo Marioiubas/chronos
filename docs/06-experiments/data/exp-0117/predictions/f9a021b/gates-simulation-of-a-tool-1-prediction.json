@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "gates-simulation-of-a-tool-1",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "gates-simulation-of-a-tool-1.json",
-    "sha256": "e907f638c9cb7ba94d438eeef64617d7b26ba7b1cb55fc51fffc9bd8c1b356be"
+    "sha256": "809629951520cd9a3bd8c5145765bb171f07c628928d320073a48acf838ea0e1"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:pass 5:recorded 6:pass 7:killed",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:pass 5:recorded 6:pass 7:pass",
       "runs": 10
     }
   ],
@@ -89,10 +89,10 @@
     {
       "id": "w9-simulation-stays-apart",
       "kind": "invariant",
-      "predicted": "not_exercised",
-      "pass": 0,
+      "predicted": "holds",
+      "pass": 10,
       "fail": 0,
-      "not_exercised": 10
+      "not_exercised": 0
     },
     {
       "id": "w10-recorded-stays-recorded",

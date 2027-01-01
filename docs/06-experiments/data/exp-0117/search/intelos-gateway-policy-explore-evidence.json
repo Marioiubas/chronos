@@ -1,0 +1,105 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "explore",
+  "experiment": "intelos-gateway-policy",
+  "identity": {
+    "command": "explore",
+    "space_file": {
+      "file": "intelos-gateway-policy.json",
+      "bytes": 4309,
+      "sha256": "1a343c1e6c51f9eda8c89020ae2c95fef72ed4fcc49e3918693f613b3b5f7918",
+      "text": "{\n \"schema\": \"chronos-space/2\",\n \"name\": \"intelos-gateway-policy\",\n \"base\": {\n  \"model\": \"intelos-control-f9a021b+m3\",\n  \"scenario\": \"generated\",\n  \"conditions\": {\n   \"jitter\": 0,\n   \"loss\": 0\n  },\n  \"horizon\": 2000,\n  \"cluster\": {\n   \"models\": [\n    {\n     \"name\": \"a\"\n    },\n    {\n     \"name\": \"b\"\n    }\n   ]\n  },\n  \"workload\": [\n   {\n    \"at\": 1,\n    \"node\": \"n1\",\n    \"approve\": {}\n   }\n  ]\n },\n \"seeds\": {\n  \"from\": 1,\n  \"to\": 1\n },\n \"axes\": [\n  {\n   \"name\": \"cluster\",\n   \"path\": \"cluster\",\n   \"labels\": [\n    \"no-age\",\n    \"age-250\"\n   ],\n   \"values\": [\n    {\n     \"models\": [\n      {\n       \"name\": \"a\"\n      },\n      {\n       \"name\": \"b\"\n      }\n     ]\n    },\n    {\n     \"models\": [\n      {\n       \"name\": \"a\"\n      },\n      {\n       \"name\": \"b\"\n      }\n     ],\n     \"max_age\": 250\n    }\n   ]\n  },\n  {\n   \"name\": \"commands\",\n   \"path\": \"workload\",\n   \"labels\": [\n    \"policy\"\n   ],\n   \"values\": [\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"approve\": {}\n     },\n     {\n      \"at\": 21,\n      \"node\": \"n1\",\n      \"evaluate\": {\n       \"model\": \"a\",\n       \"result\": \"pass\"\n      }\n     },\n     {\n      \"at\": 41,\n      \"node\": \"n1\",\n      \"evaluate\": {\n       \"model\": \"b\",\n       \"result\": \"pass\"\n      }\n     },\n     {\n      \"at\": 61,\n      \"node\": \"n1\",\n      \"deploy\": {\n       \"model\": \"a\"\n      }\n     },\n     {\n      \"at\": 81,\n      \"node\": \"n1\",\n      \"serve\": {}\n     },\n     {\n      \"at\": 120,\n      \"node\": \"n1\",\n      \"edit\": {\n       \"models\": [\n        {\n         \"name\": \"a\"\n        },\n        {\n         \"name\": \"b\"\n        },\n        {\n         \"name\": \"c\"\n        }\n       ]\n      }\n     },\n     {\n      \"at\": 133,\n      \"node\": \"n1\",\n      \"ask\": {\n       \"model\": \"x\"\n      }\n     },\n     {\n      \"at\": 190,\n      \"node\": \"n1\",\n      \"ask\": {\n       \"model\": \"x\"\n      }\n     },\n     {\n      \"at\": 215,\n      \"node\": \"n1\",\n      \"approve\": {}\n     },\n     {\n      \"at\": 250,\n      \"node\": \"n1\",\n      \"ask\": {\n       \"model\": \"x\"\n      }\n     },\n     {\n      \"at\": 310,\n      \"node\": \"n1\",\n      \"ask\": {\n       \"model\": \"c\",\n       \"task\": true\n      }\n     }\n    ]\n   ]\n  }\n ],\n \"generate\": {\n  \"events\": [\n   {\n    \"event\": \"pause\",\n    \"on\": [\n     \"7/look/0/12\",\n     \"7/look/0/30\",\n     \"7/send/0/12\",\n     \"7/send/0/30\",\n     \"7/say/0/12\",\n     \"7/say/0/30\",\n     \"7/read-evaluations/0/12\",\n     \"7/read-evaluations/0/30\",\n     \"7/check-inputs/0/12\",\n     \"7/check-inputs/0/30\",\n     \"8/look/0/12\",\n     \"8/look/0/30\",\n     \"8/send/0/12\",\n     \"8/send/0/30\",\n     \"8/say/0/12\",\n     \"8/say/0/30\",\n     \"8/read-evaluations/0/12\",\n     \"8/read-evaluations/0/30\",\n     \"8/check-inputs/0/12\",\n     \"8/check-inputs/0/30\",\n     \"9/open/0/12\",\n     \"9/open/0/30\",\n     \"9/append/0/12\",\n     \"9/append/0/30\",\n     \"9/say/0/12\",\n     \"9/say/0/30\",\n     \"10/look/0/12\",\n     \"10/look/0/30\",\n     \"10/send/0/12\",\n     \"10/send/0/30\",\n     \"10/say/0/12\",\n     \"10/say/0/30\",\n     \"10/read-evaluations/0/12\",\n     \"10/read-evaluations/0/30\",\n     \"10/check-inputs/0/12\",\n     \"10/check-inputs/0/30\",\n     \"11/look/0/12\",\n     \"11/look/0/30\",\n     \"11/send/0/12\",\n     \"11/send/0/30\",\n     \"11/say/0/12\",\n     \"11/say/0/30\",\n     \"11/read-evaluations/0/12\",\n     \"11/read-evaluations/0/30\",\n     \"11/check-inputs/0/12\",\n     \"11/check-inputs/0/30\"\n    ],\n    \"at_most\": 2\n   },\n   {\n    \"event\": \"kill\",\n    \"on\": [\n     \"7/look/0\",\n     \"7/send/0\",\n     \"7/write-outcome/0\",\n     \"7/say/0\",\n     \"7/write-decision/0\",\n     \"8/look/0\",\n     \"8/send/0\",\n     \"8/write-outcome/0\",\n     \"8/say/0\",\n     \"8/write-decision/0\",\n     \"9/append/0\",\n     \"9/say/0\",\n     \"10/look/0\",\n     \"10/send/0\",\n     \"10/write-outcome/0\",\n     \"10/say/0\",\n     \"10/write-decision/0\",\n     \"11/look/0\",\n     \"11/send/0\",\n     \"11/write-outcome/0\",\n     \"11/say/0\",\n     \"11/write-decision/0\"\n    ],\n    \"at_most\": 1\n   },\n   {\n    \"event\": \"clock\",\n    \"on\": [\n     \"-60\",\n     \"30\",\n     \"60\",\n     \"200\"\n    ],\n    \"at_most\": 1\n   }\n  ],\n  \"ticks\": {\n   \"from\": 1,\n   \"to\": 321,\n   \"step\": 40\n  },\n  \"at_most\": 2,\n  \"sample\": {\n   \"schedules\": 1000,\n   \"seed\": 8\n  }\n },\n \"target\": \"invariants\",\n \"keep\": 0,\n \"description\": \"The gateway goes on with the evidence it has, and reads it again after 50 ticks. What counts changes before, between and after; and it is killed, held, or started again.\"\n}\n"
+    },
+    "target": "invariants",
+    "order": "the first axis outermost, then each later axis, then the schedules with fewer events first, the seeds innermost (ADR-0066)"
+  },
+  "identity_sha256": "fbe3841615738517d1dbcd079337e5c06a66f9f6938f8e1e766d05d05096fb51",
+  "results": {
+    "runs": {
+      "expected": 2000,
+      "completed": 2000,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "target": "invariants",
+      "found": 0,
+      "invariant_violation_runs": 0,
+      "combinations": 190144,
+      "schedules": 1000,
+      "skipped_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "intelos-gateway-policy-runs.csv",
+        "kind": "exploration-runs-table",
+        "sha256": "75cae16a71d517a1425abafa02e14c5854ff5f687f354afbd6c9b6d1baf673e9",
+        "rows": 2000
+      },
+      {
+        "path": "intelos-gateway-policy-cells.csv",
+        "kind": "exploration-cells-table",
+        "sha256": "f1d6b5d7eeb2355525ba7d2769095c11164c1a7d5a3e8cc474a3ca6a05ff53b4",
+        "rows": 2
+      },
+      {
+        "path": "intelos-gateway-policy-coverage.csv",
+        "kind": "exploration-coverage-table",
+        "sha256": "5949fb3c973969b903e2d4fddced7894c0cb12e8cad24423bb1444690c24fddc",
+        "rows": 45
+      },
+      {
+        "path": "intelos-gateway-policy-skipped.csv",
+        "kind": "exploration-skipped-table",
+        "sha256": "d2c79d93bf8f0035e8bfff8593ace07bea3844fc410c8e50e66c73fa51f25e32",
+        "rows": 0
+      }
+    ]
+  },
+  "results_sha256": "b76c869facb2f5d1e653ce1130b373639a535a4e8e846e07de8b82da6a2b5039",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "c328dfb013ffe0c635534b6179f723690d2a04b4",
+    "tree": "dirty",
+    "sources": "9ba593b9c6e4a27e612158d21abe8782c329ce14ba6157a242aeefdd053ca3f4",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "intelos-gateway-policy-runs.csv",
+      "bytes": 339808,
+      "sha256": "e536ea4eb9d6dc5dcfbd3c7bf42e4d8fcb95bb9f14d0229202041caa5c43c265"
+    },
+    {
+      "path": "intelos-gateway-policy-cells.csv",
+      "bytes": 361,
+      "sha256": "c3b418d076267916b0c43bca54ec51f0a84ac2fc48d0e6801f547027c923635b"
+    },
+    {
+      "path": "intelos-gateway-policy-coverage.csv",
+      "bytes": 2232,
+      "sha256": "d71606327bf8c65cf4b1be8059f4df388a5c22fc7dd02b78da820b0377a78169"
+    },
+    {
+      "path": "intelos-gateway-policy-skipped.csv",
+      "bytes": 230,
+      "sha256": "5a2d53dce023a5a2121966c58011a3c25f910b12e9c765016f37a24ae145aacc"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "adfa7db90bbe5fccd31997044e1d519596ae19b15ec38d6e179b5cc5d34ed684",
+    "execution_sha256": "ae36f04f6b78c79fa1e6827cf9702c0d585eaf27704a8ee616ef2e8c7226032c",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

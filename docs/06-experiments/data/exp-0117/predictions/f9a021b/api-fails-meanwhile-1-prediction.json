@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "api-fails-meanwhile-1",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "api-fails-meanwhile-1.json",
-    "sha256": "09642c4deff09d3ccecc4437d6739d4988e1f60961ba718d21b0e35f4ef06f58"
+    "sha256": "5ea9144f4bf5ce033ecf6da389d98a5546bf089b3850ed145d8ad14103d79efe"
   },
   "sweep": {
     "seed_from": 1,

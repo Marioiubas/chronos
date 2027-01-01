@@ -1,7 +1,7 @@
 {
   "schema": "chronos-scenario/1",
   "name": "moments-commands-5",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "scenario": "moments-commands-5",
   "seed": 1,
   "conditions": {"jitter": 0, "loss": 0},
@@ -18,8 +18,8 @@
     {"at":141,"node":"n1","gate":{}}
   ],
   "faults": [
-    {"at":37,"kind":"unreadable","until":41},
-    {"at":106,"kind":"unreadable","until":110}
+    {"at":128,"kind":"unreadable","until":129},
+    {"at":144,"kind":"unreadable","until":148}
   ],
-  "description": "Not among the 4450 different earlier runs that were kept. Generated from the space intelos-moments-commands: commands, events unreadable@37+4 unreadable@106+4. Taken for this: unreadable at read-approval of rollback, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-moments-commands: commands, events unreadable@128+1 unreadable@144+4. Taken for this: unreadable at read-evaluations of gate, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

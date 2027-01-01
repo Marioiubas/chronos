@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "ledger-then-another-is-deployed-3",
-  "model": "intelos-control-209ae9f+m2",
+  "model": "intelos-control-209ae9f+m3",
   "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "ledger-then-another-is-deployed-3.json",
-    "sha256": "d575bb4d5b5ab5d9ece577a6da6a1326ad0ea358b787b9b0f62ab4d323f700c3"
+    "sha256": "e3aff7371efe16c660300815806edce83cd191035db066d42b403f20a70bec37"
   },
   "sweep": {
     "seed_from": 1,
@@ -113,10 +113,10 @@
     {
       "id": "w12-no-request-on-lost-evidence",
       "kind": "hypothesis",
-      "predicted": "fails",
+      "predicted": "not_exercised",
       "pass": 0,
-      "fail": 10,
-      "not_exercised": 0
+      "fail": 0,
+      "not_exercised": 10
     },
     {
       "id": "w13-refused-is-recorded",
@@ -175,8 +175,8 @@
     },
     {
       "name": "records",
-      "min": 8,
-      "max": 8
+      "min": 10,
+      "max": 10
     },
     {
       "name": "deployments_recorded",

@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "rules-waiver-of-an-old-run-17",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "rules-waiver-of-an-old-run-17.json",
-    "sha256": "015ac84f286f48b8256d9a69727ad4471e82241b821b579f9df0820864c4776d"
+    "sha256": "4c9958814ff1dcbcf662c05dc1748bc70fc91f76c43300bcd059331df8618751"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded:fail 5:refused:training 6:recorded 7:recorded 8:refused:nothing-earlier 9:unchanged 10:recorded:fail 11:killed x=a",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded:fail 5:recorded 6:recorded 7:recorded 8:recorded 9:recorded 10:recorded:fail 11:refused:training x=a",
       "runs": 10
     }
   ],
@@ -33,10 +33,10 @@
     {
       "id": "w2-every-way-has-the-same-rules",
       "kind": "invariant",
-      "predicted": "not_exercised",
-      "pass": 0,
+      "predicted": "holds",
+      "pass": 10,
       "fail": 0,
-      "not_exercised": 10
+      "not_exercised": 0
     },
     {
       "id": "w3-approved-policy",
@@ -145,18 +145,18 @@
     {
       "id": "w16-compared-with-what-runs",
       "kind": "invariant",
-      "predicted": "not_exercised",
-      "pass": 0,
+      "predicted": "holds",
+      "pass": 10,
       "fail": 0,
-      "not_exercised": 10
+      "not_exercised": 0
     },
     {
       "id": "w17-undoes-the-one-it-names",
       "kind": "invariant",
-      "predicted": "not_exercised",
-      "pass": 0,
+      "predicted": "holds",
+      "pass": 10,
       "fail": 0,
-      "not_exercised": 10
+      "not_exercised": 0
     },
     {
       "id": "w18-undoes-what-was-seen",
@@ -175,23 +175,23 @@
     },
     {
       "name": "records",
-      "min": 7,
-      "max": 7
+      "min": 10,
+      "max": 10
     },
     {
       "name": "deployments_recorded",
+      "min": 4,
+      "max": 4
+    },
+    {
+      "name": "commands_refused",
       "min": 1,
       "max": 1
     },
     {
-      "name": "commands_refused",
-      "min": 2,
-      "max": 2
-    },
-    {
       "name": "decisions_made_again",
-      "min": 0,
-      "max": 0
+      "min": 1,
+      "max": 1
     },
     {
       "name": "requests_sent",

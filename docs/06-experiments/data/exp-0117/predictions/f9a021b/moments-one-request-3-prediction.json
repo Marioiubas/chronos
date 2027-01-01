@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "moments-one-request-3",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "moments-one-request-3.json",
-    "sha256": "0ed7b07462a591fde1fb84c1453e82d1ffbe6a6fd805f7d6b5038db9b8915b38"
+    "sha256": "73d1ec3bcf9017f526c0f39e3bde8d0b0fec09b945a31a95a7d6558b71e012fc"
   },
   "sweep": {
     "seed_from": 1,

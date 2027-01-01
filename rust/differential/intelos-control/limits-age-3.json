@@ -1,7 +1,7 @@
 {
   "schema": "chronos-scenario/1",
   "name": "limits-age-3",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "scenario": "limits-age-3",
   "seed": 1,
   "conditions": {"jitter": 0, "loss": 0},
@@ -19,5 +19,5 @@
   "faults": [
     {"at":78,"kind":"clock","by":34}
   ],
-  "description": "Not among the 4450 different earlier runs that were kept. Generated from the space intelos-limits-age: age-100 age, events clock:34@78. Taken for this: an evaluation is as old as it may be, and -1 ticks more, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w1 (gap) at 209ae9f; w1 (gap) at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-limits-age: age-100 age, events clock:34@78. Taken for this: an evaluation is as old as it may be, and -1 ticks more, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w1 (gap) at 209ae9f; w1 (gap) at f9a021b. Known is only that, and not that the other checks hold here."
 }

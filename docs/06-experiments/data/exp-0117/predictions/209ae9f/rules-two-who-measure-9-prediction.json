@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "rules-two-who-measure-9",
-  "model": "intelos-control-209ae9f+m2",
+  "model": "intelos-control-209ae9f+m3",
   "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "rules-two-who-measure-9.json",
-    "sha256": "69ef9641ba2cc1d7fe3c4682050924fe384b0902c9c440e9b55eaf9f22fcd09b"
+    "sha256": "97ca3d1036d780be3254a9fb12b42570930411bda0fd0b68037099cd1866a587"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:refused:evaluation 5:pass 6:recorded 7:recorded 8:recorded:fail 9:refused:evaluation 10:recorded 11:recorded x=a y=a",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:refused:evaluation 5:fail 6:recorded 7:recorded 8:recorded:fail 9:recorded 10:recorded 11:refused:evaluation x=a y=a",
       "runs": 10
     }
   ],
@@ -25,9 +25,9 @@
     {
       "id": "w1-good-evaluation-when-recorded",
       "kind": "invariant",
-      "predicted": "fails",
-      "pass": 0,
-      "fail": 10,
+      "predicted": "holds",
+      "pass": 10,
+      "fail": 0,
       "not_exercised": 0
     },
     {

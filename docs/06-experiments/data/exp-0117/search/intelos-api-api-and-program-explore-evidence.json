@@ -1,0 +1,105 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "explore",
+  "experiment": "intelos-api-api-and-program",
+  "identity": {
+    "command": "explore",
+    "space_file": {
+      "file": "intelos-api-api-and-program.json",
+      "bytes": 3576,
+      "sha256": "3096c65ceb25fc7b9c7e6eb78980995f0b1806bcc41f458c9680b66cf035ffc1",
+      "text": "{\n \"schema\": \"chronos-space/2\",\n \"name\": \"intelos-api-api-and-program\",\n \"base\": {\n  \"model\": \"intelos-control-f9a021b+m3\",\n  \"scenario\": \"generated\",\n  \"conditions\": {\n   \"jitter\": 0,\n   \"loss\": 0\n  },\n  \"horizon\": 2000,\n  \"cluster\": {\n   \"models\": [\n    {\n     \"name\": \"a\"\n    },\n    {\n     \"name\": \"b\"\n    }\n   ]\n  },\n  \"workload\": [\n   {\n    \"at\": 1,\n    \"node\": \"n1\",\n    \"approve\": {}\n   }\n  ]\n },\n \"seeds\": {\n  \"from\": 1,\n  \"to\": 1\n },\n \"axes\": [\n  {\n   \"name\": \"commands\",\n   \"path\": \"workload\",\n   \"labels\": [\n    \"api-and-program\"\n   ],\n   \"values\": [\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"approve\": {}\n     },\n     {\n      \"at\": 21,\n      \"node\": \"n1\",\n      \"evaluate\": {\n       \"model\": \"a\",\n       \"result\": \"pass\"\n      }\n     },\n     {\n      \"at\": 41,\n      \"node\": \"n1\",\n      \"evaluate\": {\n       \"model\": \"b\",\n       \"result\": \"pass\"\n      }\n     },\n     {\n      \"at\": 61,\n      \"node\": \"n1\",\n      \"deploy\": {\n       \"model\": \"b\"\n      }\n     },\n     {\n      \"at\": 91,\n      \"node\": \"n1\",\n      \"deploy\": {\n       \"model\": \"a\",\n       \"via\": \"api\"\n      }\n     },\n     {\n      \"at\": 92,\n      \"node\": \"n1\",\n      \"deploy\": {\n       \"model\": \"a\"\n      }\n     },\n     {\n      \"at\": 93,\n      \"node\": \"n1\",\n      \"deploy\": {\n       \"model\": \"b\",\n       \"alias\": \"y\",\n       \"via\": \"api\"\n      }\n     }\n    ]\n   ]\n  }\n ],\n \"generate\": {\n  \"events\": [\n   {\n    \"event\": \"pause\",\n    \"on\": [\n     \"5/enter/0/8\",\n     \"5/enter/0/30\",\n     \"5/enter/0/60\",\n     \"5/read-newest/0/8\",\n     \"5/read-newest/0/30\",\n     \"5/read-newest/0/60\",\n     \"5/read-approval/0/8\",\n     \"5/read-approval/0/30\",\n     \"5/read-approval/0/60\",\n     \"5/read-evaluations/0/8\",\n     \"5/read-evaluations/0/30\",\n     \"5/read-evaluations/0/60\",\n     \"5/check-inputs/0/8\",\n     \"5/check-inputs/0/30\",\n     \"5/check-inputs/0/60\",\n     \"5/append/0/8\",\n     \"5/append/0/30\",\n     \"5/append/0/60\",\n     \"5/say/0/8\",\n     \"5/say/0/30\",\n     \"5/say/0/60\",\n     \"6/read-newest/0/8\",\n     \"6/read-newest/0/30\",\n     \"6/read-newest/0/60\",\n     \"6/read-approval/0/8\",\n     \"6/read-approval/0/30\",\n     \"6/read-approval/0/60\",\n     \"6/read-evaluations/0/8\",\n     \"6/read-evaluations/0/30\",\n     \"6/read-evaluations/0/60\",\n     \"6/check-inputs/0/8\",\n     \"6/check-inputs/0/30\",\n     \"6/check-inputs/0/60\",\n     \"6/append/0/8\",\n     \"6/append/0/30\",\n     \"6/append/0/60\",\n     \"6/say/0/8\",\n     \"6/say/0/30\",\n     \"6/say/0/60\",\n     \"7/enter/0/8\",\n     \"7/enter/0/30\",\n     \"7/enter/0/60\",\n     \"7/read-newest/0/8\",\n     \"7/read-newest/0/30\",\n     \"7/read-newest/0/60\",\n     \"7/read-approval/0/8\",\n     \"7/read-approval/0/30\",\n     \"7/read-approval/0/60\",\n     \"7/read-evaluations/0/8\",\n     \"7/read-evaluations/0/30\",\n     \"7/read-evaluations/0/60\",\n     \"7/check-inputs/0/8\",\n     \"7/check-inputs/0/30\",\n     \"7/check-inputs/0/60\",\n     \"7/append/0/8\",\n     \"7/append/0/30\",\n     \"7/append/0/60\",\n     \"7/say/0/8\",\n     \"7/say/0/30\",\n     \"7/say/0/60\"\n    ],\n    \"at_most\": 2\n   },\n   {\n    \"event\": \"kill\",\n    \"on\": [\n     \"5/enter/0\",\n     \"5/read-config/0\",\n     \"5/append/0\",\n     \"5/say/0\",\n     \"6/read-config/0\",\n     \"6/append/0\",\n     \"6/say/0\",\n     \"7/enter/0\",\n     \"7/read-config/0\",\n     \"7/append/0\",\n     \"7/say/0\"\n    ],\n    \"at_most\": 1\n   }\n  ],\n  \"ticks\": {\n   \"from\": 1,\n   \"to\": 1,\n   \"step\": 1\n  },\n  \"at_most\": 2,\n  \"sample\": {\n   \"schedules\": 2000,\n   \"seed\": 9\n  }\n },\n \"target\": \"invariants\",\n \"keep\": 0,\n \"description\": \"The control API gets several requests at once. It is held or killed in one of them, and another program changes the ledger beside it.\"\n}\n"
+    },
+    "target": "invariants",
+    "order": "the first axis outermost, then each later axis, then the schedules with fewer events first, the seeds innermost (ADR-0066)"
+  },
+  "identity_sha256": "239ed0795178449bd2e5b7bbd64fbc5c887483d228e062c985942c90a7d496b2",
+  "results": {
+    "runs": {
+      "expected": 2000,
+      "completed": 2000,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "target": "invariants",
+      "found": 0,
+      "invariant_violation_runs": 0,
+      "combinations": 2502,
+      "schedules": 2000,
+      "skipped_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "intelos-api-api-and-program-runs.csv",
+        "kind": "exploration-runs-table",
+        "sha256": "3cd687448a09403a9aaf77acc2082bfaa7f86ac7eee39bdf98a03a3f66d08185",
+        "rows": 2000
+      },
+      {
+        "path": "intelos-api-api-and-program-cells.csv",
+        "kind": "exploration-cells-table",
+        "sha256": "d813a90175bf505a63c62cab6d76f1cd0b18a9d360f112dcfcbc3155cd1d198f",
+        "rows": 1
+      },
+      {
+        "path": "intelos-api-api-and-program-coverage.csv",
+        "kind": "exploration-coverage-table",
+        "sha256": "2a39cb40da3a848cf493bb18f3ee1662ead1562d07882cf0e0a2a96547bc71c8",
+        "rows": 54
+      },
+      {
+        "path": "intelos-api-api-and-program-skipped.csv",
+        "kind": "exploration-skipped-table",
+        "sha256": "d2c79d93bf8f0035e8bfff8593ace07bea3844fc410c8e50e66c73fa51f25e32",
+        "rows": 0
+      }
+    ]
+  },
+  "results_sha256": "890c3fa4b40a4564b822839eed78e77ee1758556a9187798ffec8ec30d05b178",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "c328dfb013ffe0c635534b6179f723690d2a04b4",
+    "tree": "dirty",
+    "sources": "9ba593b9c6e4a27e612158d21abe8782c329ce14ba6157a242aeefdd053ca3f4",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "intelos-api-api-and-program-runs.csv",
+      "bytes": 354529,
+      "sha256": "30433fb86c95cc96bc24a19aef674392091951841e9e33db58c9508025da9ea2"
+    },
+    {
+      "path": "intelos-api-api-and-program-cells.csv",
+      "bytes": 330,
+      "sha256": "980627d23b2d0ce4625fd1f29d6775348fb808ea14ac667c0d60eebff19d1985"
+    },
+    {
+      "path": "intelos-api-api-and-program-coverage.csv",
+      "bytes": 2786,
+      "sha256": "3dab9311b575b35a0ffe85ba7feee555fbc0544fae4c7d65826724a7104deff9"
+    },
+    {
+      "path": "intelos-api-api-and-program-skipped.csv",
+      "bytes": 235,
+      "sha256": "6425b4041c6069cddaec15dfc256b039d9fdf7747117bdcdecef451c928067e8"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "adfa7db90bbe5fccd31997044e1d519596ae19b15ec38d6e179b5cc5d34ed684",
+    "execution_sha256": "dbaea4b34580eb0903c59cd51993bd7f6127d7c207c93f6548998091ade67e5d",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

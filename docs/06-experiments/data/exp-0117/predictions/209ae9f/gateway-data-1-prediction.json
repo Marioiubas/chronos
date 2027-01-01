@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "gateway-data-1",
-  "model": "intelos-control-209ae9f+m2",
+  "model": "intelos-control-209ae9f+m3",
   "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "gateway-data-1.json",
-    "sha256": "41dbe2492b71118bc6549ad569fb3350678fcd5d5d05ad69451f3d8e327a473d"
+    "sha256": "d0a413ea9f7f33d32fa85d28f12ef5695d7c95eeae1ca6a267ca96e3db7d8706"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:serving 7:served:a 8:denied 9:recorded 10:denied 11:served:a x=a",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:serving 7:served:a 8:denied 9:recorded 10:denied 11:killed x=a",
       "runs": 10
     }
   ],
@@ -175,8 +175,8 @@
     },
     {
       "name": "records",
-      "min": 9,
-      "max": 9
+      "min": 8,
+      "max": 8
     },
     {
       "name": "deployments_recorded",
@@ -195,8 +195,8 @@
     },
     {
       "name": "requests_sent",
-      "min": 2,
-      "max": 2
+      "min": 1,
+      "max": 1
     },
     {
       "name": "faults_in_the_file",

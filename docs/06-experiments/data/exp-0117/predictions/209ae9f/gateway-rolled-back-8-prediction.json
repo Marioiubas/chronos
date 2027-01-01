@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "gateway-rolled-back-8",
-  "model": "intelos-control-209ae9f+m2",
+  "model": "intelos-control-209ae9f+m3",
   "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "gateway-rolled-back-8.json",
-    "sha256": "22314c5347f36ee83a109a7ba826384038a09cf923dc25a5010beb13b0f39a77"
+    "sha256": "49bfcb7882344267a6849596f7ac3e909e8069a9428d52c798236b8137ea8d51"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:recorded 7:killed 8:unreachable 9:recorded 10:unreachable 11:unreachable x=a",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:recorded 7:served:a 8:served:b 9:recorded 10:served:b 11:served:a x=a",
       "runs": 10
     }
   ],
@@ -49,18 +49,18 @@
     {
       "id": "w4-current-evidence-for-a-request",
       "kind": "invariant",
-      "predicted": "not_exercised",
-      "pass": 0,
+      "predicted": "holds",
+      "pass": 10,
       "fail": 0,
-      "not_exercised": 10
+      "not_exercised": 0
     },
     {
       "id": "w5-answered-is-recorded",
       "kind": "invariant",
-      "predicted": "not_exercised",
-      "pass": 0,
+      "predicted": "holds",
+      "pass": 10,
       "fail": 0,
-      "not_exercised": 10
+      "not_exercised": 0
     },
     {
       "id": "w6-unverifiable-never-passes",
@@ -129,10 +129,10 @@
     {
       "id": "w14-sent-is-recorded",
       "kind": "invariant",
-      "predicted": "not_exercised",
-      "pass": 0,
+      "predicted": "holds",
+      "pass": 10,
       "fail": 0,
-      "not_exercised": 10
+      "not_exercised": 0
     },
     {
       "id": "w15-a-part-is-not-enough",
@@ -175,8 +175,8 @@
     },
     {
       "name": "records",
-      "min": 6,
-      "max": 6
+      "min": 10,
+      "max": 10
     },
     {
       "name": "deployments_recorded",
@@ -195,8 +195,8 @@
     },
     {
       "name": "requests_sent",
-      "min": 0,
-      "max": 0
+      "min": 4,
+      "max": 4
     },
     {
       "name": "faults_in_the_file",

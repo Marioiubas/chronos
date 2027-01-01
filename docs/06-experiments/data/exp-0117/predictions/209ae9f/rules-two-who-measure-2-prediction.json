@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "rules-two-who-measure-2",
-  "model": "intelos-control-209ae9f+m2",
+  "model": "intelos-control-209ae9f+m3",
   "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "rules-two-who-measure-2.json",
-    "sha256": "d860fefc4024edb43f3e47ece0e641af2b2379f27f932545a57e9f1a84c703e3"
+    "sha256": "f9893c6b0a51c241b556b771dbc04c09432306d076102e336668d1553fad35a4"
   },
   "sweep": {
     "seed_from": 1,

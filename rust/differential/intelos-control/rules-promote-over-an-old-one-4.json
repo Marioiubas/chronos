@@ -1,7 +1,7 @@
 {
   "schema": "chronos-scenario/1",
   "name": "rules-promote-over-an-old-one-4",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "scenario": "rules-promote-over-an-old-one-4",
   "seed": 1,
   "conditions": {"jitter": 0, "loss": 0},
@@ -19,8 +19,8 @@
     {"at":161,"node":"n1","promote":{"model":"b","better":true}}
   ],
   "faults": [
-    {"at":1,"kind":"pause","command":7,"before":"open","number":0,"ticks":45},
-    {"at":1,"kind":"pause","command":7,"before":"read-evaluations","number":0,"ticks":25}
+    {"at":1,"kind":"pause","command":6,"before":"open","number":0,"ticks":45},
+    {"at":1,"kind":"pause","command":7,"before":"read-evaluations","number":0,"ticks":45}
   ],
-  "description": "Not among the 4450 different earlier runs that were kept. Generated from the space intelos-rules-promote-over-an-old-one: age-100 promote-over-an-old-one, events pause:7/open/0/45@1 pause:7/read-evaluations/0/25@1. Taken for this: promote-over-an-old-one: 7 answers unchanged, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-rules-promote-over-an-old-one: age-100 promote-over-an-old-one, events pause:6/open/0/45@1 pause:7/read-evaluations/0/45@1. Taken for this: promote-over-an-old-one: 7 answers unchanged, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

@@ -1,0 +1,105 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "explore",
+  "experiment": "intelos-three-train-deploy-rollback",
+  "identity": {
+    "command": "explore",
+    "space_file": {
+      "file": "intelos-three-train-deploy-rollback.json",
+      "bytes": 3252,
+      "sha256": "5d68e336696665b26bcfa0bf8a6077bcae535c20412a776fc5c7464e4965e843",
+      "text": "{\n \"schema\": \"chronos-space/2\",\n \"name\": \"intelos-three-train-deploy-rollback\",\n \"base\": {\n  \"model\": \"intelos-control-f9a021b+m3\",\n  \"scenario\": \"generated\",\n  \"conditions\": {\n   \"jitter\": 0,\n   \"loss\": 0\n  },\n  \"horizon\": 2000,\n  \"cluster\": {\n   \"models\": [\n    {\n     \"name\": \"a\"\n    },\n    {\n     \"name\": \"b\"\n    }\n   ]\n  },\n  \"workload\": [\n   {\n    \"at\": 1,\n    \"node\": \"n1\",\n    \"approve\": {}\n   }\n  ]\n },\n \"seeds\": {\n  \"from\": 1,\n  \"to\": 1\n },\n \"axes\": [\n  {\n   \"name\": \"cluster\",\n   \"path\": \"cluster\",\n   \"labels\": [\n    \"fine-tune\"\n   ],\n   \"values\": [\n    {\n     \"models\": [\n      {\n       \"name\": \"a\"\n      },\n      {\n       \"name\": \"b\"\n      },\n      {\n       \"name\": \"f\",\n       \"weights\": \"w1\",\n       \"base\": \"a\"\n      }\n     ]\n    }\n   ]\n  },\n  {\n   \"name\": \"commands\",\n   \"path\": \"workload\",\n   \"labels\": [\n    \"train-deploy-rollback\"\n   ],\n   \"values\": [\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"approve\": {}\n     },\n     {\n      \"at\": 21,\n      \"node\": \"n1\",\n      \"evaluate\": {\n       \"model\": \"f\",\n       \"result\": \"pass\"\n      }\n     },\n     {\n      \"at\": 41,\n      \"node\": \"n1\",\n      \"train\": {\n       \"model\": \"f\",\n       \"weights\": \"w1\",\n       \"result\": \"pass\"\n      }\n     },\n     {\n      \"at\": 61,\n      \"node\": \"n1\",\n      \"evaluate\": {\n       \"model\": \"a\",\n       \"result\": \"pass\"\n      }\n     },\n     {\n      \"at\": 81,\n      \"node\": \"n1\",\n      \"deploy\": {\n       \"model\": \"f\"\n      }\n     },\n     {\n      \"at\": 101,\n      \"node\": \"n1\",\n      \"deploy\": {\n       \"model\": \"a\"\n      }\n     },\n     {\n      \"at\": 131,\n      \"node\": \"n1\",\n      \"train\": {\n       \"model\": \"f\",\n       \"weights\": \"w1\",\n       \"result\": \"fail\"\n      }\n     },\n     {\n      \"at\": 132,\n      \"node\": \"n1\",\n      \"deploy\": {\n       \"model\": \"f\"\n      }\n     },\n     {\n      \"at\": 133,\n      \"node\": \"n1\",\n      \"rollback\": {\n       \"saw\": 6,\n       \"names\": true\n      }\n     }\n    ]\n   ]\n  }\n ],\n \"generate\": {\n  \"events\": [\n   {\n    \"event\": \"pause\",\n    \"on\": [\n     \"7/run-check/0/25\",\n     \"7/run-check/0/60\",\n     \"7/open/0/25\",\n     \"7/open/0/60\",\n     \"7/append/0/25\",\n     \"7/append/0/60\",\n     \"7/say/0/25\",\n     \"7/say/0/60\"\n    ],\n    \"at_most\": 1\n   },\n   {\n    \"event\": \"pause\",\n    \"on\": [\n     \"8/read-newest/0/25\",\n     \"8/read-newest/0/60\",\n     \"8/read-approval/0/25\",\n     \"8/read-approval/0/60\",\n     \"8/read-evaluations/0/25\",\n     \"8/read-evaluations/0/60\",\n     \"8/check-inputs/0/25\",\n     \"8/check-inputs/0/60\",\n     \"8/append/0/25\",\n     \"8/append/0/60\",\n     \"8/say/0/25\",\n     \"8/say/0/60\"\n    ],\n    \"at_most\": 1\n   },\n   {\n    \"event\": \"pause\",\n    \"on\": [\n     \"9/read-newest/0/25\",\n     \"9/read-newest/0/60\",\n     \"9/read-history/0/25\",\n     \"9/read-history/0/60\",\n     \"9/read-approval/0/25\",\n     \"9/read-approval/0/60\",\n     \"9/read-evaluations/0/25\",\n     \"9/read-evaluations/0/60\",\n     \"9/check-inputs/0/25\",\n     \"9/check-inputs/0/60\",\n     \"9/append/0/25\",\n     \"9/append/0/60\",\n     \"9/say/0/25\",\n     \"9/say/0/60\"\n    ],\n    \"at_most\": 1\n   }\n  ],\n  \"ticks\": {\n   \"from\": 1,\n   \"to\": 1,\n   \"step\": 1\n  },\n  \"at_most\": 2\n },\n \"target\": \"invariants\",\n \"keep\": 0,\n \"description\": \"Three programs at once, and two of them are held: at every pair of their steps, for a short and a long time.\"\n}\n"
+    },
+    "target": "invariants",
+    "order": "the first axis outermost, then each later axis, then the schedules with fewer events first, the seeds innermost (ADR-0066)"
+  },
+  "identity_sha256": "3b23db825eaf5df196010fae7f56b8c3e12da83a62ac46f6f35bf69de5ed7337",
+  "results": {
+    "runs": {
+      "expected": 411,
+      "completed": 411,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "target": "invariants",
+      "found": 0,
+      "invariant_violation_runs": 0,
+      "combinations": 411,
+      "schedules": 411,
+      "skipped_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "intelos-three-train-deploy-rollback-runs.csv",
+        "kind": "exploration-runs-table",
+        "sha256": "2ff1dc43d023e8bcbd1a43a860de8c2c3188ef7780cd4fd58cea9c9e956fbc82",
+        "rows": 411
+      },
+      {
+        "path": "intelos-three-train-deploy-rollback-cells.csv",
+        "kind": "exploration-cells-table",
+        "sha256": "bb1a26710f4a1f396252b6f31a379305dc593e031e36a6ce57c311f6ad33639c",
+        "rows": 1
+      },
+      {
+        "path": "intelos-three-train-deploy-rollback-coverage.csv",
+        "kind": "exploration-coverage-table",
+        "sha256": "e1ffbdb094781a4391edaa25bbea9342178fbc523ab5f3ab970fa544c699c2ad",
+        "rows": 48
+      },
+      {
+        "path": "intelos-three-train-deploy-rollback-skipped.csv",
+        "kind": "exploration-skipped-table",
+        "sha256": "d2c79d93bf8f0035e8bfff8593ace07bea3844fc410c8e50e66c73fa51f25e32",
+        "rows": 0
+      }
+    ]
+  },
+  "results_sha256": "9c00bbe3f239c25ffbdfbf80c0dbf8c6ebae6c63297c91439da3f5a5c170e981",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "c328dfb013ffe0c635534b6179f723690d2a04b4",
+    "tree": "dirty",
+    "sources": "9ba593b9c6e4a27e612158d21abe8782c329ce14ba6157a242aeefdd053ca3f4",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "intelos-three-train-deploy-rollback-runs.csv",
+      "bytes": 82455,
+      "sha256": "d38e7c5287414d2e62bdf198bf8e944840d6d2f55290c8002dd4cfedc68aa69c"
+    },
+    {
+      "path": "intelos-three-train-deploy-rollback-cells.csv",
+      "bytes": 360,
+      "sha256": "7a9310bf3d06da46ebb7d25022538657d1cf7af20946f739cb02024e1baa9e9e"
+    },
+    {
+      "path": "intelos-three-train-deploy-rollback-coverage.csv",
+      "bytes": 2533,
+      "sha256": "04115a6ee9b2555b530a39ba2c2ecf3bcf9e787db0d3e8c9fd07cf155562a47a"
+    },
+    {
+      "path": "intelos-three-train-deploy-rollback-skipped.csv",
+      "bytes": 242,
+      "sha256": "7f739b271dadb31e1983fd96d91d04a4ec159713946b0298f3b84b8b95185d32"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "adfa7db90bbe5fccd31997044e1d519596ae19b15ec38d6e179b5cc5d34ed684",
+    "execution_sha256": "dd619dcdd065caed053fa185719aa31d7828e2d22959c64afd9f4a5aeea1803f",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

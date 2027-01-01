@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "fine-tunes-fails-and-passes-2",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "fine-tunes-fails-and-passes-2.json",
-    "sha256": "be2919a4bc96775d1bfbbbc045f270f37be5dff581996e8d7bd194274b37d0fa"
+    "sha256": "3adf7592c326458c325f1a9f063d04c4fe21e2d0c578e305ea84371978733516"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:refused:training 6:refused:not-deployed 7:recorded:fail 8:refused:not-deployed 9:refused:not-deployed 10:recorded 11:refused:not-deployed 12:refused:not-deployed",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:refused:training 6:recorded 7:recorded:fail 8:refused:nothing-earlier 9:recorded 10:recorded 11:unchanged 12:refused:another-one x=f",
       "runs": 10
     }
   ],
@@ -25,26 +25,26 @@
     {
       "id": "w1-good-evaluation-when-recorded",
       "kind": "invariant",
-      "predicted": "not_exercised",
-      "pass": 0,
+      "predicted": "holds",
+      "pass": 10,
       "fail": 0,
-      "not_exercised": 10
+      "not_exercised": 0
     },
     {
       "id": "w2-every-way-has-the-same-rules",
       "kind": "invariant",
-      "predicted": "not_exercised",
-      "pass": 0,
+      "predicted": "holds",
+      "pass": 10,
       "fail": 0,
-      "not_exercised": 10
+      "not_exercised": 0
     },
     {
       "id": "w3-approved-policy",
       "kind": "invariant",
-      "predicted": "not_exercised",
-      "pass": 0,
+      "predicted": "holds",
+      "pass": 10,
       "fail": 0,
-      "not_exercised": 10
+      "not_exercised": 0
     },
     {
       "id": "w4-current-evidence-for-a-request",
@@ -65,10 +65,10 @@
     {
       "id": "w6-unverifiable-never-passes",
       "kind": "invariant",
-      "predicted": "not_exercised",
-      "pass": 0,
+      "predicted": "holds",
+      "pass": 10,
       "fail": 0,
-      "not_exercised": 10
+      "not_exercised": 0
     },
     {
       "id": "w7-newer-result-counts",
@@ -81,18 +81,18 @@
     {
       "id": "w8-names-what-it-replaced",
       "kind": "invariant",
-      "predicted": "not_exercised",
-      "pass": 0,
+      "predicted": "holds",
+      "pass": 10,
       "fail": 0,
-      "not_exercised": 10
+      "not_exercised": 0
     },
     {
       "id": "w9-simulation-stays-apart",
       "kind": "invariant",
-      "predicted": "not_exercised",
-      "pass": 0,
+      "predicted": "holds",
+      "pass": 10,
       "fail": 0,
-      "not_exercised": 10
+      "not_exercised": 0
     },
     {
       "id": "w10-recorded-stays-recorded",
@@ -137,18 +137,18 @@
     {
       "id": "w15-a-part-is-not-enough",
       "kind": "invariant",
-      "predicted": "not_exercised",
-      "pass": 0,
+      "predicted": "holds",
+      "pass": 10,
       "fail": 0,
-      "not_exercised": 10
+      "not_exercised": 0
     },
     {
       "id": "w16-compared-with-what-runs",
       "kind": "invariant",
-      "predicted": "not_exercised",
-      "pass": 0,
+      "predicted": "holds",
+      "pass": 10,
       "fail": 0,
-      "not_exercised": 10
+      "not_exercised": 0
     },
     {
       "id": "w17-undoes-the-one-it-names",
@@ -175,23 +175,23 @@
     },
     {
       "name": "records",
-      "min": 6,
-      "max": 6
+      "min": 8,
+      "max": 8
     },
     {
       "name": "deployments_recorded",
-      "min": 0,
-      "max": 0
+      "min": 2,
+      "max": 2
     },
     {
       "name": "commands_refused",
-      "min": 6,
-      "max": 6
+      "min": 3,
+      "max": 3
     },
     {
       "name": "decisions_made_again",
-      "min": 1,
-      "max": 1
+      "min": 0,
+      "max": 0
     },
     {
       "name": "requests_sent",

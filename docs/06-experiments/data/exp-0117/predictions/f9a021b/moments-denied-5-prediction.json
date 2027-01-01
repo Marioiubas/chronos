@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "moments-denied-5",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "moments-denied-5.json",
-    "sha256": "bedd85cff4e715f8b65cdaa06c2263a4aebaf6e559ac6c748cb27ac80a180caf"
+    "sha256": "7b730d44e84162c6a60f7ce683c4d73f1bcce35d82d4513cd5e10b3a65c8cbbf"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:recorded:fail 7:denied 8:denied 9:recorded 10:served:a x=a",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:error 5:serving 6:recorded:fail 7:bad-request 8:bad-request 9:recorded 10:bad-request",
       "runs": 10
     }
   ],
@@ -25,10 +25,10 @@
     {
       "id": "w1-good-evaluation-when-recorded",
       "kind": "invariant",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     },
     {
       "id": "w2-every-way-has-the-same-rules",
@@ -41,34 +41,34 @@
     {
       "id": "w3-approved-policy",
       "kind": "invariant",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     },
     {
       "id": "w4-current-evidence-for-a-request",
       "kind": "invariant",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     },
     {
       "id": "w5-answered-is-recorded",
       "kind": "invariant",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     },
     {
       "id": "w6-unverifiable-never-passes",
       "kind": "invariant",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     },
     {
       "id": "w7-newer-result-counts",
@@ -81,18 +81,18 @@
     {
       "id": "w8-names-what-it-replaced",
       "kind": "invariant",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     },
     {
       "id": "w9-simulation-stays-apart",
       "kind": "invariant",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     },
     {
       "id": "w10-recorded-stays-recorded",
@@ -121,26 +121,26 @@
     {
       "id": "w13-refused-is-recorded",
       "kind": "hypothesis",
-      "predicted": "fails",
+      "predicted": "not_exercised",
       "pass": 0,
-      "fail": 10,
-      "not_exercised": 0
+      "fail": 0,
+      "not_exercised": 10
     },
     {
       "id": "w14-sent-is-recorded",
       "kind": "invariant",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     },
     {
       "id": "w15-a-part-is-not-enough",
       "kind": "invariant",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     },
     {
       "id": "w16-compared-with-what-runs",
@@ -175,13 +175,13 @@
     },
     {
       "name": "records",
-      "min": 9,
-      "max": 9
+      "min": 5,
+      "max": 5
     },
     {
       "name": "deployments_recorded",
-      "min": 1,
-      "max": 1
+      "min": 0,
+      "max": 0
     },
     {
       "name": "commands_refused",
@@ -195,8 +195,8 @@
     },
     {
       "name": "requests_sent",
-      "min": 1,
-      "max": 1
+      "min": 0,
+      "max": 0
     },
     {
       "name": "faults_in_the_file",

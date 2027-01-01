@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "limits-age-4",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "limits-age-4.json",
-    "sha256": "8b3705f3729e0899ee6836d9521945a38abbccdb8348ff64945ec0fdd4e10ec9"
+    "sha256": "a94aec05306cb5b497a3d93719e06eef922c3a88918dba1a9523839bf7723ad9"
   },
   "sweep": {
     "seed_from": 1,

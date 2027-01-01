@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "api-fails-meanwhile-10",
-  "model": "intelos-control-209ae9f+m2",
+  "model": "intelos-control-209ae9f+m3",
   "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "api-fails-meanwhile-10.json",
-    "sha256": "0cbabecb28792fb23da5e4685f18dcf9ab0143588575abff1a816a965fae4ad7"
+    "sha256": "2246fef3943cd53a5d62ae6b1d893c5101b2f03aaea46793f224b0a39f7477ae"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:refused:evaluation 6:recorded:fail 7:recorded 8:refused:evaluation x=b y=b",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:killed 6:recorded:fail 7:killed 8:killed x=b",
       "runs": 10
     }
   ],
@@ -175,18 +175,18 @@
     },
     {
       "name": "records",
-      "min": 6,
-      "max": 6
+      "min": 5,
+      "max": 5
     },
     {
       "name": "deployments_recorded",
-      "min": 2,
-      "max": 2
+      "min": 1,
+      "max": 1
     },
     {
       "name": "commands_refused",
-      "min": 2,
-      "max": 2
+      "min": 0,
+      "max": 0
     },
     {
       "name": "decisions_made_again",

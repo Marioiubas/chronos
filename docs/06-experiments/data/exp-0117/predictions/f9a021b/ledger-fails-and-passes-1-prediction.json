@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "ledger-fails-and-passes-1",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "ledger-fails-and-passes-1.json",
-    "sha256": "40ead31814ae39d7b3fbd29d32e2a121b73fe576addb2b4487dde5898536f4e2"
+    "sha256": "1136e0d93ed30471b6ba718a69ab9931bea3fd892320ed1bd12bded30a59cb01"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:served:a 7:recorded:fail 8:denied 9:recorded 10:denied 11:denied 12:no-evidence 13:no-evidence 14:no-evidence x=a",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:served:a 7:recorded:fail 8:denied 9:error 10:denied 11:denied 12:no-evidence 13:no-evidence 14:no-evidence x=a",
       "runs": 10
     }
   ],
@@ -175,8 +175,8 @@
     },
     {
       "name": "records",
-      "min": 9,
-      "max": 9
+      "min": 8,
+      "max": 8
     },
     {
       "name": "deployments_recorded",

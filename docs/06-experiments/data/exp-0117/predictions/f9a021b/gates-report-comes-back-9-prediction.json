@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "gates-report-comes-back-9",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "gates-report-comes-back-9.json",
-    "sha256": "a0f8b82d79c320f78cf46d7941234a8561fe775bb0060ebbce3b3912a2f6e478"
+    "sha256": "9437013829a547dd05683861dbb942294907d97f2b871c22ddc7d3dd279bc9e0"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:pass 4:recorded 5:fail 6:recorded 7:pass 8:killed 9:pass",
+      "outcome": "1:recorded 2:recorded 3:pass 4:recorded 5:fail 6:recorded 7:inconclusive 8:recorded 9:inconclusive",
       "runs": 10
     }
   ],
@@ -175,8 +175,8 @@
     },
     {
       "name": "records",
-      "min": 4,
-      "max": 4
+      "min": 5,
+      "max": 5
     },
     {
       "name": "deployments_recorded",

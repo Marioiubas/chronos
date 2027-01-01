@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "ledger-gate-and-rollback-3",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "ledger-gate-and-rollback-3.json",
-    "sha256": "cd4eabef551aa07396520830dad2739d81cf5fe89022bd4963a872af78f7bb0a"
+    "sha256": "3dd67b11f65cbc0be2b3dc9c57e25f6f5903244e4d1464f17ccd646af6b3b520"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:serving 7:served:b 8:pass 9:served:b 10:error 11:served:b 12:pass 13:served:b 14:no-record 15:no-record x=b",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:error 7:unreachable 8:error 9:unreachable 10:recorded 11:unreachable 12:pass 13:unreachable 14:unreachable 15:unreachable x=a",
       "runs": 10
     }
   ],
@@ -49,18 +49,18 @@
     {
       "id": "w4-current-evidence-for-a-request",
       "kind": "invariant",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     },
     {
       "id": "w5-answered-is-recorded",
       "kind": "invariant",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     },
     {
       "id": "w6-unverifiable-never-passes",
@@ -129,10 +129,10 @@
     {
       "id": "w14-sent-is-recorded",
       "kind": "invariant",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     },
     {
       "id": "w15-a-part-is-not-enough",
@@ -161,10 +161,10 @@
     {
       "id": "w18-undoes-what-was-seen",
       "kind": "hypothesis",
-      "predicted": "not_exercised",
-      "pass": 0,
+      "predicted": "holds",
+      "pass": 10,
       "fail": 0,
-      "not_exercised": 10
+      "not_exercised": 0
     }
   ],
   "measurements": [
@@ -175,13 +175,13 @@
     },
     {
       "name": "records",
-      "min": 13,
-      "max": 13
+      "min": 6,
+      "max": 6
     },
     {
       "name": "deployments_recorded",
-      "min": 2,
-      "max": 2
+      "min": 3,
+      "max": 3
     },
     {
       "name": "commands_refused",
@@ -195,8 +195,8 @@
     },
     {
       "name": "requests_sent",
-      "min": 4,
-      "max": 4
+      "min": 0,
+      "max": 0
     },
     {
       "name": "faults_in_the_file",

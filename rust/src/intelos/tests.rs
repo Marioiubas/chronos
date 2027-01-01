@@ -145,7 +145,7 @@ fn the_model_gives_what_the_trials_showed() {
 /// The commit that a model is of.
 fn commit_of(version: Version) -> &'static str {
     let of = version.model().strip_prefix("intelos-control-").unwrap();
-    of.strip_suffix("+m2").unwrap_or(of)
+    of.split('+').next().unwrap()
 }
 
 const REAL_SCENARIOS: &str =
@@ -179,11 +179,29 @@ fn in_their_words(got: &str, real: &str, scenario: &ControlScenario) -> String {
     words.join(" ")
 }
 
+/// Whether a gate could count what NeuralSurgeon says of a failed training. The two scripts of EXP-0114 told it that every
+/// run had ended well, and the third revision of the models takes it as the harness does, which passes the failure on.
+fn neuralsurgeon_was_told_otherwise(scenario: &ControlScenario) -> bool {
+    let mut lines = scenario.workload.iter().map(|w| &w.line);
+    let failed = |line: &Command| {
+        matches!(
+            line,
+            Command::Train {
+                result: Trained::Failed,
+                ..
+            }
+        )
+    };
+    scenario.version.reviewed()
+        && lines.any(failed)
+        && lines.any(|line| matches!(line, Command::Gate { .. }))
+}
+
 /// What the real programs answered at both commits, in words, to the committed scenarios, to twelve written for what
 /// damaged copies of the model showed to be untested, and to random ones (EXP-0114).
 #[test]
 fn the_model_answers_as_the_real_programs_did() {
-    let mut compared = 0;
+    let (mut compared, mut left_out) = (0, 0);
     for line in REAL_SCENARIOS.lines().chain(REAL_CASES.lines()) {
         let line = Json::parse(line).unwrap();
         let read = match line.get("scenario").unwrap() {
@@ -195,6 +213,10 @@ fn the_model_answers_as_the_real_programs_did() {
                 version,
                 ..read.clone()
             };
+            if neuralsurgeon_was_told_otherwise(&scenario) {
+                left_out += 1;
+                continue;
+            }
             let commit = commit_of(version);
             let real = line.get(commit).unwrap().as_str().unwrap();
             let got = outcome_of(&run(&scenario).unwrap(), &scenario);
@@ -203,7 +225,7 @@ fn the_model_answers_as_the_real_programs_did() {
             compared += 1;
         }
     }
-    assert_eq!(compared, 860);
+    assert_eq!((compared, left_out), (1270, 20));
 }
 
 const REAL_CODES: &str =
@@ -214,7 +236,7 @@ const REAL_CODES: &str =
 /// evaluation the message of a promotion means.
 #[test]
 fn the_model_ends_as_the_real_programs_did() {
-    let mut compared = 0;
+    let (mut compared, mut left_out) = (0, 0);
     for line in REAL_CODES.lines() {
         let line = Json::parse(line).unwrap();
         let read = ControlScenario::from_json(line.get("scenario").unwrap()).unwrap();
@@ -223,6 +245,10 @@ fn the_model_ends_as_the_real_programs_did() {
                 version,
                 ..read.clone()
             };
+            if neuralsurgeon_was_told_otherwise(&scenario) {
+                left_out += 1;
+                continue;
+            }
             let run = run(&scenario).unwrap();
             let mut codes = BTreeMap::new();
             for event in run.network.trace() {
@@ -258,7 +284,7 @@ fn the_model_ends_as_the_real_programs_did() {
             compared += 1;
         }
     }
-    assert_eq!(compared, 1200);
+    assert_eq!((compared, left_out), (1754, 46));
 }
 
 const REAL_AGES: &str =
@@ -297,7 +323,7 @@ fn the_corrected_model_dates_records_as_the_real_programs_do() {
         }
     }
     // The 99 that EXP-0116 counts, but for one in which only the number of attempts differs.
-    assert_eq!((compared, wrong), (310, 98));
+    assert_eq!((compared, wrong), (620, 98));
 }
 
 fn steps_of(version: Version) -> impl Iterator<Item = Step> {
@@ -342,6 +368,8 @@ fn a_kill_and_a_pause_at_every_step() {
         (Version::Repaired, vec!["w18"]),
         (Version::FoundM2, vec!["w14", "w17", "w18", "w2", "w8"]),
         (Version::RepairedM2, vec!["w18"]),
+        (Version::FoundM3, vec!["w14", "w17", "w18", "w2", "w8"]),
+        (Version::RepairedM3, vec!["w18"]),
     ] {
         let mut seen = Seen::default();
         for name in [
@@ -571,6 +599,13 @@ fn random_runs() {
             ],
         ),
         (Version::RepairedM2, vec!["w1", "w13", "w18"]),
+        (
+            Version::FoundM3,
+            vec![
+                "w1", "w12", "w13", "w14", "w15", "w17", "w18", "w2", "w3", "w5", "w6", "w7", "w8",
+            ],
+        ),
+        (Version::RepairedM3, vec!["w1", "w13", "w18"]),
     ] {
         let mut seen = Seen::default();
         for seed in 0..10_000 {

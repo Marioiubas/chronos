@@ -1,7 +1,7 @@
 {
   "schema": "chronos-scenario/1",
   "name": "limits-clock-skew-3",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "scenario": "limits-clock-skew-3",
   "seed": 1,
   "conditions": {"jitter": 0, "loss": 0},
@@ -19,5 +19,5 @@
   "faults": [
     {"at":28,"kind":"clock","by":-3065}
   ],
-  "description": "Not among the 4450 different earlier runs that were kept. Generated from the space intelos-limits-clock-skew: age-100 clock-skew, events clock:-3065@28. Taken for this: an evaluation is as far ahead as it may be, and 0 ticks more, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-limits-clock-skew: age-100 clock-skew, events clock:-3065@28. Taken for this: an evaluation is as far ahead as it may be, and 0 ticks more, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

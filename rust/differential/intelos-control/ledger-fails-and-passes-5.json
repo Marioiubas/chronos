@@ -1,7 +1,7 @@
 {
   "schema": "chronos-scenario/1",
   "name": "ledger-fails-and-passes-5",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "scenario": "ledger-fails-and-passes-5",
   "seed": 1,
   "conditions": {"jitter": 0, "loss": 0},
@@ -24,8 +24,8 @@
     {"at":500,"node":"n1","ask":{"model":"x"}}
   ],
   "faults": [
-    {"at":96,"kind":"unwritable","until":156},
-    {"at":344,"kind":"unwritable"}
+    {"at":296,"kind":"unreadable","until":316},
+    {"at":448,"kind":"unreadable"}
   ],
-  "description": "Not among the 4450 different earlier runs that were kept. Generated from the space intelos-ledger-fails-and-passes: fails-and-passes, events unwritable@96+60 unwritable@344+stays. Taken for this: evaluate answers recorded pass after the ledger failed, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w5 (T3), w14 (T3) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-ledger-fails-and-passes: fails-and-passes, events unreadable@296+20 unreadable@448+stays. Taken for this: ask answers served while the ledger is unreadable, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w5 (T3), w14 (T3) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

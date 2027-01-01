@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "ledger-gate-and-rollback-1",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "ledger-gate-and-rollback-1.json",
-    "sha256": "69ca7ca548d479540b17285e19dab42d2a514bf879691806b85d65ebe55eb5ff"
+    "sha256": "9533cccd4f496dd24e17bcfc9849bf33a6704073b3e9559fdfa4f4e5631faf61"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:serving 7:served:b 8:pass 9:served:b 10:recorded 11:served:a 12:error 13:no-record 14:served:a 15:no-evidence x=a",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:serving 7:served:b 8:pass 9:served:b 10:error 11:no-record 12:error 13:no-record 14:no-evidence 15:no-evidence x=b",
       "runs": 10
     }
   ],
@@ -113,10 +113,10 @@
     {
       "id": "w12-no-request-on-lost-evidence",
       "kind": "invariant",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     },
     {
       "id": "w13-refused-is-recorded",
@@ -161,10 +161,10 @@
     {
       "id": "w18-undoes-what-was-seen",
       "kind": "hypothesis",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     }
   ],
   "measurements": [
@@ -175,13 +175,13 @@
     },
     {
       "name": "records",
-      "min": 14,
-      "max": 14
+      "min": 9,
+      "max": 9
     },
     {
       "name": "deployments_recorded",
-      "min": 3,
-      "max": 3
+      "min": 2,
+      "max": 2
     },
     {
       "name": "commands_refused",
@@ -195,8 +195,8 @@
     },
     {
       "name": "requests_sent",
-      "min": 4,
-      "max": 4
+      "min": 2,
+      "max": 2
     },
     {
       "name": "faults_in_the_file",

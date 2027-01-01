@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "gateway-fails-late-2",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "gateway-fails-late-2.json",
-    "sha256": "8d6ce755a0b738355d609ab48e5a89018fcd73e505d2594cf20cc1791fb1af20"
+    "sha256": "63c3c12347bebc127c9d4d6b97091cb96243a4ea55c1f698ad4c76d8a2451297"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:recorded:fail 7:served:a 8:denied 9:recorded 10:served:a 11:served:a x=a",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:recorded:fail 7:served:a 8:denied 9:killed 10:served:a 11:served:a x=a",
       "runs": 10
     }
   ],

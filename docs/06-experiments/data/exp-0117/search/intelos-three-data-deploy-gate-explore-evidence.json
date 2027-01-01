@@ -1,0 +1,105 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "explore",
+  "experiment": "intelos-three-data-deploy-gate",
+  "identity": {
+    "command": "explore",
+    "space_file": {
+      "file": "intelos-three-data-deploy-gate.json",
+      "bytes": 2513,
+      "sha256": "2614441e03b74948d0af61a38bd1f560ed16b60af82082f608e389f3fcbfb4b6",
+      "text": "{\n \"schema\": \"chronos-space/2\",\n \"name\": \"intelos-three-data-deploy-gate\",\n \"base\": {\n  \"model\": \"intelos-control-f9a021b+m3\",\n  \"scenario\": \"generated\",\n  \"conditions\": {\n   \"jitter\": 0,\n   \"loss\": 0\n  },\n  \"horizon\": 2000,\n  \"cluster\": {\n   \"models\": [\n    {\n     \"name\": \"a\"\n    },\n    {\n     \"name\": \"b\"\n    }\n   ]\n  },\n  \"workload\": [\n   {\n    \"at\": 1,\n    \"node\": \"n1\",\n    \"approve\": {}\n   }\n  ]\n },\n \"seeds\": {\n  \"from\": 1,\n  \"to\": 1\n },\n \"axes\": [\n  {\n   \"name\": \"commands\",\n   \"path\": \"workload\",\n   \"labels\": [\n    \"data-deploy-gate\"\n   ],\n   \"values\": [\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"approve\": {}\n     },\n     {\n      \"at\": 21,\n      \"node\": \"n1\",\n      \"evaluate\": {\n       \"model\": \"a\",\n       \"result\": \"pass\"\n      }\n     },\n     {\n      \"at\": 41,\n      \"node\": \"n1\",\n      \"evaluate\": {\n       \"model\": \"b\",\n       \"result\": \"pass\"\n      }\n     },\n     {\n      \"at\": 61,\n      \"node\": \"n1\",\n      \"deploy\": {\n       \"model\": \"b\"\n      }\n     },\n     {\n      \"at\": 91,\n      \"node\": \"n1\",\n      \"evaluate\": {\n       \"model\": \"a\",\n       \"result\": \"pass\"\n      }\n     },\n     {\n      \"at\": 92,\n      \"node\": \"n1\",\n      \"deploy\": {\n       \"model\": \"a\"\n      }\n     },\n     {\n      \"at\": 93,\n      \"node\": \"n1\",\n      \"gate\": {}\n     },\n     {\n      \"at\": 115,\n      \"node\": \"n1\",\n      \"data\": {\n       \"version\": 2\n      }\n     }\n    ]\n   ]\n  }\n ],\n \"generate\": {\n  \"events\": [\n   {\n    \"event\": \"pause\",\n    \"on\": [\n     \"5/run-check/0/25\",\n     \"5/run-check/0/60\",\n     \"5/open/0/25\",\n     \"5/open/0/60\",\n     \"5/append/0/25\",\n     \"5/append/0/60\",\n     \"5/say/0/25\",\n     \"5/say/0/60\"\n    ],\n    \"at_most\": 1\n   },\n   {\n    \"event\": \"pause\",\n    \"on\": [\n     \"6/read-newest/0/25\",\n     \"6/read-newest/0/60\",\n     \"6/read-approval/0/25\",\n     \"6/read-approval/0/60\",\n     \"6/read-evaluations/0/25\",\n     \"6/read-evaluations/0/60\",\n     \"6/check-inputs/0/25\",\n     \"6/check-inputs/0/60\",\n     \"6/append/0/25\",\n     \"6/append/0/60\",\n     \"6/say/0/25\",\n     \"6/say/0/60\"\n    ],\n    \"at_most\": 1\n   },\n   {\n    \"event\": \"pause\",\n    \"on\": [\n     \"7/read-evaluations/0/25\",\n     \"7/read-evaluations/0/60\",\n     \"7/check-inputs/0/25\",\n     \"7/check-inputs/0/60\",\n     \"7/say/0/25\",\n     \"7/say/0/60\"\n    ],\n    \"at_most\": 1\n   }\n  ],\n  \"ticks\": {\n   \"from\": 1,\n   \"to\": 1,\n   \"step\": 1\n  },\n  \"at_most\": 2\n },\n \"target\": \"invariants\",\n \"keep\": 0,\n \"description\": \"Three programs at once, and two of them are held: at every pair of their steps, for a short and a long time.\"\n}\n"
+    },
+    "target": "invariants",
+    "order": "the first axis outermost, then each later axis, then the schedules with fewer events first, the seeds innermost (ADR-0066)"
+  },
+  "identity_sha256": "a17d7ce3c3dfe0a74be6849c746409eb4cdeb73d7d10671e95d9f4b29bfbfa17",
+  "results": {
+    "runs": {
+      "expected": 243,
+      "completed": 243,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "target": "invariants",
+      "found": 3,
+      "invariant_violation_runs": 3,
+      "combinations": 243,
+      "schedules": 243,
+      "skipped_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "intelos-three-data-deploy-gate-runs.csv",
+        "kind": "exploration-runs-table",
+        "sha256": "c98139c05b2ce71d800cec2ee7e49d2e12ffd95e45f79bde6fd595f3820c2e9d",
+        "rows": 243
+      },
+      {
+        "path": "intelos-three-data-deploy-gate-cells.csv",
+        "kind": "exploration-cells-table",
+        "sha256": "ce9fee2809286f515f06693fbb61f769fbd18c341fe9dd1ffe768a49c6102f32",
+        "rows": 1
+      },
+      {
+        "path": "intelos-three-data-deploy-gate-coverage.csv",
+        "kind": "exploration-coverage-table",
+        "sha256": "fcb55b7e0cb1d21683ffbbdaf46cbcd2e233b9e7344eb0d33d6b2b1ca288e241",
+        "rows": 40
+      },
+      {
+        "path": "intelos-three-data-deploy-gate-skipped.csv",
+        "kind": "exploration-skipped-table",
+        "sha256": "d2c79d93bf8f0035e8bfff8593ace07bea3844fc410c8e50e66c73fa51f25e32",
+        "rows": 0
+      }
+    ]
+  },
+  "results_sha256": "f08e5316cbcbd5c724da5d85dbcbc2f3c004b5a4d2e68c3933bf05514ee626e5",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "c328dfb013ffe0c635534b6179f723690d2a04b4",
+    "tree": "dirty",
+    "sources": "9ba593b9c6e4a27e612158d21abe8782c329ce14ba6157a242aeefdd053ca3f4",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "intelos-three-data-deploy-gate-runs.csv",
+      "bytes": 43802,
+      "sha256": "4322e65b76984ba25bc5b8f536de38f018b0a1cfe1242273f3c888a86cc01dbf"
+    },
+    {
+      "path": "intelos-three-data-deploy-gate-cells.csv",
+      "bytes": 369,
+      "sha256": "286f626c1887d6af536f91c6583a9fdb3f9ceeebd481c60e8412d29e6a9ea9e8"
+    },
+    {
+      "path": "intelos-three-data-deploy-gate-coverage.csv",
+      "bytes": 2070,
+      "sha256": "9462058ecb3b261811c23fb45b142b597ddb607b4724e6316ec592395ca88a29"
+    },
+    {
+      "path": "intelos-three-data-deploy-gate-skipped.csv",
+      "bytes": 237,
+      "sha256": "98b21620f252ef01ef9fca69cf8e8e7ce930c956c083edba19b33df03ffd9b5c"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "adfa7db90bbe5fccd31997044e1d519596ae19b15ec38d6e179b5cc5d34ed684",
+    "execution_sha256": "7de7102ac4a62e165c23dd34576c0e36fbaafedebb6c3e22d0f4e3ef1f2a0d30",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

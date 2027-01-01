@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "chains-policy-between-4",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "chains-policy-between-4.json",
-    "sha256": "df1dfa7dfda0a74ef6d38097a9f23a99f0fa80373e1befac33bd1f0d21ea21b1"
+    "sha256": "b1db8927af185bf5e2930c10ce88ffc3c8617f8b4b83df0246b08ba062cbd058"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:refused:policy 7:refused:another-one 8:recorded 9:refused:another-one 10:refused:another-one x=b",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:refused:policy 5:recorded 7:refused:nothing-earlier 8:recorded 9:refused:nothing-earlier 10:refused:another-one x=a",
       "runs": 10
     }
   ],

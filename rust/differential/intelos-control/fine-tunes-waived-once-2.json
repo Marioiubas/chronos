@@ -1,7 +1,7 @@
 {
   "schema": "chronos-scenario/1",
   "name": "fine-tunes-waived-once-2",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "scenario": "fine-tunes-waived-once-2",
   "seed": 1,
   "conditions": {"jitter": 0, "loss": 0},
@@ -19,8 +19,8 @@
     {"at":161,"node":"n1","rollback":{"saw":8,"names":true}}
   ],
   "faults": [
-    {"at":1,"kind":"kill","command":6,"before":"open","number":0},
-    {"at":1,"kind":"pause","command":8,"before":"say","number":0,"ticks":70}
+    {"at":1,"kind":"pause","command":5,"before":"open","number":0,"ticks":70},
+    {"at":1,"kind":"pause","command":6,"before":"check-inputs","number":0,"ticks":45}
   ],
-  "description": "Not among the 4450 different earlier runs that were kept. Generated from the space intelos-fine-tunes-waived-once: fine-tune waived-once, events kill:6/open/0@1 pause:8/say/0/70@1. Taken for this: killed before open of promote, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-fine-tunes-waived-once: fine-tune waived-once, events pause:5/open/0/70@1 pause:6/check-inputs/0/45@1. Taken for this: promote looks 2 times and answers recorded, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w17 (T6) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

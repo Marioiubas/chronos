@@ -1,11 +1,11 @@
 {
   "schema": "chronos-scenario/1",
   "name": "clock-evaluate-again-3",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "scenario": "clock-evaluate-again-3",
   "seed": 1,
   "conditions": {"jitter": 0, "loss": 0},
-  "cluster": {"models":[{"name":"a"},{"name":"b"}]},
+  "cluster": {"models":[{"name":"a"},{"name":"b"}],"max_age":200},
   "horizon": 1500,
   "workload": [
     {"at":1,"node":"n1","approve":{}},
@@ -16,8 +16,8 @@
     {"at":101,"node":"n1","deploy":{"model":"a","alias":"y"}}
   ],
   "faults": [
-    {"at":44,"kind":"clock","by":3100},
-    {"at":62,"kind":"clock","by":305}
+    {"at":104,"kind":"clock","by":3100},
+    {"at":1,"kind":"pause","command":5,"before":"read-evaluations","number":0,"ticks":40}
   ],
-  "description": "Not among the 4450 different earlier runs that were kept. Generated from the space intelos-clock-evaluate-again: no-age evaluate-again, events clock:3100@44 clock:305@62. Taken for this: the clock is set far forward before the look of deploy, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-clock-evaluate-again: age-200 evaluate-again, events clock:3100@104 pause:5/read-evaluations/0/40@1. Taken for this: the clock is set far forward before the look of deploy, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

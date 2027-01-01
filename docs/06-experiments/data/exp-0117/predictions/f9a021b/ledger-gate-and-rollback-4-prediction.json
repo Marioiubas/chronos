@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "ledger-gate-and-rollback-4",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "ledger-gate-and-rollback-4.json",
-    "sha256": "32d098d239f9120c2ef79bf026ffa93de6d7bb0fc2090db7ad815679470a84ab"
+    "sha256": "00101018faaca7397f957863fba123d20d8ab5558f7c964b28e9e68b9ecc1e21"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:error 7:unreachable 8:error 9:unreachable 10:error 11:unreachable 12:error 13:unreachable 14:unreachable 15:unreachable x=b",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:error 7:unreachable 8:error 9:unreachable 10:recorded 11:unreachable 12:pass 13:unreachable 14:unreachable 15:unreachable x=a",
       "runs": 10
     }
   ],
@@ -161,10 +161,10 @@
     {
       "id": "w18-undoes-what-was-seen",
       "kind": "hypothesis",
-      "predicted": "not_exercised",
-      "pass": 0,
+      "predicted": "holds",
+      "pass": 10,
       "fail": 0,
-      "not_exercised": 10
+      "not_exercised": 0
     }
   ],
   "measurements": [
@@ -175,13 +175,13 @@
     },
     {
       "name": "records",
-      "min": 5,
-      "max": 5
+      "min": 6,
+      "max": 6
     },
     {
       "name": "deployments_recorded",
-      "min": 2,
-      "max": 2
+      "min": 3,
+      "max": 3
     },
     {
       "name": "commands_refused",

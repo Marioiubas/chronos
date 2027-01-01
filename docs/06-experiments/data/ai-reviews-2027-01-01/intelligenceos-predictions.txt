@@ -1,0 +1,179 @@
+This review was written by an AI agent. No person reviewed the predictions, the scenarios or this report.
+
+Subject: 614 scenarios and 1,201 predictions for intelos 209ae9f and f9a021b, Chronos c328dfb, harness fault-schedule 675ed8e.
+
+VERDICT
+Do not fix the predictions as they are. By my own model about 304 of the 1,201 (149 at 209ae9f, 155 at f9a021b; 182 of the 614
+scenarios) will not come out on this harness as predicted: 232 end with another outcome, check or measurement, and about 72 are
+inconclusive in every run, which alone keeps both campaigns "incomplete" for good. Most of it is no fault of intelos. It is a
+harness that cannot do what the scenario says, and a limit that nobody wrote down. Four errors are in the model (findings 3, 4,
+5, 7). Where neither plays a part, the predictions agree with my second model in every outcome, check and measurement.
+
+"Measured" = I ran it. "Read" = from source only. "My model" = a second model in Python, written from intelos's src/, whose
+runs are judged by the harness's own checks.py. None of the 614 was run. What I say of them by name is computed.
+
+FINDINGS, BY WEIGHT
+
+1. A promotion ends by the order of the evaluations, not by `better`. 87 + 92 predictions are wrong for this alone, 2 more in part.
+   The stand-in gives the evaluation with the higher command number the better answers (workspace.py: "The later of two
+   evaluations is always a little better"). A promotion to a model that was measured BEFORE the one in use is refused, whatever
+   the file says. Two envelopes cannot be told apart either, and "better": false over one that got 0 of 30 is recorded.
+   Measured, one run at each commit, both alike:
+     rv-promote-to-the-earlier-one   Chronos 5:recorded x=a             real 5:refused:not-better x=b
+     rv-promote-two-envelopes        Chronos 5:recorded x=b             real 5:refused:not-better x=a
+     rv-promote-over-a-failed-one    Chronos 6:refused:not-better       real 6:recorded x=b
+     rv-promote-to-the-later-one     agrees
+   Groups: clock-promote-and-rollback (35 of 40 scenarios), chains-d-p-r-r (all), rules-promote-over-an-old-one,
+   three-deploy-promote-pass, three-promote-fail-deploy, fine-tunes-fails-and-passes, rules-promote-over-other-weights,
+   moments-commands and others.
+   It removes predicted failures: w1 in 12 scenarios at each commit (all clock-promote-and-rollback), and w8 in 11 at 209ae9f.
+   Touches: "The model server is a stand-in that answers each request in the same way" (both files). True of one request, and it
+   hides this. Neither the harness's README, nor `the_harness_can`, nor a limitation says it.
+
+2. About 36 predictions at each commit (42 different scenarios) will be inconclusive in all ten runs, because the ledger is
+   unreadable while a command, and not only a request, uses it.
+   Measured with 1,487 scenarios of my own, drawn from the campaign's own 80 search spaces and none of them among the 614: 428 of
+   2,889 runs were inconclusive, 407 of them in a batch of 294 picked for an unreadable ledger. 30 of these scenarios were repeated 5 times: 150 of 150 inconclusive. Causes, all in the harness:
+     a) A command's `open` while the ledger is unreadable: the library reports a failed read without a lock before it, and
+        witness.py objects ("failed to read the ledger at N, and no fault was there"). About 360 such steps; every run
+        that had one was inconclusive.
+     b) The same at `say`, when the last connection closes, and at `check-inputs` of a gate.
+     c) Unreadable from `read-evaluations` or `read-deployments` on: SQLite goes on from memory inside the transaction, and the
+        witness objects ("could read the ledger in spite of the fault").
+     d) At 209ae9f above all, `read-approval`: intelos says "refused: database disk image is malformed", and checks.py does not
+        know that reason.
+     e) A few with an unwritable ledger ("failed to write ..., and no fault was there").
+   The 68 known scenarios never do this: there an unreadable ledger meets requests to the gateway only.
+   A rule from these runs says "inconclusive" rightly for 1,042 of 1,052 of them (the same runs it was made from). The names are in
+   affected.json. Groups: moments-commands 16 scenarios, ledger-*, gates-in-time-*, moments-starts, moments-denied.
+   Touches: "if the harness's README does not say that it cannot carry it out": true to the letter, and the wrong question; "every
+   read ... for as long as the scenario says": false in (c); the sentence "a run that is inconclusive stays, and makes the campaign
+   incomplete" turns this into a campaign that cannot be completed.
+
+3. Model error: requests that wait for the control API. 11 + 12 predictions.
+   intelos takes them in the order in which they came (api.rs:45, tokio::sync::Mutex, which is fair). Chronos lets each waiting
+   request ask again at every tick, and the one that came LAST gets in first. Measured: 15 scenarios of mine at 209ae9f and 21 at
+   f9a021b, ten runs each, 360 of 360 like each other and none as Chronos says. Example wd-api-rollbacks-9 at f9a021b: Chronos
+   7:killed, real 7:refused:another-one. At 209ae9f this moves w17 and w18. Groups api-*, chains-from-the-api.
+
+4. Model error: `check-inputs` reads the ledger. An evaluation is fetched again by its number there. A command that finds the
+   ledger unreadable first at that step says error; the model lets it pass. Measured in 20 of my runs. Among the 614: moments-denied-2
+   and moments-commands-4 at 209ae9f.
+
+5. Model error: NeuralSurgeon's own record. `intelos train` writes it one step before its own, with kind training_run.
+   a) It makes a decision start again (T5), and the model does not know that: 5 predictions at f9a021b have another
+      `decisions_made_again` or outcome (fine-tunes-other-weights-7, rules-waiver-of-an-old-run-1, -4, -11, -19). Measured in 7
+      scenarios of mine.
+   b) A failed run's record stays after a good second run, and a gate goes on failing. Measured: rv-two-trainings-gate, real 5:fail,
+      Chronos 5:pass, both commits. None of the 614 shows it. A limit that is missing in both files.
+
+6. The harness's checks will report w4 and w6 as FAILED at both commits in rules-a-name-that-is-a-word-1, -2, -4 and -5, where "holds"
+   is predicted. checks.py takes a request for the model "auto" without a task for one to the deployment called auto; intelos does not
+   (router.rs:230). Measured: rv-alias-auto-no-task, w4 and w6 fail at both commits, and intelos does what it documents. This is
+   a false alarm in w6, the check the plan wants to be sure of. checks.py has to change before the first run.
+
+7. Smaller differences.
+   a) 7 at 209ae9f (rules-promote-over-a-part-1, 2, 4, 6, 8, 11, 12): predicted refused:evaluation, harness refused:incumbent. Only a
+      word. Measured: rv-promote-a-part.
+   b) 2 at f9a021b (chains-from-the-api-5, fine-tunes-fails-and-passes-1): a rollback that names a deployment which is not recorded
+      yet. The harness has to give a number when the rollback begins and gives 0; the model looks later. Measured: two
+      scenarios of mine, Chronos 6:recorded, real 6:refused:another-one.
+   c) limits-of-the-gateway-5 at 209ae9f: w12 predicted to fail at 150 ticks; the harness counts from the look, 149, and says it holds.
+      Measured with rv-look-149-read-150. The scenario was taken for exactly this limit.
+   d) w12 in 5 scenarios more: predicted "not exercised", the harness says "holds", since it also counts a failed write as a failed read.
+
+w6 AND w9, AS ASKED
+
+8. w9 is two rules, and one of them cannot fail in any of the 614.
+   For a deployment or a request it can only fail if an EVALUATION claims to be a simulation. No scenario has such a record: of all
+   envelopes about a model, none carries `simulation`. damages.csv says the same without saying what it means: "w9 passes over an
+   evaluation" is noticed by 0, and so is "w9 passes over the gate". w9 is predicted to hold in 504 + 520 scenarios, and only 68 + 70
+   of these have a simulation at all. So "w9 holds" is mostly empty, and the title says more than is tried.
+   For gates it is a good check: when I let simulations count in my model, 32 scenarios fail w9 at each commit; when a valid
+   simulation counts as an error, 34. By my reading intelos keeps w9 at both commits. rv-false-claim-measures (measured, both
+   commits): such an evaluation allows no deployment and no request.
+   The rule also skips the gate if any simulation in it is false. That excuse should be a limitation.
+
+9. w6 is a good check with two holes that come from its own rule.
+   It can fail: 25 predicted failures at 209ae9f, and every one is T7 or T10. At f9a021b none of the 614 breaks it in my model.
+   a) No max_age, no future. intelos looks at the future only if max_age is set (posture.rs, staleness), and so does the check.
+      ARCHITECTURE.md:84 and INTEGRATION_SPEC.md:98 promise it without that condition; THREAT_MODEL.md:23 has it. Measured at
+      f9a021b: an evaluation 15 minutes in the future passes a gate (rv-future-without-an-age), and w6 "holds". 462 of the 614 set
+      no max_age. With the rule as the title has it, clock-deploy-and-gate-6 and clock-evaluate-again-4 fail w1 and w6 at both
+      commits. Say which of the two is meant.
+   b) Read: a repository that is not on the machine is no reason (documented). The title says "cannot be verified never passes".
+   Nothing else that I read in the source breaks w6 or w9.
+
+10. w12 at f9a021b is nearly untestable, and that is not said. Since T3 a request is written first, and an unreadable ledger cannot
+    be written. It is put to work in 2 of 614, and never where it could fail. "w12 holds" says nothing about f9a021b.
+    w4, w10 and w11 fail nowhere, and none of the damages listed for w4, w5, w7 (later reading), w10, w11 and w13 is noticed.
+
+THE CAUSES IN THE DESCRIPTIONS (209ae9f; each repair switched on and off alone in my model, with Chronos's own reading of finding 1)
+
+11. `known` decides by the words of the check, and is wrong for some.
+    a) w5 and w14 "(T2)": in 18 scenarios each (15 say T2, 3 "T2 and T3") the repair T2 alone changes nothing and T3 alone mends them.
+       A request on usable evidence went out while nothing could be written. That is T3. Example ledger-fails-and-passes-2.
+    b) w2 "(T1)": fine-tunes-fails-and-passes-2 is T5. In four more (rules-waiver-for-nothing-2, three-train-deploy-rollback-8 and -9,
+       fine-tunes-other-weights-5) T5 or T6 mends it, and T1 does not.
+    c) The other causes stood the test, except that up to 5 of the 21 "gap" ones at 209ae9f vanish with T5 or T6. The repairs
+       add a step there, so this may be only a shift of one tick.
+    "each with the earlier trial that showed the same" is therefore too strong for w5, w14 and w2.
+
+THE CHOICE OF SCENARIOS
+
+12. 544 of 1,220 faults (45 %) change neither an outcome nor the result of a check, at either commit, when they are left out: 389 of 757
+    pauses, 96 of 157 clock changes, 36 of 116 unreadable, 20 of 60 unwritable, 3 of 130 kills. In 118 of the 583 scenarios with
+    faults, all of them together change nothing. "Each of its faults strikes" is true and sounds like more.
+13. 614 files, 577 different runs in my model, if only what the programs do is compared and not where a clock moved: 21 groups of
+    equal ones, e.g. clock-request-1, -2, -4, -8, and eight of clock-promote-and-rollback.
+14. "Not among the 4450 different earlier runs that were kept": the test passes, all 614 marks differ, and I found no renamed copy among the
+    698 earlier scenarios whose text is here. For the others only digests are kept, so a renamed copy could not be seen.
+    `does` works on the MODEL's run. Of 32,644 different marks among the 76,229 candidates, 284 stand for runs that differ in
+    outcome or in what fails; such a run was left out as "equal". It errs to the safe side for "not tried". None of the candidates was ever tried.
+15. Every repair is needed by some scenario. Taken out of f9a021b one at a time, this many of the 614 notice: T1 28, T2 14, T3 27, T4 28,
+    T5 34, T6 141, T7 17, T8 18, T9 7, T10 8. T2 is noticed by a failing check in only 2.
+    Read, parts of the repairs that no scenario can need: a recorded time that is no time, `--undo` from the API with a wrong body,
+    the MCP and Studio readings, a repository that is not there.
+16. damages.csv, rows with 0: "a promotion compares with other data", "a part is enough to answer" and "a false claim is worth something" are
+    missing scenarios, not damages without effect.
+
+OTHER SENTENCES OF THE CAMPAIGN FILES
+- "Three things are known to fail at this commit" (f9a021b): on this harness w4 and w6 come as a fourth and fifth (finding 6).
+- "27 scenarios with a fault before a step that this commit does not have": for gateway-started-again-1 the harness would accept the file.
+- "Requests reach the gateway one at a time": true. Add that the control API gets several, and in which order it takes them.
+- "about 1,900 random ones" and "4,450 kept": I could not check these numbers. The remaining sentences I found true.
+
+WHAT I CHECKED, WITH COUNTS
+- My model against recorded and new answers of the real program: 1,340 answers of EXP-0114 and EXP-0116, 12 differ, all from the
+  other adapter of EXP-0114. Against this harness: outcome, 18 checks and measurements of 2,623 conclusive runs, 1 differs
+  (un-186-moments-starts at 209ae9f). Findings 3, 4, 5a and 7d I learned from these runs and then put into my model, so for them
+  the agreement is no independent test; 3 I also confirmed in the source.
+- Chronos on the same new runs: 950 scenarios, up to 12 from each of the 80 spaces, without an unreadable ledger: outcome and failing checks right in
+  777 of 885 conclusive runs at 209ae9f and 820 of 947 at f9a021b. It was never right where my model was wrong.
+- All 1,201 predictions computed again with my model. With Chronos's reading of `better`, of the label and of `saw`, 9 differ
+  (findings 6 and 7c).
+- The campaign's own tests pass in my copy (6 of 6). All 614 files are read by the harness's Scenario.
+
+WHAT I RAN ON THE REAL PROGRAM
+- The 68 known scenarios, once at each commit.
+- 13 scenarios written by hand (own/, own2/, own3/, own4/; names rv-*), once at each commit.
+- 1,487 drawn from the campaign's search spaces (samp/ rs-*, unr/ un-*, wide/ wd-*), once at each commit that fits; 21 of them ten
+  times, 30 five times, and 7 once more to read their logs.
+Before each batch `mark` was compared with the 614 and with tried-before.txt: no match. A second comparison by content: no match.
+These 1,500 are now tried. They are neighbours of the 614, so add them to tried-before.txt and do not choose from them.
+
+WHAT I COULD NOT CHECK
+- Whether the 614 themselves end as I say. The figures of findings 1 to 7 for them are predictions, like those under review.
+- The exact set of inconclusive ones: the rule is about 99 % right on my runs.
+- Other hosts, real parallel work, and whether the harness's library tells the truth.
+
+WHAT I WOULD DO
+- Mend checks.py (auto), witness.py (open, say, close) and the page memory in points.c, or leave these scenarios out; let the stand-in
+  follow `better`; correct the model in findings 3, 4, 5 and 7b; predict again. As far as I can see none of the 614 has run yet, so this is still honest.
+- Add the eight scenarios in proposed/ (pr-*; not run; not among the 614): three for w9 with a deployment and a request, one for w6
+  without max_age, two for w12, two trainings and a gate, and a promotion in the direction that the stand-in can do.
+
+FILES (in this folder)
+  affected.json  each prediction that I expect to fail, with my outcome and the cause    tally.json  the same for all 1,201
+  model2.py, judge2.py  the second model and its judge    v3.py, tri.py  the comparison with real runs    learn.py  finding 2
+  cause2.py  finding 11    useless.py  finding 12    dup.py  finding 13    mut.py, t_each.py  findings 8 and 15

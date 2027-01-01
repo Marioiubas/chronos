@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "gateway-fails-late-1",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "gateway-fails-late-1.json",
-    "sha256": "14083105249d9ce82d799427de86ed85ee25a97b72c80a7e0757e7927267a011"
+    "sha256": "d93fbb64dbe22b0932c69c1cb271e2278957408b86a8ad97f27665c939883c79"
   },
   "sweep": {
     "seed_from": 1,

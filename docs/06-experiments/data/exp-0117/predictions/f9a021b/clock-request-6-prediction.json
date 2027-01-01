@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "clock-request-6",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "clock-request-6.json",
-    "sha256": "be464f05c0750f2ab6f56f7a83c4377416ed0e6316a5d360a08db1e387b3ca04"
+    "sha256": "5950a08d523a375d652d202b72482f1b8521ed03124a5fdfe1346e058eec0609"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:serving 5:denied 6:denied 7:served:a 8:served:a x=a",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:serving 5:served:a 6:denied 7:denied 8:served:a x=a",
       "runs": 10
     }
   ],

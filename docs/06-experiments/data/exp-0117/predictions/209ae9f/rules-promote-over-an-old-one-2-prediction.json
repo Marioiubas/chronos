@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "rules-promote-over-an-old-one-2",
-  "model": "intelos-control-209ae9f+m2",
+  "model": "intelos-control-209ae9f+m3",
   "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "rules-promote-over-an-old-one-2.json",
-    "sha256": "1f6cf1392b8004f376993affac5ab35b3935f937d73d1faa172c07087e64eeb1"
+    "sha256": "f1b2f36b37df77d0a14daf52a1c84fafdb45dbe79737cbfea867b3a16c053d55"
   },
   "sweep": {
     "seed_from": 1,

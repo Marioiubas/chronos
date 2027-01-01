@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "gates-in-time-simulation-that-is-none-3",
-  "model": "intelos-control-209ae9f+m2",
+  "model": "intelos-control-209ae9f+m3",
   "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "gates-in-time-simulation-that-is-none-3.json",
-    "sha256": "a7b19415de536b712ca4dd7a329d50625a5105fc025b80b9fb80f9add2bb1393"
+    "sha256": "9849b4882c23f0493cd0361b969b01ad15123d6a7dbd0a1ee6c4575ff40ca3cc"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:inconclusive 6:pass 7:error",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:error 5:error 6:inconclusive 7:refused:evaluation",
       "runs": 10
     }
   ],
@@ -65,10 +65,10 @@
     {
       "id": "w6-unverifiable-never-passes",
       "kind": "invariant",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     },
     {
       "id": "w7-newer-result-counts",
@@ -89,10 +89,10 @@
     {
       "id": "w9-simulation-stays-apart",
       "kind": "invariant",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     },
     {
       "id": "w10-recorded-stays-recorded",
@@ -175,8 +175,8 @@
     },
     {
       "name": "records",
-      "min": 4,
-      "max": 4
+      "min": 3,
+      "max": 3
     },
     {
       "name": "deployments_recorded",
@@ -185,8 +185,8 @@
     },
     {
       "name": "commands_refused",
-      "min": 0,
-      "max": 0
+      "min": 1,
+      "max": 1
     },
     {
       "name": "decisions_made_again",

@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "rules-waiver-of-an-old-run-12",
-  "model": "intelos-control-209ae9f+m2",
+  "model": "intelos-control-209ae9f+m3",
   "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "rules-waiver-of-an-old-run-12.json",
-    "sha256": "87e2d880bf1a0ecaf273adc5ab6a9b3bec8f33fe5209465808173df9d12fdc5f"
+    "sha256": "fc1ed89c9e256a3f663daa4e41f69945a4dbe96abb245e32db18137f0473b3f6"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded:fail 5:recorded 6:recorded 7:recorded 8:recorded 9:recorded 10:recorded:fail 11:killed x=a",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded:fail 5:refused:training 6:recorded 7:recorded 8:refused:nothing-earlier 9:unchanged 10:recorded:fail 11:refused:nothing-earlier x=a",
       "runs": 10
     }
   ],
@@ -33,10 +33,10 @@
     {
       "id": "w2-every-way-has-the-same-rules",
       "kind": "invariant",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     },
     {
       "id": "w3-approved-policy",
@@ -145,18 +145,18 @@
     {
       "id": "w16-compared-with-what-runs",
       "kind": "hypothesis",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     },
     {
       "id": "w17-undoes-the-one-it-names",
       "kind": "hypothesis",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     },
     {
       "id": "w18-undoes-what-was-seen",
@@ -175,18 +175,18 @@
     },
     {
       "name": "records",
-      "min": 10,
-      "max": 10
+      "min": 7,
+      "max": 7
     },
     {
       "name": "deployments_recorded",
-      "min": 4,
-      "max": 4
+      "min": 1,
+      "max": 1
     },
     {
       "name": "commands_refused",
-      "min": 0,
-      "max": 0
+      "min": 3,
+      "max": 3
     },
     {
       "name": "decisions_made_again",

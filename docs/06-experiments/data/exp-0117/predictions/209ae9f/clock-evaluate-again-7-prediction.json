@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "clock-evaluate-again-7",
-  "model": "intelos-control-209ae9f+m2",
+  "model": "intelos-control-209ae9f+m3",
   "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "clock-evaluate-again-7.json",
-    "sha256": "bf83e86a034d0a85dcafad2981daeca1e52569a1d96a9376c452cb3b09ffe9e5"
+    "sha256": "3d629df00bfa50484ce06ce984a67085781cb527faed9d7ab9247e53dcc8dc0d"
   },
   "sweep": {
     "seed_from": 1,

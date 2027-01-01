@@ -1,0 +1,105 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "explore",
+  "experiment": "intelos-gates-in-time-one-report-for-two-commits",
+  "identity": {
+    "command": "explore",
+    "space_file": {
+      "file": "intelos-gates-in-time-one-report-for-two-commits.json",
+      "bytes": 3382,
+      "sha256": "ba46d4ec6c1aacd3900d4261d5c9224646e5e16c0e3d11f6b86dfcd4dd6ab1a6",
+      "text": "{\n \"schema\": \"chronos-space/2\",\n \"name\": \"intelos-gates-in-time-one-report-for-two-commits\",\n \"base\": {\n  \"model\": \"intelos-control-f9a021b+m3\",\n  \"scenario\": \"generated\",\n  \"conditions\": {\n   \"jitter\": 0,\n   \"loss\": 0\n  },\n  \"horizon\": 2000,\n  \"cluster\": {\n   \"models\": [\n    {\n     \"name\": \"a\"\n    },\n    {\n     \"name\": \"b\"\n    }\n   ]\n  },\n  \"workload\": [\n   {\n    \"at\": 1,\n    \"node\": \"n1\",\n    \"approve\": {}\n   }\n  ]\n },\n \"seeds\": {\n  \"from\": 1,\n  \"to\": 1\n },\n \"axes\": [\n  {\n   \"name\": \"cluster\",\n   \"path\": \"cluster\",\n   \"labels\": [\n    \"age-100\",\n    \"age-60\"\n   ],\n   \"values\": [\n    {\n     \"models\": [\n      {\n       \"name\": \"a\"\n      },\n      {\n       \"name\": \"b\"\n      }\n     ],\n     \"max_age\": 100\n    },\n    {\n     \"models\": [\n      {\n       \"name\": \"a\"\n      },\n      {\n       \"name\": \"b\"\n      }\n     ],\n     \"max_age\": 60\n    }\n   ]\n  },\n  {\n   \"name\": \"commands\",\n   \"path\": \"workload\",\n   \"labels\": [\n    \"one-report-for-two-commits\"\n   ],\n   \"values\": [\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"approve\": {}\n     },\n     {\n      \"at\": 21,\n      \"node\": \"n1\",\n      \"read\": {\n       \"subject\": \"p\",\n       \"report\": \"r1\",\n       \"commit\": 1,\n       \"result\": \"pass\"\n      }\n     },\n     {\n      \"at\": 41,\n      \"node\": \"n1\",\n      \"gate\": {\n       \"requires\": [\n        \"codeproof\"\n       ]\n      }\n     },\n     {\n      \"at\": 61,\n      \"node\": \"n1\",\n      \"project\": {\n       \"name\": \"p\",\n       \"commit\": 2\n      }\n     },\n     {\n      \"at\": 81,\n      \"node\": \"n1\",\n      \"gate\": {\n       \"requires\": [\n        \"codeproof/p\"\n       ]\n      }\n     },\n     {\n      \"at\": 101,\n      \"node\": \"n1\",\n      \"read\": {\n       \"subject\": \"p\",\n       \"report\": \"r1\",\n       \"commit\": 2,\n       \"result\": \"pass\"\n      }\n     },\n     {\n      \"at\": 121,\n      \"node\": \"n1\",\n      \"gate\": {}\n     },\n     {\n      \"at\": 141,\n      \"node\": \"n1\",\n      \"read\": {\n       \"subject\": \"p\",\n       \"report\": \"r1\",\n       \"commit\": 2,\n       \"result\": \"inconclusive\"\n      }\n     },\n     {\n      \"at\": 161,\n      \"node\": \"n1\",\n      \"gate\": {}\n     }\n    ]\n   ]\n  }\n ],\n \"generate\": {\n  \"events\": [\n   {\n    \"event\": \"clock\",\n    \"on\": [\n     \"-300\",\n     \"-60\",\n     \"60\",\n     \"300\",\n     \"3100\"\n    ],\n    \"at_most\": 2\n   },\n   {\n    \"event\": \"unreadable\",\n    \"at_most\": 1,\n    \"for\": [\n     1,\n     3,\n     20\n    ]\n   },\n   {\n    \"event\": \"unwritable\",\n    \"at_most\": 1,\n    \"for\": [\n     1,\n     3,\n     20\n    ]\n   },\n   {\n    \"event\": \"pause\",\n    \"on\": [\n     \"2/append/0/25\",\n     \"2/append/0/65\",\n     \"3/read-evaluations/0/25\",\n     \"3/read-evaluations/0/65\",\n     \"3/check-inputs/0/25\",\n     \"3/check-inputs/0/65\",\n     \"5/read-evaluations/0/25\",\n     \"5/read-evaluations/0/65\",\n     \"5/check-inputs/0/25\",\n     \"5/check-inputs/0/65\",\n     \"6/append/0/25\",\n     \"6/append/0/65\",\n     \"7/read-evaluations/0/25\",\n     \"7/read-evaluations/0/65\",\n     \"7/check-inputs/0/25\",\n     \"7/check-inputs/0/65\",\n     \"8/append/0/25\",\n     \"8/append/0/65\",\n     \"9/read-evaluations/0/25\",\n     \"9/read-evaluations/0/65\",\n     \"9/check-inputs/0/25\",\n     \"9/check-inputs/0/65\"\n    ],\n    \"at_most\": 1\n   }\n  ],\n  \"ticks\": {\n   \"from\": 5,\n   \"to\": 165,\n   \"step\": 2\n  },\n  \"at_most\": 2,\n  \"sample\": {\n   \"schedules\": 500,\n   \"seed\": 7\n  }\n },\n \"target\": \"invariants\",\n \"keep\": 0,\n \"description\": \"The same with a greatest age, a clock that is set, and a ledger that fails.\"\n}\n"
+    },
+    "target": "invariants",
+    "order": "the first axis outermost, then each later axis, then the schedules with fewer events first, the seeds innermost (ADR-0066)"
+  },
+  "identity_sha256": "0184f21cb6b1897814e8922cbb57c83fe7c748f6e6f911f53d65fc521568fd9c",
+  "results": {
+    "runs": {
+      "expected": 998,
+      "completed": 998,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "target": "invariants",
+      "found": 0,
+      "invariant_violation_runs": 0,
+      "combinations": 1928125,
+      "schedules": 500,
+      "skipped_runs": 2
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "intelos-gates-in-time-one-report-for-two-commits-runs.csv",
+        "kind": "exploration-runs-table",
+        "sha256": "72ff3376ef16ddb8cb7e5c3f2441ae10f0cd45885ace91d43aad2ff519728ea8",
+        "rows": 998
+      },
+      {
+        "path": "intelos-gates-in-time-one-report-for-two-commits-cells.csv",
+        "kind": "exploration-cells-table",
+        "sha256": "ae79ecc08d232c8d90249de0c1499649326182e5f47883c2a719120eccf164ed",
+        "rows": 2
+      },
+      {
+        "path": "intelos-gates-in-time-one-report-for-two-commits-coverage.csv",
+        "kind": "exploration-coverage-table",
+        "sha256": "7ce604bc442711b2adf1de496474f672f0d83f34213c61ce98a0646973394e86",
+        "rows": 39
+      },
+      {
+        "path": "intelos-gates-in-time-one-report-for-two-commits-skipped.csv",
+        "kind": "exploration-skipped-table",
+        "sha256": "24247c1cf13f95a7025a3ed0298ac0fc666e8b6ce980af6666e369b1173e58e1",
+        "rows": 2
+      }
+    ]
+  },
+  "results_sha256": "3429d9199614215a96447df8b6af28578541d1928312b5b82b548f6d8a44d4ce",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "c328dfb013ffe0c635534b6179f723690d2a04b4",
+    "tree": "dirty",
+    "sources": "9ba593b9c6e4a27e612158d21abe8782c329ce14ba6157a242aeefdd053ca3f4",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "intelos-gates-in-time-one-report-for-two-commits-runs.csv",
+      "bytes": 210100,
+      "sha256": "fd145ca1a608366f30b745331191975814c108de045ea7bd2b8706356ba01f89"
+    },
+    {
+      "path": "intelos-gates-in-time-one-report-for-two-commits-cells.csv",
+      "bytes": 424,
+      "sha256": "f89949097cd042d933056da1dfa88af18dfec56a0e3aafb7aa3271abe55a87fd"
+    },
+    {
+      "path": "intelos-gates-in-time-one-report-for-two-commits-coverage.csv",
+      "bytes": 1918,
+      "sha256": "10927983485fbb10c901ad3aedfbb5d7bc1e78eb1d05875e85d35d8a926e5487"
+    },
+    {
+      "path": "intelos-gates-in-time-one-report-for-two-commits-skipped.csv",
+      "bytes": 521,
+      "sha256": "f97422280ce9d62b5a6d8fa6b7f5ebee130a7b6d78778dfb39e201ebd3affb3a"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "adfa7db90bbe5fccd31997044e1d519596ae19b15ec38d6e179b5cc5d34ed684",
+    "execution_sha256": "db5ac7341a49dc47e4365b725d7d89e6039577a785721f000daa3232f8ec46d7",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

@@ -1,7 +1,7 @@
 {
   "schema": "chronos-scenario/1",
   "name": "ledger-then-another-is-deployed-1",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "scenario": "ledger-then-another-is-deployed-1",
   "seed": 1,
   "conditions": {"jitter": 0, "loss": 0},
@@ -24,8 +24,8 @@
     {"at":540,"node":"n1","ask":{"model":"x"}}
   ],
   "faults": [
-    {"at":104,"kind":"unreadable","until":124},
-    {"at":296,"kind":"unreadable","until":406}
+    {"at":104,"kind":"unwritable","until":124},
+    {"at":168,"kind":"unwritable","until":428}
   ],
-  "description": "Not among the 4450 different earlier runs that were kept. Generated from the space intelos-ledger-then-another-is-deployed: then-another-is-deployed, events unreadable@104+20 unreadable@296+110. Taken for this: deploy answers recorded after the ledger failed, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w5 (T2), w14 (T2) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-ledger-then-another-is-deployed: then-another-is-deployed, events unwritable@104+20 unwritable@168+260. Taken for this: deploy answers recorded after the ledger failed, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w5 (T3), w14 (T3) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

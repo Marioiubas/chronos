@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "fine-tunes-fails-and-passes-11",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "fine-tunes-fails-and-passes-11.json",
-    "sha256": "b67a8bfc556dd0f3c5402126763ccdb7ab6208b60072ea6f3b5352de5e273272"
+    "sha256": "69961a653f51019b14cc35c55373623faab86be2e0782c022fd87f86e3fe659b"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:recorded:fail 8:refused:training 9:killed 10:recorded 11:recorded 12:recorded x=a",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:recorded:fail 8:refused:another-one 9:unchanged 10:recorded 11:recorded 12:recorded x=a",
       "runs": 10
     }
   ],
@@ -190,8 +190,8 @@
     },
     {
       "name": "decisions_made_again",
-      "min": 0,
-      "max": 0
+      "min": 2,
+      "max": 2
     },
     {
       "name": "requests_sent",

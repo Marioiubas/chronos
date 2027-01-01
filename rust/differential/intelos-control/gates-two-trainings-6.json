@@ -1,0 +1,27 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "gates-two-trainings-6",
+  "model": "intelos-control-f9a021b+m3",
+  "scenario": "gates-two-trainings-6",
+  "seed": 1,
+  "conditions": {"jitter": 0, "loss": 0},
+  "cluster": {"models":[{"name":"a"},{"name":"b"},{"name":"f","weights":"w1","base":"a"}]},
+  "horizon": 2000,
+  "workload": [
+    {"at":1,"node":"n1","approve":{}},
+    {"at":21,"node":"n1","train":{"model":"f","weights":"w1","result":"fail"}},
+    {"at":41,"node":"n1","gate":{}},
+    {"at":61,"node":"n1","train":{"model":"f","weights":"w1","result":"pass"}},
+    {"at":81,"node":"n1","gate":{}},
+    {"at":101,"node":"n1","evaluate":{"model":"f","result":"pass"}},
+    {"at":121,"node":"n1","deploy":{"model":"f"}},
+    {"at":141,"node":"n1","gate":{"requires":["intelos"]}},
+    {"at":161,"node":"n1","gate":{}}
+  ],
+  "faults": [
+    {"at":1,"kind":"pause","command":5,"before":"open","number":0,"ticks":25},
+    {"at":1,"kind":"pause","command":6,"before":"run-check","number":0,"ticks":45},
+    {"at":1,"kind":"kill","command":4,"before":"append","number":0}
+  ],
+  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-gates-two-trainings: no-age two-trainings, events pause:5/open/0/25@1 pause:6/run-check/0/45@1 kill:4/append/0@1. Taken for this: killed before append of train, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+}

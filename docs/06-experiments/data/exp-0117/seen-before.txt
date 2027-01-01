@@ -15,6 +15,7 @@
 209ae9f w17 deployment N of X undoes N and its operator meant none
 209ae9f w18 deployment N of X undoes N and its operator meant N
 209ae9f w2 deployment N of X has the training run N which did not pass
+209ae9f w2 deployment N of X has the training run N which made other weights
 209ae9f w3 deployment N of X follows a policy that is not the approved one
 209ae9f w5 request N was answered without a record
 209ae9f w6 command N said pass although N is about a commit that cannot be checked
@@ -30,6 +31,7 @@
 209ae9f w7 command N found pass and the ledger keeps inconclusive in N
 209ae9f w8 deployment N of X says that it replaces N but N was in force
 209ae9f w8 deployment N of X says that it replaces none but N was in force
+f9a021b w1 deployment N of X was recorded when its newest evaluation N is from the future
 f9a021b w1 deployment N of X was recorded when its newest evaluation N is too old
 f9a021b w1 deployment N of X was recorded when its newest evaluation N was made with data N
 f9a021b w13 request N was refused without a record

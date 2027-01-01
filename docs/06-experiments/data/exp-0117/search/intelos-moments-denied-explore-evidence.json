@@ -1,0 +1,105 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "explore",
+  "experiment": "intelos-moments-denied",
+  "identity": {
+    "command": "explore",
+    "space_file": {
+      "file": "intelos-moments-denied.json",
+      "bytes": 2088,
+      "sha256": "7655e1ef1f629133e26e2f80688f3d561ffad1acb2bb7e9a4329169b42dcb8e1",
+      "text": "{\n \"schema\": \"chronos-space/2\",\n \"name\": \"intelos-moments-denied\",\n \"base\": {\n  \"model\": \"intelos-control-f9a021b+m3\",\n  \"scenario\": \"generated\",\n  \"conditions\": {\n   \"jitter\": 0,\n   \"loss\": 0\n  },\n  \"horizon\": 2000,\n  \"cluster\": {\n   \"models\": [\n    {\n     \"name\": \"a\"\n    },\n    {\n     \"name\": \"b\"\n    }\n   ]\n  },\n  \"workload\": [\n   {\n    \"at\": 1,\n    \"node\": \"n1\",\n    \"approve\": {}\n   }\n  ]\n },\n \"seeds\": {\n  \"from\": 1,\n  \"to\": 1\n },\n \"axes\": [\n  {\n   \"name\": \"commands\",\n   \"path\": \"workload\",\n   \"labels\": [\n    \"denied\"\n   ],\n   \"values\": [\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"approve\": {}\n     },\n     {\n      \"at\": 21,\n      \"node\": \"n1\",\n      \"evaluate\": {\n       \"model\": \"a\",\n       \"result\": \"pass\"\n      }\n     },\n     {\n      \"at\": 41,\n      \"node\": \"n1\",\n      \"evaluate\": {\n       \"model\": \"b\",\n       \"result\": \"pass\"\n      }\n     },\n     {\n      \"at\": 61,\n      \"node\": \"n1\",\n      \"deploy\": {\n       \"model\": \"a\"\n      }\n     },\n     {\n      \"at\": 81,\n      \"node\": \"n1\",\n      \"serve\": {}\n     },\n     {\n      \"at\": 100,\n      \"node\": \"n1\",\n      \"evaluate\": {\n       \"model\": \"a\",\n       \"result\": \"fail\"\n      }\n     },\n     {\n      \"at\": 160,\n      \"node\": \"n1\",\n      \"ask\": {\n       \"model\": \"x\"\n      }\n     },\n     {\n      \"at\": 230,\n      \"node\": \"n1\",\n      \"ask\": {\n       \"model\": \"x\"\n      }\n     },\n     {\n      \"at\": 300,\n      \"node\": \"n1\",\n      \"evaluate\": {\n       \"model\": \"a\",\n       \"result\": \"pass\"\n      }\n     },\n     {\n      \"at\": 360,\n      \"node\": \"n1\",\n      \"ask\": {\n       \"model\": \"x\"\n      }\n     }\n    ]\n   ]\n  }\n ],\n \"generate\": {\n  \"events\": [\n   {\n    \"event\": \"unreadable\",\n    \"at_most\": 2,\n    \"for\": [\n     1,\n     2,\n     4\n    ]\n   },\n   {\n    \"event\": \"unwritable\",\n    \"at_most\": 2,\n    \"for\": [\n     1,\n     2,\n     4\n    ]\n   }\n  ],\n  \"ticks\": {\n   \"from\": 2,\n   \"to\": 300,\n   \"step\": 1\n  },\n  \"at_most\": 2,\n  \"sample\": {\n   \"schedules\": 2000,\n   \"seed\": 3\n  }\n },\n \"target\": \"invariants\",\n \"keep\": 0,\n \"description\": \"The ledger fails for a few ticks, between two steps of a request or a command.\"\n}\n"
+    },
+    "target": "invariants",
+    "order": "the first axis outermost, then each later axis, then the schedules with fewer events first, the seeds innermost (ADR-0066)"
+  },
+  "identity_sha256": "48a4ea6f2441bfc0d8ba43a83e282e8dbfba24d48ae8dfb16bc7f412e56d3b27",
+  "results": {
+    "runs": {
+      "expected": 1957,
+      "completed": 1957,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "target": "invariants",
+      "found": 0,
+      "invariant_violation_runs": 0,
+      "combinations": 1610116,
+      "schedules": 2000,
+      "skipped_runs": 43
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "intelos-moments-denied-runs.csv",
+        "kind": "exploration-runs-table",
+        "sha256": "9081f706ad3ddaafad267be06db259d1cb439bcaa772948f5b9d94f0c8ab27bc",
+        "rows": 1957
+      },
+      {
+        "path": "intelos-moments-denied-cells.csv",
+        "kind": "exploration-cells-table",
+        "sha256": "1eeed7ea899cfb6f651fe122f917ad60d6099bae7e8b0727b79169e26ed708e1",
+        "rows": 1
+      },
+      {
+        "path": "intelos-moments-denied-coverage.csv",
+        "kind": "exploration-coverage-table",
+        "sha256": "4e51ac1b0dca18fd1d0e783ebe4da0ad59d26f8de703d6e1181f980f2d889ae4",
+        "rows": 55
+      },
+      {
+        "path": "intelos-moments-denied-skipped.csv",
+        "kind": "exploration-skipped-table",
+        "sha256": "430c814a108bc159e622196c2aa6eeffd0dcd7302c8456276942e4bc3374cdde",
+        "rows": 43
+      }
+    ]
+  },
+  "results_sha256": "2dbc8d690496922963f1599e16105f297df05d6ec116adcdbf8721934b687b29",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "c328dfb013ffe0c635534b6179f723690d2a04b4",
+    "tree": "dirty",
+    "sources": "9ba593b9c6e4a27e612158d21abe8782c329ce14ba6157a242aeefdd053ca3f4",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "intelos-moments-denied-runs.csv",
+      "bytes": 291428,
+      "sha256": "62cd2b3779c412c56616796b3592ebf1bf81dcb6bb650b9b2bc7979056771e93"
+    },
+    {
+      "path": "intelos-moments-denied-cells.csv",
+      "bytes": 342,
+      "sha256": "4019e77cc2120827abd5ffc1d48f4e256cab0ad9d69f63c8b302c11ea09e5b79"
+    },
+    {
+      "path": "intelos-moments-denied-coverage.csv",
+      "bytes": 2718,
+      "sha256": "609178a48d9b23239828075fdfac697d016352378bfa6dfa1e3c79002e0a498c"
+    },
+    {
+      "path": "intelos-moments-denied-skipped.csv",
+      "bytes": 4869,
+      "sha256": "f99b890cb7a008fc48718f890eaeddafb24a1a1366aae5b3b015f9c4db8f69d5"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "adfa7db90bbe5fccd31997044e1d519596ae19b15ec38d6e179b5cc5d34ed684",
+    "execution_sha256": "43ced558eb17dd77bf2db783de34a4b5275499357dd9a3a05c826fce849ccb0a",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

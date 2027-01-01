@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "rules-two-who-measure-8",
-  "model": "intelos-control-209ae9f+m2",
+  "model": "intelos-control-209ae9f+m3",
   "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "rules-two-who-measure-8.json",
-    "sha256": "be50de9a49b6cf0c9ef35a6e567f7db81f1dfb005cd22d75d2f71dcf57be10d5"
+    "sha256": "ddc828efd683cc6b1510a827d4edb54eb4cee8accb788020cd1fdfd94a353c05"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:refused:evaluation 5:fail 6:recorded 7:recorded 8:recorded:fail 9:refused:evaluation 10:recorded 11:refused:evaluation x=a",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:refused:evaluation 5:killed 6:recorded 7:refused:evaluation 8:recorded:fail 9:refused:evaluation 10:recorded 11:recorded y=a",
       "runs": 10
     }
   ],

@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "gates-in-time-one-report-for-two-commits-2",
-  "model": "intelos-control-209ae9f+m2",
+  "model": "intelos-control-209ae9f+m3",
   "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "gates-in-time-one-report-for-two-commits-2.json",
-    "sha256": "bc4db7d6c2ea2ef231612e26142741622c905640343e749b68622e6c9d2a6ca1"
+    "sha256": "ae2cfe7ab394286941d24e1f3badf2803eebe1fdc55c447680eec06ec4bce278"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:error 3:inconclusive 5:inconclusive 6:error 7:inconclusive 8:recorded 9:inconclusive",
+      "outcome": "1:recorded 2:error 3:inconclusive 5:inconclusive 6:recorded 7:pass 8:already 9:inconclusive",
       "runs": 10
     }
   ],
@@ -65,17 +65,17 @@
     {
       "id": "w6-unverifiable-never-passes",
       "kind": "invariant",
-      "predicted": "not_exercised",
-      "pass": 0,
+      "predicted": "holds",
+      "pass": 10,
       "fail": 0,
-      "not_exercised": 10
+      "not_exercised": 0
     },
     {
       "id": "w7-newer-result-counts",
       "kind": "hypothesis",
-      "predicted": "holds",
-      "pass": 10,
-      "fail": 0,
+      "predicted": "fails",
+      "pass": 0,
+      "fail": 10,
       "not_exercised": 0
     },
     {

@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "ledger-gate-and-rollback-2",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "ledger-gate-and-rollback-2.json",
-    "sha256": "934c45b2e56ab939908056db06b4ed89df2f73aa0bb305643dba795cec3cdd11"
+    "sha256": "17a24635d17c4b46a0c801e483e8e7871d3e8c528863b710e180a5072ce4b0c2"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:serving 7:served:b 8:pass 9:served:b 10:error 11:served:b 12:pass 13:no-record 14:served:b 15:served:b x=b",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:serving 7:served:b 8:pass 9:served:b 10:error 11:served:b 12:pass 13:served:b 14:no-record 15:no-record x=b",
       "runs": 10
     }
   ],
@@ -175,8 +175,8 @@
     },
     {
       "name": "records",
-      "min": 15,
-      "max": 15
+      "min": 13,
+      "max": 13
     },
     {
       "name": "deployments_recorded",
@@ -195,8 +195,8 @@
     },
     {
       "name": "requests_sent",
-      "min": 5,
-      "max": 5
+      "min": 4,
+      "max": 4
     },
     {
       "name": "faults_in_the_file",

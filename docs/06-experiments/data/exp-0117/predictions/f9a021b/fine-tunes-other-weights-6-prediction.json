@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "fine-tunes-other-weights-6",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "fine-tunes-other-weights-6.json",
-    "sha256": "79ac2d4694d0944bd92c4194cf393683e4e7997157bb8414a00f258ded75c127"
+    "sha256": "3fb7a9fc7ce517d52f862854f00b8afe3257c07d816afb99c19962f2b50d3f60"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:killed 7:recorded 8:refused:training 9:recorded 10:recorded 11:recorded x=a",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:refused:training 6:recorded 7:recorded 8:refused:nothing-earlier 9:killed 10:refused:nothing-earlier 11:refused:another-one x=a",
       "runs": 10
     }
   ],
@@ -33,10 +33,10 @@
     {
       "id": "w2-every-way-has-the-same-rules",
       "kind": "invariant",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     },
     {
       "id": "w3-approved-policy",
@@ -153,10 +153,10 @@
     {
       "id": "w17-undoes-the-one-it-names",
       "kind": "invariant",
-      "predicted": "holds",
-      "pass": 10,
+      "predicted": "not_exercised",
+      "pass": 0,
       "fail": 0,
-      "not_exercised": 0
+      "not_exercised": 10
     },
     {
       "id": "w18-undoes-what-was-seen",
@@ -175,23 +175,23 @@
     },
     {
       "name": "records",
-      "min": 10,
-      "max": 10
+      "min": 6,
+      "max": 6
     },
     {
       "name": "deployments_recorded",
-      "min": 4,
-      "max": 4
-    },
-    {
-      "name": "commands_refused",
       "min": 1,
       "max": 1
     },
     {
+      "name": "commands_refused",
+      "min": 4,
+      "max": 4
+    },
+    {
       "name": "decisions_made_again",
-      "min": 0,
-      "max": 0
+      "min": 1,
+      "max": 1
     },
     {
       "name": "requests_sent",

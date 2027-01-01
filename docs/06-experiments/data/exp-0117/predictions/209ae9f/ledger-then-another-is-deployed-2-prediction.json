@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "ledger-then-another-is-deployed-2",
-  "model": "intelos-control-209ae9f+m2",
+  "model": "intelos-control-209ae9f+m3",
   "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "ledger-then-another-is-deployed-2.json",
-    "sha256": "259082cd589cea4cd16a2184f41473c52354897bb0ba6f28b301b1ff5bb865fa"
+    "sha256": "56abc2c57513352ac2a190fabe0ebc03825d5c4c34723855fa1adb588691d1b7"
   },
   "sweep": {
     "seed_from": 1,
@@ -113,9 +113,9 @@
     {
       "id": "w12-no-request-on-lost-evidence",
       "kind": "hypothesis",
-      "predicted": "holds",
-      "pass": 10,
-      "fail": 0,
+      "predicted": "fails",
+      "pass": 0,
+      "fail": 10,
       "not_exercised": 0
     },
     {
@@ -175,8 +175,8 @@
     },
     {
       "name": "records",
-      "min": 7,
-      "max": 7
+      "min": 8,
+      "max": 8
     },
     {
       "name": "deployments_recorded",

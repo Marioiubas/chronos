@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "moments-denied-3",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "moments-denied-3.json",
-    "sha256": "2ace919442ec14f0fd7eab41a655620fcab8fc3f9f5a3e40c7b2698c576baff1"
+    "sha256": "54c433a74731ec187d33668cc999f4e974ba44ab09e1de947d1124a2e38a5780"
   },
   "sweep": {
     "seed_from": 1,

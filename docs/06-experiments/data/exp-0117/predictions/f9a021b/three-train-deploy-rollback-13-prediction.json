@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "three-train-deploy-rollback-13",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "three-train-deploy-rollback-13.json",
-    "sha256": "d0a84f56bcf429c75fcb5aa6034274c2a687beb7ce60ff976d40603b59667d7d"
+    "sha256": "36cfe370cdda2577da0e152d9e11e06a1ec75746809a3270195878de6f5da70b"
   },
   "sweep": {
     "seed_from": 1,

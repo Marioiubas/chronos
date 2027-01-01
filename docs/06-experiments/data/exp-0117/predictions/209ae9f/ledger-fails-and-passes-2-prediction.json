@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "ledger-fails-and-passes-2",
-  "model": "intelos-control-209ae9f+m2",
+  "model": "intelos-control-209ae9f+m3",
   "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "ledger-fails-and-passes-2.json",
-    "sha256": "0bbef9592b17fef5edbdde8c145fb4b1f7fe1e07b4069c254bc16bf13ef94064"
+    "sha256": "b100f2c602961fd55cef282de5724c27af73fa1e34c17cba0a0d4560c0382777"
   },
   "sweep": {
     "seed_from": 1,

@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "rules-promote-over-other-weights-10",
-  "model": "intelos-control-209ae9f+m2",
+  "model": "intelos-control-209ae9f+m3",
   "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "rules-promote-over-other-weights-10.json",
-    "sha256": "bab9c3cca4dea6e299d8fe000d3f9c87bc0b9728e2b09dd00a6dc6fa90154e12"
+    "sha256": "91ab37cbaf22089b4d3a859e7ecacb39cfacaf24b4c6aebd8e2a4146befd5c11"
   },
   "sweep": {
     "seed_from": 1,

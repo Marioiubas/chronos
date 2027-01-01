@@ -1,7 +1,7 @@
 {
   "schema": "chronos-scenario/1",
   "name": "api-api-and-program-1",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "scenario": "api-api-and-program-1",
   "seed": 1,
   "conditions": {"jitter": 0, "loss": 0},
@@ -17,8 +17,8 @@
     {"at":93,"node":"n1","deploy":{"model":"b","alias":"y","via":"api"}}
   ],
   "faults": [
-    {"at":1,"kind":"pause","command":5,"before":"read-evaluations","number":0,"ticks":30},
-    {"at":1,"kind":"pause","command":6,"before":"say","number":0,"ticks":60}
+    {"at":1,"kind":"pause","command":6,"before":"say","number":0,"ticks":60},
+    {"at":1,"kind":"pause","command":7,"before":"say","number":0,"ticks":60}
   ],
-  "description": "Not among the 4450 different earlier runs that were kept. Generated from the space intelos-api-api-and-program: api-and-program, events pause:5/read-evaluations/0/30@1 pause:6/say/0/60@1. Taken for this: a deployment after the record or the answer of deploy, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-api-api-and-program: api-and-program, events pause:6/say/0/60@1 pause:7/say/0/60@1. Taken for this: a deployment after the record or the answer of deploy, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w8 (T6) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

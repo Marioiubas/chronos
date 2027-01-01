@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "ledger-requests-2",
-  "model": "intelos-control-209ae9f+m2",
+  "model": "intelos-control-209ae9f+m3",
   "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "ledger-requests-2.json",
-    "sha256": "302d0831ece3880111944e8efb3281805dff9d8c74e5bd614f2eab26585f3c65"
+    "sha256": "e2c5bdee4d417fa6914a80bd55ad2a7fca1c0cecf0fc45e7c11027567848d56f"
   },
   "sweep": {
     "seed_from": 1,
@@ -175,8 +175,8 @@
     },
     {
       "name": "records",
-      "min": 9,
-      "max": 9
+      "min": 4,
+      "max": 4
     },
     {
       "name": "deployments_recorded",

@@ -1,0 +1,105 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "explore",
+  "experiment": "intelos-gates-in-time-data-move",
+  "identity": {
+    "command": "explore",
+    "space_file": {
+      "file": "intelos-gates-in-time-data-move.json",
+      "bytes": 3061,
+      "sha256": "67168b1c76a90f398834fc51574db7f4196d1b943ea1dab1254c09fe459da1b6",
+      "text": "{\n \"schema\": \"chronos-space/2\",\n \"name\": \"intelos-gates-in-time-data-move\",\n \"base\": {\n  \"model\": \"intelos-control-f9a021b+m3\",\n  \"scenario\": \"generated\",\n  \"conditions\": {\n   \"jitter\": 0,\n   \"loss\": 0\n  },\n  \"horizon\": 2000,\n  \"cluster\": {\n   \"models\": [\n    {\n     \"name\": \"a\"\n    },\n    {\n     \"name\": \"b\"\n    }\n   ]\n  },\n  \"workload\": [\n   {\n    \"at\": 1,\n    \"node\": \"n1\",\n    \"approve\": {}\n   }\n  ]\n },\n \"seeds\": {\n  \"from\": 1,\n  \"to\": 1\n },\n \"axes\": [\n  {\n   \"name\": \"cluster\",\n   \"path\": \"cluster\",\n   \"labels\": [\n    \"age-100\",\n    \"age-60\"\n   ],\n   \"values\": [\n    {\n     \"models\": [\n      {\n       \"name\": \"a\"\n      },\n      {\n       \"name\": \"b\"\n      }\n     ],\n     \"max_age\": 100\n    },\n    {\n     \"models\": [\n      {\n       \"name\": \"a\"\n      },\n      {\n       \"name\": \"b\"\n      }\n     ],\n     \"max_age\": 60\n    }\n   ]\n  },\n  {\n   \"name\": \"commands\",\n   \"path\": \"workload\",\n   \"labels\": [\n    \"data-move\"\n   ],\n   \"values\": [\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"approve\": {}\n     },\n     {\n      \"at\": 21,\n      \"node\": \"n1\",\n      \"evaluate\": {\n       \"model\": \"a\",\n       \"result\": \"pass\"\n      }\n     },\n     {\n      \"at\": 41,\n      \"node\": \"n1\",\n      \"gate\": {}\n     },\n     {\n      \"at\": 61,\n      \"node\": \"n1\",\n      \"data\": {\n       \"version\": 2\n      }\n     },\n     {\n      \"at\": 81,\n      \"node\": \"n1\",\n      \"gate\": {}\n     },\n     {\n      \"at\": 101,\n      \"node\": \"n1\",\n      \"evaluate\": {\n       \"model\": \"a\",\n       \"result\": \"pass\"\n      }\n     },\n     {\n      \"at\": 121,\n      \"node\": \"n1\",\n      \"gate\": {}\n     },\n     {\n      \"at\": 141,\n      \"node\": \"n1\",\n      \"data\": {\n       \"version\": 1\n      }\n     },\n     {\n      \"at\": 161,\n      \"node\": \"n1\",\n      \"gate\": {\n       \"requires\": [\n        \"intelos\"\n       ]\n      }\n     }\n    ]\n   ]\n  }\n ],\n \"generate\": {\n  \"events\": [\n   {\n    \"event\": \"clock\",\n    \"on\": [\n     \"-300\",\n     \"-60\",\n     \"60\",\n     \"300\",\n     \"3100\"\n    ],\n    \"at_most\": 2\n   },\n   {\n    \"event\": \"unreadable\",\n    \"at_most\": 1,\n    \"for\": [\n     1,\n     3,\n     20\n    ]\n   },\n   {\n    \"event\": \"unwritable\",\n    \"at_most\": 1,\n    \"for\": [\n     1,\n     3,\n     20\n    ]\n   },\n   {\n    \"event\": \"pause\",\n    \"on\": [\n     \"2/append/0/25\",\n     \"2/append/0/65\",\n     \"3/read-evaluations/0/25\",\n     \"3/read-evaluations/0/65\",\n     \"3/check-inputs/0/25\",\n     \"3/check-inputs/0/65\",\n     \"5/read-evaluations/0/25\",\n     \"5/read-evaluations/0/65\",\n     \"5/check-inputs/0/25\",\n     \"5/check-inputs/0/65\",\n     \"6/append/0/25\",\n     \"6/append/0/65\",\n     \"7/read-evaluations/0/25\",\n     \"7/read-evaluations/0/65\",\n     \"7/check-inputs/0/25\",\n     \"7/check-inputs/0/65\",\n     \"9/read-evaluations/0/25\",\n     \"9/read-evaluations/0/65\",\n     \"9/check-inputs/0/25\",\n     \"9/check-inputs/0/65\"\n    ],\n    \"at_most\": 1\n   }\n  ],\n  \"ticks\": {\n   \"from\": 5,\n   \"to\": 165,\n   \"step\": 2\n  },\n  \"at_most\": 2,\n  \"sample\": {\n   \"schedules\": 500,\n   \"seed\": 7\n  }\n },\n \"target\": \"invariants\",\n \"keep\": 0,\n \"description\": \"The same with a greatest age, a clock that is set, and a ledger that fails.\"\n}\n"
+    },
+    "target": "invariants",
+    "order": "the first axis outermost, then each later axis, then the schedules with fewer events first, the seeds innermost (ADR-0066)"
+  },
+  "identity_sha256": "28d8b65ecb1319697835524cb56c3b66c446597412e04bab1d92cf06fd97806f",
+  "results": {
+    "runs": {
+      "expected": 1000,
+      "completed": 1000,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "target": "invariants",
+      "found": 0,
+      "invariant_violation_runs": 0,
+      "combinations": 1783621,
+      "schedules": 500,
+      "skipped_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "intelos-gates-in-time-data-move-runs.csv",
+        "kind": "exploration-runs-table",
+        "sha256": "63c3217ebec0fda2a29dfdc2bfc8a7561826b56a140a7a836b768de7d05fcbd9",
+        "rows": 1000
+      },
+      {
+        "path": "intelos-gates-in-time-data-move-cells.csv",
+        "kind": "exploration-cells-table",
+        "sha256": "9fac450ae73a0f3512bc0ad24fedb3fd6996a52001d97508823c81da89d6b9d8",
+        "rows": 2
+      },
+      {
+        "path": "intelos-gates-in-time-data-move-coverage.csv",
+        "kind": "exploration-coverage-table",
+        "sha256": "c4e69331e44438cb8327490095a9eb362391400ac69b4a552c4635aacd0df17d",
+        "rows": 38
+      },
+      {
+        "path": "intelos-gates-in-time-data-move-skipped.csv",
+        "kind": "exploration-skipped-table",
+        "sha256": "d2c79d93bf8f0035e8bfff8593ace07bea3844fc410c8e50e66c73fa51f25e32",
+        "rows": 0
+      }
+    ]
+  },
+  "results_sha256": "1e67a6b864d2f11890f0d33b255aec6bdb77d0c00cf2fb57d586fd8ddaa7443e",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "c328dfb013ffe0c635534b6179f723690d2a04b4",
+    "tree": "dirty",
+    "sources": "9ba593b9c6e4a27e612158d21abe8782c329ce14ba6157a242aeefdd053ca3f4",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "intelos-gates-in-time-data-move-runs.csv",
+      "bytes": 176773,
+      "sha256": "df08deb0e9742cdc0c1bbae5e0338f0dfe1732d1310e77f793acf1c7beced686"
+    },
+    {
+      "path": "intelos-gates-in-time-data-move-cells.csv",
+      "bytes": 374,
+      "sha256": "8b740571716c018bf0c2842b7dc520188075bb9e63b56b77d6843c8ba817e451"
+    },
+    {
+      "path": "intelos-gates-in-time-data-move-coverage.csv",
+      "bytes": 1879,
+      "sha256": "87f3a6ad6ce944166005a16862ef61c246fab25b117f5ac7c0fe00f32cc07354"
+    },
+    {
+      "path": "intelos-gates-in-time-data-move-skipped.csv",
+      "bytes": 239,
+      "sha256": "bb12e1ba21d09569373684ad0707f264b5e47b0c5fd99117b50380bce6a8a2d0"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "adfa7db90bbe5fccd31997044e1d519596ae19b15ec38d6e179b5cc5d34ed684",
+    "execution_sha256": "eb0530cef1cff23bf18d5dbce76d0cc139a6ac1fbededac96fbc2ca3b665f1df",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

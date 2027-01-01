@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "moments-starts-8",
-  "model": "intelos-control-209ae9f+m2",
+  "model": "intelos-control-209ae9f+m3",
   "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "moments-starts-8.json",
-    "sha256": "76b52be0110da09451f9d445b0c55061d7d5fc98d33cc1fd8b626ba43fc61312"
+    "sha256": "ce6b0181f3bac94c9110212ee85e266998848e6d501dd58010ca077b99eeb536"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:error 3:recorded 4:refused:evaluation 5:serving 6:bad-request 7:bad-request",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:error 5:serving 6:bad-request 7:bad-request",
       "runs": 10
     }
   ],
@@ -175,8 +175,8 @@
     },
     {
       "name": "records",
-      "min": 2,
-      "max": 2
+      "min": 3,
+      "max": 3
     },
     {
       "name": "deployments_recorded",
@@ -185,8 +185,8 @@
     },
     {
       "name": "commands_refused",
-      "min": 1,
-      "max": 1
+      "min": 0,
+      "max": 0
     },
     {
       "name": "decisions_made_again",

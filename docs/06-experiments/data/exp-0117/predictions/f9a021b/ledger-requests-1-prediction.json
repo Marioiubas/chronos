@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "ledger-requests-1",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "ledger-requests-1.json",
-    "sha256": "e51f65e4d55646e810aaf1f5d7c1f42642654208ef069bd90f7dcd33a3c8bae4"
+    "sha256": "bd7ecde1bb07aa84699928fa807b226f97f14c2414fc6fdd00e6412b039d497b"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:no-record 7:no-record 8:no-evidence 9:no-evidence 10:no-evidence 11:no-evidence 12:no-evidence 13:no-evidence x=a",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:served:a 7:served:a 8:served:a 9:served:a 10:served:a 11:no-record 12:no-evidence 13:no-evidence x=a",
       "runs": 10
     }
   ],
@@ -49,18 +49,18 @@
     {
       "id": "w4-current-evidence-for-a-request",
       "kind": "invariant",
-      "predicted": "not_exercised",
-      "pass": 0,
+      "predicted": "holds",
+      "pass": 10,
       "fail": 0,
-      "not_exercised": 10
+      "not_exercised": 0
     },
     {
       "id": "w5-answered-is-recorded",
       "kind": "invariant",
-      "predicted": "not_exercised",
-      "pass": 0,
+      "predicted": "holds",
+      "pass": 10,
       "fail": 0,
-      "not_exercised": 10
+      "not_exercised": 0
     },
     {
       "id": "w6-unverifiable-never-passes",
@@ -113,10 +113,10 @@
     {
       "id": "w12-no-request-on-lost-evidence",
       "kind": "invariant",
-      "predicted": "not_exercised",
-      "pass": 0,
+      "predicted": "holds",
+      "pass": 10,
       "fail": 0,
-      "not_exercised": 10
+      "not_exercised": 0
     },
     {
       "id": "w13-refused-is-recorded",
@@ -129,10 +129,10 @@
     {
       "id": "w14-sent-is-recorded",
       "kind": "invariant",
-      "predicted": "not_exercised",
-      "pass": 0,
+      "predicted": "holds",
+      "pass": 10,
       "fail": 0,
-      "not_exercised": 10
+      "not_exercised": 0
     },
     {
       "id": "w15-a-part-is-not-enough",
@@ -175,8 +175,8 @@
     },
     {
       "name": "records",
-      "min": 4,
-      "max": 4
+      "min": 14,
+      "max": 14
     },
     {
       "name": "deployments_recorded",
@@ -195,8 +195,8 @@
     },
     {
       "name": "requests_sent",
-      "min": 0,
-      "max": 0
+      "min": 5,
+      "max": 5
     },
     {
       "name": "faults_in_the_file",

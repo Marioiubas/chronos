@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "gates-report-comes-back-7",
-  "model": "intelos-control-209ae9f+m2",
+  "model": "intelos-control-209ae9f+m3",
   "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "gates-report-comes-back-7.json",
-    "sha256": "08f65c6fd7936fc5cf353eda2b9c9188cf0ee5a9b428041edf93ae0adc9e74ab"
+    "sha256": "5178bb9fd03669305bb8793e0be634024b8fee28a8290339709a6ef910eabd70"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:pass 4:recorded 5:pass 6:already 7:pass 8:killed 9:fail",
+      "outcome": "1:recorded 2:recorded 3:pass 4:recorded 5:fail 6:already 7:fail 8:already 9:fail",
       "runs": 10
     }
   ],
@@ -73,9 +73,9 @@
     {
       "id": "w7-newer-result-counts",
       "kind": "hypothesis",
-      "predicted": "holds",
-      "pass": 10,
-      "fail": 0,
+      "predicted": "fails",
+      "pass": 0,
+      "fail": 10,
       "not_exercised": 0
     },
     {

@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "api-rollbacks-5",
-  "model": "intelos-control-209ae9f+m2",
+  "model": "intelos-control-209ae9f+m3",
   "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "api-rollbacks-5.json",
-    "sha256": "985a05e61f33a6f8c414c6b8db821f2398a5c9245d2dd06b698c48b331d9ce7e"
+    "sha256": "fe6289bd9935f6222f1597f2e8d45ca247ab32f4999961fb409e1a8a0e427681"
   },
   "sweep": {
     "seed_from": 1,
@@ -200,13 +200,13 @@
     },
     {
       "name": "faults_in_the_file",
-      "min": 1,
-      "max": 1
+      "min": 2,
+      "max": 2
     },
     {
       "name": "faults_that_struck",
-      "min": 1,
-      "max": 1
+      "min": 2,
+      "max": 2
     }
   ],
   "limitations": [

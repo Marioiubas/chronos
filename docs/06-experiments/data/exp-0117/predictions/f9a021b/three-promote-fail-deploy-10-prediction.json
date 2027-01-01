@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "three-promote-fail-deploy-10",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "three-promote-fail-deploy-10.json",
-    "sha256": "3298e0b654b74fc9c2d5fd8540b609b69ff0a823b7f5574754784c1eb0eb99ad"
+    "sha256": "c8205321461c498956246ca9c4df826be5ae5a4eb27502e3f285b75cca17b6d7"
   },
   "sweep": {
     "seed_from": 1,

@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "chains-from-the-api-1",
-  "model": "intelos-control-209ae9f+m2",
+  "model": "intelos-control-209ae9f+m3",
   "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "chains-from-the-api-1.json",
-    "sha256": "34a24d5fb37c79da1f889203e585d99fa81413031442c7ca68eb457076adce44"
+    "sha256": "ba0c9d122d2549d520434ff9c257dca399e4e2b09ff3e51a9a164d06e2e2b7da"
   },
   "sweep": {
     "seed_from": 1,

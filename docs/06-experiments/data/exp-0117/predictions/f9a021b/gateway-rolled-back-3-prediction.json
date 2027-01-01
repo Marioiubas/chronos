@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "gateway-rolled-back-3",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "gateway-rolled-back-3.json",
-    "sha256": "00ef06b687a2bf738bc15d79c12aafa4f3577dc532e7c57a03d0fb7d5d8c049b"
+    "sha256": "a83ef63578a6e05e11ff45bc48efd323788386f2fabb10a86aa393ed9f85a3ed"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:recorded 7:denied 8:served:b 9:refused:evaluation 10:served:b 11:denied x=b",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:recorded 7:served:a 8:served:b 9:refused:evaluation 10:served:b 11:denied x=b",
       "runs": 10
     }
   ],
@@ -175,8 +175,8 @@
     },
     {
       "name": "records",
-      "min": 11,
-      "max": 11
+      "min": 12,
+      "max": 12
     },
     {
       "name": "deployments_recorded",
@@ -195,8 +195,8 @@
     },
     {
       "name": "requests_sent",
-      "min": 2,
-      "max": 2
+      "min": 3,
+      "max": 3
     },
     {
       "name": "faults_in_the_file",

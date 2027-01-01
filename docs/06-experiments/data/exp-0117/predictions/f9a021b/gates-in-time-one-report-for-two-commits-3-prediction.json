@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "gates-in-time-one-report-for-two-commits-3",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "gates-in-time-one-report-for-two-commits-3.json",
-    "sha256": "63f245214bd18f116cc79d578ebda2163c866f273ee6d288565adf10b8e69d19"
+    "sha256": "0f7077aa9dc87ae83e93cece360add96dc62f80cc2420458c0700375fe899d52"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:pass 5:inconclusive 6:recorded 7:inconclusive 8:recorded 9:inconclusive",
+      "outcome": "1:recorded 2:recorded 3:pass 5:inconclusive 6:recorded 7:pass 8:recorded 9:inconclusive",
       "runs": 10
     }
   ],

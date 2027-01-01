@@ -1,7 +1,7 @@
 {
   "schema": "chronos-scenario/1",
   "name": "chains-fails-between-3",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "scenario": "chains-fails-between-3",
   "seed": 1,
   "conditions": {"jitter": 0, "loss": 0},
@@ -21,7 +21,7 @@
   ],
   "faults": [
     {"at":1,"kind":"pause","command":4,"before":"check-inputs","number":0,"ticks":45},
-    {"at":1,"kind":"pause","command":5,"before":"read-config","number":0,"ticks":25}
+    {"at":1,"kind":"pause","command":5,"before":"append","number":0,"ticks":70}
   ],
-  "description": "Not among the 4450 different earlier runs that were kept. Generated from the space intelos-chains-fails-between: two fails-between, events pause:4/check-inputs/0/45@1 pause:5/read-config/0/25@1. Taken for this: it fails w1 w8 at 209ae9f and no check at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w1 (T5), w8 (T6) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-chains-fails-between: two fails-between, events pause:4/check-inputs/0/45@1 pause:5/append/0/70@1. Taken for this: it fails w1 w8 at 209ae9f and no check at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w1 (T5), w8 (T6) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

@@ -1,0 +1,105 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "explore",
+  "experiment": "intelos-rules-promote-over-an-old-one",
+  "identity": {
+    "command": "explore",
+    "space_file": {
+      "file": "intelos-rules-promote-over-an-old-one.json",
+      "bytes": 4099,
+      "sha256": "36f0979816e681c92aed95f701df39c42534cf6af4f71ba40014141e15956486",
+      "text": "{\n \"schema\": \"chronos-space/2\",\n \"name\": \"intelos-rules-promote-over-an-old-one\",\n \"base\": {\n  \"model\": \"intelos-control-f9a021b+m3\",\n  \"scenario\": \"generated\",\n  \"conditions\": {\n   \"jitter\": 0,\n   \"loss\": 0\n  },\n  \"horizon\": 2000,\n  \"cluster\": {\n   \"models\": [\n    {\n     \"name\": \"a\"\n    },\n    {\n     \"name\": \"b\"\n    }\n   ]\n  },\n  \"workload\": [\n   {\n    \"at\": 1,\n    \"node\": \"n1\",\n    \"approve\": {}\n   }\n  ]\n },\n \"seeds\": {\n  \"from\": 1,\n  \"to\": 1\n },\n \"axes\": [\n  {\n   \"name\": \"cluster\",\n   \"path\": \"cluster\",\n   \"labels\": [\n    \"age-100\"\n   ],\n   \"values\": [\n    {\n     \"models\": [\n      {\n       \"name\": \"a\"\n      },\n      {\n       \"name\": \"b\"\n      },\n      {\n       \"name\": \"f\",\n       \"weights\": \"w1\",\n       \"base\": \"a\"\n      }\n     ],\n     \"max_age\": 100\n    }\n   ]\n  },\n  {\n   \"name\": \"commands\",\n   \"path\": \"workload\",\n   \"labels\": [\n    \"promote-over-an-old-one\"\n   ],\n   \"values\": [\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"approve\": {}\n     },\n     {\n      \"at\": 21,\n      \"node\": \"n1\",\n      \"evaluate\": {\n       \"model\": \"a\",\n       \"result\": \"pass\"\n      }\n     },\n     {\n      \"at\": 41,\n      \"node\": \"n1\",\n      \"deploy\": {\n       \"model\": \"a\"\n      }\n     },\n     {\n      \"at\": 61,\n      \"node\": \"n1\",\n      \"gate\": {}\n     },\n     {\n      \"at\": 81,\n      \"node\": \"n1\",\n      \"gate\": {}\n     },\n     {\n      \"at\": 101,\n      \"node\": \"n1\",\n      \"evaluate\": {\n       \"model\": \"b\",\n       \"result\": \"pass\"\n      }\n     },\n     {\n      \"at\": 121,\n      \"node\": \"n1\",\n      \"promote\": {\n       \"model\": \"b\",\n       \"better\": true\n      }\n     },\n     {\n      \"at\": 141,\n      \"node\": \"n1\",\n      \"evaluate\": {\n       \"model\": \"a\",\n       \"result\": \"pass\"\n      }\n     },\n     {\n      \"at\": 161,\n      \"node\": \"n1\",\n      \"promote\": {\n       \"model\": \"b\",\n       \"better\": true\n      }\n     }\n    ]\n   ]\n  }\n ],\n \"generate\": {\n  \"events\": [\n   {\n    \"event\": \"kill\",\n    \"on\": [\n     \"4/open/0\",\n     \"4/say/0\",\n     \"5/open/0\",\n     \"5/say/0\",\n     \"6/open/0\",\n     \"6/append/0\",\n     \"6/say/0\",\n     \"7/open/0\",\n     \"7/append/0\",\n     \"7/say/0\",\n     \"8/open/0\",\n     \"8/append/0\",\n     \"8/say/0\",\n     \"9/open/0\",\n     \"9/append/0\",\n     \"9/say/0\"\n    ],\n    \"at_most\": 1\n   },\n   {\n    \"event\": \"pause\",\n    \"on\": [\n     \"4/open/0/10\",\n     \"4/open/0/25\",\n     \"4/open/0/45\",\n     \"4/read-evaluations/0/10\",\n     \"4/read-evaluations/0/25\",\n     \"4/read-evaluations/0/45\",\n     \"4/check-inputs/0/10\",\n     \"4/check-inputs/0/25\",\n     \"4/check-inputs/0/45\",\n     \"5/open/0/10\",\n     \"5/open/0/25\",\n     \"5/open/0/45\",\n     \"5/read-evaluations/0/10\",\n     \"5/read-evaluations/0/25\",\n     \"5/read-evaluations/0/45\",\n     \"5/check-inputs/0/10\",\n     \"5/check-inputs/0/25\",\n     \"5/check-inputs/0/45\",\n     \"6/run-check/0/10\",\n     \"6/run-check/0/25\",\n     \"6/run-check/0/45\",\n     \"6/open/0/10\",\n     \"6/open/0/25\",\n     \"6/open/0/45\",\n     \"6/append/0/10\",\n     \"6/append/0/25\",\n     \"6/append/0/45\",\n     \"7/open/0/10\",\n     \"7/open/0/25\",\n     \"7/open/0/45\",\n     \"7/read-evaluations/0/10\",\n     \"7/read-evaluations/0/25\",\n     \"7/read-evaluations/0/45\",\n     \"7/check-inputs/0/10\",\n     \"7/check-inputs/0/25\",\n     \"7/check-inputs/0/45\",\n     \"7/append/0/10\",\n     \"7/append/0/25\",\n     \"7/append/0/45\",\n     \"8/run-check/0/10\",\n     \"8/run-check/0/25\",\n     \"8/run-check/0/45\",\n     \"8/open/0/10\",\n     \"8/open/0/25\",\n     \"8/open/0/45\",\n     \"8/append/0/10\",\n     \"8/append/0/25\",\n     \"8/append/0/45\",\n     \"9/open/0/10\",\n     \"9/open/0/25\",\n     \"9/open/0/45\",\n     \"9/read-evaluations/0/10\",\n     \"9/read-evaluations/0/25\",\n     \"9/read-evaluations/0/45\",\n     \"9/check-inputs/0/10\",\n     \"9/check-inputs/0/25\",\n     \"9/check-inputs/0/45\",\n     \"9/append/0/10\",\n     \"9/append/0/25\",\n     \"9/append/0/45\"\n    ],\n    \"at_most\": 2\n   }\n  ],\n  \"ticks\": {\n   \"from\": 1,\n   \"to\": 1,\n   \"step\": 1\n  },\n  \"at_most\": 2,\n  \"sample\": {\n   \"schedules\": 1000,\n   \"seed\": 10\n  }\n },\n \"target\": \"invariants\",\n \"keep\": 0,\n \"description\": \"What the repaired commit asks of a promotion, a deployment and a rollback, one rule at a time, with programs that are killed or held.\"\n}\n"
+    },
+    "target": "invariants",
+    "order": "the first axis outermost, then each later axis, then the schedules with fewer events first, the seeds innermost (ADR-0066)"
+  },
+  "identity_sha256": "517957a397e33c68ed359054dc53231e7280229809547d7dbebdca64c257617d",
+  "results": {
+    "runs": {
+      "expected": 1000,
+      "completed": 1000,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "target": "invariants",
+      "found": 70,
+      "invariant_violation_runs": 70,
+      "combinations": 2807,
+      "schedules": 1000,
+      "skipped_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "intelos-rules-promote-over-an-old-one-runs.csv",
+        "kind": "exploration-runs-table",
+        "sha256": "5d41008711c3f08d670269bb8ae5a7254888a834c460cd861ee9c9d90dc5a92c",
+        "rows": 1000
+      },
+      {
+        "path": "intelos-rules-promote-over-an-old-one-cells.csv",
+        "kind": "exploration-cells-table",
+        "sha256": "430e531f5009d5d7fbeebaeceba6c437823de96f48dd6023138871d65ec48698",
+        "rows": 1
+      },
+      {
+        "path": "intelos-rules-promote-over-an-old-one-coverage.csv",
+        "kind": "exploration-coverage-table",
+        "sha256": "af83a2ccd32ccecd350cd2b90d5c81016f917517430c5035687ae2726c8776b7",
+        "rows": 59
+      },
+      {
+        "path": "intelos-rules-promote-over-an-old-one-skipped.csv",
+        "kind": "exploration-skipped-table",
+        "sha256": "d2c79d93bf8f0035e8bfff8593ace07bea3844fc410c8e50e66c73fa51f25e32",
+        "rows": 0
+      }
+    ]
+  },
+  "results_sha256": "fb5de349767a4a39e488819e2d343f48ea37cc4b21b9eb1e74a3f0e697c8f65d",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "c328dfb013ffe0c635534b6179f723690d2a04b4",
+    "tree": "dirty",
+    "sources": "9ba593b9c6e4a27e612158d21abe8782c329ce14ba6157a242aeefdd053ca3f4",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "intelos-rules-promote-over-an-old-one-runs.csv",
+      "bytes": 203811,
+      "sha256": "990be606b671cca1460374834e0fb6b0021ba4237cc32236c29ad391af22251b"
+    },
+    {
+      "path": "intelos-rules-promote-over-an-old-one-cells.csv",
+      "bytes": 403,
+      "sha256": "eb259d87e9a0a4bb563447da889e73ef783f566426de6f61d64e66bbef78f66c"
+    },
+    {
+      "path": "intelos-rules-promote-over-an-old-one-coverage.csv",
+      "bytes": 2991,
+      "sha256": "ae548cc44ad5a9b1a3851d4c16fdf712836d167da97100b821e7df05a52a965e"
+    },
+    {
+      "path": "intelos-rules-promote-over-an-old-one-skipped.csv",
+      "bytes": 245,
+      "sha256": "bcf87dee8bfc700c09659d49dfdc465b3f2520ebff2136136b2ac90bc92c677c"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "adfa7db90bbe5fccd31997044e1d519596ae19b15ec38d6e179b5cc5d34ed684",
+    "execution_sha256": "a43241450f2621d40fbb5d365bc9d8ba32c6c56a1544882f2c64931035a57174",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}

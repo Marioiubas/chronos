@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "ledger-fails-and-passes-5",
-  "model": "intelos-control-209ae9f+m2",
+  "model": "intelos-control-209ae9f+m3",
   "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "ledger-fails-and-passes-5.json",
-    "sha256": "96b0dc517d6b7f09cdfae8c7ea5aa95f45f94c5d077bdd1dc4e66cff188970a6"
+    "sha256": "8a52e2b301194a9650fa5dcfba4c1debb6e4342c0f68011065a23f570ef8451f"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:served:a 7:error 8:served:a 9:recorded 10:served:a 11:served:a 12:served:a 13:served:a 14:served:a x=a",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:served:a 7:recorded:fail 8:denied 9:recorded 10:served:a 11:served:a 12:served:a 13:served:a 14:served:a x=a",
       "runs": 10
     }
   ],
@@ -113,18 +113,18 @@
     {
       "id": "w12-no-request-on-lost-evidence",
       "kind": "hypothesis",
-      "predicted": "not_exercised",
-      "pass": 0,
+      "predicted": "holds",
+      "pass": 10,
       "fail": 0,
-      "not_exercised": 10
+      "not_exercised": 0
     },
     {
       "id": "w13-refused-is-recorded",
       "kind": "invariant",
-      "predicted": "not_exercised",
-      "pass": 0,
+      "predicted": "holds",
+      "pass": 10,
       "fail": 0,
-      "not_exercised": 10
+      "not_exercised": 0
     },
     {
       "id": "w14-sent-is-recorded",
@@ -175,8 +175,8 @@
     },
     {
       "name": "records",
-      "min": 8,
-      "max": 8
+      "min": 12,
+      "max": 12
     },
     {
       "name": "deployments_recorded",
@@ -195,8 +195,8 @@
     },
     {
       "name": "requests_sent",
-      "min": 7,
-      "max": 7
+      "min": 6,
+      "max": 6
     },
     {
       "name": "faults_in_the_file",

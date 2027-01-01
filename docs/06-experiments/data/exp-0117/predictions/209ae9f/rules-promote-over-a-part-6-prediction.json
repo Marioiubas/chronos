@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "rules-promote-over-a-part-6",
-  "model": "intelos-control-209ae9f+m2",
+  "model": "intelos-control-209ae9f+m3",
   "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "rules-promote-over-a-part-6.json",
-    "sha256": "e8ce1fa84a36c9d6f4a2dd9b6856934b59955141d5a1fd079a3452b1a4e3b3e2"
+    "sha256": "60a10c2d5943300a7533d04c3b5e65d8c5cc54b954e3cc0186b8083200338333"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:refused:evaluation 7:recorded 8:recorded 9:refused:evaluation 10:recorded 11:recorded x=b",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:refused:incumbent 7:recorded 8:recorded 9:recorded 10:recorded 11:unchanged x=b",
       "runs": 10
     }
   ],
@@ -185,8 +185,8 @@
     },
     {
       "name": "commands_refused",
-      "min": 2,
-      "max": 2
+      "min": 1,
+      "max": 1
     },
     {
       "name": "decisions_made_again",

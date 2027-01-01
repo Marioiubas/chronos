@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "rules-waiver-of-an-old-run-3",
-  "model": "intelos-control-209ae9f+m2",
+  "model": "intelos-control-209ae9f+m3",
   "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "rules-waiver-of-an-old-run-3.json",
-    "sha256": "61e6ad9c3833e7843216193a55a036e31080967e574a39a2d177292883135087"
+    "sha256": "884d2ac4ae235acee352b46af93aacfd63304734e40b1c6b437f7e88b84b474f"
   },
   "sweep": {
     "seed_from": 1,

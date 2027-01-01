@@ -2,12 +2,12 @@
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
   "name": "fine-tunes-trained-again-3",
-  "model": "intelos-control-f9a021b+m2",
+  "model": "intelos-control-f9a021b+m3",
   "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "fine-tunes-trained-again-3.json",
-    "sha256": "9f09b664201987186fcceba357b2734d157518d023df26e0e0abed274a5034b6"
+    "sha256": "9998c84194528f68bca9e2e2547b1860c0962c3b23984f94f75d9973c220b042"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded:fail 5:recorded 6:recorded 7:refused:nothing-earlier 8:recorded:fail 9:refused:another-one 10:refused:another-one x=f",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded:fail 5:recorded 6:recorded 7:refused:training 8:recorded:fail 9:refused:another-one 10:refused:another-one x=a",
       "runs": 10
     }
   ],

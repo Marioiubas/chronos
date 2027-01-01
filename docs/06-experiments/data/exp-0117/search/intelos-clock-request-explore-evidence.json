@@ -1,0 +1,105 @@
+{
+  "schema": "chronos-evidence/1",
+  "command": "explore",
+  "experiment": "intelos-clock-request",
+  "identity": {
+    "command": "explore",
+    "space_file": {
+      "file": "intelos-clock-request.json",
+      "bytes": 2551,
+      "sha256": "02b8b39908c5e4fdfd6486acb5f2a44416878528d06d7914638b28a430768ea1",
+      "text": "{\n \"schema\": \"chronos-space/2\",\n \"name\": \"intelos-clock-request\",\n \"base\": {\n  \"model\": \"intelos-control-f9a021b+m3\",\n  \"scenario\": \"generated\",\n  \"conditions\": {\n   \"jitter\": 0,\n   \"loss\": 0\n  },\n  \"horizon\": 1500,\n  \"cluster\": {\n   \"models\": [\n    {\n     \"name\": \"a\"\n    },\n    {\n     \"name\": \"b\"\n    }\n   ]\n  },\n  \"workload\": [\n   {\n    \"at\": 1,\n    \"node\": \"n1\",\n    \"approve\": {}\n   }\n  ]\n },\n \"seeds\": {\n  \"from\": 1,\n  \"to\": 1\n },\n \"axes\": [\n  {\n   \"name\": \"cluster\",\n   \"path\": \"cluster\",\n   \"labels\": [\n    \"age-100\",\n    \"age-200\",\n    \"no-age\"\n   ],\n   \"values\": [\n    {\n     \"models\": [\n      {\n       \"name\": \"a\"\n      },\n      {\n       \"name\": \"b\"\n      }\n     ],\n     \"max_age\": 100\n    },\n    {\n     \"models\": [\n      {\n       \"name\": \"a\"\n      },\n      {\n       \"name\": \"b\"\n      }\n     ],\n     \"max_age\": 200\n    },\n    {\n     \"models\": [\n      {\n       \"name\": \"a\"\n      },\n      {\n       \"name\": \"b\"\n      }\n     ]\n    }\n   ]\n  },\n  {\n   \"name\": \"commands\",\n   \"path\": \"workload\",\n   \"labels\": [\n    \"request\"\n   ],\n   \"values\": [\n    [\n     {\n      \"at\": 1,\n      \"node\": \"n1\",\n      \"approve\": {}\n     },\n     {\n      \"at\": 21,\n      \"node\": \"n1\",\n      \"evaluate\": {\n       \"model\": \"a\",\n       \"result\": \"pass\"\n      }\n     },\n     {\n      \"at\": 41,\n      \"node\": \"n1\",\n      \"deploy\": {\n       \"model\": \"a\"\n      }\n     },\n     {\n      \"at\": 61,\n      \"node\": \"n1\",\n      \"serve\": {}\n     },\n     {\n      \"at\": 120,\n      \"node\": \"n1\",\n      \"ask\": {\n       \"model\": \"x\"\n      }\n     },\n     {\n      \"at\": 190,\n      \"node\": \"n1\",\n      \"ask\": {\n       \"model\": \"x\"\n      }\n     },\n     {\n      \"at\": 260,\n      \"node\": \"n1\",\n      \"ask\": {\n       \"model\": \"x\"\n      }\n     },\n     {\n      \"at\": 330,\n      \"node\": \"n1\",\n      \"ask\": {\n       \"model\": \"x\"\n      }\n     }\n    ]\n   ]\n  }\n ],\n \"generate\": {\n  \"events\": [\n   {\n    \"event\": \"clock\",\n    \"on\": [\n     \"-3500\",\n     \"-300\",\n     \"-60\",\n     \"60\",\n     \"95\",\n     \"300\",\n     \"3100\"\n    ],\n    \"at_most\": 1\n   },\n   {\n    \"event\": \"clock\",\n    \"on\": [\n     \"-55\",\n     \"305\"\n    ],\n    \"at_most\": 1\n   },\n   {\n    \"event\": \"pause\",\n    \"on\": [\n     \"2/append/0/110\",\n     \"3/read-evaluations/0/40\",\n     \"3/append/0/110\"\n    ],\n    \"at_most\": 1\n   }\n  ],\n  \"ticks\": {\n   \"from\": 1,\n   \"to\": 342,\n   \"step\": 2\n  },\n  \"at_most\": 2,\n  \"sample\": {\n   \"schedules\": 1600,\n   \"seed\": 4\n  }\n },\n \"target\": \"invariants\",\n \"keep\": 0,\n \"description\": \"The clock is set between any two steps, once or twice, while evidence has a greatest age; and a program is held meanwhile.\"\n}\n"
+    },
+    "target": "invariants",
+    "order": "the first axis outermost, then each later axis, then the schedules with fewer events first, the seeds innermost (ADR-0066)"
+  },
+  "identity_sha256": "0bb64d81d8e43c029f143ea8193a6e419dc5c6f6e32e7479e97f6d331c4d350a",
+  "results": {
+    "runs": {
+      "expected": 4800,
+      "completed": 4800,
+      "failed": 0,
+      "cancelled": 0
+    },
+    "invariants": {
+      "measured": true,
+      "target": "invariants",
+      "found": 70,
+      "invariant_violation_runs": 70,
+      "combinations": 1200934,
+      "schedules": 1600,
+      "skipped_runs": 0
+    },
+    "rendering": null,
+    "artifacts": [
+      {
+        "path": "intelos-clock-request-runs.csv",
+        "kind": "exploration-runs-table",
+        "sha256": "7326802408587b5fcb384b61c7823dd9bb1a6031e6316ac4a4d744d4ea7e5663",
+        "rows": 4800
+      },
+      {
+        "path": "intelos-clock-request-cells.csv",
+        "kind": "exploration-cells-table",
+        "sha256": "c3f4c381e44ad524a0bfea503db666c526b95b66b0a7e454842c9da750f2ab22",
+        "rows": 3
+      },
+      {
+        "path": "intelos-clock-request-coverage.csv",
+        "kind": "exploration-coverage-table",
+        "sha256": "aa10ffa66a310b3a1029ec2537f746ce19d52792a87350000a0d85557ee1fbf7",
+        "rows": 28
+      },
+      {
+        "path": "intelos-clock-request-skipped.csv",
+        "kind": "exploration-skipped-table",
+        "sha256": "d2c79d93bf8f0035e8bfff8593ace07bea3844fc410c8e50e66c73fa51f25e32",
+        "rows": 0
+      }
+    ]
+  },
+  "results_sha256": "8beb0224e6fb4f729504cf7964a4f30a1326eeeb31fe9466c231754f781c1752",
+  "build": {
+    "schema": "chronos-build/1",
+    "package": "chronos",
+    "version": "0.1.0",
+    "revision": "c328dfb013ffe0c635534b6179f723690d2a04b4",
+    "tree": "dirty",
+    "sources": "9ba593b9c6e4a27e612158d21abe8782c329ce14ba6157a242aeefdd053ca3f4",
+    "cargo": "cargo 1.97.0 (c980f4866 2026-06-30)",
+    "rustc": "rustc 1.97.0 (2d8144b78 2026-07-07)",
+    "rustc_release": "1.97.0",
+    "target": "x86_64-unknown-linux-gnu",
+    "host": "x86_64-unknown-linux-gnu",
+    "profile": "release",
+    "opt_level": "3",
+    "debug": "false"
+  },
+  "files": [
+    {
+      "path": "intelos-clock-request-runs.csv",
+      "bytes": 768594,
+      "sha256": "3209c22709a0ab4f4bc40204caba8a9976eb4ec017bfc2db6a640b81effedbf1"
+    },
+    {
+      "path": "intelos-clock-request-cells.csv",
+      "bytes": 471,
+      "sha256": "05f2cad09884dc65a147368321e27faf8051e7daf4bfe74a82169bd064fd2cd0"
+    },
+    {
+      "path": "intelos-clock-request-coverage.csv",
+      "bytes": 1491,
+      "sha256": "861d117054f7759a16a75d68958659d92bab4d24e9922ebc703a3bcc09849df9"
+    },
+    {
+      "path": "intelos-clock-request-skipped.csv",
+      "bytes": 229,
+      "sha256": "eb3428c04456582063e2dfff37f89d44ec15183801ad272a513896752b44b61e"
+    }
+  ],
+  "execution": {
+    "executable_sha256": "adfa7db90bbe5fccd31997044e1d519596ae19b15ec38d6e179b5cc5d34ed684",
+    "execution_sha256": "0f9519394f561eb23275a283822360e1c43fb3dbf12c780ac395e71a05ed00b3",
+    "note": "Volatile and self-reported: the program hashed its own file. Release evidence binds the executable's digest outside the program."
+  }
+}
