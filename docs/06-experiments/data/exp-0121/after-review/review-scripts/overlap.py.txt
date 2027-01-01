@@ -1,0 +1,16 @@
+#!/usr/bin/env python3
+"""In how many scenarios did a second writer really ask for the lock while another had it? Only there can l2 be broken by what the second does."""
+import glob,collections
+RAW="/tmp/claude-0/s/881417319849/scratchpad/v1/camp/raw"; c=collections.defaultdict(list)
+for d in sorted(glob.glob(RAW+"/*/run-*")):
+    hold=[]; ask=[]
+    for f in glob.glob(d+"/command-*.events"):
+        a=None; last=0
+        for l in open(f):
+            w=l.split(" "); last=int(w[2]) if w[0] in("step","closed") else int(w[1])
+            if w[0]=="step" and w[3] in("look-lock","take-lock","create-lock","check-lock"): ask.append((int(w[1]),f))
+            if w[0]=="step" and w[3]=="read-log": a=int(w[1])
+            if a and (w[0]=="closed" or w[3:4]==["remove-lock"]): hold.append((a,int(w[2]),f)); a=None
+        if a: hold.append((a,last,f))
+    c[d.split("/")[-2]].append(any(a<t<b and f!=g for a,b,f in hold for t,g in ask))
+y=[k for k,v in c.items() if any(v)]; print(len(y),"of",len(c),"scenarios;",sum(sum(v) for v in c.values()),"of 820 runs"); print(*y)

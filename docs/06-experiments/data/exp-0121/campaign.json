@@ -1,0 +1,1116 @@
+{
+  "schema": "chronos-campaign-report/1",
+  "evidence_class": "comparison of a simulated result with an implementation test",
+  "name": "codeproof-1.0.0-rc.14-log",
+  "campaign": {
+    "file": "codeproof-1.0.0-rc.14-log.json",
+    "sha256": "5521eaf8c399be24014279a0fc935d57b9a0eb72348eec55403cf2a77a66b24b"
+  },
+  "written": {
+    "when": "before any run",
+    "note": "Written on 2027-01-01, before any run of this campaign. The predictions were committed before it (EXP-0120, Chronos 03f99cf). Six scenarios were already known from trials by hand and had run as checks of the harness. Those runs are not part of the campaign. The other 76 had not run on the real program. 14 of them had run on changed copies of it, each with one repair taken out, to see that the harness reports the failure; those copies are not the program tested here. Written down in advance as well: takeover-trials.sh (EXP-0121), 1,000 times `together`, 500 times `waiting` and 1,000 times `repaired`; no log may be damaged. At 1.0.0-rc.5 it was 17 of 1,500."
+  },
+  "accepts": "nothing",
+  "system": "codeproof",
+  "system_revision": "8cf309c6cac0bf36a20a95d7cdd84220ee82aae3",
+  "harness": "codeproof tests/chronos-log-rc14",
+  "harness_revision": "245fec40623e0c945843ee2b794ef901344fb051",
+  "status": "incomplete",
+  "runs_expected": 820,
+  "runs_compared": 819,
+  "gaps": [
+    {
+      "kind": "inconclusive",
+      "file": "linux/observations/no-delay-nameless/run-9.json",
+      "why": "the harness ended it as inconclusive: no order of the events explains their results and the log's bytes"
+    }
+  ],
+  "verdicts": {
+    "agree": 10706,
+    "reproduced": 30,
+    "discrepancy": 0,
+    "not_observable": 0,
+    "not_exercised": 4825
+  },
+  "discrepancies": 0,
+  "notable": [
+    {
+      "platform": "linux-x86_64",
+      "scenario": "half-entry",
+      "property": "l11-dead-entry-stops-nobody",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "half-entry-run-1",
+        "half-entry-run-2",
+        "half-entry-run-3",
+        "half-entry-run-4",
+        "half-entry-run-5",
+        "half-entry-run-6",
+        "half-entry-run-7",
+        "half-entry-run-8",
+        "half-entry-run-9",
+        "half-entry-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "half-entry-gate",
+      "property": "l11-dead-entry-stops-nobody",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "half-entry-gate-run-1",
+        "half-entry-gate-run-2",
+        "half-entry-gate-run-3",
+        "half-entry-gate-run-4",
+        "half-entry-gate-run-5",
+        "half-entry-gate-run-6",
+        "half-entry-gate-run-7",
+        "half-entry-gate-run-8",
+        "half-entry-gate-run-9",
+        "half-entry-gate-run-10"
+      ]
+    },
+    {
+      "platform": "linux-x86_64",
+      "scenario": "half-first-entry",
+      "property": "l11-dead-entry-stops-nobody",
+      "verdict": "reproduced",
+      "predicted": "fails (0 pass, 1000 fail, 0 not exercised)",
+      "observed": "fail",
+      "observations": [
+        "half-first-entry-run-1",
+        "half-first-entry-run-2",
+        "half-first-entry-run-3",
+        "half-first-entry-run-4",
+        "half-first-entry-run-5",
+        "half-first-entry-run-6",
+        "half-first-entry-run-7",
+        "half-first-entry-run-8",
+        "half-first-entry-run-9",
+        "half-first-entry-run-10"
+      ]
+    }
+  ],
+  "platforms": [
+    {
+      "platform": "linux-x86_64",
+      "binary_sha256": "f4e34cfda6fedd387947facebda82ac1ffe9cbe2ea0f4229c972e3ef5f989479",
+      "archive_sha256": "0f673cdbe4065e2ab774dc3ebb8b5db3aea3571d7bffdb2f1566b7da5419a3c1",
+      "runs_expected": 820,
+      "runs_compared": 819,
+      "verdicts": {
+        "agree": 10706,
+        "reproduced": 30,
+        "discrepancy": 0,
+        "not_observable": 0,
+        "not_exercised": 4825
+      },
+      "scenarios": [
+        {
+          "scenario": "claim-killed-after",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 70
+          }
+        },
+        {
+          "scenario": "claim-killed-before",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 70
+          }
+        },
+        {
+          "scenario": "claim-killed-during",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 70
+          }
+        },
+        {
+          "scenario": "claim-paused-at-check-lock",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 70
+          }
+        },
+        {
+          "scenario": "claim-paused-at-create-lock",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 70
+          }
+        },
+        {
+          "scenario": "claim-paused-at-open-lock",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 70
+          }
+        },
+        {
+          "scenario": "claim-paused-at-read-log",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 70
+          }
+        },
+        {
+          "scenario": "claim-paused-at-take-lock",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 70
+          }
+        },
+        {
+          "scenario": "claim-revoked",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "claims-crossed",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 70
+          }
+        },
+        {
+          "scenario": "clock-a-little-back",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 110,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 80
+          }
+        },
+        {
+          "scenario": "clock-back",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 70
+          }
+        },
+        {
+          "scenario": "clock-corrected",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 70
+          }
+        },
+        {
+          "scenario": "clock-too-far-back",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 60
+          }
+        },
+        {
+          "scenario": "clocks-that-differ",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 110,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 80
+          }
+        },
+        {
+          "scenario": "control-same-delays",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 110,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 80
+          }
+        },
+        {
+          "scenario": "control-takeover",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 70
+          }
+        },
+        {
+          "scenario": "control-two-appends",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 110,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 80
+          }
+        },
+        {
+          "scenario": "disk-after-open-line",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "disk-claim-name",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 70
+          }
+        },
+        {
+          "scenario": "disk-decision",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "disk-entry",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "disk-entry-stays-half",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 70
+          }
+        },
+        {
+          "scenario": "disk-entry-stays-whole",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 110,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 80
+          }
+        },
+        {
+          "scenario": "disk-first-entry",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 70
+          }
+        },
+        {
+          "scenario": "disk-lock-name",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 110,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 80
+          }
+        },
+        {
+          "scenario": "disk-sync",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "empty-lock",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 70
+          }
+        },
+        {
+          "scenario": "floors-newer-gate",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "floors-one-gate",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "floors-two-gates",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "gate-after-clock-back",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "gate-cannot-lock",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 60
+          }
+        },
+        {
+          "scenario": "gate-joins-line",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "gate-key-revoked-meanwhile",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "gate-meets-dead-gate",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 180,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 10
+          }
+        },
+        {
+          "scenario": "gate-same-layer",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "gates-old-first",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "gates-old-waits",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "half-entry",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "half-entry-gate",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "half-first-entry",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 110,
+            "reproduced": 10,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 70
+          }
+        },
+        {
+          "scenario": "half-name-dead",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 70
+          }
+        },
+        {
+          "scenario": "killed-after-prepare-decision",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "killed-before-check-lock",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "killed-before-create-lock",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 60
+          }
+        },
+        {
+          "scenario": "killed-before-exit",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "killed-before-gate-read",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 60
+          }
+        },
+        {
+          "scenario": "killed-before-newline",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 130,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 60
+          }
+        },
+        {
+          "scenario": "killed-before-open-lock",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "killed-before-open-log",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "killed-before-prepare-decision",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "killed-before-read-log",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "killed-before-remove-lock",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "killed-before-reread-lock",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "killed-before-sync",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "killed-before-take-lock",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "killed-before-take-over",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 70
+          }
+        },
+        {
+          "scenario": "killed-before-write-decision",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 150,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 40
+          }
+        },
+        {
+          "scenario": "killed-before-write-entry",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "killed-before-write-newline",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 170,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 20
+          }
+        },
+        {
+          "scenario": "killed-with-empty-log",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 70
+          }
+        },
+        {
+          "scenario": "nameless-creator",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 110,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 80
+          }
+        },
+        {
+          "scenario": "nameless-creator-late",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 110,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 80
+          }
+        },
+        {
+          "scenario": "nameless-dead",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "nameless-dead-refused",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 70
+          }
+        },
+        {
+          "scenario": "nameless-dead-two",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 70
+          }
+        },
+        {
+          "scenario": "no-delay-appends",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 110,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 80
+          }
+        },
+        {
+          "scenario": "no-delay-first-entries",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 110,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 80
+          }
+        },
+        {
+          "scenario": "no-delay-gates",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 160,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 30
+          }
+        },
+        {
+          "scenario": "no-delay-nameless",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 9,
+          "verdicts": {
+            "agree": 108,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 63
+          }
+        },
+        {
+          "scenario": "no-delay-takeovers",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 70
+          }
+        },
+        {
+          "scenario": "no-delay-three-gates",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 158,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 32
+          }
+        },
+        {
+          "scenario": "old-file-new-holder",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 70
+          }
+        },
+        {
+          "scenario": "one-patience-enough",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 110,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 80
+          }
+        },
+        {
+          "scenario": "one-patience-spent",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 70
+          }
+        },
+        {
+          "scenario": "revoked-while-waiting",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 140,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 50
+          }
+        },
+        {
+          "scenario": "takeover-after-newline",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 70
+          }
+        },
+        {
+          "scenario": "two-takeovers",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 70
+          }
+        },
+        {
+          "scenario": "unlocked-creator",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 110,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 80
+          }
+        },
+        {
+          "scenario": "unlocked-creator-late",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 110,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 80
+          }
+        },
+        {
+          "scenario": "unreadable-lock",
+          "model": "codeproof-log-1.0.0-rc.14",
+          "runs_compared": 10,
+          "verdicts": {
+            "agree": 120,
+            "reproduced": 0,
+            "discrepancy": 0,
+            "not_observable": 0,
+            "not_exercised": 70
+          }
+        }
+      ]
+    }
+  ],
+  "review_required": [
+    {
+      "who": "the CodeProof maintainer",
+      "what": "whether each predicted behaviour is the intended one, above all where l11 fails, which CodeProof's documents state as intended"
+    },
+    {
+      "who": "an independent reviewer who wrote neither the model nor the harness; an AI agent counts (ADR-0071), and the record says so",
+      "what": "that the runs can be reproduced, that the evidence is intact, and that the harness detects the faults it claims to. CodeProof cannot verify its own campaign"
+    }
+  ],
+  "limitations": [
+    "No status accepts a release or replaces a review. The reviews the campaign requires are not recorded here.",
+    "agrees means that every stated run is there and none differs from its prediction. It is not a proof.",
+    "A binary's digest is what the harness wrote in the observation. Nothing here ran or hashed a binary.",
+    "Observed runs are implementation tests on the stated platforms, not production observations or benchmarks."
+  ]
+}

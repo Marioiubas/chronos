@@ -4,8 +4,8 @@
   "title": "An append after a writer that died before its newline reports success and is lost in an unreadable log",
   "kind": 4,
   "scenario": {
-    "file": "../scenarios/codeproof-minimal/min-killed-before-newline.json",
-    "sha256": "8e15f3e3a519e216b2cbf78155f1cbc2696ff11d5a6090ef23b41c6cd2ffb9ea"
+    "file": "../scenarios/codeproof-corpus/min-killed-before-write-newline.json",
+    "sha256": "d0de728ce5ae3c6c3942ecc18f4ed41dea19a3e054526d0d10130a8ffe514741"
   },
   "affected": {
     "model": "codeproof-log-1.0.0-rc.5",
@@ -13,7 +13,12 @@
     "fix_commit": "none",
     "check": "l1-reported-is-logged"
   },
-  "fixed": "not fixed",
+  "fixed": {
+    "model": "codeproof-log-1.0.0-rc.14",
+    "revision": "8cf309c6cac0bf36a20a95d7cdd84220ee82aae3",
+    "fix_commit": "3ff9c64002dc772de00955c78332da1eb6354dc4",
+    "check": "l1-reported-is-logged"
+  },
   "real_runs": [
     {
       "version": "1.0.0-rc.5",
@@ -50,6 +55,24 @@
         "file": "../../docs/06-experiments/data/exp-0078/differentials/min-killed-before-newline-differential.json",
         "sha256": "610783045f55221c5fb94af60e0a73d4c7305732f3d028d4a83d04269528168d"
       }
+    },
+    {
+      "version": "1.0.0-rc.14",
+      "revision": "8cf309c6cac0bf36a20a95d7cdd84220ee82aae3",
+      "check": "l1-reported-is-logged",
+      "result": "pass",
+      "runs": 10,
+      "evidence_class": "implementation test (CodeProof, local host)",
+      "host": "Linux 6.18.44-fc-v5796 x86_64",
+      "binary_sha256": "f4e34cfda6fedd387947facebda82ac1ffe9cbe2ea0f4229c972e3ef5f989479",
+      "archive_sha256": "0f673cdbe4065e2ab774dc3ebb8b5db3aea3571d7bffdb2f1566b7da5419a3c1",
+      "harness_revision": "245fec40623e0c945843ee2b794ef901344fb051",
+      "scenario_sha256": "4ba9aa90d73174f8429a128e392245be5bccf2fb8688b4cf4263b4c90e57c8cf",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0121/differentials/killed-before-write-newline-differential.json",
+        "sha256": "662c2643cfbe8eaf6f309bf93ed769a9be99cf2c177858c2afafacc141007cf5"
+      }
     }
   ],
   "upstream_tests": [
@@ -57,17 +80,24 @@
       "revision": "654e7106b619d03f7aa72a42bcee5cbb89a047b0",
       "file": "tests/chronos-log/scenarios/killed-before-newline.json",
       "test": "killed-before-newline"
+    },
+    {
+      "revision": "3ff9c64002dc772de00955c78332da1eb6354dc4",
+      "file": "tests/v100_rc8_log_tests.rs",
+      "test": "an_append_after_a_missing_newline_starts_a_line_of_its_own"
     }
   ],
   "records": [
     "../../docs/05-decisions/0069-codeproof-log-campaign.md",
     "../../docs/06-experiments/EXP-0077-codeproof-log-campaign.md",
-    "../../docs/06-experiments/EXP-0078-codeproof-log-triage.md"
+    "../../docs/06-experiments/EXP-0078-codeproof-log-triage.md",
+    "../../docs/05-decisions/0077-codeproof-log-repaired.md",
+    "../../docs/06-experiments/EXP-0121-codeproof-log-repaired-campaign.md"
   ],
   "limitations": [
     "The kill is placed between two writes; how often a writer dies there is not known",
-    "The upstream file is in a draft pull request; its harness records the result and does not fail on it, so CodeProof has no regression test yet",
-    "Whether the program or its documents should change is for CodeProof's maintainer",
-    "Without a fixed version, nothing here shows that the check can also pass on this scenario"
+    "The repair is in 1.0.0-rc.8; the fixed side was run on 1.0.0-rc.14, the newest release on 2027-01-01, and on no release between them",
+    "The repaired program writes an entry and its newline at once, so a kill between them no longer happens by itself: the harness writes the entry without its newline and then kills the writer",
+    "The real runs at 1.0.0-rc.5 placed the kill after the entry, and this entry's file places it before the newline; at that version both leave the same log"
   ]
 }

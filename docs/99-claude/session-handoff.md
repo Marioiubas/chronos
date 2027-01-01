@@ -9,7 +9,15 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2027-01-01, the IntelligenceOS campaign is finished)
+## Latest (2027-01-01, CodeProof's repairs hold)
+
+- **The owner said "Do all three":** close eight old ComputeMesh drafts (done, branches kept), test CodeProof's repaired log (done), then ComputeMesh's repaired restart fault C1-1 (next, at the release 1.7.0).
+- **[ADR-0077](../05-decisions/0077-codeproof-log-repaired.md) is done** ([EXP-0120](../06-experiments/EXP-0120-codeproof-repaired-log-model.md), [EXP-0121](../06-experiments/EXP-0121-codeproof-log-repaired-campaign.md)): 819 of 820 runs as predicted at 1.0.0-rc.14. `CPL-1` to `CPL-4` have a fixed side, and the corpus has 38 entries.
+- **The [AI review](../06-experiments/ai-review-codeproof-log-repaired.md) found what no scenario tried:** a killed writer's lock stops others on the same host when `HOSTNAME` differs. The owner has a [report](../06-experiments/codeproof-log-repaired-report.md) to paste.
+- **Fixed now:** `rust/differential/codeproof-1.0.0-rc.14/` (82), `data/exp-0120/`, the campaign file, the 820 observations, and the harness at `245fec40` in the draft [codeproof#63](https://github.com/Marioiubas/codeproof/pull/63). A change to the model is `+m2`; a change to the harness is a new revision.
+- **The run that could not be judged stays so.** Do not run it again to replace it.
+
+## Before (2027-01-01, the IntelligenceOS campaign is finished)
 
 - **W5 is done** ([EXP-0119](../06-experiments/EXP-0119-intelligenceos-campaign-triage.md)). The one miss is an error of the model. `IO-1` to `IO-11` are in the corpus; only `IO-11` (the gap in `w1`) is still open.
 - **An [AI review](../06-experiments/ai-review-intelligenceos-runs.md) supports the runs and corrected EXP-0118.** What hid the miss was the thread that the harness stops, and not its rule. `w11` does not look at NeuralSurgeon's records: a training can leave half of its record.

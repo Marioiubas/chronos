@@ -1,0 +1,12 @@
+# campaign codeproof-1.0.0-rc.14-log: CodeProof 8cf309c6cac0bf36a20a95d7cdd84220ee82aae3, 1 platforms, 82 scenarios, 10 runs of each: 820 runs expected
+# linux-x86_64: 819 of 820 runs compared, 15561 verdicts: 10706 agree, 30 reproduced, 0 discrepancy, 0 not_observable, 4825 not_exercised
+# linux-x86_64 half-entry: l11-dead-entry-stops-nobody reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 half-entry-gate: l11-dead-entry-stops-nobody reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+# linux-x86_64 half-first-entry: l11-dead-entry-stops-nobody reproduced in 10 runs (predicted fails (0 pass, 1000 fail, 0 not exercised), observed fail)
+inconclusive linux/observations/no-delay-nameless/run-9.json: the harness ended it as inconclusive: no order of the events explains their results and the log's bytes
+wrote OUT/codeproof-1.0.0-rc.14-log-campaign.json
+wrote OUT/codeproof-1.0.0-rc.14-log-verdicts.csv
+wrote OUT/codeproof-1.0.0-rc.14-log-campaign-evidence.json (evidence manifest)
+# 13 other files beside the platforms' observations were not read
+# this accepts nothing; still to be reviewed by: the CodeProof maintainer; an independent reviewer who wrote neither the model nor the harness; an AI agent counts (ADR-0071), and the record says so
+incomplete: 819 of 820 runs compared, 1 gaps, 0 discrepancies

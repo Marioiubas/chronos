@@ -1,0 +1,84 @@
+{
+  "schema": "chronos-corpus/1",
+  "finding": "CPL-3",
+  "title": "An append with a clock behind the last entry reports success and leaves an invalid log",
+  "kind": 4,
+  "scenario": {
+    "file": "../scenarios/codeproof-minimal/min-clock-back.json",
+    "sha256": "a12e96d234656de155bc765d50ab985b4b4068708120c292c919e4a2f7a617f6"
+  },
+  "affected": {
+    "model": "codeproof-log-1.0.0-rc.5",
+    "revision": "17f32201b9972f4e4c2ec7331f5786f0f3831b12",
+    "fix_commit": "none",
+    "check": "l3-log-stays-valid"
+  },
+  "fixed": {
+    "model": "codeproof-log-1.0.0-rc.14",
+    "revision": "8cf309c6cac0bf36a20a95d7cdd84220ee82aae3",
+    "fix_commit": "3ff9c64002dc772de00955c78332da1eb6354dc4",
+    "check": "l3-log-stays-valid"
+  },
+  "real_runs": [
+    {
+      "version": "1.0.0-rc.5",
+      "revision": "17f32201b9972f4e4c2ec7331f5786f0f3831b12",
+      "check": "l3-log-stays-valid",
+      "result": "fail",
+      "runs": 10,
+      "evidence_class": "implementation test (CodeProof, local host)",
+      "host": "Linux 6.18.44-fc-v5705 x86_64",
+      "binary_sha256": "ca910e10b615a580e6ff89133a01f082c7ecd3fece3d528aa4ef3ddb2385ad2a",
+      "archive_sha256": "a2526b71e9e36a1b160c58c2749b23721a1c09f03fa3227cc0ba7faf106a39ed",
+      "harness_revision": "654e7106b619d03f7aa72a42bcee5cbb89a047b0",
+      "scenario_sha256": "a12e96d234656de155bc765d50ab985b4b4068708120c292c919e4a2f7a617f6",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0078/differentials/min-clock-back-differential.json",
+        "sha256": "f053361c8bafcf4c5b1056266fdd5e01e1839370caacc4d628241763fea29811"
+      }
+    },
+    {
+      "version": "1.0.0-rc.14",
+      "revision": "8cf309c6cac0bf36a20a95d7cdd84220ee82aae3",
+      "check": "l3-log-stays-valid",
+      "result": "pass",
+      "runs": 10,
+      "evidence_class": "implementation test (CodeProof, local host)",
+      "host": "Linux 6.18.44-fc-v5796 x86_64",
+      "binary_sha256": "f4e34cfda6fedd387947facebda82ac1ffe9cbe2ea0f4229c972e3ef5f989479",
+      "archive_sha256": "0f673cdbe4065e2ab774dc3ebb8b5db3aea3571d7bffdb2f1566b7da5419a3c1",
+      "harness_revision": "245fec40623e0c945843ee2b794ef901344fb051",
+      "scenario_sha256": "7880b0698b4ae452a871c708b4eeb7d2442d3f0a2cbacb67d45d2580d6b1c2c5",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0121/differentials/clock-back-differential.json",
+        "sha256": "12ed816eb2437e3d2b003a894cbeb47ce0128187c8d6e9168da63b81a1863c1b"
+      }
+    }
+  ],
+  "upstream_tests": [
+    {
+      "revision": "3ff9c64002dc772de00955c78332da1eb6354dc4",
+      "file": "tests/v100_rc8_log_tests.rs",
+      "test": "an_append_with_a_clock_far_behind_the_last_entry_changes_nothing"
+    },
+    {
+      "revision": "3ff9c64002dc772de00955c78332da1eb6354dc4",
+      "file": "tests/v100_rc8_log_tests.rs",
+      "test": "a_clock_slightly_behind_is_waited_for_under_the_lock"
+    }
+  ],
+  "records": [
+    "../../docs/05-decisions/0069-codeproof-log-campaign.md",
+    "../../docs/06-experiments/EXP-0078-codeproof-log-triage.md",
+    "../../docs/05-decisions/0077-codeproof-log-repaired.md",
+    "../../docs/06-experiments/EXP-0121-codeproof-log-repaired-campaign.md"
+  ],
+  "limitations": [
+    "At 1.0.0-rc.5 the check was Chronos's own expectation and no promise of CodeProof, so every check that fails counts there; its documents promise it since the repair",
+    "The clock is set back by a minute on purpose; how often a real clock does that is not known",
+    "The repair is in 1.0.0-rc.8; the fixed side was run on 1.0.0-rc.14, the newest release on 2027-01-01, and on no release between them",
+    "The repaired program's real runs used `clock-back`, which has more commands and the same clock; the model runs this entry's file on both versions"
+  ]
+}

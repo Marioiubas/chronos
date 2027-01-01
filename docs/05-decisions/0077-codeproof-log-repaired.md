@@ -82,3 +82,14 @@ does not show that the log is safe under every schedule, and it says nothing abo
 - The 33 predictions of EXP-0075 come out byte for byte as before.
 - Every check fails on a trace changed to break it, and every repair that is taken out is seen by the harness.
 - `corpus-check` passes with the two new entries and the two fixed sides.
+
+## Done
+
+**2027-01-01** ([EXP-0120](../06-experiments/EXP-0120-codeproof-repaired-log-model.md), [EXP-0121](../06-experiments/EXP-0121-codeproof-log-repaired-campaign.md)). The four repairs hold: 819 of 820 runs could be
+judged, and each is as predicted. One stays inconclusive through a limit of the harness. `CPL-1` to `CPL-4` have a fixed side.
+
+An [AI review](../06-experiments/ai-review-codeproof-log-repaired.md) supports that and corrects three things said here:
+
+- **"A lock that a killed writer left stops nobody on the same host" is not true** when the two writers have different values of `HOSTNAME`. The model knows no host names, so no scenario tried it. It is for CodeProof to repair.
+- **"Every repair that is taken out is seen by the harness"** is true of the scenarios in the last round of controls. Two others had been tried first and saw nothing.
+- The fixed side of `CPL-2` never reached the repaired code. It has another scenario now, and a test asks of all four entries that they do.

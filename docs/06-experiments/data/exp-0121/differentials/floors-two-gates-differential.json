@@ -1,0 +1,1872 @@
+{
+  "schema": "chronos-differential/1",
+  "evidence_class": "comparison of a simulated result with an implementation test",
+  "name": "floors-two-gates",
+  "model": "codeproof-log-1.0.0-rc.14",
+  "model_source": "codeproof@8cf309c6cac0bf36a20a95d7cdd84220ee82aae3 (1.0.0-rc.14, main on 2027-01-01)",
+  "system_revision": "8cf309c6cac0bf36a20a95d7cdd84220ee82aae3",
+  "prediction": {
+    "file": "floors-two-gates-prediction.json",
+    "sha256": "025495660189a46e99de0a37c7dd69adfc3a1933950b70ec3ce8a6b7f409641f",
+    "runs": 1000
+  },
+  "observations": [
+    {
+      "name": "floors-two-gates-run-1",
+      "file": "run-1.json",
+      "sha256": "a107a7cb8316b79542e0069951e0be58389e66fa72c6b572f669eafce9d43f64",
+      "evidence_class": "implementation test (CodeProof, local host)",
+      "harness": "codeproof tests/chronos-log-rc14",
+      "harness_revision": "245fec40623e0c945843ee2b794ef901344fb051",
+      "time_mapping": "1 tick = 10 ms for the start of commands, pauses, clocks and the lock wait; a step takes as long as it takes",
+      "injected": [
+        "pause n1 before create-lock for 6 s, from tick 200: struck command 2"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "floors-two-gates-run-2",
+      "file": "run-2.json",
+      "sha256": "054f700b0e7337ab93a90eb2add35bd0ca6cd1ced4825ec5df727439ab3d90c7",
+      "evidence_class": "implementation test (CodeProof, local host)",
+      "harness": "codeproof tests/chronos-log-rc14",
+      "harness_revision": "245fec40623e0c945843ee2b794ef901344fb051",
+      "time_mapping": "1 tick = 10 ms for the start of commands, pauses, clocks and the lock wait; a step takes as long as it takes",
+      "injected": [
+        "pause n1 before create-lock for 6 s, from tick 200: struck command 2"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "floors-two-gates-run-3",
+      "file": "run-3.json",
+      "sha256": "82b7702c8703c33af27c2a6c38b5ca8bca5e3db7476c2bab6266cf598abf42ba",
+      "evidence_class": "implementation test (CodeProof, local host)",
+      "harness": "codeproof tests/chronos-log-rc14",
+      "harness_revision": "245fec40623e0c945843ee2b794ef901344fb051",
+      "time_mapping": "1 tick = 10 ms for the start of commands, pauses, clocks and the lock wait; a step takes as long as it takes",
+      "injected": [
+        "pause n1 before create-lock for 6 s, from tick 200: struck command 2"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "floors-two-gates-run-4",
+      "file": "run-4.json",
+      "sha256": "ff0edfdb8bed89fd9995bfb6f05ad083e0db02662a77093de047a8b8a0adb44d",
+      "evidence_class": "implementation test (CodeProof, local host)",
+      "harness": "codeproof tests/chronos-log-rc14",
+      "harness_revision": "245fec40623e0c945843ee2b794ef901344fb051",
+      "time_mapping": "1 tick = 10 ms for the start of commands, pauses, clocks and the lock wait; a step takes as long as it takes",
+      "injected": [
+        "pause n1 before create-lock for 6 s, from tick 200: struck command 2"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "floors-two-gates-run-5",
+      "file": "run-5.json",
+      "sha256": "c4e28e791976f733f0587ab1b2fb50d7bdb737b5361d5eca0bd16fc1a444310d",
+      "evidence_class": "implementation test (CodeProof, local host)",
+      "harness": "codeproof tests/chronos-log-rc14",
+      "harness_revision": "245fec40623e0c945843ee2b794ef901344fb051",
+      "time_mapping": "1 tick = 10 ms for the start of commands, pauses, clocks and the lock wait; a step takes as long as it takes",
+      "injected": [
+        "pause n1 before create-lock for 6 s, from tick 200: struck command 2"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "floors-two-gates-run-6",
+      "file": "run-6.json",
+      "sha256": "a5fe79e0ea5b3d663ca4caef2ea4a0079801bc5a2a8503f6de4a4073a04ff362",
+      "evidence_class": "implementation test (CodeProof, local host)",
+      "harness": "codeproof tests/chronos-log-rc14",
+      "harness_revision": "245fec40623e0c945843ee2b794ef901344fb051",
+      "time_mapping": "1 tick = 10 ms for the start of commands, pauses, clocks and the lock wait; a step takes as long as it takes",
+      "injected": [
+        "pause n1 before create-lock for 6 s, from tick 200: struck command 2"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "floors-two-gates-run-7",
+      "file": "run-7.json",
+      "sha256": "1b33d93a7ca055e973e9bb29185af72e62fce11a01b0170bb72ef5a3f333e768",
+      "evidence_class": "implementation test (CodeProof, local host)",
+      "harness": "codeproof tests/chronos-log-rc14",
+      "harness_revision": "245fec40623e0c945843ee2b794ef901344fb051",
+      "time_mapping": "1 tick = 10 ms for the start of commands, pauses, clocks and the lock wait; a step takes as long as it takes",
+      "injected": [
+        "pause n1 before create-lock for 6 s, from tick 200: struck command 2"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "floors-two-gates-run-8",
+      "file": "run-8.json",
+      "sha256": "3e054892be258a4a875935f3398ba7ebb6c146b5f34f36491faaa992217d700d",
+      "evidence_class": "implementation test (CodeProof, local host)",
+      "harness": "codeproof tests/chronos-log-rc14",
+      "harness_revision": "245fec40623e0c945843ee2b794ef901344fb051",
+      "time_mapping": "1 tick = 10 ms for the start of commands, pauses, clocks and the lock wait; a step takes as long as it takes",
+      "injected": [
+        "pause n1 before create-lock for 6 s, from tick 200: struck command 2"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "floors-two-gates-run-9",
+      "file": "run-9.json",
+      "sha256": "78b50d102c7d0c038b21adc31057c045f0d1e4912afab08ba5f6dff6f641fec9",
+      "evidence_class": "implementation test (CodeProof, local host)",
+      "harness": "codeproof tests/chronos-log-rc14",
+      "harness_revision": "245fec40623e0c945843ee2b794ef901344fb051",
+      "time_mapping": "1 tick = 10 ms for the start of commands, pauses, clocks and the lock wait; a step takes as long as it takes",
+      "injected": [
+        "pause n1 before create-lock for 6 s, from tick 200: struck command 2"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "floors-two-gates-run-10",
+      "file": "run-10.json",
+      "sha256": "ebcf52344f7a047bf7dd9c93538d0d80e4ef2ecbc92983fb210f7bed50723e39",
+      "evidence_class": "implementation test (CodeProof, local host)",
+      "harness": "codeproof tests/chronos-log-rc14",
+      "harness_revision": "245fec40623e0c945843ee2b794ef901344fb051",
+      "time_mapping": "1 tick = 10 ms for the start of commands, pauses, clocks and the lock wait; a step takes as long as it takes",
+      "injected": [
+        "pause n1 before create-lock for 6 s, from tick 200: struck command 2"
+      ],
+      "runs": 1
+    }
+  ],
+  "summary": {
+    "agree": 160,
+    "reproduced": 0,
+    "discrepancy": 0,
+    "not_observable": 0,
+    "not_exercised": 30
+  },
+  "discrepancies": 0,
+  "verdicts": [
+    {
+      "observation": "floors-two-gates-run-1",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:2 3:0 4:0 log:valid 0,1",
+      "observed": "1:0 2:2 3:0 4:0 log:valid 0,1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-1",
+      "run": 1,
+      "property": "l1-reported-is-logged",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-1",
+      "run": 1,
+      "property": "l2-one-lock-holder",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-1",
+      "run": 1,
+      "property": "l3-log-stays-valid",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-1",
+      "run": 1,
+      "property": "l5-revoked-key-stays-out",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "floors-two-gates-run-1",
+      "run": 1,
+      "property": "l6-unlogged-gate-fails",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-1",
+      "run": 1,
+      "property": "l7-serial-seen-by-gate",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-1",
+      "run": 1,
+      "property": "l7b-serial-order-in-log",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-1",
+      "run": 1,
+      "property": "l8-refused-leaves-nothing",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-1",
+      "run": 1,
+      "property": "l9-dead-lock-stops-nobody",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "floors-two-gates-run-1",
+      "run": 1,
+      "property": "l10-decision-is-logged",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-1",
+      "run": 1,
+      "property": "l11-dead-entry-stops-nobody",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "floors-two-gates-run-1",
+      "run": 1,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "4..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-1",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-1",
+      "run": 1,
+      "property": "appends_reported",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-1",
+      "run": 1,
+      "property": "appends_refused",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-1",
+      "run": 1,
+      "property": "writers_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-1",
+      "run": 1,
+      "property": "dead_locks_taken_over",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-1",
+      "run": 1,
+      "property": "log_lines",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-2",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:2 3:0 4:0 log:valid 0,1",
+      "observed": "1:0 2:2 3:0 4:0 log:valid 0,1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-2",
+      "run": 1,
+      "property": "l1-reported-is-logged",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-2",
+      "run": 1,
+      "property": "l2-one-lock-holder",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-2",
+      "run": 1,
+      "property": "l3-log-stays-valid",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-2",
+      "run": 1,
+      "property": "l5-revoked-key-stays-out",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "floors-two-gates-run-2",
+      "run": 1,
+      "property": "l6-unlogged-gate-fails",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-2",
+      "run": 1,
+      "property": "l7-serial-seen-by-gate",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-2",
+      "run": 1,
+      "property": "l7b-serial-order-in-log",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-2",
+      "run": 1,
+      "property": "l8-refused-leaves-nothing",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-2",
+      "run": 1,
+      "property": "l9-dead-lock-stops-nobody",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "floors-two-gates-run-2",
+      "run": 1,
+      "property": "l10-decision-is-logged",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-2",
+      "run": 1,
+      "property": "l11-dead-entry-stops-nobody",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "floors-two-gates-run-2",
+      "run": 1,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "4..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-2",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-2",
+      "run": 1,
+      "property": "appends_reported",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-2",
+      "run": 1,
+      "property": "appends_refused",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-2",
+      "run": 1,
+      "property": "writers_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-2",
+      "run": 1,
+      "property": "dead_locks_taken_over",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-2",
+      "run": 1,
+      "property": "log_lines",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-3",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:2 3:0 4:0 log:valid 0,1",
+      "observed": "1:0 2:2 3:0 4:0 log:valid 0,1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-3",
+      "run": 1,
+      "property": "l1-reported-is-logged",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-3",
+      "run": 1,
+      "property": "l2-one-lock-holder",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-3",
+      "run": 1,
+      "property": "l3-log-stays-valid",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-3",
+      "run": 1,
+      "property": "l5-revoked-key-stays-out",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "floors-two-gates-run-3",
+      "run": 1,
+      "property": "l6-unlogged-gate-fails",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-3",
+      "run": 1,
+      "property": "l7-serial-seen-by-gate",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-3",
+      "run": 1,
+      "property": "l7b-serial-order-in-log",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-3",
+      "run": 1,
+      "property": "l8-refused-leaves-nothing",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-3",
+      "run": 1,
+      "property": "l9-dead-lock-stops-nobody",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "floors-two-gates-run-3",
+      "run": 1,
+      "property": "l10-decision-is-logged",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-3",
+      "run": 1,
+      "property": "l11-dead-entry-stops-nobody",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "floors-two-gates-run-3",
+      "run": 1,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "4..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-3",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-3",
+      "run": 1,
+      "property": "appends_reported",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-3",
+      "run": 1,
+      "property": "appends_refused",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-3",
+      "run": 1,
+      "property": "writers_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-3",
+      "run": 1,
+      "property": "dead_locks_taken_over",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-3",
+      "run": 1,
+      "property": "log_lines",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-4",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:2 3:0 4:0 log:valid 0,1",
+      "observed": "1:0 2:2 3:0 4:0 log:valid 0,1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-4",
+      "run": 1,
+      "property": "l1-reported-is-logged",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-4",
+      "run": 1,
+      "property": "l2-one-lock-holder",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-4",
+      "run": 1,
+      "property": "l3-log-stays-valid",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-4",
+      "run": 1,
+      "property": "l5-revoked-key-stays-out",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "floors-two-gates-run-4",
+      "run": 1,
+      "property": "l6-unlogged-gate-fails",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-4",
+      "run": 1,
+      "property": "l7-serial-seen-by-gate",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-4",
+      "run": 1,
+      "property": "l7b-serial-order-in-log",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-4",
+      "run": 1,
+      "property": "l8-refused-leaves-nothing",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-4",
+      "run": 1,
+      "property": "l9-dead-lock-stops-nobody",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "floors-two-gates-run-4",
+      "run": 1,
+      "property": "l10-decision-is-logged",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-4",
+      "run": 1,
+      "property": "l11-dead-entry-stops-nobody",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "floors-two-gates-run-4",
+      "run": 1,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "4..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-4",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-4",
+      "run": 1,
+      "property": "appends_reported",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-4",
+      "run": 1,
+      "property": "appends_refused",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-4",
+      "run": 1,
+      "property": "writers_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-4",
+      "run": 1,
+      "property": "dead_locks_taken_over",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-4",
+      "run": 1,
+      "property": "log_lines",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-5",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:2 3:0 4:0 log:valid 0,1",
+      "observed": "1:0 2:2 3:0 4:0 log:valid 0,1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-5",
+      "run": 1,
+      "property": "l1-reported-is-logged",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-5",
+      "run": 1,
+      "property": "l2-one-lock-holder",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-5",
+      "run": 1,
+      "property": "l3-log-stays-valid",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-5",
+      "run": 1,
+      "property": "l5-revoked-key-stays-out",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "floors-two-gates-run-5",
+      "run": 1,
+      "property": "l6-unlogged-gate-fails",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-5",
+      "run": 1,
+      "property": "l7-serial-seen-by-gate",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-5",
+      "run": 1,
+      "property": "l7b-serial-order-in-log",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-5",
+      "run": 1,
+      "property": "l8-refused-leaves-nothing",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-5",
+      "run": 1,
+      "property": "l9-dead-lock-stops-nobody",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "floors-two-gates-run-5",
+      "run": 1,
+      "property": "l10-decision-is-logged",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-5",
+      "run": 1,
+      "property": "l11-dead-entry-stops-nobody",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "floors-two-gates-run-5",
+      "run": 1,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "4..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-5",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-5",
+      "run": 1,
+      "property": "appends_reported",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-5",
+      "run": 1,
+      "property": "appends_refused",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-5",
+      "run": 1,
+      "property": "writers_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-5",
+      "run": 1,
+      "property": "dead_locks_taken_over",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-5",
+      "run": 1,
+      "property": "log_lines",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-6",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:2 3:0 4:0 log:valid 0,1",
+      "observed": "1:0 2:2 3:0 4:0 log:valid 0,1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-6",
+      "run": 1,
+      "property": "l1-reported-is-logged",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-6",
+      "run": 1,
+      "property": "l2-one-lock-holder",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-6",
+      "run": 1,
+      "property": "l3-log-stays-valid",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-6",
+      "run": 1,
+      "property": "l5-revoked-key-stays-out",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "floors-two-gates-run-6",
+      "run": 1,
+      "property": "l6-unlogged-gate-fails",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-6",
+      "run": 1,
+      "property": "l7-serial-seen-by-gate",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-6",
+      "run": 1,
+      "property": "l7b-serial-order-in-log",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-6",
+      "run": 1,
+      "property": "l8-refused-leaves-nothing",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-6",
+      "run": 1,
+      "property": "l9-dead-lock-stops-nobody",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "floors-two-gates-run-6",
+      "run": 1,
+      "property": "l10-decision-is-logged",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-6",
+      "run": 1,
+      "property": "l11-dead-entry-stops-nobody",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "floors-two-gates-run-6",
+      "run": 1,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "4..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-6",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-6",
+      "run": 1,
+      "property": "appends_reported",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-6",
+      "run": 1,
+      "property": "appends_refused",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-6",
+      "run": 1,
+      "property": "writers_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-6",
+      "run": 1,
+      "property": "dead_locks_taken_over",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-6",
+      "run": 1,
+      "property": "log_lines",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-7",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:2 3:0 4:0 log:valid 0,1",
+      "observed": "1:0 2:2 3:0 4:0 log:valid 0,1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-7",
+      "run": 1,
+      "property": "l1-reported-is-logged",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-7",
+      "run": 1,
+      "property": "l2-one-lock-holder",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-7",
+      "run": 1,
+      "property": "l3-log-stays-valid",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-7",
+      "run": 1,
+      "property": "l5-revoked-key-stays-out",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "floors-two-gates-run-7",
+      "run": 1,
+      "property": "l6-unlogged-gate-fails",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-7",
+      "run": 1,
+      "property": "l7-serial-seen-by-gate",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-7",
+      "run": 1,
+      "property": "l7b-serial-order-in-log",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-7",
+      "run": 1,
+      "property": "l8-refused-leaves-nothing",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-7",
+      "run": 1,
+      "property": "l9-dead-lock-stops-nobody",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "floors-two-gates-run-7",
+      "run": 1,
+      "property": "l10-decision-is-logged",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-7",
+      "run": 1,
+      "property": "l11-dead-entry-stops-nobody",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "floors-two-gates-run-7",
+      "run": 1,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "4..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-7",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-7",
+      "run": 1,
+      "property": "appends_reported",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-7",
+      "run": 1,
+      "property": "appends_refused",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-7",
+      "run": 1,
+      "property": "writers_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-7",
+      "run": 1,
+      "property": "dead_locks_taken_over",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-7",
+      "run": 1,
+      "property": "log_lines",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-8",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:2 3:0 4:0 log:valid 0,1",
+      "observed": "1:0 2:2 3:0 4:0 log:valid 0,1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-8",
+      "run": 1,
+      "property": "l1-reported-is-logged",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-8",
+      "run": 1,
+      "property": "l2-one-lock-holder",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-8",
+      "run": 1,
+      "property": "l3-log-stays-valid",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-8",
+      "run": 1,
+      "property": "l5-revoked-key-stays-out",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "floors-two-gates-run-8",
+      "run": 1,
+      "property": "l6-unlogged-gate-fails",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-8",
+      "run": 1,
+      "property": "l7-serial-seen-by-gate",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-8",
+      "run": 1,
+      "property": "l7b-serial-order-in-log",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-8",
+      "run": 1,
+      "property": "l8-refused-leaves-nothing",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-8",
+      "run": 1,
+      "property": "l9-dead-lock-stops-nobody",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "floors-two-gates-run-8",
+      "run": 1,
+      "property": "l10-decision-is-logged",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-8",
+      "run": 1,
+      "property": "l11-dead-entry-stops-nobody",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "floors-two-gates-run-8",
+      "run": 1,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "4..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-8",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-8",
+      "run": 1,
+      "property": "appends_reported",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-8",
+      "run": 1,
+      "property": "appends_refused",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-8",
+      "run": 1,
+      "property": "writers_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-8",
+      "run": 1,
+      "property": "dead_locks_taken_over",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-8",
+      "run": 1,
+      "property": "log_lines",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-9",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:2 3:0 4:0 log:valid 0,1",
+      "observed": "1:0 2:2 3:0 4:0 log:valid 0,1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-9",
+      "run": 1,
+      "property": "l1-reported-is-logged",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-9",
+      "run": 1,
+      "property": "l2-one-lock-holder",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-9",
+      "run": 1,
+      "property": "l3-log-stays-valid",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-9",
+      "run": 1,
+      "property": "l5-revoked-key-stays-out",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "floors-two-gates-run-9",
+      "run": 1,
+      "property": "l6-unlogged-gate-fails",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-9",
+      "run": 1,
+      "property": "l7-serial-seen-by-gate",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-9",
+      "run": 1,
+      "property": "l7b-serial-order-in-log",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-9",
+      "run": 1,
+      "property": "l8-refused-leaves-nothing",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-9",
+      "run": 1,
+      "property": "l9-dead-lock-stops-nobody",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "floors-two-gates-run-9",
+      "run": 1,
+      "property": "l10-decision-is-logged",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-9",
+      "run": 1,
+      "property": "l11-dead-entry-stops-nobody",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "floors-two-gates-run-9",
+      "run": 1,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "4..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-9",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-9",
+      "run": 1,
+      "property": "appends_reported",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-9",
+      "run": 1,
+      "property": "appends_refused",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-9",
+      "run": 1,
+      "property": "writers_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-9",
+      "run": 1,
+      "property": "dead_locks_taken_over",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-9",
+      "run": 1,
+      "property": "log_lines",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-10",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:2 3:0 4:0 log:valid 0,1",
+      "observed": "1:0 2:2 3:0 4:0 log:valid 0,1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-10",
+      "run": 1,
+      "property": "l1-reported-is-logged",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-10",
+      "run": 1,
+      "property": "l2-one-lock-holder",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-10",
+      "run": 1,
+      "property": "l3-log-stays-valid",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-10",
+      "run": 1,
+      "property": "l5-revoked-key-stays-out",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "floors-two-gates-run-10",
+      "run": 1,
+      "property": "l6-unlogged-gate-fails",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-10",
+      "run": 1,
+      "property": "l7-serial-seen-by-gate",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-10",
+      "run": 1,
+      "property": "l7b-serial-order-in-log",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-10",
+      "run": 1,
+      "property": "l8-refused-leaves-nothing",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-10",
+      "run": 1,
+      "property": "l9-dead-lock-stops-nobody",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "floors-two-gates-run-10",
+      "run": 1,
+      "property": "l10-decision-is-logged",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-10",
+      "run": 1,
+      "property": "l11-dead-entry-stops-nobody",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "floors-two-gates-run-10",
+      "run": 1,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "4..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-10",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-10",
+      "run": 1,
+      "property": "appends_reported",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-10",
+      "run": 1,
+      "property": "appends_refused",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-10",
+      "run": 1,
+      "property": "writers_killed",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-10",
+      "run": 1,
+      "property": "dead_locks_taken_over",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "floors-two-gates-run-10",
+      "run": 1,
+      "property": "log_lines",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    }
+  ],
+  "limitations": [
+    "Each verdict compares one observed run with the set a finite model sweep produced; agreement is not a proof.",
+    "Observed runs are implementation tests of CodeProof on one host, not production observations or benchmarks.",
+    "A property the harness could not see is not_observable, never a pass.",
+    "A discrepancy is a reason to triage (ADR-0052 §7): model error, harness error, under-specified prediction, or a real defect; it is not by itself a finding about CodeProof."
+  ]
+}
+

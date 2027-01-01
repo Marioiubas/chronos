@@ -71,6 +71,38 @@ fn fail(at: i64, step: &str) -> String {
     format!(r#"{{"at":{at},"kind":"fail","node":"n1","step":"{step}"}}"#)
 }
 
+/// A fixed side says nothing when its schedule never comes to the code that was repaired.
+#[test]
+fn the_fixed_side_of_each_corpus_entry_uses_the_repair() {
+    let cases = [
+        ("CPL-1", "LockTaken[command=4, taken=false]"),
+        ("CPL-2", "record=policy, fresh=true, part=all]"),
+        ("CPL-3", "Exited[command=2, code=2, why=clock-behind]"),
+        ("CPL-4", "Exited[command=1, code=2, why=rolled-back-layer]"),
+    ];
+    let corpus = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/corpus"));
+    let notes = |file: &str| {
+        let text = std::fs::read_to_string(corpus.join(file)).unwrap();
+        let text = text.replace("codeproof-log-1.0.0-rc.5", "codeproof-log-1.0.0-rc.14");
+        let run = run(&read(&text)).unwrap();
+        let notes = run.network.trace().iter().filter_map(|event| match event {
+            TraceEvent::Observed(_, _, note) => Some(note.to_string()),
+            _ => None,
+        });
+        notes.collect::<Vec<_>>().join("\n")
+    };
+    for (finding, sign) in cases {
+        let entry = std::fs::read_to_string(corpus.join(format!("{finding}.json"))).unwrap();
+        let entry = Json::parse(&entry).unwrap();
+        let file = entry.get("scenario").and_then(|s| s.get("file"));
+        let notes = notes(file.and_then(Json::as_str).unwrap());
+        assert!(notes.contains(sign), "{finding}:\n{notes}");
+    }
+    // The first scenario of CPL-2, which the review of EXP-0121 found to be of no use here.
+    let old = notes("../scenarios/codeproof-minimal/min-killed-before-newline.json");
+    assert!(!old.contains("fresh=true"), "{old}");
+}
+
 // ---- the old campaign ----
 
 /// The older campaign's files with this model's name. Each of the four repaired causes is gone; half an entry still

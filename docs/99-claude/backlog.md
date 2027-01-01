@@ -520,12 +520,12 @@ plans record.
             ([EXP-0078](../06-experiments/EXP-0078-codeproof-log-triage.md)).
           - [x] The owner decided: causes 1 to 4 are fixed in CodeProof rc.8, and rc.7 corrects its documents
             ([ADR-0069](../05-decisions/0069-codeproof-log-campaign.md#l5-the-triage)).
-          - [ ] When rc.8 has the fix: its commit, a new model name in which `l3` and `l7b` are invariants, predictions, an adapted harness, a campaign file and its
+          - [x] When rc.8 has the fix (done at rc.14, ADR-0077): its commit, a new model name in which `l3` and `l7b` are invariants, predictions, an adapted harness, a campaign file and its
             runs. Then `CPL-1` and `CPL-2` get a fixed side, and causes 3 and 4 get entries.
           - [x] codeproof#63's description said the double takeover "needs long pauses". Corrected.
-          - [ ] For that model, from the [AI review](../06-experiments/ai-review-codeproof-log.md): `l4` for an `INVALID` log, the file before the first entry, failed writes, and a
+          - [x] For that model (done, ADR-0077), from the [AI review](../06-experiments/ai-review-codeproof-log.md): `l4` for an `INVALID` log, the file before the first entry, failed writes, and a
             logged append that exits 2.
-          - [ ] The harness does not know an empty log, which CodeProof creates before its first entry. Fixing it needs a new harness commit and campaign file.
+          - [x] The harness does not know an empty log, which CodeProof creates before its first entry. The new harness `tests/chronos-log-rc14/` does.
           - [x] The workflow in codeproof#63 runs the known scenarios 3 times again (`b3c292d`).
         - [ ] After CodeProof 1.0.0: a second ADR for evidence freshness and the gate.
         - [ ] Phase 3, second campaign: Sandbox ([ADR-0070](../05-decisions/0070-sandbox-authority-campaign.md), accepted).
@@ -630,7 +630,10 @@ plans record.
           - [ ] On the owner's word: checks that compare what a record says with what was done: the model of a request, the policy of a deployment, the health page, an error of the model server. They are new checks, with new predictions (finding 4 of the review).
         - [ ] On the owner's word: in the comparison, count a predicted measurement that is missing, and a check that is `not_observable`, as a gap. The review of the NeuralSurgeon runs found that both are passed over in silence. It concerns every campaign, so an addition to ADR-0074 comes first.
         - [ ] The owner decides whether the Chronos repository stays public.
-        - [ ] CodeProof says that 1.0.0-rc.8 repairs the four log faults of EXP-0077. Not tested here. On the owner's word: a new model, predictions and runs at rc.8 or later. The rc.5 model stays as it is. CodeProof's `main` is at rc.14, and rc.15 is an open pull request (looked up 2027-01-01). Its changelog says that rc.8 missed one case of a file-size limit, repaired in rc.9, so the newest release is the one to test.
+        - [x] CodeProof's repaired log at 1.0.0-rc.14 ([ADR-0077](../05-decisions/0077-codeproof-log-repaired.md)): the four repairs hold, 819 of 820 runs as predicted ([EXP-0121](../06-experiments/EXP-0121-codeproof-log-repaired-campaign.md)), and an [AI review](../06-experiments/ai-review-codeproof-log-repaired.md).
+          - [ ] The owner pastes the [report](../06-experiments/codeproof-log-repaired-report.md) to CodeProof: a killed writer's lock stops others when `HOSTNAME` differs, and a checkpoint can sign an entry that is then taken back. A repair gets a new test.
+          - [ ] For a next harness of this log: `l10` reads what a decision file holds, `l8` checks that the message about a left entry is true, `l9` has a limit for a takeover that succeeds, host names, several gates with one decision file, and a search for an order that goes back when it is stuck.
+        - [x] Eight old ComputeMesh draft pull requests (16, 17, 19, 21, 22, 25, 30, 32) closed without merging, on the owner's word (2027-01-01). Their branches stay, since records here name their commits. 36 stays open.
         - [ ] After AegisQ passes gate P0a and has gateway or vault code: an ADR for it.
   - [x] #17's description points to ADR-0059, EXP-0061 and the rc.9 record, and states the Windows
     concern as open.

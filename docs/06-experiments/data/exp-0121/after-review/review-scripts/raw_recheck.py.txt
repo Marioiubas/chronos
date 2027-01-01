@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""Recomputes the campaign's promises from the raw files alone. Uses nothing of harness.py.
+Exit codes come from the observation (the raw files of an unwatched command hold no exit code) and are
+cross-checked with strace's '+++ exited with' and with the command's printed text."""
+import json,hashlib,re,sys,glob,os,collections
+RAW="/tmp/claude-0/s/881417319849/scratchpad/v1/camp/raw"
+OBS="/home/user/chronos/docs/06-experiments/data/exp-0121/linux/observations"
+SC="/home/user/chronos/rust/differential/codeproof-1.0.0-rc.14"
+sha=lambda b:hashlib.sha256(b).hexdigest()
+def chain(data):
+    """'valid', or why not. Own implementation from the formula in the file format's documentation."""
+    if data is None: return 'none',[]
+    lines=data.split(b"\n"); es=[]; tail=lines.pop()
+    if tail: lines.append(tail)
+    prev="0"*64; last=None
+    for i,l in enumerate(lines):
+        try: e=json.loads(l)
+        except ValueError: return 'unreadable',es
+        t=e["appended_at"]; m=re.fullmatch(r"(.{19})(?:\.(\d+))?Z",t); key=(m[1],(m[2] or "").ljust(9,"0"))
+        h=sha(f'codeproof-log/1\n{e["seq"]}\n{e["prev"]}\n{e["kind"]}\n{e["record_sha256"]}\n{t}\n'.encode())
+        if not(e["seq"]==i and e["prev"]==prev and sha(e["record"].encode())==e["record_sha256"] and h==e["hash"] and (last is None or key>=last)):
+            es.append(e); return 'INVALID',es
+        prev=h; last=key; es.append(e)
+    return 'valid',es
+bad=collections.Counter(); notes=collections.Counter(); ex2=collections.Counter(); msgs=collections.defaultdict(set); runs=0; overl=0; left=collections.Counter()
+def B(rule,name,run,t): bad[rule]+=1; print("BROKEN",rule,name,run,t)
+for d in sorted(glob.glob(RAW+"/*/run-*")):
+    name,run=d.split("/")[-2:]; runs+=1
+    s=json.load(open(f"{SC}/{name}.json")); o=json.load(open(f"{OBS}/{name}/{run}.json")); v=o["volatile"]
+    data=open(d+"/log.jsonl","rb").read() if os.path.exists(d+"/log.jsonl") else None
+    st,es=chain(data)
+    seen=v["outcome_seen"]
+    if f"log:{st}" not in seen: B("verifier-differs",name,run,f"{seen} mine {st}")
+    codes=dict(x.split(":") for x in seen.split() if x[0].isdigit() and ":" in x)
+    recs=[e["record"] for e in es]; hold=[]
+    killed=[n for n,c in codes.items() if c=="killed"]
+    for i,c in enumerate(s["workload"],1):
+        n=str(i); code=codes[n]; verb=[k for k in c if k not in("at","node")][0]; out=open(f"{d}/command-{n}.out",errors="replace").read()
+        f=f"{d}/command-{n}.strace"
+        if os.path.exists(f):
+            t=open(f).read(); m=re.findall(r"\+\+\+ (exited with (\d+)|killed by SIGKILL)",t)
+            real="killed" if "killed" in m[-1][0] else m[-1][1]
+            if real!=code: B("exit-code-differs",name,run,f"{n} {code} strace {real}")
+        if verb=="verify":
+            notes[f"verify {code}"]+=1; continue
+        if verb=="append": mine=open(f"{d}/record-{n}.json").read(); logged=recs.count(mine)
+        else:
+            p=f"{d}/decision-{n}.json"; dec=open(p).read() if os.path.exists(p) else ""
+            # which entry is this gate's: by the hash named in its output
+            logged=recs.count(dec.rstrip("\n")) if dec else None
+            if dec and not logged: 
+                try: eq=[json.loads(r)==json.loads(dec) for r in recs]; logged=sum(eq)
+                except ValueError: pass
+            if dec and logged!=1: B("l10 decision file, not once in log",name,run,f"{n} {logged}")
+            if code in "013" and not dec: B("l10 no decision file",name,run,n)
+            if not dec: logged= None
+        if code=="0" or (verb=="gate" and code in("1","3")):
+            if logged!=1: B("l1",name,run,f"{n} exit {code}, {logged} entries")
+            if not v["inconclusive_because"] and re.search("error|not logged",out,re.I): B("odd success text",name,run,out[:200])
+        elif code=="2":
+            msg=re.sub(r"/tmp\S*/","",out.strip()); ex2[(name,n,re.sub(r"\d{4}-\S+|\(.*?\)|[0-9a-f]{16}|\d+","#",msg)[:170])]+=1
+            if logged: 
+                if "the record is in" in msg or "still at the end" in msg: left[name]+=1
+                else: B("l8",name,run,f"{n} {msg}")
+        elif code!="killed": B("other exit",name,run,f"{n} {code}")
+        # the critical section by steps.c's record: check-lock result 1 followed by read-log ... until the lock is let go
+        ev=[l.split(" ") for l in open(f"{d}/command-{n}.events")]; beg=None
+        for w in ev:
+            if w[0]=="step" and w[3]=="read-log" and verb!="verify": beg=int(w[2])
+            if beg and (w[0]=="closed" or w[0]=="step" and w[3] in("remove-lock","exit")): hold.append((beg,int(w[1]),n)); beg=None
+        if beg: hold.append((beg,int(ev[-1][2] if ev[-1][0]=="step" else ev[-1][1]),n))
+    # two holders
+    hold.sort()
+    for a,b in zip(hold,hold[1:]):
+        if b[0]<a[1]: B("l2 overlap",name,run,f"{a} {b}")
+    # exactly the writers' entries and no others
+    revoked=set(); floor={}
+    for e in es:
+        r=json.loads(e["record"]); 
+        ids={r.get("key_id"),(r.get("signature")or{}).get("key_id")}|{l["key_id"] for l in (r.get("policy")or{}).get("layers",[])}
+        if e["kind"]=="revocation": revoked|=set(r["revoked_key_ids"])
+        elif ids&revoked: B("l5",name,run,str(e["seq"]))
+        for l in (r.get("policy")or{}).get("layers",[]):
+            k=(l["name"],l["key_id"])
+            if l["serial"]<floor.get(k,0): B("l7b",name,run,str(e["seq"]))
+            floor[k]=max(floor.get(k,0),l["serial"])
+    extra=[x for x in os.listdir(d) if x.startswith(".codeproof") or x.endswith(".lock")]
+    for x in extra: left[name+" leaves "+re.sub(r"\d+","N",x)[:20]]+=1
+print("runs",runs,"broken",dict(bad)); print(dict(notes))
+for k,c in sorted(ex2.items()): print(c,*k)
+print("left:",*left.items(),sep="\n  ")

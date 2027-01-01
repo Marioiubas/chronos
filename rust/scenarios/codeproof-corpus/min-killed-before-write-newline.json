@@ -1,0 +1,18 @@
+{
+  "schema": "chronos-scenario/1",
+  "name": "min-killed-before-write-newline",
+  "model": "codeproof-log-1.0.0-rc.5",
+  "scenario": "min-killed-before-write-newline",
+  "seed": 1,
+  "conditions": {"jitter": 3, "loss": 0},
+  "cluster": {"writers": 1, "lock_wait": 2000},
+  "horizon": 5000,
+  "workload": [
+    {"at": 1, "node": "n1", "append": {"kind": "policy"}},
+    {"at": 200, "node": "n1", "append": {"kind": "policy"}}
+  ],
+  "faults": [
+    {"at": 1, "kind": "kill", "node": "n1", "before": "write-newline"}
+  ],
+  "description": "As min-killed-before-newline, with the kill placed before the newline instead of after the entry. Both leave an entry without its newline at 1.0.0-rc.5. From 1.0.0-rc.8 on an entry and its newline are one write, and only this kill still comes between them. Written for CPL-2 after the review of EXP-0121."
+}

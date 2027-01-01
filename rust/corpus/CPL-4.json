@@ -1,0 +1,79 @@
+{
+  "schema": "chronos-corpus/1",
+  "finding": "CPL-4",
+  "title": "A gate logs an older policy serial after a newer one, because it does not look again under the lock",
+  "kind": 4,
+  "scenario": {
+    "file": "../scenarios/codeproof-minimal/min-floors-two-gates.json",
+    "sha256": "feb149df69193976d6722fe20071e417d734cf47473ca77f420b2e94f4a42e26"
+  },
+  "affected": {
+    "model": "codeproof-log-1.0.0-rc.5",
+    "revision": "17f32201b9972f4e4c2ec7331f5786f0f3831b12",
+    "fix_commit": "none",
+    "check": "l7b-serial-order-in-log"
+  },
+  "fixed": {
+    "model": "codeproof-log-1.0.0-rc.14",
+    "revision": "8cf309c6cac0bf36a20a95d7cdd84220ee82aae3",
+    "fix_commit": "3ff9c64002dc772de00955c78332da1eb6354dc4",
+    "check": "l7b-serial-order-in-log"
+  },
+  "real_runs": [
+    {
+      "version": "1.0.0-rc.5",
+      "revision": "17f32201b9972f4e4c2ec7331f5786f0f3831b12",
+      "check": "l7b-serial-order-in-log",
+      "result": "fail",
+      "runs": 10,
+      "evidence_class": "implementation test (CodeProof, local host)",
+      "host": "Linux 6.18.44-fc-v5705 x86_64",
+      "binary_sha256": "ca910e10b615a580e6ff89133a01f082c7ecd3fece3d528aa4ef3ddb2385ad2a",
+      "archive_sha256": "a2526b71e9e36a1b160c58c2749b23721a1c09f03fa3227cc0ba7faf106a39ed",
+      "harness_revision": "654e7106b619d03f7aa72a42bcee5cbb89a047b0",
+      "scenario_sha256": "feb149df69193976d6722fe20071e417d734cf47473ca77f420b2e94f4a42e26",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0078/differentials/min-floors-two-gates-differential.json",
+        "sha256": "c26e7a6b57ccb90cfb06bdcedd814a854b2f842c0112cf2fbbaa5c7a6dd484ff"
+      }
+    },
+    {
+      "version": "1.0.0-rc.14",
+      "revision": "8cf309c6cac0bf36a20a95d7cdd84220ee82aae3",
+      "check": "l7b-serial-order-in-log",
+      "result": "pass",
+      "runs": 10,
+      "evidence_class": "implementation test (CodeProof, local host)",
+      "host": "Linux 6.18.44-fc-v5796 x86_64",
+      "binary_sha256": "f4e34cfda6fedd387947facebda82ac1ffe9cbe2ea0f4229c972e3ef5f989479",
+      "archive_sha256": "0f673cdbe4065e2ab774dc3ebb8b5db3aea3571d7bffdb2f1566b7da5419a3c1",
+      "harness_revision": "245fec40623e0c945843ee2b794ef901344fb051",
+      "scenario_sha256": "1cbb876a2d7d77b3de71d5e6e141a44137b1fac812f2c7a6c2417ab3c89d47f5",
+      "observations_sha256": "in file",
+      "file": {
+        "file": "../../docs/06-experiments/data/exp-0121/differentials/floors-two-gates-differential.json",
+        "sha256": "7edd26fa6fc21347fc2d33f3feb612e526a6124b933bf2e0793e6ec924189243"
+      }
+    }
+  ],
+  "upstream_tests": [
+    {
+      "revision": "3ff9c64002dc772de00955c78332da1eb6354dc4",
+      "file": "tests/v330_keys_tests.rs",
+      "test": "a_gate_checks_the_log_again_when_it_logs_its_decision"
+    }
+  ],
+  "records": [
+    "../../docs/05-decisions/0069-codeproof-log-campaign.md",
+    "../../docs/06-experiments/EXP-0078-codeproof-log-triage.md",
+    "../../docs/05-decisions/0077-codeproof-log-repaired.md",
+    "../../docs/06-experiments/EXP-0121-codeproof-log-repaired-campaign.md"
+  ],
+  "limitations": [
+    "At 1.0.0-rc.5 the check was Chronos's own expectation and no promise of CodeProof, so every check that fails counts there; its documents promise it since the repair",
+    "The pause is placed between reading the log and taking its lock; without any pause it happened in 10 of 10 runs of `no-delay-gates` at 1.0.0-rc.5 (EXP-0077)",
+    "The repair is in 1.0.0-rc.8; the fixed side was run on 1.0.0-rc.14, the newest release on 2027-01-01, and on no release between them",
+    "The repaired program's real runs used `floors-two-gates`, which has more commands; the model runs this entry's file on both versions"
+  ]
+}

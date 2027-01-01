@@ -1,0 +1,6 @@
+     10 killed writer HOSTNAME=-, next writer HOSTNAME=-: exit 0, verify-log 0
+     10 killed writer HOSTNAME=-, next writer HOSTNAME=name: exit 2, verify-log 0
+     10 killed writer HOSTNAME=name, next writer HOSTNAME=-: exit 2, verify-log 0
+     10 killed writer HOSTNAME=name, next writer HOSTNAME=name: exit 0, verify-log 0
+     10 killed writer HOSTNAME=name, next writer HOSTNAME=other: exit 2, verify-log 0
+codeproof error: log.jsonl is locked by another writer (9245 name 2027-01-01T22:12:04.154975369Z pid:[4026531836] os-lock ThreadId(3)); if that writer is gone and was on another host, remove log.jsonl.lock by hand

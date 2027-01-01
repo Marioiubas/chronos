@@ -1,0 +1,34 @@
+import json,hashlib,re,os,subprocess,sys,tempfile,shutil,random,time,signal,collections,threading
+BIN="/tmp/claude-0/s/881417319849/scratchpad/v1/b/codeproof"
+STEPS="/tmp/claude-0/s/881417319849/scratchpad/v1/b/steps.so"
+WORK="/tmp/claude-0/s/881417319849/scratchpad/v1/review/work"
+os.makedirs(WORK,exist_ok=True)
+ENV={"PATH":"/usr/bin:/bin","HOME":WORK}
+sha=lambda b:hashlib.sha256(b).hexdigest()
+def chain(path):
+    """(state, entries): my own reading of the log, without the program."""
+    if not os.path.exists(path): return "none",[]
+    data=open(path,"rb").read(); lines=data.split(b"\n"); tail=lines.pop()
+    if tail: lines.append(tail)
+    prev="0"*64; last=None; es=[]
+    for i,l in enumerate(lines):
+        try: e=json.loads(l)
+        except ValueError: return "unreadable",es
+        t=e["appended_at"]; m=re.fullmatch(r"(.{19})(?:\.(\d+))?Z",t); key=(m[1],(m[2] or "").ljust(9,"0"))
+        h=sha(f'codeproof-log/1\n{e["seq"]}\n{e["prev"]}\n{e["kind"]}\n{e["record_sha256"]}\n{t}\n'.encode())
+        es.append(e)
+        if not(e["seq"]==i and e["prev"]==prev and sha(e["record"].encode())==e["record_sha256"] and h==e["hash"] and (last is None or key>=last)): return "INVALID",es
+        prev=h; last=key
+    return "valid",es
+def cp(*a,env={},wait=None,**k):
+    e={**ENV,**env}
+    if wait is not None: e["CODEPROOF_LOG_LOCK_WAIT_SECS"]=str(wait)
+    return subprocess.Popen([BIN,"--color","never",*a],env=e,stdin=subprocess.DEVNULL,stdout=k.pop("stdout",subprocess.PIPE),stderr=k.pop("stderr",subprocess.STDOUT),**k)
+def run(*a,**k):
+    p=cp(*a,**k); out=p.communicate()[0]; return p.returncode,(out or b"").decode(errors="replace").strip()
+def verify(log): return run("audit","verify-log",log)
+def fresh(name):
+    d=os.path.join(WORK,name); shutil.rmtree(d,ignore_errors=True); os.makedirs(d); return d
+def rec(d,n,**k):
+    p=os.path.join(d,f"r{n}.json"); open(p,"w").write(json.dumps({"n":n,**k})); return p
+def append(log,r,kind="policy",**k): return run("audit","append",log,"--kind",kind,r,**k)

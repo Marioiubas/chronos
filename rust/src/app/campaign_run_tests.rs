@@ -508,6 +508,54 @@ fn exp_0077_is_reproduced() {
     );
 }
 
+/// ADR-0077: the 820 runs of the repaired CodeProof. The harness could not judge one of them, so the campaign stays incomplete.
+/// The comparison says nothing about a measurement that is missing, so this looks for each one itself.
+#[test]
+fn exp_0121_is_reproduced() {
+    let file = at("campaigns/codeproof-1.0.0-rc.14-log.json");
+    let data = at("../docs/06-experiments/data/exp-0121");
+    let dir = Dir::new("exp-0121");
+    let done = run(&file, &data, &dir.0).unwrap();
+    assert_eq!(done.status, 1);
+    let said = |what: &str| done.lines.iter().any(|l| l.contains(what));
+    assert!(said(
+        "15561 verdicts: 10706 agree, 30 reproduced, 0 discrepancy, 0 not_observable, 4825 not_exercised"
+    ));
+    assert!(said(
+        "inconclusive linux/observations/no-delay-nameless/run-9.json"
+    ));
+    let last = done.lines.last().unwrap();
+    assert_eq!(
+        last,
+        "incomplete: 819 of 820 runs compared, 1 gaps, 0 discrepancies"
+    );
+
+    let read = |p: PathBuf| Json::parse(&fs::read_to_string(p).unwrap()).unwrap();
+    let mut complete = 0;
+    for scenario in fs::read_dir(data.join("linux/observations")).unwrap() {
+        let scenario = scenario.unwrap();
+        let name = scenario.file_name().into_string().unwrap();
+        let predicted =
+            format!("../docs/06-experiments/data/exp-0120/predictions/{name}-prediction.json");
+        let predicted = read(at(&predicted));
+        let wanted = predicted
+            .get("measurements")
+            .and_then(Json::as_array)
+            .unwrap();
+        for observed in fs::read_dir(scenario.path()).unwrap() {
+            let observed = read(observed.unwrap().path());
+            let run = &observed.get("runs").and_then(Json::as_array).unwrap()[0];
+            let seen = run.get("measurements").unwrap();
+            let there = |m: &Json| {
+                seen.get(m.get("name").and_then(Json::as_str).unwrap())
+                    .is_some()
+            };
+            complete += usize::from(wanted.iter().all(there));
+        }
+    }
+    assert_eq!(complete, 819);
+}
+
 /// The same runs with one log called invalid where every prediction says valid: that is a discrepancy.
 #[test]
 fn a_changed_codeproof_outcome_is_a_discrepancy() {

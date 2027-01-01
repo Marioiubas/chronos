@@ -1,0 +1,120 @@
+# Review of the campaign on CodeProof 1.0.0-rc.14's decision log
+
+Reviewer: an AI agent that wrote neither the model, the harness nor the campaign. 2027-01-01, one Linux x86-64 machine. Paths of scripts are below
+`/tmp/claude-0/s/881417319849/scratchpad/v1/review/scripts/`, outputs one folder above. Nothing outside the review folder was changed.
+
+## Short answer
+
+- **The headline holds for these runs.** From the raw files alone I find no broken promise in any of the 820 runs, and the order predictions, campaign file, runs is what the data shows.
+- **The campaign missed one contradiction of a promise of CodeProof** (finding 1). It is reproducible each time without any library. It refuses an append; it loses or damages nothing.
+- **Two pieces of evidence show less than they are said to** (findings 2 and 3), and the harness cannot see some violations (4 to 7).
+- My own attacks (more than 80,000 commands, a full disk, limits at every byte, signals) damaged no log and lost no reported entry.
+
+## Findings
+
+### 1. Gap: a killed writer's lock does stop others on the same host when `HOSTNAME` differs
+- **Promise:** `docs/OPERATIONS.md:347`, "One that a killed writer left behind stops nobody on the same host". ADR-0077 repeats it, and check `l9` is named for it.
+- **What happens:** the host in the lock file is `$HOSTNAME`, then `$COMPUTERNAME`, then `/etc/hostname` (`src/accept/log_lock.rs:614`). A writer with another value takes the lock for one of another host and never takes it over,
+  although the system's lock on the file is free. It exits 2 after the whole wait, and so does every later one with that value, until somebody removes the file. The message suggests "another host", which is wrong here.
+  The documents do not say that the variable decides. It can differ between a login shell that exports it and a timer or service that does not (this is my reasoning; I did not try such a system).
+- **How often:** 10 of 10 pairs with different values refused, 5 of 5 with the same value went on. Plain SIGKILL, no library. Three more pairs in `t4_misc.py` the same.
+- **Reproduce:** `hostname.py 5` (`hostname.out`).
+- **Why it was missed:** the harness sets no `HOSTNAME`, and the model has no host names. `takeover-trials.sh` sets one value for all.
+
+### 2. Gap: the "fixed side" of CPL-2, and one of two scenarios for cause 2, never reach the state they are about
+- Cause 2 is a last entry **without** its newline. In rc.14 entry and newline are one write, so "kill after `write-entry`" now leaves the newline in the file.
+- In the raw data of `killed-before-newline`, the bytes written by the killed command end in `0a` in 10 of 10 runs. In `killed-before-write-newline` they do not, in 10 of 10.
+- EXP-0121's table gives both for cause 2, "The next entry starts a line of its own". For `killed-before-newline` there was nothing to repair.
+- The harness's own checks pass a recorded run of `killed-before-newline` on the copy **without** the newline repair (`ctl1`; `c_old_controls.py`). So that scenario cannot tell the two programs apart.
+- `rust/corpus/CPL-2.json` runs `min-killed-before-newline` (kill after `write-entry`) on the new model as its fixed side. There the whole entry is written (`repaired/writer.rs:413-420`, `Part::All`), so the corpus check passes without the repair
+  being used. Of its two real runs at rc.14 only `killed-before-write-newline` counts.
+- **The conclusion still stands** on `killed-before-write-newline`, on its control, and on my cut at every byte (`t3_partial.py entry`). EXP-0121's "Limits" mentions a wrong label of this scenario, not this.
+- **Repair:** use `before: write-newline` for the fixed side of CPL-2, and take `killed-before-newline` out of the table.
+
+### 3. Gap: a control that did not fail was replaced, and this is not told
+- `mut/ctl1` and `mut/ctl2` (21:08 and 21:12) ran the copy without the "is this still the file at the path" repair on `claims-crossed`. From `ctl3` on, `old-file-new-holder` stands there, and only `ctl4` was kept as `controls.txt`.
+- The final harness's checks pass both recorded `claims-crossed` runs on the broken copy (`c_old_controls.py`). So `claims-crossed` cannot see the fault it was made for, and its 10 passes say little about that repair. Two overlapping scenarios, one that can see it.
+- The harness README says "The check named for that repair failed each time". That is true of the last round only. The campaign file says 14 untried scenarios had run on changed copies; the folders hold 15, and the missing one is this one.
+- EXP-0121 tells of two blind spots of the harness found by the controls, which is right to tell, but not of the two scenarios that were exchanged (this one, and `killed-before-newline` for the newline repair).
+
+### 4. Gap: nobody looks at what is in a decision file (`l10`)
+- **Promise:** `OPERATIONS.md:217`, "`--decision-out` never holds a decision that is not in the log".
+- The harness looks only whether the file is there and not empty. I put a decision that was never logged, and then half a decision, in place of the real one in the record of `floors-newer-gate`. Every check passed, `l10` too, and no doubt was raised (`b_blind.py`).
+- A decision file left by a gate that was killed before it logged, or that exited 2, makes the run **inconclusive**, not a failure of `l10` (shown with `killed-before-write-entry` and `disk-entry`). The worst violation of this promise would be filed as an error of the harness.
+- **No such violation is hidden here:** all 458 decision files with content in the raw data hold a decision that is in the log, and the right one wherever the output names an entry (`raw_decisions.py`).
+
+### 5. Gap: "unless it says so" is not checked (`l8`)
+- A command that says something was left in the log skips `l8`, whatever it says. I changed the number of bytes in the message, and then made it claim a whole record. Both passed (`b_blind.py`).
+- The program's message was true in 10 of 10 raw runs of `disk-entry-stays-half`, in 6 of 6 cases with an append-only file (`t8_perm.py`), and in all branches I forced (`t9_eio.py`).
+
+### 6. Gap: most scenarios cannot break `l2`, and few reach `l5`
+- "`l2` in all 819 runs" counts runs with one writer at a time. In 21 of 82 scenarios, 140 of 820 runs, did a second command touch the lock file while another held it (`overlap.py`). `l5` is reached by 3 scenarios (EXP-0121 says so).
+
+### 7. Gap: promises that no scenario touches (read; I tried most of them, see "What I tried")
+- An older decision at `--decision-out` is emptied first; of several gates with one `--decision-out`, the last logged wins (`OPERATIONS.md:217-219`). No scenario has either.
+- Gates that reject (exit 1 or 3). `l6` and `l10` are only ever seen with exit 0 and 2.
+- Interrupts, several names for one log, and a log that somebody else changes meanwhile. ADR-0077 lists the first two as not looked at.
+- A take-back that the disk does not confirm, and a cut that fails for a whole entry when the log cannot be read back.
+- `l9` fails only for a refusal. A takeover that succeeds but takes far too long would pass.
+
+### 8. Gap in CodeProof, no written promise broken: a checkpoint can sign an entry that is then taken back
+- `audit checkpoint` takes no lock. While a writer waits for the disk, its entry can be read. If the disk then reports an error, the entry is taken back, and the signed checkpoint covers an entry that is gone.
+- From then on `verify-log --checkpoint` says `INVALID: the log no longer holds the checkpointed head` and `gate --log-checkpoint` exits 2, as after tampering (`OPERATIONS.md:198-203`). Nobody tampered.
+- 3 of 3 with a made-up sync error after a pause (`t6_checkpoint.py`). On a real disk it needs a failing `fsync` and a checkpoint in that moment, so it is rare.
+
+### 9. Wording
+- **ADR-0077, Validation:** "every repair that is taken out is seen by the harness". True of the last round with the chosen scenarios (see 3).
+- **Campaign file:** "The other 76 had not run on the real program" is true of the scenario files. `check_harness.py` had already placed kills, pauses and errors at every step of a **single** command of the real program. That is close to several of them, and it is not said there (the harness README describes it).
+- **CodeProof `OPERATIONS.md:337`:** if a write is cut inside a character of several bytes, the message is `Failed to read … incomplete utf-8 byte sequence`, not `not a log entry: EOF while parsing …`, and it names no line. 6 of 364 lengths with my record (`t3_partial.py entry`).
+- **CodeProof, a lock file of more than 4096 NUL bytes:** the message says to wait longer, but it is never taken (`t4_misc.py`).
+- **CodeProof, first entry fails:** a log that was not there is left as an empty file. "As it was" is not quite true (`t3_partial.py fsize`).
+
+## A. Does the evidence support the claim?
+
+**Yes, for these runs.** `raw_recheck.py` uses nothing of the harness. It has its own reader of the chain and looks at all 820 raw runs: every reported entry is in the log, no two critical sections overlap, no key is used after its revocation,
+serials do not go back, a refused command left nothing unless it said so, and exit codes agree with strace. 0 broken. Running `chronos campaign` again gives the same table: 819 of 820, 15,561 verdicts, 30 reproduced, 0 discrepancies.
+
+- **Order:** predictions `03f99cf` 21:03:04, harness `245fec4` 21:17:50, campaign file `8d63bab` 21:18:51, first raw file 21:18:54, last 21:39:18, results `5b0251b` 21:42:42. All 82 scenarios, predictions and hashes match, and none was changed later.
+  The times are those of this machine. I did not check when the commits were pushed.
+- **Small holes:** exit codes of commands without strace are only in the observations. `takeover-trials.sh` checks exit codes and `verify-log`, not that both entries are there.
+
+## B. Is the inconclusive run hiding a failure?
+
+**No.** My recheck finds nothing wrong in `no-delay-nameless` run 9. The published search finds an order, and the reason given (the harness never goes back) fits its code. For checks that pass without looking, see 4 to 6. The checks of the model and of the harness follow the same rules
+nearly line by line, so 4 (in part), 5 and the last point of 7 are blind on both sides.
+
+## C. Is the model faithful?
+
+**For the order of steps, yes, as far as I read.** Differences:
+
+| Source | Model | Matters? |
+|---|---|---|
+| Host from `HOSTNAME` (`log_lock.rs:614`), PID namespace, whether the process lives | none | **Yes**, finding 1 |
+| The log itself is locked as well, for links (`log_lock.rs`, `lock_itself`) | none | Said in the ADR. My runs found no fault |
+| Five seconds are counted by the file's time alone (`log_lock.rs`, about line 118) | by file and time (`repaired/host.rs`) | No, the system's lock still excludes |
+| A sync after a take-back can fail too (`translog.rs`) | none | Message only |
+| A log that was cut or exchanged, an older decision file, interrupts held for 5 s | none | Not covered |
+
+## D. What I tried on the real binary
+
+| Script | What | Result |
+|---|---|---|
+| `t1_killstorm.py` | 4 and 12 writers, name, links and hard link, random SIGKILL: 21,897 appends reported, 6,703 killed | No loss, no damage. One "BAD" line in `t1a.out` is my own wait of 3 s |
+| `t2_gates.py` | Gates with layers, signatures, a revocation, one shared decision file, SIGKILL, SIGTERM, SIGINT: three runs, 556 rounds | 0 broken. 72,082 looks at the shared file never found a decision that was not in the log. Files with the older decision belong to gates that failed or were stopped before they decided, as documented |
+| `t3_partial.py` | Names and entries cut at every length; `ulimit -f` at every byte, four starts | Log unchanged or whole. A name cut to 1 to 8 bytes is refused for good (documented) |
+| `t4_misc.py` | `HOSTNAME`, clocks from 1968 to 9632, odd lock files | Finding 1. Otherwise as documented |
+| `t5_disk.py` | Really full tmpfs and ext4, five sizes of room, appends and gates | 0 broken |
+| `t6_checkpoint.py` | Checkpoint during a write; interrupts on a slow disk | Finding 8. Interrupts: messages true, at most 5.0 s |
+| `t7_signal.py` | 11,372 appends, four signals at random times | Every message true |
+| `t8_perm.py` | Append-only log, other user, read-only, sticky folder, output that cannot be written | As documented |
+| `t9_eio.py` | Errors of sync, cut and reading back; a split write | Messages true. Another program that writes into the middle of an entry damages the log (no promise covers it) |
+
+**Not tried:** network file systems, a power cut, several hosts, other systems, a process number that is used again for a cut name.
+
+An earlier run of `t2_gates.py` printed 437 "BAD" lines. My script then took documented leftovers of older decisions for violations; I corrected the script, and the outputs kept are from after that.
+
+## E. False or overstated claims
+
+Findings 2, 3 and 9. Also checked and true: 12 changed programs in 14 controls in the last round; counts per check in EXP-0121; 2,500 takeovers with exit 0 and `verify-log` 0; no private key in the raw files. Not checked: that the 33 older predictions come out byte for byte, and the 1,083 schedules.
+
+I read EXP-0120 and EXP-0121 only after A, B and D were answered.

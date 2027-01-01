@@ -1,0 +1,1872 @@
+{
+  "schema": "chronos-differential/1",
+  "evidence_class": "comparison of a simulated result with an implementation test",
+  "name": "killed-before-newline",
+  "model": "codeproof-log-1.0.0-rc.14",
+  "model_source": "codeproof@8cf309c6cac0bf36a20a95d7cdd84220ee82aae3 (1.0.0-rc.14, main on 2027-01-01)",
+  "system_revision": "8cf309c6cac0bf36a20a95d7cdd84220ee82aae3",
+  "prediction": {
+    "file": "killed-before-newline-prediction.json",
+    "sha256": "c2f67e85316a72dcf9b468cea2482dbdfcc3b79b0e9122fba456bec3039cb1f4",
+    "runs": 1000
+  },
+  "observations": [
+    {
+      "name": "killed-before-newline-run-1",
+      "file": "run-1.json",
+      "sha256": "a111aebbeacd373ebd75d8a26670a863fe81b72b445b71ca2c6d06df0728e24c",
+      "evidence_class": "implementation test (CodeProof, local host)",
+      "harness": "codeproof tests/chronos-log-rc14",
+      "harness_revision": "245fec40623e0c945843ee2b794ef901344fb051",
+      "time_mapping": "1 tick = 10 ms for the start of commands, pauses, clocks and the lock wait; a step takes as long as it takes",
+      "injected": [
+        "kill n1 after write-entry, from tick 200: struck command 2"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "killed-before-newline-run-2",
+      "file": "run-2.json",
+      "sha256": "bb43fdc497c57d523af11754bb4228349a18da5a5c0e1d73f6ba8a2a0b7fe5e9",
+      "evidence_class": "implementation test (CodeProof, local host)",
+      "harness": "codeproof tests/chronos-log-rc14",
+      "harness_revision": "245fec40623e0c945843ee2b794ef901344fb051",
+      "time_mapping": "1 tick = 10 ms for the start of commands, pauses, clocks and the lock wait; a step takes as long as it takes",
+      "injected": [
+        "kill n1 after write-entry, from tick 200: struck command 2"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "killed-before-newline-run-3",
+      "file": "run-3.json",
+      "sha256": "5df424ed950b82e5acc5d2b9e54bc46df39a4c8783406e74351f632c43a9b78a",
+      "evidence_class": "implementation test (CodeProof, local host)",
+      "harness": "codeproof tests/chronos-log-rc14",
+      "harness_revision": "245fec40623e0c945843ee2b794ef901344fb051",
+      "time_mapping": "1 tick = 10 ms for the start of commands, pauses, clocks and the lock wait; a step takes as long as it takes",
+      "injected": [
+        "kill n1 after write-entry, from tick 200: struck command 2"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "killed-before-newline-run-4",
+      "file": "run-4.json",
+      "sha256": "9430421e7a98df9a9e5a23ffae854562cbe1e50e3229b87d752544abf7aa57ec",
+      "evidence_class": "implementation test (CodeProof, local host)",
+      "harness": "codeproof tests/chronos-log-rc14",
+      "harness_revision": "245fec40623e0c945843ee2b794ef901344fb051",
+      "time_mapping": "1 tick = 10 ms for the start of commands, pauses, clocks and the lock wait; a step takes as long as it takes",
+      "injected": [
+        "kill n1 after write-entry, from tick 200: struck command 2"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "killed-before-newline-run-5",
+      "file": "run-5.json",
+      "sha256": "20157b6b229ae669dbfe8d9c8a1da1d1644446407476ba5d91786334be61e28c",
+      "evidence_class": "implementation test (CodeProof, local host)",
+      "harness": "codeproof tests/chronos-log-rc14",
+      "harness_revision": "245fec40623e0c945843ee2b794ef901344fb051",
+      "time_mapping": "1 tick = 10 ms for the start of commands, pauses, clocks and the lock wait; a step takes as long as it takes",
+      "injected": [
+        "kill n1 after write-entry, from tick 200: struck command 2"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "killed-before-newline-run-6",
+      "file": "run-6.json",
+      "sha256": "0046f4893559446200e035f2e7d7b840272feba7c495da69e74bfcffe806ad8a",
+      "evidence_class": "implementation test (CodeProof, local host)",
+      "harness": "codeproof tests/chronos-log-rc14",
+      "harness_revision": "245fec40623e0c945843ee2b794ef901344fb051",
+      "time_mapping": "1 tick = 10 ms for the start of commands, pauses, clocks and the lock wait; a step takes as long as it takes",
+      "injected": [
+        "kill n1 after write-entry, from tick 200: struck command 2"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "killed-before-newline-run-7",
+      "file": "run-7.json",
+      "sha256": "ccc6669284a4e2936b4388176e3fc1a1a0cc865ec1dde3f66312d29eb0c2a2f0",
+      "evidence_class": "implementation test (CodeProof, local host)",
+      "harness": "codeproof tests/chronos-log-rc14",
+      "harness_revision": "245fec40623e0c945843ee2b794ef901344fb051",
+      "time_mapping": "1 tick = 10 ms for the start of commands, pauses, clocks and the lock wait; a step takes as long as it takes",
+      "injected": [
+        "kill n1 after write-entry, from tick 200: struck command 2"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "killed-before-newline-run-8",
+      "file": "run-8.json",
+      "sha256": "6f15e05fb50cd0549eb5fcbe5531a651b97ca93cb866911e8ed97a328d6d7da2",
+      "evidence_class": "implementation test (CodeProof, local host)",
+      "harness": "codeproof tests/chronos-log-rc14",
+      "harness_revision": "245fec40623e0c945843ee2b794ef901344fb051",
+      "time_mapping": "1 tick = 10 ms for the start of commands, pauses, clocks and the lock wait; a step takes as long as it takes",
+      "injected": [
+        "kill n1 after write-entry, from tick 200: struck command 2"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "killed-before-newline-run-9",
+      "file": "run-9.json",
+      "sha256": "b58254c3a051b47c835859e4cbbe9272139bd3fa412fa0ddf423189e00c29b14",
+      "evidence_class": "implementation test (CodeProof, local host)",
+      "harness": "codeproof tests/chronos-log-rc14",
+      "harness_revision": "245fec40623e0c945843ee2b794ef901344fb051",
+      "time_mapping": "1 tick = 10 ms for the start of commands, pauses, clocks and the lock wait; a step takes as long as it takes",
+      "injected": [
+        "kill n1 after write-entry, from tick 200: struck command 2"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "killed-before-newline-run-10",
+      "file": "run-10.json",
+      "sha256": "e07aa5ce677c7b1212c0e4a7462971fc3d0ea187a2ae2532f8b6bb932a64edb6",
+      "evidence_class": "implementation test (CodeProof, local host)",
+      "harness": "codeproof tests/chronos-log-rc14",
+      "harness_revision": "245fec40623e0c945843ee2b794ef901344fb051",
+      "time_mapping": "1 tick = 10 ms for the start of commands, pauses, clocks and the lock wait; a step takes as long as it takes",
+      "injected": [
+        "kill n1 after write-entry, from tick 200: struck command 2"
+      ],
+      "runs": 1
+    }
+  ],
+  "summary": {
+    "agree": 130,
+    "reproduced": 0,
+    "discrepancy": 0,
+    "not_observable": 0,
+    "not_exercised": 60
+  },
+  "discrepancies": 0,
+  "verdicts": [
+    {
+      "observation": "killed-before-newline-run-1",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3",
+      "observed": "1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-1",
+      "run": 1,
+      "property": "l1-reported-is-logged",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-1",
+      "run": 1,
+      "property": "l2-one-lock-holder",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-1",
+      "run": 1,
+      "property": "l3-log-stays-valid",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-1",
+      "run": 1,
+      "property": "l5-revoked-key-stays-out",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-1",
+      "run": 1,
+      "property": "l6-unlogged-gate-fails",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-1",
+      "run": 1,
+      "property": "l7-serial-seen-by-gate",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-1",
+      "run": 1,
+      "property": "l7b-serial-order-in-log",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-1",
+      "run": 1,
+      "property": "l8-refused-leaves-nothing",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-1",
+      "run": 1,
+      "property": "l9-dead-lock-stops-nobody",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-1",
+      "run": 1,
+      "property": "l10-decision-is-logged",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-1",
+      "run": 1,
+      "property": "l11-dead-entry-stops-nobody",
+      "kind": "hypothesis",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-1",
+      "run": 1,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "6..6",
+      "observed": "6",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-1",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-1",
+      "run": 1,
+      "property": "appends_reported",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-1",
+      "run": 1,
+      "property": "appends_refused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-1",
+      "run": 1,
+      "property": "writers_killed",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-1",
+      "run": 1,
+      "property": "dead_locks_taken_over",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-1",
+      "run": 1,
+      "property": "log_lines",
+      "kind": "measurement",
+      "predicted": "4..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-2",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3",
+      "observed": "1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-2",
+      "run": 1,
+      "property": "l1-reported-is-logged",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-2",
+      "run": 1,
+      "property": "l2-one-lock-holder",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-2",
+      "run": 1,
+      "property": "l3-log-stays-valid",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-2",
+      "run": 1,
+      "property": "l5-revoked-key-stays-out",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-2",
+      "run": 1,
+      "property": "l6-unlogged-gate-fails",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-2",
+      "run": 1,
+      "property": "l7-serial-seen-by-gate",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-2",
+      "run": 1,
+      "property": "l7b-serial-order-in-log",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-2",
+      "run": 1,
+      "property": "l8-refused-leaves-nothing",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-2",
+      "run": 1,
+      "property": "l9-dead-lock-stops-nobody",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-2",
+      "run": 1,
+      "property": "l10-decision-is-logged",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-2",
+      "run": 1,
+      "property": "l11-dead-entry-stops-nobody",
+      "kind": "hypothesis",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-2",
+      "run": 1,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "6..6",
+      "observed": "6",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-2",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-2",
+      "run": 1,
+      "property": "appends_reported",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-2",
+      "run": 1,
+      "property": "appends_refused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-2",
+      "run": 1,
+      "property": "writers_killed",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-2",
+      "run": 1,
+      "property": "dead_locks_taken_over",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-2",
+      "run": 1,
+      "property": "log_lines",
+      "kind": "measurement",
+      "predicted": "4..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-3",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3",
+      "observed": "1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-3",
+      "run": 1,
+      "property": "l1-reported-is-logged",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-3",
+      "run": 1,
+      "property": "l2-one-lock-holder",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-3",
+      "run": 1,
+      "property": "l3-log-stays-valid",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-3",
+      "run": 1,
+      "property": "l5-revoked-key-stays-out",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-3",
+      "run": 1,
+      "property": "l6-unlogged-gate-fails",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-3",
+      "run": 1,
+      "property": "l7-serial-seen-by-gate",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-3",
+      "run": 1,
+      "property": "l7b-serial-order-in-log",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-3",
+      "run": 1,
+      "property": "l8-refused-leaves-nothing",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-3",
+      "run": 1,
+      "property": "l9-dead-lock-stops-nobody",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-3",
+      "run": 1,
+      "property": "l10-decision-is-logged",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-3",
+      "run": 1,
+      "property": "l11-dead-entry-stops-nobody",
+      "kind": "hypothesis",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-3",
+      "run": 1,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "6..6",
+      "observed": "6",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-3",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-3",
+      "run": 1,
+      "property": "appends_reported",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-3",
+      "run": 1,
+      "property": "appends_refused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-3",
+      "run": 1,
+      "property": "writers_killed",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-3",
+      "run": 1,
+      "property": "dead_locks_taken_over",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-3",
+      "run": 1,
+      "property": "log_lines",
+      "kind": "measurement",
+      "predicted": "4..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-4",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3",
+      "observed": "1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-4",
+      "run": 1,
+      "property": "l1-reported-is-logged",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-4",
+      "run": 1,
+      "property": "l2-one-lock-holder",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-4",
+      "run": 1,
+      "property": "l3-log-stays-valid",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-4",
+      "run": 1,
+      "property": "l5-revoked-key-stays-out",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-4",
+      "run": 1,
+      "property": "l6-unlogged-gate-fails",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-4",
+      "run": 1,
+      "property": "l7-serial-seen-by-gate",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-4",
+      "run": 1,
+      "property": "l7b-serial-order-in-log",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-4",
+      "run": 1,
+      "property": "l8-refused-leaves-nothing",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-4",
+      "run": 1,
+      "property": "l9-dead-lock-stops-nobody",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-4",
+      "run": 1,
+      "property": "l10-decision-is-logged",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-4",
+      "run": 1,
+      "property": "l11-dead-entry-stops-nobody",
+      "kind": "hypothesis",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-4",
+      "run": 1,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "6..6",
+      "observed": "6",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-4",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-4",
+      "run": 1,
+      "property": "appends_reported",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-4",
+      "run": 1,
+      "property": "appends_refused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-4",
+      "run": 1,
+      "property": "writers_killed",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-4",
+      "run": 1,
+      "property": "dead_locks_taken_over",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-4",
+      "run": 1,
+      "property": "log_lines",
+      "kind": "measurement",
+      "predicted": "4..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-5",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3",
+      "observed": "1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-5",
+      "run": 1,
+      "property": "l1-reported-is-logged",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-5",
+      "run": 1,
+      "property": "l2-one-lock-holder",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-5",
+      "run": 1,
+      "property": "l3-log-stays-valid",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-5",
+      "run": 1,
+      "property": "l5-revoked-key-stays-out",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-5",
+      "run": 1,
+      "property": "l6-unlogged-gate-fails",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-5",
+      "run": 1,
+      "property": "l7-serial-seen-by-gate",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-5",
+      "run": 1,
+      "property": "l7b-serial-order-in-log",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-5",
+      "run": 1,
+      "property": "l8-refused-leaves-nothing",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-5",
+      "run": 1,
+      "property": "l9-dead-lock-stops-nobody",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-5",
+      "run": 1,
+      "property": "l10-decision-is-logged",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-5",
+      "run": 1,
+      "property": "l11-dead-entry-stops-nobody",
+      "kind": "hypothesis",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-5",
+      "run": 1,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "6..6",
+      "observed": "6",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-5",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-5",
+      "run": 1,
+      "property": "appends_reported",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-5",
+      "run": 1,
+      "property": "appends_refused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-5",
+      "run": 1,
+      "property": "writers_killed",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-5",
+      "run": 1,
+      "property": "dead_locks_taken_over",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-5",
+      "run": 1,
+      "property": "log_lines",
+      "kind": "measurement",
+      "predicted": "4..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-6",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3",
+      "observed": "1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-6",
+      "run": 1,
+      "property": "l1-reported-is-logged",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-6",
+      "run": 1,
+      "property": "l2-one-lock-holder",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-6",
+      "run": 1,
+      "property": "l3-log-stays-valid",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-6",
+      "run": 1,
+      "property": "l5-revoked-key-stays-out",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-6",
+      "run": 1,
+      "property": "l6-unlogged-gate-fails",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-6",
+      "run": 1,
+      "property": "l7-serial-seen-by-gate",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-6",
+      "run": 1,
+      "property": "l7b-serial-order-in-log",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-6",
+      "run": 1,
+      "property": "l8-refused-leaves-nothing",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-6",
+      "run": 1,
+      "property": "l9-dead-lock-stops-nobody",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-6",
+      "run": 1,
+      "property": "l10-decision-is-logged",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-6",
+      "run": 1,
+      "property": "l11-dead-entry-stops-nobody",
+      "kind": "hypothesis",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-6",
+      "run": 1,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "6..6",
+      "observed": "6",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-6",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-6",
+      "run": 1,
+      "property": "appends_reported",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-6",
+      "run": 1,
+      "property": "appends_refused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-6",
+      "run": 1,
+      "property": "writers_killed",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-6",
+      "run": 1,
+      "property": "dead_locks_taken_over",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-6",
+      "run": 1,
+      "property": "log_lines",
+      "kind": "measurement",
+      "predicted": "4..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-7",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3",
+      "observed": "1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-7",
+      "run": 1,
+      "property": "l1-reported-is-logged",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-7",
+      "run": 1,
+      "property": "l2-one-lock-holder",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-7",
+      "run": 1,
+      "property": "l3-log-stays-valid",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-7",
+      "run": 1,
+      "property": "l5-revoked-key-stays-out",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-7",
+      "run": 1,
+      "property": "l6-unlogged-gate-fails",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-7",
+      "run": 1,
+      "property": "l7-serial-seen-by-gate",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-7",
+      "run": 1,
+      "property": "l7b-serial-order-in-log",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-7",
+      "run": 1,
+      "property": "l8-refused-leaves-nothing",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-7",
+      "run": 1,
+      "property": "l9-dead-lock-stops-nobody",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-7",
+      "run": 1,
+      "property": "l10-decision-is-logged",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-7",
+      "run": 1,
+      "property": "l11-dead-entry-stops-nobody",
+      "kind": "hypothesis",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-7",
+      "run": 1,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "6..6",
+      "observed": "6",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-7",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-7",
+      "run": 1,
+      "property": "appends_reported",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-7",
+      "run": 1,
+      "property": "appends_refused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-7",
+      "run": 1,
+      "property": "writers_killed",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-7",
+      "run": 1,
+      "property": "dead_locks_taken_over",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-7",
+      "run": 1,
+      "property": "log_lines",
+      "kind": "measurement",
+      "predicted": "4..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-8",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3",
+      "observed": "1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-8",
+      "run": 1,
+      "property": "l1-reported-is-logged",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-8",
+      "run": 1,
+      "property": "l2-one-lock-holder",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-8",
+      "run": 1,
+      "property": "l3-log-stays-valid",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-8",
+      "run": 1,
+      "property": "l5-revoked-key-stays-out",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-8",
+      "run": 1,
+      "property": "l6-unlogged-gate-fails",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-8",
+      "run": 1,
+      "property": "l7-serial-seen-by-gate",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-8",
+      "run": 1,
+      "property": "l7b-serial-order-in-log",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-8",
+      "run": 1,
+      "property": "l8-refused-leaves-nothing",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-8",
+      "run": 1,
+      "property": "l9-dead-lock-stops-nobody",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-8",
+      "run": 1,
+      "property": "l10-decision-is-logged",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-8",
+      "run": 1,
+      "property": "l11-dead-entry-stops-nobody",
+      "kind": "hypothesis",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-8",
+      "run": 1,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "6..6",
+      "observed": "6",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-8",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-8",
+      "run": 1,
+      "property": "appends_reported",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-8",
+      "run": 1,
+      "property": "appends_refused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-8",
+      "run": 1,
+      "property": "writers_killed",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-8",
+      "run": 1,
+      "property": "dead_locks_taken_over",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-8",
+      "run": 1,
+      "property": "log_lines",
+      "kind": "measurement",
+      "predicted": "4..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-9",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3",
+      "observed": "1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-9",
+      "run": 1,
+      "property": "l1-reported-is-logged",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-9",
+      "run": 1,
+      "property": "l2-one-lock-holder",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-9",
+      "run": 1,
+      "property": "l3-log-stays-valid",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-9",
+      "run": 1,
+      "property": "l5-revoked-key-stays-out",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-9",
+      "run": 1,
+      "property": "l6-unlogged-gate-fails",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-9",
+      "run": 1,
+      "property": "l7-serial-seen-by-gate",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-9",
+      "run": 1,
+      "property": "l7b-serial-order-in-log",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-9",
+      "run": 1,
+      "property": "l8-refused-leaves-nothing",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-9",
+      "run": 1,
+      "property": "l9-dead-lock-stops-nobody",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-9",
+      "run": 1,
+      "property": "l10-decision-is-logged",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-9",
+      "run": 1,
+      "property": "l11-dead-entry-stops-nobody",
+      "kind": "hypothesis",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-9",
+      "run": 1,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "6..6",
+      "observed": "6",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-9",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-9",
+      "run": 1,
+      "property": "appends_reported",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-9",
+      "run": 1,
+      "property": "appends_refused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-9",
+      "run": 1,
+      "property": "writers_killed",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-9",
+      "run": 1,
+      "property": "dead_locks_taken_over",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-9",
+      "run": 1,
+      "property": "log_lines",
+      "kind": "measurement",
+      "predicted": "4..4",
+      "observed": "4",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-10",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3",
+      "observed": "1:0 2:killed 3:0 4:0 5:0 6:0 log:valid 0,1,2,3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-10",
+      "run": 1,
+      "property": "l1-reported-is-logged",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-10",
+      "run": 1,
+      "property": "l2-one-lock-holder",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-10",
+      "run": 1,
+      "property": "l3-log-stays-valid",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-10",
+      "run": 1,
+      "property": "l5-revoked-key-stays-out",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-10",
+      "run": 1,
+      "property": "l6-unlogged-gate-fails",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-10",
+      "run": 1,
+      "property": "l7-serial-seen-by-gate",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-10",
+      "run": 1,
+      "property": "l7b-serial-order-in-log",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-10",
+      "run": 1,
+      "property": "l8-refused-leaves-nothing",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-10",
+      "run": 1,
+      "property": "l9-dead-lock-stops-nobody",
+      "kind": "invariant",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-10",
+      "run": 1,
+      "property": "l10-decision-is-logged",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 1000 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "killed-before-newline-run-10",
+      "run": 1,
+      "property": "l11-dead-entry-stops-nobody",
+      "kind": "hypothesis",
+      "predicted": "holds (1000 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-10",
+      "run": 1,
+      "property": "commands_started",
+      "kind": "measurement",
+      "predicted": "6..6",
+      "observed": "6",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-10",
+      "run": 1,
+      "property": "faults_not_struck",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-10",
+      "run": 1,
+      "property": "appends_reported",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-10",
+      "run": 1,
+      "property": "appends_refused",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-10",
+      "run": 1,
+      "property": "writers_killed",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-10",
+      "run": 1,
+      "property": "dead_locks_taken_over",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "killed-before-newline-run-10",
+      "run": 1,
+      "property": "log_lines",
+      "kind": "measurement",
+      "predicted": "4..4",
+      "observed": "4",
+      "verdict": "agree"
+    }
+  ],
+  "limitations": [
+    "Each verdict compares one observed run with the set a finite model sweep produced; agreement is not a proof.",
+    "Observed runs are implementation tests of CodeProof on one host, not production observations or benchmarks.",
+    "A property the harness could not see is not_observable, never a pass.",
+    "A discrepancy is a reason to triage (ADR-0052 §7): model error, harness error, under-specified prediction, or a real defect; it is not by itself a finding about CodeProof."
+  ]
+}
+

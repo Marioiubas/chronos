@@ -1,0 +1,23 @@
+#!/usr/bin/env python3
+"""An entry that is written, seen by others, and then taken back because the disk does not confirm it. steps.so places the error."""
+from gates import *
+keys=fresh("t6keys"); setup(keys,serials=(1,)); N=int(sys.argv[1]) if len(sys.argv)>1 else 3
+S=lambda o:re.sub(r"/tmp\S*/","",o)
+def ev(l,d,faults): return {"LD_PRELOAD":STEPS,"CHRONOS_LOG":l,"CHRONOS_EVENTS":d+"/ev","CHRONOS_READS":"","CHRONOS_FAULTS":faults}
+print("## a checkpoint (and a check-decision) of an entry that is then taken back")
+for i in range(N):
+    d=fresh("t6"); l=d+"/log.jsonl"; append(l,rec(d,0)); K=keys+"/k-sig/codeproof-ed25519"
+    p=cp("audit","append",l,"--kind","policy",rec(d,1),env=ev(l,d,"1 pause before sync 0 1500000000;2 fail at sync 0")); time.sleep(.5)
+    a=run("audit","checkpoint",l,"--sign-key",K+".pem","-o",d+"/cp.json"); v=run("audit","verify-log",l,"--checkpoint",d+"/cp.json","--key",K+".pub.pem")
+    o=p.communicate()[0].decode(); print("checkpoint exit",a[0],"size",json.load(open(d+"/cp.json"))["size"],"| then:",v,"| the append: exit",p.returncode,S(o).strip())
+    b=append(l,rec(d,2)); print("   next append:",b[0],"| verify-log --checkpoint:",run("audit","verify-log",l,"--checkpoint",d+"/cp.json","--key",K+".pub.pem"))
+    g=gate(keys,l,d+"/dec.json")+["--log-checkpoint",d+"/cp.json","--log-key",K+".pub.pem"]; r=run(*g); print("   gate --log-checkpoint: exit",r[0],S(r[1])[:200])
+print("## the same with no library: a file-size limit cannot be seen (the partial entry is not readable), so only a failing fsync does this")
+print("## a slow disk and an interrupt")
+for pause in(2,7):
+    for sig in(signal.SIGTERM,signal.SIGINT):
+        d=fresh("t6s"); l=d+"/log.jsonl"; append(l,rec(d,0))
+        p=cp("audit","append",l,"--kind","policy",rec(d,1),env=ev(l,d,f"1 pause before sync 0 {pause}000000000")); time.sleep(.3); t=time.time(); p.send_signal(sig); o=p.communicate()[0].decode()
+        print(f"disk takes {pause} s, signal {sig}: exit {p.returncode} after {time.time()-t:.1f} s; log {chain(l)[0]} {len(chain(l)[1])} entries; lock file there {os.path.exists(l+'.lock')}; says: {S(o).strip()[:260]}")
+        print("   next:",append(l,rec(d,2),wait=7)[0],verify(l))
+forget(keys)

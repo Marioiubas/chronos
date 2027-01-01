@@ -1,0 +1,22 @@
+## a checkpoint (and a check-decision) of an entry that is then taken back
+checkpoint exit 0 size 2 | then: (0, 'VALID: 2 entries, checkpoint 2@75bd2e1140e7a4f10ba0588daa2c76bc11a70dc3c444eec3d7386867113f5b01 holds') | the append: exit 2 codeproof error: the record was not logged in log.jsonl: Input/output error (os error 5)
+   next append: 0 | verify-log --checkpoint: (1, 'INVALID: the log no longer holds the checkpointed head')
+   gate --log-checkpoint: exit 2 codeproof error: log.jsonl does not hold checkpoint cp.json: the log no longer holds the checkpointed head
+checkpoint exit 0 size 2 | then: (0, 'VALID: 2 entries, checkpoint 2@00b734e0e764a86449b73ef2be1c4a8db823bfe85499965116fd024ebe8dcccb holds') | the append: exit 2 codeproof error: the record was not logged in log.jsonl: Input/output error (os error 5)
+   next append: 0 | verify-log --checkpoint: (1, 'INVALID: the log no longer holds the checkpointed head')
+   gate --log-checkpoint: exit 2 codeproof error: log.jsonl does not hold checkpoint cp.json: the log no longer holds the checkpointed head
+checkpoint exit 0 size 2 | then: (0, 'VALID: 2 entries, checkpoint 2@1a0210f923dedf7cf4a6f0bc66910445eb9bdd9a53a29604c8512d31c8f7c430 holds') | the append: exit 2 codeproof error: the record was not logged in log.jsonl: Input/output error (os error 5)
+   next append: 0 | verify-log --checkpoint: (1, 'INVALID: the log no longer holds the checkpointed head')
+   gate --log-checkpoint: exit 2 codeproof error: log.jsonl does not hold checkpoint cp.json: the log no longer holds the checkpointed head
+## the same with no library: a file-size limit cannot be seen (the partial entry is not readable), so only a failing fsync does this
+## a slow disk and an interrupt
+disk takes 2 s, signal 15: exit -15 after 1.7 s; log valid 2 entries; lock file there False; says: appended entry 1 (ef744edda19dc52f34808ba31c65cf5e19ca60e5cc338a8276bbcdf86e153b89)
+interrupted: the record is in the log, as entry 1 of log.jsonl (ef744edda19dc52f34808ba31c65cf5e19ca60e5cc338a8276bbcdf86e153b89)
+   next: 0 (0, 'VALID: 3 entries')
+disk takes 2 s, signal 2: exit -2 after 1.7 s; log valid 2 entries; lock file there False; says: appended entry 1 (ae695879a67abd735813b069e2540ef741992e82cb5228288c113032a751d43f)
+interrupted: the record is in the log, as entry 1 of log.jsonl (ae695879a67abd735813b069e2540ef741992e82cb5228288c113032a751d43f)
+   next: 0 (0, 'VALID: 3 entries')
+disk takes 7 s, signal 15: exit -15 after 5.0 s; log valid 2 entries; lock file there True; says: interrupted while entry 1 of log.jsonl was being written: it may be there, or a part of it; check with `codeproof audit verify-log`
+   next: 0 (0, 'VALID: 3 entries')
+disk takes 7 s, signal 2: exit -2 after 5.0 s; log valid 2 entries; lock file there True; says: interrupted while entry 1 of log.jsonl was being written: it may be there, or a part of it; check with `codeproof audit verify-log`
+   next: 0 (0, 'VALID: 3 entries')

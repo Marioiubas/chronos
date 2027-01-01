@@ -1,0 +1,23 @@
+from common import *
+RULES='version = "1"\nsubjects = ["software"]\nrequire_all_checks_pass = true\n'
+def setup(d,keys=("org","sig"),serials=(1,2,3,4,5)):
+    w=lambda n,t:(open(f"{d}/{n}","w").write(t),f"{d}/{n}")[1]
+    w("report.json",json.dumps({"schema_version":"1.0.0","tool_version":"x","generated_at":"2026-12-20T12:00:00Z","subject":{"kind":"software","name":"a/b","version":"1"},"verdict":"pass","checks":[{"id":"f.ok","title":"ok","kind":"observed","verdict":"pass"}]}))
+    w("repo.toml",f'[policy]\nname = "repo"\n{RULES}'); ids={}
+    for k in keys:
+        c,o=run("keygen","--out-dir",f"{d}/k-{k}"); assert c==0,o
+        c,o=run("attest","sign","--purpose","x","--key",f"{d}/k-{k}/codeproof-ed25519.pem","--signer",k,"--output",f"{d}/id-{k}.json",f"{d}/repo.toml"); assert c==0,o
+        ids[k]=json.load(open(f"{d}/id-{k}.json"))["key_id"]
+    for s in serials:
+        p=w(f"org-{s}.toml",f'[policy]\nname = "org"\nserial = {s}\n{RULES}')
+        c,o=run("attest","sign","--purpose","policy-layer","--key",f"{d}/k-org/codeproof-ed25519.pem","--signer","org",p); assert c==0,o
+    return ids
+def gate(d,log,out=None,serial=None,sign=False):
+    a=["gate","--policy",f"{d}/repo.toml","--report",f"{d}/report.json","--repo",d,"--log",log]
+    if out: a+=["--decision-out",out]
+    if serial: a+=["--base-policy",f"{d}/org-{serial}.toml","--layer-key",f"{d}/k-org/codeproof-ed25519.pub.pem"]
+    if sign: a+=["--sign-key",f"{d}/k-sig/codeproof-ed25519.pem"]
+    return a
+def forget(d):
+    import glob
+    for p in glob.glob(d+"/k-*/codeproof-ed25519.pem"): os.remove(p)

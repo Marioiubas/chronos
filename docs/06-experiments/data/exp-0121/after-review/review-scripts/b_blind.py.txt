@@ -1,0 +1,45 @@
+#!/usr/bin/env python3
+"""Changes one thing in the records of real runs and asks the harness's own checks (harness.py, imported, not changed)."""
+import sys,os,shutil,json,copy,re
+sys.path.insert(0,"/home/user/codeproof/tests/chronos-log-rc14"); sys.dont_write_bytecode=True
+import harness as h
+RAW="/tmp/claude-0/s/881417319849/scratchpad/v1/camp/raw"; W="/tmp/claude-0/s/881417319849/scratchpad/v1/review/work/blind"; B="/tmp/claude-0/s/881417319849/scratchpad/v1/b"
+OBS="/home/user/chronos/docs/06-experiments/data/exp-0121/linux/observations"
+def judge(name,run,change=None):
+    d=f"{W}/{name}-{run}"; shutil.rmtree(d,ignore_errors=True); shutil.copytree(f"{RAW}/{name}/run-{run}",d)
+    if change: change(d)
+    build={"binary":B+"/codeproof","steps":B+"/steps.so"}; b=h.Bench(build,d); s=h.Scenario(f"/home/user/codeproof/tests/chronos-log-rc14/scenarios/{name}.json")
+    # key ids from the attestations the setup wrote
+    for k in {c.key for c in s.commands if c.key}: b.key_ids[k]=json.load(open(f"{d}/keys/{k}/id.json"))["key_id"]
+    codes=dict(x.split(":") for x in json.load(open(f"{OBS}/{name}/run-{run}.json"))["volatile"]["outcome_seen"].split() if x[0].isdigit() and ":" in x)
+    ps=[]
+    for c in s.commands:
+        p=h.Process(c); p.events=h.read_events(f"{d}/command-{c.number}.events"); p.code={"killed":-9}.get(codes[str(c.number)]) or int(codes[str(c.number)].replace("killed","-9")); p.output=open(f"{d}/command-{c.number}.out",errors="replace").read()
+        p.started=p.events[0].begun; p.ended=p.events[-1].ended; ps.append(p)
+        for e in p.events:
+            if e.kind=="struck": next(f for f in s.faults if f.number==e.result).struck=c.number
+    final=open(d+"/log.jsonl","rb").read(); order=h.in_order(ps,final,{f.number for f in s.faults if f.kind=="kill"})
+    if order is None: return "no order (inconclusive)"
+    ch=h.Checks(b,s,ps,order); t=list(ch.unknown)
+    for c in s.commands:
+        there=os.path.exists(b.decision(c)) and os.path.getsize(b.decision(c))>0
+        if there!=(c.number in ch.decided): t.append(f"decision {c.number}: there={there}")
+    return {k.split("-")[0]:ch.status(k) for k in h.CHECKS},"failed:",{k:v for k,v in ch.failed.items() if v},"doubts:",t
+def sub(f,a,b): 
+    def g(d): 
+        p=f"{d}/{f}"; x=open(p).read(); y=re.sub(a,b,x); assert x!=y; open(p,"w").write(y)
+    return g
+def show(t,x): print("##",t); print("  ",x)
+if __name__=="__main__":
+    show("unchanged: disk-entry-stays-half",judge("disk-entry-stays-half",1))
+    show("its message names a wrong number of bytes",judge("disk-entry-stays-half",1,sub("command-2.out",r"The first \d+ bytes","The first 7 bytes")))
+    show("its message says the record is there whole",judge("disk-entry-stays-half",1,sub("command-2.out",r"the record was not logged.*?The first","the record is in the log, as entry 1. The first")))
+    show("unchanged: floors-newer-gate",judge("floors-newer-gate",1))
+    show("the decision file holds another decision",judge("floors-newer-gate",1,lambda d:open(d+"/decision-2.json","w").write('{"outcome":"accept","not":"logged"}')))
+    show("the decision file is cut in half",judge("floors-newer-gate",1,lambda d:open(d+"/decision-2.json","r+").truncate(300)))
+    show("disk-entry, and the gate that exits 2 has left a decision file",judge("disk-entry",1,lambda d:open(d+"/decision-2.json","w").write('{"outcome":"accept"}')))
+    n=0
+    for name in ("disk-entry-stays-half",):
+        for r in range(1,11):
+            d=f"{RAW}/{name}/run-{r}"; said=int(re.search(r"The first (\d+) bytes",open(d+"/command-2.out").read())[1]); x=open(d+"/log.jsonl","rb").read(); n+= said==len(x)-x.index(b"\n")-1
+    print("## in the campaign's own runs the number of bytes in the message was right in",n,"of 10")

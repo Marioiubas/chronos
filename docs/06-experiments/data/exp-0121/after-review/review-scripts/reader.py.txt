@@ -1,0 +1,4 @@
+from common import *
+SO=os.path.dirname(WORK)+"/eio.so"
+for pause in (1,2,3):
+  d=fresh("rd"); l=d+"/log.jsonl"; append(l,rec(d,0)); p=cp("audit","append",l,"--kind","policy",rec(d,1),env={"LD_PRELOAD":SO,"SHORT":"100","THEN_PAUSE":str(pause)}); time.sleep(.2); t=time.time(); print("pause",pause,chain(l)[0],verify(l),round(time.time()-t,2)); p.wait(); print("  then",verify(l))

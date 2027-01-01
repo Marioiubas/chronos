@@ -1,0 +1,19 @@
+#!/usr/bin/env python3
+"""What the harness does not look at: is the content of each decision file in the raw data a decision that the log holds, and is it that command's entry?"""
+import glob,json,os,re,collections
+RAW="/tmp/claude-0/s/881417319849/scratchpad/v1/camp/raw"; c=collections.Counter(); bad=[]
+for d in sorted(glob.glob(RAW+"/*/run-*")):
+    try: lines=open(d+"/log.jsonl","rb").read().split(b"\n")
+    except OSError: lines=[]
+    es=[]
+    for l in lines:
+        try: es.append(json.loads(l))
+        except ValueError: pass
+    for f in glob.glob(d+"/decision-*.json"):
+        t=open(f,errors="replace").read(); n=re.search(r"decision-(\d+)",f)[1]
+        if not t.strip(): c["empty"]+=1; continue
+        x=json.loads(t); at=[i for i,e in enumerate(es) if json.loads(e["record"])==x]
+        o=open(f"{d}/command-{n}.out",errors="replace").read(); m=re.search(r"entry \d+ of \S+ \((\w{64})\)",o)
+        ok=bool(at) and (not m or es[at[0]]["hash"]==m[1] or m[1] in {es[i]["hash"] for i in at}); c["in the log, right entry" if ok and m else "in the log, no message" if at else "NOT IN LOG"]+=1
+        if not ok: bad.append((d,n,o[:200]))
+print(dict(c),"bad",len(bad)); [print(b) for b in bad[:5]]
