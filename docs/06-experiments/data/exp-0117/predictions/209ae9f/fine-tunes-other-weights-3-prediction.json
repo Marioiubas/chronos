@@ -7,7 +7,7 @@
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "fine-tunes-other-weights-3.json",
-    "sha256": "3e58578b1c984b62e4ddcefbed29fb754e18ceb2f9f7935d6ceb7ad779ce3cf8"
+    "sha256": "c8f45f03e9d617af51eb84459c43c3c06245953470359ad85a18f8cc6137ba67"
   },
   "sweep": {
     "seed_from": 1,

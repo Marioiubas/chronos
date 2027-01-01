@@ -24,5 +24,5 @@
     {"at":41,"kind":"pause","command":11,"before":"read-evaluations","number":0,"ticks":30},
     {"at":281,"kind":"kill","command":11,"before":"send","number":0}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-gateway-data: no-age data, events pause:11/read-evaluations/0/30@41 kill:11/send/0@281. Taken for this: data, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-gateway-data: no-age data, events pause:11/read-evaluations/0/30@41 kill:11/send/0@281. Taken for this: data, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

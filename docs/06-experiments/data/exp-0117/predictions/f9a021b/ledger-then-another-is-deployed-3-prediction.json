@@ -7,7 +7,7 @@
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "ledger-then-another-is-deployed-3.json",
-    "sha256": "e3aff7371efe16c660300815806edce83cd191035db066d42b403f20a70bec37"
+    "sha256": "a3fcc8cfd0fb06423e223f061fb8abb99639724e008aa0ef44d2698aac27c93f"
   },
   "sweep": {
     "seed_from": 1,

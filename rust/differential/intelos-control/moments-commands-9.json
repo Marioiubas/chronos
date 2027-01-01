@@ -18,8 +18,8 @@
     {"at":141,"node":"n1","gate":{}}
   ],
   "faults": [
-    {"at":125,"kind":"unreadable","until":127},
-    {"at":119,"kind":"unreadable","until":123}
+    {"at":27,"kind":"unreadable","until":31},
+    {"at":127,"kind":"unwritable","until":131}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-moments-commands: commands, events unreadable@125+2 unreadable@119+4. Taken for this: promote answers refused:ledger, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-moments-commands: commands, events unreadable@27+4 unwritable@127+4. Taken for this: unwritable at append of promote, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

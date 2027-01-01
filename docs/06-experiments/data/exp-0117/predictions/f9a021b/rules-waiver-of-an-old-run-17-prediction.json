@@ -7,7 +7,7 @@
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "rules-waiver-of-an-old-run-17.json",
-    "sha256": "4c9958814ff1dcbcf662c05dc1748bc70fc91f76c43300bcd059331df8618751"
+    "sha256": "4d2262bfb1f5ebb7a46ecb9bf203cd32d69fefb59cdb7eb1050a715331812431"
   },
   "sweep": {
     "seed_from": 1,

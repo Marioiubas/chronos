@@ -28,5 +28,5 @@
     {"at":104,"kind":"unreadable","until":164},
     {"at":392,"kind":"unreadable","until":652}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-ledger-gate-and-rollback: gate-and-rollback, events unreadable@104+60 unreadable@392+260. Taken for this: unreadable at read-approval of serve, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-ledger-gate-and-rollback: gate-and-rollback, events unreadable@104+60 unreadable@392+260. Taken for this: unreadable at read-approval of serve, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

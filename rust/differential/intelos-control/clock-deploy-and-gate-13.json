@@ -20,5 +20,5 @@
     {"at":116,"kind":"clock","by":-3500},
     {"at":67,"kind":"pause","command":5,"before":"read-evaluations","number":0,"ticks":40}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-clock-deploy-and-gate: age-100 deploy-and-gate, events clock:-3500@116 pause:5/read-evaluations/0/40@67. Taken for this: the clock is set far back before the look of gate, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w6 (T7) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-clock-deploy-and-gate: age-100 deploy-and-gate, events clock:-3500@116 pause:5/read-evaluations/0/40@67. Taken for this: the clock is set far back before the look of gate, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: w6 (T7) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

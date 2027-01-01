@@ -7,7 +7,7 @@
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "three-train-deploy-rollback-11.json",
-    "sha256": "4929e2d4b8a25e77139babf0b363d6afe1868a787a06b44aed928e644590bccd"
+    "sha256": "85a9401f218edda43055483bc72d0608a31e373309c640911a3a96672251411a"
   },
   "sweep": {
     "seed_from": 1,

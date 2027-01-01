@@ -25,5 +25,5 @@
     {"at":1,"kind":"pause","command":5,"before":"read-newest","number":0,"ticks":12},
     {"at":1,"kind":"pause","command":9,"before":"open","number":0,"ticks":4}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-rules-keeps-changing: keeps-changing, events pause:5/read-newest/0/12@1 pause:9/open/0/4@1. Taken for this: it fails no check at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-rules-keeps-changing: keeps-changing, events pause:5/read-newest/0/12@1 pause:9/open/0/4@1. Taken for this: it fails no check at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: none at f9a021b. Known is only that, and not that the other checks hold here."
 }

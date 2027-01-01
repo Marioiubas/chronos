@@ -7,7 +7,7 @@
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "rules-promote-over-a-part-9.json",
-    "sha256": "767b025859309e4603deea07279c447ee8b5f33883435654c46fd8dd807fd830"
+    "sha256": "c2a2b891bef71dd674561d99bf70afe30a82e927cc8fca5066c46cbe5bea9317"
   },
   "sweep": {
     "seed_from": 1,

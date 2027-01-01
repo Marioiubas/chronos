@@ -21,5 +21,5 @@
     {"at":1,"kind":"pause","command":6,"before":"read-approval","number":0,"ticks":25},
     {"at":1,"kind":"pause","command":7,"before":"read-evaluations","number":0,"ticks":25}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-three-data-deploy-gate: data-deploy-gate, events pause:6/read-approval/0/25@1 pause:7/read-evaluations/0/25@1. Taken for this: other data after read-newest of deploy, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-three-data-deploy-gate: data-deploy-gate, events pause:6/read-approval/0/25@1 pause:7/read-evaluations/0/25@1. Taken for this: other data after read-newest of deploy, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

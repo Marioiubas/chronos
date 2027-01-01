@@ -7,7 +7,7 @@
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "no-faults-one-after-the-other-fails-and-passes-2.json",
-    "sha256": "f4cfc4ea37df25c0952b79defe506dcb7b0cc21e7ca30afdb9302e280896af95"
+    "sha256": "fca641c8420a6647d4ecf3abf34c5c9126d983c44111c60cd61f4ad166c90d7d"
   },
   "sweep": {
     "seed_from": 1,

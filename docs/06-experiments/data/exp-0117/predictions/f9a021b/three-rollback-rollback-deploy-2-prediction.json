@@ -7,7 +7,7 @@
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "three-rollback-rollback-deploy-2.json",
-    "sha256": "ed328ffd9235099d72f50b50b5485d927a15fbbdd01a8b9723427cb74a60eaf9"
+    "sha256": "709c0121731d5c015566d790be14bad6b81ccdd4f01cb46a70807df4a54659dc"
   },
   "sweep": {
     "seed_from": 1,

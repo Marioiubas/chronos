@@ -7,7 +7,7 @@
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "moments-commands-25.json",
-    "sha256": "c99c495d36ec11fe4dbf254fd4bcb7ee0fef6c5384ebe3a49cb81fc0da4f0c57"
+    "sha256": "e3bc3b60ef1a26e4c6bbf4d81a1ac7cade70a6944b8d66214b49023b0403ff40"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:error 3:recorded 4:recorded 5:refused:evaluation 6:refused:another-one 7:refused:evaluation 8:pass x=b",
+      "outcome": "1:recorded 2:recorded 3:error 4:refused:evaluation 5:recorded 6:refused:nothing-earlier 7:unchanged 8:pass x=a",
       "runs": 10
     }
   ],
@@ -185,8 +185,8 @@
     },
     {
       "name": "commands_refused",
-      "min": 3,
-      "max": 3
+      "min": 2,
+      "max": 2
     },
     {
       "name": "decisions_made_again",

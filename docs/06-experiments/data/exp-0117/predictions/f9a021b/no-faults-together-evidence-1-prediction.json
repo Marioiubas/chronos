@@ -7,7 +7,7 @@
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "no-faults-together-evidence-1.json",
-    "sha256": "16e10ff77bb05a4da565c56ae1affb06dc9578d13f68cb5524be197a1c3d14a8"
+    "sha256": "e9837ed30c7d0494a83ab19d25f12bb57eb56ef4aaa352c61d4fba91b7f6743f"
   },
   "sweep": {
     "seed_from": 1,

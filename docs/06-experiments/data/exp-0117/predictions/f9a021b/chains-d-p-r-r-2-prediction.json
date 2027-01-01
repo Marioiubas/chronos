@@ -7,7 +7,7 @@
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "chains-d-p-r-r-2.json",
-    "sha256": "7d42d3819c1a36e9ee3cb922381813cc56f80d1e699ada3e1af8ac3f9c746b5d"
+    "sha256": "8ca6af08865ae233225042d28458080ce2e3ca0ec0efadb7ef743ecefabeed5f"
   },
   "sweep": {
     "seed_from": 1,

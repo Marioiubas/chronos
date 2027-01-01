@@ -22,5 +22,5 @@
     {"at":149,"kind":"clock","by":300},
     {"at":19,"kind":"unreadable","until":39}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-gates-in-time-project-moves: age-100 project-moves, events clock:300@149 unreadable@19+20. Taken for this: unreadable at open of read, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-gates-in-time-project-moves: age-100 project-moves, events clock:300@149 unreadable@19+20. Taken for this: unreadable at open of read, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

@@ -7,7 +7,7 @@
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "no-faults-one-after-the-other-other-weights-1.json",
-    "sha256": "c1f38497e63368d5eabf251c94d7fe0fe453ebb8877aaf5891775fa3540dec8e"
+    "sha256": "23255ae432ca933f54d0f3f508648d14d76671084610db55f208299889eaee40"
   },
   "sweep": {
     "seed_from": 1,

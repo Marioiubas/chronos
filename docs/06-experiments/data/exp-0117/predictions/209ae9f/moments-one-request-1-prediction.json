@@ -7,7 +7,7 @@
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "moments-one-request-1.json",
-    "sha256": "99bfb58eac5aba88344d9547d1803589531670c2cc4e447c0a2537fd505a0bcc"
+    "sha256": "3e97c21a955eee9b80cb4b20e0a7e7c40927cff8ddbb26df3bed20f87fa6745d"
   },
   "sweep": {
     "seed_from": 1,

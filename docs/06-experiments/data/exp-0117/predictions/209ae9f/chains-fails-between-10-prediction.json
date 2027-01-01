@@ -7,7 +7,7 @@
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "chains-fails-between-10.json",
-    "sha256": "53b5295cbaac4db3f32323a0ae7c2db6138512bb3be348b9f8bf3dfdc9175227"
+    "sha256": "dcbf1a6b8b2998b1afddd4da12efe8085ea120a1020f2668030daa715c07e772"
   },
   "sweep": {
     "seed_from": 1,

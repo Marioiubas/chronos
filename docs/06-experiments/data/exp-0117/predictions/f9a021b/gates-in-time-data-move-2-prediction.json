@@ -7,7 +7,7 @@
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "gates-in-time-data-move-2.json",
-    "sha256": "51770802a0b08849c3084977fe1ff681007a0de2ba107ffadfa344e11fb340a8"
+    "sha256": "121d9bd862511153119a3d52a799efeca9f161d2e18f8f736e9fd9d79133af2e"
   },
   "sweep": {
     "seed_from": 1,

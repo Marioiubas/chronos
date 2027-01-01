@@ -7,7 +7,7 @@
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "gates-in-time-report-comes-back-3.json",
-    "sha256": "0212d63f12b964367bc6d0297ead1e6f7da9cacc7a3ed6fb19d406fcdce7f9c5"
+    "sha256": "afc0532401d880dcd6e384363a29dc530ee007444f534181c60efe3ecc6a8da7"
   },
   "sweep": {
     "seed_from": 1,

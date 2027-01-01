@@ -7,7 +7,7 @@
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "gateway-rolled-back-7.json",
-    "sha256": "2ddbdf70e0261c5a77828feae39bed034b8d3d98bedc077a4c765b67f5a302e2"
+    "sha256": "ecf785e8c17c8d7b90581658fd308b813018569040f90f6e73443b5522feb31e"
   },
   "sweep": {
     "seed_from": 1,

@@ -20,5 +20,5 @@
     {"at":1,"kind":"pause","command":5,"before":"read-newest","number":0,"ticks":25},
     {"at":1,"kind":"pause","command":7,"before":"read-evaluations","number":0,"ticks":60}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-three-promote-fail-deploy: promote-fail-deploy, events pause:5/read-newest/0/25@1 pause:7/read-evaluations/0/60@1. Taken for this: an evaluation of another model with fail after read-config of promote, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-three-promote-fail-deploy: promote-fail-deploy, events pause:5/read-newest/0/25@1 pause:7/read-evaluations/0/60@1. Taken for this: an evaluation of another model with fail after read-config of promote, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: none at f9a021b. Known is only that, and not that the other checks hold here."
 }

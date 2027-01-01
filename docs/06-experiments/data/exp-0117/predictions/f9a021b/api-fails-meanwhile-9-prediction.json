@@ -7,7 +7,7 @@
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "api-fails-meanwhile-9.json",
-    "sha256": "3b3892ec0ae3f0775f8d4b8a8ea9eb9eb2b3dd13ba0f2dc62b4767979701ae7e"
+    "sha256": "d27443c9868bf0431e65b0f05e25e250d0523175a3601a483deedbffac66fdae"
   },
   "sweep": {
     "seed_from": 1,

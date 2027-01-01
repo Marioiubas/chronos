@@ -7,7 +7,7 @@
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "rules-promote-over-an-old-one-4.json",
-    "sha256": "f1aacd6a5d2f2cd1f748d6a4c5655aa2dcf51ce9dc04f604c9039c7c866379a2"
+    "sha256": "e20002553cfe1c35086f34a2d5384a2af8d366af64f5595a003d5f1facf209bd"
   },
   "sweep": {
     "seed_from": 1,

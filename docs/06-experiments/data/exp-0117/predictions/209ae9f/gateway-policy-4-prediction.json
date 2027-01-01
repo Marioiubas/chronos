@@ -7,7 +7,7 @@
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "gateway-policy-4.json",
-    "sha256": "2af3fc8242301ec501ee4ed896ad265b31219a44e135b217ed7e1202803c662b"
+    "sha256": "4edb2d46a5ca6c70c43191900bc75fd4093c46ec61b06b47f23ebd42b987cb0b"
   },
   "sweep": {
     "seed_from": 1,

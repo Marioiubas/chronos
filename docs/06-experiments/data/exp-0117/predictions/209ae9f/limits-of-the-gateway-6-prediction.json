@@ -7,7 +7,7 @@
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "limits-of-the-gateway-6.json",
-    "sha256": "3247c771277a8f7c644830a8c80517072d1c9b9afa116a6008222fc1390bfecf"
+    "sha256": "1ea68ee6b2a486e86abc177c92b1bd6879709f341a30b8bffc11be108d9177a8"
   },
   "sweep": {
     "seed_from": 1,

@@ -7,7 +7,7 @@
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "three-data-deploy-gate-4.json",
-    "sha256": "34b16e46f87db04b7fbd168484e6cd0c8332b4770039afc31819715de13dd84f"
+    "sha256": "785e746f6f7ec6c74343aabe59a2ebd1a314e01c7b68663c7d6d29756bbd8b39"
   },
   "sweep": {
     "seed_from": 1,

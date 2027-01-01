@@ -7,7 +7,7 @@
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "gates-simulation-of-a-tool-1.json",
-    "sha256": "809629951520cd9a3bd8c5145765bb171f07c628928d320073a48acf838ea0e1"
+    "sha256": "828014be957e0e0ba786de310e04259044bf18177c8b2d5bf237017490a04e95"
   },
   "sweep": {
     "seed_from": 1,

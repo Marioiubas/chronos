@@ -23,5 +23,5 @@
     {"at":121,"kind":"pause","command":7,"before":"say","number":0,"ticks":30},
     {"at":201,"kind":"clock","by":-60}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-gateway-auto: no-age auto, events pause:7/say/0/30@121 clock:-60@201. Taken for this: the clock is set back after the record or the answer of ask, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-gateway-auto: no-age auto, events pause:7/say/0/30@121 clock:-60@201. Taken for this: the clock is set back after the record or the answer of ask, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

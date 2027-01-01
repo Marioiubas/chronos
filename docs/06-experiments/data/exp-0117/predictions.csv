@@ -167,7 +167,7 @@ clock,clock-deploy-and-gate-3,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15,w1 (gap) ; w8
 clock,clock-deploy-and-gate-3,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15,w1 (gap),1:recorded 2:recorded 3:recorded 4:recorded 5:pass 6:refused:evaluation 7:inconclusive x=a
 clock,clock-deploy-and-gate-4,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15,w6 (T7),1:recorded 2:recorded 3:recorded 4:recorded 5:pass 6:recorded 7:pass x=b
 clock,clock-deploy-and-gate-4,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15,w1 (gap),1:recorded 2:recorded 3:recorded 4:recorded 5:pass 6:recorded 7:inconclusive x=b
-clock,clock-deploy-and-gate-5,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15,w1 (T7) ; w6 (T7) ; w8 (T6),1:recorded 2:recorded 3:recorded 4:recorded 5:pass 6:recorded 7:pass x=b
+clock,clock-deploy-and-gate-5,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15,"w1 (T7, gap) ; w6 (T7) ; w8 (T6)",1:recorded 2:recorded 3:recorded 4:recorded 5:pass 6:recorded 7:pass x=b
 clock,clock-deploy-and-gate-5,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15,w1 (gap),1:recorded 2:recorded 3:recorded 4:recorded 5:pass 6:refused:evaluation 7:inconclusive x=a
 clock,clock-deploy-and-gate-6,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15,w1 (T7) ; w6 (T7),1:recorded 2:recorded 3:recorded 4:recorded 5:pass 6:recorded 7:pass x=b
 clock,clock-deploy-and-gate-6,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:inconclusive 6:refused:evaluation 7:inconclusive x=a
@@ -207,9 +207,9 @@ clock,clock-promote-and-rollback-15,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15,none,1:
 clock,clock-promote-and-rollback-15,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:refused:evaluation 6:refused:another-one 7:inconclusive x=b
 clock,clock-promote-and-rollback-16,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15 w16 w17,w1 (gap),1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:inconclusive x=b
 clock,clock-promote-and-rollback-16,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15 w16,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:refused:evaluation 7:inconclusive x=a
-clock,clock-promote-and-rollback-17,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15 w16,w1 (T7) ; w6 (T7),1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:refused:nothing-earlier 7:pass x=a
+clock,clock-promote-and-rollback-17,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15 w16,w1 (gap) ; w6 (T7),1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:refused:nothing-earlier 7:pass x=a
 clock,clock-promote-and-rollback-17,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15 w16,w1 (gap),1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:refused:another-one 7:inconclusive x=a
-clock,clock-promote-and-rollback-18,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15 w16 w17,w1 (T7) ; w6 (T7),1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:pass x=b
+clock,clock-promote-and-rollback-18,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15 w16 w17,w1 (gap) ; w6 (T7),1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:pass x=b
 clock,clock-promote-and-rollback-18,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15 w16 w17,w1 (gap),1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:inconclusive x=b
 clock,clock-promote-and-rollback-19,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15 w16,w1 (gap),1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:refused:evaluation 7:inconclusive x=a
 clock,clock-promote-and-rollback-19,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:refused:evaluation 6:refused:another-one 7:inconclusive x=b
@@ -217,7 +217,7 @@ clock,clock-promote-and-rollback-2,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15 w16,none
 clock,clock-promote-and-rollback-2,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15 w16,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:refused:another-one 7:pass x=a
 clock,clock-promote-and-rollback-20,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15 w16 w17,w1 (gap),1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:inconclusive x=b
 clock,clock-promote-and-rollback-20,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15 w16 w17,w1 (gap),1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:inconclusive x=b
-clock,clock-promote-and-rollback-3,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15,w1 (T7) ; w6 (T7),1:recorded 2:recorded 3:recorded 4:recorded 5:refused:not-deployed 6:refused:not-deployed 7:pass x=b
+clock,clock-promote-and-rollback-3,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15,w1 (gap) ; w6 (T7),1:recorded 2:recorded 3:recorded 4:recorded 5:refused:not-deployed 6:refused:not-deployed 7:pass x=b
 clock,clock-promote-and-rollback-3,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15,w1 (gap),1:recorded 2:recorded 3:recorded 4:recorded 5:refused:not-deployed 6:refused:not-deployed 7:inconclusive x=b
 clock,clock-promote-and-rollback-4,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15 w16 w17,w1 (T7) ; w6 (T7),1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:pass x=b
 clock,clock-promote-and-rollback-4,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15 w16,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:refused:evaluation 7:inconclusive x=a
@@ -629,11 +629,11 @@ gateway,gateway-simulated-7,f9a021b,2,w1 w3 w4 w5 w6 w8 w9 w10 w11 w13 w14 w15,n
 gateway,gateway-simulation-that-is-none-1,209ae9f,2,w1 w3 w4 w5 w6 w8 w9 w10 w11 w13 w14 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:recorded 7:served:a 8:denied 9:refused:evaluation 10:denied 11:recorded 12:served:a x=a
 gateway,gateway-simulation-that-is-none-1,f9a021b,2,w1 w3 w4 w5 w6 w8 w9 w10 w11 w13 w14 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:recorded 7:served:a 8:denied 9:refused:evaluation 10:denied 11:recorded 12:served:a x=a
 gateway,gateway-started-again-1,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w13 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:killed 7:recorded:fail 8:serving 9:denied 10:denied x=a
-ledger,ledger-fails-and-passes-1,209ae9f,2,w1 w3 w4 w5 w6 w8 w9 w10 w11 w13 w14 w15,w13 (T3),1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:served:a 7:recorded:fail 8:denied 9:error 10:denied 11:denied 12:denied 13:denied 14:denied x=a
+ledger,ledger-fails-and-passes-1,209ae9f,2,w1 w3 w4 w5 w6 w8 w9 w10 w11 w13 w14 w15,w13 (documented),1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:served:a 7:recorded:fail 8:denied 9:error 10:denied 11:denied 12:denied 13:denied 14:denied x=a
 ledger,ledger-fails-and-passes-1,f9a021b,2,w1 w3 w4 w5 w6 w8 w9 w10 w11 w13 w14 w15,w13 (documented),1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:served:a 7:recorded:fail 8:denied 9:error 10:denied 11:denied 12:no-evidence 13:no-evidence 14:no-evidence x=a
 ledger,ledger-fails-and-passes-2,209ae9f,2,w1 w3 w4 w5 w6 w8 w9 w10 w11 w12 w14 w15,"w5 (T2 or T3, T3) ; w12 (T2) ; w14 (T2 or T3, T3)",1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:served:a 7:error 8:served:a 9:error 10:served:a 11:served:a 12:served:a 13:served:a 14:served:a x=a
 ledger,ledger-fails-and-passes-2,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:no-record 7:error 8:no-record 9:error 10:no-evidence 11:no-evidence 12:no-evidence 13:no-evidence 14:no-evidence x=a
-ledger,ledger-fails-and-passes-3,209ae9f,2,w1 w3 w4 w5 w6 w8 w9 w10 w11 w12 w13 w14 w15,"w5 (T2 or T3, T3) ; w12 (T2) ; w13 (T3) ; w14 (T2 or T3, T3)",1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:served:a 7:recorded:fail 8:served:a 9:error 10:served:a 11:served:a 12:denied 13:denied 14:denied x=a
+ledger,ledger-fails-and-passes-3,209ae9f,2,w1 w3 w4 w5 w6 w8 w9 w10 w11 w12 w13 w14 w15,"w5 (T2 or T3, T3) ; w12 (T2) ; w13 (documented) ; w14 (T2 or T3, T3)",1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:served:a 7:recorded:fail 8:served:a 9:error 10:served:a 11:served:a 12:denied 13:denied 14:denied x=a
 ledger,ledger-fails-and-passes-3,f9a021b,2,w1 w3 w4 w5 w6 w8 w9 w10 w11 w13 w14 w15,w13 (documented),1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:served:a 7:recorded:fail 8:no-record 9:error 10:no-evidence 11:no-evidence 12:denied 13:denied 14:denied x=a
 ledger,ledger-fails-and-passes-4,209ae9f,2,w1 w3 w4 w5 w6 w8 w9 w10 w11 w14 w15,w5 (T3) ; w14 (T3),1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:served:a 7:error 8:served:a 9:recorded 10:served:a 11:served:a 12:served:a 13:served:a 14:served:a x=a
 ledger,ledger-fails-and-passes-4,f9a021b,2,w1 w3 w4 w5 w6 w8 w9 w10 w11 w14 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:no-record 7:error 8:served:a 9:recorded 10:served:a 11:served:a 12:served:a 13:served:a 14:served:a x=a
@@ -675,32 +675,34 @@ ledger,ledger-then-another-is-deployed-2,209ae9f,2,w1 w3 w4 w5 w6 w8 w9 w10 w11 
 ledger,ledger-then-another-is-deployed-2,f9a021b,2,w1 w3 w4 w5 w6 w8 w9 w10 w11 w14 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:no-record 7:error 8:served:a 9:served:a 10:served:a 11:served:a 12:no-record 13:no-record 14:no-evidence x=a
 ledger,ledger-then-another-is-deployed-3,209ae9f,2,w1 w3 w4 w5 w6 w8 w9 w10 w11 w14 w15,w5 (T3) ; w14 (T3),1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:served:a 7:error 8:served:a 9:served:a 10:served:a 11:served:a 12:served:a 13:served:a 14:served:a x=a
 ledger,ledger-then-another-is-deployed-3,f9a021b,2,w1 w3 w4 w5 w6 w8 w9 w10 w11 w14 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:served:a 7:error 8:no-record 9:served:a 10:no-record 11:served:a 12:served:a 13:served:a 14:served:a x=a
-ledger,ledger-then-it-fails-1,209ae9f,2,w1 w3 w4 w5 w6 w8 w9 w10 w11 w13 w14 w15,w13 (T3),1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:served:a 7:recorded:fail 8:denied 9:denied 10:denied 11:denied 12:denied 13:denied 14:denied x=a
+ledger,ledger-then-it-fails-1,209ae9f,2,w1 w3 w4 w5 w6 w8 w9 w10 w11 w13 w14 w15,w13 (documented),1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:served:a 7:recorded:fail 8:denied 9:denied 10:denied 11:denied 12:denied 13:denied 14:denied x=a
 ledger,ledger-then-it-fails-1,f9a021b,2,w1 w3 w4 w5 w6 w8 w9 w10 w11 w13 w14 w15,w13 (documented),1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:served:a 7:recorded:fail 8:denied 9:denied 10:denied 11:no-evidence 12:no-evidence 13:no-evidence 14:no-evidence x=a
-ledger,ledger-then-it-fails-2,209ae9f,2,w1 w3 w4 w5 w6 w8 w9 w10 w11 w13 w14 w15,w13 (T3),1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:served:a 7:recorded:fail 8:denied 9:denied 10:denied 11:denied 12:denied 13:denied 14:denied x=a
+ledger,ledger-then-it-fails-2,209ae9f,2,w1 w3 w4 w5 w6 w8 w9 w10 w11 w13 w14 w15,w13 (documented),1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:served:a 7:recorded:fail 8:denied 9:denied 10:denied 11:denied 12:denied 13:denied 14:denied x=a
 ledger,ledger-then-it-fails-2,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w13 w15,w13 (documented),1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:no-record 7:recorded:fail 8:denied 9:denied 10:denied 11:denied 12:denied 13:denied 14:denied x=a
-ledger,ledger-then-it-fails-3,209ae9f,2,w1 w3 w4 w5 w6 w8 w9 w10 w11 w13 w14 w15,w5 (T3) ; w13 (T3) ; w14 (T3),1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:served:a 7:recorded:fail 8:denied 9:denied 10:denied 11:denied 12:denied 13:denied 14:denied x=a
+ledger,ledger-then-it-fails-3,209ae9f,2,w1 w3 w4 w5 w6 w8 w9 w10 w11 w13 w14 w15,w5 (T3) ; w13 (documented) ; w14 (T3),1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:served:a 7:recorded:fail 8:denied 9:denied 10:denied 11:denied 12:denied 13:denied 14:denied x=a
 ledger,ledger-then-it-fails-3,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w13 w15,w13 (documented),1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:no-record 7:recorded:fail 8:denied 9:denied 10:denied 11:denied 12:denied 13:denied 14:no-evidence x=a
 limits,limits-age-1,209ae9f,1,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:inconclusive 7:refused:evaluation x=a
 limits,limits-age-1,f9a021b,1,w1 w3 w6 w8 w9 w10 w11 w15,w1 (gap),1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:inconclusive 7:refused:evaluation x=a
 limits,limits-age-2,209ae9f,1,w1 w3 w6 w8 w9 w10 w11 w15,w1 (gap),1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:inconclusive 7:refused:evaluation x=a
-limits,limits-age-2,f9a021b,1,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:refused:evaluation 6:inconclusive 7:unchanged x=b
-limits,limits-age-3,209ae9f,1,w1 w3 w6 w8 w9 w10 w11 w15,w1 (gap),1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:inconclusive 7:refused:evaluation x=a
-limits,limits-age-3,f9a021b,1,w1 w3 w6 w8 w9 w10 w11 w15,w1 (gap),1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:inconclusive 7:refused:evaluation x=a
-limits,limits-age-4,209ae9f,1,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:pass 7:refused:evaluation x=a
-limits,limits-age-4,f9a021b,1,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:pass 7:refused:evaluation x=a
-limits,limits-clock-skew-1,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15,w6 (T7),1:recorded 2:recorded 3:recorded 4:recorded 5:refused:evaluation 6:pass 7:unchanged x=b
-limits,limits-clock-skew-1,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:refused:evaluation 6:inconclusive 7:unchanged x=b
-limits,limits-clock-skew-2,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15 w16,w6 (T7),1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:pass 7:recorded x=b
-limits,limits-clock-skew-2,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15 w16,none,1:recorded 2:recorded 3:recorded 4:refused:evaluation 5:recorded 6:pass 7:recorded x=b
-limits,limits-clock-skew-3,209ae9f,1,w1 w3 w6 w8 w9 w10 w11 w15 w16,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:pass 7:recorded x=b
-limits,limits-clock-skew-3,f9a021b,1,w1 w3 w6 w8 w9 w10 w11 w15 w16,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:pass 7:recorded x=b
-limits,limits-clock-skew-4,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15 w16,w1 (T7) ; w6 (T7),1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:pass 7:recorded x=b
-limits,limits-clock-skew-4,f9a021b,2,w10 w11,none,1:recorded 2:recorded 3:recorded 4:refused:evaluation 5:refused:evaluation 6:inconclusive 7:refused:not-deployed
+limits,limits-age-2,f9a021b,1,w1 w3 w6 w8 w9 w10 w11 w15,w1 (gap),1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:inconclusive 7:refused:evaluation x=a
+limits,limits-age-3,209ae9f,1,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:pass 7:refused:incumbent x=a
+limits,limits-age-3,f9a021b,1,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:pass 7:refused:evaluation x=a
+limits,limits-age-4,209ae9f,1,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:refused:evaluation 6:inconclusive 7:unchanged x=b
+limits,limits-age-4,f9a021b,1,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:refused:evaluation 6:inconclusive 7:unchanged x=b
+limits,limits-clock-skew-1,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15 w16,w1 (gap),1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:pass 7:recorded x=b
+limits,limits-clock-skew-1,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15 w16,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:pass 7:recorded x=b
+limits,limits-clock-skew-2,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15,w6 (T7),1:recorded 2:recorded 3:recorded 4:recorded 5:refused:evaluation 6:pass 7:unchanged x=b
+limits,limits-clock-skew-2,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:refused:evaluation 6:inconclusive 7:unchanged x=b
+limits,limits-clock-skew-3,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15 w16,w6 (T7),1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:pass 7:recorded x=b
+limits,limits-clock-skew-3,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15 w16,none,1:recorded 2:recorded 3:recorded 4:refused:evaluation 5:recorded 6:pass 7:recorded x=b
+limits,limits-clock-skew-4,209ae9f,1,w1 w3 w6 w8 w9 w10 w11 w15 w16,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:pass 7:recorded x=b
+limits,limits-clock-skew-4,f9a021b,1,w1 w3 w6 w8 w9 w10 w11 w15 w16,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:pass 7:recorded x=b
 limits,limits-clock-skew-5,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15 w16,w1 (T7) ; w6 (T7),1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:pass 7:recorded x=b
-limits,limits-clock-skew-5,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15,w1 (gap),1:recorded 2:recorded 3:recorded 4:recorded 5:refused:evaluation 6:pass 7:unchanged x=b
-limits,limits-clock-skew-6,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:pass 7:refused:incumbent x=a
-limits,limits-clock-skew-6,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:pass 7:refused:incumbent x=a
+limits,limits-clock-skew-5,f9a021b,2,w10 w11,none,1:recorded 2:recorded 3:recorded 4:refused:evaluation 5:refused:evaluation 6:inconclusive 7:refused:not-deployed
+limits,limits-clock-skew-6,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15 w16,w1 (gap) ; w6 (T7),1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:pass 7:recorded x=b
+limits,limits-clock-skew-6,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15,w1 (gap),1:recorded 2:recorded 3:recorded 4:recorded 5:refused:evaluation 6:pass 7:unchanged x=b
+limits,limits-clock-skew-7,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:pass 7:refused:incumbent x=a
+limits,limits-clock-skew-7,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:pass 7:refused:incumbent x=a
 limits,limits-of-the-gateway-1,209ae9f,2,w1 w3 w4 w5 w6 w8 w9 w10 w11 w14 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:served:a 7:served:a 8:served:a x=a
 limits,limits-of-the-gateway-1,f9a021b,2,w1 w3 w4 w5 w6 w8 w9 w10 w11 w14 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:served:a 7:served:a 8:served:a x=a
 limits,limits-of-the-gateway-10,209ae9f,3,w1 w3 w4 w5 w6 w8 w9 w10 w11 w12 w14 w15,"w5 (T2 or T3, T3) ; w12 (T2) ; w14 (T2 or T3, T3)",1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:served:a 7:served:a 8:served:a x=a
@@ -723,42 +725,40 @@ limits,limits-of-the-gateway-9,209ae9f,3,w1 w3 w4 w5 w6 w8 w9 w10 w11 w12 w14 w1
 limits,limits-of-the-gateway-9,f9a021b,3,w1 w3 w4 w5 w6 w8 w9 w10 w11 w14 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:served:a 7:served:a 8:no-evidence x=a
 moments,moments-commands-1,209ae9f,2,w10 w11,none,1:recorded 2:error 3:error 4:refused:evaluation 5:refused:evaluation 6:refused:not-deployed 7:refused:not-deployed 8:inconclusive
 moments,moments-commands-1,f9a021b,2,w10 w11,none,1:recorded 2:error 3:error 4:refused:evaluation 5:refused:evaluation 6:refused:not-deployed 7:refused:not-deployed 8:inconclusive
-moments,moments-commands-10,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15 w17,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:error 8:pass x=b
-moments,moments-commands-10,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15 w17,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:error 8:pass x=b
+moments,moments-commands-10,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:error 7:unchanged 8:pass x=a
+moments,moments-commands-10,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:error 7:unchanged 8:pass x=a
 moments,moments-commands-11,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:error 7:unchanged 8:pass x=a
 moments,moments-commands-11,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:error 7:unchanged 8:pass x=a
-moments,moments-commands-12,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:error 7:unchanged 8:pass x=a
-moments,moments-commands-12,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:error 7:unchanged 8:pass x=a
-moments,moments-commands-13,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15 w17,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:error 8:pass x=b
-moments,moments-commands-13,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15 w17,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:error 8:pass x=b
-moments,moments-commands-14,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:recorded 3:recorded 4:error 5:recorded 6:refused:nothing-earlier 7:unchanged 8:pass x=a
-moments,moments-commands-14,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15 w16 w17,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:recorded 8:pass x=a
-moments,moments-commands-15,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15 w16,none,1:recorded 2:recorded 3:recorded 4:recorded 5:error 6:error 7:recorded 8:pass x=a
-moments,moments-commands-15,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:error 7:unchanged 8:pass x=a
-moments,moments-commands-16,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15 w16 w17,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:recorded 8:error x=a
-moments,moments-commands-16,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15 w16 w17,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:recorded 8:error x=a
-moments,moments-commands-17,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:error 6:refused:nothing-earlier 7:error 8:pass x=b
-moments,moments-commands-17,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:error 6:refused:another-one 7:error 8:pass x=b
-moments,moments-commands-18,209ae9f,2,w10 w11,none,1:error 2:recorded 3:recorded 4:refused:policy 5:refused:policy 6:refused:not-deployed 7:refused:policy 8:error
-moments,moments-commands-18,f9a021b,2,w10 w11,none,1:error 2:recorded 3:recorded 4:refused:policy 5:refused:policy 6:refused:not-deployed 7:refused:policy 8:error
-moments,moments-commands-19,209ae9f,2,w6 w10 w11,none,1:error 2:recorded 3:recorded 4:refused:policy 5:refused:policy 6:refused:not-deployed 7:refused:policy 8:pass
-moments,moments-commands-19,f9a021b,2,w6 w10 w11,none,1:error 2:recorded 3:recorded 4:refused:policy 5:refused:policy 6:refused:not-deployed 7:refused:policy 8:pass
+moments,moments-commands-12,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15 w17,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:error 8:pass x=b
+moments,moments-commands-12,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15 w17,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:error 8:pass x=b
+moments,moments-commands-13,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:recorded 3:recorded 4:error 5:recorded 6:refused:nothing-earlier 7:unchanged 8:pass x=a
+moments,moments-commands-13,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15 w16 w17,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:recorded 8:pass x=a
+moments,moments-commands-14,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15 w16,none,1:recorded 2:recorded 3:recorded 4:recorded 5:error 6:error 7:recorded 8:pass x=a
+moments,moments-commands-14,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:error 7:unchanged 8:pass x=a
+moments,moments-commands-15,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15 w16 w17,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:recorded 8:error x=a
+moments,moments-commands-15,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15 w16 w17,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:recorded 8:error x=a
+moments,moments-commands-16,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:error 6:refused:nothing-earlier 7:error 8:pass x=b
+moments,moments-commands-16,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:error 6:refused:another-one 7:error 8:pass x=b
+moments,moments-commands-17,209ae9f,2,w10 w11,none,1:error 2:recorded 3:recorded 4:refused:policy 5:refused:policy 6:refused:not-deployed 7:refused:policy 8:error
+moments,moments-commands-17,f9a021b,2,w10 w11,none,1:error 2:recorded 3:recorded 4:refused:policy 5:refused:policy 6:refused:not-deployed 7:refused:policy 8:error
+moments,moments-commands-18,209ae9f,2,w6 w10 w11,none,1:error 2:recorded 3:recorded 4:refused:policy 5:refused:policy 6:refused:not-deployed 7:refused:policy 8:pass
+moments,moments-commands-18,f9a021b,2,w6 w10 w11,none,1:error 2:recorded 3:recorded 4:refused:policy 5:refused:policy 6:refused:not-deployed 7:refused:policy 8:pass
+moments,moments-commands-19,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15 w16 w17,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:recorded 8:pass x=a
+moments,moments-commands-19,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:recorded 3:recorded 4:error 5:recorded 6:refused:nothing-earlier 7:unchanged 8:pass x=a
 moments,moments-commands-2,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15 w16 w17,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:recorded 8:pass x=a
 moments,moments-commands-2,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15 w17,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:error 8:pass x=b
-moments,moments-commands-20,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15 w16 w17,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:recorded 8:pass x=a
-moments,moments-commands-20,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:recorded 3:recorded 4:error 5:recorded 6:refused:nothing-earlier 7:unchanged 8:pass x=a
-moments,moments-commands-21,209ae9f,2,w6 w10 w11,none,1:error 2:recorded 3:recorded 4:refused:policy 5:refused:policy 6:refused:not-deployed 7:refused:policy 8:pass
-moments,moments-commands-21,f9a021b,2,w6 w10 w11,none,1:error 2:recorded 3:recorded 4:refused:policy 5:refused:policy 6:refused:not-deployed 7:refused:policy 8:pass
-moments,moments-commands-22,209ae9f,2,w6 w10 w11,none,1:recorded 2:recorded 3:recorded 4:error 5:error 6:refused:not-deployed 7:refused:not-deployed 8:pass
-moments,moments-commands-22,f9a021b,2,w6 w10 w11,none,1:recorded 2:recorded 3:recorded 4:error 5:error 6:refused:not-deployed 7:refused:not-deployed 8:pass
-moments,moments-commands-23,209ae9f,2,w6 w10 w11,none,1:error 2:recorded 3:recorded 4:refused:policy 5:refused:policy 6:refused:not-deployed 7:refused:policy 8:pass
-moments,moments-commands-23,f9a021b,2,w6 w10 w11,none,1:error 2:recorded 3:recorded 4:refused:ledger 5:refused:policy 6:refused:not-deployed 7:refused:policy 8:pass
-moments,moments-commands-24,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15 w16,none,1:recorded 2:recorded 3:recorded 4:recorded 5:error 6:refused:nothing-earlier 7:recorded 8:pass x=a
-moments,moments-commands-24,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15 w16,none,1:recorded 2:recorded 3:recorded 4:recorded 5:error 6:refused:another-one 7:recorded 8:pass x=a
-moments,moments-commands-25,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:error 3:recorded 4:recorded 5:refused:evaluation 6:refused:nothing-earlier 7:refused:evaluation 8:pass x=b
-moments,moments-commands-25,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:error 3:recorded 4:recorded 5:refused:evaluation 6:refused:another-one 7:refused:evaluation 8:pass x=b
-moments,moments-commands-26,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:recorded 3:error 4:refused:evaluation 5:recorded 6:refused:nothing-earlier 7:unchanged 8:pass x=a
-moments,moments-commands-26,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:recorded 3:error 4:refused:evaluation 5:recorded 6:refused:nothing-earlier 7:unchanged 8:pass x=a
+moments,moments-commands-20,209ae9f,2,w6 w10 w11,none,1:error 2:recorded 3:recorded 4:refused:policy 5:refused:policy 6:refused:not-deployed 7:refused:policy 8:pass
+moments,moments-commands-20,f9a021b,2,w6 w10 w11,none,1:error 2:recorded 3:recorded 4:refused:policy 5:refused:policy 6:refused:not-deployed 7:refused:policy 8:pass
+moments,moments-commands-21,209ae9f,2,w6 w10 w11,none,1:recorded 2:recorded 3:recorded 4:error 5:error 6:refused:not-deployed 7:refused:not-deployed 8:pass
+moments,moments-commands-21,f9a021b,2,w6 w10 w11,none,1:recorded 2:recorded 3:recorded 4:error 5:error 6:refused:not-deployed 7:refused:not-deployed 8:pass
+moments,moments-commands-22,209ae9f,2,w6 w10 w11,none,1:error 2:recorded 3:recorded 4:refused:policy 5:refused:policy 6:refused:not-deployed 7:refused:policy 8:pass
+moments,moments-commands-22,f9a021b,2,w6 w10 w11,none,1:error 2:recorded 3:recorded 4:refused:ledger 5:refused:policy 6:refused:not-deployed 7:refused:policy 8:pass
+moments,moments-commands-23,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15 w16,none,1:recorded 2:recorded 3:recorded 4:recorded 5:error 6:refused:nothing-earlier 7:recorded 8:pass x=a
+moments,moments-commands-23,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15 w16,none,1:recorded 2:recorded 3:recorded 4:recorded 5:error 6:refused:another-one 7:recorded 8:pass x=a
+moments,moments-commands-24,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:error 3:recorded 4:recorded 5:refused:evaluation 6:refused:nothing-earlier 7:refused:evaluation 8:pass x=b
+moments,moments-commands-24,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:error 3:recorded 4:recorded 5:refused:evaluation 6:refused:another-one 7:refused:evaluation 8:pass x=b
+moments,moments-commands-25,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:recorded 3:error 4:refused:evaluation 5:recorded 6:refused:nothing-earlier 7:unchanged 8:pass x=a
+moments,moments-commands-25,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:recorded 3:error 4:refused:evaluation 5:recorded 6:refused:nothing-earlier 7:unchanged 8:pass x=a
 moments,moments-commands-3,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15 w16 w17,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:recorded 8:pass x=a
 moments,moments-commands-3,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:error 7:unchanged 8:pass x=a
 moments,moments-commands-4,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:error 7:unchanged 8:pass x=a
@@ -772,7 +772,7 @@ moments,moments-commands-7,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15 w17,none,1:recor
 moments,moments-commands-8,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:error 7:unchanged 8:pass x=a
 moments,moments-commands-8,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:error 7:unchanged 8:pass x=a
 moments,moments-commands-9,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15 w17,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:error 8:pass x=b
-moments,moments-commands-9,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15 w17,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:refused:ledger 8:pass x=b
+moments,moments-commands-9,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15 w17,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:error 8:pass x=b
 moments,moments-denied-1,209ae9f,2,w10 w11,none,1:recorded 2:recorded 3:recorded 4:error 5:serving 6:recorded:fail 7:bad-request 8:bad-request 9:recorded 10:bad-request
 moments,moments-denied-1,f9a021b,2,w1 w3 w4 w5 w6 w8 w9 w10 w11 w12 w13 w14 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:recorded:fail 7:served:a 8:denied 9:recorded 10:served:a x=a
 moments,moments-denied-2,209ae9f,2,w1 w3 w4 w5 w6 w8 w9 w10 w11 w13 w14 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:recorded:fail 7:denied 8:denied 9:recorded 10:served:a x=a
@@ -783,7 +783,7 @@ moments,moments-denied-4,209ae9f,2,w10 w11,none,1:error 2:recorded 3:recorded 4:
 moments,moments-denied-4,f9a021b,2,w10 w11,none,1:error 2:recorded 3:recorded 4:refused:policy 5:error 6:recorded:fail 7:unreachable 8:unreachable 9:recorded 10:unreachable
 moments,moments-denied-5,209ae9f,2,w10 w11,none,1:recorded 2:recorded 3:recorded 4:error 5:serving 6:recorded:fail 7:bad-request 8:bad-request 9:recorded 10:bad-request
 moments,moments-denied-5,f9a021b,2,w10 w11,none,1:recorded 2:recorded 3:recorded 4:error 5:serving 6:recorded:fail 7:bad-request 8:bad-request 9:recorded 10:bad-request
-moments,moments-denied-6,209ae9f,2,w1 w3 w4 w5 w6 w8 w9 w10 w11 w13 w14 w15,w13 (T3),1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:recorded:fail 7:denied 8:denied 9:recorded 10:served:a x=a
+moments,moments-denied-6,209ae9f,2,w1 w3 w4 w5 w6 w8 w9 w10 w11 w13 w14 w15,w13 (documented),1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:recorded:fail 7:denied 8:denied 9:recorded 10:served:a x=a
 moments,moments-denied-6,f9a021b,2,w1 w3 w4 w5 w6 w8 w9 w10 w11 w13 w14 w15,w13 (documented),1:recorded 2:recorded 3:recorded 4:recorded 5:serving 6:recorded:fail 7:denied 8:denied 9:recorded 10:served:a x=a
 moments,moments-denied-7,209ae9f,2,w10 w11,none,1:recorded 2:recorded 3:recorded 4:refused:ledger 5:serving 6:recorded:fail 7:bad-request 8:bad-request 9:recorded 10:bad-request
 moments,moments-denied-7,f9a021b,2,w10 w11,none,1:recorded 2:recorded 3:recorded 4:error 5:serving 6:recorded:fail 7:bad-request 8:bad-request 9:recorded 10:bad-request
@@ -968,7 +968,7 @@ rules,rules-promote-over-another-tool-4,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15,non
 rules,rules-promote-over-another-tool-4,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:refused:incumbent 6:pass 7:recorded 8:killed x=a
 rules,rules-promote-over-another-tool-5,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:refused:incumbent 6:pass 7:recorded 8:refused:incumbent x=a
 rules,rules-promote-over-another-tool-5,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15,none,1:recorded 2:recorded 3:recorded 4:recorded 5:refused:incumbent 6:pass 7:recorded 8:refused:incumbent x=a
-rules,rules-promote-over-other-weights-1,209ae9f,2,w1 w2 w3 w6 w8 w9 w10 w11 w15 w16,"w1 (T5, in a form not seen on the real program) ; w3 (T5)",1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 7:recorded 8:refused:not-deployed 9:recorded 10:recorded 11:refused:training x=a
+rules,rules-promote-over-other-weights-1,209ae9f,2,w1 w2 w3 w6 w8 w9 w10 w11 w15 w16,"w1 (T5, but not in this form) ; w3 (T5)",1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 7:recorded 8:refused:not-deployed 9:recorded 10:recorded 11:refused:training x=a
 rules,rules-promote-over-other-weights-1,f9a021b,2,w10 w11,none,1:recorded 2:recorded 3:recorded 4:recorded 5:refused:policy 7:recorded 8:refused:not-deployed 9:recorded 10:refused:not-deployed 11:refused:training
 rules,rules-promote-over-other-weights-10,209ae9f,2,w1 w2 w3 w6 w8 w9 w10 w11 w15 w16,w3 (T5) ; w16 (T9),1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 7:recorded 8:recorded 9:recorded 10:unchanged 11:refused:training x=a
 rules,rules-promote-over-other-weights-10,f9a021b,2,w10 w11,none,1:recorded 2:recorded 3:recorded 4:recorded 5:refused:policy 7:recorded 8:refused:not-deployed 9:recorded 10:refused:not-deployed 11:refused:training
@@ -994,7 +994,7 @@ rules,rules-promote-over-other-weights-8,209ae9f,2,w1 w2 w3 w6 w8 w9 w10 w11 w15
 rules,rules-promote-over-other-weights-8,f9a021b,2,w1 w2 w3 w6 w8 w9 w10 w11 w15 w16,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 7:recorded 8:recorded 9:recorded 10:unchanged 11:refused:training x=a
 rules,rules-promote-over-other-weights-9,209ae9f,2,w1 w2 w3 w6 w8 w9 w10 w11 w15 w16,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 7:recorded 8:unchanged 9:recorded 10:recorded 11:refused:training x=a
 rules,rules-promote-over-other-weights-9,f9a021b,2,w1 w2 w3 w6 w8 w9 w10 w11 w15 w16,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 7:recorded 8:unchanged 9:recorded 10:recorded 11:refused:training x=a
-rules,rules-simulation-that-is-none-1,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15 w16,"w1 (T5, in a form not seen on the real program) ; w8 (T6)",1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:recorded 8:inconclusive 9:recorded 10:unchanged x=b
+rules,rules-simulation-that-is-none-1,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15 w16,"w1 (T5, but not in this form) ; w8 (T6)",1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:recorded 8:inconclusive 9:recorded 10:unchanged x=b
 rules,rules-simulation-that-is-none-1,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15 w16,none,1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:refused:evaluation 7:refused:evaluation 8:inconclusive 9:recorded 10:recorded x=b
 rules,rules-simulation-that-is-none-2,209ae9f,2,w1 w3 w6 w8 w9 w10 w11 w15 w16,none,1:recorded 2:recorded 3:recorded 4:recorded 5:killed 6:unchanged 7:recorded 8:pass 9:recorded 10:unchanged x=b
 rules,rules-simulation-that-is-none-2,f9a021b,2,w1 w3 w6 w8 w9 w10 w11 w15 w16,none,1:recorded 2:recorded 3:recorded 4:recorded 5:killed 6:unchanged 7:recorded 8:pass 9:recorded 10:unchanged x=b

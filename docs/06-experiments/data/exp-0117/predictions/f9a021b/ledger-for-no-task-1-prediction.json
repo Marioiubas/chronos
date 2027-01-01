@@ -7,7 +7,7 @@
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "ledger-for-no-task-1.json",
-    "sha256": "e14475f7d35b6a1bf49a39a6c809058ba662f3a007851f45dc48177877194d5a"
+    "sha256": "d4e47ed5aae4037376981895cd2a960badb4d4c889346d9d11bb0478c7fb4881"
   },
   "sweep": {
     "seed_from": 1,

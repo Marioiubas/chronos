@@ -17,8 +17,8 @@
     {"at":121,"node":"n1","promote":{"model":"b","better":true}}
   ],
   "faults": [
-    {"at":38,"kind":"clock","by":3000},
-    {"at":98,"kind":"clock","by":-3084}
+    {"at":18,"kind":"clock","by":3000},
+    {"at":68,"kind":"clock","by":-3029}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-limits-clock-skew: age-100 clock-skew, events clock:3000@38 clock:-3084@98. Taken for this: an evaluation is as far ahead as it may be, and 1 ticks more, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w6 (T7) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-limits-clock-skew: age-100 clock-skew, events clock:3000@18 clock:-3029@68. Taken for this: it fails w1 at 209ae9f and no check at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: w1 (gap) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

@@ -17,8 +17,7 @@
     {"at":121,"node":"n1","promote":{"model":"b","better":true}}
   ],
   "faults": [
-    {"at":18,"kind":"clock","by":3000},
-    {"at":58,"kind":"clock","by":-3087}
+    {"at":28,"kind":"clock","by":-3065}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-limits-clock-skew: age-100 clock-skew, events clock:3000@18 clock:-3087@58. Taken for this: w6 is fail at 209ae9f and not_exercised at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w1 (T7), w6 (T7) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-limits-clock-skew: age-100 clock-skew, events clock:-3065@28. Taken for this: an evaluation is as far ahead as it may be, and 0 ticks more, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

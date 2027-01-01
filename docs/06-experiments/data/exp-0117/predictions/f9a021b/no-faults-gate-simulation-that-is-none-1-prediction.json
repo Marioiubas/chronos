@@ -7,7 +7,7 @@
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "no-faults-gate-simulation-that-is-none-1.json",
-    "sha256": "3c836627371f2ae34c2007699c06b5059f618ea53b583a6343143838ff1eff21"
+    "sha256": "a90824e18da7918a305bd62756b1c4034c6e04a380b46d8fb9ed8861c5b9ba2a"
   },
   "sweep": {
     "seed_from": 1,

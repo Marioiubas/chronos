@@ -7,7 +7,7 @@
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "no-faults-together-gates-1.json",
-    "sha256": "1dd1a0805db7e3bc10f1ff6d34ea9084ef501ab9782c51414fbadb2503146044"
+    "sha256": "6931ecbaff23314f3a63bda1589d058245825a5b3fa7cf82d3e3c8acde503aff"
   },
   "sweep": {
     "seed_from": 1,

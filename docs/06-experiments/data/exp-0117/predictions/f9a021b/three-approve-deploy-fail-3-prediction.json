@@ -7,7 +7,7 @@
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "three-approve-deploy-fail-3.json",
-    "sha256": "aa3db7956e737390989ef70996577a49de9d284987d79f5b829982cdb20d4ac1"
+    "sha256": "0052c624b6752aa6ea5c6cd22b451ff3a3ef50c318fc63836e490c0226197d6b"
   },
   "sweep": {
     "seed_from": 1,

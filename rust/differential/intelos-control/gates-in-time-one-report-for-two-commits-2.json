@@ -22,5 +22,5 @@
     {"at":25,"kind":"unreadable","until":28},
     {"at":79,"kind":"pause","command":7,"before":"read-evaluations","number":0,"ticks":25}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-gates-in-time-one-report-for-two-commits: age-60 one-report-for-two-commits, events unreadable@25+3 pause:7/read-evaluations/0/25@79. Taken for this: unreadable at append of read, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w7 (T4) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-gates-in-time-one-report-for-two-commits: age-60 one-report-for-two-commits, events unreadable@25+3 pause:7/read-evaluations/0/25@79. Taken for this: unreadable at append of read, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: w7 (T4) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

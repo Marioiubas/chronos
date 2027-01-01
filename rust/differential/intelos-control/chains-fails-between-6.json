@@ -23,5 +23,5 @@
     {"at":1,"kind":"pause","command":5,"before":"say","number":0,"ticks":70},
     {"at":1,"kind":"pause","command":7,"before":"read-evaluations","number":0,"ticks":45}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-chains-fails-between: two fails-between, events pause:5/say/0/70@1 pause:7/read-evaluations/0/45@1. Taken for this: an evaluation of another model with pass after the record or the answer of deploy, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w8 (T6) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-chains-fails-between: two fails-between, events pause:5/say/0/70@1 pause:7/read-evaluations/0/45@1. Taken for this: an evaluation of another model with pass after the record or the answer of deploy, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: w8 (T6) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

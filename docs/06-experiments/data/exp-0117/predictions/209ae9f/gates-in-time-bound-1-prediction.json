@@ -7,7 +7,7 @@
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "gates-in-time-bound-1.json",
-    "sha256": "555aed93c21cfedd35fa072222a4e8aa622fbedd4f60d0e297774f019daca1b6"
+    "sha256": "1429e3e368499a61af8b753d1fd1cfa6ddd4143c26e3d66b81afb4231c64d939"
   },
   "sweep": {
     "seed_from": 1,

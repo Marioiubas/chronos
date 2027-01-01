@@ -7,7 +7,7 @@
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "rules-promote-over-other-weights-12.json",
-    "sha256": "03a11472dc217d54946a2ba200cd534603fa678817b9d77f3e4bf59f84ab94cc"
+    "sha256": "6d59db47e5a998bb14943cc77ba2ccde57d7ddb556f4f6ad31c85a0001744dde"
   },
   "sweep": {
     "seed_from": 1,

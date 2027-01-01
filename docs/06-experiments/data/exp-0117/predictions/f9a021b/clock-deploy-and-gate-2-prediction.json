@@ -7,7 +7,7 @@
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "clock-deploy-and-gate-2.json",
-    "sha256": "7bf43ce7f7310c476f2e3990e7228fe7cf81ccd8a8fe93f3bf47a682e287351a"
+    "sha256": "3d6ead6d6ba24aaa8890520714e0ad5078a6070e811d1d4232feb8969094066a"
   },
   "sweep": {
     "seed_from": 1,

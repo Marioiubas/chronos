@@ -7,7 +7,7 @@
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "gateway-fails-late-2.json",
-    "sha256": "63c3c12347bebc127c9d4d6b97091cb96243a4ea55c1f698ad4c76d8a2451297"
+    "sha256": "64f9199829b9a2b5aa12ac249479a3aff81d3e279709e7cd07856e96c514452d"
   },
   "sweep": {
     "seed_from": 1,

@@ -7,7 +7,7 @@
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "chains-two-names-6.json",
-    "sha256": "8d7bcae5b4eef478b3e61e28e8827e72424502c82ceff8c967f042296ba8bac1"
+    "sha256": "5f8b5cd60e552b708a40826004b04f441d2cc7aab60882c4e9040965178d6745"
   },
   "sweep": {
     "seed_from": 1,

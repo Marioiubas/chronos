@@ -7,7 +7,7 @@
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "clock-promote-and-rollback-1.json",
-    "sha256": "baf749354219a67e4934899049d9624d9d90a3a6d0632e74f76a326af3dbd579"
+    "sha256": "dca0006338bdfcd21f02e37177a51809774594738509ae6294a69d8682a98a26"
   },
   "sweep": {
     "seed_from": 1,

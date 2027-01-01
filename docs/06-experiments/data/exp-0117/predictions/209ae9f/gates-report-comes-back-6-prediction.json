@@ -7,7 +7,7 @@
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "gates-report-comes-back-6.json",
-    "sha256": "f697ae41055c5c3031ad1f5e26d945818a33c71433ac1242c0e7c584e9f5c16f"
+    "sha256": "976d59bd2cc2f78e36aaf1326c9cdf71d98fe45cbd209100e028405a49758a02"
   },
   "sweep": {
     "seed_from": 1,

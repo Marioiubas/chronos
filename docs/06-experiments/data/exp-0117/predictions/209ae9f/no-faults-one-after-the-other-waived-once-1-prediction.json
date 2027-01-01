@@ -7,7 +7,7 @@
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "no-faults-one-after-the-other-waived-once-1.json",
-    "sha256": "b5207f6b9529c7fc54b1d60084ca81decba1d70098807538166a18e99d62bf75"
+    "sha256": "59713d9223f534e78e57f1f5a6bfd0dd433e046740e0938ada68e6d119c428ae"
   },
   "sweep": {
     "seed_from": 1,

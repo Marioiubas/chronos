@@ -22,5 +22,5 @@
     {"at":95,"kind":"clock","by":-60},
     {"at":5,"kind":"unreadable","until":6}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-gates-in-time-data-move: age-100 data-move, events clock:-60@95 unreadable@5+1. Taken for this: unreadable at append of approve, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-gates-in-time-data-move: age-100 data-move, events clock:-60@95 unreadable@5+1. Taken for this: unreadable at append of approve, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

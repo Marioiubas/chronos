@@ -7,7 +7,7 @@
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "no-faults-gate-report-comes-back-1.json",
-    "sha256": "54394dcf364317960a3a93ca0cb1155ffb3de5bcedcc9adfabb887d15768abd8"
+    "sha256": "92996e70d0004b68195d921c316ca2112464c77370f316eba4be39a9ad8583aa"
   },
   "sweep": {
     "seed_from": 1,

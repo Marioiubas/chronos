@@ -7,7 +7,7 @@
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "clock-request-9.json",
-    "sha256": "91a0b6a4a13b06f4cc32277947962bf3c19a0ad5ea0c1d42c20041ec6f134446"
+    "sha256": "45ecfc6684e18bb3b1267eb967cac6cac63d4c65a39c6ca89272e5fb17ffab0b"
   },
   "sweep": {
     "seed_from": 1,

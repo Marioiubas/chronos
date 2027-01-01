@@ -7,7 +7,7 @@
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "moments-commands-18.json",
-    "sha256": "af40f529ebc7d02c4b8fa950316604d5c28c1cad1b135118a57931f8fb1409f1"
+    "sha256": "dccebd3386941a81339be1827721ac71b552f0cd8e5b4bfb61592a6f94fe1ba1"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:error 2:recorded 3:recorded 4:refused:policy 5:refused:policy 6:refused:not-deployed 7:refused:policy 8:error",
+      "outcome": "1:error 2:recorded 3:recorded 4:refused:policy 5:refused:policy 6:refused:not-deployed 7:refused:policy 8:pass",
       "runs": 10
     }
   ],
@@ -65,10 +65,10 @@
     {
       "id": "w6-unverifiable-never-passes",
       "kind": "invariant",
-      "predicted": "not_exercised",
-      "pass": 0,
+      "predicted": "holds",
+      "pass": 10,
       "fail": 0,
-      "not_exercised": 10
+      "not_exercised": 0
     },
     {
       "id": "w7-newer-result-counts",

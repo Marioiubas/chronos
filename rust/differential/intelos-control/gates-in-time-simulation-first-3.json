@@ -21,5 +21,5 @@
     {"at":129,"kind":"clock","by":3100},
     {"at":51,"kind":"pause","command":6,"before":"check-inputs","number":0,"ticks":65}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-gates-in-time-simulation-first: age-60 simulation-first, events clock:3100@129 pause:6/check-inputs/0/65@51. Taken for this: a simulation with inconclusive during the look of gate, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-gates-in-time-simulation-first: age-60 simulation-first, events clock:3100@129 pause:6/check-inputs/0/65@51. Taken for this: a simulation with inconclusive during the look of gate, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

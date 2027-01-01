@@ -23,5 +23,5 @@
     {"at":1,"kind":"pause","command":9,"before":"open","number":0,"ticks":45},
     {"at":1,"kind":"kill","command":8,"before":"open","number":0}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-gates-bound: no-age bound, events pause:3/append/0/15@1 pause:9/open/0/45@1 kill:8/open/0@1. Taken for this: bound, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w6 (T10) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-gates-bound: no-age bound, events pause:3/append/0/15@1 pause:9/open/0/45@1 kill:8/open/0@1. Taken for this: bound, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: w6 (T10) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

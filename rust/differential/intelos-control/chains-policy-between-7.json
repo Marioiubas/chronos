@@ -23,5 +23,5 @@
     {"at":1,"kind":"pause","command":4,"before":"read-approval","number":0,"ticks":70},
     {"at":1,"kind":"pause","command":5,"before":"read-evaluations","number":0,"ticks":25}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-chains-policy-between: two policy-between, events pause:4/read-approval/0/70@1 pause:5/read-evaluations/0/25@1. Taken for this: deploy looks 3 times and answers refused:policy, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w17 (T6) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-chains-policy-between: two policy-between, events pause:4/read-approval/0/70@1 pause:5/read-evaluations/0/25@1. Taken for this: deploy looks 3 times and answers refused:policy, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: w17 (T6) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

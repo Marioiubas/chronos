@@ -7,7 +7,7 @@
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "limits-age-3.json",
-    "sha256": "7c20acdd905d4c05d23efddbae0c89ca7c144f0481a0c243f31051ed2fb4cbaf"
+    "sha256": "83b4fd27fad30bd7c2f1eac98610e85cc67e24a5f0d1a227aa0c59234287e95e"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:inconclusive 7:refused:evaluation x=a",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:pass 7:refused:evaluation x=a",
       "runs": 10
     }
   ],
@@ -25,9 +25,9 @@
     {
       "id": "w1-good-evaluation-when-recorded",
       "kind": "invariant",
-      "predicted": "fails",
-      "pass": 0,
-      "fail": 10,
+      "predicted": "holds",
+      "pass": 10,
+      "fail": 0,
       "not_exercised": 0
     },
     {

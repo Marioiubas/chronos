@@ -7,7 +7,7 @@
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "limits-age-4.json",
-    "sha256": "a94aec05306cb5b497a3d93719e06eef922c3a88918dba1a9523839bf7723ad9"
+    "sha256": "2eeb127c274ec38d4a636948797b07814f4123a68dd14714d1ea90e03a7af343"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:pass 7:refused:evaluation x=a",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:refused:evaluation 6:inconclusive 7:unchanged x=b",
       "runs": 10
     }
   ],
@@ -175,13 +175,13 @@
     },
     {
       "name": "records",
-      "min": 5,
-      "max": 5
+      "min": 4,
+      "max": 4
     },
     {
       "name": "deployments_recorded",
-      "min": 2,
-      "max": 2
+      "min": 1,
+      "max": 1
     },
     {
       "name": "commands_refused",

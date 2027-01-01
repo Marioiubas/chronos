@@ -25,5 +25,5 @@
     {"at":1,"kind":"pause","command":5,"before":"check-inputs","number":0,"ticks":21},
     {"at":1,"kind":"pause","command":10,"before":"append","number":0,"ticks":9}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-rules-keeps-changing: keeps-changing, events pause:5/check-inputs/0/21@1 pause:10/append/0/9@1. Taken for this: it fails w1 at 209ae9f and no check at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w1 (T5) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-rules-keeps-changing: keeps-changing, events pause:5/check-inputs/0/21@1 pause:10/append/0/9@1. Taken for this: it fails w1 at 209ae9f and no check at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: w1 (T5) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

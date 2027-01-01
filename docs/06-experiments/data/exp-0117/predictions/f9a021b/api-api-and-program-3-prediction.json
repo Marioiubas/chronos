@@ -7,7 +7,7 @@
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "api-api-and-program-3.json",
-    "sha256": "1847567a7b068b8962f33ab121cfb50099d22b9ca3444524a91a38b5e0a3df81"
+    "sha256": "499cbc0e151a6b9f1f49c774645782f287f74c9399d0b44400014b31e96dcc18"
   },
   "sweep": {
     "seed_from": 1,

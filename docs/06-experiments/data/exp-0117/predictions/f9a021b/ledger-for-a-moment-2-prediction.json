@@ -7,7 +7,7 @@
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "ledger-for-a-moment-2.json",
-    "sha256": "0418cec39d87712f40a512ce51973f74e03107c8206da5cdf5b1eedd18c8ab76"
+    "sha256": "0a13c555043ca4e80e8113c56e543569a3fc5b2f213dd1b548dbaa7165e6383c"
   },
   "sweep": {
     "seed_from": 1,

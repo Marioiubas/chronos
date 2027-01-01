@@ -9,7 +9,7 @@ tags: [chronos]
 
 # EXP-0115 — Does the real IntelligenceOS decide as the model says, when its steps cross and its ledger fails? (ADR-0076, W2)
 
-> **Later the same day:** the review of W3 found mistakes in this harness that its 68 scenarios had not shown. `857546f` corrects them, with 76 scenarios and 98 damaged copies ([EXP-0117](EXP-0117-intelligenceos-control-predictions.md)). This record stays as it was for `675ed8e`.
+> **Later the same day:** the review of W3 found mistakes in this harness that its 68 scenarios had not shown. `857546f` and `5d3a7ea` correct them, with 76 scenarios and 98 damaged copies ([EXP-0117](EXP-0117-intelligenceos-control-predictions.md)). This record stays as it was for `675ed8e`.
 
 ## Question
 

@@ -23,5 +23,5 @@
     {"at":1,"kind":"pause","command":7,"before":"append","number":0,"ticks":25},
     {"at":1,"kind":"pause","command":9,"before":"say","number":0,"ticks":45}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-fine-tunes-trained-again: fine-tune trained-again, events pause:7/append/0/25@1 pause:9/say/0/45@1. Taken for this: rollback looks 2 times and answers refused:training, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w2 (T1, T5), w17 (T6) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-fine-tunes-trained-again: fine-tune trained-again, events pause:7/append/0/25@1 pause:9/say/0/45@1. Taken for this: rollback looks 2 times and answers refused:training, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: w2 (T1, T5), w17 (T6) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

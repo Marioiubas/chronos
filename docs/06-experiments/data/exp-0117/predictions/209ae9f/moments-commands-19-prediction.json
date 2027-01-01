@@ -7,7 +7,7 @@
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "moments-commands-19.json",
-    "sha256": "d0d559b810ca61164dd6b8ac8c1119ea40e53a15d66f6ac0085d16935014fe92"
+    "sha256": "819925833ba54b618a64f538771b589ca64b2135a6ba6f99baada93182f00e3d"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:error 2:recorded 3:recorded 4:refused:policy 5:refused:policy 6:refused:not-deployed 7:refused:policy 8:pass",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:recorded 8:pass x=a",
       "runs": 10
     }
   ],
@@ -25,10 +25,10 @@
     {
       "id": "w1-good-evaluation-when-recorded",
       "kind": "invariant",
-      "predicted": "not_exercised",
-      "pass": 0,
+      "predicted": "holds",
+      "pass": 10,
       "fail": 0,
-      "not_exercised": 10
+      "not_exercised": 0
     },
     {
       "id": "w2-every-way-has-the-same-rules",
@@ -41,10 +41,10 @@
     {
       "id": "w3-approved-policy",
       "kind": "invariant",
-      "predicted": "not_exercised",
-      "pass": 0,
+      "predicted": "holds",
+      "pass": 10,
       "fail": 0,
-      "not_exercised": 10
+      "not_exercised": 0
     },
     {
       "id": "w4-current-evidence-for-a-request",
@@ -81,18 +81,18 @@
     {
       "id": "w8-names-what-it-replaced",
       "kind": "hypothesis",
-      "predicted": "not_exercised",
-      "pass": 0,
+      "predicted": "holds",
+      "pass": 10,
       "fail": 0,
-      "not_exercised": 10
+      "not_exercised": 0
     },
     {
       "id": "w9-simulation-stays-apart",
       "kind": "invariant",
-      "predicted": "not_exercised",
-      "pass": 0,
+      "predicted": "holds",
+      "pass": 10,
       "fail": 0,
-      "not_exercised": 10
+      "not_exercised": 0
     },
     {
       "id": "w10-recorded-stays-recorded",
@@ -137,26 +137,26 @@
     {
       "id": "w15-a-part-is-not-enough",
       "kind": "invariant",
-      "predicted": "not_exercised",
-      "pass": 0,
+      "predicted": "holds",
+      "pass": 10,
       "fail": 0,
-      "not_exercised": 10
+      "not_exercised": 0
     },
     {
       "id": "w16-compared-with-what-runs",
       "kind": "hypothesis",
-      "predicted": "not_exercised",
-      "pass": 0,
+      "predicted": "holds",
+      "pass": 10,
       "fail": 0,
-      "not_exercised": 10
+      "not_exercised": 0
     },
     {
       "id": "w17-undoes-the-one-it-names",
       "kind": "hypothesis",
-      "predicted": "not_exercised",
-      "pass": 0,
+      "predicted": "holds",
+      "pass": 10,
       "fail": 0,
-      "not_exercised": 10
+      "not_exercised": 0
     },
     {
       "id": "w18-undoes-what-was-seen",
@@ -175,18 +175,18 @@
     },
     {
       "name": "records",
-      "min": 2,
-      "max": 2
+      "min": 7,
+      "max": 7
     },
     {
       "name": "deployments_recorded",
-      "min": 0,
-      "max": 0
+      "min": 4,
+      "max": 4
     },
     {
       "name": "commands_refused",
-      "min": 4,
-      "max": 4
+      "min": 0,
+      "max": 0
     },
     {
       "name": "decisions_made_again",

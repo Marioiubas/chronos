@@ -7,7 +7,7 @@
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "three-promote-fail-deploy-4.json",
-    "sha256": "92e01c550e784180cc77b23d7c2745e28cf5ff75600a16eddb1fe68c0ba78f3d"
+    "sha256": "405317ffbfc9b47535853089371d67e3843f718ada3b5da62d08b26b05a0a8cb"
   },
   "sweep": {
     "seed_from": 1,

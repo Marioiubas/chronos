@@ -22,5 +22,5 @@
     {"at":221,"node":"n1","rollback":{"saw":11,"names":true}}
   ],
   "faults": [],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-no-faults: three one-after-the-other-fails-and-passes, events none. Taken for this: w16 is not_exercised at 209ae9f and pass at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w2 (T1), w17 (T6) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-no-faults: three one-after-the-other-fails-and-passes, events none. Taken for this: w16 is not_exercised at 209ae9f and pass at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: w2 (T1), w17 (T6) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

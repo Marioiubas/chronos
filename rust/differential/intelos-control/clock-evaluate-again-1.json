@@ -19,5 +19,5 @@
     {"at":90,"kind":"clock","by":305},
     {"at":26,"kind":"pause","command":3,"before":"read-evaluations","number":0,"ticks":40}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-clock-evaluate-again: age-100 evaluate-again, events clock:305@90 pause:3/read-evaluations/0/40@26. Taken for this: w1 is pass at 209ae9f and not_exercised at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-clock-evaluate-again: age-100 evaluate-again, events clock:305@90 pause:3/read-evaluations/0/40@26. Taken for this: w1 is pass at 209ae9f and not_exercised at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

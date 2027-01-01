@@ -18,8 +18,8 @@
     {"at":141,"node":"n1","gate":{}}
   ],
   "faults": [
-    {"at":50,"kind":"unreadable","until":52},
-    {"at":4,"kind":"unreadable","until":8}
+    {"at":117,"kind":"unreadable","until":118},
+    {"at":69,"kind":"unreadable","until":71}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-moments-commands: commands, events unreadable@50+2 unreadable@4+4. Taken for this: unreadable at read-approval of approve, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-moments-commands: commands, events unreadable@117+1 unreadable@69+2. Taken for this: unreadable at append of deploy, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

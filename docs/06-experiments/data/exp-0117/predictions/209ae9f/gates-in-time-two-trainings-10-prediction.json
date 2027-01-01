@@ -7,7 +7,7 @@
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "gates-in-time-two-trainings-10.json",
-    "sha256": "4e77f543f0de0c17b116c27d3928b7da90c346d691e5c2474014574845fb0e61"
+    "sha256": "1913f58de6d48919ad597662090b9b86023925bdabb62333741b767da828fa99"
   },
   "sweep": {
     "seed_from": 1,

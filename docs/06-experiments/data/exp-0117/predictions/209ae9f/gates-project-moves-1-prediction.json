@@ -7,7 +7,7 @@
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "gates-project-moves-1.json",
-    "sha256": "bdd6c8bc883160d7f7914415d59623ee79ead3c44b7ccca08de96a54f02a17eb"
+    "sha256": "180bd81aecfab5c088d7e4d9d249609d9bc9aa59deea14fdaa6088ce884f3e94"
   },
   "sweep": {
     "seed_from": 1,

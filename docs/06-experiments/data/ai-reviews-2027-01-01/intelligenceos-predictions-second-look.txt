@@ -1,0 +1,146 @@
+This second review was written by an AI agent. No person reviewed the predictions, the scenarios, the harness or this report.
+
+Subject: Chronos 015af84 (against c328dfb), 617 scenarios, 1,204 predictions; harness fault-schedule 857546f (against 675ed8e);
+builds fin3-209ae9f and fin3-f9a021b. None of the 617 was run by me.
+
+VERDICT
+I expect all 1,204 predictions to come out, and none to be inconclusive. I found no reason to change a model or a prediction.
+Four things should be put right before the first run, none of them in the model:
+  A. moments-commands-9 is not untried: the harness's own self-check has already made that run on the real program (finding 1).
+  B. The campaign files do not say that the self-check ran, about 6,700 runs at each commit (finding 1).
+  C. The self-check was weakened: it now passes over a broken driver without a complaint (finding 2).
+  D. Wrong or misleading causes in 11 descriptions, and one false sentence about w9 (findings 4 and 5).
+
+Words: MEASURED = I ran it on the real program. READ = from source. COMPUTED = from my second model (model3.py), whose runs are judged
+by the harness's own checks.py. My model is no fully independent witness any more: I corrected it with real runs during the first
+review, and the corrections of Chronos come from that same review.
+
+QUESTION 1. WHICH PREDICTIONS WILL NOT COME OUT
+None that I can name.
+  COMPUTED: outcome, all 18 checks and all measurements of the 1,204 predictions are the same in my model: 0 differences. The same model
+    agrees with all 998 recorded neighbour runs in outcome, failing checks and number of records.
+  My model does not contain the witness, so it cannot say "inconclusive". For that I listed the situations of each scenario: which step of
+    which command meets which state of the ledger, and which fault strikes at which place. 39 situations at 209ae9f and 43 at f9a021b, in 26
+    and 28 scenarios, were in no run with the corrected harness that I know of (training, approvals and starts of the gateway on a failing
+    ledger; programs held into or out of a failure; several API requests killed at once).
+  MEASURED: I made 70 small scenarios of my own that contain all of these situations. 70 x 2 commits x 6 runs = 840 runs: none
+    inconclusive, all as my model and as Chronos say.
+  MEASURED: 120 of the 239 scenarios that had been inconclusive with the older harness, again: 240 runs, none inconclusive, all as both say.
+  MEASURED: 85 new draws from the campaign's spaces, at most one for each: 330 runs, none inconclusive, all as both models say. (Two of
+    them have no Chronos prediction at 209ae9f, see 3c. My model is right there.)
+  What is left is chance: 12,040 runs, and one timeout makes a campaign incomplete. I saw none in about 1,650 runs.
+
+QUESTION 5 FIRST, BECAUSE IT MATTERS MOST: THE CHOICE
+1. moments-commands-9 does the same as runs that were already made. The harness's self-check (`harness.py check`) runs every scenario of
+   the harness again with one more fault at each place, and with each fault misplaced. Eight of these variants of
+   unreadable-at-the-approval have the same mark as moments-commands-9, by the campaign's own `does`. Examples: that scenario with command 6
+   held for 7 ticks before read-config, before read-approval or before check-inputs; or its first fault made "unwritable".
+   COMPUTED: the marks, of all 7,201 variants that I could build for the 76 scenarios. It is the only one of the 617 that is hit.
+   READ: the self-check really ran with that scenario, at both commits. The logs fix/chk-209ae9f.txt and fix/chk-f9a021b.txt count 390 and 395
+   records; that is exactly the sum over all 76 scenarios. The README and the workflow of the harness also run it over all of them.
+   So "before any run of these scenarios on the real program" (both campaign files) is not true for this one, in the sense in which
+   the campaign uses "tried". And `written.note` lists what the harness had run (76, about 1,500, about 1,900, 516) without the self-check,
+   which is larger than all of these together: 6,668 runs at f9a021b in that log alone. "Not among the 6446 ... that were kept" stays
+   true to the letter.
+   To do: take moments-commands-9 out or say it of it; put the marks of the self-check's variants into tried-before.txt; name the
+   self-check in `written`. If the harness gets new scenarios or the self-check runs again in CI before the campaign, compare again.
+   (scv.py makes the variants; the test in scvtail.rs compares them.)
+   1b. Three more are hardly new. For the group limits-* a scenario counts as new if the clock is set at another place in the order of
+   the steps. Without the clock 7 of these 20 have the mark of an earlier run (limits-age-1 to -4, limits-clock-skew-2, -3, -6). For four of
+   them the ages that the program sees are others, which is what they are for. For three they are the same at every look:
+   limits-age-2 = wd-limits-age-6, limits-age-4 = wd-limits-age-7, limits-clock-skew-6 = wd-limits-clock-skew-9 (COMPUTED). The looser
+   rule is in a comment of the test, and in no description.
+   1c. Otherwise the choice is sound. With names of models and of deployments replaced: 616 different runs of 617. The one pair,
+   limits-age-1 and -3, differs in where the clock is set. None equals one of the 698 older ones whose text is kept, or of my earlier ones, except
+   those in 1b. Every fault of every scenario strikes at each commit that has a prediction (COMPUTED).
+
+QUESTION 2. THE HARNESS
+2. selfcheck.py, UNNAMED: this weakens the self-check. The README's limit is for a moment when the evidence is due for a refresh or the
+   ledger cannot be read. The code does not look whether it is such a moment. It excuses these two texts at every write-decision and
+   write-outcome.
+   MEASURED: I broke a copy of the driver, so that it always says "the gateway does not explain its choice", and ran the self-check with a
+   scenario of mine in which the evidence is fresh and readable. New self-check: "0 missed". The old one: 6 missed. Unbroken: 0 missed,
+   54 places confirmed. The lines are printed ("cannot be put"), but the exit status is 0.
+   It hides nothing in the campaign: such a run is inconclusive there and stays visible. To do: excuse it only if the log shows an
+   unreadable ledger at that tick, or evidence that is due.
+3. The other changes are right, and I found no other weakening.
+   a) points.c (SQLite's memory is dropped after the wait, not before). MEASURED: with the old points.c and the new witness 7 of 36 of my
+      scenarios are inconclusive, "could read the ledger in spite of the fault". So the error was real, and the new witness still sees it.
+   b) witness.py. I judged 549 of my logs with the old and with the new files. The only complaints that went away are "failed to read (write)
+      ..., and no fault was there" at ticks at which the fault was there: 177 and 6. No other complaint appeared or went away.
+   c) checks.py, same logs: the outcome changes only where the old file did not know the message of an unreadable ledger (26). w4 and w6
+      change from fail to pass only in the scenario with the name "auto" (right, the program does not look it up). w12 changes
+      once, from pass to not exercised: the read failed at a record, not at a refresh (right). No other check changed.
+      A remark: "refused: ... disk I/O error" is now an outcome, `ledger`, also in a run without a fault that explains it. No check asks.
+      It would still show, as a difference from the prediction.
+   d) workspace.py. READ: the ranking of the evaluations comes from the commands alone. No fault, and no place of one, is used in the
+      stand-in, the workspace or the ranking. That a model is better is decided before the run, also if the promotion is never reached.
+   e) The refusal of two models that are both called better is in the harness, in the model's search and in the limitations. All 89 spaces
+      still have a scenario.
+   f) Not new: at 209ae9f the harness refuses a fault before read-newest, but takes one before write-decision, which cannot strike
+      there. Measured in two draws of mine: the fault did not strike, and only a count says so. The campaign is right to leave
+      gateway-started-again-1 out at 209ae9f. Who runs the whole folder there would run it without notice.
+   g) known.json, the digests: points.so is the committed points.c; both programs and both source archives have the digests in the campaign
+      files; the harness revision is right.
+
+QUESTION 3. WHAT w6 AND w9 CAN SHOW
+COMPUTED, by breaking the program in my model and asking which of the 617 notice. The counts are for f9a021b.
+   w6 notices, by failing itself: evidence never too old 70 scenarios; evidence from the future 17; other data 17; a project that moved 10;
+     a commit that nobody can check 6; a wrong binding 2; an inconclusive result that counts as good 38; a false claim that counts 14 or 15.
+   w6 is predicted to fail in 26 at 209ae9f (T7 and T10), and in none at f9a021b. It is a good check.
+   Thin: a wrong binding rests on 2 scenarios. Bindings and projects are judged for gates only, never for a deployment or a request.
+   Blind, and the limitations say both: time without max_age (470 of the 617 never set one), and a repository that is missing.
+   Also blind: evidence exactly as old as max_age. The program calls it stale, the check does not mind either way.
+   w9 for gates is good: 28 scenarios fail it if a valid simulation spoils a gate, 32 in all if simulations count as other evidence.
+   w9 for deployments and requests can fail now, which is an advance: in 4 scenarios for a deployment, and in exactly one for a request
+     (gateway-simulation-that-is-none-1). At 209ae9f it is 2 in all.
+   w9 "holds" in 519 at f9a021b, and in 463 of these there is no simulation in the ledger. Those say nothing.
+   No failure of w9 is predicted anywhere, so the campaign can show only that it holds, not that the real program could fail it.
+
+QUESTION 4. CAUSES, SENTENCES, COUNTS
+4. Causes. I put each repair alone into the older program in my model and looked whether the failure goes away. For T1, T2, T4, T5, T6, T8, T9
+   and T10, and for T3 at w5 and w14, each failure goes with the repair named, or with the two together where two are named. Not true are:
+   a) w1 "(T7)" at 209ae9f in clock-deploy-and-gate-5, clock-promote-and-rollback-3, -17, -18 and limits-clock-skew-5. The clock is set back
+      between the look and the record. That is the gap. T7 mends none of them (in the first it mends one of two deployments). Their own
+      descriptions say "w1 (gap) at f9a021b", where T7 is repaired. MEASURED with a scenario of mine: w1 fails at both commits.
+      `known` takes the words "from the future" for T7 without asking whether the evaluation was so at the look. (w6 (T7) in these five is right.)
+   b) w13 "(T3)" at 209ae9f in all six: ledger-fails-and-passes-1, -3, ledger-then-it-fails-1, -2, -3, moments-denied-6. T3's repair does
+      not change it; the same scenarios say "w13 (documented) at f9a021b". MEASURED with a scenario of mine: w13 fails at both. As "the earlier
+      trial that showed the same" it is true to the letter, for EXP-0114 lists w13 under T3. As a cause it is not.
+   c) Easily misread: w1 "(gap) at 209ae9f; none at f9a021b" in 8 scenarios. In 6 of them nothing was repaired. The newer program has one step
+      more, so the same tick falls before its look. Only clock-deploy-and-gate-12 and three-data-deploy-gate-1 decide again. One
+      sentence in the limitations would do: a fault at a tick meets another step at each commit.
+   d) rules-promote-over-other-weights-1 and rules-simulation-that-is-none-1 say "each with the earlier trial that showed the same on the real
+      program: w1 (T5, in a form not seen on the real program)". The two halves contradict each other. T5 is the right cause.
+5. Sentences. False: "w9 judges a gate without requirements only if each simulation in it is valid". READ in checks.py: that holds for a gate
+   that does not pass. One that passes is judged with every kind of simulation, and fails if there is nothing else. COMPUTED: if false claims are
+   no error, w9 fails for gates in 3 scenarios.
+   False by omission: `written.note` (finding 1).
+   I tried to refute the others and could not: 30 left out at 209ae9f; 761 of 1,255 faults matter; 597 with faults, 82 in which all together
+   change nothing; 64 with a simulation, 6 with such an evaluation; w12 judged in 2 at f9a021b (ledger-requests-1, moments-denied-1); w4, w10, w11
+   fail nowhere; only w1, w13, w18 fail at f9a021b (24, 6, 16); no gate asks for NeuralSurgeon; 516 and 998; the order of API
+   requests; max_age and what the three documents say. All counts were made again with my own code.
+   Worth adding: 22 of the damaged checks in damages.csv are noticed by no new scenario at either commit (among them both of w10, two of three of
+   w11, all three of w4, five of w9). That follows from "predicted to fail in no scenario", but a reader will not see it.
+   The campaign's 8 tests pass in my copy of 015af84.
+
+WHAT I RAN ON THE REAL PROGRAM (all in this folder, all compared with the 617 by `marks` before they ran; no match)
+   ownA/            70 scenarios sr-*             12 runs each (6 at each commit), and 36 of them twice more at f9a021b with older parts of the harness
+   ownN/            85 draws from the spaces sr2-* 2 runs at each commit that takes them
+   ownD/             2 scenarios sr-*             2 runs at each commit
+   ownC/             1 scenario                   the self-check three times; its variants are in ownC_selfcheck/ (58 files, as my model makes them)
+   reA/            120 scenarios of the first review, already in tried-before.txt, once at each commit
+   Together about 1,650 runs, of about 215 schedules that are new. That is more runs than "a few hundred"; most are repetitions, and 85 come
+   from the campaign's spaces. Add ownA, ownN, ownD, ownC and ownC_selfcheck to what was tried.
+
+WHAT I COULD NOT CHECK
+   - Whether any of the 617 really comes out: I did not run them, by rule.
+   - Anything that both models have wrong in the same way and that no run has shown.
+   - The random runs of EXP-0116 that were not kept, and the variants that earlier states of the self-check ran on other scenario files.
+   - The list of variants is from my model. The real self-check takes its places from real logs, and may have run a few others.
+   - The 98 damaged copies of the real source, the 89 searches themselves, and the workflow on GitHub.
+   - Load: I did not try 12,040 runs in one go.
+
+SCRIPTS: model3.py, judge3.py (model and judge), v4.py (predictions, neighbours), v5.py (real runs), cover.py (situations), c1.py (causes),
+counts.py, dup.py, ages.py (equal runs), scv.py (self-check variants), mut3.py (w6, w9), jud.py (old and new checks on the same logs).
+Nothing outside this folder was changed. build and copies of the harness were deleted.

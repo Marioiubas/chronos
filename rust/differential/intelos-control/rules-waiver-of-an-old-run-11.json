@@ -24,5 +24,5 @@
     {"at":1,"kind":"kill","command":8,"before":"append","number":0},
     {"at":1,"kind":"pause","command":10,"before":"append","number":0,"ticks":10}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-rules-waiver-of-an-old-run: no-age waiver-of-an-old-run, events kill:8/append/0@1 pause:10/append/0/10@1. Taken for this: killed before append of rollback, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w2 (T1), w17 (T6) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-rules-waiver-of-an-old-run: no-age waiver-of-an-old-run, events kill:8/append/0@1 pause:10/append/0/10@1. Taken for this: killed before append of rollback, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: w2 (T1), w17 (T6) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

@@ -23,5 +23,5 @@
     {"at":1,"kind":"pause","command":8,"before":"read-approval","number":0,"ticks":45},
     {"at":1,"kind":"pause","command":9,"before":"read-newest","number":0,"ticks":25}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-chains-two-names: two two-names, events pause:8/read-approval/0/45@1 pause:9/read-newest/0/25@1. Taken for this: rollback looks 3 times and answers recorded, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w18 (documented) at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-chains-two-names: two two-names, events pause:8/read-approval/0/45@1 pause:9/read-newest/0/25@1. Taken for this: rollback looks 3 times and answers recorded, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: w18 (documented) at f9a021b. Known is only that, and not that the other checks hold here."
 }

@@ -7,7 +7,7 @@
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "chains-from-the-api-8.json",
-    "sha256": "e3bbdf90d63df6dbd4dc5e8257785e6517ab85aca319bba3b769ab6e81aa3600"
+    "sha256": "481966bf638a02a8a5ee21b8309f4bf348e4be042748765025fae2cbcf87098f"
   },
   "sweep": {
     "seed_from": 1,

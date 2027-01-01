@@ -28,5 +28,5 @@
     {"at":152,"kind":"unwritable","until":262},
     {"at":384,"kind":"unwritable","until":494}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-ledger-gate-and-rollback: gate-and-rollback, events unwritable@152+110 unwritable@384+110. Taken for this: unwritable at open of rollback, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w5 (T3), w14 (T3) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-ledger-gate-and-rollback: gate-and-rollback, events unwritable@152+110 unwritable@384+110. Taken for this: unwritable at open of rollback, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: w5 (T3), w14 (T3) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

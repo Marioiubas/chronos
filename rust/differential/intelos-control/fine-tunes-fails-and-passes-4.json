@@ -25,5 +25,5 @@
     {"at":1,"kind":"pause","command":4,"before":"append","number":0,"ticks":70},
     {"at":1,"kind":"pause","command":5,"before":"read-approval","number":0,"ticks":70}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-fine-tunes-fails-and-passes: fine-tune fails-and-passes, events pause:4/append/0/70@1 pause:5/read-approval/0/70@1. Taken for this: promote looks 2 times and answers unchanged, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w17 (T6) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-fine-tunes-fails-and-passes: fine-tune fails-and-passes, events pause:4/append/0/70@1 pause:5/read-approval/0/70@1. Taken for this: promote looks 2 times and answers unchanged, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: w17 (T6) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

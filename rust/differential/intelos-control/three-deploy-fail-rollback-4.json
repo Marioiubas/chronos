@@ -21,5 +21,5 @@
     {"at":1,"kind":"pause","command":6,"before":"say","number":0,"ticks":60},
     {"at":1,"kind":"pause","command":8,"before":"read-history","number":0,"ticks":25}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-three-deploy-fail-rollback: deploy-fail-rollback, events pause:6/say/0/60@1 pause:8/read-history/0/25@1. Taken for this: it fails w1 w17 at 209ae9f and no check at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w1 (T5), w17 (T6) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-three-deploy-fail-rollback: deploy-fail-rollback, events pause:6/say/0/60@1 pause:8/read-history/0/25@1. Taken for this: it fails w1 w17 at 209ae9f and no check at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: w1 (T5), w17 (T6) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

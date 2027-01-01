@@ -22,5 +22,5 @@
     {"at":176,"kind":"pause","command":8,"before":"look","number":0,"ticks":29},
     {"at":186,"kind":"unreadable","until":326}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-limits-of-the-gateway: gateway, events pause:7/look/0/8@186 pause:8/look/0/29@176 unreadable@186+140. Taken for this: a request on evidence of 51 ticks, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w5 (T2 or T3, T3), w12 (T2), w14 (T2 or T3, T3) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-limits-of-the-gateway: gateway, events pause:7/look/0/8@186 pause:8/look/0/29@176 unreadable@186+140. Taken for this: a request on evidence of 51 ticks, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: w5 (T2 or T3, T3), w12 (T2), w14 (T2 or T3, T3) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

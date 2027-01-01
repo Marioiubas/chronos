@@ -22,5 +22,5 @@
     {"at":310,"node":"n1","ask":{"model":"x"}}
   ],
   "faults": [],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-no-faults: three-age-150 gateway-part-of-a-tool, events none. Taken for this: gateway-part-of-a-tool, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w15 (T8) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-no-faults: three-age-150 gateway-part-of-a-tool, events none. Taken for this: gateway-part-of-a-tool, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: w15 (T8) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

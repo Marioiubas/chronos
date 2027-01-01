@@ -7,7 +7,7 @@
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "rules-waiver-for-nothing-5.json",
-    "sha256": "0d91183920aaef7f07560484fdb904d86ea2fc7b450324a1f4509f8909966d8b"
+    "sha256": "159d12b36ffcae990188075562a7dbbc2d80bff833fabe38ed925a74aafb3c65"
   },
   "sweep": {
     "seed_from": 1,

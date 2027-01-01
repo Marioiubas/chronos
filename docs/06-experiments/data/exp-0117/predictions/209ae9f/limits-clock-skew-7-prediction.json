@@ -1,13 +1,13 @@
 {
   "schema": "chronos-prediction/1",
   "evidence_class": "simulated result",
-  "name": "moments-commands-26",
-  "model": "intelos-control-f9a021b+m3",
-  "model_source": "intelligenceos@f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498 (default branch, not tagged)",
-  "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
+  "name": "limits-clock-skew-7",
+  "model": "intelos-control-209ae9f+m3",
+  "model_source": "intelligenceos@209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0 (default branch, not tagged)",
+  "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
-    "file": "moments-commands-26.json",
-    "sha256": "ff3a5caa6b8ee46c8061993729057d6ffc958b34889094573c78473de18a0087"
+    "file": "limits-clock-skew-7.json",
+    "sha256": "964b03158480d77e63b827c2fb0dd55b1ea16e235fa37646c8f5de00b034418e"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:error 4:refused:evaluation 5:recorded 6:refused:nothing-earlier 7:unchanged 8:pass x=a",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:pass 7:refused:incumbent x=a",
       "runs": 10
     }
   ],
@@ -72,7 +72,7 @@
     },
     {
       "id": "w7-newer-result-counts",
-      "kind": "invariant",
+      "kind": "hypothesis",
       "predicted": "not_exercised",
       "pass": 0,
       "fail": 0,
@@ -80,7 +80,7 @@
     },
     {
       "id": "w8-names-what-it-replaced",
-      "kind": "invariant",
+      "kind": "hypothesis",
       "predicted": "holds",
       "pass": 10,
       "fail": 0,
@@ -112,7 +112,7 @@
     },
     {
       "id": "w12-no-request-on-lost-evidence",
-      "kind": "invariant",
+      "kind": "hypothesis",
       "predicted": "not_exercised",
       "pass": 0,
       "fail": 0,
@@ -120,7 +120,7 @@
     },
     {
       "id": "w13-refused-is-recorded",
-      "kind": "hypothesis",
+      "kind": "invariant",
       "predicted": "not_exercised",
       "pass": 0,
       "fail": 0,
@@ -144,7 +144,7 @@
     },
     {
       "id": "w16-compared-with-what-runs",
-      "kind": "invariant",
+      "kind": "hypothesis",
       "predicted": "not_exercised",
       "pass": 0,
       "fail": 0,
@@ -152,7 +152,7 @@
     },
     {
       "id": "w17-undoes-the-one-it-names",
-      "kind": "invariant",
+      "kind": "hypothesis",
       "predicted": "not_exercised",
       "pass": 0,
       "fail": 0,
@@ -175,18 +175,18 @@
     },
     {
       "name": "records",
-      "min": 3,
-      "max": 3
+      "min": 5,
+      "max": 5
     },
     {
       "name": "deployments_recorded",
-      "min": 1,
-      "max": 1
+      "min": 2,
+      "max": 2
     },
     {
       "name": "commands_refused",
-      "min": 2,
-      "max": 2
+      "min": 1,
+      "max": 1
     },
     {
       "name": "decisions_made_again",

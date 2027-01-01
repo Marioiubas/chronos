@@ -7,7 +7,7 @@
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "fine-tunes-fails-and-passes-5.json",
-    "sha256": "858d353b6fa008270ed27eb6bc41b3bc03670e58a22defdfd0a33892aca69fad"
+    "sha256": "e63feaa7cf2b61b4b5f73b2564f338db92a737047126326cdfdd0bde91d5b1c4"
   },
   "sweep": {
     "seed_from": 1,

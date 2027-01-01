@@ -20,5 +20,5 @@
     {"at":197,"kind":"unwritable","until":198},
     {"at":69,"kind":"unwritable","until":73}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-moments-starts: starts, events unwritable@197+1 unwritable@69+4. Taken for this: w14 is fail at 209ae9f and not_exercised at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w5 (T3), w14 (T3) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-moments-starts: starts, events unwritable@197+1 unwritable@69+4. Taken for this: w14 is fail at 209ae9f and not_exercised at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: w5 (T3), w14 (T3) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

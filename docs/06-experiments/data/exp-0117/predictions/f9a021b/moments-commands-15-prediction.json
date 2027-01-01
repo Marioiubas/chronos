@@ -7,7 +7,7 @@
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "moments-commands-15.json",
-    "sha256": "0ca40edd579b590f61cead4545ca50cf6f7ef56e2f58049e799cb03c3faaedac"
+    "sha256": "ca2815301e9c1948abfbab8e98464719a5fb61ed7208fc22b0818dc2eb29a87f"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:error 7:unchanged 8:pass x=a",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:recorded 7:recorded 8:error x=a",
       "runs": 10
     }
   ],
@@ -145,18 +145,18 @@
     {
       "id": "w16-compared-with-what-runs",
       "kind": "invariant",
-      "predicted": "not_exercised",
-      "pass": 0,
+      "predicted": "holds",
+      "pass": 10,
       "fail": 0,
-      "not_exercised": 10
+      "not_exercised": 0
     },
     {
       "id": "w17-undoes-the-one-it-names",
       "kind": "invariant",
-      "predicted": "not_exercised",
-      "pass": 0,
+      "predicted": "holds",
+      "pass": 10,
       "fail": 0,
-      "not_exercised": 10
+      "not_exercised": 0
     },
     {
       "id": "w18-undoes-what-was-seen",
@@ -175,13 +175,13 @@
     },
     {
       "name": "records",
-      "min": 5,
-      "max": 5
+      "min": 7,
+      "max": 7
     },
     {
       "name": "deployments_recorded",
-      "min": 2,
-      "max": 2
+      "min": 4,
+      "max": 4
     },
     {
       "name": "commands_refused",

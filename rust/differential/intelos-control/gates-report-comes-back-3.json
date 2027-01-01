@@ -23,5 +23,5 @@
     {"at":1,"kind":"pause","command":4,"before":"append","number":0,"ticks":45},
     {"at":1,"kind":"pause","command":7,"before":"check-inputs","number":0,"ticks":45}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-gates-report-comes-back: no-age report-comes-back, events pause:3/read-evaluations/0/25@1 pause:4/append/0/45@1 pause:7/check-inputs/0/45@1. Taken for this: a gate on one subject says fail; others: inconclusive, simulations: none, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w7 (T4) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-gates-report-comes-back: no-age report-comes-back, events pause:3/read-evaluations/0/25@1 pause:4/append/0/45@1 pause:7/check-inputs/0/45@1. Taken for this: a gate on one subject says fail; others: inconclusive, simulations: none, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: w7 (T4) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

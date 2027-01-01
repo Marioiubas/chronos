@@ -24,5 +24,5 @@
     {"at":81,"kind":"pause","command":11,"before":"look","number":0,"ticks":30},
     {"at":41,"kind":"kill","command":9,"before":"append","number":0}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-gateway-policy: no-age policy, events pause:11/look/0/30@81 kill:9/append/0@41. Taken for this: killed before append of approve, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-gateway-policy: no-age policy, events pause:11/look/0/30@81 kill:9/append/0@41. Taken for this: killed before append of approve, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

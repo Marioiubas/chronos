@@ -7,7 +7,7 @@
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "gates-one-report-for-two-commits-3.json",
-    "sha256": "6809d021b833e443707a621b3e50ff455a8a1874e93db15d0f13cec34b2cd255"
+    "sha256": "8a4294478857759d31b84cb42f7ebeffb3ab81e3a3c6a89201c698f9a5679998"
   },
   "sweep": {
     "seed_from": 1,

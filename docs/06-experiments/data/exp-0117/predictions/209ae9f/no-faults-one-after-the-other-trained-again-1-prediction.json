@@ -7,7 +7,7 @@
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "no-faults-one-after-the-other-trained-again-1.json",
-    "sha256": "b4522beb5c003216d5ac7264126ae1430a81fda27ea46c72c431643493f877f9"
+    "sha256": "47690751f464de73043682781ead7452e1e56abf14b9b689fe4d776c676fb555"
   },
   "sweep": {
     "seed_from": 1,

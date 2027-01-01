@@ -7,7 +7,7 @@
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "moments-commands-22.json",
-    "sha256": "f1368e6a11575f32e6bcbd28361c4fe9769d69d16bd72869875ebfb1c06380e0"
+    "sha256": "c48942a6dd2e3266be44671052ddea19f6c5b57c20fe02ac184214ee66daac86"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:error 5:error 6:refused:not-deployed 7:refused:not-deployed 8:pass",
+      "outcome": "1:error 2:recorded 3:recorded 4:refused:ledger 5:refused:policy 6:refused:not-deployed 7:refused:policy 8:pass",
       "runs": 10
     }
   ],
@@ -175,8 +175,8 @@
     },
     {
       "name": "records",
-      "min": 3,
-      "max": 3
+      "min": 2,
+      "max": 2
     },
     {
       "name": "deployments_recorded",
@@ -185,8 +185,8 @@
     },
     {
       "name": "commands_refused",
-      "min": 2,
-      "max": 2
+      "min": 4,
+      "max": 4
     },
     {
       "name": "decisions_made_again",

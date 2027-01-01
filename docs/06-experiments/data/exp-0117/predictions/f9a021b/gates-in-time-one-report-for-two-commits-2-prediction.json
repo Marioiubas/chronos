@@ -7,7 +7,7 @@
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "gates-in-time-one-report-for-two-commits-2.json",
-    "sha256": "ae2cfe7ab394286941d24e1f3badf2803eebe1fdc55c447680eec06ec4bce278"
+    "sha256": "09e3def9197890a5bc1f5df33c503026a5d80deff87f95d227ea3ecbf5508254"
   },
   "sweep": {
     "seed_from": 1,

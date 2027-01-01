@@ -27,5 +27,5 @@
     {"at":104,"kind":"unwritable","until":124},
     {"at":168,"kind":"unwritable","until":428}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-ledger-then-another-is-deployed: then-another-is-deployed, events unwritable@104+20 unwritable@168+260. Taken for this: deploy answers recorded after the ledger failed, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w5 (T3), w14 (T3) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-ledger-then-another-is-deployed: then-another-is-deployed, events unwritable@104+20 unwritable@168+260. Taken for this: deploy answers recorded after the ledger failed, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: w5 (T3), w14 (T3) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

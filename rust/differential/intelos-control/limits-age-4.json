@@ -17,7 +17,7 @@
     {"at":121,"node":"n1","promote":{"model":"b","better":true}}
   ],
   "faults": [
-    {"at":94,"kind":"clock","by":16}
+    {"at":70,"kind":"clock","by":36}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-limits-age: age-100 age, events clock:16@94. Taken for this: an evaluation is as old as it may be, and 1 ticks more, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-limits-age: age-100 age, events clock:36@70. Taken for this: an evaluation is as old as it may be, and 1 ticks more, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

@@ -7,7 +7,7 @@
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "three-pass-fail-deploy-3.json",
-    "sha256": "ca826a9ea42a349cf8d958892d18bb783f767189a3aee083ab5c6ccf7d5944b4"
+    "sha256": "0bd59739f3a3be34d67104c8661dc43fb4d2557851fa41d4fa13f0b18e8d8d1f"
   },
   "sweep": {
     "seed_from": 1,

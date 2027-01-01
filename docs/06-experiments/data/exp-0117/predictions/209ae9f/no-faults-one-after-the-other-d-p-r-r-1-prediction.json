@@ -7,7 +7,7 @@
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "no-faults-one-after-the-other-d-p-r-r-1.json",
-    "sha256": "9e24b3cd4d514b52f67b8087d0cc93f5851e96b0acfcc88bf8c23b2d980749e5"
+    "sha256": "b13bcb01e114147ef136dcd4d88f17c1df407acbb9f5cd47509446b72db08bba"
   },
   "sweep": {
     "seed_from": 1,

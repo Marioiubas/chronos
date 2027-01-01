@@ -19,5 +19,5 @@
     {"at":95,"node":"n1","gate":{}}
   ],
   "faults": [],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-no-faults: three together-evidence, events none. Taken for this: an evaluation of another model with fail during the look of deploy, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-no-faults: three together-evidence, events none. Taken for this: an evaluation of another model with fail during the look of deploy, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

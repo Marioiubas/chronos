@@ -7,7 +7,7 @@
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "rules-two-who-measure-8.json",
-    "sha256": "ddc828efd683cc6b1510a827d4edb54eb4cee8accb788020cd1fdfd94a353c05"
+    "sha256": "8458510dd9e600c15ab598f64eb7d0f4afead6df9adbb23b68f1fb841d7188ab"
   },
   "sweep": {
     "seed_from": 1,

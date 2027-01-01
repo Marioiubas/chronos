@@ -20,5 +20,5 @@
     {"at":63,"kind":"unreadable","until":65},
     {"at":173,"kind":"unwritable","until":177}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-moments-starts: starts, events unreadable@63+2 unwritable@173+4. Taken for this: unreadable at open of deploy, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-moments-starts: starts, events unreadable@63+2 unwritable@173+4. Taken for this: unreadable at open of deploy, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

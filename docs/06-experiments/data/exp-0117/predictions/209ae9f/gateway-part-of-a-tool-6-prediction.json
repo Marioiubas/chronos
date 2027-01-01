@@ -7,7 +7,7 @@
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "gateway-part-of-a-tool-6.json",
-    "sha256": "dfa0adaa51884289e6985ec958b65b14c95542b5713b94fb525c41f1aee28485"
+    "sha256": "ac3cc093ebb0dfddeb57329e7891492ba9d5407949171a88313af10ccb1b0333"
   },
   "sweep": {
     "seed_from": 1,

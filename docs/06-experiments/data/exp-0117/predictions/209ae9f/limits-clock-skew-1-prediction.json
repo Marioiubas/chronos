@@ -7,7 +7,7 @@
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "limits-clock-skew-1.json",
-    "sha256": "70f8cffb9a836ce3cd1a358c99047ca09b9fbb7b8b32dffc66f6c346a8fa0870"
+    "sha256": "20d15398d7dd09eb8105d5e15633306368f54d4a49b3b9f0bef16f89e42b4714"
   },
   "sweep": {
     "seed_from": 1,
@@ -17,7 +17,7 @@
   },
   "outcomes": [
     {
-      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:refused:evaluation 6:pass 7:unchanged x=b",
+      "outcome": "1:recorded 2:recorded 3:recorded 4:recorded 5:recorded 6:pass 7:recorded x=b",
       "runs": 10
     }
   ],
@@ -25,9 +25,9 @@
     {
       "id": "w1-good-evaluation-when-recorded",
       "kind": "invariant",
-      "predicted": "holds",
-      "pass": 10,
-      "fail": 0,
+      "predicted": "fails",
+      "pass": 0,
+      "fail": 10,
       "not_exercised": 0
     },
     {
@@ -65,9 +65,9 @@
     {
       "id": "w6-unverifiable-never-passes",
       "kind": "invariant",
-      "predicted": "fails",
-      "pass": 0,
-      "fail": 10,
+      "predicted": "holds",
+      "pass": 10,
+      "fail": 0,
       "not_exercised": 0
     },
     {
@@ -145,10 +145,10 @@
     {
       "id": "w16-compared-with-what-runs",
       "kind": "hypothesis",
-      "predicted": "not_exercised",
-      "pass": 0,
+      "predicted": "holds",
+      "pass": 10,
       "fail": 0,
-      "not_exercised": 10
+      "not_exercised": 0
     },
     {
       "id": "w17-undoes-the-one-it-names",
@@ -175,18 +175,18 @@
     },
     {
       "name": "records",
-      "min": 4,
-      "max": 4
+      "min": 6,
+      "max": 6
     },
     {
       "name": "deployments_recorded",
-      "min": 1,
-      "max": 1
+      "min": 3,
+      "max": 3
     },
     {
       "name": "commands_refused",
-      "min": 1,
-      "max": 1
+      "min": 0,
+      "max": 0
     },
     {
       "name": "decisions_made_again",

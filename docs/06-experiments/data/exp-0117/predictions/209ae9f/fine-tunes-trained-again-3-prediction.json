@@ -7,7 +7,7 @@
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "fine-tunes-trained-again-3.json",
-    "sha256": "9998c84194528f68bca9e2e2547b1860c0962c3b23984f94f75d9973c220b042"
+    "sha256": "2b539a1f1f147fd630dad7b8a54afa6a7ca9671108e610f30aa996118261d699"
   },
   "sweep": {
     "seed_from": 1,

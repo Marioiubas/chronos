@@ -18,8 +18,8 @@
     {"at":141,"node":"n1","gate":{}}
   ],
   "faults": [
-    {"at":88,"kind":"unwritable","until":92},
-    {"at":120,"kind":"unwritable","until":124}
+    {"at":142,"kind":"unwritable","until":144},
+    {"at":2,"kind":"unwritable","until":6}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-moments-commands: commands, events unwritable@88+4 unwritable@120+4. Taken for this: unwritable at open of promote, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-moments-commands: commands, events unwritable@142+2 unwritable@2+4. Taken for this: unwritable at open of gate, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

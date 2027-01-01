@@ -7,7 +7,7 @@
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "three-deploy-promote-pass-3.json",
-    "sha256": "bab228e566f5d4ca6c39ba625d8709050aeccf612a576f079945f1d187428563"
+    "sha256": "50c33d1791c7a7aff79801698cc6156774185c9b4330bddd328def62f19fb706"
   },
   "sweep": {
     "seed_from": 1,

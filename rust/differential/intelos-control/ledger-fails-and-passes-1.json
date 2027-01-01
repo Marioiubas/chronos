@@ -27,5 +27,5 @@
     {"at":208,"kind":"unreadable","until":388},
     {"at":424,"kind":"unreadable","until":604}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-ledger-fails-and-passes: fails-and-passes, events unreadable@208+180 unreadable@424+180. Taken for this: nothing may answer on evidence of 6 missed refreshes, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w13 (T3) at 209ae9f; w13 (documented) at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-ledger-fails-and-passes: fails-and-passes, events unreadable@208+180 unreadable@424+180. Taken for this: nothing may answer on evidence of 6 missed refreshes, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: w13 (documented) at 209ae9f; w13 (documented) at f9a021b. Known is only that, and not that the other checks hold here."
 }

@@ -7,7 +7,7 @@
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "rules-keeps-changing-4.json",
-    "sha256": "044eb2f9700d0dc5e29f8d2d0ca4486657b5878b3b5a5f564f37cf3b6d555e32"
+    "sha256": "c0c3ef357ed76d0ab5951d4686536b7a8cce51b80190db75ab9e23d41f79945a"
   },
   "sweep": {
     "seed_from": 1,

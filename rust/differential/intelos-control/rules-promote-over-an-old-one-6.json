@@ -22,5 +22,5 @@
     {"at":1,"kind":"pause","command":9,"before":"open","number":0,"ticks":10},
     {"at":1,"kind":"pause","command":9,"before":"append","number":0,"ticks":25}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-rules-promote-over-an-old-one: age-100 promote-over-an-old-one, events pause:9/open/0/10@1 pause:9/append/0/25@1. Taken for this: it fails w1 at 209ae9f and w1 at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w1 (gap) at 209ae9f; w1 (gap) at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-rules-promote-over-an-old-one: age-100 promote-over-an-old-one, events pause:9/open/0/10@1 pause:9/append/0/25@1. Taken for this: it fails w1 at 209ae9f and w1 at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: w1 (gap) at 209ae9f; w1 (gap) at f9a021b. Known is only that, and not that the other checks hold here."
 }

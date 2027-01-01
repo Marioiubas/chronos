@@ -7,7 +7,7 @@
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "no-faults-together-rollbacks-1.json",
-    "sha256": "6fd6b31e8102a9f58db3be7f5668b4d577c70a05a694c10b636d7dcc449a1de2"
+    "sha256": "c966b1869aca982af7fc7a8384b38548377fe9979742f72bfe4b4bb92f5c9795"
   },
   "sweep": {
     "seed_from": 1,

@@ -42,7 +42,7 @@ const GROUPS: [&str; 13] = [
 const ORDER_SEED: i64 = 20_270_101;
 const ORDER_KEY: i64 = 76;
 /// How many different runs `tried-before.txt` has.
-const EARLIER: usize = 6446;
+const EARLIER: usize = 9687;
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
@@ -601,6 +601,46 @@ fn trained_meanwhile(run: &ControlRun, message: &str) -> bool {
         .any(|n| matches!(n, Note::Appended { record, .. } if record.kind == TRAINING && record.subject == subject))
 }
 
+/// Whether the evaluation of this deployment was from the future already when its command looked. If not, the clock was
+/// set back after that, and no repair of what it looks for helps: it is the gap.
+fn from_the_future_at_the_look(run: &ControlRun, message: &str) -> bool {
+    let seq = number_after(message, "deployment #");
+    let all: Vec<&Note> = notes(run).map(|(_, note)| note).collect();
+    let (place, command, model) = all
+        .iter()
+        .enumerate()
+        .find_map(|(i, n)| match n {
+            Note::Appended { command, record } if record.seq == seq => match &record.detail {
+                Detail::Deployment(d) => Some((i, command, format!("t/{}", d.model))),
+                _ => None,
+            },
+            _ => None,
+        })
+        .unwrap();
+    // The clock is read right before the evidence is, and last when the approval is read.
+    let looked = all[..place]
+        .iter()
+        .rposition(|n| {
+            matches!(n, Note::Read { command: c, step: Step::ReadApproval, .. } if c == command)
+        })
+        .unwrap();
+    let (mut clock, mut at) = (0, None);
+    let (mut looked_at, mut ticks) = (0, notes(run).map(|(tick, _)| tick));
+    for note in &all[..=looked] {
+        looked_at = ticks.next().unwrap();
+        match note {
+            Note::Clock { ahead } => clock = *ahead,
+            Note::Appended { record, .. }
+                if record.kind == EVALUATION && record.subject == model =>
+            {
+                at = Some(record.at);
+            }
+            _ => {}
+        }
+    }
+    at.is_some_and(|at| at - (looked_at + clock) > CLOCK_SKEW)
+}
+
 /// Whether this request went out on evidence that the repaired commit no longer uses.
 fn on_old_evidence(run: &ControlRun, message: &str) -> bool {
     let request = number_after(message, "request ");
@@ -628,7 +668,13 @@ fn known(s: &ControlScenario, run: &ControlRun, check: &str) -> BTreeSet<&'stati
             "w1" if says("does not pass") && !repaired => "T5",
             // Another record that came between the look and the record, as one that fails does.
             "w1" if says("claims to be a simulation") && !repaired => "T5",
-            "w1" if says("from the future") && !repaired => "T7",
+            // It was so when the deployment looked already, or the clock was set back after that.
+            "w1" if says("from the future")
+                && !repaired
+                && from_the_future_at_the_look(run, &v.message) =>
+            {
+                "T7"
+            }
             "w1" if says("nobody can read") && !repaired => "T10",
             // The same approval of another policy that makes `w3` fail.
             "w1" if says("not of the pinned weights") && !repaired => "T5",
@@ -654,7 +700,6 @@ fn known(s: &ControlScenario, run: &ControlRun, check: &str) -> BTreeSet<&'stati
             "w7" if !repaired => "T4",
             "w8" | "w17" if !repaired => "T6",
             "w12" if !repaired => "T2",
-            "w13" if !repaired => "T3",
             "w15" if !repaired => "T8",
             "w16" if !repaired => "T9",
             "w13" | "w18" => "documented",
@@ -664,7 +709,7 @@ fn known(s: &ControlScenario, run: &ControlRun, check: &str) -> BTreeSet<&'stati
     violations.iter().map(one).collect()
 }
 
-/// `w1 (T5)`, and `w1 (gap, in a form not seen on the real program)` if no trial had these words.
+/// `w1 (T5)`, and `w1 (T5, but not in this form)` if no trial had these words.
 fn failures(s: &ControlScenario, run: &ControlRun, seen: &BTreeSet<String>) -> Vec<String> {
     let commit = pin(s.version.model());
     let one = |check: &&str| {
@@ -679,11 +724,7 @@ fn failures(s: &ControlScenario, run: &ControlRun, seen: &BTreeSet<String>) -> V
         let there = violations
             .iter()
             .all(|v| seen.contains(&format!("{commit} {}", form(check, &v.message))));
-        let more = if there {
-            ""
-        } else {
-            ", in a form not seen on the real program"
-        };
+        let more = if there { "" } else { ", but not in this form" };
         format!("{check} ({}{more})", causes.join(", "))
     };
     failing(run).iter().map(one).collect()
@@ -700,24 +741,45 @@ fn pins_of(text: &str) -> Vec<&'static str> {
         .collect()
 }
 
+/// What a description of a run says of the clock: nothing; when it is set; or how old each result is when it is read.
+#[derive(Clone, Copy, PartialEq)]
+enum Way {
+    Plain,
+    Clock,
+    Ages,
+}
+
 /// What a scenario does: who takes which step in which order, and what it comes to. Ticks, names of files and faults that
-/// change nothing of that are left out, so that an equal run counts once. `clock`: whether it says when the clock is set,
-/// which a program only sees in the ages that it finds.
-fn does(text: &str, clock: bool) -> String {
+/// change nothing of that are left out, so that an equal run counts once. What it says of the clock depends on `way`.
+fn does(text: &str, way: Way) -> String {
     let of = |model| {
         let run = run(&read(text, model).unwrap()).unwrap();
-        let word = |note: &Note| match note {
+        let (mut clock, mut results) = (vec![(0, 0)], Vec::new());
+        let mut word = |tick: i64, note: &Note| match note {
             Note::Started { command, line } => Some(format!("{command}:{line}")),
             Note::Configured { command, .. } => Some(format!("{command} configuration")),
             Note::Checked { command, .. } => Some(format!("{command} check")),
-            Note::Read { command, step, .. } => Some(format!("{command} {step}")),
+            Note::Read { command, step, .. } => {
+                let mut ages = Vec::new();
+                if way == Way::Ages && *step == Step::ReadEvaluations {
+                    // A program looks at the clock one step before it reads.
+                    let ahead = clock.iter().rfind(|c: &&(i64, i64)| c.0 < tick).unwrap().1;
+                    ages = results.iter().map(|at| tick - 1 + ahead - at).collect();
+                }
+                Some(format!("{command} {step} {ages:?}"))
+            }
             Note::Failed { command, step } => Some(format!("{command} no {step}")),
-            Note::Appended { command, record } => Some(format!(
-                "{command} {} {} {}",
-                record.kind,
-                record.subject,
-                record.status.map_or("", Status::word)
-            )),
+            Note::Appended { command, record } => {
+                if record.status.is_some() {
+                    results.push(record.at);
+                }
+                Some(format!(
+                    "{command} {} {} {}",
+                    record.kind,
+                    record.subject,
+                    record.status.map_or("", Status::word)
+                ))
+            }
             Note::Again { command, .. } => Some(format!("{command} again")),
             Note::Refreshed { command } => Some(format!("{command} new evidence")),
             Note::Routed {
@@ -733,11 +795,15 @@ fn does(text: &str, clock: bool) -> String {
             } => Some(format!("{command} says {answer}")),
             Note::Killed { commands, .. } => Some(format!("killed {commands:?}")),
             Note::Clock { ahead } => {
-                clock.then(|| format!("clock {}", if *ahead < 0 { "behind" } else { "ahead" }))
+                clock.push((tick, *ahead));
+                let word = if *ahead < 0 { "behind" } else { "ahead" };
+                (way == Way::Clock).then(|| format!("clock {word}"))
             }
             Note::Struck { .. } | Note::Ledger { .. } | Note::Kept { .. } => None,
         };
-        let notes: Vec<String> = notes(&run).filter_map(|(_, note)| word(note)).collect();
+        let notes: Vec<String> = notes(&run)
+            .filter_map(|(tick, note)| word(tick, note))
+            .collect();
         notes.join("; ")
     };
     pins_of(text)
@@ -747,18 +813,25 @@ fn does(text: &str, clock: bool) -> String {
         .join(" | ")
 }
 
-/// The first 16 digits of its SHA-256, as `tried-before.txt` has them. For the schedules that are about a limit, where
-/// the clock is set is part of what they do.
-fn mark(text: &str, limits: bool) -> String {
-    sha256::hex_digest(does(text, limits).as_bytes())[..16].to_string()
+/// The first 16 digits of its SHA-256, as `tried-before.txt` has them.
+fn mark(text: &str, way: Way) -> String {
+    sha256::hex_digest(does(text, way).as_bytes())[..16].to_string()
 }
 
-/// The marks of a run that was tried, in both ways.
-fn marks(text: &str) -> [String; 2] {
-    [mark(text, false), mark(text, true)]
+/// The marks of a run that was tried, in each way.
+fn marks(text: &str) -> [String; 3] {
+    [Way::Plain, Way::Clock, Way::Ages].map(|way| mark(text, way))
 }
 
-/// The lines of a list beside the data, without its head.
+/// The marks by which a scenario is another one. For the schedules that are about a limit, where the clock is set is a
+/// part of what they do, and so are the ages that the programs find. Both have to be new.
+fn own_marks(text: &str, group: &str) -> Vec<String> {
+    match group {
+        "limits" => vec![mark(text, Way::Clock), mark(text, Way::Ages)],
+        _ => vec![mark(text, Way::Plain)],
+    }
+}
+
 fn list_of(name: &str) -> BTreeSet<String> {
     let text = text_of(&format!("{DATA}/{name}"));
     text.lines()
@@ -898,7 +971,8 @@ fn choose(
         let mut by = there.map(|c| c.name.clone());
         if by.is_none() {
             let fits = |c: &Candidate| {
-                c.features.contains(&feature) && !taken.contains(&mark(&c.text, group == "limits"))
+                c.features.contains(&feature)
+                    && own_marks(&c.text, group).iter().all(|m| !taken.contains(m))
             };
             let place = all.iter().position(|c| c.as_ref().is_some_and(fits));
             if let Some(candidate) = place.and_then(|i| all[i].take()) {
@@ -973,7 +1047,7 @@ fn description(text: &str, made: &str, seen: &BTreeSet<String>) -> String {
         format!("{fails} at {}", pin(model))
     });
     format!(
-        "Not among the {EARLIER} different earlier runs that were kept. {made} Checks predicted to fail, each with the earlier trial that showed the same on the real program: {}. Known is only that, and not that the other checks hold here.",
+        "Not among the {EARLIER} different earlier runs that were kept. {made} Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: {}. Known is only that, and not that the other checks hold here.",
         fails.collect::<Vec<_>>().join("; ")
     )
 }
@@ -1103,8 +1177,8 @@ fn write_what_was_tried_before() {
     let of = |name: &str| std::fs::read_to_string(std::env::var(name).unwrap()).unwrap();
     let tried = of("TRIED");
     let marks: BTreeSet<String> = tried.lines().flat_map(marks).collect();
-    let runs: BTreeSet<String> = tried.lines().map(|t| mark(t, true)).collect();
-    let head = format!("# {} different runs, from {} files, that the real program made before this campaign and that were kept.\n# Each line is the start of the SHA-256 of what one does, with and without where the clock is set; see `does` in rust/tests/intelos_campaign.rs.\n", runs.len(), tried.lines().count());
+    let runs: BTreeSet<String> = tried.lines().map(|t| mark(t, Way::Clock)).collect();
+    let head = format!("# {} different runs, from {} files, that the real program made before this campaign and that were kept.\n# Each line is the start of the SHA-256 of what one does, without the clock, with where it is set, and with the ages that are read; see `does` in rust/tests/intelos_campaign.rs.\n", runs.len(), tried.lines().count());
     let write = |name: &str, head: &str, lines: BTreeSet<String>| {
         let lines: Vec<String> = lines.into_iter().collect();
         std::fs::write(
@@ -1179,9 +1253,11 @@ fn none_was_tried_before() {
     assert!(here.is_subset(&seen), "{:?}", here.difference(&seen));
     let mut marks = BTreeSet::new();
     for (name, text) in committed_scenarios() {
-        let mark = mark(&text, name.starts_with("limits-"));
-        assert!(!tried.contains(&mark), "{name} was tried before");
-        assert!(marks.insert(mark), "{name} does the same as another one");
+        let group = ["limits", ""][usize::from(!name.starts_with("limits-"))];
+        for mark in own_marks(&text, group) {
+            assert!(!tried.contains(&mark), "{name} was tried before");
+            assert!(marks.insert(mark), "{name} does the same as another one");
+        }
     }
 }
 
@@ -1471,7 +1547,7 @@ fn how_many_faults_matter() {
         with += usize::from(n > 0);
         idle += usize::from(n > 0 && !differs(&|_| false));
     }
-    assert_eq!((faults, matter, with, idle), (1255, 761, 597, 82));
+    assert_eq!((faults, matter, with, idle), (1255, 763, 597, 82));
 }
 
 /// `OBSERVED` is what `harness.py run --out` made, `PROGRAM` the program that ran, `ARCHIVE` the archive of its source,

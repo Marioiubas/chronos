@@ -1,7 +1,7 @@
 ---
 title: "AI review of the predictions for IntelligenceOS's decisions, and the answers"
 type: experiment
-status: in-progress
+status: verified
 created: 2027-01-01
 updated: 2027-01-01
 tags: [chronos]
@@ -28,7 +28,7 @@ The reviewer was a separate AI agent that wrote neither the model nor the harnes
 | 9 | Without `max_age` evidence from the future counts, and `w6` holds | **Right, and it stays:** the program does so, and its documents disagree. It is a limit of the campaign, and a question to IntelligenceOS's owner |
 | 10 | `w12` is nearly untested at `f9a021b`; `w4`, `w10` and `w11` fail nowhere | **Right.** It is said |
 | 11 | 23 causes in the descriptions are wrong | **Right.** Corrected |
-| 12 | 45 % of the faults change nothing | **Right.** It is counted and said: 494 of 1,255 now |
+| 12 | 45 % of the faults change nothing | **Right.** It is counted and said: 492 of 1,255 now |
 | 13 | 614 files are 577 different runs | **Right.** Runs are compared without the clock's moves |
 | 14, 15 | How far "not tried before" and "every repair is needed" go | **Accepted.** The record says what the list knows |
 | 16 | Three damages that nobody notices are missing scenarios | **Right.** Three spaces more, and two of the three are noticed now. The third at `209ae9f` only |
@@ -37,7 +37,20 @@ The reviewer was a separate AI agent that wrote neither the model nor the harnes
 
 ## The second look
 
-Under way: the same agent looks at the corrected model, harness and predictions.
+The same agent looked at the second version, Chronos `015af84` with the harness `857546f` ([report](data/ai-reviews-2027-01-01/intelligenceos-predictions-second-look.txt)). **It expects all 1,204 predictions to come out, and none to be inconclusive.** It made about 1,650 runs, none of them of the campaign: 70 small scenarios for every situation that no run had shown, 85 new draws, and 120 of those that had been inconclusive. None differed.
+
+| | Finding | Answer |
+|---|---|---|
+| 1 | `moments-commands-9` is not new. The harness changes its own scenarios to check itself, and one such run is the same. The campaign files did not name these runs | **Right.** Replaced. The list has all 12,859 such runs now, taken from real logs, and the files name them |
+| 1b | Three scenarios about limits show the programs the same ages as earlier runs | **Right.** Replaced, and ages are compared |
+| 2 | The harness's check of itself excuses a driver that never knows which record is written | **Right, and it was our last change that did it.** It excuses this only when nobody can know. A driver that was broken on purpose is noticed again |
+| 3f | At `209ae9f` the harness takes a fault before a step that this commit does not have | **Right.** Refused |
+| 4 | `w1` (T7) in five scenarios is the gap, and `w13` (T3) in six was not mended by T3 | **Right.** Corrected. |
+| 4c | A check that holds at the newer commit was not always repaired | **Right.** It is said |
+| 4d | Two descriptions contradict themselves | **Right.** Corrected |
+| 5 | One sentence about `w9` is false, and 22 mistakes in the checks that nobody notices are not mentioned in the campaign files | **Right.** Both corrected |
+
+**The reviewer has not seen these last corrections.** The four scenarios that are gone are exactly those it named. Its own model, run again by the author on the final scenarios, agrees with all 1,204 predictions.
 
 ## Limits of this review
 

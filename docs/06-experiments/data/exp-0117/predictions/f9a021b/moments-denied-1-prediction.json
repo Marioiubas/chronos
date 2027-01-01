@@ -7,7 +7,7 @@
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "moments-denied-1.json",
-    "sha256": "39b9837536c9b7c5f6964895cc2b6ae9a19c29c5ac3412a1528a7f22b1867948"
+    "sha256": "d106264bd6efb355791a1e4def5c10f9722c04b38422f4aa44a3cd4e40638a5e"
   },
   "sweep": {
     "seed_from": 1,

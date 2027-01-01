@@ -7,7 +7,7 @@
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "no-faults-gateway-auto-1.json",
-    "sha256": "981b51949281d7abf6788bd7238c0c9a80c6814c40013ea88bdea4be6897973a"
+    "sha256": "3aebbc739d15191246e2c47f38362b6f55c1c1d4ee06d1d3d6740cad45c69482"
   },
   "sweep": {
     "seed_from": 1,

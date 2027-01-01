@@ -25,5 +25,5 @@
     {"at":161,"kind":"pause","command":12,"before":"send","number":0,"ticks":30},
     {"at":321,"kind":"clock","by":200}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-gateway-simulation-that-is-none: no-age simulation-that-is-none, events pause:12/send/0/30@161 clock:200@321. Taken for this: the clock is set forward after the record or the answer of ask, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-gateway-simulation-that-is-none: no-age simulation-that-is-none, events pause:12/send/0/30@161 clock:200@321. Taken for this: the clock is set forward after the record or the answer of ask, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

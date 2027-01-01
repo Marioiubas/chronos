@@ -7,7 +7,7 @@
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "rules-part-of-a-tool-5.json",
-    "sha256": "6d7920cdac171d2f962223682ed23ab4835b37c1084837549ae524f70284d37f"
+    "sha256": "8f88aa5831b7d7b4566a5099b6638ac6a54c571864f021e79d796b927d8fbbf1"
   },
   "sweep": {
     "seed_from": 1,

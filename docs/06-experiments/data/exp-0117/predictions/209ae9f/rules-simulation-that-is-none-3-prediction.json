@@ -7,7 +7,7 @@
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "rules-simulation-that-is-none-3.json",
-    "sha256": "b5bd0244f59ada5f8390e7ca319a34fd1dc492dbdd0910ad21c504729b9df34f"
+    "sha256": "60fdd4bd99f07a7ba59ccc3a559ec4a95d7f1b79c823ae068115e643925a6759"
   },
   "sweep": {
     "seed_from": 1,

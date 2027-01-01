@@ -7,7 +7,7 @@
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "gateway-started-again-1.json",
-    "sha256": "fcce672a5d2071542b2d80503b46acb188f587038a23e2846f7504c3c7980084"
+    "sha256": "aaaa7e35831f69a1216194f628ad05b715d8f07235f3a3632097d17e230198e8"
   },
   "sweep": {
     "seed_from": 1,

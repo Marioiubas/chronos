@@ -7,7 +7,7 @@
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "limits-clock-skew-3.json",
-    "sha256": "6ceadad28b58f22726e0a6cbe705101d92e5bd265685b259b46c45c91116160a"
+    "sha256": "2d13bdc252101c0234cf5b381dcc93b98e8add092be181b96f5984d6cf03fab2"
   },
   "sweep": {
     "seed_from": 1,
@@ -65,9 +65,9 @@
     {
       "id": "w6-unverifiable-never-passes",
       "kind": "invariant",
-      "predicted": "holds",
-      "pass": 10,
-      "fail": 0,
+      "predicted": "fails",
+      "pass": 0,
+      "fail": 10,
       "not_exercised": 0
     },
     {
@@ -200,13 +200,13 @@
     },
     {
       "name": "faults_in_the_file",
-      "min": 1,
-      "max": 1
+      "min": 2,
+      "max": 2
     },
     {
       "name": "faults_that_struck",
-      "min": 1,
-      "max": 1
+      "min": 2,
+      "max": 2
     }
   ],
   "limitations": [

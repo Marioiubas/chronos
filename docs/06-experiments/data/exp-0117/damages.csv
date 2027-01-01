@@ -1,22 +1,22 @@
 part,damage_to_a_copy_of_the_model,new_scenarios_that_notice_at_209ae9f,known_ones_at_209ae9f,new_scenarios_that_notice_at_f9a021b,known_ones_at_f9a021b,examples_at_f9a021b
 what the evidence says,a record is never too old,88,1,84,1,clock-deploy-and-gate-11 clock-deploy-and-gate-12 clock-deploy-and-gate-14
-what the evidence says,the limit of the age is that of the other commit,1,0,2,0,clock-evaluate-again-2 limits-age-2
-what the evidence says,a record as old as it may be counts,1,0,2,0,clock-evaluate-again-2 limits-age-2
+what the evidence says,the limit of the age is that of the other commit,1,0,2,0,clock-evaluate-again-2 limits-age-3
+what the evidence says,a record as old as it may be counts,1,0,2,0,clock-evaluate-again-2 limits-age-3
 what the evidence says,a record from the future counts,0,0,18,1,clock-deploy-and-gate-1 clock-deploy-and-gate-13 clock-deploy-and-gate-2
-what the evidence says,a record at the limit of the clock skew does not count,0,0,1,0,limits-clock-skew-3
+what the evidence says,a record at the limit of the clock skew does not count,0,0,1,0,limits-clock-skew-4
 what the evidence says,other data does not matter,15,1,17,1,gates-data-move-1 gates-data-move-2 gates-in-time-data-move-2
 what the evidence says,a binding that nobody can read is passed over,0,0,2,1,gates-bound-1 gates-in-time-bound-1
 what the evidence says,a commit that moved does not matter,10,1,10,1,gates-bound-1 gates-in-time-project-moves-2 gates-in-time-project-moves-3
 what the evidence says,a commit that cannot be read is passed over,0,0,6,1,gates-in-time-project-moves-2 gates-in-time-project-moves-4 gates-project-moves-1
 what the evidence says,a false claim counts as a pass,15,1,15,1,gates-in-time-simulation-of-a-tool-1 gates-in-time-simulation-that-is-none-2 gates-in-time-simulation-that-is-none-6
-what the evidence says,a stale record keeps its status,109,3,128,5,clock-deploy-and-gate-1 clock-deploy-and-gate-11 clock-deploy-and-gate-12
+what the evidence says,a stale record keeps its status,108,3,128,5,clock-deploy-and-gate-1 clock-deploy-and-gate-11 clock-deploy-and-gate-12
 what the evidence says,a gate without evidence passes,42,1,42,1,gates-in-time-data-move-1 gates-in-time-one-report-for-two-commits-2 gates-in-time-project-moves-1
 what the evidence says,simulations count in the gate,25,1,25,1,gates-in-time-simulation-alone-1 gates-in-time-simulation-alone-2 gates-in-time-simulation-beside-1
 what the evidence says,a requirement looks at the source alone,15,0,15,0,gates-in-time-simulation-beside-1 gates-in-time-simulation-beside-3 gates-in-time-simulation-that-is-none-2
 what the evidence says,the first evaluation of a model counts,17,0,23,0,gateway-part-of-a-tool-3 gateway-part-of-a-tool-5 gateway-simulation-that-is-none-1
 what the evidence says,other weights do not matter,6,0,9,1,rules-deploy-other-weights-1 rules-deploy-other-weights-2 rules-deploy-other-weights-3
 what the evidence says,a part is enough to answer,0,0,13,1,gateway-part-of-a-tool-1 gateway-part-of-a-tool-2 gateway-part-of-a-tool-3
-what the evidence says,an evaluation that does not pass is enough,102,6,135,8,api-fails-meanwhile-1 api-fails-meanwhile-11 api-fails-meanwhile-2
+what the evidence says,an evaluation that does not pass is enough,101,6,135,8,api-fails-meanwhile-1 api-fails-meanwhile-11 api-fails-meanwhile-2
 what the evidence says,a deployment called auto is served,7,0,7,0,rules-a-name-that-is-a-word-1 rules-a-name-that-is-a-word-2 rules-a-name-that-is-a-word-4
 the commands and the gateway,the gateway keeps its evidence,94,6,94,6,clock-request-1 clock-request-2 clock-request-3
 the commands and the gateway,evidence of 50 ticks is fresh,2,0,1,0,limits-of-the-gateway-1
@@ -25,11 +25,11 @@ the commands and the gateway,evidence of 150 ticks is used without a refresh,0,0
 the commands and the gateway,a rollback takes the newest waiver without looking at the run,0,0,17,1,fine-tunes-trained-again-1 fine-tunes-trained-again-3 rules-waiver-of-an-old-run-1
 the commands and the gateway,a rollback never waives,0,0,7,1,fine-tunes-trained-again-2 no-faults-one-after-the-other-trained-again-1 no-faults-one-after-the-other-waived-once-1
 the commands and the gateway,a rollback undoes what it finds,0,0,105,2,api-rollbacks-5 api-rollbacks-6 api-rollbacks-7
-the commands and the gateway,a rollback goes to the newest deployment,152,7,133,7,api-rollbacks-3 api-rollbacks-4 api-rollbacks-7
+the commands and the gateway,a rollback goes to the newest deployment,151,7,132,7,api-rollbacks-3 api-rollbacks-4 api-rollbacks-7
 the commands and the gateway,any policy is approved,37,3,40,3,chains-policy-between-1 chains-policy-between-10 chains-policy-between-2
 the commands and the gateway,a promotion compares parts,6,0,0,0,
 the commands and the gateway,a promotion compares with other data,2,0,2,0,rules-promote-over-another-tool-4 rules-promote-over-another-tool-5
-the commands and the gateway,a promotion compares with a stale one,6,0,6,0,limits-clock-skew-6 rules-promote-over-an-old-one-1 rules-promote-over-an-old-one-2
+the commands and the gateway,a promotion compares with a stale one,7,0,6,0,limits-clock-skew-7 rules-promote-over-an-old-one-1 rules-promote-over-an-old-one-2
 the commands and the gateway,a promotion compares with a part,4,0,5,0,rules-promote-over-a-part-2 rules-promote-over-a-part-3 rules-promote-over-a-part-4
 the commands and the gateway,a promotion compares with other weights,0,0,4,1,rules-promote-over-other-weights-12 rules-promote-over-other-weights-2 rules-promote-over-other-weights-3
 the commands and the gateway,a waived run is taken when it passed,6,0,7,0,rules-waiver-for-nothing-1 rules-waiver-for-nothing-2 rules-waiver-for-nothing-3
@@ -52,16 +52,16 @@ the commands and the gateway,a kill of the gateway spares the other requests,0,0
 the commands and the gateway,a kill leaves the gateway running,7,1,8,1,gateway-part-1 gateway-part-of-a-tool-4 gateway-part-of-a-tool-6
 the commands and the gateway,who comes last to the control API is served first,8,0,8,0,api-fails-meanwhile-1 api-fails-meanwhile-11 api-fails-meanwhile-7
 the commands and the gateway,the evaluations are not fetched once more,0,0,3,0,gates-in-time-simulation-that-is-none-2 ledger-for-a-moment-2 moments-denied-5
-the commands and the gateway,a command that cannot read its policy fails,4,0,5,0,gates-in-time-two-trainings-14 gates-in-time-two-trainings-8 moments-commands-23
+the commands and the gateway,a command that cannot read its policy fails,4,0,4,0,gates-in-time-two-trainings-14 gates-in-time-two-trainings-8 moments-commands-22
 the commands and the gateway,NeuralSurgeon has no record of its own,26,0,28,0,fine-tunes-other-weights-10 gates-in-time-two-trainings-10 gates-in-time-two-trainings-11
 the commands and the gateway,a rollback looks late for the one that it names,0,0,6,0,chains-fails-between-11 chains-from-the-api-5 fine-tunes-other-weights-10
 the commands and the gateway,the same model is deployed again,30,1,30,1,api-api-and-program-1 api-api-and-program-3 api-api-and-program-4
 the commands and the gateway,a fine-tune needs no training run,47,2,80,2,fine-tunes-fails-and-passes-1 fine-tunes-fails-and-passes-10 fine-tunes-fails-and-passes-12
 the commands and the gateway,the old rollback asks for the training run,38,2,0,0,
 the commands and the gateway,a gateway looks at the clock after it opened the ledger,0,0,0,0,
-the commands and the gateway,the clock is read with the evidence,17,0,15,0,clock-deploy-and-gate-13 clock-deploy-and-gate-17 clock-deploy-and-gate-19
+the commands and the gateway,the clock is read with the evidence,16,0,14,0,clock-deploy-and-gate-13 clock-deploy-and-gate-17 clock-deploy-and-gate-19
 the commands and the gateway,the clock is read at the start alone,3,0,12,0,clock-deploy-and-gate-9 clock-evaluate-again-2 clock-evaluate-again-3
-the commands and the gateway,the age is a part of the policy,117,3,116,3,clock-deploy-and-gate-1 clock-deploy-and-gate-10 clock-deploy-and-gate-11
+the commands and the gateway,the age is a part of the policy,118,3,117,3,clock-deploy-and-gate-1 clock-deploy-and-gate-10 clock-deploy-and-gate-11
 the commands and the gateway,a starting gateway is the running one,112,12,113,12,clock-request-1 clock-request-2 clock-request-3
 the commands and the gateway,every request is for the task,0,0,0,0,
 the commands and the gateway,the attempt keeps the training run,0,0,0,0,
@@ -77,7 +77,7 @@ the checks of the model,w2 takes no run for waived,11,0,27,1,fine-tunes-trained-
 the checks of the model,w2 takes an older waiver,16,1,0,0,
 the checks of the model,w2 looks at no weights,9,0,0,0,
 the checks of the model,w3 takes every approval,7,1,0,0,
-the checks of the model,w3 takes the age for policy,96,3,93,2,clock-deploy-and-gate-10 clock-deploy-and-gate-11 clock-deploy-and-gate-12
+the checks of the model,w3 takes the age for policy,97,3,94,2,clock-deploy-and-gate-10 clock-deploy-and-gate-11 clock-deploy-and-gate-12
 the checks of the model,w8 sees nothing,53,2,0,0,
 the checks of the model,w16 looks at nothing,5,1,0,0,
 the checks of the model,w17 and w18 see nothing,65,2,16,1,api-rollbacks-1 api-rollbacks-5 api-rollbacks-6
@@ -107,9 +107,9 @@ the checks of the model,w9 blames the simulation for a right failure,0,0,0,0,
 the checks of the model,w9 lets a failure alone,0,0,0,0,
 the checks of the model,w9 knows the last clock only,10,0,9,0,clock-deploy-and-gate-13 clock-deploy-and-gate-17 clock-deploy-and-gate-5
 the checks of the model,no clock in between counts,0,0,0,0,
-the checks of the model,nothing is too old,24,0,21,0,clock-deploy-and-gate-14 clock-deploy-and-gate-15 clock-deploy-and-gate-3
+the checks of the model,nothing is too old,23,0,21,0,clock-deploy-and-gate-14 clock-deploy-and-gate-15 clock-deploy-and-gate-3
 the checks of the model,one of two clocks is enough to be too old,10,0,7,0,clock-deploy-and-gate-17 clock-evaluate-again-3 clock-promote-and-rollback-1
-the checks of the model,nothing is from the future,18,1,7,0,clock-deploy-and-gate-2 clock-deploy-and-gate-4 clock-deploy-and-gate-5
+the checks of the model,nothing is from the future,19,1,7,0,clock-deploy-and-gate-2 clock-deploy-and-gate-4 clock-deploy-and-gate-5
 the checks of the model,a false claim is worth something,1,0,0,0,
 the checks of the model,a simulation that does not say so is worth something,0,0,0,0,
 the checks of the model,other data are worth something,2,1,1,1,three-data-deploy-gate-2

@@ -21,5 +21,5 @@
     {"at":110,"kind":"unreadable","until":112},
     {"at":64,"kind":"unwritable","until":68}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-moments-commands: commands, events unreadable@110+2 unwritable@64+4. Taken for this: unreadable at append of rollback, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-moments-commands: commands, events unreadable@110+2 unwritable@64+4. Taken for this: unreadable at append of rollback, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

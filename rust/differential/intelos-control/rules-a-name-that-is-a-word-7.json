@@ -25,5 +25,5 @@
     {"at":1,"kind":"pause","command":10,"before":"look","number":0,"ticks":20},
     {"at":1,"kind":"kill","command":12,"before":"send","number":0}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-rules-a-name-that-is-a-word: named-auto, events pause:10/look/0/20@1 kill:12/send/0@1. Taken for this: killed before send of ask, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-rules-a-name-that-is-a-word: named-auto, events pause:10/look/0/20@1 kill:12/send/0@1. Taken for this: killed before send of ask, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

@@ -24,6 +24,9 @@ tags: [chronos]
 - **A fault that strikes need not matter.** In 82 scenarios the faults together change nothing. Counting only strikes hides that.
 - **Reviewing before the runs was cheap.** After them, each of these would have been a discrepancy to explain, with the temptation to change a prediction.
 
+- **A correction can weaken a tool.** To silence four messages, the harness's check of itself was told to excuse two texts. It then excused a broken driver too. The second look found it with a driver broken on purpose.
+- **"Nobody has tried it" includes what a tool tries by itself.** The harness makes 12,859 changed runs when it checks itself, and one of them was a scenario of the campaign.
+
 ## Next
 
 W4, the runs, on the owner's word.

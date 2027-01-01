@@ -7,7 +7,7 @@
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "ledger-gate-and-rollback-7.json",
-    "sha256": "7d3ec5292e577805193c3d3b0ec6e7da66cfe591e05c0411a4dbda77fbcacff1"
+    "sha256": "b61b8c031d11abced4ee69253c128dff1fe643bd6146bafe6f108ea7246f3a3f"
   },
   "sweep": {
     "seed_from": 1,

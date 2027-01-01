@@ -7,7 +7,7 @@
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "rules-a-name-that-is-a-word-4.json",
-    "sha256": "7c7e71b8053083cc367b3204434fb5284d586138ec55ce01818db4f08fbf922f"
+    "sha256": "924a5b1da410f8de4291544c2101e85323af8f2148ed33eb5b103ff727230b46"
   },
   "sweep": {
     "seed_from": 1,

@@ -22,5 +22,5 @@
     {"at":71,"kind":"clock","by":-60},
     {"at":5,"kind":"pause","command":3,"before":"check-inputs","number":0,"ticks":65}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-gates-in-time-report-comes-back: age-100 report-comes-back, events clock:-60@71 pause:3/check-inputs/0/65@5. Taken for this: a report with fail during the look of gate, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w7 (T4) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-gates-in-time-report-comes-back: age-100 report-comes-back, events clock:-60@71 pause:3/check-inputs/0/65@5. Taken for this: a report with fail during the look of gate, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: w7 (T4) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

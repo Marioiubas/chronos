@@ -22,5 +22,5 @@
     {"at":25,"kind":"unwritable","until":45},
     {"at":47,"kind":"pause","command":5,"before":"check-inputs","number":0,"ticks":65}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-gates-in-time-data-move: age-60 data-move, events unwritable@25+20 pause:5/check-inputs/0/65@47. Taken for this: unwritable at append of evaluate, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-gates-in-time-data-move: age-60 data-move, events unwritable@25+20 pause:5/check-inputs/0/65@47. Taken for this: unwritable at append of evaluate, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

@@ -24,5 +24,5 @@
     {"at":201,"kind":"kill","command":9,"before":"say","number":0},
     {"at":321,"kind":"clock","by":200}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-gateway-fails-late: no-age fails-late, events kill:9/say/0@201 clock:200@321. Taken for this: killed before say of evaluate, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-gateway-fails-late: no-age fails-late, events kill:9/say/0@201 clock:200@321. Taken for this: killed before say of evaluate, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

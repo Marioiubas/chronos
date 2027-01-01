@@ -25,5 +25,5 @@
     {"at":1,"kind":"pause","command":10,"before":"look","number":0,"ticks":12},
     {"at":81,"kind":"pause","command":10,"before":"check-inputs","number":0,"ticks":12}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-gateway-part-of-a-tool: no-age part-of-a-tool, events pause:10/look/0/12@1 pause:10/check-inputs/0/12@81. Taken for this: an evaluation with pass after the record or the answer of ask, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w15 (T8) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-gateway-part-of-a-tool: no-age part-of-a-tool, events pause:10/look/0/12@1 pause:10/check-inputs/0/12@81. Taken for this: an evaluation with pass after the record or the answer of ask, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: w15 (T8) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

@@ -7,7 +7,7 @@
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "gates-bound-1.json",
-    "sha256": "329be242a7833546697ec231628caa8d5b0ed682a5d7708bbae58b979478cdaf"
+    "sha256": "1ab7413e6325f85c6eb4c8e08db34e873ab0302ed0ffca3d1e3e5e24a5752fbe"
   },
   "sweep": {
     "seed_from": 1,

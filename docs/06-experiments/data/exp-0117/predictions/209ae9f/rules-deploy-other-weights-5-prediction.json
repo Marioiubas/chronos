@@ -7,7 +7,7 @@
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "rules-deploy-other-weights-5.json",
-    "sha256": "4c576d7a641d1bc7c088f3328b9b2e9c451cda9a23f902fd92a22d55b3792bbf"
+    "sha256": "f72e286bbbd7b46667b2d1bd6df111de75f3a582934cb3ef884fe99520febbdf"
   },
   "sweep": {
     "seed_from": 1,

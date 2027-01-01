@@ -22,5 +22,5 @@
     {"at":127,"kind":"unwritable","until":130},
     {"at":145,"kind":"pause","command":9,"before":"read-evaluations","number":0,"ticks":65}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-gates-in-time-two-trainings: age-60 two-trainings, events unwritable@127+3 pause:9/read-evaluations/0/65@145. Taken for this: w2 is not_exercised at 209ae9f and pass at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-gates-in-time-two-trainings: age-60 two-trainings, events unwritable@127+3 pause:9/read-evaluations/0/65@145. Taken for this: w2 is not_exercised at 209ae9f and pass at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

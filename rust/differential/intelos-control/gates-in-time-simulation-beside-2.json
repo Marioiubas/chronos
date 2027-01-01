@@ -21,5 +21,5 @@
     {"at":113,"kind":"unwritable","until":133},
     {"at":53,"kind":"pause","command":4,"before":"check-inputs","number":0,"ticks":25}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-gates-in-time-simulation-beside: age-60 simulation-beside, events unwritable@113+20 pause:4/check-inputs/0/25@53. Taken for this: a simulation with fail during the look of gate, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-gates-in-time-simulation-beside: age-60 simulation-beside, events unwritable@113+20 pause:4/check-inputs/0/25@53. Taken for this: a simulation with fail during the look of gate, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

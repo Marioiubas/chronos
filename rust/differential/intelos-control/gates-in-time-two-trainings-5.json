@@ -22,5 +22,5 @@
     {"at":11,"kind":"clock","by":300},
     {"at":129,"kind":"unwritable","until":149}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-gates-in-time-two-trainings: age-60 two-trainings, events clock:300@11 unwritable@129+20. Taken for this: unwritable at append of deploy, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-gates-in-time-two-trainings: age-60 two-trainings, events clock:300@11 unwritable@129+20. Taken for this: unwritable at append of deploy, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

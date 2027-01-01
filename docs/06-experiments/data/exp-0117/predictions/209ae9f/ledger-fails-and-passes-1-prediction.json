@@ -7,7 +7,7 @@
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "ledger-fails-and-passes-1.json",
-    "sha256": "1136e0d93ed30471b6ba718a69ab9931bea3fd892320ed1bd12bded30a59cb01"
+    "sha256": "b0affb941b968c0f13d7044c245d88a53ab67e8e5d375db05d5c29f56c6537e6"
   },
   "sweep": {
     "seed_from": 1,

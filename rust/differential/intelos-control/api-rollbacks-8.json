@@ -21,5 +21,5 @@
     {"at":1,"kind":"pause","command":6,"before":"enter","number":0,"ticks":8},
     {"at":1,"kind":"pause","command":7,"before":"read-newest","number":0,"ticks":30}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-api-rollbacks: rollbacks, events pause:6/enter/0/8@1 pause:7/read-newest/0/30@1. Taken for this: it fails w18 at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w18 (documented) at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-api-rollbacks: rollbacks, events pause:6/enter/0/8@1 pause:7/read-newest/0/30@1. Taken for this: it fails w18 at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: w18 (documented) at f9a021b. Known is only that, and not that the other checks hold here."
 }

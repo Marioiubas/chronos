@@ -21,5 +21,5 @@
     {"at":1,"kind":"pause","command":4,"before":"open","number":0,"ticks":45},
     {"at":1,"kind":"pause","command":7,"before":"open","number":0,"ticks":65}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-gates-simulation-that-is-none: no-age simulation-that-is-none, events pause:3/open/0/65@1 pause:4/open/0/45@1 pause:7/open/0/65@1. Taken for this: a gate on one simulation says inconclusive; others: pass, simulations: none, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-gates-simulation-that-is-none: no-age simulation-that-is-none, events pause:3/open/0/65@1 pause:4/open/0/45@1 pause:7/open/0/65@1. Taken for this: a gate on one simulation says inconclusive; others: pass, simulations: none, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

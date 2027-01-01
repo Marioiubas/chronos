@@ -20,5 +20,5 @@
     {"at":106,"kind":"clock","by":3100},
     {"at":54,"kind":"pause","command":6,"before":"read-evaluations","number":0,"ticks":40}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-clock-promote-and-rollback: age-100 promote-and-rollback, events clock:3100@106 pause:6/read-evaluations/0/40@54. Taken for this: the clock is set far forward during the look of rollback, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w1 (gap) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-clock-promote-and-rollback: age-100 promote-and-rollback, events clock:3100@106 pause:6/read-evaluations/0/40@54. Taken for this: the clock is set far forward during the look of rollback, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: w1 (gap) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

@@ -23,5 +23,5 @@
     {"at":67,"kind":"unreadable","until":68},
     {"at":186,"kind":"unwritable","until":187}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-moments-denied: denied, events unreadable@67+1 unwritable@186+1. Taken for this: unreadable at check-inputs of deploy, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-moments-denied: denied, events unreadable@67+1 unwritable@186+1. Taken for this: unreadable at check-inputs of deploy, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

@@ -7,7 +7,7 @@
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "gates-two-trainings-13.json",
-    "sha256": "5d0bbbfe9bbb6cc4eebd59e4dbbb182a2c6db361b29a618052d554e216e0c009"
+    "sha256": "631940fb88b68f2da6170d69630c2f49a11112d202a6c9470c17b8e2245e613f"
   },
   "sweep": {
     "seed_from": 1,

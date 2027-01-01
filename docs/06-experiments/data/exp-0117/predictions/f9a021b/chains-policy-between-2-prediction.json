@@ -7,7 +7,7 @@
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "chains-policy-between-2.json",
-    "sha256": "8e62fc63ae4b54b2366c913fcf6f67ba2869211b1d9ad243b29080416a77d43a"
+    "sha256": "cb3c5cbb174698b6aa93f55f9f20056cb8e485725bd39d0158a5b6adbad07015"
   },
   "sweep": {
     "seed_from": 1,

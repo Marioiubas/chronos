@@ -22,5 +22,5 @@
     {"at":1,"kind":"pause","command":4,"before":"check-inputs","number":0,"ticks":45},
     {"at":1,"kind":"pause","command":8,"before":"run-check","number":0,"ticks":25}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-rules-promote-over-an-old-one: age-100 promote-over-an-old-one, events pause:4/check-inputs/0/45@1 pause:8/run-check/0/25@1. Taken for this: an evaluation with pass during the look of gate, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-rules-promote-over-an-old-one: age-100 promote-over-an-old-one, events pause:4/check-inputs/0/45@1 pause:8/run-check/0/25@1. Taken for this: an evaluation with pass during the look of gate, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

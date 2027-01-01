@@ -24,5 +24,5 @@
     {"at":41,"kind":"pause","command":9,"before":"check-inputs","number":0,"ticks":12},
     {"at":201,"kind":"pause","command":9,"before":"say","number":0,"ticks":12}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-gateway-rolled-back: no-age rolled-back, events pause:9/check-inputs/0/12@41 pause:9/say/0/12@201. Taken for this: held before check-inputs of rollback, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-gateway-rolled-back: no-age rolled-back, events pause:9/check-inputs/0/12@41 pause:9/say/0/12@201. Taken for this: held before check-inputs of rollback, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

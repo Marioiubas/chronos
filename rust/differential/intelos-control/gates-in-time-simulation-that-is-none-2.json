@@ -20,5 +20,5 @@
     {"at":127,"kind":"unreadable","until":128},
     {"at":37,"kind":"pause","command":6,"before":"check-inputs","number":0,"ticks":25}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-gates-in-time-simulation-that-is-none: age-100 simulation-that-is-none, events unreadable@127+1 pause:6/check-inputs/0/25@37. Taken for this: unreadable at check-inputs of deploy, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-gates-in-time-simulation-that-is-none: age-100 simulation-that-is-none, events unreadable@127+1 pause:6/check-inputs/0/25@37. Taken for this: unreadable at check-inputs of deploy, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

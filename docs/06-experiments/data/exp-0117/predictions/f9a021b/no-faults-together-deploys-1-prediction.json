@@ -7,7 +7,7 @@
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "no-faults-together-deploys-1.json",
-    "sha256": "72dca0473af78584a3b1cd1ae47d2751de4eddef0b644382c559ceaf199a7cd0"
+    "sha256": "f2db7a75a03f2302f07ec36ca195960b1db20c83f6a2d9b9138ae8f8e4d3c71e"
   },
   "sweep": {
     "seed_from": 1,

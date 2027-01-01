@@ -20,5 +20,5 @@
     {"at":103,"kind":"clock","by":-3500},
     {"at":41,"kind":"pause","command":4,"before":"read-evaluations","number":0,"ticks":40}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-clock-deploy-and-gate: age-100 deploy-and-gate, events clock:-3500@103 pause:4/read-evaluations/0/40@41. Taken for this: it fails w1 w6 w8 at 209ae9f and w1 at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w1 (T7), w6 (T7), w8 (T6) at 209ae9f; w1 (gap) at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-clock-deploy-and-gate: age-100 deploy-and-gate, events clock:-3500@103 pause:4/read-evaluations/0/40@41. Taken for this: it fails w1 w6 w8 at 209ae9f and w1 at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: w1 (T7, gap), w6 (T7), w8 (T6) at 209ae9f; w1 (gap) at f9a021b. Known is only that, and not that the other checks hold here."
 }

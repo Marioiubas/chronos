@@ -7,7 +7,7 @@
   "system_revision": "209ae9fa5ff3c442b82ed1c0ed72d6d4bc505f85d23f33e1a994f5f63a733af0",
   "scenario": {
     "file": "fine-tunes-waived-once-1.json",
-    "sha256": "9a0b89cf6d40c6f12b19e99c4e7a371ecc1d5998331e492f6f560480fc9f7ff7"
+    "sha256": "9b49ff2addd02a00440399f0e0a0e047ebdd5d6a168b0e667e955f3cb755e98d"
   },
   "sweep": {
     "seed_from": 1,

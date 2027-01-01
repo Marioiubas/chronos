@@ -19,5 +19,5 @@
     {"at":104,"kind":"clock","by":305},
     {"at":13,"kind":"pause","command":2,"before":"append","number":0,"ticks":110}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-clock-evaluate-again: age-200 evaluate-again, events clock:305@104 pause:2/append/0/110@13. Taken for this: the clock is set forward after read-config of deploy, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-clock-evaluate-again: age-200 evaluate-again, events clock:305@104 pause:2/append/0/110@13. Taken for this: the clock is set forward after read-config of deploy, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: none at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

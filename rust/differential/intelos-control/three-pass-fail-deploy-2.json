@@ -20,5 +20,5 @@
     {"at":1,"kind":"pause","command":6,"before":"run-check","number":0,"ticks":25},
     {"at":1,"kind":"pause","command":7,"before":"append","number":0,"ticks":25}
   ],
-  "description": "Not among the 6446 different earlier runs that were kept. Generated from the space intelos-three-pass-fail-deploy: pass-fail-deploy, events pause:6/run-check/0/25@1 pause:7/append/0/25@1. Taken for this: an evaluation with fail after read-deployments of deploy, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same on the real program: w1 (T5) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
+  "description": "Not among the 9687 different earlier runs that were kept. Generated from the space intelos-three-pass-fail-deploy: pass-fail-deploy, events pause:6/run-check/0/25@1 pause:7/append/0/25@1. Taken for this: an evaluation with fail after read-deployments of deploy, at f9a021b. Checks predicted to fail, each with the earlier trial that showed the same fault on the real program: w1 (T5) at 209ae9f; none at f9a021b. Known is only that, and not that the other checks hold here."
 }

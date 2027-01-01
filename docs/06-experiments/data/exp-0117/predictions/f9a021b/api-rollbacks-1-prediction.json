@@ -7,7 +7,7 @@
   "system_revision": "f9a021bb3a5efcef585e1a9a177a56fe3512d435c8e86ddb14c83637aa9f9498",
   "scenario": {
     "file": "api-rollbacks-1.json",
-    "sha256": "7e7dc1b57239b19f33e23b792f46cbec77a1e3efa958dfa403ed5cfc2fb935e0"
+    "sha256": "ee5e27d00d191722d527f95929de6fa28aa5098c6b8db7be66ca42f7a9b59d7d"
   },
   "sweep": {
     "seed_from": 1,

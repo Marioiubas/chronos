@@ -1030,25 +1030,25 @@ moments,unreadable at read-history of rollback; at f9a021b,12,moments-commands-6
 moments,unreadable at read-newest of promote; at f9a021b,13,moments-commands-7
 moments,unreadable at read-deployments of promote; at f9a021b,14,moments-commands-5
 moments,unreadable at read-newest of rollback; at f9a021b,14,moments-commands-8
-moments,promote answers refused:ledger; at f9a021b,18,moments-commands-9
+moments,promote answers refused:ledger; at f9a021b,18,none
 moments,promote answers refused:not-deployed; at f9a021b,18,moments-commands-1
-moments,unreadable at read-approval of promote; at f9a021b,18,moments-commands-9
-moments,unwritable at append of promote; at f9a021b,18,moments-commands-10
+moments,unreadable at read-approval of promote; at f9a021b,18,none
+moments,unwritable at append of promote; at f9a021b,18,moments-commands-9
 moments,unreadable at read-evaluations of serve; at f9a021b,19,moments-starts-2
 moments,unreadable at read-deployments of serve; at f9a021b,21,moments-starts-3
-moments,unwritable at append of rollback; at f9a021b,22,moments-commands-11
-moments,unwritable at open of rollback; at f9a021b,23,moments-commands-12
+moments,unwritable at append of rollback; at f9a021b,22,moments-commands-10
+moments,unwritable at open of rollback; at f9a021b,23,moments-commands-11
 moments,unreadable at check-inputs of serve; at f9a021b,24,moments-starts-4
-moments,unreadable at open of promote; at f9a021b,24,moments-commands-13
-moments,w17 is not_exercised at 209ae9f and pass at f9a021b,25,moments-commands-14
-moments,unreadable at open of rollback; at f9a021b,25,moments-commands-15
+moments,unreadable at open of promote; at f9a021b,24,moments-commands-12
+moments,w17 is not_exercised at 209ae9f and pass at f9a021b,25,moments-commands-13
+moments,unreadable at open of rollback; at f9a021b,25,moments-commands-14
 moments,nothing may answer on evidence of 1 missed refreshes; at f9a021b,26,moments-denied-2
-moments,unreadable at open of gate; at f9a021b,27,moments-commands-16
-moments,unwritable at open of promote; at f9a021b,27,moments-commands-17
+moments,unreadable at open of gate; at f9a021b,27,moments-commands-15
+moments,unwritable at open of promote; at f9a021b,27,moments-commands-16
 moments,w14 is pass at 209ae9f and not_exercised at f9a021b,31,none
 moments,w5 is pass at 209ae9f and not_exercised at f9a021b,31,none
 moments,unreadable at read-approval of serve; at f9a021b,31,moments-one-request-1
-moments,unwritable at open of gate; at f9a021b,31,moments-commands-18
+moments,unwritable at open of gate; at f9a021b,31,moments-commands-17
 moments,w1 is pass at 209ae9f and not_exercised at f9a021b,32,moments-starts-1
 moments,w15 is pass at 209ae9f and not_exercised at f9a021b,32,moments-starts-1
 moments,w3 is pass at 209ae9f and not_exercised at f9a021b,32,moments-starts-1
@@ -1056,7 +1056,7 @@ moments,w6 is pass at 209ae9f and not_exercised at f9a021b,32,moments-starts-1
 moments,w8 is pass at 209ae9f and not_exercised at f9a021b,32,moments-starts-1
 moments,w9 is pass at 209ae9f and not_exercised at f9a021b,32,moments-starts-1
 moments,w14 is not_exercised at 209ae9f and pass at f9a021b,33,moments-denied-1
-moments,w16 is not_exercised at 209ae9f and pass at f9a021b,33,moments-commands-14
+moments,w16 is not_exercised at 209ae9f and pass at f9a021b,33,moments-commands-13
 moments,w4 is not_exercised at 209ae9f and pass at f9a021b,33,moments-denied-1
 moments,w4 is pass at 209ae9f and not_exercised at f9a021b,33,moments-starts-1
 moments,w5 is not_exercised at 209ae9f and pass at f9a021b,33,moments-denied-1
@@ -1065,7 +1065,7 @@ moments,unreadable at read-deployments of ask; at f9a021b,33,moments-denied-3
 moments,w12 is pass at 209ae9f and not_exercised at f9a021b,34,moments-one-request-2
 moments,w6 is not_exercised at 209ae9f and pass at f9a021b,34,moments-denied-1
 moments,unreadable at append of approve; at f9a021b,35,moments-denied-4
-moments,unreadable at read-approval of approve; at f9a021b,35,moments-commands-19
+moments,unreadable at read-approval of approve; at f9a021b,35,moments-commands-18
 moments,w1 is not_exercised at 209ae9f and pass at f9a021b,37,moments-denied-1
 moments,w15 is not_exercised at 209ae9f and pass at f9a021b,37,moments-denied-1
 moments,w3 is not_exercised at 209ae9f and pass at f9a021b,37,moments-denied-1
@@ -1074,32 +1074,32 @@ moments,w9 is not_exercised at 209ae9f and pass at f9a021b,37,moments-denied-1
 moments,unreadable at check-inputs of deploy; at f9a021b,37,moments-denied-5
 moments,it fails w13 at 209ae9f and w13 at f9a021b,42,moments-denied-6
 moments,unreadable at open of serve; at f9a021b,46,moments-starts-5
-moments,unreadable at append of deploy; at f9a021b,47,moments-commands-20
+moments,unreadable at append of deploy; at f9a021b,47,moments-commands-19
 moments,unreadable at read-newest of deploy; at f9a021b,48,moments-denied-7
-moments,unreadable at open of approve; at f9a021b,51,moments-commands-21
+moments,unreadable at open of approve; at f9a021b,51,moments-commands-20
 moments,unwritable at open of serve; at f9a021b,51,moments-one-request-3
 moments,a model may answer on evidence of 1 missed refreshes; at f9a021b,52,moments-denied-1
 moments,a model may answer on evidence of 2 missed refreshes; at f9a021b,54,moments-one-request-2
 moments,w16 is pass at 209ae9f and not_exercised at f9a021b,54,moments-commands-2
 moments,unreadable at read-evaluations of deploy; at f9a021b,54,moments-denied-8
 moments,unreadable at read-approval of evaluate; at f9a021b,58,moments-commands-1
-moments,unreadable at read-deployments of deploy; at f9a021b,59,moments-commands-22
-moments,unwritable at open of approve; at f9a021b,61,moments-commands-18
+moments,unreadable at read-deployments of deploy; at f9a021b,59,moments-commands-21
+moments,unwritable at open of approve; at f9a021b,61,moments-commands-17
 moments,unwritable at write-outcome of ask; at f9a021b,63,moments-denied-6
-moments,deploy answers refused:ledger; at f9a021b,65,moments-commands-23
-moments,unreadable at read-approval of deploy; at f9a021b,65,moments-commands-23
+moments,deploy answers refused:ledger; at f9a021b,65,moments-commands-22
+moments,unreadable at read-approval of deploy; at f9a021b,65,moments-commands-22
 moments,unreadable at read-evaluations of ask; at f9a021b,66,moments-denied-1
 moments,gate answers error; at f9a021b,68,moments-commands-5
 moments,w17 is pass at 209ae9f and not_exercised at f9a021b,69,moments-commands-3
-moments,unwritable at append of approve; at f9a021b,69,moments-commands-23
+moments,unwritable at append of approve; at f9a021b,69,moments-commands-22
 moments,unwritable at write-decision of ask; at f9a021b,84,moments-starts-6
-moments,promote answers refused:policy; at f9a021b,85,moments-commands-18
+moments,promote answers refused:policy; at f9a021b,85,moments-commands-17
 moments,unreadable at write-outcome of ask; at f9a021b,88,moments-starts-7
 moments,unreadable at append of evaluate; at f9a021b,97,moments-one-request-4
 moments,unreadable at write-decision of ask; at f9a021b,98,moments-one-request-2
 moments,unwritable at append of deploy; at f9a021b,99,moments-starts-1
-moments,unwritable at open of deploy; at f9a021b,99,moments-commands-24
-moments,promote answers refused:evaluation; at f9a021b,100,moments-commands-25
+moments,unwritable at open of deploy; at f9a021b,99,moments-commands-23
+moments,promote answers refused:evaluation; at f9a021b,100,moments-commands-24
 moments,rollback answers refused:not-deployed; at f9a021b,103,moments-commands-1
 moments,unreadable at open of deploy; at f9a021b,113,moments-starts-8
 moments,unwritable at append of evaluate; at f9a021b,121,moments-denied-8
@@ -1110,11 +1110,11 @@ moments,w5 is fail at 209ae9f and pass at f9a021b,177,moments-starts-6
 moments,it fails w5 w14 at 209ae9f and no check at f9a021b,179,moments-starts-1
 moments,ask answers no-record; at f9a021b,181,moments-one-request-2
 moments,unreadable at open of evaluate; at f9a021b,191,moments-commands-1
-moments,unwritable at open of evaluate; at f9a021b,203,moments-commands-26
-moments,deploy answers refused:policy; at f9a021b,250,moments-commands-18
-moments,approve answers error; at f9a021b,251,moments-commands-18
-moments,rollback answers refused:nothing-earlier; at f9a021b,253,moments-commands-20
-moments,rollback answers refused:another-one; at f9a021b,255,moments-commands-17
+moments,unwritable at open of evaluate; at f9a021b,203,moments-commands-25
+moments,deploy answers refused:policy; at f9a021b,250,moments-commands-17
+moments,approve answers error; at f9a021b,251,moments-commands-17
+moments,rollback answers refused:nothing-earlier; at f9a021b,253,moments-commands-19
+moments,rollback answers refused:another-one; at f9a021b,255,moments-commands-16
 moments,ask answers unreachable; at f9a021b,354,moments-starts-2
 moments,serve answers error; at f9a021b,354,moments-starts-2
 moments,promote answers unchanged; at f9a021b,375,moments-commands-3
@@ -1123,7 +1123,7 @@ moments,ask answers bad-request; at f9a021b,466,moments-starts-1
 moments,deploy answers error; at f9a021b,553,moments-starts-1
 moments,evaluate answers error; at f9a021b,665,moments-commands-1
 moments,rollback answers recorded; at f9a021b,1195,moments-commands-2
-moments,promote answers recorded; at f9a021b,1222,moments-commands-14
+moments,promote answers recorded; at f9a021b,1222,moments-commands-13
 moments,ask answers denied; at f9a021b,1685,moments-denied-1
 moments,gate answers pass; at f9a021b,1872,moments-commands-2
 moments,evaluate answers recorded fail; at f9a021b,1909,moments-denied-1
@@ -1771,45 +1771,45 @@ rules,evaluate answers recorded pass; at f9a021b,10070,rules-promote-over-a-part
 limits,w1 is pass at 209ae9f and fail at f9a021b,3,limits-age-1
 limits,it fails no check at 209ae9f and w1 at f9a021b,3,limits-age-1
 limits,new evidence 53 ticks after the last; at f9a021b,4,limits-of-the-gateway-1
-limits,it fails w1 at 209ae9f and no check at f9a021b,5,limits-age-2
-limits,an evaluation is as old as it may be; and -1 ticks more; at f9a021b,8,limits-age-3
-limits,an evaluation is as old as it may be; and 0 ticks more; at f9a021b,8,limits-age-2
+limits,it fails w1 at 209ae9f and no check at f9a021b,5,limits-clock-skew-1
+limits,an evaluation is as old as it may be; and -1 ticks more; at f9a021b,8,limits-age-2
+limits,an evaluation is as old as it may be; and 0 ticks more; at f9a021b,8,limits-age-3
 limits,an evaluation is as old as it may be; and 1 ticks more; at f9a021b,8,limits-age-4
 limits,new evidence 55 ticks after the last; at f9a021b,9,none
-limits,an evaluation is as far ahead as it may be; and 1 ticks more; at f9a021b,15,limits-clock-skew-1
+limits,an evaluation is as far ahead as it may be; and 1 ticks more; at f9a021b,15,limits-clock-skew-2
 limits,new evidence 54 ticks after the last; at f9a021b,15,none
-limits,an evaluation is as far ahead as it may be; and -1 ticks more; at f9a021b,22,limits-clock-skew-2
-limits,an evaluation is as far ahead as it may be; and 0 ticks more; at f9a021b,23,limits-clock-skew-3
+limits,an evaluation is as far ahead as it may be; and -1 ticks more; at f9a021b,22,limits-clock-skew-3
+limits,an evaluation is as far ahead as it may be; and 0 ticks more; at f9a021b,23,limits-clock-skew-4
 limits,ask answers served after the ledger failed; at f9a021b,23,limits-of-the-gateway-2
 limits,ask answers no-evidence after the ledger failed; at f9a021b,24,limits-of-the-gateway-3
 limits,a request on evidence of 51 ticks; at f9a021b,44,limits-of-the-gateway-4
-limits,w6 is fail at 209ae9f and not_exercised at f9a021b,46,limits-clock-skew-4
+limits,w6 is fail at 209ae9f and not_exercised at f9a021b,46,limits-clock-skew-5
 limits,a request on evidence of 150 ticks; at f9a021b,47,limits-of-the-gateway-5
 limits,a request on evidence of 149 ticks; at f9a021b,49,limits-of-the-gateway-6
 limits,a request on evidence of 148 ticks; at f9a021b,53,limits-of-the-gateway-7
 limits,a request on evidence of 151 ticks; at f9a021b,56,limits-of-the-gateway-8
-limits,w1 is fail at 209ae9f and not_exercised at f9a021b,83,limits-clock-skew-4
-limits,w15 is pass at 209ae9f and not_exercised at f9a021b,83,limits-clock-skew-4
-limits,w3 is pass at 209ae9f and not_exercised at f9a021b,83,limits-clock-skew-4
-limits,w8 is pass at 209ae9f and not_exercised at f9a021b,83,limits-clock-skew-4
-limits,w9 is pass at 209ae9f and not_exercised at f9a021b,83,limits-clock-skew-4
+limits,w1 is fail at 209ae9f and not_exercised at f9a021b,83,limits-clock-skew-5
+limits,w15 is pass at 209ae9f and not_exercised at f9a021b,83,limits-clock-skew-5
+limits,w3 is pass at 209ae9f and not_exercised at f9a021b,83,limits-clock-skew-5
+limits,w8 is pass at 209ae9f and not_exercised at f9a021b,83,limits-clock-skew-5
+limits,w9 is pass at 209ae9f and not_exercised at f9a021b,83,limits-clock-skew-5
 limits,ask answers served while the ledger is unreadable; at f9a021b,84,limits-of-the-gateway-5
-limits,it fails w1 w6 at 209ae9f and w1 at f9a021b,92,limits-clock-skew-5
+limits,it fails w1 w6 at 209ae9f and w1 at f9a021b,92,limits-clock-skew-6
 limits,a request on evidence of 48 ticks; at f9a021b,93,limits-of-the-gateway-9
 limits,a request on evidence of 49 ticks; at f9a021b,94,limits-of-the-gateway-10
-limits,it fails w6 at 209ae9f and no check at f9a021b,195,limits-clock-skew-1
-limits,promote answers refused:incumbent; at f9a021b,207,limits-clock-skew-6
+limits,it fails w6 at 209ae9f and no check at f9a021b,195,limits-clock-skew-2
+limits,promote answers refused:incumbent; at f9a021b,207,limits-clock-skew-7
 limits,a model may answer on evidence of 2 missed refreshes; at f9a021b,292,limits-of-the-gateway-6
-limits,promote answers refused:not-deployed; at f9a021b,292,limits-clock-skew-4
-limits,w16 is pass at 209ae9f and not_exercised at f9a021b,294,limits-clock-skew-4
+limits,promote answers refused:not-deployed; at f9a021b,292,limits-clock-skew-5
+limits,w16 is pass at 209ae9f and not_exercised at f9a021b,294,limits-clock-skew-5
 limits,w12 is pass at 209ae9f and not_exercised at f9a021b,307,limits-of-the-gateway-6
 limits,it fails w5 w14 at 209ae9f and no check at f9a021b,315,limits-of-the-gateway-2
-limits,w1 is fail at 209ae9f and pass at f9a021b,349,limits-age-2
-limits,it fails w1 w6 at 209ae9f and no check at f9a021b,427,limits-clock-skew-4
-limits,it fails w1 at 209ae9f and w1 at f9a021b,464,limits-age-3
+limits,w1 is fail at 209ae9f and pass at f9a021b,349,limits-clock-skew-1
+limits,it fails w1 w6 at 209ae9f and no check at f9a021b,427,limits-clock-skew-5
+limits,it fails w1 at 209ae9f and w1 at f9a021b,464,limits-age-2
 limits,age; at f9a021b,600,limits-age-1
-limits,w6 is fail at 209ae9f and pass at f9a021b,668,limits-clock-skew-1
-limits,promote answers unchanged; at f9a021b,709,limits-age-2
+limits,w6 is fail at 209ae9f and pass at f9a021b,668,limits-clock-skew-2
+limits,promote answers unchanged; at f9a021b,709,limits-age-4
 limits,promote answers refused:evaluation; at f9a021b,861,limits-age-1
 limits,a model may answer on evidence of 1 missed refreshes; at f9a021b,883,limits-of-the-gateway-3
 limits,ask answers no-evidence while the ledger is unreadable; at f9a021b,1063,limits-of-the-gateway-4
@@ -1820,13 +1820,13 @@ limits,ask answers no-record while the ledger is unreadable; at f9a021b,1269,lim
 limits,w14 is fail at 209ae9f and pass at f9a021b,1402,limits-of-the-gateway-2
 limits,w5 is fail at 209ae9f and pass at f9a021b,1402,limits-of-the-gateway-2
 limits,gate answers inconclusive; at f9a021b,1407,limits-age-1
-limits,promote answers recorded; at f9a021b,1531,limits-clock-skew-2
-limits,deploy answers refused:evaluation; at f9a021b,1566,limits-age-2
+limits,promote answers recorded; at f9a021b,1531,limits-clock-skew-1
+limits,deploy answers refused:evaluation; at f9a021b,1566,limits-age-4
 limits,ask answers served; at f9a021b,1650,limits-of-the-gateway-1
 limits,gateway; at f9a021b,1650,limits-of-the-gateway-1
 limits,held before look of ask; at f9a021b,1650,limits-of-the-gateway-1
 limits,serve answers serving; at f9a021b,1650,limits-of-the-gateway-1
-limits,gate answers pass; at f9a021b,2193,limits-age-4
+limits,gate answers pass; at f9a021b,2193,limits-clock-skew-1
 limits,it fails no check at 209ae9f and no check at f9a021b,2662,limits-of-the-gateway-1
 limits,clock-skew; at f9a021b,3000,limits-clock-skew-1
 limits,deploy answers recorded; at f9a021b,4958,limits-age-1
