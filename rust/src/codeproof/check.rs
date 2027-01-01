@@ -70,15 +70,15 @@ impl Tally {
 }
 
 /// The log as the notes say it was written: each line's writes in order, `false` for a half entry.
-#[derive(Default)]
-struct Rebuilt {
-    lines: Vec<Vec<(Rc<Entry>, bool)>>,
+#[derive(Clone, Default)]
+pub(super) struct Rebuilt {
+    pub(super) lines: Vec<Vec<(Rc<Entry>, bool)>>,
     unended: bool,
-    exists: bool,
+    pub(super) exists: bool,
 }
 
 impl Rebuilt {
-    fn write(&mut self, entry: &Rc<Entry>, whole: bool) {
+    pub(super) fn write(&mut self, entry: &Rc<Entry>, whole: bool) {
         self.exists = true;
         let piece = (Rc::clone(entry), whole);
         match self.lines.last_mut() {
@@ -88,7 +88,7 @@ impl Rebuilt {
         self.unended = true;
     }
 
-    fn newline(&mut self) {
+    pub(super) fn newline(&mut self) {
         if !self.unended {
             self.lines.push(Vec::new());
         }
@@ -96,14 +96,14 @@ impl Rebuilt {
     }
 
     /// The entries of the lines that are one entry and nothing else.
-    fn entries(&self) -> impl Iterator<Item = &Rc<Entry>> {
+    pub(super) fn entries(&self) -> impl Iterator<Item = &Rc<Entry>> {
         self.lines.iter().filter_map(|line| match &line[..] {
             [(entry, true)] => Some(entry),
             _ => None,
         })
     }
 
-    fn state(&self) -> State {
+    pub(super) fn state(&self) -> State {
         let entries: Vec<&Rc<Entry>> = self.entries().collect();
         if !self.exists {
             return State::None;
@@ -130,7 +130,7 @@ impl Rebuilt {
     }
 
     /// How often an entry of this command stands alone and whole on a line.
-    fn count(&self, command: u64) -> usize {
+    pub(super) fn count(&self, command: u64) -> usize {
         self.entries().filter(|e| e.command == command).count()
     }
 
@@ -147,7 +147,10 @@ impl Rebuilt {
 }
 
 /// The revocation among `earlier` of the key `entry` relies on.
-fn revoked_before<'a>(earlier: &[&'a Rc<Entry>], entry: &Entry) -> Option<&'a Rc<Entry>> {
+pub(super) fn revoked_before<'a>(
+    earlier: &[&'a Rc<Entry>],
+    entry: &Entry,
+) -> Option<&'a Rc<Entry>> {
     if entry.record.kind == Kind::Revocation {
         return None;
     }
@@ -159,7 +162,7 @@ fn revoked_before<'a>(earlier: &[&'a Rc<Entry>], entry: &Entry) -> Option<&'a Rc
 }
 
 /// The decision among `earlier` with the highest serial for the layer and key of this one.
-fn highest<'a>(
+pub(super) fn highest<'a>(
     earlier: impl Iterator<Item = &'a Rc<Entry>>,
     record: &super::Record,
 ) -> Option<&'a Rc<Entry>> {
@@ -170,7 +173,7 @@ fn highest<'a>(
         .max_by_key(|e| serial(&e.record))
 }
 
-fn serial(record: &super::Record) -> Option<u64> {
+pub(super) fn serial(record: &super::Record) -> Option<u64> {
     record.layer.as_ref().map(|(_, serial)| *serial)
 }
 

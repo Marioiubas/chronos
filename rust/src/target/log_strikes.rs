@@ -1,7 +1,9 @@
 //! The events of CodeProof's log for generated schedules, and the state each event of a run struck (ADR-0069 L3).
 
 use super::Strike;
-use crate::codeproof::{Body, CodeProofLog, Note, When};
+use crate::codeproof::repaired::{self, RepairedLog};
+use crate::codeproof::scenario::Model;
+use crate::codeproof::{writer, Body, CodeProofLog, Note, When};
 use crate::core::NodeId;
 use crate::error::{argument, Error, Result};
 use crate::evidence::Json;
@@ -13,9 +15,11 @@ use std::collections::{BTreeMap, BTreeSet};
 const KILL: &str = "kill";
 const PAUSE: &str = "pause";
 const CLOCK: &str = "clock";
+const FAIL: &str = "fail";
 
-/// The tick of a kill or a pause is the one from which it waits for its step, as in a scenario file.
-pub static EVENTS: [EventKind; 3] = [
+/// The tick of a kill, a pause or a disk error is the one from which it waits for its step, as in a scenario file. The
+/// older model refuses a file with `fail`.
+pub static EVENTS: [EventKind; 4] = [
     EventKind {
         name: KILL,
         on: Some("a step as WRITER/before|during|after/STEP"),
@@ -63,7 +67,28 @@ pub static EVENTS: [EventKind; 3] = [
             }
         },
     },
+    EventKind {
+        name: FAIL,
+        on: Some("a step as WRITER/STEP"),
+        lasts: Lasts::Moment,
+        occupies: None,
+        place: |json, p| {
+            let [writer, step] = parts(p, "WRITER/STEP")?;
+            push(json, p.at, FAIL, writer, ("step", Json::str(step)), None)
+        },
+    },
 ];
+
+/// A model whose notes say what an event struck.
+pub trait Struck: Model {
+    fn strikes(trace: &[TraceEvent<Self::Log>]) -> Vec<Strike>;
+}
+
+impl Struck for writer::Strike {
+    fn strikes(trace: &[TraceEvent<CodeProofLog>]) -> Vec<Strike> {
+        strikes(trace)
+    }
+}
 
 fn parts<'a, const N: usize>(p: &'a Placement, form: &str) -> Result<[&'a str; N]> {
     let parts: Vec<&str> = p.on.split('/').collect();
@@ -214,6 +239,120 @@ pub fn strikes(trace: &[TraceEvent<CodeProofLog>]) -> Vec<Strike> {
     out
 }
 
+/// The same for the repaired log: who has the lock, whose file is at the path, and the end of the log.
+#[derive(Default)]
+struct Repaired {
+    running: BTreeMap<NodeId, u64>,
+    /// Who made or named the file at the path last, and whether it names that writer.
+    lock: Option<(u64, bool)>,
+    holder: Option<u64>,
+    dead: BTreeSet<u64>,
+    open_line: bool,
+    line_before: bool,
+}
+
+impl Repaired {
+    fn words(&self, own: Option<u64>) -> String {
+        let mut words = vec![match (self.lock, self.holder) {
+            (_, Some(holder)) if Some(holder) == own => "own-lock",
+            (_, Some(_)) => "others-lock",
+            (None, _) => "no-lock",
+            (Some((_, false)), _) => "nameless-lock",
+            (Some((by, true)), _) if self.dead.contains(&by) => "dead-lock",
+            (Some(_), _) => "others-lock",
+        }];
+        if self.open_line {
+            words.push("open-line");
+        }
+        words.join("+")
+    }
+
+    fn read(&mut self, node: NodeId, note: &repaired::Note) {
+        use repaired::{Judged, Note, Part};
+        match note {
+            Note::Started { command, .. } => {
+                self.running.insert(node, *command);
+            }
+            Note::LockTried {
+                command,
+                created: true,
+            } => self.lock = Some((*command, false)),
+            Note::LockNamed {
+                command,
+                over,
+                whole,
+            } => {
+                if let Some(lock) = self.lock.as_mut().filter(|l| *over || l.0 == *command) {
+                    *lock = (*command, *whole);
+                }
+            }
+            Note::LockJudged {
+                command,
+                judged: Judged::Own | Judged::Dead(_) | Judged::Settled,
+            } => self.holder = Some(*command),
+            Note::LockRemoved { .. } => (self.lock, self.holder) = (None, None),
+            Note::EntryWritten { part, .. } => {
+                self.line_before = self.open_line;
+                self.open_line = *part != Part::All;
+            }
+            Note::TakenBack { .. } => self.open_line = self.line_before,
+            Note::Killed { command, .. } | Note::Exited { command, .. } => {
+                self.running.remove(&node);
+                self.dead.insert(*command);
+                if self.holder == Some(*command) {
+                    self.holder = None;
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+impl Struck for repaired::writer::Strike {
+    fn strikes(trace: &[TraceEvent<RepairedLog>]) -> Vec<Strike> {
+        use repaired::Note;
+        let mut state = Repaired::default();
+        let mut out = Vec::new();
+        for event in trace {
+            match event {
+                TraceEvent::Input(_, node, body, _) => {
+                    if let Body::Clock { .. } = &**body {
+                        let own = state.running.get(node).copied();
+                        let doing = if own.is_some() { "running" } else { "idle" };
+                        out.push(Strike::new(CLOCK, format!("{doing}+{}", state.words(own))));
+                    }
+                }
+                TraceEvent::Observed(_, node, note) => {
+                    let struck = match note {
+                        Note::Paused {
+                            command, before, ..
+                        } => Some((PAUSE, format!("before-{}", before.word()), command)),
+                        Note::Failed { command, step } => {
+                            Some((FAIL, step.word().to_string(), command))
+                        }
+                        Note::Killed {
+                            command,
+                            when,
+                            step,
+                        } => {
+                            let place = format!("{}-{}", when.word(), step.word());
+                            Some((KILL, place, command))
+                        }
+                        _ => None,
+                    };
+                    if let Some((event, place, command)) = struck {
+                        let words = state.words(Some(*command));
+                        out.push(Strike::new(event, format!("{place}+{words}")));
+                    }
+                    state.read(*node, note);
+                }
+                _ => {}
+            }
+        }
+        out
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -346,7 +485,10 @@ mod tests {
                 r#"{"event":"clock","on":["n1/x"],"for":[1]}"#,
                 "not a number",
             ),
-            (r#"{"event":"crash"}"#, "this model has kill, pause, clock"),
+            (
+                r#"{"event":"crash"}"#,
+                "this model has kill, pause, clock, fail",
+            ),
         ] {
             let error = placed(event).unwrap_err().to_string();
             assert!(error.contains(says), "{event}: {error}");

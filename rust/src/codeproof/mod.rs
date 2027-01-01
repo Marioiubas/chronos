@@ -13,6 +13,7 @@
 pub mod check;
 pub mod file;
 pub mod outcome;
+pub mod repaired;
 pub mod scenario;
 pub mod writer;
 

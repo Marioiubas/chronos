@@ -1,0 +1,158 @@
+{
+  "schema": "chronos-prediction/1",
+  "evidence_class": "simulated result",
+  "name": "disk-after-open-line",
+  "model": "codeproof-log-1.0.0-rc.14",
+  "model_source": "codeproof@8cf309c6cac0bf36a20a95d7cdd84220ee82aae3 (1.0.0-rc.14, main on 2027-01-01)",
+  "system_revision": "8cf309c6cac0bf36a20a95d7cdd84220ee82aae3",
+  "scenario": {
+    "file": "disk-after-open-line.json",
+    "sha256": "e4b51c45bf334e9db9e332ec16e630bc97947ec5d57de044ac66b9e8b89271eb"
+  },
+  "sweep": {
+    "seed_from": 1,
+    "seed_to": 1000,
+    "runs": 1000,
+    "varied": "seed"
+  },
+  "outcomes": [
+    {
+      "outcome": "1:0 2:killed 3:2 4:0 5:0 log:valid 0,1,2",
+      "runs": 1000
+    }
+  ],
+  "properties": [
+    {
+      "id": "l1-reported-is-logged",
+      "kind": "invariant",
+      "predicted": "holds",
+      "pass": 1000,
+      "fail": 0,
+      "not_exercised": 0
+    },
+    {
+      "id": "l2-one-lock-holder",
+      "kind": "invariant",
+      "predicted": "holds",
+      "pass": 1000,
+      "fail": 0,
+      "not_exercised": 0
+    },
+    {
+      "id": "l3-log-stays-valid",
+      "kind": "invariant",
+      "predicted": "holds",
+      "pass": 1000,
+      "fail": 0,
+      "not_exercised": 0
+    },
+    {
+      "id": "l5-revoked-key-stays-out",
+      "kind": "invariant",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 1000
+    },
+    {
+      "id": "l6-unlogged-gate-fails",
+      "kind": "invariant",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 1000
+    },
+    {
+      "id": "l7-serial-seen-by-gate",
+      "kind": "invariant",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 1000
+    },
+    {
+      "id": "l7b-serial-order-in-log",
+      "kind": "invariant",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 1000
+    },
+    {
+      "id": "l8-refused-leaves-nothing",
+      "kind": "invariant",
+      "predicted": "holds",
+      "pass": 1000,
+      "fail": 0,
+      "not_exercised": 0
+    },
+    {
+      "id": "l9-dead-lock-stops-nobody",
+      "kind": "invariant",
+      "predicted": "holds",
+      "pass": 1000,
+      "fail": 0,
+      "not_exercised": 0
+    },
+    {
+      "id": "l10-decision-is-logged",
+      "kind": "invariant",
+      "predicted": "not_exercised",
+      "pass": 0,
+      "fail": 0,
+      "not_exercised": 1000
+    },
+    {
+      "id": "l11-dead-entry-stops-nobody",
+      "kind": "hypothesis",
+      "predicted": "holds",
+      "pass": 1000,
+      "fail": 0,
+      "not_exercised": 0
+    }
+  ],
+  "measurements": [
+    {
+      "name": "commands_started",
+      "min": 5,
+      "max": 5
+    },
+    {
+      "name": "appends_reported",
+      "min": 2,
+      "max": 2
+    },
+    {
+      "name": "appends_refused",
+      "min": 1,
+      "max": 1
+    },
+    {
+      "name": "writers_killed",
+      "min": 1,
+      "max": 1
+    },
+    {
+      "name": "dead_locks_taken_over",
+      "min": 1,
+      "max": 1
+    },
+    {
+      "name": "log_lines",
+      "min": 3,
+      "max": 3
+    },
+    {
+      "name": "faults_not_struck",
+      "min": 0,
+      "max": 0
+    }
+  ],
+  "limitations": [
+    "A prediction is the set of what finite seeded runs of a model produced: simulated results, not a proof and not a measurement.",
+    "The sweep varies the seed only; the scenario's own jitter and loss apply to every run.",
+    "The outcome is each command's exit status, what audit verify-log would say of the log, and its entries' sequence numbers, rebuilt from the trace's notes.",
+    "The model is a reading of CodeProof's source at the named revision, not its code (ADR-0047)."
+  ]
+}
+

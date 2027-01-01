@@ -13,7 +13,7 @@ struct Piece {
 }
 
 /// The log's text. A line holds more than one piece when a writer added to a line another had not ended.
-#[derive(Debug, Default)]
+#[derive(Debug, Clone, Default)]
 pub struct LogFile {
     lines: Vec<Vec<Piece>>,
     /// The last line has no newline yet.
@@ -22,6 +22,16 @@ pub struct LogFile {
 }
 
 impl LogFile {
+    /// Opening the file to append, without a write: an empty file is there.
+    pub fn create(&mut self) {
+        self.exists = true;
+    }
+
+    /// The last line has no newline.
+    pub fn is_open(&self) -> bool {
+        self.open
+    }
+
     /// `write` at the end of the file, creating it if needed.
     pub fn write_entry(&mut self, entry: Rc<Entry>, whole: bool) {
         self.exists = true;
