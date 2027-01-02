@@ -63,7 +63,7 @@ Not each of them is a mistake. ComputeMesh's harness can never see 14 checks and
 - **A name that no prediction of these scenarios has is refused,** and so is an item that is given twice. A typing error must not excuse anything.
 - A prediction does not say if every run of the model took a measurement. So a run that rightly lacks one leaves a gap too, unless the file says so.
 
-**Versions 1 and 2 keep their rules, status and reports,** because their recorded results must stay the same. But the command is no longer silent: it prints what such a campaign passed over. So does `compare`, for measurements.
+**Versions 1 and 2 keep their rules, status and reports,** because their recorded results must stay the same. But the command is no longer silent: it prints what such a campaign passed over, in version 1 also the checks that had nothing to judge in a run although the model always judged them. `compare` names missing measurements.
 
 The report of a version 3 campaign is `chronos-campaign-report/2`, which is version 1 and the same list with its numbers. **New campaigns use version 3.** It is not proposed in IntelligenceOS yet. That waits for the owner's word.
 

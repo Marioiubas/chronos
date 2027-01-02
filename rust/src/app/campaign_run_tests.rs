@@ -1082,6 +1082,18 @@ fn the_older_versions_say_what_they_pass_over() {
                 done.lines
             );
         }
+        let idle = "# always judged by the model, and here without anything to judge, which is no gap in version 1: \
+                    s1-replicas-stay-up in 1 runs";
+        let run_2 = dir.file("runs/linux/observations/service-stop-not-saved/run-2.json");
+        let check = r#""s1-replicas-stay-up": "fail""#;
+        edit(&run_2, check, &check.replace("fail", "not_exercised"));
+        let done = run(&file, &dir.file("runs"), &dir.file("out")).unwrap();
+        let told = done.lines.iter().any(|l| l == idle);
+        let gap = done
+            .lines
+            .iter()
+            .any(|l| l.starts_with("silent ") && l.contains("s1-replicas"));
+        assert_eq!((told, gap), (version == "1", version == "2"));
         let report = fs::read_to_string(dir.file(&format!("out/{NAME}-campaign.json"))).unwrap();
         assert!(report.contains("chronos-campaign-report/1") && !report.contains("not_seen"));
     }

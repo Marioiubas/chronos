@@ -6,7 +6,8 @@ use super::files;
 use super::strict::Reader;
 use crate::differential::campaign::{status, NOTHING, REPORT, REPORT_2};
 use crate::differential::{
-    self, observed_class, unseen, Observation, PredictedProperty, Prediction, Unseen, Verdict,
+    self, observed_class, unseen, Observation, ObservedRun, PredictedProperty, Prediction, Unseen,
+    Verdict,
 };
 use crate::digest::sha256;
 use crate::error::{Error, Result};
@@ -495,22 +496,30 @@ fn noted(json: &Json) -> Noted {
 
 type Refusal = (&'static str, String);
 
+/// The checks that every run of the model judged and this run does not, if `silent` holds of what the run says of them.
+fn always_judged<'a>(
+    p: &'a Prediction,
+    run: &ObservedRun,
+    silent: impl Fn(Option<&str>) -> bool,
+) -> Vec<&'a str> {
+    let always = |q: &&PredictedProperty| q.not_exercised == 0 && q.pass + q.fail > 0;
+    let lacks = |q: &&PredictedProperty| {
+        let status = run.properties.iter().find(|(id, _)| *id == q.id);
+        silent(status.map(|(_, s)| s.as_str()))
+    };
+    let checks = p.properties.iter().filter(always).filter(lacks);
+    checks.map(|q| q.id.as_str()).collect()
+}
+
 /// What the model always shows in this scenario and this run does not (from version 2 of the format on). A check that has
 /// gone silent agrees with everything, so a harness that lost it would look as good as one that has it. In version 3 also
 /// what was not seen, unless the campaign file says that it cannot be.
 fn silent(c: &Campaign, s: usize, o: &Observation, not_seen: &[Unseen]) -> Option<String> {
     let (planned, seen) = (&c.scenarios[s], &o.runs[0]);
-    let lacks = |id: &str| {
-        let status = seen.properties.iter().find(|(p, _)| p == id);
-        match status {
-            Some((_, status)) => status == "not_exercised",
-            None => c.version == 2,
-        }
-    };
-    let always = |p: &&PredictedProperty| p.not_exercised == 0 && p.pass + p.fail > 0;
-    let checks = planned.prediction.properties.iter().filter(always);
-    let checks = checks.filter(|p| lacks(&p.id)).map(|p| p.id.as_str());
-    let mut missing: Vec<&str> = checks.collect();
+    let mut missing = always_judged(&planned.prediction, seen, |status| match status {
+        Some(status) => status == "not_exercised",
+        None => c.version == 2,
+    });
     if c.version == 3 {
         let excused = |u: &&Unseen| {
             let same = |e: &&Excused| e.what == u.what && e.scenarios.contains(&s);
@@ -541,6 +550,8 @@ struct Judged {
     /// Why it leaves a gap all the same.
     silent: Option<String>,
     not_seen: Vec<Unseen>,
+    /// The checks that the model always judged, and that had nothing to judge here.
+    idle: Vec<String>,
 }
 
 /// The verdicts of one run and what it does not show, or why it cannot count.
@@ -598,6 +609,8 @@ fn judge(
         return Err(("inconclusive", "it holds no result".into()));
     }
     let not_seen = unseen(&planned.prediction, seen);
+    let idle = always_judged(&planned.prediction, seen, |s| s == Some("not_exercised"));
+    let idle = idle.into_iter().map(String::from).collect();
     let silent = (c.version > 1)
         .then(|| silent(c, s, &o, &not_seen))
         .flatten();
@@ -606,6 +619,7 @@ fn judge(
             verdicts: compared.verdicts,
             silent,
             not_seen,
+            idle,
         }),
         Err(e) => refused(e.to_string()),
     }
@@ -620,6 +634,7 @@ struct Compared {
     runs: BTreeMap<(usize, usize), u64>,
     /// What those runs do not show, by platform and scenario.
     not_seen: Vec<(usize, usize, Unseen)>,
+    idle: Vec<String>,
     /// Each file that was stated and found, with its SHA-256.
     inputs: Vec<(String, String)>,
     /// Files beside the platforms' directories that are no runs.
@@ -682,6 +697,7 @@ fn compare_all(c: &Campaign, observations: &Path) -> Result<Compared> {
                         all.verdicts.extend(verdicts);
                         let not_seen = judged.not_seen.into_iter().map(|u| (p, s, u));
                         all.not_seen.extend(not_seen);
+                        all.idle.extend(judged.idle);
                     }
                 }
             }
@@ -784,8 +800,8 @@ fn unseen_in(runs: usize, failures: usize) -> String {
     }
 }
 
-/// What a campaign of version 1 or 2 passes over, one line for its checks and one for its measurements. It leaves no gap
-/// there, so that recorded results stay the same.
+/// What a campaign of version 1 or 2 passes over, one line for its checks and one for its measurements; in version 1 also
+/// the checks that had nothing to judge. It leaves no gap there, so that recorded results stay the same.
 fn passed_over(c: &Campaign, all: &Compared) -> Vec<String> {
     let mut lines = Vec::new();
     for measurement in [false, true] {
@@ -813,6 +829,19 @@ fn passed_over(c: &Campaign, all: &Compared) -> Vec<String> {
                 "checks"
             },
             each.join("; ")
+        ));
+    }
+    if c.version == 1 && !all.idle.is_empty() {
+        let mut found: BTreeMap<&str, usize> = BTreeMap::new();
+        for check in &all.idle {
+            *found.entry(check).or_default() += 1;
+        }
+        let each = found
+            .iter()
+            .map(|(what, n)| format!("{what} in {}", unseen_in(*n, 0)));
+        lines.push(format!(
+            "# always judged by the model, and here without anything to judge, which is no gap in version 1: {}",
+            each.collect::<Vec<_>>().join("; ")
         ));
     }
     lines
