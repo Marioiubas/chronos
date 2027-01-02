@@ -125,6 +125,9 @@ tags: [chronos]
     tests (draft computemesh#42), which also fail on 1.4.0. The maintainer fixed it in 1.4.1 (`c5da8ee`). At 1.7.0 the repair holds in 309 of 310 runs
     ([ADR-0078](../05-decisions/0078-computemesh-1.7.0-restart-repair.md), [EXP-0123](../06-experiments/EXP-0123-computemesh-1.7.0-campaign.md)). An [AI review](../06-experiments/ai-review-computemesh-1.7.0.md) found one more way to lose
     such a service: the clean-up of finished jobs deletes it.
+  - Campaign files of version 3 say before the runs what nobody can see, and anything else that is missing is a gap
+    ([ADR-0074](../05-decisions/0074-commit-names-of-64-digits.md#added-2027-01-02-what-nobody-saw)). Nine of the 15 recorded campaigns had passed
+    something over, and no result changes ([EXP-0124](../06-experiments/EXP-0124-what-campaigns-passed-over.md)).
   - Phase 2, one toolkit for several repositories
     ([ADR-0066](../05-decisions/0066-shared-reliability-infrastructure.md), accepted): P1 is done. Every
     invariant check has a test that makes it fail

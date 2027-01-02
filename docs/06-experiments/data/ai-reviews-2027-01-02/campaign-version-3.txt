@@ -1,0 +1,77 @@
+This is an AI review of `chronos-campaign/3` at commit 0595d52, by a reviewer who wrote none of it.
+
+**What I ran.** I used the built program on small version 3 campaigns cut from recorded data and then damaged. I also built 0fc50ec and compared old and new on all 15 committed campaigns and on 160 randomly damaged ones. I forged reports for `verify-evidence`, and broke 15 lines in a copy to see which tests notice. The scripts are in `/tmp/claude-0/s/881417319849/scratchpad/review-v3` (run them there). `fz.py`, `q2.py` and `mut.py` need builds or sources I have deleted or changed.
+
+## Findings
+
+**1. Wrong: lost exit codes pass untold (Q1).**
+- I took the real `/2` observation of `worker-kill` (1.3.0-rc.3, predicted exit code 0) and replaced `"exit_codes": {"1": 0}` by `{}`. The result was `agrees`, 0 gaps, and no line about it. With `{"1": null}` it is correctly `incomplete`.
+- With two jobs, leaving out job 2's code also gives `agrees`.
+- Cause: `unseen` only looks at codes that are listed, or at a predicted `exit-code` check, which these predictions lack.
+- Scripts: `b.py` (B), `f.py` (two).
+
+**2. Wrong: two false exit-code gaps (Q1).**
+- `replica-unhealthy` predicts a job that is still running (`1:R`), so no exit code exists. The real run rightly says `null`, and each run leaves the gap `exit-code` (`b.py`, C).
+- An rc.9 prediction has the measurement `wait_exit_code`. A `/2` run whose exit code is there and compared still leaves the gap `wait_exit_code` (`c.py`).
+
+**3. Wrong: the count in an excuse can be false (Q1, Q4).**
+- I removed every check and measurement from two runs and excused all of them. For `b3-extension-has-its-row` the line says "in 0 runs (2 compared)" and the report says `runs_without_it: 0`, although both runs lack it (`d.py`).
+- Checks the model never judged are not counted, but their runs are in "compared".
+- Real case: ComputeMesh 1.7.0 says "h1-durable-on-disk in 70 runs (309 compared)". That reads as seen in 239. It was seen in none.
+
+**4. Weak: `not_exercised` is still a silent way out (Q1, Q4).**
+- If the model judged a check in most but not all of its runs, a run may always say `not_exercised`.
+- In Sandbox's `capability-not-stored`, b1 was judged in 988 of 1000 model runs. I set b1 to `not_exercised` in all 80 runs of eight such scenarios: `agrees`, 0 gaps, nothing told (`a.py`).
+- The recorded data already has 30 such runs. This follows the rule's text, so the rule is weak here, not the code.
+
+**5. Weak: checks the model never judged can vanish untold (Q1, Q4).**
+- I dropped 15 of them from `capability-not-stored`: `agrees`, no line. If one of them is observed as `fail`, it is a discrepancy, so losing it hides a possible surprise (`fz.py`, end).
+- In ComputeMesh 1.7.0, i9, i11 and h2 are never seen in 310 runs, and no line says so in any version.
+
+**6. Weak: `verify-evidence` does not check the list against the campaign file (Q3).**
+- A plain edit is refused. After I recomputed the digests in the manifest, it accepted an emptied list, `[1]`, changed numbers, and a report relabelled `/1` without the list.
+- It also accepted removed gaps with status `agrees`, when report and manifest were changed together. That last one is not new.
+- The campaign's full text, with `not_seen`, is in the same manifest, so comparing schema version and items would be cheap (`e.py`).
+- A status that contradicts the report's own gaps is refused.
+
+**7. Weak: an excuse covers every platform (Q1).**
+- I excused `h4-no-orphans` with "the macOS harness cannot see it", then lost it only on Linux: `agrees`.
+- The line counts 2 of 4 runs with a predicted failure, but neither line nor report names the platform (`f.py`).
+
+**8. Small: some excuses that fit nothing are accepted (Q1, Q4).** `exit-code` is accepted for Sandbox, which has no exit codes. So is b11, which the model never judged in the chosen scenarios. Both show "in 0 runs". The rule says a name no prediction has is refused.
+
+**9. Small: some excuses are forced by the format (Q4).** Measurements ending in `_ticks` are refused in any observation. Every ComputeMesh campaign must therefore excuse `overlap_ticks` and `longest_overlap_ticks`, which no harness could report.
+
+**10. Small: text of ADR-0074 (Q4).**
+- "Can never see … ten measurements": `health_kills` is seen in 129 of 309 compared runs of 1.7.0.
+- "version 3 is refused" (Validation) and "The readers take two versions" (Consequences) are out of date for campaign files.
+- Version 1 is "no longer silent", but an empty `injected` is still not told.
+
+**11. Weak: tests (Q5).** Ten of my 15 broken lines passed all campaign, differential, evidence and verify tests:
+- no gap for a `null` exit code
+- `exit-code` not allowed in `not_seen`
+- no fault gap in version 3
+- no outcome gap in version 3
+- an excuse for one scenario working in all
+- the same leak in the counts
+- the new line of `compare` removed
+- a `/1` report allowed to carry a list
+- a predicted failure counted only if the model always failed
+- sometimes-judged checks skipped
+
+An eleventh, the skip of a predicted `exit-code` when codes are listed, also passed. Five were noticed: the compared-runs count, a check that always fails, `not_exercised` in version 3, and an item given twice were four of them.
+
+## Checked and found right
+
+- **Q2: nothing found.** All 15 committed campaigns have the same exit status, byte-identical reports and the same verdict rows in both builds. Only `#` lines were added. The 160 damaged version 1 and 2 campaigns showed no difference either.
+- A lost measurement, a check that is missing or `not_observable`, a lost outcome and an empty `injected` each leave a gap in version 3.
+- `outcome` cannot be excused. Overlapping items and repeated JSON keys are refused.
+- `compare` names missing measurements.
+
+## Not checked
+
+- Partly injected faults (only an empty `injected` counts, as the rule says).
+- The IntelligenceOS schemas, Windows, the full test suite.
+- In my copy three `report_tests` failed even unbroken. I did not look into why; the copy has no git history.
+
+I changed nothing in the repository. An untracked `docs/06-experiments/EXP-0124-what-campaigns-passed-over.md` appeared there during my work; it is not mine. The build folders are deleted.

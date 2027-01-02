@@ -1,0 +1,12 @@
+import json,sys,os
+src,dst,lines,mode=sys.argv[1:5]
+d=json.load(open(src)); base=os.path.dirname(os.path.abspath(src))
+for s in d['scenarios']:
+    for k in ('scenario','prediction'): s[k]['file']=os.path.relpath(os.path.join(base,s[k]['file']),os.path.dirname(os.path.abspath(dst)))
+d['schema']='chronos-campaign/3'
+what=[]
+for l in open(lines):
+    if l.startswith('# in the prediction and not seen'):
+        what+=[p.split(' in ')[0] for p in l.strip().split(': ',2)[2].split('; ')]
+d['not_seen']=[] if mode=='none' else [{"what":w,"platforms":"all","scenarios":"all","why":"trial of EXP-0124: taken from what the run did not show"} for w in what]
+json.dump(d,open(dst,'w'),indent=2)

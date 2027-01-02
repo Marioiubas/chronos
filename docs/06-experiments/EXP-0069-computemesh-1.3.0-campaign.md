@@ -229,6 +229,8 @@ release yet. No campaign has run on it, and `computemesh-1.3.0` still describes 
 - 2026-12-22, C1-1's own tests in ComputeMesh, on Linux: `main` at `ef0f68f`, `v1.3.0`, and the trial change.
 - 2026-12-23, the same three tests on `c5da8ee`, on Linux: all pass.
 
+**Added 2027-01-02:** exit codes were not compared here. In 120 of the compared runs a job ended and the prediction names its exit code, but the harness does not write exit codes ([EXP-0124](EXP-0124-what-campaigns-passed-over.md)).
+
 ## AI assistance
 
 Written by Claude Code. The student should be able to explain why a run with no discrepancy can still

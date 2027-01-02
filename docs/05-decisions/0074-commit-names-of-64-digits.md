@@ -39,33 +39,35 @@ Such a run is still compared, so a discrepancy in it is still shown. As with an 
 
 ### Added 2027-01-02: what nobody saw
 
-Accepted by the owner on 2027-01-02, who was asked whether the comparison should report missing measurements.
+Accepted by the owner on 2027-01-02, who was asked whether the comparison should report missing measurements. The details were corrected the same day after an [AI review](../06-experiments/ai-review-campaign-version-3.md).
 
-The rule above left two silences. Two reviews named them ([NeuralSurgeon, finding 8](../06-experiments/ai-review-neuralsurgeon-campaign-runs.md), [Constellation's predictions](../06-experiments/EXP-0110-constellation-predictions.md)):
+The rule above left two silences. Two records had named them ([NeuralSurgeon's review](../06-experiments/ai-review-neuralsurgeon-campaign-runs.md), [Constellation's predictions](../06-experiments/EXP-0110-constellation-predictions.md)):
 
-- **A measurement that is missing** leaves no trace at all.
+- **A measurement that is missing** leaves no trace at all. The same goes for an exit code.
 - **A check that is `not_observable`** is only counted. A failure that was predicted and that nobody could see looks like any other.
 
-Not each of them is a mistake. ComputeMesh's harness can never see 14 checks and ten measurements. So the campaign file has to say in advance what its harness cannot see, and version 2 has no place for that.
+Not each of them is a mistake. ComputeMesh's harness can never see 13 of the checks, because they look at things inside the program. So the campaign file has to say in advance what its harness cannot see, and version 2 has no place for that.
 
 **`chronos-campaign/3` is version 2 and one more field, `not_seen`.** It is a list, and it may be empty:
 
 ```json
 "not_seen": [
-  { "what": "s4-fenced-reports", "scenarios": "all", "why": "1.7.0 does not log the reports it refuses" },
-  { "what": "health_kills", "scenarios": ["service-stop"], "why": "only the model counts them" }
+  { "what": "s4-fenced-reports", "platforms": "all", "scenarios": "all", "why": "1.7.0 does not log the reports it refuses" },
+  { "what": "attempts_launched", "platforms": ["linux"], "scenarios": ["leases-lease-ends"], "why": "the daemon is killed before it says so" }
 ]
 ```
 
-- **A gap of the kind `silent`** is now also left by: a measurement of the prediction that the run does not have; a check that the model judged at least once and that the run lacks or calls `not_observable`; and an exit code that was not seen. `not_seen` is the only way out.
-- **An outcome, a fault, and a check that had nothing to judge cannot be excused.** They follow the rule of 2026-12-29.
-- **Naming something in `not_seen` does not hide it.** The command and the report say for each item in how many runs it was not seen, and in how many of those a failure was predicted. If a run shows it after all, it is compared as always.
-- **A name that no prediction of these scenarios has is refused,** and so is an item that is given twice. A typing error must not excuse anything.
+- **Everything that the prediction names has to be seen, or stand in the list.** Otherwise the run leaves a gap of the kind `silent`. That covers every check, also one that no run of the model judged, because a real run could fail it. It covers every measurement, and the exit code of a job that ended by the run's own outcome. The run is still compared.
+- **An outcome, a fault, and a check that the model always judged and that had nothing to judge here cannot be excused.** They follow the rule of 2026-12-29.
+- **An item holds only on its platforms and in its scenarios.** If it can fit nothing there, it is refused, and so is the same thing twice. A typing error must not excuse anything.
+- **An item does not hide anything.** The command and the report say in how many runs the thing was not seen, and in how many of those the model had a failure. If a run shows it after all, it is compared as always.
+- **Two measurements are left out:** times in ticks, which no observation may hold, and `wait_exit_code`, which is the exit code under another name.
+- **Nothing to judge, where only some runs of the model judged,** can be right, so it leaves no gap. The command names it, in every version.
 - A prediction does not say if every run of the model took a measurement. So a run that rightly lacks one leaves a gap too, unless the file says so.
 
-**Versions 1 and 2 keep their rules, status and reports,** because their recorded results must stay the same. But the command is no longer silent: it prints what such a campaign passed over, in version 1 also the checks that had nothing to judge in a run although the model always judged them. `compare` names missing measurements.
+**Versions 1 and 2 keep their rules, status and reports,** because their recorded results must stay the same. But the command is no longer silent: it prints what such a campaign passed over. `compare` names missing measurements.
 
-The report of a version 3 campaign is `chronos-campaign-report/2`, which is version 1 and the same list with its numbers. **New campaigns use version 3.** It is not proposed in IntelligenceOS yet. That waits for the owner's word.
+The report of a version 3 campaign is `chronos-campaign-report/2`, which is version 1 and the same list with its numbers. `verify-evidence` compares that list with the campaign file, whose text is in the manifest. **New campaigns use version 3.** It is not proposed in IntelligenceOS yet. That waits for the owner's word.
 
 ## Alternatives
 
@@ -77,15 +79,18 @@ The report of a version 3 campaign is `chronos-campaign-report/2`, which is vers
 
 ## Consequences
 
-- The readers take two versions. The difference is a flag for the check of a commit's name, and since 2026-12-29 the rule about silent checks.
+- The readers take two versions, and for campaign files three since 2027-01-02. The differences are a flag for the check of a commit's name, the rule about silent checks (2026-12-29), and the list of what nobody can see (2027-01-02).
+- A campaign of version 3 needs a harness whose silences are known before the runs. Finding them takes a trial, and a trial is known evidence, as always.
 - The first real file with 64 digits is NeuralSurgeon's campaign, written in N3. It is a fixture in the pull request.
 - NeuralSurgeon's harness writes the two digests where `campaign` looks for them, since N3.
 
 ## Validation
 
-`cargo test --release`: for both formats, version 2 takes 40 and 64 digits and refuses 39, 41, 63 and 65; version 1 refuses 64; version 3 is refused; all committed campaign files and corpus entries give the same results as before. In IntelligenceOS, a test shows that the two schemas differ in nothing else.
+`cargo test --release`: for both formats, version 2 takes 40 and 64 digits and refuses 39, 41, 63 and 65; version 1 refuses 64; an unknown version is refused; all committed campaign files and corpus entries give the same results as before. In IntelligenceOS, a test shows that the two schemas differ in nothing else.
 
 For the silent checks: 106 real runs of NeuralSurgeon at three commits ([EXP-0100](../06-experiments/EXP-0100-neuralsurgeon-harness.md)), read as a campaign of version 2 by the test `version_2_notices_what_has_gone_silent`, agree with no gap; a changed copy shows a gap for a silent check, a missing check, a missing outcome and an empty `injected`; and a discrepancy beside a gap is still counted.
+
+For what nobody saw: [EXP-0124](../06-experiments/EXP-0124-what-campaigns-passed-over.md) reads all 15 recorded campaigns again. Their reports stay byte for byte the same. 23 changed copies of the code are all noticed by a test.
 
 ## Relationships
 

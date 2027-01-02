@@ -306,10 +306,11 @@ fail, and on the fixed one, which must pass. A finding without a fix has only th
 tests Chronos's models, not the systems they describe.
 
 `campaign FILE OBSERVATIONS DIR` compares every real run of a campaign with its predictions at once (ADR-0066 P6). The
-file, `chronos-campaign/1` or `/2`, states the target's revision, the binaries, the scenarios, the predictions, and how many
+file, `chronos-campaign/1`, `/2` or `/3`, states the target's revision, the binaries, the scenarios, the predictions, and how many
 runs there must be ([`campaigns/`](campaigns/)). `codeproof-1.0.0-rc.5-log.json` was written before its runs,
-which EXP-0077 holds (ADR-0069). In version 2 of both formats a commit's name may also have 64 digits
-([ADR-0074](../docs/05-decisions/0074-commit-names-of-64-digits.md)):
+which EXP-0077 holds (ADR-0069). In version 2 of both formats a commit's name may also have 64 digits.
+A new campaign uses version 3: everything that a prediction names has to be seen, or the file says before the runs that
+nobody can see it ([ADR-0074](../docs/05-decisions/0074-commit-names-of-64-digits.md)):
 
 ```sh
 rust/target/release/chronos campaign rust/campaigns/computemesh-1.3.0-services.json \

@@ -9,7 +9,15 @@ tags: [chronos]
 
 # Current session handoff
 
-## Latest (2027-01-02, ComputeMesh's repair of the lost stop holds)
+## Latest (2027-01-02, campaigns say what nobody saw)
+
+- **The owner said yes to a comparison that reports missing measurements.** [ADR-0074](../05-decisions/0074-commit-names-of-64-digits.md#added-2027-01-02-what-nobody-saw) has the rule, [EXP-0124](../06-experiments/EXP-0124-what-campaigns-passed-over.md) the result for the 15 recorded campaigns.
+- **Write new campaign files as `chronos-campaign/3`,** with `not_seen` filled before the runs. Versions 1 and 2 keep their results, and the command prints what they passed over.
+- **Found on the way:** the two ComputeMesh campaigns never compared exit codes. A next one needs `chronos-observation/2` from its harness.
+- **An [AI review](../06-experiments/ai-review-campaign-version-3.md) found three errors, corrected.** The corrections were not reviewed again.
+- **Waiting for the owner:** whether version 3 is proposed in IntelligenceOS, and the points of the section below.
+
+## Before (2027-01-02, ComputeMesh's repair of the lost stop holds)
 
 - **The owner's "Do all three" is finished:** old drafts closed, CodeProof tested, ComputeMesh tested.
 - **[ADR-0078](../05-decisions/0078-computemesh-1.7.0-restart-repair.md) is done** ([EXP-0122](../06-experiments/EXP-0122-computemesh-1.7.0-predictions.md), [EXP-0123](../06-experiments/EXP-0123-computemesh-1.7.0-campaign.md)): 309 of 310 runs as predicted at the released 1.7.0. `C1-1` has a fixed side.

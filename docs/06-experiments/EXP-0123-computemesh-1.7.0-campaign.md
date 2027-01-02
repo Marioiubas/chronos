@@ -109,6 +109,8 @@ rust/target/release/chronos campaign rust/campaigns/computemesh-1.7.0-services.j
 - **The places of the faults were chosen by the author of the model and the harness.** Agreement says most about those places.
 - **What else is new since 1.3.0** was not looked at, except where a service scenario touches it.
 
+**Added 2027-01-02:** exit codes were not compared here. In 70 of the compared runs a job ended and the prediction names its exit code, but the harness does not write exit codes ([EXP-0124](EXP-0124-what-campaigns-passed-over.md)).
+
 ## AI assistance
 
 Claude wrote the model and the harness, made the runs and wrote this record. Another AI agent wrote the review. No person has reviewed it. The student should be able to explain why a run on the old release belongs to a test of the new one.

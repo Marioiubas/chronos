@@ -166,6 +166,7 @@ explain-back observations separately from generated code explanations.
 - [2027-01-01 — The IntelligenceOS campaign is finished](2027-01-01-intelligenceos-triage.md)
 - [2027-01-01 — CodeProof's repairs hold](2027-01-01-codeproof-log-repaired.md)
 - [2027-01-02 — ComputeMesh's repair of the lost stop holds](2027-01-02-computemesh-restart-repair.md)
+- [2027-01-02 — Campaigns say what nobody saw](2027-01-02-what-nobody-saw.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)
