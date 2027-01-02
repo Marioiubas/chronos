@@ -1,0 +1,91 @@
+scenario run status outcome failed replica_starts reported_restarts restarts reasons
+service-stop-not-saved 1 success 1:C s1-replicas-stay-up 1 0 1 -
+service-stop-not-saved 2 success 1:C s1-replicas-stay-up 1 0 1 -
+service-stop-not-saved 3 success 1:C s1-replicas-stay-up 1 0 1 -
+service-stop-not-saved 4 success 1:C s1-replicas-stay-up 1 0 1 -
+service-stop-not-saved 5 success 1:C s1-replicas-stay-up 1 0 1 -
+service-stop-not-saved 6 success 1:C s1-replicas-stay-up 1 0 1 -
+service-stop-not-saved 7 success 1:C s1-replicas-stay-up 1 0 1 -
+service-stop-not-saved 8 success 1:C s1-replicas-stay-up 1 0 1 -
+service-stop-not-saved 9 success 1:C s1-replicas-stay-up 1 0 1 -
+service-stop-not-saved 10 success 1:C s1-replicas-stay-up 1 0 1 -
+service-stop-not-saved-again-after-restart 1 inconclusive 1:C s1-replicas-stay-up 1 0 2 the replicas were not all ready within 5 s; at the stop the replicas were {'0': None}, not all running
+service-stop-not-saved-again-after-restart 2 inconclusive 1:C s1-replicas-stay-up 1 0 2 the replicas were not all ready within 5 s; at the stop the replicas were {'0': None}, not all running
+service-stop-not-saved-again-after-restart 3 inconclusive 1:C s1-replicas-stay-up 1 0 2 the replicas were not all ready within 5 s; at the stop the replicas were {'0': None}, not all running
+service-stop-not-saved-again-after-restart 4 inconclusive 1:C s1-replicas-stay-up 1 0 2 the replicas were not all ready within 5 s; at the stop the replicas were {'0': None}, not all running
+service-stop-not-saved-again-after-restart 5 inconclusive 1:C s1-replicas-stay-up 1 0 2 the replicas were not all ready within 5 s; at the stop the replicas were {'0': None}, not all running
+service-stop-not-saved-again-after-restart 6 inconclusive 1:C s1-replicas-stay-up 1 0 2 the replicas were not all ready within 5 s; at the stop the replicas were {'0': None}, not all running
+service-stop-not-saved-again-after-restart 7 inconclusive 1:C s1-replicas-stay-up 1 0 2 the replicas were not all ready within 5 s; at the stop the replicas were {'0': None}, not all running
+service-stop-not-saved-again-after-restart 8 inconclusive 1:C s1-replicas-stay-up 1 0 2 the replicas were not all ready within 5 s; at the stop the replicas were {'0': None}, not all running
+service-stop-not-saved-again-after-restart 9 inconclusive 1:C s1-replicas-stay-up 1 0 2 the replicas were not all ready within 5 s; at the stop the replicas were {'0': None}, not all running
+service-stop-not-saved-again-after-restart 10 inconclusive 1:C s1-replicas-stay-up 1 0 2 the replicas were not all ready within 5 s; at the stop the replicas were {'0': None}, not all running
+service-stop-not-saved-again-in-time 1 success 1:C - 1 0 1 -
+service-stop-not-saved-again-in-time 2 success 1:C - 1 0 1 -
+service-stop-not-saved-again-in-time 3 success 1:C - 1 0 1 -
+service-stop-not-saved-again-in-time 4 success 1:C - 1 0 1 -
+service-stop-not-saved-again-in-time 5 success 1:C - 1 0 1 -
+service-stop-not-saved-again-in-time 6 success 1:C - 1 0 1 -
+service-stop-not-saved-again-in-time 7 success 1:C - 1 0 1 -
+service-stop-not-saved-again-in-time 8 success 1:C - 1 0 1 -
+service-stop-not-saved-again-in-time 9 success 1:C - 1 0 1 -
+service-stop-not-saved-again-in-time 10 success 1:C - 1 0 1 -
+service-stop-not-saved-before-its-start 1 success 1:C s1-replicas-stay-up 0 0 1 -
+service-stop-not-saved-before-its-start 2 success 1:C s1-replicas-stay-up 0 0 1 -
+service-stop-not-saved-before-its-start 3 success 1:C s1-replicas-stay-up 0 0 1 -
+service-stop-not-saved-before-its-start 4 success 1:C s1-replicas-stay-up 0 0 1 -
+service-stop-not-saved-before-its-start 5 success 1:C s1-replicas-stay-up 0 0 1 -
+service-stop-not-saved-before-its-start 6 success 1:C s1-replicas-stay-up 0 0 1 -
+service-stop-not-saved-before-its-start 7 success 1:C s1-replicas-stay-up 0 0 1 -
+service-stop-not-saved-before-its-start 8 success 1:C s1-replicas-stay-up 0 0 1 -
+service-stop-not-saved-before-its-start 9 success 1:C s1-replicas-stay-up 0 0 1 -
+service-stop-not-saved-before-its-start 10 success 1:C s1-replicas-stay-up 0 0 1 -
+service-stop-not-saved-during-backoff 1 inconclusive 1:R - 4 3 1 tick 212.59374923999712 was reached 2287 ms late
+service-stop-not-saved-during-backoff 2 inconclusive 1:R - 4 3 1 tick 212.58218984400446 was reached 2286 ms late
+service-stop-not-saved-during-backoff 3 inconclusive 1:R - 4 3 1 tick 212.6401706079996 was reached 2294 ms late
+service-stop-not-saved-during-backoff 4 inconclusive 1:R - 4 3 1 tick 212.5914134239938 was reached 2283 ms late
+service-stop-not-saved-during-backoff 5 inconclusive 1:R - 4 3 1 tick 212.58008892000362 was reached 2284 ms late
+service-stop-not-saved-during-backoff 6 inconclusive 1:R - 4 3 1 tick 212.5954558759986 was reached 2282 ms late
+service-stop-not-saved-during-backoff 7 inconclusive 1:R - 4 3 1 tick 212.58583170399652 was reached 2283 ms late
+service-stop-not-saved-during-backoff 8 inconclusive 1:R - 4 3 1 tick 212.56753533600568 was reached 2277 ms late
+service-stop-not-saved-during-backoff 9 inconclusive 1:R - 4 3 1 tick 212.57210562800174 was reached 2279 ms late
+service-stop-not-saved-during-backoff 10 inconclusive 1:R - 4 3 1 tick 212.56436504399608 was reached 2277 ms late
+service-stop-not-saved-killed-while-held 1 success 1:R - 2 1 1 -
+service-stop-not-saved-killed-while-held 2 success 1:R - 2 1 1 -
+service-stop-not-saved-killed-while-held 3 success 1:R - 2 1 1 -
+service-stop-not-saved-killed-while-held 4 success 1:R - 2 1 1 -
+service-stop-not-saved-killed-while-held 5 success 1:R - 2 1 1 -
+service-stop-not-saved-killed-while-held 6 success 1:R - 2 1 1 -
+service-stop-not-saved-killed-while-held 7 success 1:R - 2 1 1 -
+service-stop-not-saved-killed-while-held 8 success 1:R - 2 1 1 -
+service-stop-not-saved-killed-while-held 9 success 1:R - 2 1 1 -
+service-stop-not-saved-killed-while-held 10 success 1:R - 2 1 1 -
+service-stop-not-saved-second-restart 1 inconclusive 1:C s1-replicas-stay-up 1 0 2 the replicas were not all ready within 10 s
+service-stop-not-saved-second-restart 2 inconclusive 1:C s1-replicas-stay-up 1 0 2 the replicas were not all ready within 10 s
+service-stop-not-saved-second-restart 3 inconclusive 1:C s1-replicas-stay-up 1 0 2 the replicas were not all ready within 10 s
+service-stop-not-saved-second-restart 4 inconclusive 1:C s1-replicas-stay-up 1 0 2 the replicas were not all ready within 10 s
+service-stop-not-saved-second-restart 5 inconclusive 1:C s1-replicas-stay-up 1 0 2 the replicas were not all ready within 10 s
+service-stop-not-saved-second-restart 6 inconclusive 1:C s1-replicas-stay-up 1 0 2 the replicas were not all ready within 10 s
+service-stop-not-saved-second-restart 7 inconclusive 1:C s1-replicas-stay-up 1 0 2 the replicas were not all ready within 10 s
+service-stop-not-saved-second-restart 8 inconclusive 1:C s1-replicas-stay-up 1 0 2 the replicas were not all ready within 10 s
+service-stop-not-saved-second-restart 9 inconclusive 1:C s1-replicas-stay-up 1 0 2 the replicas were not all ready within 10 s
+service-stop-not-saved-second-restart 10 inconclusive 1:C s1-replicas-stay-up 1 0 2 the replicas were not all ready within 10 s
+service-stop-not-saved-short-hold 1 inconclusive 1:C s1-replicas-stay-up 1 0 1 tick 86.10756468399632 was reached 3542 ms late
+service-stop-not-saved-short-hold 2 inconclusive 1:C s1-replicas-stay-up 1 0 1 tick 86.11412270399887 was reached 3551 ms late
+service-stop-not-saved-short-hold 3 inconclusive 1:C s1-replicas-stay-up 1 0 1 tick 86.11413901199558 was reached 3546 ms late
+service-stop-not-saved-short-hold 4 inconclusive 1:C s1-replicas-stay-up 1 0 1 tick 86.10969597599615 was reached 3546 ms late
+service-stop-not-saved-short-hold 5 inconclusive 1:C s1-replicas-stay-up 1 0 1 tick 86.11596708400612 was reached 3544 ms late
+service-stop-not-saved-short-hold 6 inconclusive 1:C s1-replicas-stay-up 1 0 1 tick 86.11886483599665 was reached 3550 ms late
+service-stop-not-saved-short-hold 7 inconclusive 1:C s1-replicas-stay-up 1 0 1 tick 86.12453400000231 was reached 3538 ms late
+service-stop-not-saved-short-hold 8 inconclusive 1:C s1-replicas-stay-up 1 0 1 tick 86.11650006800483 was reached 3543 ms late
+service-stop-not-saved-short-hold 9 inconclusive 1:C s1-replicas-stay-up 1 0 1 tick 86.11753835999843 was reached 3542 ms late
+service-stop-not-saved-short-hold 10 inconclusive 1:C s1-replicas-stay-up 1 0 1 tick 86.11811202399986 was reached 3537 ms late
+service-stop-not-saved-two-replicas 1 success 1:CC s1-replicas-stay-up 2 0 1 -
+service-stop-not-saved-two-replicas 2 success 1:CC s1-replicas-stay-up 2 0 1 -
+service-stop-not-saved-two-replicas 3 success 1:CC s1-replicas-stay-up 2 0 1 -
+service-stop-not-saved-two-replicas 4 success 1:CC s1-replicas-stay-up 2 0 1 -
+service-stop-not-saved-two-replicas 5 success 1:CC s1-replicas-stay-up 2 0 1 -
+service-stop-not-saved-two-replicas 6 success 1:CC s1-replicas-stay-up 2 0 1 -
+service-stop-not-saved-two-replicas 7 success 1:CC s1-replicas-stay-up 2 0 1 -
+service-stop-not-saved-two-replicas 8 success 1:CC s1-replicas-stay-up 2 0 1 -
+service-stop-not-saved-two-replicas 9 success 1:CC s1-replicas-stay-up 2 0 1 -
+service-stop-not-saved-two-replicas 10 success 1:CC s1-replicas-stay-up 2 0 1 -

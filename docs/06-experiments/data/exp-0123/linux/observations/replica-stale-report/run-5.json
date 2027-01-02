@@ -1,0 +1,446 @@
+{
+ "evidence_class": "implementation test (ComputeMesh, local host)",
+ "harness": {
+  "name": "computemesh tests/differential-1.7.0",
+  "revision": "28f719de44f8714e17b04f4a691eeb97871a4ebe"
+ },
+ "injected": [
+  "a service of 2 replica(s) (a shell that sleeps, --health exec: every 1 s, threshold 3, start period 2 s) on 2 cmesh worker process(es) of 2 slots",
+  "a TCP relay in front of n2 stops forwarding from tick 100 to 170, past its 15 s eviction; both replicas' exec checks fail from ticks 130 and 135 to 300"
+ ],
+ "name": "replica-stale-report-run5-observed",
+ "runs": [
+  {
+   "measurements": {
+    "orphaned_runs": 0,
+    "overlapping_tasks": 0,
+    "replica_runs": 11,
+    "replica_starts": 11,
+    "reported_restarts": 9,
+    "reruns": 9,
+    "restarts": 0,
+    "runs_started": 11,
+    "service_restarts": 9,
+    "services": 1,
+    "tasks_run": 2,
+    "unstarted_dispatches": 0
+   },
+   "outcome": "1:RR",
+   "properties": {
+    "h3-acknowledged-survives-restart": "not_exercised",
+    "h4-no-orphans": "not_exercised",
+    "i7-no-requeue-after-cancel": "not_exercised",
+    "s1-replicas-stay-up": "pass",
+    "s2-restart-backoff": "not_exercised",
+    "s3-endpoints-ready": "pass",
+    "s3c-restart-bound": "pass",
+    "s4-fenced-reports": "not_observable",
+    "s5-health-kills": "pass",
+    "s6-cancel-stops-service": "not_exercised"
+   },
+   "run": 1
+  }
+ ],
+ "scenario": {
+  "file": "replica-stale-report.json",
+  "sha256": "923e886312d31c53bcf7f938dc46ecbe68ca0ca4d2f8fd701f59f99b54bb6e64"
+ },
+ "schema": "chronos-observation/1",
+ "system": {
+  "name": "computemesh",
+  "revision": "88b176efd77a075d137f4952217bd346a0bf7f95"
+ },
+ "time_mapping": "1 tick = 250 ms of wall-clock time, measured from the moment every worker is connected; ComputeMesh runs with its default timings (3 s heartbeat, 15 s eviction)",
+ "volatile": {
+  "binary": {
+   "archive": "cmesh-v1.7.0-x86_64-unknown-linux-gnu.tar.gz",
+   "archive_sha256": "d555329e3d54bf52055e126898ff26ca14e5f7f1ec2433597018a5ec0c1b3cb1",
+   "binary_sha256": "a5463c133f417b3f7184954879757dd793aa4b5b57e93738891377e9f50ef2e9",
+   "buildinfo": "cmesh-v1.7.0-x86_64-unknown-linux-gnu.buildinfo",
+   "buildinfo_sha256": "7c74bf8ebc271179821f769c8009e14991e5961e88cd98f6c7f6bb26e27b4bc2",
+   "sha256sums_sha256": "0c57713807d2e0bfd4460117093c1378417fbc2325d85c381c9c5c9a1f11dba7",
+   "target": "x86_64-unknown-linux-gnu",
+   "verified": "2027-01-01T23:21:20.294+00:00",
+   "version": "1.7.0"
+  },
+  "bounds": [
+   {
+    "index": "0",
+    "k": 0,
+    "least": 5,
+    "most": 5,
+    "starts": 6,
+    "state": "running"
+   },
+   {
+    "index": "1",
+    "k": 0,
+    "least": 4,
+    "most": 4,
+    "starts": 5,
+    "state": "running"
+   }
+  ],
+  "commit_to_spawn": [],
+  "dispatches": [
+   {
+    "assigned_wall_ms": 1798845681749,
+    "index": "0",
+    "lease": "1099511627776",
+    "started": true,
+    "started_on": "n2",
+    "started_wall_ms": 1798845681750,
+    "worker": "n2",
+    "worker_id": "1"
+   },
+   {
+    "assigned_wall_ms": 1798845681749,
+    "index": "1",
+    "lease": "1099511627777",
+    "started": true,
+    "started_on": "n3",
+    "started_wall_ms": 1798845681749,
+    "worker": "n3",
+    "worker_id": "2"
+   },
+   {
+    "assigned_wall_ms": 1798845721555,
+    "index": "1",
+    "lease": "1099511627778",
+    "started": true,
+    "started_on": "n3",
+    "started_wall_ms": 1798845721555,
+    "worker": "n3",
+    "worker_id": "2"
+   },
+   {
+    "assigned_wall_ms": 1798845721555,
+    "index": "0",
+    "lease": "1099511627779",
+    "started": true,
+    "started_on": "n3",
+    "started_wall_ms": 1798845721556,
+    "worker": "n3",
+    "worker_id": "2"
+   },
+   {
+    "assigned_wall_ms": 1798845729055,
+    "index": "0",
+    "lease": "1099511627780",
+    "started": true,
+    "started_on": "n3",
+    "started_wall_ms": 1798845729056,
+    "worker": "n3",
+    "worker_id": "2"
+   },
+   {
+    "assigned_wall_ms": 1798845729055,
+    "index": "1",
+    "lease": "1099511627781",
+    "started": true,
+    "started_on": "n2",
+    "started_wall_ms": 1798845729056,
+    "worker": "n2",
+    "worker_id": "3"
+   },
+   {
+    "assigned_wall_ms": 1798845736556,
+    "index": "0",
+    "lease": "1099511627782",
+    "started": true,
+    "started_on": "n3",
+    "started_wall_ms": 1798845736556,
+    "worker": "n3",
+    "worker_id": "2"
+   },
+   {
+    "assigned_wall_ms": 1798845740306,
+    "index": "1",
+    "lease": "1099511627783",
+    "started": true,
+    "started_on": "n2",
+    "started_wall_ms": 1798845740306,
+    "worker": "n2",
+    "worker_id": "3"
+   },
+   {
+    "assigned_wall_ms": 1798845747806,
+    "index": "0",
+    "lease": "1099511627784",
+    "started": true,
+    "started_on": "n3",
+    "started_wall_ms": 1798845747806,
+    "worker": "n3",
+    "worker_id": "2"
+   },
+   {
+    "assigned_wall_ms": 1798845755306,
+    "index": "1",
+    "lease": "1099511627785",
+    "started": true,
+    "started_on": "n3",
+    "started_wall_ms": 1798845755306,
+    "worker": "n3",
+    "worker_id": "2"
+   },
+   {
+    "assigned_wall_ms": 1798845762805,
+    "index": "0",
+    "lease": "1099511627786",
+    "started": true,
+    "started_on": "n2",
+    "started_wall_ms": 1798845762805,
+    "worker": "n2",
+    "worker_id": "3"
+   }
+  ],
+  "ended_ms": 175046,
+  "epochs": [
+   1
+  ],
+  "failed_polls": 0,
+  "failed_start_records_ms": [],
+  "fails": [
+   [
+    0,
+    32507,
+    75009
+   ],
+   [
+    1,
+    33756,
+    75017
+   ]
+  ],
+  "faults": [
+   {
+    "fault": "partition",
+    "t_ms": 25000,
+    "target": "n2",
+    "wall_ms": 1798845705491
+   },
+   {
+    "fault": "health-fail",
+    "t_ms": 32507,
+    "target": 0,
+    "wall_ms": 1798845712998
+   },
+   {
+    "fault": "health-fail",
+    "t_ms": 33756,
+    "target": 1,
+    "wall_ms": 1798845714248
+   },
+   {
+    "fault": "heal",
+    "t_ms": 42500,
+    "target": "n2",
+    "wall_ms": 1798845722991
+   },
+   {
+    "fault": "health-pass",
+    "t_ms": 75009,
+    "target": 0,
+    "wall_ms": 1798845755501
+   },
+   {
+    "fault": "health-pass",
+    "t_ms": 75017,
+    "target": 1,
+    "wall_ms": 1798845755509
+   }
+  ],
+  "final": {
+   "asked": 175022,
+   "endpoints": [
+    "127.0.0.1:36289",
+    "127.0.0.1:37497"
+   ],
+   "finished": false,
+   "replicas": [
+    {
+     "endpoint": "127.0.0.1:36289",
+     "index": 0,
+     "replica": "ready",
+     "slot": 0,
+     "status": "running",
+     "worker": "n2"
+    },
+    {
+     "endpoint": "127.0.0.1:37497",
+     "index": 1,
+     "replica": "ready",
+     "slot": 1,
+     "status": "running",
+     "worker": "n3"
+    }
+   ],
+   "restarts": 9,
+   "state": "running",
+   "t": 175029
+  },
+  "harness_run": 5,
+  "host": "Linux 6.18.44-fc-v5796 x86_64",
+  "inconclusive_because": [],
+  "job": 1,
+  "join_order": [
+   "n2",
+   "n3"
+  ],
+  "leftover_replica_processes_killed": 0,
+  "losses": [
+   [
+    25000,
+    62500
+   ]
+  ],
+  "orphans": [],
+  "outages": [],
+  "polls": 702,
+  "reasons": {},
+  "replica_processes": [
+   {
+    "attempt": 1,
+    "end": 36332,
+    "gone": 36386,
+    "index": 1,
+    "killed": false,
+    "last": 36282,
+    "pid": 18036,
+    "ppid": 17646,
+    "start": 1254
+   },
+   {
+    "attempt": 1,
+    "end": 35301,
+    "gone": 35354,
+    "index": 0,
+    "killed": false,
+    "last": 35251,
+    "pid": 18038,
+    "ppid": 17606,
+    "start": 1254
+   },
+   {
+    "attempt": 2,
+    "end": 45044,
+    "gone": 45097,
+    "index": 0,
+    "killed": false,
+    "last": 44994,
+    "pid": 29895,
+    "ppid": 17646,
+    "start": 41062
+   },
+   {
+    "attempt": 2,
+    "end": 45044,
+    "gone": 45097,
+    "index": 1,
+    "killed": false,
+    "last": 44994,
+    "pid": 29894,
+    "ppid": 17646,
+    "start": 41062
+   },
+   {
+    "attempt": 3,
+    "end": 52606,
+    "gone": 52658,
+    "index": 0,
+    "killed": false,
+    "last": 52556,
+    "pid": 32164,
+    "ppid": 17646,
+    "start": 48562
+   },
+   {
+    "attempt": 3,
+    "end": 52606,
+    "gone": 52658,
+    "index": 1,
+    "killed": false,
+    "last": 52556,
+    "pid": 32163,
+    "ppid": 17606,
+    "start": 48562
+   },
+   {
+    "attempt": 4,
+    "end": 60094,
+    "gone": 60148,
+    "index": 0,
+    "killed": false,
+    "last": 60044,
+    "pid": 1884,
+    "ppid": 17646,
+    "start": 56062
+   },
+   {
+    "attempt": 4,
+    "end": 63840,
+    "gone": 63898,
+    "index": 1,
+    "killed": false,
+    "last": 63790,
+    "pid": 2992,
+    "ppid": 17606,
+    "start": 59810
+   },
+   {
+    "attempt": 5,
+    "end": 71312,
+    "gone": 71366,
+    "index": 0,
+    "killed": false,
+    "last": 71262,
+    "pid": 5158,
+    "ppid": 17646,
+    "start": 67310
+   },
+   {
+    "attempt": 5,
+    "end": null,
+    "gone": null,
+    "index": 1,
+    "killed": false,
+    "last": 175046,
+    "pid": 7355,
+    "ppid": 17646,
+    "start": 74810
+   },
+   {
+    "attempt": 6,
+    "end": null,
+    "gone": null,
+    "index": 0,
+    "killed": false,
+    "last": 175046,
+    "pid": 9600,
+    "ppid": 17606,
+    "start": 82310
+   }
+  ],
+  "run_status": "success",
+  "stops": [],
+  "stored_final": {
+   "cancelled": true,
+   "tasks": [
+    {
+     "attempts": 4,
+     "losses": 1,
+     "slot": 0,
+     "status": "cancelled"
+    },
+    {
+     "attempts": 4,
+     "losses": 0,
+     "slot": 1,
+     "status": "cancelled"
+    }
+   ]
+  },
+  "t0_wall_ms": 1798845680491,
+  "written": "2027-01-01T23:24:16.585+00:00"
+ }
+}

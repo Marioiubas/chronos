@@ -1,0 +1,296 @@
+{
+ "evidence_class": "implementation test (ComputeMesh, local host)",
+ "harness": {
+  "name": "computemesh tests/differential-1.7.0",
+  "revision": "28f719de44f8714e17b04f4a691eeb97871a4ebe"
+ },
+ "injected": [
+  "a service of 1 replica(s) (a shell that sleeps, --health exec: every 1 s, threshold 3, start period 2 s) on 1 cmesh worker process(es) of 2 slots",
+  "as service-stop-not-saved, but the disk is held until the coordinator is dead: SIGKILL 15 s after the hold, release 1 s later, start 1.5 s after that"
+ ],
+ "name": "service-stop-not-saved-killed-while-held-run2-observed",
+ "runs": [
+  {
+   "measurements": {
+    "health_kills": 0,
+    "orphaned_runs": 0,
+    "overlapping_tasks": 0,
+    "replica_runs": 2,
+    "replica_starts": 2,
+    "reported_restarts": 1,
+    "reruns": 1,
+    "restarts": 1,
+    "runs_started": 2,
+    "service_restarts": 1,
+    "services": 1,
+    "tasks_run": 1,
+    "unstarted_dispatches": 0
+   },
+   "outcome": "1:R",
+   "properties": {
+    "h3-acknowledged-survives-restart": "pass",
+    "h4-no-orphans": "not_exercised",
+    "i7-no-requeue-after-cancel": "pass",
+    "s1-replicas-stay-up": "pass",
+    "s2-restart-backoff": "not_exercised",
+    "s3-endpoints-ready": "pass",
+    "s3c-restart-bound": "pass",
+    "s4-fenced-reports": "not_observable",
+    "s5-health-kills": "pass",
+    "s6-cancel-stops-service": "pass"
+   },
+   "run": 1
+  }
+ ],
+ "scenario": {
+  "file": "service-stop-not-saved-killed-while-held.json",
+  "sha256": "93c234af4a108613546ccd9a1fe3fca719d16e43faac36028742dcb12e4391a6"
+ },
+ "schema": "chronos-observation/1",
+ "system": {
+  "name": "computemesh",
+  "revision": "88b176efd77a075d137f4952217bd346a0bf7f95"
+ },
+ "time_mapping": "1 tick = 250 ms of wall-clock time: from the moment every worker is connected up to the hold of the disk, and from the moment the disk is held after that, except where a fault follows an observed event",
+ "volatile": {
+  "binary": {
+   "archive": "cmesh-v1.7.0-x86_64-unknown-linux-gnu.tar.gz",
+   "archive_sha256": "d555329e3d54bf52055e126898ff26ca14e5f7f1ec2433597018a5ec0c1b3cb1",
+   "binary_sha256": "a5463c133f417b3f7184954879757dd793aa4b5b57e93738891377e9f50ef2e9",
+   "buildinfo": "cmesh-v1.7.0-x86_64-unknown-linux-gnu.buildinfo",
+   "buildinfo_sha256": "7c74bf8ebc271179821f769c8009e14991e5961e88cd98f6c7f6bb26e27b4bc2",
+   "sha256sums_sha256": "0c57713807d2e0bfd4460117093c1378417fbc2325d85c381c9c5c9a1f11dba7",
+   "target": "x86_64-unknown-linux-gnu",
+   "verified": "2027-01-01T23:42:37.569+00:00",
+   "version": "1.7.0"
+  },
+  "bounds": [
+   {
+    "index": "0",
+    "k": 0,
+    "least": 1,
+    "most": 1,
+    "starts": 2,
+    "state": "running"
+   }
+  ],
+  "commit_to_spawn": [
+   {
+    "dispatches_sent_not_started": [],
+    "fault": "kill-coordinator",
+    "in_window": false,
+    "stored_before": {
+     "cancelled": false,
+     "tasks": [
+      {
+       "attempts": 0,
+       "losses": 0,
+       "slot": 0,
+       "status": "running"
+      }
+     ]
+    },
+    "target": null,
+    "wall_ms": 1798846985232
+   }
+  ],
+  "dispatches": [
+   {
+    "assigned_wall_ms": 1798846958968,
+    "index": "0",
+    "lease": "1099511627776",
+    "started": true,
+    "started_on": "n2",
+    "started_wall_ms": 1798846958968,
+    "worker": "n2",
+    "worker_id": "1"
+   },
+   {
+    "assigned_wall_ms": 1798846988739,
+    "index": "0",
+    "lease": "2199023255552",
+    "started": true,
+    "started_on": "n2",
+    "started_wall_ms": 1798846988739,
+    "worker": "n2",
+    "worker_id": "1"
+   }
+  ],
+  "ended_ms": 90153,
+  "epochs": [
+   1,
+   2
+  ],
+  "failed_polls": 11,
+  "failed_start_records_ms": [],
+  "fails": [],
+  "faults": [
+   {
+    "fault": "commit-hold",
+    "t_ms": 12528,
+    "target": null,
+    "wall_ms": 1798846970227
+   },
+   {
+    "fault": "stop",
+    "states": {
+     "0": "running"
+    },
+    "t_ms": 15039,
+    "target": null,
+    "wall_ms": 1798846972738
+   },
+   {
+    "error": "accepted but not persisted: op 0 of batch (job 1): database is locked: Error code 5: database is locked",
+    "exit": 1,
+    "fault": "stop-answered",
+    "saved": false,
+    "t_ms": 20056,
+    "target": null,
+    "wall_ms": 1798846977755
+   },
+   {
+    "fault": "kill-coordinator",
+    "stored_before": {
+     "cancelled": false,
+     "tasks": [
+      {
+       "attempts": 0,
+       "losses": 0,
+       "slot": 0,
+       "status": "running"
+      }
+     ]
+    },
+    "t_ms": 27533,
+    "target": null,
+    "wall_ms": 1798846985232
+   },
+   {
+    "fault": "commit-release",
+    "t_ms": 28565,
+    "target": null,
+    "wall_ms": 1798846986264
+   },
+   {
+    "fault": "restart-coordinator",
+    "t_ms": 30117,
+    "target": null,
+    "wall_ms": 1798846987816
+   }
+  ],
+  "final": {
+   "asked": 90129,
+   "endpoints": [
+    "127.0.0.1:44245"
+   ],
+   "finished": false,
+   "replicas": [
+    {
+     "endpoint": "127.0.0.1:44245",
+     "index": 0,
+     "replica": "ready",
+     "slot": 0,
+     "status": "running",
+     "worker": "n2"
+    }
+   ],
+   "restarts": 1,
+   "state": "running",
+   "t": 90136
+  },
+  "harness_run": 2,
+  "host": "Linux 6.18.44-fc-v5796 x86_64",
+  "inconclusive_because": [],
+  "job": 1,
+  "join_order": [
+   "n2"
+  ],
+  "leftover_replica_processes_killed": 0,
+  "losses": [
+   [
+    27533,
+    60117
+   ]
+  ],
+  "orphans": [],
+  "outages": [
+   [
+    27533,
+    30117
+   ]
+  ],
+  "polls": 360,
+  "reasons": {},
+  "replica_processes": [
+   {
+    "attempt": 1,
+    "end": 15057,
+    "gone": 15057,
+    "index": 0,
+    "killed": false,
+    "last": 15038,
+    "pid": 4085,
+    "ppid": 3548,
+    "start": 1266
+   },
+   {
+    "attempt": 2,
+    "end": null,
+    "gone": null,
+    "index": 0,
+    "killed": false,
+    "last": 90153,
+    "pid": 16320,
+    "ppid": 3548,
+    "start": 31038
+   }
+  ],
+  "run_status": "success",
+  "stops": [
+   {
+    "answered": 20056,
+    "asked": 15039,
+    "error": "accepted but not persisted: op 0 of batch (job 1): database is locked: Error code 5: database is locked",
+    "exit": 1,
+    "ok": false,
+    "saved": false
+   }
+  ],
+  "stored_after_kill": {
+   "cancelled": false,
+   "tasks": [
+    {
+     "attempts": 0,
+     "losses": 0,
+     "slot": 0,
+     "status": "running"
+    }
+   ]
+  },
+  "stored_before_kill": {
+   "cancelled": false,
+   "tasks": [
+    {
+     "attempts": 0,
+     "losses": 0,
+     "slot": 0,
+     "status": "running"
+    }
+   ]
+  },
+  "stored_final": {
+   "cancelled": true,
+   "tasks": [
+    {
+     "attempts": 0,
+     "losses": 1,
+     "slot": 0,
+     "status": "cancelled"
+    }
+   ]
+  },
+  "t0_wall_ms": 1798846957699,
+  "written": "2027-01-01T23:44:08.884+00:00"
+ }
+}

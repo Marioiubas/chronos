@@ -1,0 +1,276 @@
+{
+ "evidence_class": "implementation test (ComputeMesh, local host)",
+ "harness": {
+  "name": "computemesh tests/differential-1.7.0",
+  "revision": "28f719de44f8714e17b04f4a691eeb97871a4ebe"
+ },
+ "injected": [
+  "a service of 1 replica(s) (a shell that sleeps, --health exec: every 1 s, threshold 3, start period 2 s) on 2 cmesh worker process(es) of 2 slots",
+  "the exec check fails from tick 100; once the replica was ended for it and waits to start again, SIGKILL of the coordinator; 2 s later it starts again, and 1.25 s after that the check passes"
+ ],
+ "name": "replica-unhealthy-coordinator-restart-run1-observed",
+ "runs": [
+  {
+   "measurements": {
+    "health_kills": 1,
+    "orphaned_runs": 0,
+    "overlapping_tasks": 0,
+    "replica_runs": 2,
+    "replica_starts": 2,
+    "reported_restarts": 1,
+    "reruns": 1,
+    "restarts": 1,
+    "runs_started": 2,
+    "service_restarts": 1,
+    "services": 1,
+    "tasks_run": 1,
+    "unstarted_dispatches": 0
+   },
+   "outcome": "1:R",
+   "properties": {
+    "h3-acknowledged-survives-restart": "pass",
+    "h4-no-orphans": "not_exercised",
+    "i7-no-requeue-after-cancel": "not_exercised",
+    "s1-replicas-stay-up": "pass",
+    "s2-restart-backoff": "not_exercised",
+    "s3-endpoints-ready": "pass",
+    "s3c-restart-bound": "pass",
+    "s4-fenced-reports": "not_observable",
+    "s5-health-kills": "pass",
+    "s6-cancel-stops-service": "not_exercised"
+   },
+   "run": 1
+  }
+ ],
+ "scenario": {
+  "file": "replica-unhealthy-coordinator-restart.json",
+  "sha256": "25123af44d3dceaa32861f6d481f85cc179b46240509578b9c589f40a5da5066"
+ },
+ "schema": "chronos-observation/1",
+ "system": {
+  "name": "computemesh",
+  "revision": "88b176efd77a075d137f4952217bd346a0bf7f95"
+ },
+ "time_mapping": "1 tick = 250 ms of wall-clock time, from the moment every worker is connected, up to the first fault; each later fault follows an observed event, because a health kill and a restart come up to a few seconds apart in a real run",
+ "volatile": {
+  "binary": {
+   "archive": "cmesh-v1.7.0-x86_64-unknown-linux-gnu.tar.gz",
+   "archive_sha256": "d555329e3d54bf52055e126898ff26ca14e5f7f1ec2433597018a5ec0c1b3cb1",
+   "binary_sha256": "a5463c133f417b3f7184954879757dd793aa4b5b57e93738891377e9f50ef2e9",
+   "buildinfo": "cmesh-v1.7.0-x86_64-unknown-linux-gnu.buildinfo",
+   "buildinfo_sha256": "7c74bf8ebc271179821f769c8009e14991e5961e88cd98f6c7f6bb26e27b4bc2",
+   "sha256sums_sha256": "0c57713807d2e0bfd4460117093c1378417fbc2325d85c381c9c5c9a1f11dba7",
+   "target": "x86_64-unknown-linux-gnu",
+   "verified": "2027-01-01T23:44:06.271+00:00",
+   "version": "1.7.0"
+  },
+  "bounds": [
+   {
+    "index": "0",
+    "k": 0,
+    "least": 1,
+    "most": 1,
+    "starts": 2,
+    "state": "running"
+   }
+  ],
+  "commit_to_spawn": [
+   {
+    "dispatches_sent_not_started": [],
+    "fault": "kill-coordinator",
+    "in_window": false,
+    "stored_before": {
+     "cancelled": false,
+     "tasks": [
+      {
+       "attempts": 1,
+       "losses": 0,
+       "slot": 0,
+       "status": "pending"
+      }
+     ]
+    },
+    "target": null,
+    "wall_ms": 1798847073978
+   }
+  ],
+  "dispatches": [
+   {
+    "assigned_wall_ms": 1798847047745,
+    "index": "0",
+    "lease": "1099511627776",
+    "started": true,
+    "started_on": "n2",
+    "started_wall_ms": 1798847047745,
+    "worker": "n2",
+    "worker_id": "1"
+   },
+   {
+    "assigned_wall_ms": 1798847077485,
+    "index": "0",
+    "lease": "2199023255552",
+    "started": true,
+    "started_on": "n2",
+    "started_wall_ms": 1798847077486,
+    "worker": "n2",
+    "worker_id": "1"
+   }
+  ],
+  "ended_ms": 100039,
+  "epochs": [
+   1,
+   2
+  ],
+  "failed_polls": 8,
+  "failed_start_records_ms": [],
+  "fails": [
+   [
+    0,
+    25007,
+    30802
+   ]
+  ],
+  "faults": [
+   {
+    "fault": "health-fail",
+    "t_ms": 25007,
+    "target": 0,
+    "wall_ms": 1798847071493
+   },
+   {
+    "fault": "kill-coordinator",
+    "stored_before": {
+     "cancelled": false,
+     "tasks": [
+      {
+       "attempts": 1,
+       "losses": 0,
+       "slot": 0,
+       "status": "pending"
+      }
+     ]
+    },
+    "t_ms": 27491,
+    "target": null,
+    "wall_ms": 1798847073978
+   },
+   {
+    "fault": "restart-coordinator",
+    "t_ms": 29544,
+    "target": null,
+    "wall_ms": 1798847076031
+   },
+   {
+    "fault": "health-pass",
+    "t_ms": 30802,
+    "target": 0,
+    "wall_ms": 1798847077288
+   }
+  ],
+  "final": {
+   "asked": 100017,
+   "endpoints": [
+    "127.0.0.1:42969"
+   ],
+   "finished": false,
+   "replicas": [
+    {
+     "endpoint": "127.0.0.1:42969",
+     "index": 0,
+     "replica": "ready",
+     "slot": 0,
+     "status": "running",
+     "worker": "n2"
+    }
+   ],
+   "restarts": 1,
+   "state": "running",
+   "t": 100023
+  },
+  "harness_run": 1,
+  "host": "Linux 6.18.44-fc-v5796 x86_64",
+  "inconclusive_because": [],
+  "job": 1,
+  "join_order": [
+   "n2",
+   "n3"
+  ],
+  "leftover_replica_processes_killed": 0,
+  "losses": [
+   [
+    27491,
+    59544
+   ]
+  ],
+  "orphans": [],
+  "outages": [
+   [
+    27491,
+    29544
+   ]
+  ],
+  "polls": 440,
+  "reasons": {},
+  "replica_processes": [
+   {
+    "attempt": 1,
+    "end": 27375,
+    "gone": 27389,
+    "index": 0,
+    "killed": false,
+    "last": 27325,
+    "pid": 8150,
+    "ppid": 7526,
+    "start": 1255
+   },
+   {
+    "attempt": 2,
+    "end": null,
+    "gone": null,
+    "index": 0,
+    "killed": false,
+    "last": 100039,
+    "pid": 20693,
+    "ppid": 7526,
+    "start": 30995
+   }
+  ],
+  "run_status": "success",
+  "stops": [],
+  "stored_after_kill": {
+   "cancelled": false,
+   "tasks": [
+    {
+     "attempts": 1,
+     "losses": 0,
+     "slot": 0,
+     "status": "pending"
+    }
+   ]
+  },
+  "stored_before_kill": {
+   "cancelled": false,
+   "tasks": [
+    {
+     "attempts": 1,
+     "losses": 0,
+     "slot": 0,
+     "status": "pending"
+    }
+   ]
+  },
+  "stored_final": {
+   "cancelled": true,
+   "tasks": [
+    {
+     "attempts": 1,
+     "losses": 0,
+     "slot": 0,
+     "status": "cancelled"
+    }
+   ]
+  },
+  "t0_wall_ms": 1798847046486,
+  "written": "2027-01-01T23:45:47.554+00:00"
+ }
+}
