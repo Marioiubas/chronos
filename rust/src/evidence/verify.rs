@@ -464,8 +464,18 @@ fn campaign_problems(path: &str, content: &[u8], results: &Json) -> Vec<String> 
     };
     let mut problems = Vec::new();
     let text = |key: &str| report.get(key).and_then(Json::as_str);
-    if text("schema") != Some(campaign::REPORT) {
-        problems.push(format!("{path} is not a {} report", campaign::REPORT));
+    let listed = report.get("not_seen").and_then(Json::as_array).is_some();
+    let known = match text("schema") {
+        Some(campaign::REPORT) => report.get("not_seen").is_none(),
+        Some(campaign::REPORT_2) => listed,
+        _ => false,
+    };
+    if !known {
+        problems.push(format!(
+            "{path} is neither a {} report nor a {} report with what was not seen",
+            campaign::REPORT,
+            campaign::REPORT_2
+        ));
     }
     if text("accepts") != Some(campaign::NOTHING) {
         problems.push(format!("{path} does not say that it accepts nothing"));

@@ -838,5 +838,251 @@ fn version_2_takes_a_commit_of_64_digits_and_version_1_does_not() {
         .lines
         .iter()
         .any(|l| l.contains("its harness revision is")));
-    assert!(error(with("chronos-campaign/3", &commits[0], 40)).contains("schema is neither"));
+    assert!(error(with("chronos-campaign/4", &commits[0], 40)).contains("schema is neither"));
+}
+
+/// What ComputeMesh's harness cannot see in the two scenarios of [`small`].
+const CHECKS: [&str; 10] = [
+    "i1-one-holder",
+    "i2-capacity",
+    "i3-fenced-results",
+    "i4-unique-leases",
+    "i5-one-outcome",
+    "i6-bounded-counters",
+    "i8-acks-follow-commits",
+    "i10-fenced-publication",
+    "s4-fenced-reports",
+    "h1-durable-on-disk",
+];
+const MEASUREMENTS: [&str; 7] = [
+    "longest_overlap_ticks",
+    "overlap_ticks",
+    "replica_exits",
+    "replica_losses",
+    "replica_restarts",
+    "replicas_stopped_by_restarts",
+    "results_lost_to_restarts",
+];
+
+fn item(what: &str, scenarios: &str) -> String {
+    format!(r#"{{"what": "{what}", "scenarios": {scenarios}, "why": "it is not logged"}}"#)
+}
+
+fn known_items() -> Vec<String> {
+    let all = CHECKS.iter().chain(&MEASUREMENTS);
+    all.map(|what| item(what, "\"all\"")).collect()
+}
+
+/// The small campaign as version 3, with these items in `not_seen`.
+fn version_3(name: &str, items: &[String]) -> (Dir, PathBuf) {
+    let (dir, file) = small(name);
+    let list = format!("\"not_seen\": [{}],\n  \"evidence\": {{", items.join(", "));
+    edit(&file, "chronos-campaign/1", "chronos-campaign/3");
+    edit(&file, "\"evidence\": {", &list);
+    (dir, file)
+}
+
+fn last(done: &Done) -> &str {
+    done.lines.last().unwrap()
+}
+
+/// ADR-0074: what was not seen is a gap, unless the campaign file said so in advance. Then it is counted and told.
+#[test]
+fn version_3_tells_what_nobody_saw() {
+    let (dir, file) = version_3("not-seen-empty", &[]);
+    let done = run(&file, &dir.file("runs"), &dir.file("out")).unwrap();
+    assert!(last(&done).starts_with("incomplete: 8 of 8 runs compared, 8 gaps, 0 disc"));
+    let gap = done
+        .lines
+        .iter()
+        .find(|l| l.starts_with("silent "))
+        .unwrap();
+    for what in CHECKS.iter().chain(&MEASUREMENTS) {
+        let all = done.lines.iter().filter(|l| l.starts_with("silent "));
+        assert!(all.clone().any(|l| l.contains(what)), "{what}: {gap}");
+    }
+    assert!(gap.contains("the prediction has these, and the run does not show them: "));
+
+    let (dir, file) = version_3("not-seen-known", &known_items());
+    let out = dir.file("out");
+    let told = || run(&file, &dir.file("runs"), &out).unwrap();
+    let done = told();
+    assert_eq!(done.status, 0, "{:#?}", done.lines);
+    assert!(last(&done).starts_with("agrees: 8 of 8 runs compared, 0 gaps, 0 disc"));
+    let line = "# not seen, as the campaign file says: overlap_ticks in 8 runs (8 compared): it is not logged";
+    assert!(done.lines.iter().any(|l| l == line), "{:#?}", done.lines);
+    let made = report(&out);
+    let text = |key: &str| made.get(key).and_then(Json::as_str);
+    assert_eq!(text("schema"), Some("chronos-campaign-report/2"));
+    let items = made.get("not_seen").and_then(Json::as_array).unwrap();
+    assert_eq!(items.len(), CHECKS.len() + MEASUREMENTS.len());
+    for (key, n) in [
+        ("runs_compared", 8),
+        ("runs_without_it", 8),
+        ("predicted_failures_not_seen", 0),
+    ] {
+        assert_eq!(items[0].get(key).and_then(Json::as_int), Some(n), "{key}");
+    }
+    let manifest = out.join(format!("{NAME}-campaign-evidence.json"));
+    assert_eq!(verify(&manifest, false).unwrap().problems, [""; 0]);
+    // A report that no longer says what was not seen is not one of version 2.
+    edit(
+        &out.join(format!("{NAME}-campaign.json")),
+        "\"not_seen\"",
+        "\"seen\"",
+    );
+    let problems = verify(&manifest, false).unwrap().problems;
+    let why = "with what was not seen";
+    assert!(problems.iter().any(|p| p.contains(why)), "{problems:?}");
+}
+
+/// The harness loses one thing in one run.
+#[test]
+fn version_3_notices_one_thing_lost_in_one_run() {
+    let (dir, file) = version_3("not-seen-lost", &known_items());
+    let changed = "linux/observations/service-stop-not-saved/run-2.json";
+    let path = dir.file("runs").join(changed);
+    let real = fs::read_to_string(&path).unwrap();
+    let told = |from: &str, to: &str| {
+        assert_eq!(real.matches(from).count(), 1, "{from}");
+        fs::write(&path, real.replace(from, to)).unwrap();
+        run(&file, &dir.file("runs"), &dir.file("out")).unwrap()
+    };
+    let start = real.find("\"service_restarts\"").unwrap();
+    let measurement = &real[start..start + real[start..].find(',').unwrap() + 1];
+    let check = r#""s1-replicas-stay-up": "fail""#;
+    for (what, from, to) in [
+        ("service_restarts", measurement, ""),
+        (
+            "s1-replicas-stay-up",
+            check,
+            r#""s1-replicas-stay-up": "not_observable""#,
+        ),
+        (
+            "s1-replicas-stay-up",
+            check,
+            r#""s1-replicas-stay-up": "not_exercised""#,
+        ),
+    ] {
+        let done = told(from, to);
+        let gap = format!(
+            "silent {changed}: the prediction has these, and the run does not show them: {what}"
+        );
+        assert!(done.lines.contains(&gap), "{to}: {:#?}", done.lines);
+        assert!(last(&done).starts_with("incomplete: 8 of 8 runs compared, 1 gaps, 0 disc"));
+    }
+
+    // Said in advance, the same loss is no gap, but the line names the failure that nobody saw. A check that says it
+    // had nothing to judge is never excused.
+    let only_there = item("s1-replicas-stay-up", r#"["service-stop-not-saved"]"#);
+    let items: Vec<String> = known_items().into_iter().chain([only_there]).collect();
+    let (dir, file) = version_3("not-seen-failure", &items);
+    let path = dir.file("runs").join(changed);
+    let told = |status: &str| {
+        let to = format!(r#""s1-replicas-stay-up": "{status}""#);
+        fs::write(&path, real.replace(check, &to)).unwrap();
+        run(&file, &dir.file("runs"), &dir.file("out")).unwrap()
+    };
+    let done = told("not_observable");
+    assert_eq!(done.status, 0, "{:#?}", done.lines);
+    let line = "s1-replicas-stay-up in 1 runs, 1 of them with a predicted failure (4 compared)";
+    assert!(
+        done.lines.iter().any(|l| l.contains(line)),
+        "{:#?}",
+        done.lines
+    );
+    assert!(last(&told("not_exercised")).contains("1 gaps, 0 discrepancies"));
+    // And what is excused is compared where it is seen.
+    assert!(last(&told("pass")).contains("0 gaps, 1 discrepancies"));
+}
+
+/// An outcome or a fault cannot be excused, and a name that fits nothing excuses nothing.
+#[test]
+fn version_3_refuses_an_excuse_that_fits_nothing() {
+    let wrong = [
+        (
+            item("overlap_tick", "\"all\""),
+            "no prediction has a overlap_tick",
+        ),
+        (item("outcome", "\"all\""), "no prediction has a outcome"),
+        (
+            item("overlap_ticks", "\"some\""),
+            "is neither \"all\" nor a list of names",
+        ),
+        (
+            item("overlap_ticks", "[]"),
+            "no prediction has a overlap_ticks",
+        ),
+        (
+            item("overlap_ticks", r#"["service"]"#),
+            "names a scenario the campaign has not",
+        ),
+        (
+            item("overlap_ticks", r#"["service-stop", "service-stop"]"#),
+            "service-stop is given twice or its prediction has no overlap_ticks",
+        ),
+        (
+            item("overlap_tick", r#"["service-stop"]"#),
+            "service-stop is given twice or its prediction has no overlap_tick",
+        ),
+        (
+            item("overlap_ticks", "\"all\"").replace("it is not logged", " "),
+            "why in not_seen[0] is not a text",
+        ),
+        (
+            r#"{"what": "overlap_ticks", "why": "x"}"#.into(),
+            "not_seen[0] has no scenarios",
+        ),
+        (
+            [
+                item("overlap_ticks", "\"all\""),
+                item("overlap_ticks", r#"["service-stop"]"#),
+            ]
+            .join(", "),
+            "overlap_ticks is given twice in not_seen",
+        ),
+    ];
+    for (i, (items, why)) in wrong.into_iter().enumerate() {
+        let (dir, file) = version_3(&format!("not-seen-wrong-{i}"), &[items]);
+        let refused = run(&file, &dir.file("runs"), &dir.file("out")).unwrap_err();
+        assert!(refused.to_string().contains(why), "{why}: {refused}");
+    }
+    let (dir, file) = version_3("not-seen-version-2", &[]);
+    edit(&file, "chronos-campaign/3", "chronos-campaign/2");
+    let refused = run(&file, &dir.file("runs"), &dir.file("out")).unwrap_err();
+    assert!(refused
+        .to_string()
+        .contains("unknown key not_seen in the campaign"));
+    edit(&file, "chronos-campaign/2", "chronos-campaign/3");
+    edit(&file, "\"not_seen\": [],", "");
+    let refused = run(&file, &dir.file("runs"), &dir.file("out")).unwrap_err();
+    assert!(refused.to_string().contains("the campaign has no not_seen"));
+}
+
+/// The older versions leave no gap for it, and their reports stay as recorded. The command says what it passed over.
+#[test]
+fn the_older_versions_say_what_they_pass_over() {
+    for (name, schema) in [
+        ("passes-1", "chronos-campaign/1"),
+        ("passes-2", "chronos-campaign/2"),
+    ] {
+        let (dir, file) = small(name);
+        edit(&file, "chronos-campaign/1", schema);
+        let done = run(&file, &dir.file("runs"), &dir.file("out")).unwrap();
+        let version = &schema[schema.len() - 1..];
+        for what in [
+            format!("# predicted and not seen, which is no gap in version {version}: 10 checks: "),
+            format!(
+                "# predicted and not seen, which is no gap in version {version}: 7 measurements: "
+            ),
+        ] {
+            assert!(
+                done.lines.iter().any(|l| l.starts_with(&what)),
+                "{:#?}",
+                done.lines
+            );
+        }
+        let report = fs::read_to_string(dir.file(&format!("out/{NAME}-campaign.json"))).unwrap();
+        assert!(report.contains("chronos-campaign-report/1") && !report.contains("not_seen"));
+    }
 }

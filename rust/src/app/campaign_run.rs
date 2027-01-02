@@ -4,9 +4,9 @@
 
 use super::files;
 use super::strict::Reader;
-use crate::differential::campaign::{status, NOTHING, REPORT};
+use crate::differential::campaign::{status, NOTHING, REPORT, REPORT_2};
 use crate::differential::{
-    self, observed_class, Observation, PredictedProperty, Prediction, Verdict,
+    self, observed_class, unseen, Observation, PredictedProperty, Prediction, Unseen, Verdict,
 };
 use crate::digest::sha256;
 use crate::error::{Error, Result};
@@ -22,6 +22,11 @@ use std::path::{Component, Path};
 pub const SCHEMA: &str = "chronos-campaign/1";
 /// The same, except that a commit's name may also have 64 digits: a repository that uses SHA-256 (ADR-0074).
 pub const SCHEMA_2: &str = "chronos-campaign/2";
+/// Version 2 and `not_seen`: what the harness cannot see, said in advance. Anything else that is not seen is a gap.
+pub const SCHEMA_3: &str = "chronos-campaign/3";
+const NOT_SEEN: &str = "not_seen";
+/// In `not_seen`: every scenario whose prediction has it.
+const ALL_SCENARIOS: &str = "all";
 /// The only value of `pins`: they say what was tested, not what may be released.
 const RESEARCH: &str = "research";
 const BEFORE: &str = "before any run";
@@ -70,8 +75,18 @@ struct Planned {
     prediction: Prediction,
 }
 
+/// An item of `not_seen`: a check, a measurement or `exit-code` that the harness cannot see in these scenarios.
+struct Excused {
+    what: String,
+    /// By their place in the campaign.
+    scenarios: BTreeSet<usize>,
+    /// As the report repeats it.
+    json: Json,
+    why: String,
+}
+
 struct Campaign {
-    /// 1 or 2.
+    /// 1, 2 or 3.
     version: u8,
     name: String,
     text: String,
@@ -81,6 +96,7 @@ struct Campaign {
     platforms: Vec<Platform>,
     runs: u64,
     scenarios: Vec<Planned>,
+    not_seen: Vec<Excused>,
     /// As the report repeats them.
     written: Json,
     afterwards: bool,
@@ -195,6 +211,69 @@ fn planned(r: &mut Reader, json: &Json, place: &str) -> Result<Planned> {
     })
 }
 
+/// Whether the prediction has something that `not_seen` can name. An outcome and a fault are not among them.
+fn has(p: &Prediction, what: &str) -> bool {
+    p.properties.iter().any(|q| q.id == what)
+        || p.measurements.iter().any(|(name, _, _)| name == what)
+        || what == differential::EXIT_CODE
+}
+
+fn excused(r: &mut Reader, json: &Json, planned: &[Planned]) -> Result<Vec<Excused>> {
+    let Some(items) = json.get(NOT_SEEN).and_then(Json::as_array) else {
+        return r.refuse(format!("{NOT_SEEN} is not a list"));
+    };
+    let mut all: Vec<Excused> = Vec::new();
+    for (i, item) in items.iter().enumerate() {
+        let place = format!("{NOT_SEEN}[{i}]");
+        r.object(item, &place, &["what", "scenarios", "why"])?;
+        let what = r.known(item, &place, "what")?;
+        let why = r.known(item, &place, "why")?;
+        let predicted = |s: &usize| has(&planned[*s].prediction, &what);
+        let scenarios: BTreeSet<usize> = match item.get("scenarios") {
+            Some(Json::Str(text)) if text == ALL_SCENARIOS => {
+                (0..planned.len()).filter(predicted).collect()
+            }
+            Some(Json::Array(names)) => {
+                let mut places = BTreeSet::new();
+                for name in names {
+                    let found = name
+                        .as_str()
+                        .and_then(|n| planned.iter().position(|s| s.name == n));
+                    let Some(s) = found else {
+                        return r.refuse(format!("{place} names a scenario the campaign has not"));
+                    };
+                    if !predicted(&s) || !places.insert(s) {
+                        return r.refuse(format!(
+                            "{place}: {} is given twice or its prediction has no {what}",
+                            planned[s].name
+                        ));
+                    }
+                }
+                places
+            }
+            _ => {
+                return r.refuse(format!(
+                    "scenarios in {place} is neither {ALL_SCENARIOS:?} nor a list of names"
+                ))
+            }
+        };
+        if scenarios.is_empty() {
+            return r.refuse(format!("{place}: no prediction has a {what}"));
+        }
+        let twice = |e: &Excused| e.what == what && !e.scenarios.is_disjoint(&scenarios);
+        if all.iter().any(twice) {
+            return r.refuse(format!("{what} is given twice in {NOT_SEEN}"));
+        }
+        all.push(Excused {
+            what,
+            scenarios,
+            json: item.clone(),
+            why,
+        });
+    }
+    Ok(all)
+}
+
 fn parse(file: &Path) -> Result<Campaign> {
     let text = files::read_text("campaign", &file.to_string_lossy())?;
     let json = Json::parse(&text)?;
@@ -208,11 +287,20 @@ fn parse(file: &Path) -> Result<Campaign> {
     let version = match json.get("schema").and_then(Json::as_str) {
         Some(SCHEMA) => 1,
         Some(SCHEMA_2) => 2,
-        _ => return r.refuse(format!("schema is neither {SCHEMA} nor {SCHEMA_2}")),
+        Some(SCHEMA_3) => 3,
+        _ => {
+            return r.refuse(format!(
+                "schema is neither {SCHEMA}, {SCHEMA_2} nor {SCHEMA_3}"
+            ))
+        }
     };
-    let sha256 = version == 2;
+    let sha256 = version > 1;
     let top = "the campaign";
-    r.object(&json, top, &KEYS)?;
+    let mut keys = KEYS.to_vec();
+    if version == 3 {
+        keys.push(NOT_SEEN);
+    }
+    r.object(&json, top, &keys)?;
     let name = r.known(&json, top, "name")?;
     if !plain(&name) {
         return r.refuse(format!("the name {name:?} is not plain"));
@@ -292,6 +380,11 @@ fn parse(file: &Path) -> Result<Campaign> {
         scenarios.push(new);
     }
 
+    let not_seen = match version {
+        3 => excused(r, &json, &scenarios)?,
+        _ => Vec::new(),
+    };
+
     let evidence = json.get("evidence").unwrap();
     r.object(evidence, "evidence", &["retention_days", "kept_in"])?;
     r.known(evidence, "evidence", "kept_in")?;
@@ -324,6 +417,7 @@ fn parse(file: &Path) -> Result<Campaign> {
         platforms,
         runs,
         scenarios,
+        not_seen,
         written: written.clone(),
         afterwards: when == AFTERWARDS,
         review: json.get("review").unwrap().clone(),
@@ -401,18 +495,30 @@ fn noted(json: &Json) -> Noted {
 
 type Refusal = (&'static str, String);
 
-/// What the model always shows in this scenario and this run does not (version 2 of the format). A check that has gone
-/// silent agrees with everything, so a harness that lost it would look as good as one that has it.
-fn silent(planned: &Planned, o: &Observation) -> Option<String> {
-    let seen = &o.runs[0];
-    let shown = |id: &str| {
+/// What the model always shows in this scenario and this run does not (from version 2 of the format on). A check that has
+/// gone silent agrees with everything, so a harness that lost it would look as good as one that has it. In version 3 also
+/// what was not seen, unless the campaign file says that it cannot be.
+fn silent(c: &Campaign, s: usize, o: &Observation, not_seen: &[Unseen]) -> Option<String> {
+    let (planned, seen) = (&c.scenarios[s], &o.runs[0]);
+    let lacks = |id: &str| {
         let status = seen.properties.iter().find(|(p, _)| p == id);
-        status.is_some_and(|(_, s)| s != "not_exercised")
+        match status {
+            Some((_, status)) => status == "not_exercised",
+            None => c.version == 2,
+        }
     };
     let always = |p: &&PredictedProperty| p.not_exercised == 0 && p.pass + p.fail > 0;
     let checks = planned.prediction.properties.iter().filter(always);
-    let checks = checks.filter(|p| !shown(&p.id)).map(|p| p.id.as_str());
+    let checks = checks.filter(|p| lacks(&p.id)).map(|p| p.id.as_str());
     let mut missing: Vec<&str> = checks.collect();
+    if c.version == 3 {
+        let excused = |u: &&Unseen| {
+            let same = |e: &&Excused| e.what == u.what && e.scenarios.contains(&s);
+            c.not_seen.iter().any(|e| same(&e))
+        };
+        let wanted = not_seen.iter().filter(|u| u.what != differential::OUTCOME);
+        missing.extend(wanted.filter(|u| !excused(u)).map(|u| u.what.as_str()));
+    }
     if seen.outcome.is_none() && !planned.prediction.outcomes.is_empty() {
         missing.push("an outcome");
     }
@@ -420,23 +526,33 @@ fn silent(planned: &Planned, o: &Observation) -> Option<String> {
         missing.push("a fault that was injected");
     }
     let told = || {
-        format!(
-            "the model always has these here, and the run does not: {}",
-            missing.join(", ")
-        )
+        let what = match c.version {
+            2 => "the model always has these here, and the run does not",
+            _ => "the prediction has these, and the run does not show them",
+        };
+        format!("{what}: {}", missing.join(", "))
     };
     (!missing.is_empty()).then(told)
+}
+
+/// A run that counts.
+struct Judged {
+    verdicts: Vec<Verdict>,
+    /// Why it leaves a gap all the same.
+    silent: Option<String>,
+    not_seen: Vec<Unseen>,
 }
 
 /// The verdicts of one run and what it does not show, or why it cannot count.
 fn judge(
     c: &Campaign,
     platform: &Platform,
-    planned: &Planned,
+    s: usize,
     run: u64,
     text: &str,
     names: &mut BTreeSet<String>,
-) -> std::result::Result<(Vec<Verdict>, Option<String>), Refusal> {
+) -> std::result::Result<Judged, Refusal> {
+    let planned = &c.scenarios[s];
     let refused = |why: String| Err(("refused", why));
     let parsed = Observation::parse(text).and_then(|o| Ok((o, Json::parse(text)?)));
     let (o, json) = match parsed {
@@ -481,9 +597,16 @@ fn judge(
     if nothing {
         return Err(("inconclusive", "it holds no result".into()));
     }
-    let silent = (c.version > 1).then(|| silent(planned, &o)).flatten();
+    let not_seen = unseen(&planned.prediction, seen);
+    let silent = (c.version > 1)
+        .then(|| silent(c, s, &o, &not_seen))
+        .flatten();
     match differential::compare(&planned.prediction, &[o]) {
-        Ok(compared) => Ok((compared.verdicts, silent)),
+        Ok(compared) => Ok(Judged {
+            verdicts: compared.verdicts,
+            silent,
+            not_seen,
+        }),
         Err(e) => refused(e.to_string()),
     }
 }
@@ -495,6 +618,8 @@ struct Compared {
     verdicts: Vec<(usize, usize, Verdict)>,
     /// Runs compared, by platform and scenario.
     runs: BTreeMap<(usize, usize), u64>,
+    /// What those runs do not show, by platform and scenario.
+    not_seen: Vec<(usize, usize, Unseen)>,
     /// Each file that was stated and found, with its SHA-256.
     inputs: Vec<(String, String)>,
     /// Files beside the platforms' directories that are no runs.
@@ -545,15 +670,18 @@ fn compare_all(c: &Campaign, observations: &Path) -> Result<Compared> {
                     gap("refused", format!("it is a copy of {other}"));
                     continue;
                 }
-                match judge(c, platform, planned, run, &text, &mut names) {
+                match judge(c, platform, s, run, &text, &mut names) {
                     Err((kind, why)) => gap(kind, why),
-                    Ok((verdicts, silent)) => {
+                    Ok(judged) => {
                         // The run is compared all the same, so that this hides no discrepancy.
-                        if let Some(why) = silent {
+                        if let Some(why) = judged.silent {
                             gap("silent", why);
                         }
                         *all.runs.entry((p, s)).or_default() += 1;
-                        all.verdicts.extend(verdicts.into_iter().map(|v| (p, s, v)));
+                        let verdicts = judged.verdicts.into_iter().map(|v| (p, s, v));
+                        all.verdicts.extend(verdicts);
+                        let not_seen = judged.not_seen.into_iter().map(|u| (p, s, u));
+                        all.not_seen.extend(not_seen);
                     }
                 }
             }
@@ -646,6 +774,82 @@ fn notable(c: &Campaign, all: &Compared) -> Vec<(String, Json)> {
         (line, json)
     };
     groups.into_iter().map(one).collect()
+}
+
+/// `N runs`, and in how many of them the model had a failure that nobody could see.
+fn unseen_in(runs: usize, failures: usize) -> String {
+    match failures {
+        0 => format!("{runs} runs"),
+        n => format!("{runs} runs, {n} of them with a predicted failure"),
+    }
+}
+
+/// What a campaign of version 1 or 2 passes over, one line for its checks and one for its measurements. It leaves no gap
+/// there, so that recorded results stay the same.
+fn passed_over(c: &Campaign, all: &Compared) -> Vec<String> {
+    let mut lines = Vec::new();
+    for measurement in [false, true] {
+        let mut found: BTreeMap<&str, (usize, usize)> = BTreeMap::new();
+        let these = all.not_seen.iter().map(|(_, _, u)| u);
+        for u in these.filter(|u| u.measurement == measurement) {
+            let count = found.entry(&u.what).or_default();
+            count.0 += 1;
+            count.1 += usize::from(u.failure);
+        }
+        if found.is_empty() {
+            continue;
+        }
+        let each: Vec<String> = found
+            .iter()
+            .map(|(what, (runs, failures))| format!("{what} in {}", unseen_in(*runs, *failures)))
+            .collect();
+        lines.push(format!(
+            "# predicted and not seen, which is no gap in version {}: {} {}: {}",
+            c.version,
+            found.len(),
+            if measurement {
+                "measurements"
+            } else {
+                "checks"
+            },
+            each.join("; ")
+        ));
+    }
+    lines
+}
+
+/// Each item of `not_seen` with what came of it, as a line and for the report.
+fn excuses(c: &Campaign, all: &Compared) -> Vec<(String, Json)> {
+    let one = |e: &Excused| {
+        let these = all.not_seen.iter();
+        let these = these.filter(|(_, s, u)| u.what == e.what && e.scenarios.contains(s));
+        let (runs, failures) = these.fold((0, 0), |(runs, failures), (_, _, u)| {
+            (runs + 1, failures + usize::from(u.failure))
+        });
+        let compared = all
+            .runs
+            .iter()
+            .filter(|((_, s), _)| e.scenarios.contains(s));
+        let compared: u64 = compared.map(|(_, n)| n).sum();
+        let line = format!(
+            "# not seen, as the campaign file says: {} in {} ({compared} compared): {}",
+            e.what,
+            unseen_in(runs, failures),
+            e.why
+        );
+        let mut json = e.json.clone();
+        if let Json::Object(fields) = &mut json {
+            for (key, n) in [
+                ("runs_compared", compared),
+                ("runs_without_it", runs as u64),
+                ("predicted_failures_not_seen", failures as u64),
+            ] {
+                fields.push((key.to_string(), Json::int(n)));
+            }
+        }
+        (line, json)
+    };
+    c.not_seen.iter().map(one).collect()
 }
 
 fn table(c: &Campaign, all: &Compared) -> Result<ResultTable> {
@@ -747,6 +951,12 @@ pub fn campaign(
         ]));
     }
     lines.extend(notable.iter().map(|(line, _)| line.clone()));
+    let excuses = excuses(&c, &all);
+    if c.version == 3 {
+        lines.extend(excuses.iter().map(|(line, _)| line.clone()));
+    } else {
+        lines.extend(passed_over(&c, &all));
+    }
     let gap = |g: &Gap| format!("{} {}: {}", g.kind, g.file, g.why);
     lines.extend(all.gaps.iter().map(gap));
 
@@ -755,8 +965,9 @@ pub fn campaign(
     let file_name = file_name.to_string_lossy().to_string();
     let summary = counts_json(&of(None, None));
     let limitations = REPORT_LIMITATIONS.iter().map(|l| Json::str(*l)).collect();
-    let report = Json::object([
-        ("schema", Json::str(REPORT)),
+    let schema = if c.version == 3 { REPORT_2 } else { REPORT };
+    let mut report = Json::object([
+        ("schema", Json::str(schema)),
         ("evidence_class", Json::str(differential::COMPARED_CLASS)),
         ("name", Json::str(&c.name)),
         (
@@ -800,6 +1011,11 @@ pub fn campaign(
         ("review_required", c.review.clone()),
         ("limitations", Json::Array(limitations)),
     ]);
+    if let (3, Json::Object(fields)) = (c.version, &mut report) {
+        let items = excuses.into_iter().map(|(_, json)| json).collect();
+        let before = fields.iter().position(|(key, _)| key == "platforms");
+        fields.insert(before.unwrap(), (NOT_SEEN.into(), Json::Array(items)));
+    }
 
     let table = table(&c, &all)?;
     let header = build.line(&c.name, compared as usize);

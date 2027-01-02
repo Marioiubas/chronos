@@ -405,6 +405,24 @@ pub fn compare(
             .collect::<Vec<_>>()
             .join(", ")
     ));
+    let mut missing: Vec<(String, usize)> = Vec::new();
+    for run in plain.iter().flat_map(|o| &o.runs) {
+        for u in differential::unseen(&prediction, run) {
+            match missing.iter_mut().find(|(what, _)| *what == u.what) {
+                Some((_, runs)) => *runs += 1,
+                None if u.measurement => missing.push((u.what, 1)),
+                None => {}
+            }
+        }
+    }
+    if !missing.is_empty() {
+        let each = missing.iter().map(|(what, n)| format!("{what} in {n}"));
+        lines.push(format!(
+            "# {} measurements of the prediction are missing, and no verdict says so: {}",
+            missing.len(),
+            each.collect::<Vec<_>>().join("; ")
+        ));
+    }
     for v in differential
         .verdicts
         .iter()

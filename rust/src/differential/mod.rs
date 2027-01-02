@@ -1121,6 +1121,58 @@ pub fn property_verdict(predicted: &PredictedProperty, observed: &str) -> &'stat
     }
 }
 
+/// Something the prediction has and a run does not show (ADR-0074). No verdict of [`compare`] is about a measurement
+/// that is missing, and `not_observable` says the same of a check that was lost as of one that can never be seen.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Unseen {
+    pub what: String,
+    pub measurement: bool,
+    /// A check that the model failed in at least one run.
+    pub failure: bool,
+}
+
+/// What nobody saw in this run. A check that no run of the model judged is left out: there was nothing to see.
+pub fn unseen(prediction: &Prediction, run: &ObservedRun) -> Vec<Unseen> {
+    let mut all = Vec::new();
+    if run.outcome.is_none() && !prediction.outcomes.is_empty() {
+        all.push(Unseen {
+            what: OUTCOME.to_string(),
+            measurement: false,
+            failure: false,
+        });
+    }
+    for p in &prediction.properties {
+        if p.pass + p.fail == 0 || p.id == EXIT_CODE && !run.exit_codes.is_empty() {
+            continue;
+        }
+        let status = run.properties.iter().find(|(id, _)| id == &p.id);
+        if status.is_none_or(|(_, s)| s == "not_observable") {
+            all.push(Unseen {
+                what: p.id.clone(),
+                measurement: false,
+                failure: p.fail > 0,
+            });
+        }
+    }
+    if run.exit_codes.iter().any(|(_, code)| code.is_none()) {
+        all.push(Unseen {
+            what: EXIT_CODE.to_string(),
+            measurement: false,
+            failure: false,
+        });
+    }
+    for (name, _, _) in &prediction.measurements {
+        if !run.measurements.iter().any(|(n, _)| n == name) {
+            all.push(Unseen {
+                what: name.clone(),
+                measurement: true,
+                failure: false,
+            });
+        }
+    }
+    all
+}
+
 /// The comparison of one prediction with one or more observations.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Differential {
