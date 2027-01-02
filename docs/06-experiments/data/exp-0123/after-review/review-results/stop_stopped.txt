@@ -1,0 +1,30 @@
+== stop_stopped run 1
+[stop-stopped]    0.1s service stop 1: exit 0 after 0.0s, error=None
+[stop-stopped]    0.1s job {'state': 'cancelled', 'finished': True, 'durable': True, 'cancelled': 1, 'restarts': 0, 'tasks': {'cancelled': 1}}
+[stop-stopped]    0.1s service stop 1: exit 0 after 0.0s, error=None
+[stop-stopped]    0.1s disk held
+[stop-stopped]    5.1s service stop 1: exit 1 after 5.0s, error=accepted but not persisted: op 0 of batch (job 1): database is locked:
+[stop-stopped]    6.1s disk released
+[stop-stopped]    6.1s rows {'jobs': [(1, 1, 1)], 'tasks': [(1, 'cancelled', 1, 0, 0)]}
+[stop-stopped]    6.1s coordinator ended by SIGKILL: exit -9 after 0.0s
+[stop-stopped]   14.2s after restart {'state': 'cancelled', 'finished': True, 'durable': True, 'cancelled': 1, 'restarts': 0, 'tasks': {'cancelled': 1}} starts 1
+== stop_stopped run 2
+[stop-stopped]    0.2s service stop 1: exit 0 after 0.0s, error=None
+[stop-stopped]    0.2s job {'state': 'cancelled', 'finished': True, 'durable': True, 'cancelled': 1, 'restarts': 0, 'tasks': {'cancelled': 1}}
+[stop-stopped]    0.2s service stop 1: exit 0 after 0.0s, error=None
+[stop-stopped]    0.2s disk held
+[stop-stopped]    5.2s service stop 1: exit 1 after 5.0s, error=accepted but not persisted: op 0 of batch (job 1): database is locked:
+[stop-stopped]    6.2s disk released
+[stop-stopped]    6.2s rows {'jobs': [(1, 1, 1)], 'tasks': [(1, 'cancelled', 1, 0, 0)]}
+[stop-stopped]    6.2s coordinator ended by SIGKILL: exit -9 after 0.0s
+[stop-stopped]   14.3s after restart {'state': 'cancelled', 'finished': True, 'durable': True, 'cancelled': 1, 'restarts': 0, 'tasks': {'cancelled': 1}} starts 1
+== stop_stopped run 3
+[stop-stopped]    0.2s service stop 1: exit 0 after 0.0s, error=None
+[stop-stopped]    0.2s job {'state': 'cancelled', 'finished': True, 'durable': True, 'cancelled': 1, 'restarts': 0, 'tasks': {'cancelled': 1}}
+[stop-stopped]    0.2s service stop 1: exit 0 after 0.0s, error=None
+[stop-stopped]    0.2s disk held
+[stop-stopped]    5.2s service stop 1: exit 1 after 5.0s, error=accepted but not persisted: op 0 of batch (job 1): database is locked:
+[stop-stopped]    6.2s disk released
+[stop-stopped]    6.2s rows {'jobs': [(1, 1, 1)], 'tasks': [(1, 'cancelled', 1, 0, 0)]}
+[stop-stopped]    6.2s coordinator ended by SIGKILL: exit -9 after 0.0s
+[stop-stopped]   14.3s after restart {'state': 'cancelled', 'finished': True, 'durable': True, 'cancelled': 1, 'restarts': 0, 'tasks': {'cancelled': 1}} starts 1

@@ -1,0 +1,4 @@
+#!/bin/bash
+# runtries.sh RUNS NAME... : each try RUNS times, the names side by side
+n=$1; shift; mkdir -p /home/ubuntu/review/tries
+for t in "$@"; do ( for k in $(seq $n); do echo "== $t run $k"; timeout 300 python3 -I /home/ubuntu/review/scripts/tries.py $t; done > /home/ubuntu/review/tries/$t.txt 2>&1 ) & done; wait

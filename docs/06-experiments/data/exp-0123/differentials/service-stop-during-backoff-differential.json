@@ -1,0 +1,3412 @@
+{
+  "schema": "chronos-differential/1",
+  "evidence_class": "comparison of a simulated result with an implementation test",
+  "name": "service-stop-during-backoff",
+  "model": "computemesh-1.7.0",
+  "model_source": "computemesh@88b176efd77a075d137f4952217bd346a0bf7f95 (1.7.0)",
+  "system_revision": "88b176efd77a075d137f4952217bd346a0bf7f95",
+  "prediction": {
+    "file": "service-stop-during-backoff-prediction.json",
+    "sha256": "11efe0a92ae3b70ef3b4a04caead21be5928461f126352c5d6587880c5014481",
+    "runs": 20
+  },
+  "observations": [
+    {
+      "name": "service-stop-during-backoff-run1-observed",
+      "file": "run-1.json",
+      "sha256": "a45accf8651dced2379eabf783ba83bd50acb9030c675f609ab792905f119d42",
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "harness": "computemesh tests/differential-1.7.0",
+      "harness_revision": "28f719de44f8714e17b04f4a691eeb97871a4ebe",
+      "time_mapping": "1 tick = 250 ms of wall-clock time, measured from the moment every worker is connected; ComputeMesh runs with its default timings (3 s heartbeat, 15 s eviction)",
+      "injected": [
+        "a service of 1 replica(s) (python3 -m http.server on a --port, --health tcp) on 1 cmesh worker process(es) of 2 slots",
+        "SIGKILL of the replica process at ticks 60, 120 and 180; cmesh service stop at tick 184, 1 s into its 4 s backoff"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "service-stop-during-backoff-run2-observed",
+      "file": "run-2.json",
+      "sha256": "af4528c4b321d62eb6db2e307e40be53062577397423aae76ecc93f7ca8467d2",
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "harness": "computemesh tests/differential-1.7.0",
+      "harness_revision": "28f719de44f8714e17b04f4a691eeb97871a4ebe",
+      "time_mapping": "1 tick = 250 ms of wall-clock time, measured from the moment every worker is connected; ComputeMesh runs with its default timings (3 s heartbeat, 15 s eviction)",
+      "injected": [
+        "a service of 1 replica(s) (python3 -m http.server on a --port, --health tcp) on 1 cmesh worker process(es) of 2 slots",
+        "SIGKILL of the replica process at ticks 60, 120 and 180; cmesh service stop at tick 184, 1 s into its 4 s backoff"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "service-stop-during-backoff-run3-observed",
+      "file": "run-3.json",
+      "sha256": "1ba9e2b70659ebbb422dcc06211fe96e449059b5f24b2415139b7a6ca580b83b",
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "harness": "computemesh tests/differential-1.7.0",
+      "harness_revision": "28f719de44f8714e17b04f4a691eeb97871a4ebe",
+      "time_mapping": "1 tick = 250 ms of wall-clock time, measured from the moment every worker is connected; ComputeMesh runs with its default timings (3 s heartbeat, 15 s eviction)",
+      "injected": [
+        "a service of 1 replica(s) (python3 -m http.server on a --port, --health tcp) on 1 cmesh worker process(es) of 2 slots",
+        "SIGKILL of the replica process at ticks 60, 120 and 180; cmesh service stop at tick 184, 1 s into its 4 s backoff"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "service-stop-during-backoff-run4-observed",
+      "file": "run-4.json",
+      "sha256": "bdeda3438b6371e3bd7a94d781eea5a9fa1927de503afe5f83db240a59226ce5",
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "harness": "computemesh tests/differential-1.7.0",
+      "harness_revision": "28f719de44f8714e17b04f4a691eeb97871a4ebe",
+      "time_mapping": "1 tick = 250 ms of wall-clock time, measured from the moment every worker is connected; ComputeMesh runs with its default timings (3 s heartbeat, 15 s eviction)",
+      "injected": [
+        "a service of 1 replica(s) (python3 -m http.server on a --port, --health tcp) on 1 cmesh worker process(es) of 2 slots",
+        "SIGKILL of the replica process at ticks 60, 120 and 180; cmesh service stop at tick 184, 1 s into its 4 s backoff"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "service-stop-during-backoff-run5-observed",
+      "file": "run-5.json",
+      "sha256": "8d496d4fe86e0cbc736304f5dbe75cfc48f4f9a4274022a79d7da6fe90880327",
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "harness": "computemesh tests/differential-1.7.0",
+      "harness_revision": "28f719de44f8714e17b04f4a691eeb97871a4ebe",
+      "time_mapping": "1 tick = 250 ms of wall-clock time, measured from the moment every worker is connected; ComputeMesh runs with its default timings (3 s heartbeat, 15 s eviction)",
+      "injected": [
+        "a service of 1 replica(s) (python3 -m http.server on a --port, --health tcp) on 1 cmesh worker process(es) of 2 slots",
+        "SIGKILL of the replica process at ticks 60, 120 and 180; cmesh service stop at tick 184, 1 s into its 4 s backoff"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "service-stop-during-backoff-run6-observed",
+      "file": "run-6.json",
+      "sha256": "195e3d0664d0986750287d6addad2bbee52c6c8adbaa25ece7d85ab07e0d6f5f",
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "harness": "computemesh tests/differential-1.7.0",
+      "harness_revision": "28f719de44f8714e17b04f4a691eeb97871a4ebe",
+      "time_mapping": "1 tick = 250 ms of wall-clock time, measured from the moment every worker is connected; ComputeMesh runs with its default timings (3 s heartbeat, 15 s eviction)",
+      "injected": [
+        "a service of 1 replica(s) (python3 -m http.server on a --port, --health tcp) on 1 cmesh worker process(es) of 2 slots",
+        "SIGKILL of the replica process at ticks 60, 120 and 180; cmesh service stop at tick 184, 1 s into its 4 s backoff"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "service-stop-during-backoff-run7-observed",
+      "file": "run-7.json",
+      "sha256": "f9433298da4f8a59da91f41b3693bc6eab53b8f1b4e16cf2f7687955268173f9",
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "harness": "computemesh tests/differential-1.7.0",
+      "harness_revision": "28f719de44f8714e17b04f4a691eeb97871a4ebe",
+      "time_mapping": "1 tick = 250 ms of wall-clock time, measured from the moment every worker is connected; ComputeMesh runs with its default timings (3 s heartbeat, 15 s eviction)",
+      "injected": [
+        "a service of 1 replica(s) (python3 -m http.server on a --port, --health tcp) on 1 cmesh worker process(es) of 2 slots",
+        "SIGKILL of the replica process at ticks 60, 120 and 180; cmesh service stop at tick 184, 1 s into its 4 s backoff"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "service-stop-during-backoff-run8-observed",
+      "file": "run-8.json",
+      "sha256": "544515a5de1f9b97e5db32ab4ce40413f5416d6d2f27d9c1f5522deadd64b944",
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "harness": "computemesh tests/differential-1.7.0",
+      "harness_revision": "28f719de44f8714e17b04f4a691eeb97871a4ebe",
+      "time_mapping": "1 tick = 250 ms of wall-clock time, measured from the moment every worker is connected; ComputeMesh runs with its default timings (3 s heartbeat, 15 s eviction)",
+      "injected": [
+        "a service of 1 replica(s) (python3 -m http.server on a --port, --health tcp) on 1 cmesh worker process(es) of 2 slots",
+        "SIGKILL of the replica process at ticks 60, 120 and 180; cmesh service stop at tick 184, 1 s into its 4 s backoff"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "service-stop-during-backoff-run9-observed",
+      "file": "run-9.json",
+      "sha256": "086998a56b69d48723d4b41a77a57bc3787bb8f3cc33808b39fef2e6cf62d7fe",
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "harness": "computemesh tests/differential-1.7.0",
+      "harness_revision": "28f719de44f8714e17b04f4a691eeb97871a4ebe",
+      "time_mapping": "1 tick = 250 ms of wall-clock time, measured from the moment every worker is connected; ComputeMesh runs with its default timings (3 s heartbeat, 15 s eviction)",
+      "injected": [
+        "a service of 1 replica(s) (python3 -m http.server on a --port, --health tcp) on 1 cmesh worker process(es) of 2 slots",
+        "SIGKILL of the replica process at ticks 60, 120 and 180; cmesh service stop at tick 184, 1 s into its 4 s backoff"
+      ],
+      "runs": 1
+    },
+    {
+      "name": "service-stop-during-backoff-run10-observed",
+      "file": "run-10.json",
+      "sha256": "4966c2b5998116bfc91c14418765653ea089f5cbf79bf4198fcf6240854f2f4b",
+      "evidence_class": "implementation test (ComputeMesh, local host)",
+      "harness": "computemesh tests/differential-1.7.0",
+      "harness_revision": "28f719de44f8714e17b04f4a691eeb97871a4ebe",
+      "time_mapping": "1 tick = 250 ms of wall-clock time, measured from the moment every worker is connected; ComputeMesh runs with its default timings (3 s heartbeat, 15 s eviction)",
+      "injected": [
+        "a service of 1 replica(s) (python3 -m http.server on a --port, --health tcp) on 1 cmesh worker process(es) of 2 slots",
+        "SIGKILL of the replica process at ticks 60, 120 and 180; cmesh service stop at tick 184, 1 s into its 4 s backoff"
+      ],
+      "runs": 1
+    }
+  ],
+  "summary": {
+    "agree": 190,
+    "reproduced": 0,
+    "discrepancy": 0,
+    "not_observable": 150,
+    "not_exercised": 20
+  },
+  "discrepancies": 0,
+  "verdicts": [
+    {
+      "observation": "service-stop-during-backoff-run1-observed",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:C",
+      "observed": "1:C",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run1-observed",
+      "run": 1,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run1-observed",
+      "run": 1,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run1-observed",
+      "run": 1,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run1-observed",
+      "run": 1,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run1-observed",
+      "run": 1,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run1-observed",
+      "run": 1,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run1-observed",
+      "run": 1,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run1-observed",
+      "run": 1,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run1-observed",
+      "run": 1,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run1-observed",
+      "run": 1,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run1-observed",
+      "run": 1,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run1-observed",
+      "run": 1,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run1-observed",
+      "run": 1,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run1-observed",
+      "run": 1,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-stop-during-backoff-run1-observed",
+      "run": 1,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-stop-during-backoff-run1-observed",
+      "run": 1,
+      "property": "s3c-restart-bound",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run1-observed",
+      "run": 1,
+      "property": "s1-replicas-stay-up",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run1-observed",
+      "run": 1,
+      "property": "s2-restart-backoff",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run1-observed",
+      "run": 1,
+      "property": "s3-endpoints-ready",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run1-observed",
+      "run": 1,
+      "property": "s4-fenced-reports",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run1-observed",
+      "run": 1,
+      "property": "s5-health-kills",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run1-observed",
+      "run": 1,
+      "property": "s6-cancel-stops-service",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run1-observed",
+      "run": 1,
+      "property": "exit-code",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run1-observed",
+      "run": 1,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run1-observed",
+      "run": 1,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run1-observed",
+      "run": 1,
+      "property": "replica_runs",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run1-observed",
+      "run": 1,
+      "property": "replica_starts",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run1-observed",
+      "run": 1,
+      "property": "reported_restarts",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run1-observed",
+      "run": 1,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run1-observed",
+      "run": 1,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run1-observed",
+      "run": 1,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run1-observed",
+      "run": 1,
+      "property": "service_restarts",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run1-observed",
+      "run": 1,
+      "property": "services",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run1-observed",
+      "run": 1,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run1-observed",
+      "run": 1,
+      "property": "unstarted_dispatches",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run2-observed",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:C",
+      "observed": "1:C",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run2-observed",
+      "run": 1,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run2-observed",
+      "run": 1,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run2-observed",
+      "run": 1,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run2-observed",
+      "run": 1,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run2-observed",
+      "run": 1,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run2-observed",
+      "run": 1,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run2-observed",
+      "run": 1,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run2-observed",
+      "run": 1,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run2-observed",
+      "run": 1,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run2-observed",
+      "run": 1,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run2-observed",
+      "run": 1,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run2-observed",
+      "run": 1,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run2-observed",
+      "run": 1,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run2-observed",
+      "run": 1,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-stop-during-backoff-run2-observed",
+      "run": 1,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-stop-during-backoff-run2-observed",
+      "run": 1,
+      "property": "s3c-restart-bound",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run2-observed",
+      "run": 1,
+      "property": "s1-replicas-stay-up",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run2-observed",
+      "run": 1,
+      "property": "s2-restart-backoff",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run2-observed",
+      "run": 1,
+      "property": "s3-endpoints-ready",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run2-observed",
+      "run": 1,
+      "property": "s4-fenced-reports",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run2-observed",
+      "run": 1,
+      "property": "s5-health-kills",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run2-observed",
+      "run": 1,
+      "property": "s6-cancel-stops-service",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run2-observed",
+      "run": 1,
+      "property": "exit-code",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run2-observed",
+      "run": 1,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run2-observed",
+      "run": 1,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run2-observed",
+      "run": 1,
+      "property": "replica_runs",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run2-observed",
+      "run": 1,
+      "property": "replica_starts",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run2-observed",
+      "run": 1,
+      "property": "reported_restarts",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run2-observed",
+      "run": 1,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run2-observed",
+      "run": 1,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run2-observed",
+      "run": 1,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run2-observed",
+      "run": 1,
+      "property": "service_restarts",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run2-observed",
+      "run": 1,
+      "property": "services",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run2-observed",
+      "run": 1,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run2-observed",
+      "run": 1,
+      "property": "unstarted_dispatches",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run3-observed",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:C",
+      "observed": "1:C",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run3-observed",
+      "run": 1,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run3-observed",
+      "run": 1,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run3-observed",
+      "run": 1,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run3-observed",
+      "run": 1,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run3-observed",
+      "run": 1,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run3-observed",
+      "run": 1,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run3-observed",
+      "run": 1,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run3-observed",
+      "run": 1,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run3-observed",
+      "run": 1,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run3-observed",
+      "run": 1,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run3-observed",
+      "run": 1,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run3-observed",
+      "run": 1,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run3-observed",
+      "run": 1,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run3-observed",
+      "run": 1,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-stop-during-backoff-run3-observed",
+      "run": 1,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-stop-during-backoff-run3-observed",
+      "run": 1,
+      "property": "s3c-restart-bound",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run3-observed",
+      "run": 1,
+      "property": "s1-replicas-stay-up",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run3-observed",
+      "run": 1,
+      "property": "s2-restart-backoff",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run3-observed",
+      "run": 1,
+      "property": "s3-endpoints-ready",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run3-observed",
+      "run": 1,
+      "property": "s4-fenced-reports",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run3-observed",
+      "run": 1,
+      "property": "s5-health-kills",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run3-observed",
+      "run": 1,
+      "property": "s6-cancel-stops-service",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run3-observed",
+      "run": 1,
+      "property": "exit-code",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run3-observed",
+      "run": 1,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run3-observed",
+      "run": 1,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run3-observed",
+      "run": 1,
+      "property": "replica_runs",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run3-observed",
+      "run": 1,
+      "property": "replica_starts",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run3-observed",
+      "run": 1,
+      "property": "reported_restarts",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run3-observed",
+      "run": 1,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run3-observed",
+      "run": 1,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run3-observed",
+      "run": 1,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run3-observed",
+      "run": 1,
+      "property": "service_restarts",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run3-observed",
+      "run": 1,
+      "property": "services",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run3-observed",
+      "run": 1,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run3-observed",
+      "run": 1,
+      "property": "unstarted_dispatches",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run4-observed",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:C",
+      "observed": "1:C",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run4-observed",
+      "run": 1,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run4-observed",
+      "run": 1,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run4-observed",
+      "run": 1,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run4-observed",
+      "run": 1,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run4-observed",
+      "run": 1,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run4-observed",
+      "run": 1,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run4-observed",
+      "run": 1,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run4-observed",
+      "run": 1,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run4-observed",
+      "run": 1,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run4-observed",
+      "run": 1,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run4-observed",
+      "run": 1,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run4-observed",
+      "run": 1,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run4-observed",
+      "run": 1,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run4-observed",
+      "run": 1,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-stop-during-backoff-run4-observed",
+      "run": 1,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-stop-during-backoff-run4-observed",
+      "run": 1,
+      "property": "s3c-restart-bound",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run4-observed",
+      "run": 1,
+      "property": "s1-replicas-stay-up",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run4-observed",
+      "run": 1,
+      "property": "s2-restart-backoff",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run4-observed",
+      "run": 1,
+      "property": "s3-endpoints-ready",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run4-observed",
+      "run": 1,
+      "property": "s4-fenced-reports",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run4-observed",
+      "run": 1,
+      "property": "s5-health-kills",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run4-observed",
+      "run": 1,
+      "property": "s6-cancel-stops-service",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run4-observed",
+      "run": 1,
+      "property": "exit-code",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run4-observed",
+      "run": 1,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run4-observed",
+      "run": 1,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run4-observed",
+      "run": 1,
+      "property": "replica_runs",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run4-observed",
+      "run": 1,
+      "property": "replica_starts",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run4-observed",
+      "run": 1,
+      "property": "reported_restarts",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run4-observed",
+      "run": 1,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run4-observed",
+      "run": 1,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run4-observed",
+      "run": 1,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run4-observed",
+      "run": 1,
+      "property": "service_restarts",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run4-observed",
+      "run": 1,
+      "property": "services",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run4-observed",
+      "run": 1,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run4-observed",
+      "run": 1,
+      "property": "unstarted_dispatches",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run5-observed",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:C",
+      "observed": "1:C",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run5-observed",
+      "run": 1,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run5-observed",
+      "run": 1,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run5-observed",
+      "run": 1,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run5-observed",
+      "run": 1,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run5-observed",
+      "run": 1,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run5-observed",
+      "run": 1,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run5-observed",
+      "run": 1,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run5-observed",
+      "run": 1,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run5-observed",
+      "run": 1,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run5-observed",
+      "run": 1,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run5-observed",
+      "run": 1,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run5-observed",
+      "run": 1,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run5-observed",
+      "run": 1,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run5-observed",
+      "run": 1,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-stop-during-backoff-run5-observed",
+      "run": 1,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-stop-during-backoff-run5-observed",
+      "run": 1,
+      "property": "s3c-restart-bound",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run5-observed",
+      "run": 1,
+      "property": "s1-replicas-stay-up",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run5-observed",
+      "run": 1,
+      "property": "s2-restart-backoff",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run5-observed",
+      "run": 1,
+      "property": "s3-endpoints-ready",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run5-observed",
+      "run": 1,
+      "property": "s4-fenced-reports",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run5-observed",
+      "run": 1,
+      "property": "s5-health-kills",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run5-observed",
+      "run": 1,
+      "property": "s6-cancel-stops-service",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run5-observed",
+      "run": 1,
+      "property": "exit-code",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run5-observed",
+      "run": 1,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run5-observed",
+      "run": 1,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run5-observed",
+      "run": 1,
+      "property": "replica_runs",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run5-observed",
+      "run": 1,
+      "property": "replica_starts",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run5-observed",
+      "run": 1,
+      "property": "reported_restarts",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run5-observed",
+      "run": 1,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run5-observed",
+      "run": 1,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run5-observed",
+      "run": 1,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run5-observed",
+      "run": 1,
+      "property": "service_restarts",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run5-observed",
+      "run": 1,
+      "property": "services",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run5-observed",
+      "run": 1,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run5-observed",
+      "run": 1,
+      "property": "unstarted_dispatches",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run6-observed",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:C",
+      "observed": "1:C",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run6-observed",
+      "run": 1,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run6-observed",
+      "run": 1,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run6-observed",
+      "run": 1,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run6-observed",
+      "run": 1,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run6-observed",
+      "run": 1,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run6-observed",
+      "run": 1,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run6-observed",
+      "run": 1,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run6-observed",
+      "run": 1,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run6-observed",
+      "run": 1,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run6-observed",
+      "run": 1,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run6-observed",
+      "run": 1,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run6-observed",
+      "run": 1,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run6-observed",
+      "run": 1,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run6-observed",
+      "run": 1,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-stop-during-backoff-run6-observed",
+      "run": 1,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-stop-during-backoff-run6-observed",
+      "run": 1,
+      "property": "s3c-restart-bound",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run6-observed",
+      "run": 1,
+      "property": "s1-replicas-stay-up",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run6-observed",
+      "run": 1,
+      "property": "s2-restart-backoff",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run6-observed",
+      "run": 1,
+      "property": "s3-endpoints-ready",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run6-observed",
+      "run": 1,
+      "property": "s4-fenced-reports",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run6-observed",
+      "run": 1,
+      "property": "s5-health-kills",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run6-observed",
+      "run": 1,
+      "property": "s6-cancel-stops-service",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run6-observed",
+      "run": 1,
+      "property": "exit-code",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run6-observed",
+      "run": 1,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run6-observed",
+      "run": 1,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run6-observed",
+      "run": 1,
+      "property": "replica_runs",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run6-observed",
+      "run": 1,
+      "property": "replica_starts",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run6-observed",
+      "run": 1,
+      "property": "reported_restarts",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run6-observed",
+      "run": 1,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run6-observed",
+      "run": 1,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run6-observed",
+      "run": 1,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run6-observed",
+      "run": 1,
+      "property": "service_restarts",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run6-observed",
+      "run": 1,
+      "property": "services",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run6-observed",
+      "run": 1,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run6-observed",
+      "run": 1,
+      "property": "unstarted_dispatches",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run7-observed",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:C",
+      "observed": "1:C",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run7-observed",
+      "run": 1,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run7-observed",
+      "run": 1,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run7-observed",
+      "run": 1,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run7-observed",
+      "run": 1,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run7-observed",
+      "run": 1,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run7-observed",
+      "run": 1,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run7-observed",
+      "run": 1,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run7-observed",
+      "run": 1,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run7-observed",
+      "run": 1,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run7-observed",
+      "run": 1,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run7-observed",
+      "run": 1,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run7-observed",
+      "run": 1,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run7-observed",
+      "run": 1,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run7-observed",
+      "run": 1,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-stop-during-backoff-run7-observed",
+      "run": 1,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-stop-during-backoff-run7-observed",
+      "run": 1,
+      "property": "s3c-restart-bound",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run7-observed",
+      "run": 1,
+      "property": "s1-replicas-stay-up",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run7-observed",
+      "run": 1,
+      "property": "s2-restart-backoff",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run7-observed",
+      "run": 1,
+      "property": "s3-endpoints-ready",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run7-observed",
+      "run": 1,
+      "property": "s4-fenced-reports",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run7-observed",
+      "run": 1,
+      "property": "s5-health-kills",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run7-observed",
+      "run": 1,
+      "property": "s6-cancel-stops-service",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run7-observed",
+      "run": 1,
+      "property": "exit-code",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run7-observed",
+      "run": 1,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run7-observed",
+      "run": 1,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run7-observed",
+      "run": 1,
+      "property": "replica_runs",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run7-observed",
+      "run": 1,
+      "property": "replica_starts",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run7-observed",
+      "run": 1,
+      "property": "reported_restarts",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run7-observed",
+      "run": 1,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run7-observed",
+      "run": 1,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run7-observed",
+      "run": 1,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run7-observed",
+      "run": 1,
+      "property": "service_restarts",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run7-observed",
+      "run": 1,
+      "property": "services",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run7-observed",
+      "run": 1,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run7-observed",
+      "run": 1,
+      "property": "unstarted_dispatches",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run8-observed",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:C",
+      "observed": "1:C",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run8-observed",
+      "run": 1,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run8-observed",
+      "run": 1,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run8-observed",
+      "run": 1,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run8-observed",
+      "run": 1,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run8-observed",
+      "run": 1,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run8-observed",
+      "run": 1,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run8-observed",
+      "run": 1,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run8-observed",
+      "run": 1,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run8-observed",
+      "run": 1,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run8-observed",
+      "run": 1,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run8-observed",
+      "run": 1,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run8-observed",
+      "run": 1,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run8-observed",
+      "run": 1,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run8-observed",
+      "run": 1,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-stop-during-backoff-run8-observed",
+      "run": 1,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-stop-during-backoff-run8-observed",
+      "run": 1,
+      "property": "s3c-restart-bound",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run8-observed",
+      "run": 1,
+      "property": "s1-replicas-stay-up",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run8-observed",
+      "run": 1,
+      "property": "s2-restart-backoff",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run8-observed",
+      "run": 1,
+      "property": "s3-endpoints-ready",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run8-observed",
+      "run": 1,
+      "property": "s4-fenced-reports",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run8-observed",
+      "run": 1,
+      "property": "s5-health-kills",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run8-observed",
+      "run": 1,
+      "property": "s6-cancel-stops-service",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run8-observed",
+      "run": 1,
+      "property": "exit-code",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run8-observed",
+      "run": 1,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run8-observed",
+      "run": 1,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run8-observed",
+      "run": 1,
+      "property": "replica_runs",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run8-observed",
+      "run": 1,
+      "property": "replica_starts",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run8-observed",
+      "run": 1,
+      "property": "reported_restarts",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run8-observed",
+      "run": 1,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run8-observed",
+      "run": 1,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run8-observed",
+      "run": 1,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run8-observed",
+      "run": 1,
+      "property": "service_restarts",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run8-observed",
+      "run": 1,
+      "property": "services",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run8-observed",
+      "run": 1,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run8-observed",
+      "run": 1,
+      "property": "unstarted_dispatches",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run9-observed",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:C",
+      "observed": "1:C",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run9-observed",
+      "run": 1,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run9-observed",
+      "run": 1,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run9-observed",
+      "run": 1,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run9-observed",
+      "run": 1,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run9-observed",
+      "run": 1,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run9-observed",
+      "run": 1,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run9-observed",
+      "run": 1,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run9-observed",
+      "run": 1,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run9-observed",
+      "run": 1,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run9-observed",
+      "run": 1,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run9-observed",
+      "run": 1,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run9-observed",
+      "run": 1,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run9-observed",
+      "run": 1,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run9-observed",
+      "run": 1,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-stop-during-backoff-run9-observed",
+      "run": 1,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-stop-during-backoff-run9-observed",
+      "run": 1,
+      "property": "s3c-restart-bound",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run9-observed",
+      "run": 1,
+      "property": "s1-replicas-stay-up",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run9-observed",
+      "run": 1,
+      "property": "s2-restart-backoff",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run9-observed",
+      "run": 1,
+      "property": "s3-endpoints-ready",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run9-observed",
+      "run": 1,
+      "property": "s4-fenced-reports",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run9-observed",
+      "run": 1,
+      "property": "s5-health-kills",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run9-observed",
+      "run": 1,
+      "property": "s6-cancel-stops-service",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run9-observed",
+      "run": 1,
+      "property": "exit-code",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run9-observed",
+      "run": 1,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run9-observed",
+      "run": 1,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run9-observed",
+      "run": 1,
+      "property": "replica_runs",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run9-observed",
+      "run": 1,
+      "property": "replica_starts",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run9-observed",
+      "run": 1,
+      "property": "reported_restarts",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run9-observed",
+      "run": 1,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run9-observed",
+      "run": 1,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run9-observed",
+      "run": 1,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run9-observed",
+      "run": 1,
+      "property": "service_restarts",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run9-observed",
+      "run": 1,
+      "property": "services",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run9-observed",
+      "run": 1,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run9-observed",
+      "run": 1,
+      "property": "unstarted_dispatches",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run10-observed",
+      "run": 1,
+      "property": "outcome",
+      "kind": "outcome",
+      "predicted": "1:C",
+      "observed": "1:C",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run10-observed",
+      "run": 1,
+      "property": "i1-one-holder",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run10-observed",
+      "run": 1,
+      "property": "i2-capacity",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run10-observed",
+      "run": 1,
+      "property": "i3-fenced-results",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run10-observed",
+      "run": 1,
+      "property": "i4-unique-leases",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run10-observed",
+      "run": 1,
+      "property": "i5-one-outcome",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run10-observed",
+      "run": 1,
+      "property": "i6-bounded-counters",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run10-observed",
+      "run": 1,
+      "property": "i7-no-requeue-after-cancel",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run10-observed",
+      "run": 1,
+      "property": "i8-acks-follow-commits",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run10-observed",
+      "run": 1,
+      "property": "i9-durable-outcomes-survive",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run10-observed",
+      "run": 1,
+      "property": "i10-fenced-publication",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run10-observed",
+      "run": 1,
+      "property": "i11-no-late-candidates",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run10-observed",
+      "run": 1,
+      "property": "h1-durable-on-disk",
+      "kind": "hypothesis",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run10-observed",
+      "run": 1,
+      "property": "h2-published-matches-record",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run10-observed",
+      "run": 1,
+      "property": "h3-acknowledged-survives-restart",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-stop-during-backoff-run10-observed",
+      "run": 1,
+      "property": "h4-no-orphans",
+      "kind": "hypothesis",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_exercised",
+      "verdict": "not_exercised"
+    },
+    {
+      "observation": "service-stop-during-backoff-run10-observed",
+      "run": 1,
+      "property": "s3c-restart-bound",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run10-observed",
+      "run": 1,
+      "property": "s1-replicas-stay-up",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run10-observed",
+      "run": 1,
+      "property": "s2-restart-backoff",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run10-observed",
+      "run": 1,
+      "property": "s3-endpoints-ready",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run10-observed",
+      "run": 1,
+      "property": "s4-fenced-reports",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run10-observed",
+      "run": 1,
+      "property": "s5-health-kills",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run10-observed",
+      "run": 1,
+      "property": "s6-cancel-stops-service",
+      "kind": "invariant",
+      "predicted": "holds (20 pass, 0 fail, 0 not exercised)",
+      "observed": "pass",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run10-observed",
+      "run": 1,
+      "property": "exit-code",
+      "kind": "invariant",
+      "predicted": "not_exercised (0 pass, 0 fail, 20 not exercised)",
+      "observed": "not_observable",
+      "verdict": "not_observable"
+    },
+    {
+      "observation": "service-stop-during-backoff-run10-observed",
+      "run": 1,
+      "property": "orphaned_runs",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run10-observed",
+      "run": 1,
+      "property": "overlapping_tasks",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run10-observed",
+      "run": 1,
+      "property": "replica_runs",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run10-observed",
+      "run": 1,
+      "property": "replica_starts",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run10-observed",
+      "run": 1,
+      "property": "reported_restarts",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run10-observed",
+      "run": 1,
+      "property": "reruns",
+      "kind": "measurement",
+      "predicted": "2..2",
+      "observed": "2",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run10-observed",
+      "run": 1,
+      "property": "restarts",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run10-observed",
+      "run": 1,
+      "property": "runs_started",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run10-observed",
+      "run": 1,
+      "property": "service_restarts",
+      "kind": "measurement",
+      "predicted": "3..3",
+      "observed": "3",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run10-observed",
+      "run": 1,
+      "property": "services",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run10-observed",
+      "run": 1,
+      "property": "tasks_run",
+      "kind": "measurement",
+      "predicted": "1..1",
+      "observed": "1",
+      "verdict": "agree"
+    },
+    {
+      "observation": "service-stop-during-backoff-run10-observed",
+      "run": 1,
+      "property": "unstarted_dispatches",
+      "kind": "measurement",
+      "predicted": "0..0",
+      "observed": "0",
+      "verdict": "agree"
+    }
+  ],
+  "limitations": [
+    "Each verdict compares one observed run with the set a finite model sweep produced; agreement is not a proof.",
+    "Observed runs are implementation tests of ComputeMesh on one host, not production observations or benchmarks.",
+    "A property the harness could not see is not_observable, never a pass.",
+    "A discrepancy is a reason to triage (ADR-0052 §7): model error, harness error, under-specified prediction, or a real defect; it is not by itself a finding about ComputeMesh."
+  ]
+}
+

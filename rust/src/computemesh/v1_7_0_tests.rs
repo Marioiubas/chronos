@@ -457,3 +457,22 @@ fn a_retry_does_not_wait_for_a_worker_that_a_service_fills() {
     fail(&mut s, first.worker, 0, first.lease, 1);
     assert_eq!(s.schedule(1).remove(0).worker, first.worker);
 }
+
+/// The corpus entry C1-1 runs 1.3.0's file on this model too. That says something only if the schedule comes to the code
+/// that was repaired: the stop fails, and the coordinator finds the replica stored as cancelled in a service that is not.
+#[test]
+fn the_fixed_side_of_the_corpus_entry_uses_the_repair() {
+    let text = fs::read_to_string(format!("{DIR}/1.3.0/service-stop-not-saved.json")).unwrap();
+    let ran = |version| run(&CmScenario::read_as(&text, version).unwrap()).unwrap();
+    let (old, new) = (ran(Version::V1_3_0), ran(V));
+    let failed = |r: &CmRun| notes(r).any(|(_, n)| matches!(n, Note::CancelFailed { .. }));
+    assert!(failed(&old) && failed(&new));
+    assert_eq!(starts(&old).len(), 1);
+    assert_eq!(starts(&new).len(), 2);
+    let found = |r: &CmRun| {
+        let restored = notes(r).find(|(_, n)| matches!(n, Note::RestoredJob { .. }));
+        restored.unwrap().1.to_string()
+    };
+    assert!(found(&old).contains("cancelled=false, finished=false, statuses=C"));
+    assert!(found(&new).contains("cancelled=false, finished=false, statuses=P"));
+}

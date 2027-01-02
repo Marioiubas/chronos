@@ -1,0 +1,11 @@
+# campaign computemesh-1.7.0-services: ComputeMesh 88b176efd77a075d137f4952217bd346a0bf7f95, 1 platforms, 31 scenarios, 10 runs of each: 310 runs expected
+# linux-x86_64: 309 of 310 runs compared, 11263 verdicts: 5739 agree, 20 reproduced, 0 discrepancy, 4486 not_observable, 1018 not_exercised
+# linux-x86_64 replica-worker-kill: h4-no-orphans reproduced in 10 runs (predicted fails (0 pass, 20 fail, 0 not exercised), observed fail)
+# linux-x86_64 service-worker-kill: h4-no-orphans reproduced in 10 runs (predicted fails (0 pass, 20 fail, 0 not exercised), observed fail)
+inconclusive linux/observations/service-stop-not-saved-short-hold/run-9.json: the harness ended it as inconclusive: the changes were saved by a later retry
+wrote /tmp/claude-0/s/881417319849/scratchpad/cm17/out/computemesh-1.7.0-services-campaign.json
+wrote /tmp/claude-0/s/881417319849/scratchpad/cm17/out/computemesh-1.7.0-services-verdicts.csv
+wrote /tmp/claude-0/s/881417319849/scratchpad/cm17/out/computemesh-1.7.0-services-campaign-evidence.json (evidence manifest)
+# 2 other files beside the platforms' observations were not read
+# this accepts nothing; still to be reviewed by: the ComputeMesh maintainer; an AI agent that wrote neither side, or another independent reviewer (ADR-0071)
+incomplete: 309 of 310 runs compared, 1 gaps, 0 discrepancies

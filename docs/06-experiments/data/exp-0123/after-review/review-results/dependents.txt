@@ -1,0 +1,54 @@
+== dependents run 1
+[dependents-once]    1.2s disk held
+[dependents-once]    6.2s cancel 1: exit 1 after 5.0s, error=accepted but not persisted: op 0 of batch (job 1): database is locked:
+[dependents-once]    6.2s b in memory {'state': 'cancelled', 'finished': True, 'durable': False, 'cancelled': 2, 'restarts': 0, 'tasks': {'cancelled': 2}}
+[dependents-once]    7.2s disk released
+[dependents-once]   22.2s log: no later save
+[dependents-once]   22.2s rows {'jobs': [(1, 0, 0), (2, 0, 0)], 'tasks': [(1, 'cancelled', 3, 0, 0)]}
+[dependents-once]   22.2s coordinator ended by SIGKILL: exit -9 after 0.0s
+[dependents-once]   37.3s after restart a {'state': 'succeeded', 'finished': True, 'durable': True, 'cancelled': 0, 'restarts': 0, 'tasks': {'succeeded': 3}} b {'state': 'succeeded', 'finished': True, 'durable': True, 'cancelled': 0, 'restarts': 0, 'tasks': {'succeeded': 2}}
+[dependents-again]    1.2s disk held
+[dependents-again]    6.2s cancel 1: exit 1 after 5.0s, error=accepted but not persisted: op 0 of batch (job 1): database is locked:
+[dependents-again]    6.2s b in memory {'state': 'cancelled', 'finished': True, 'durable': False, 'cancelled': 2, 'restarts': 0, 'tasks': {'cancelled': 2}}
+[dependents-again]    7.2s disk released
+[dependents-again]   22.2s log: no later save
+[dependents-again]   22.2s cancel 1: exit 0 after 0.0s, error=None
+[dependents-again]   22.2s rows {'jobs': [(1, 1, 1), (2, 1, 1)], 'tasks': [(1, 'cancelled', 3, 0, 0)]}
+[dependents-again]   22.2s coordinator ended by SIGKILL: exit -9 after 0.0s
+[dependents-again]   37.3s after restart a {'state': 'cancelled', 'finished': True, 'durable': True, 'cancelled': 3, 'restarts': 0, 'tasks': {'cancelled': 3}} b {'state': 'cancelled', 'finished': True, 'durable': True, 'cancelled': 2, 'restarts': 0, 'tasks': {'cancelled': 2}}
+== dependents run 2
+[dependents-once]    1.2s disk held
+[dependents-once]    6.2s cancel 1: exit 1 after 5.0s, error=accepted but not persisted: op 0 of batch (job 1): database is locked:
+[dependents-once]    6.2s b in memory {'state': 'cancelled', 'finished': True, 'durable': False, 'cancelled': 2, 'restarts': 0, 'tasks': {'cancelled': 2}}
+[dependents-once]    7.2s disk released
+[dependents-once]   22.2s log: no later save
+[dependents-once]   22.2s rows {'jobs': [(1, 0, 0), (2, 0, 0)], 'tasks': [(1, 'cancelled', 3, 0, 0)]}
+[dependents-once]   22.2s coordinator ended by SIGKILL: exit -9 after 0.0s
+[dependents-once]   37.3s after restart a {'state': 'succeeded', 'finished': True, 'durable': True, 'cancelled': 0, 'restarts': 0, 'tasks': {'succeeded': 3}} b {'state': 'succeeded', 'finished': True, 'durable': True, 'cancelled': 0, 'restarts': 0, 'tasks': {'succeeded': 2}}
+[dependents-again]    1.2s disk held
+[dependents-again]    6.2s cancel 1: exit 1 after 5.0s, error=accepted but not persisted: op 0 of batch (job 1): database is locked:
+[dependents-again]    6.2s b in memory {'state': 'cancelled', 'finished': True, 'durable': False, 'cancelled': 2, 'restarts': 0, 'tasks': {'cancelled': 2}}
+[dependents-again]    7.2s disk released
+[dependents-again]   22.2s log: no later save
+[dependents-again]   22.2s cancel 1: exit 0 after 0.0s, error=None
+[dependents-again]   22.2s rows {'jobs': [(1, 1, 1), (2, 1, 1)], 'tasks': [(1, 'cancelled', 3, 0, 0)]}
+[dependents-again]   22.2s coordinator ended by SIGKILL: exit -9 after 0.0s
+[dependents-again]   37.3s after restart a {'state': 'cancelled', 'finished': True, 'durable': True, 'cancelled': 3, 'restarts': 0, 'tasks': {'cancelled': 3}} b {'state': 'cancelled', 'finished': True, 'durable': True, 'cancelled': 2, 'restarts': 0, 'tasks': {'cancelled': 2}}
+== dependents run 3
+[dependents-once]    1.2s disk held
+[dependents-once]    6.2s cancel 1: exit 1 after 5.0s, error=accepted but not persisted: op 0 of batch (job 1): database is locked:
+[dependents-once]    6.2s b in memory {'state': 'cancelled', 'finished': True, 'durable': False, 'cancelled': 2, 'restarts': 0, 'tasks': {'cancelled': 2}}
+[dependents-once]    7.2s disk released
+[dependents-once]   22.2s log: no later save
+[dependents-once]   22.2s rows {'jobs': [(1, 0, 0), (2, 0, 0)], 'tasks': [(1, 'cancelled', 3, 0, 0)]}
+[dependents-once]   22.2s coordinator ended by SIGKILL: exit -9 after 0.0s
+[dependents-once]   37.3s after restart a {'state': 'succeeded', 'finished': True, 'durable': True, 'cancelled': 0, 'restarts': 0, 'tasks': {'succeeded': 3}} b {'state': 'succeeded', 'finished': True, 'durable': True, 'cancelled': 0, 'restarts': 0, 'tasks': {'succeeded': 2}}
+[dependents-again]    1.2s disk held
+[dependents-again]    6.2s cancel 1: exit 1 after 5.0s, error=accepted but not persisted: op 0 of batch (job 1): database is locked:
+[dependents-again]    6.2s b in memory {'state': 'cancelled', 'finished': True, 'durable': False, 'cancelled': 2, 'restarts': 0, 'tasks': {'cancelled': 2}}
+[dependents-again]    7.2s disk released
+[dependents-again]   22.2s log: no later save
+[dependents-again]   22.2s cancel 1: exit 0 after 0.0s, error=None
+[dependents-again]   22.2s rows {'jobs': [(1, 1, 1), (2, 1, 1)], 'tasks': [(1, 'cancelled', 3, 0, 0)]}
+[dependents-again]   22.2s coordinator ended by SIGKILL: exit -9 after 0.0s
+[dependents-again]   37.3s after restart a {'state': 'cancelled', 'finished': True, 'durable': True, 'cancelled': 3, 'restarts': 0, 'tasks': {'cancelled': 3}} b {'state': 'cancelled', 'finished': True, 'durable': True, 'cancelled': 2, 'restarts': 0, 'tasks': {'cancelled': 2}}

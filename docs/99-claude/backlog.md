@@ -3,7 +3,7 @@ title: "Scoped development backlog"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2027-01-01
+updated: 2027-01-02
 tags: [chronos]
 ---
 
@@ -478,7 +478,7 @@ plans record.
         - [x] C3d: the same on the owner's Mac: 230 completed, the same verdicts as Linux.
         - [x] C3e: compare, triage, all 460 observations archived here, and
           [EXP-0069](../06-experiments/EXP-0069-computemesh-1.3.0-campaign.md).
-      - [ ] Finding C1-1: after a stop that failed to commit, a restart leaves its replica
+      - [x] Finding C1-1: after a stop that failed to commit, a restart leaves its replica
         cancelled for good. An ordinary running replica is enough. It happened on the released 1.3.0 in all
         20 campaign runs of `service-stop-not-saved` (EXP-0069), with one replica: the service ends stopped although
         the stop was reported as failed. ComputeMesh documents the opposite (kind 4).
@@ -487,8 +487,10 @@ plans record.
         - [x] The maintainer changed the code: [`c5da8ee`](https://github.com/Marioiubas/computemesh/commit/c5da8ee670f34694161bb7f391c5d18aa6f0e460) on ComputeMesh's `main`, after 1.4.0 and not
           released yet. #42's three tests pass on it, unchanged.
         - [x] #42 closed without merging (2026-12-23, on the owner's word). `main` has its tests.
-        - [ ] ComputeMesh has released the fix: `c5da8ee` is in 1.4.1 and every later tag up to 1.7.0 (looked up 2027-01-01, not tested here). On the owner's
-          word: a new model version, so that corpus entry C1-1 gets a fixed side.
+        - [x] ComputeMesh has released the fix, in 1.4.1. Tested at 1.7.0 ([ADR-0078](../05-decisions/0078-computemesh-1.7.0-restart-repair.md), [EXP-0123](../06-experiments/EXP-0123-computemesh-1.7.0-campaign.md)): it holds
+          in 309 of 310 runs, and corpus entry C1-1 has a fixed side.
+        - [ ] The owner pastes the [report](../06-experiments/computemesh-1.7.0-report.md) to ComputeMesh: after a failed stop, the clean-up of finished jobs deletes the service for good (`C1-2`). Then a model with that clean-up
+          under a new name, and a corpus entry.
       - [ ] Ask ComputeMesh's maintainer whether `restarts` may count a failed start that the
         coordinator never heard of (`s3c-restart-bound`).
       - [ ] Phase 2, one toolkit for several repositories
@@ -538,7 +540,7 @@ plans record.
           - [ ] AI reviews of what waited for a person: the ComputeMesh, CodeProof and Sandbox campaigns ([ADR-0071](../05-decisions/0071-ai-review-counts.md)).
             - [x] CodeProof ([answers](../06-experiments/ai-review-codeproof-log.md)) and ComputeMesh ([answers](../06-experiments/ai-review-computemesh-services.md)).
             - [x] Sandbox ([answers](../06-experiments/ai-review-sandbox-authority.md)): T9, T10 and T11 are new, and T7 is wider.
-          - [ ] The next ComputeMesh harness: no violation ends as "inconclusive", s3 connects to endpoints, s5 counts failures, s2 after a stable run, and faults put into
+          - [ ] The next ComputeMesh harness (none of this is in the one for 1.7.0): a replica that came back is ready and alive, `durable` is recorded, `run.sh` ends processes by their id, no violation ends as "inconclusive", s3 connects to endpoints, s5 counts failures, s2 after a stable run, and faults put into
             ComputeMesh as a test of the harness.
           - [x] The owner decided: T9, T10 and T11 are repaired in the same step.
           - [x] CodeProof's corrections are [posted on codeproof#63](https://github.com/Marioiubas/codeproof/pull/63#issuecomment-8042770823).

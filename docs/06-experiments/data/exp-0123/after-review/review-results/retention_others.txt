@@ -1,0 +1,33 @@
+== retention_others run 1
+[retention-others]    0.2s disk held
+[retention-others]    5.2s service stop 1: exit 1 after 5.0s, error=accepted but not persisted: op 0 of batch (job 1): database is locked:
+[retention-others]    6.2s disk released
+[retention-others]   21.2s log: no later save
+[retention-others]   21.5s submit 0
+[retention-others]   21.8s submit 0
+[retention-others]   22.2s submit 0
+[retention-others]   34.2s rows before the restart {'jobs': [(3, 0, 1), (4, 0, 1)], 'tasks': [(3, 'succeeded', 2, 0, 0), (4, 'succeeded', 2, 0, 0)]}
+[retention-others]   34.2s coordinator ended by SIGKILL: exit -9 after 0.0s
+[retention-others]   44.2s after restart: service {'schema': 'computemesh.cli/v1', 'kind': 'error', 'error': 'no job 1'} starts 1
+== retention_others run 2
+[retention-others]    0.2s disk held
+[retention-others]    5.2s service stop 1: exit 1 after 5.0s, error=accepted but not persisted: op 0 of batch (job 1): database is locked:
+[retention-others]    6.2s disk released
+[retention-others]   21.2s log: no later save
+[retention-others]   21.5s submit 0
+[retention-others]   21.8s submit 0
+[retention-others]   22.2s submit 0
+[retention-others]   34.2s rows before the restart {'jobs': [(3, 0, 1), (4, 0, 1)], 'tasks': [(3, 'succeeded', 2, 0, 0), (4, 'succeeded', 2, 0, 0)]}
+[retention-others]   34.2s coordinator ended by SIGKILL: exit -9 after 0.0s
+[retention-others]   44.2s after restart: service {'schema': 'computemesh.cli/v1', 'kind': 'error', 'error': 'no job 1'} starts 1
+== retention_others run 3
+[retention-others]    0.2s disk held
+[retention-others]    5.2s service stop 1: exit 1 after 5.0s, error=accepted but not persisted: op 0 of batch (job 1): database is locked:
+[retention-others]    6.2s disk released
+[retention-others]   21.2s log: no later save
+[retention-others]   21.5s submit 0
+[retention-others]   21.8s submit 0
+[retention-others]   22.1s submit 0
+[retention-others]   34.1s rows before the restart {'jobs': [(3, 0, 1), (4, 0, 1)], 'tasks': [(3, 'succeeded', 2, 0, 0), (4, 'succeeded', 2, 0, 0)]}
+[retention-others]   34.1s coordinator ended by SIGKILL: exit -9 after 0.0s
+[retention-others]   44.2s after restart: service {'schema': 'computemesh.cli/v1', 'kind': 'error', 'error': 'no job 1'} starts 1

@@ -1,0 +1,20 @@
+== retention_default run 1
+[retention-default]    0.2s disk held
+[retention-default]    5.2s service stop 1: exit 1 after 5.0s, error=accepted but not persisted: op 0 of batch (job 1): database is locked:
+[retention-default]    6.2s disk released
+[retention-default]   12.2s rows {'jobs': [(1, 0, 0), (2, 0, 0)], 'tasks': [(1, 'cancelled', 1, 0, 0), (2, 'running', 1, 0, 0)]}
+[retention-default]   14.2s 1002 jobs submitted
+[retention-default]   29.2s jobs kept 1001 first ids [2, 5, 6]
+[retention-default]   29.2s service before the restart {'schema': 'computemesh.cli/v1', 'kind': 'error', 'error': 'no job 1'}
+[retention-default]   29.2s coordinator ended by SIGKILL: exit -9 after 0.0s
+[retention-default]   41.2s after restart: service {'schema': 'computemesh.cli/v1', 'kind': 'error', 'error': 'no job 1'} starts 1 | other service {'running': 1}
+== retention_default run 2
+[retention-default]    0.2s disk held
+[retention-default]    5.2s service stop 1: exit 1 after 5.0s, error=accepted but not persisted: op 0 of batch (job 1): database is locked:
+[retention-default]    6.2s disk released
+[retention-default]   12.2s rows {'jobs': [(1, 0, 0), (2, 0, 0)], 'tasks': [(1, 'cancelled', 1, 0, 0), (2, 'running', 1, 0, 0)]}
+[retention-default]   14.1s 1002 jobs submitted
+[retention-default]   29.1s jobs kept 1001 first ids [2, 5, 6]
+[retention-default]   29.1s service before the restart {'schema': 'computemesh.cli/v1', 'kind': 'error', 'error': 'no job 1'}
+[retention-default]   29.1s coordinator ended by SIGKILL: exit -9 after 0.0s
+[retention-default]   41.2s after restart: service {'schema': 'computemesh.cli/v1', 'kind': 'error', 'error': 'no job 1'} starts 1 | other service {'running': 1}

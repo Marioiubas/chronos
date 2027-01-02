@@ -1,0 +1,33 @@
+== two_stops_one_service run 1
+[two-stops]    0.2s disk held
+[two-stops]    5.2s service stop 1: exit 1 after 5.0s, error=accepted but not persisted: op 0 of batch (job 1): database is locked:
+[two-stops]   10.2s service stop 1: exit 1 after 9.5s, error=accepted but not persisted: op 0 of batch (job 1): database is locked:
+[two-stops]   10.2s disk released
+[two-stops]   11.2s log: earlier state changes are saved
+[two-stops]   11.2s coordinator ended by SIGKILL: exit -9 after 0.0s
+[two-stops]   11.9s after restart {'state': 'running', 'finished': False, 'durable': False, 'cancelled': 0, 'restarts': 2, 'tasks': {'running': 2}} starts 4
+[two-stops]   11.9s service stop 1: exit 0 after 0.0s, error=None
+[two-stops]   11.9s coordinator ended by SIGKILL: exit -9 after 0.0s
+[two-stops]   20.0s after a saved stop and a restart {'state': 'cancelled', 'finished': True, 'durable': True, 'cancelled': 2, 'restarts': 2, 'tasks': {'cancelled': 2}} starts 4
+== two_stops_one_service run 2
+[two-stops]    0.2s disk held
+[two-stops]    5.2s service stop 1: exit 1 after 5.0s, error=accepted but not persisted: op 0 of batch (job 1): database is locked:
+[two-stops]   10.2s service stop 1: exit 1 after 9.5s, error=accepted but not persisted: op 0 of batch (job 1): database is locked:
+[two-stops]   10.2s disk released
+[two-stops]   11.2s log: earlier state changes are saved
+[two-stops]   11.2s coordinator ended by SIGKILL: exit -9 after 0.0s
+[two-stops]   11.9s after restart {'state': 'running', 'finished': False, 'durable': False, 'cancelled': 0, 'restarts': 2, 'tasks': {'running': 2}} starts 4
+[two-stops]   11.9s service stop 1: exit 0 after 0.0s, error=None
+[two-stops]   11.9s coordinator ended by SIGKILL: exit -9 after 0.0s
+[two-stops]   20.0s after a saved stop and a restart {'state': 'cancelled', 'finished': True, 'durable': True, 'cancelled': 2, 'restarts': 2, 'tasks': {'cancelled': 2}} starts 4
+== two_stops_one_service run 3
+[two-stops]    0.2s disk held
+[two-stops]    5.2s service stop 1: exit 1 after 5.0s, error=accepted but not persisted: op 0 of batch (job 1): database is locked:
+[two-stops]   10.2s service stop 1: exit 1 after 9.5s, error=accepted but not persisted: op 0 of batch (job 1): database is locked:
+[two-stops]   10.2s disk released
+[two-stops]   11.2s log: earlier state changes are saved
+[two-stops]   11.2s coordinator ended by SIGKILL: exit -9 after 0.0s
+[two-stops]   11.9s after restart {'state': 'running', 'finished': False, 'durable': False, 'cancelled': 0, 'restarts': 2, 'tasks': {'running': 2}} starts 4
+[two-stops]   11.9s service stop 1: exit 0 after 0.0s, error=None
+[two-stops]   11.9s coordinator ended by SIGKILL: exit -9 after 0.0s
+[two-stops]   20.0s after a saved stop and a restart {'state': 'cancelled', 'finished': True, 'durable': True, 'cancelled': 2, 'restarts': 2, 'tasks': {'cancelled': 2}} starts 4

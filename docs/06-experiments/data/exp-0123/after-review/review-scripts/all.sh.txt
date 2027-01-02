@@ -1,0 +1,5 @@
+export FULLDIR=/home/ubuntu/review/full; X=/home/ubuntu/review/scripts/runtries.sh
+bash $X 3 sigterm_after_save sigterm_while_held sigterm_release_during retention retention_others two_services two_stops_one_service
+bash $X 3 stop_stopped batch_cancel dependents worker_lost upgrade upgrade_after_restart full_disk
+bash $X 2 retention_default
+echo all done

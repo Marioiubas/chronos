@@ -1,0 +1,13 @@
+#!/bin/bash
+# The unchanged harness on ComputeMesh 1.7.0 with one part of the repair taken out again (REVIEW_MUT)
+export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory GIT_CONFIG_VALUE_0='*' PYTHONDONTWRITEBYTECODE=1 GIT_OPTIONAL_LOCKS=0
+R=/home/ubuntu/review; N=cmesh-v1.7.0-x86_64-unknown-linux-gnu; C=$R/candmut; S=service-stop-not-saved
+go() { # label mutants scenario runs
+  REVIEW_MUT=$2 python3 -I /home/user/cm-170/tests/differential-1.7.0/harness.py run --bin $C/$N/cmesh --buildinfo $C/$N.buildinfo --tarball $C/$N.tar.gz --sums $C/SHA256SUMS --out $R/out/$1/lane0 --scenario $3 --runs $4 >> $R/out/$1.txt 2>&1 & }
+mkdir -p $R/out
+go restore restore $S 2; go restore restore $S-two-replicas 2; go restore restore $S-short-hold 2; go restore restore $S-killed-while-held 2; go restore restore $S-again-in-time 2
+wait
+go restore restore $S-again-after-restart 2; go restore restore $S-second-restart 2; go restore restore $S-during-backoff 2; go restore restore $S-before-its-start 2; go both restore,unstarted $S-before-its-start 2; go both restore,unstarted $S-during-backoff 2
+wait
+go unstarted unstarted $S-before-its-start 2; go mark mark $S-again-in-time 2;  go mark mark $S-again-after-restart 2
+wait; echo done

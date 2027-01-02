@@ -3,7 +3,7 @@ title: "EXP-0122 — Predictions for ComputeMesh 1.7.0, before its real runs"
 type: experiment
 status: verified
 created: 2027-01-01
-updated: 2027-01-01
+updated: 2027-01-02
 tags: [chronos]
 ---
 
@@ -58,11 +58,11 @@ chronos predict FILE docs/06-experiments/data/exp-0122/predictions runs=20
 
 **Why five pass on 1.3.0** (added on 2027-01-01, after the runs had begun; no prediction changes):
 
-- In `-short-hold`, `-during-backoff` and `-before-its-start` 1.3.0 waits twice for the disk, and by the clock of these schedules the second try saves the stop. So the stop is not lost there.
+- In `-short-hold`, `-during-backoff` and `-before-its-start` 1.3.0 waits twice for the disk, and by the clock of these schedules the second try saves the stop. So in the model the stop is not lost there.
 - In `-killed-while-held` nothing is saved, so nothing is left that could stay stopped. In `-again-in-time` the second stop is saved before the restart.
 
-The real harness releases the disk in `-before-its-start` only after the client has been told that the stop failed. On 1.3.0 that is later than this schedule says, the stop is lost, and s1 fails. The model of 1.3.0
-says the same when it gets those times. [EXP-0123](EXP-0123-computemesh-1.7.0-campaign.md) has the runs.
+**On the real 1.3.0 the stop is lost in all three** (corrected on 2027-01-02, after the review). The real harness releases the disk in `-before-its-start` only after the client has been told that the stop failed. On 1.3.0 that is later than this schedule says, the stop is lost, and s1 fails. The model of 1.3.0
+says the same when it gets those times. In `-short-hold` the service stays down as well, and in `-during-backoff` it comes back. [EXP-0123](EXP-0123-computemesh-1.7.0-campaign.md) has the runs.
 
 On 1.7.0 no invariant fails in any of the 31. `h4-no-orphans`, a hypothesis, is predicted to fail in `replica-worker-kill` and `service-worker-kill`, as before.
 

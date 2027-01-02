@@ -3,7 +3,7 @@ title: "Experiment register"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2027-01-01
+updated: 2027-01-02
 tags: [chronos]
 ---
 
@@ -152,6 +152,9 @@ Raft correctness, real distributed performance, or a production reliability clai
 | [EXP-0121](EXP-0121-codeproof-log-repaired-campaign.md) | Do CodeProof's repairs of its log hold on the real program, 1.0.0-rc.14 (ADR-0077)? | Verified (implementation tests, one Linux host): 819 of 820 runs could be judged, 15,561 verdicts, no discrepancy and no broken promise; no damaged log in 2,500 takeovers without delay, where rc.5 damaged 17 of 1,500. One run stays inconclusive through a limit of the harness. The review found one broken promise that no scenario tries: a killed writer's lock stops others when `HOSTNAME` differs |
 | [AI review of that campaign](ai-review-codeproof-log-repaired.md) | Do the runs show what EXP-0121 says (ADR-0071)? | Verified (AI review): the four repairs hold; one broken promise was missed, and one corpus entry and two controls showed less than was said |
 | [EXP-0122](EXP-0122-computemesh-1.7.0-predictions.md) | What does ComputeMesh 1.7.0 do with a stop that cannot be saved, by its source (ADR-0078)? | Verified (simulated results): 31 predictions, committed before the runs. The service runs again after a restart, and a repeated stop lasts. 22 of 23 old scenarios predict the same as for 1.3.0 |
+| [EXP-0123](EXP-0123-computemesh-1.7.0-campaign.md) | Does ComputeMesh's repair of the lost stop hold on the released 1.7.0 (ADR-0078)? | Verified (implementation tests, one Linux host): 309 of 310 runs could be judged, 11,263 verdicts, no discrepancy. The clean-up of finished jobs can still delete such a service |
+| [AI review of that campaign](ai-review-computemesh-1.7.0.md) | Do the runs show what EXP-0123 says (ADR-0071)? | Verified (AI review): the repair holds; one way to lose a service was missed, and three of nine scenarios show the old fault in runs that count |
+| [Report for ComputeMesh](computemesh-1.7.0-report.md) | What should ComputeMesh's maintainer know? | For the owner to paste |
 | [Report for CodeProof](codeproof-log-repaired-report.md) | What should CodeProof's maintainer know? | For the owner to paste |
 | [AI review of those runs](ai-review-intelligenceos-runs.md) | Do the runs show what EXP-0118 says (ADR-0071)? | Verified (AI review): the runs are sound; one explanation was wrong, one claim too strong, and a small gap was missed |
 | [Report to IntelligenceOS](intelligenceos-campaign-report.md) | What should its maintainer know? | For the owner to paste: two small gaps, three questions, four places for a test |

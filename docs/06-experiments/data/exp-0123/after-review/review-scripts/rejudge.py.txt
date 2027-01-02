@@ -1,0 +1,13 @@
+# Judges all 400 raw records again with the harness's judges, and recomputes runs.txt totals and s3c from the raw logs by own code.
+import sys,json,glob,re,collections
+sys.dont_write_bytecode=True; sys.path.insert(0,'/home/user/cm-170/tests/differential-1.7.0'); import judges as j
+n=diff=0
+for p in glob.glob('/home/ubuntu/cm17/c[at][ml]*/lane*/*/run-*/record.json'):
+    rec=json.load(open(p)); o=json.load(open(p.replace('record','observation'))); r=o['volatile'].get('seen') or o['runs'][0]; st,_,_=j.judge(rec); n+=1
+    for k,v in st.items():
+        if r['properties'][k]!=v: diff+=1; print('differs',p,k)
+    if r['measurements']['replica_starts']!=len(glob.glob(p.replace('record.json','markers/pid-*'))): diff+=1; print('markers differ',p)
+    w=sum(len([x for x in open(l,errors='replace') if 'DEBUG' in x and 'running task' in x and 'lease' in x]) for l in glob.glob(p.replace('record.json','worker-*.log')))
+    ns=len(rec['unspawned'])
+    if w!=len(rec['runs'])+ns: diff+=1; print('worker log says',w,'starts, record',len(rec['runs']),'+',ns,p)
+print(n,'records judged again,',diff,'differences')

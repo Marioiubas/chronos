@@ -1,0 +1,174 @@
+# Review of the ComputeMesh 1.7.0 campaign (ADR-0078, EXP-0122, EXP-0123 data)
+
+**An AI agent wrote this review. It is not a human review.** It wrote neither the model, nor the harness, nor ComputeMesh. Date: 2027-01-02 (UTC). One Linux host.
+
+## Short answer
+
+- **The repair of C1-1 holds in everything that was run.** In 90 of 90 lost-stop runs of the campaign, and in my own 30 runs with a failed stop and no retention, 1.7.0 did what its documents say. One of the 90 counts as inconclusive, and there too the service came back.
+- **One case still loses the service for good (A1).** A stop fails. Later, retention deletes the "finished" service. After that no restart brings it back. I saw it in 8 of 8 runs, 2 of them with default settings.
+- **The harness can see the fault, but the evidence is narrower than "nine scenarios".** The 1.3.0 control shows it cleanly in 3 of the 9. In 3 more the fault was there, but the run was filed as "inconclusive". For the other 3 there is no evidence.
+- **The judges do not ask if a service that came back ever works.** "Running, but never ready" passes everything. The raw data shows that this did not happen here.
+
+## I changed one thing I should not have
+
+My first `upgrade` try opened a copy of a 1.3.0 state. The stored replica command held the absolute path of the author's marker folder. So my replica wrote one file into the read-only evidence:
+
+`/home/ubuntu/cm17/ctl/lane0/service-stop-not-saved/run-1/markers/pid-0-2-26220` (00:30:37 UTC, 6 bytes)
+
+- This is the only file there that is newer than my start. `record.json`, `observation.json` and all logs are unchanged.
+- I did not delete it, because I was told to change nothing there. Whoever owns the folder can remove it. Until then, that bundle holds two `pid-` files although its run had one replica start.
+- I then changed the try, so that it makes its own 1.3.0 state. All upgrade results below come from the changed try.
+- My plain `git status` in `/home/user/chronos` may also have refreshed git's index. No tracked file changed.
+
+## (a) Broken promise of ComputeMesh 1.7.0
+
+### A1. High: after a failed stop, retention deletes the service, and no restart brings it back
+
+**The promise** (`docs/failure-semantics.md`, "Storage failure"): if the commit of a cancel fails, "the cancel does not survive a restart: the job continues".
+
+**What happens.** After the failed stop the service counts as finished in memory. Retention (`Scheduler::gc`, `src/scheduler.rs:1880`) deletes finished jobs. It does not ask if the stop or the finish mark was ever saved. The deletion is saved. The service is then gone from the database.
+
+**What I saw** (`python3 -I scripts/tries.py NAME`):
+
+| Try | Settings | Result |
+|---|---|---|
+| `retention` | `--max-finished-jobs 0` | 3 of 3: "no job 1" before and after the restart |
+| `retention_others` | `--max-finished-jobs 2`, then 3 small jobs | 3 of 3: the same |
+| `retention_default` | default settings, then 1,002 small jobs | 2 of 2: the same. A second service that nobody stopped came back |
+
+**How likely.** It needs a failed stop, no repeat of the stop, and then more than 1,000 finished jobs or 168 hours before the restart. That is narrow. I call it high because the promise has no such exception and the loss is final.
+
+**The other side.** The documents also say that finished jobs expire, and the job does show `finished`. The maintainer may see it as two rules that meet. Then the document needs a sentence. I did not test the 168 hours, and not whether 1.3.0 does the same.
+
+**No scenario, no model rule and no line in ADR-0078 ("Not looked at") mentions retention.**
+
+### A2. Note, no broken promise: services that 1.3.0 already lost may stay lost
+
+- State with C1-1 from 1.3.0, opened directly by 1.7.0: the service comes back, 3 of 3 (`upgrade`).
+- The same, but 1.3.0 was restarted once more first: the service stays down under 1.7.0, 3 of 3 (`upgrade_after_restart`). That restart writes a finish mark.
+- The documents name this exception ("unless the job has finished since"). But it covers everyone who noticed C1-1 by restarting 1.3.0 twice.
+
+## (b) Errors and blind spots of harness, judges, model and records
+
+### B1. Medium: "nine scenarios about the repair" is more than the evidence carries
+
+I took the repair out of 1.7.0 again and ran the unchanged harness, twice per scenario (`scripts/mutant.diff`, `scripts/mutants.sh`, `results/mutants.txt`).
+
+| `service-stop-not-saved…` | Released 1.3.0, 10 runs | 1.7.0 without the repair, 2 runs | Was the fault shown? |
+|---|---|---|---|
+| (original) | s1 fails | s1 fails | yes |
+| `-two-replicas` | s1 fails | s1 fails | yes |
+| `-before-its-start` | s1 fails | s1 fails only if both parts of the repair are out | yes |
+| `-short-hold` | inconclusive; s1 fails in what was "seen" | s1 fails | yes, but the campaign's own control does not count it |
+| `-again-after-restart` | inconclusive; s1 fails in "seen" | inconclusive; s1 fails in "seen" | only in discarded results |
+| `-second-restart` | inconclusive; s1 fails in "seen" | inconclusive; s1 fails in "seen" | only in discarded results |
+| `-killed-while-held` | passes | passes | **no evidence** |
+| `-again-in-time` | passes | passes | **no evidence** |
+| `-during-backoff` | inconclusive; nothing fails in "seen" | passes | **no evidence** |
+
+- The campaign file says in advance that the nine run on 1.3.0 and "the harness must see s1 fail there". Only 3 of 9 meet that in counted results.
+- The last three are still useful. They ask if the repair broke something. They do not show that C1-1 is repaired.
+- If I damage records by hand, the judges do notice a service that stays down in `-killed-while-held` and `-during-backoff`, and a lost acknowledged stop in `-again-in-time`. So the rules would work. What is missing is a real run that shows it.
+
+### B2. Medium: the fault itself can turn a run into "inconclusive" instead of "fail"
+
+`ready()` and `settle()` call `missed()` if the replicas do not come back. Then the observation holds no result. So in `-again-after-restart` and `-second-restart`, C1-1 itself is reported as a gap. This happened in 20 of 20 control runs and 4 of 4 runs without the repair. Every scenario that ends with `settle()` has the same weakness. A gap is visible in the totals, so it is not hidden. But it reads as "missed its moment", which is wrong.
+
+### B3. Medium: things that neither the judges nor the comparison would notice
+
+I damaged real records of the campaign and asked both the judges and `chronos compare` (`scripts/damage.py`, `results/damage.txt`, 25 damaged records and one unchanged).
+
+| Damage | Judges | Comparison |
+|---|---|---|
+| The service comes back but is **never ready**, no endpoint (5 scenarios) | pass | no discrepancy |
+| The replica dies after the restart, and the coordinator still shows it running | pass | no discrepancy |
+| The replica starts 29 s late, and the view says "starting" meanwhile | pass | no discrepancy |
+| The replica waits 60 s, with one failed poll every 6 s (a failed poll resets s1's clock) | pass | no discrepancy |
+| `-killed-while-held`: the process ignores the stop until the crash (the crash comes before s6's 10 s are over) | pass | no discrepancy |
+| The view says running, but no process was ever started | pass | noticed |
+| The replica stays pending and no worker returns | pass | noticed |
+
+**None of this happened in the campaign.** I checked the raw data of all 310 runs (`scripts/rawcheck.py`, `scripts/polls.py`):
+
+- At the end every running replica was ready and had a live process.
+- After a stop each process ended within 64 ms.
+- After a restart the first start came within 5.5 s. In the lost-stop scenarios it came within 1 s.
+- No poll failed outside an outage.
+
+### B4. Low: other limits of single rules
+
+- **`void_from` and several stops:** I found no error. Each stop counts on its own. A repeated stop that is also lost, an acknowledged stop that is lost, and a service that is listed again were all noticed. If `saved` is unknown, s6 still fails, though with a misleading reason.
+- **s6 and i7** do not judge the time between a stop's request and its answer (5 s for a failed stop). In my test only s5 and the counts noticed a start there.
+- **h3** only checks that the epoch rises and the number of replicas is kept. It passes on 1.3.0 while the service is dead. It says nothing about C1-1.
+- **h4** is asked only if a worker was killed.
+- **s2 and s5** leave out nearly everything up to 30 s after a coordinator restart. After a restart they are weak evidence.
+- **s3** compares the coordinator's view with itself, not with an open port.
+- **`durable` is not recorded.** When I took out the repeated finish mark (`FinishMarks::check_cancel`), all 4 runs passed. `cmesh wait` depends on that mark.
+
+### B5. Low: errors in the records
+
+- **EXP-0122, "Why five pass on 1.3.0"** says that in `-short-hold` and `-during-backoff` the second try saves the stop, "so the stop is not lost there". That is true of the model only. In the real control the stop was lost in 20 of 20 of these runs, and in `-short-hold` the service stayed down. The text makes this correction only for `-before-its-start`.
+- That text was added to the predictions record after the runs had begun. It says so, and no prediction file changed.
+- EXP-0122 links to an EXP-0123 document that does not exist yet.
+- ADR-0078 says a client is told "after one" wait of 5 s. With two stops at once, the second waited 9.5 to 10 s.
+- The control's `SUMMARY.md` and harness name say "1.7.0", although the program was 1.3.0. The revision field is right.
+- `run.sh` ends with `pkill -9 -f` on the output path. I called `harness.py` directly instead.
+
+### B6. Model against source
+
+I compared `persister.rs` and the 1.7.0 rules with `src/persist.rs`, `src/scheduler.rs` and `src/coordinator.rs` by reading. Order of writes, retries, dropped requests, `restored_status`, `unstarted_task_op` and `check_cancel` agree. Differences:
+
+- **Retention is missing** (medium). It is why the model cannot find A1.
+- Cancels of dependent jobs are not in the model. Real runs were right (see c).
+- Also left out: `has_job`, and `flush`. The model says so. But it says that only the token store uses `flush`. In the source the only caller is the ordinary shutdown (`coordinator.rs:856`). So an ordinary stop of the coordinator is not modelled.
+
+## (c) Checked and found right
+
+**Evidence**
+- All scenario, prediction and release hashes fit. 310 + 90 observations are byte for byte the raw ones. All name the harness commit `28f719d` without local changes. The 80 archived files match too.
+- All 400 records judged again give the same verdicts. Starts in the workers' logs equal the recorded starts.
+- The comparison tool gives the same totals again: 309 of 310 compared, 0 discrepancies. Many of its 11,263 verdicts carry no information: 4,486 are "not observable" and 1,018 "not exercised". 5,739 agree.
+- Order: predictions pushed 22:58:02, first real run 22:58:29, campaign file pushed 23:09:30, first campaign run 23:09:31.
+- **But the campaign was not blind.** All 31 results were known from trials before its file was written. The file says so. The trials ran with an uncommitted harness, so nobody can check what changed in it after the first results.
+- The one inconclusive run (`-short-hold`, run 9) is a fair call. The release came just after the first attempt had ended. The service came back.
+- No panic and no unexplained error in the logs of the 400 runs.
+
+**My own tries on the released 1.7.0, 3 of 3 each, all as documented** (`results/*.txt`)
+
+| Try | Result |
+|---|---|
+| Ordinary SIGTERM restart after a lost stop: changes saved, disk still held, or disk released while stopping | Both replicas back. The campaign uses only SIGKILL |
+| A really **full disk** instead of a lock | Stop refused, service back after the restart |
+| Two services stopped at once, a third untouched | All back |
+| Two stops of one service at once; then a saved stop | Back; then it stays stopped |
+| Repeating a saved stop, also while the disk is held | Stays stopped |
+| A lost cancel of a 200-task batch job beside a service | All 200 tasks done, 7 of them run again |
+| A lost cancel with a dependent job, repeated or not | Both jobs continue, or both stay cancelled |
+| The worker is killed too | Both replicas back |
+
+Restart counts were right in all of them.
+
+## (d) Not checked
+
+- macOS, Windows, several hosts, a power cut, a failing (not full) disk.
+- The 168-hour rule in real time. A1 on 1.3.0.
+- CI runs of the pull request, and anything on GitHub.
+- The model's other parts (workers, network, batch placement) beyond the changed lines. I did not run Chronos's own tests. The harness's 45 judge tests pass.
+- Rare timing: my tries ran 2 or 3 times each, the campaign 10 times. None aims at a crash in the milliseconds around a commit.
+
+## What one may conclude about C1-1
+
+**Fair:**
+- The fault found at 1.3.0 did not appear in the released 1.7.0 in any of these runs. A service whose stop was refused and told so came back after the restart. A stop that was repeated and saved lasted.
+- The harness sees the fault in the original schedule, with two replicas, and before the first start. With my runs it also sees it in the short hold.
+- It is the repair that does this: with it taken out, the service stays down again.
+
+**Not fair:**
+- "All nine scenarios show that the repair works." Three never showed the fault, and two show it only in discarded results.
+- "A stop that failed can no longer end a service for good." A1 shows that it can, through retention.
+- "The service works again after the restart", if based on the judges alone. They do not ask. The raw data does support it for these runs.
+- Anything about batch jobs, other systems or power cuts from the campaign itself.
+
+## To repeat
+
+Scripts are in `/home/ubuntu/review/scripts/`, results in `/home/ubuntu/review/results/`. I deleted the builds and raw logs of my runs to save space. `tries.py` needs the 1.7.0 and 1.3.0 archives unpacked in `/home/ubuntu/review/orig/`. `full_disk` needs a 24 MB tmpfs named in `FULLDIR`. `mutants.sh` needs 1.7.0 built with `mutant.diff` and packed in `candmut/`.

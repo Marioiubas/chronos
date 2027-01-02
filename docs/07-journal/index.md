@@ -3,7 +3,7 @@ title: "Development journal"
 type: reference
 status: accepted
 created: 2026-10-17
-updated: 2027-01-01
+updated: 2027-01-02
 tags: [chronos]
 ---
 
@@ -165,6 +165,7 @@ explain-back observations separately from generated code explanations.
 - [2027-01-01 — The runs of IntelligenceOS](2027-01-01-intelligenceos-runs.md)
 - [2027-01-01 — The IntelligenceOS campaign is finished](2027-01-01-intelligenceos-triage.md)
 - [2027-01-01 — CodeProof's repairs hold](2027-01-01-codeproof-log-repaired.md)
+- [2027-01-02 — ComputeMesh's repair of the lost stop holds](2027-01-02-computemesh-restart-repair.md)
 
 [Journal template](../90-templates/journal-template.md) ·
 [Current handoff](../99-claude/session-handoff.md)

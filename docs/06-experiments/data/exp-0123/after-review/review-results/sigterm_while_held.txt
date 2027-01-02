@@ -1,0 +1,21 @@
+== sigterm_while_held run 1
+[sigterm-while-held]    0.2s disk held
+[sigterm-while-held]    5.2s service stop 1: exit 1 after 5.0s, error=accepted but not persisted: op 0 of batch (job 1): database is locked:
+[sigterm-while-held]   15.2s coordinator ended by SIGTERM: exit 1 after 8.5s
+[sigterm-while-held]   15.2s rows {'jobs': [(1, 0, 0)], 'tasks': [(1, 'running', 2, 0, 0)]}
+[sigterm-while-held]   15.2s disk released
+[sigterm-while-held]   22.4s after restart {'state': 'running', 'finished': False, 'durable': False, 'cancelled': 0, 'restarts': 2, 'tasks': {'running': 2}} starts 4
+== sigterm_while_held run 2
+[sigterm-while-held]    0.2s disk held
+[sigterm-while-held]    5.2s service stop 1: exit 1 after 5.0s, error=accepted but not persisted: op 0 of batch (job 1): database is locked:
+[sigterm-while-held]   15.2s coordinator ended by SIGTERM: exit 1 after 8.5s
+[sigterm-while-held]   15.2s rows {'jobs': [(1, 0, 0)], 'tasks': [(1, 'running', 2, 0, 0)]}
+[sigterm-while-held]   15.2s disk released
+[sigterm-while-held]   22.3s after restart {'state': 'running', 'finished': False, 'durable': False, 'cancelled': 0, 'restarts': 2, 'tasks': {'running': 2}} starts 4
+== sigterm_while_held run 3
+[sigterm-while-held]    0.2s disk held
+[sigterm-while-held]    5.2s service stop 1: exit 1 after 5.0s, error=accepted but not persisted: op 0 of batch (job 1): database is locked:
+[sigterm-while-held]   15.2s coordinator ended by SIGTERM: exit 1 after 8.5s
+[sigterm-while-held]   15.2s rows {'jobs': [(1, 0, 0)], 'tasks': [(1, 'running', 2, 0, 0)]}
+[sigterm-while-held]   15.2s disk released
+[sigterm-while-held]   22.3s after restart {'state': 'running', 'finished': False, 'durable': False, 'cancelled': 0, 'restarts': 2, 'tasks': {'running': 2}} starts 4

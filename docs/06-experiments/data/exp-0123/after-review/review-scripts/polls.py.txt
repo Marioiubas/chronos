@@ -1,0 +1,7 @@
+import json,glob,collections
+c=collections.Counter(); mx=0
+for p in glob.glob('/home/ubuntu/cm17/camp/lane*/*/run-*/record.json'):
+    r=json.load(open(p)); n=p.split('/')[-3]
+    bad=[s['t'] for s in r['samples'] if s.get('error') and not any(a-300<=s['t']<=b+300 for a,b in r['outages'])]
+    c[n]+=len(bad); t=[s['t'] for s in r['samples']]; mx=max([mx]+[b-a for a,b in zip(t,t[1:])])
+print('failed polls outside an outage',sum(c.values()),{k:v for k,v in c.items() if v}); print('longest gap between samples ms',mx)

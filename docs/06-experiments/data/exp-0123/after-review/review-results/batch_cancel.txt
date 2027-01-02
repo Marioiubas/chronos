@@ -1,0 +1,39 @@
+== batch_cancel run 1
+[batch-cancel]    5.1s disk held
+[batch-cancel]   15.1s cancel 2: exit 1 after 9.5s, error=accepted but not persisted: op 0 of batch (job 2): database is locked:
+[batch-cancel]   15.1s service stop 1: exit 1 after 9.5s, error=accepted but not persisted: op 0 of batch (job 2): database is locked:
+[batch-cancel]   15.1s in memory {'state': 'cancelled', 'finished': True, 'durable': False, 'cancelled': 165, 'restarts': 0, 'tasks': {'succeeded': 35, 'cancelled': 165}}
+[batch-cancel]   16.1s disk released
+[batch-cancel]   16.3s log: earlier state changes are saved
+[batch-cancel]   16.3s rows {'jobs': [(1, 0, 0), (2, 0, 0)], 'tasks': [(1, 'cancelled', 1, 0, 0), (2, 'cancelled', 7, 0, 0), (2, 'succeeded', 35, 0, 0)]}
+[batch-cancel]   16.3s coordinator ended by SIGKILL: exit -9 after 0.0s
+[batch-cancel]   17.0s service {'state': 'running', 'finished': False, 'durable': False, 'cancelled': 0, 'restarts': 1, 'tasks': {'running': 1}} starts 2
+[batch-cancel]   41.1s wait 0
+[batch-cancel]   41.1s batch {'state': 'succeeded', 'finished': True, 'durable': True, 'cancelled': 0, 'restarts': 0, 'tasks': {'succeeded': 200}}
+[batch-cancel]   41.1s distinct tasks run 200 runs 207
+== batch_cancel run 2
+[batch-cancel]    5.2s disk held
+[batch-cancel]   15.2s cancel 2: exit 1 after 9.5s, error=accepted but not persisted: op 0 of batch (job 2): database is locked:
+[batch-cancel]   15.2s service stop 1: exit 1 after 9.5s, error=accepted but not persisted: op 0 of batch (job 2): database is locked:
+[batch-cancel]   15.2s in memory {'state': 'cancelled', 'finished': True, 'durable': False, 'cancelled': 165, 'restarts': 0, 'tasks': {'succeeded': 35, 'cancelled': 165}}
+[batch-cancel]   16.2s disk released
+[batch-cancel]   16.4s log: earlier state changes are saved
+[batch-cancel]   16.4s rows {'jobs': [(1, 0, 0), (2, 0, 0)], 'tasks': [(1, 'cancelled', 1, 0, 0), (2, 'cancelled', 7, 0, 0), (2, 'succeeded', 35, 0, 0)]}
+[batch-cancel]   16.4s coordinator ended by SIGKILL: exit -9 after 0.0s
+[batch-cancel]   17.1s service {'state': 'running', 'finished': False, 'durable': False, 'cancelled': 0, 'restarts': 1, 'tasks': {'running': 1}} starts 2
+[batch-cancel]   41.2s wait 0
+[batch-cancel]   41.2s batch {'state': 'succeeded', 'finished': True, 'durable': True, 'cancelled': 0, 'restarts': 0, 'tasks': {'succeeded': 200}}
+[batch-cancel]   41.2s distinct tasks run 200 runs 207
+== batch_cancel run 3
+[batch-cancel]    5.2s disk held
+[batch-cancel]   15.2s service stop 1: exit 1 after 9.5s, error=accepted but not persisted: op 0 of batch (job 2): database is locked:
+[batch-cancel]   15.2s cancel 2: exit 1 after 9.5s, error=accepted but not persisted: op 0 of batch (job 2): database is locked:
+[batch-cancel]   15.2s in memory {'state': 'cancelled', 'finished': True, 'durable': False, 'cancelled': 165, 'restarts': 0, 'tasks': {'succeeded': 35, 'cancelled': 165}}
+[batch-cancel]   16.2s disk released
+[batch-cancel]   16.4s log: earlier state changes are saved
+[batch-cancel]   16.4s rows {'jobs': [(1, 0, 0), (2, 0, 0)], 'tasks': [(1, 'cancelled', 1, 0, 0), (2, 'cancelled', 7, 0, 0), (2, 'succeeded', 35, 0, 0)]}
+[batch-cancel]   16.4s coordinator ended by SIGKILL: exit -9 after 0.0s
+[batch-cancel]   17.1s service {'state': 'running', 'finished': False, 'durable': False, 'cancelled': 0, 'restarts': 1, 'tasks': {'running': 1}} starts 2
+[batch-cancel]   41.3s wait 0
+[batch-cancel]   41.3s batch {'state': 'succeeded', 'finished': True, 'durable': True, 'cancelled': 0, 'restarts': 0, 'tasks': {'succeeded': 200}}
+[batch-cancel]   41.3s distinct tasks run 200 runs 207

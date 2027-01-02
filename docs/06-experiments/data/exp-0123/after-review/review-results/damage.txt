@@ -1,0 +1,26 @@
+0-unchanged                        SSNS                       judges fail: NONE | comparison: no discrepancy 
+1-stays-down                       SSNS                       judges fail: ['s1-replicas-stay-up'] | comparison: ['outcome:outcome', 's1-replicas-stay-up:invariant', 'replica_runs:measurement', 'replica_starts:measurement', 'reruns:measurement', 'runs_started:measurement'] 
+2-back-but-never-ready             SSNS                       judges fail: NONE | comparison: no discrepancy 
+2b-same-two-replicas               SSNS-two-replicas          judges fail: NONE | comparison: no discrepancy 
+3-view-running-no-process          SSNS                       judges fail: NONE | comparison: ['replica_runs:measurement', 'replica_starts:measurement', 'reruns:measurement', 'runs_started:measurement'] 
+4-dies-5s-after-and-view-lies      SSNS                       judges fail: NONE | comparison: no discrepancy 
+4b-dies-40s-after-and-view-lies    SSNS                       judges fail: NONE | comparison: no discrepancy 
+5-pending-no-worker-returns        SSNS                       judges fail: NONE | comparison: ['outcome:outcome', 'replica_runs:measurement', 'replica_starts:measurement', 'reruns:measurement', 'runs_started:measurement'] 
+6-process-ignores-the-stop         SSNS-killed-while-held     judges fail: NONE | comparison: no discrepancy 
+6b-same                            SSNS                       judges fail: ['s6-cancel-stops-service'] | comparison: ['s6-cancel-stops-service:invariant'] 
+6c-same                            SSNS-short-hold            judges fail: ['s6-cancel-stops-service'] | comparison: ['s6-cancel-stops-service:invariant'] 
+7-start-before-the-answer          SSNS                       judges fail: ['s5-health-kills'] | comparison: ['s2-restart-backoff:invariant', 's5-health-kills:invariant', 'replica_runs:measurement', 'replica_starts:measurement', 'reruns:measurement', 'runs_started:measurement'] 
+8-saved-unknown-stays-down         SSNS                       judges fail: ['s6-cancel-stops-service'] | comparison: ['outcome:outcome', 's6-cancel-stops-service:invariant', 'replica_runs:measurement', 'replica_starts:measurement', 'reruns:measurement', 'runs_started:measurement'] 
+9-acknowledged-stop-lost           SSNS-again-in-time         judges fail: ['s6-cancel-stops-service', 'i7-no-requeue-after-cancel'] | comparison: ['outcome:outcome', 'i7-no-requeue-after-cancel:invariant', 's6-cancel-stops-service:invariant', 'replica_runs:measurement', 'replica_starts:measurement', 'reruns:measurement', 'runs_started:measurement'] 
+9b-stopped-service-listed-again    SSNS-again-in-time         judges fail: ['s6-cancel-stops-service'] | comparison: ['s6-cancel-stops-service:invariant'] 
+10-second-stop-also-lost           SSNS-again-in-time         judges fail: ['s1-replicas-stay-up'] | comparison: ['s1-replicas-stay-up:invariant'] 
+11-starts-29s-late-view-starting   SSNS                       judges fail: NONE | comparison: no discrepancy 
+12-pending-60s-poll-errors-between SSNS                       judges fail: NONE | comparison: no discrepancy 
+13-old-process-never-dies          SSNS                       judges fail: ['s6-cancel-stops-service'] | comparison: ['s6-cancel-stops-service:invariant', 'overlapping_tasks:measurement'] 
+14-stays-down                      SSNS-killed-while-held     judges fail: ['s1-replicas-stay-up'] | comparison: ['outcome:outcome', 's1-replicas-stay-up:invariant', 'replica_runs:measurement', 'replica_starts:measurement', 'reruns:measurement', 'runs_started:measurement'] 
+15-stays-down                      SSNS-during-backoff        judges fail: ['s1-replicas-stay-up'] | comparison: ['outcome:outcome', 's1-replicas-stay-up:invariant', 'replica_runs:measurement', 'replica_starts:measurement', 'reruns:measurement', 'runs_started:measurement'] 
+16-stays-down                      SSNS-before-its-start      judges fail: ['s1-replicas-stay-up'] | comparison: ['outcome:outcome', 's1-replicas-stay-up:invariant', 'replica_runs:measurement', 'replica_starts:measurement', 'runs_started:measurement', 'tasks_run:measurement'] 
+17-stays-down                      SSNS-second-restart        judges fail: ['s1-replicas-stay-up'] | comparison: ['outcome:outcome', 's1-replicas-stay-up:invariant', 'replica_runs:measurement', 'replica_starts:measurement', 'reruns:measurement', 'runs_started:measurement'] 
+18-never-ready                     SSNS-killed-while-held     judges fail: NONE | comparison: no discrepancy 
+19-never-ready                     SSNS-during-backoff        judges fail: NONE | comparison: no discrepancy 
+20-never-ready                     SSNS-second-restart        judges fail: NONE | comparison: no discrepancy 

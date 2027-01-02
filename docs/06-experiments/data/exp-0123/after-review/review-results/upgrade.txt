@@ -1,0 +1,27 @@
+== upgrade run 1
+[upgrade]    0.2s disk held
+[upgrade]   10.2s service stop 1: exit 1 after 10.0s, error=accepted but not persisted: op 0 of batch: MarkCancelled { id: 1, reas
+[upgrade]   11.7s disk released
+[upgrade]   15.7s coordinator ended by SIGKILL: exit -9 after 0.0s
+[upgrade]   15.7s 1.3.0 left {'jobs': [(1, 0, 0)], 'tasks': [(1, 'cancelled', 1, 0, 0)]}
+[upgrade]   25.8s 1.7.0 shows {'state': 'running', 'finished': False, 'durable': False, 'cancelled': 0, 'restarts': 1, 'tasks': {'running': 1}} starts 2 {'jobs': [(1, 0, 0)], 'tasks': [(1, 'running', 1, 0, 1)]}
+[upgrade]   25.8s LOG ERROR failed to persist state change: op 0 of batch: MarkCancelled { id: 1, reason: None }: database is locked: Error code 5: database is locked
+[upgrade]   25.8s LOG ERROR finish of jobs not committed; they stay non-durable until the coordinator restarts with working storage: op 0 of batch: MarkCancelled { id: 1, reason: None }: database is locked: Error c
+== upgrade run 2
+[upgrade]    0.2s disk held
+[upgrade]   10.2s service stop 1: exit 1 after 10.0s, error=accepted but not persisted: op 0 of batch: MarkCancelled { id: 1, reas
+[upgrade]   11.7s disk released
+[upgrade]   15.7s coordinator ended by SIGKILL: exit -9 after 0.0s
+[upgrade]   15.7s 1.3.0 left {'jobs': [(1, 0, 0)], 'tasks': [(1, 'cancelled', 1, 0, 0)]}
+[upgrade]   25.8s 1.7.0 shows {'state': 'running', 'finished': False, 'durable': False, 'cancelled': 0, 'restarts': 1, 'tasks': {'running': 1}} starts 2 {'jobs': [(1, 0, 0)], 'tasks': [(1, 'running', 1, 0, 1)]}
+[upgrade]   25.8s LOG ERROR failed to persist state change: op 0 of batch: MarkCancelled { id: 1, reason: None }: database is locked: Error code 5: database is locked
+[upgrade]   25.8s LOG ERROR finish of jobs not committed; they stay non-durable until the coordinator restarts with working storage: op 0 of batch: MarkCancelled { id: 1, reason: None }: database is locked: Error c
+== upgrade run 3
+[upgrade]    0.2s disk held
+[upgrade]   10.2s service stop 1: exit 1 after 10.0s, error=accepted but not persisted: op 0 of batch: MarkCancelled { id: 1, reas
+[upgrade]   11.7s disk released
+[upgrade]   15.7s coordinator ended by SIGKILL: exit -9 after 0.0s
+[upgrade]   15.7s 1.3.0 left {'jobs': [(1, 0, 0)], 'tasks': [(1, 'cancelled', 1, 0, 0)]}
+[upgrade]   25.8s 1.7.0 shows {'state': 'running', 'finished': False, 'durable': False, 'cancelled': 0, 'restarts': 1, 'tasks': {'running': 1}} starts 2 {'jobs': [(1, 0, 0)], 'tasks': [(1, 'running', 1, 0, 1)]}
+[upgrade]   25.8s LOG ERROR failed to persist state change: op 0 of batch: MarkCancelled { id: 1, reason: None }: database is locked: Error code 5: database is locked
+[upgrade]   25.8s LOG ERROR finish of jobs not committed; they stay non-durable until the coordinator restarts with working storage: op 0 of batch: MarkCancelled { id: 1, reason: None }: database is locked: Error c

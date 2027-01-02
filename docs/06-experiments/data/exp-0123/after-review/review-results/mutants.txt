@@ -1,0 +1,18 @@
+-- restore
+2 service-stop-not-saved success 1:C fails:s1- starts 1 restarts 0 saved [False] ()
+2 service-stop-not-saved-again-after-restart inconclusive 1:C fails:s1- starts 1 restarts 0 saved [False, True] the replicas were not all ready within 5 s
+2 service-stop-not-saved-again-in-time success 1:C fails: starts 1 restarts 0 saved [False, True] ()
+2 service-stop-not-saved-before-its-start success 1:R fails: starts 1 restarts 0 saved [False] ()
+2 service-stop-not-saved-during-backoff success 1:R fails: starts 4 restarts 3 saved [False] ()
+2 service-stop-not-saved-killed-while-held success 1:R fails: starts 2 restarts 1 saved [False] ()
+2 service-stop-not-saved-second-restart inconclusive 1:C fails:s1- starts 1 restarts 0 saved [False] the replicas were not all ready within 10 s
+2 service-stop-not-saved-short-hold success 1:C fails:s1- starts 1 restarts 0 saved [False] ()
+2 service-stop-not-saved-two-replicas success 1:CC fails:s1- starts 2 restarts 0 saved [False] ()
+-- both
+2 service-stop-not-saved-before-its-start success 1:C fails:s1- starts 0 restarts 0 saved [False] ()
+2 service-stop-not-saved-during-backoff success 1:R fails: starts 4 restarts 3 saved [False] ()
+-- unstarted
+2 service-stop-not-saved-before-its-start success 1:R fails:s3c starts 1 restarts 1 saved [False] ()
+-- mark
+2 service-stop-not-saved-again-after-restart success 1:C fails: starts 2 restarts 1 saved [False, True] ()
+2 service-stop-not-saved-again-in-time success 1:C fails: starts 1 restarts 0 saved [False, True] ()

@@ -1,0 +1,7 @@
+import json,glob,collections,sys
+c=collections.defaultdict(collections.Counter)
+for p in sorted(glob.glob(sys.argv[1]+'/lane*/*/run-*/observation.json')):
+    o=json.load(open(p)); v=o['volatile']; r=v.get('seen') or o['runs'][0]; n=p.split('/')[-3]
+    c[n][(v['run_status'],r['outcome'],'fails:'+','.join(k[:3] for k,x in r['properties'].items() if x=='fail'),'starts',r['measurements'].get('replica_starts'),'restarts',r['measurements'].get('reported_restarts'),'saved',str([s['saved'] for s in v.get('stops',[])]),tuple(v['inconclusive_because'])and v['inconclusive_because'][0][:45].split(' was ')[-1])]+=1
+for n,d in sorted(c.items()):
+    for k,x in d.items(): print(x,n,*k)

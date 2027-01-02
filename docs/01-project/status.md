@@ -3,7 +3,7 @@ title: "Current implementation and verification status"
 type: reference
 status: verified
 created: 2026-10-17
-updated: 2027-01-01
+updated: 2027-01-02
 tags: [chronos]
 ---
 
@@ -122,7 +122,9 @@ tags: [chronos]
     Linux and on macOS, with the same verdicts and no discrepancy
     ([EXP-0069](../06-experiments/EXP-0069-computemesh-1.3.0-campaign.md)). They confirm finding C1-1, a stop
     reported as not saved that still takes effect for good. It is reported to ComputeMesh as three failing
-    tests (draft computemesh#42), which also fail on 1.4.0. The maintainer has fixed it on `main` (`c5da8ee`), not yet released.
+    tests (draft computemesh#42), which also fail on 1.4.0. The maintainer fixed it in 1.4.1 (`c5da8ee`). At 1.7.0 the repair holds in 309 of 310 runs
+    ([ADR-0078](../05-decisions/0078-computemesh-1.7.0-restart-repair.md), [EXP-0123](../06-experiments/EXP-0123-computemesh-1.7.0-campaign.md)). An [AI review](../06-experiments/ai-review-computemesh-1.7.0.md) found one more way to lose
+    such a service: the clean-up of finished jobs deletes it.
   - Phase 2, one toolkit for several repositories
     ([ADR-0066](../05-decisions/0066-shared-reliability-infrastructure.md), accepted): P1 is done. Every
     invariant check has a test that makes it fail

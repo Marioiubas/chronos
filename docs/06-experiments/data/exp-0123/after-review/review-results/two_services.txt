@@ -1,0 +1,33 @@
+== two_services run 1
+[two-services]    0.1s disk held
+[two-services]    5.1s service stop 1: exit 1 after 5.0s, error=accepted but not persisted: op 0 of batch (job 1): database is locked:
+[two-services]   10.1s service stop 2: exit 1 after 10.0s, error=accepted but not persisted: op 0 of batch (job 2): database is locked:
+[two-services]   11.1s disk released
+[two-services]   11.3s log: earlier state changes are saved
+[two-services]   11.3s rows {'jobs': [(1, 0, 0), (2, 0, 0), (3, 0, 0)], 'tasks': [(1, 'cancelled', 2, 0, 0), (2, 'cancelled', 1, 0, 0), (3, 'running', 1, 0, 0)]}
+[two-services]   11.3s coordinator ended by SIGKILL: exit -9 after 0.0s
+[two-services]   12.0s a {'state': 'running', 'finished': False, 'durable': False, 'cancelled': 0, 'restarts': 2, 'tasks': {'running': 2}} starts 4
+[two-services]   12.0s b {'state': 'running', 'finished': False, 'durable': False, 'cancelled': 0, 'restarts': 1, 'tasks': {'running': 1}} starts 2
+[two-services]   12.0s keep {'state': 'running', 'finished': False, 'durable': False, 'cancelled': 0, 'restarts': 1, 'tasks': {'running': 1}} starts 2
+== two_services run 2
+[two-services]    0.2s disk held
+[two-services]    5.2s service stop 1: exit 1 after 5.0s, error=accepted but not persisted: op 0 of batch (job 1): database is locked:
+[two-services]   10.2s service stop 2: exit 1 after 10.0s, error=accepted but not persisted: op 0 of batch (job 1): database is locked:
+[two-services]   11.2s disk released
+[two-services]   11.4s log: earlier state changes are saved
+[two-services]   11.4s rows {'jobs': [(1, 0, 0), (2, 0, 0), (3, 0, 0)], 'tasks': [(1, 'cancelled', 2, 0, 0), (2, 'cancelled', 1, 0, 0), (3, 'running', 1, 0, 0)]}
+[two-services]   11.4s coordinator ended by SIGKILL: exit -9 after 0.0s
+[two-services]   12.1s a {'state': 'running', 'finished': False, 'durable': False, 'cancelled': 0, 'restarts': 2, 'tasks': {'running': 2}} starts 4
+[two-services]   12.1s b {'state': 'running', 'finished': False, 'durable': False, 'cancelled': 0, 'restarts': 1, 'tasks': {'running': 1}} starts 2
+[two-services]   12.1s keep {'state': 'running', 'finished': False, 'durable': False, 'cancelled': 0, 'restarts': 1, 'tasks': {'running': 1}} starts 2
+== two_services run 3
+[two-services]    0.2s disk held
+[two-services]    5.2s service stop 2: exit 1 after 5.0s, error=accepted but not persisted: op 0 of batch (job 2): database is locked:
+[two-services]   10.2s service stop 1: exit 1 after 10.0s, error=accepted but not persisted: op 0 of batch (job 2): database is locked:
+[two-services]   11.2s disk released
+[two-services]   11.2s log: earlier state changes are saved
+[two-services]   11.2s rows {'jobs': [(1, 0, 0), (2, 0, 0), (3, 0, 0)], 'tasks': [(1, 'cancelled', 2, 0, 0), (2, 'cancelled', 1, 0, 0), (3, 'running', 1, 0, 0)]}
+[two-services]   11.2s coordinator ended by SIGKILL: exit -9 after 0.0s
+[two-services]   11.9s a {'state': 'running', 'finished': False, 'durable': False, 'cancelled': 0, 'restarts': 2, 'tasks': {'running': 2}} starts 4
+[two-services]   11.9s b {'state': 'running', 'finished': False, 'durable': False, 'cancelled': 0, 'restarts': 1, 'tasks': {'running': 1}} starts 2
+[two-services]   11.9s keep {'state': 'running', 'finished': False, 'durable': False, 'cancelled': 0, 'restarts': 1, 'tasks': {'running': 1}} starts 2

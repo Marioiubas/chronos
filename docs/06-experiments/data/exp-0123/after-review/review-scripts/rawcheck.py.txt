@@ -1,0 +1,30 @@
+# Facts about every 1.7.0/1.3.0 run that no judge asks for, from the raw bundles alone.
+import json,glob,sys,collections,re
+root=sys.argv[1]; agg=collections.defaultdict(list); logs=collections.Counter(); errs=collections.defaultdict(collections.Counter)
+ANSI=re.compile(r'\x1b\[[0-9;]*m')
+for p in sorted(glob.glob(root+'/lane*/*/run-*/record.json')):
+    n,r=p.split('/')[-3:-1]; rec=json.load(open(p)); ob=json.load(open(p.replace('record.json','observation.json'))); v=ob['volatile']
+    last=[s for s in rec['samples'] if not s.get('error')][-1]
+    live={x['index'] for x in rec['runs'] if x['gone'] is None}
+    running=[x for x in last['replicas'] if x['status']=='running']
+    agg[n].append(dict(final_ready=all(x['replica']=='ready' for x in running), phantom=[x['index'] for x in running if x['index'] not in live],
+      stray=sorted(live-{x['index'] for x in running}), stored_cancel=v['stored_final']['cancelled'], n_run=len(running)))
+    for s in rec['stops']:
+        errs[n][(s.get('exit'),str(s.get('error'))[:90],s['saved'],)]+=1
+        for x in rec['runs']:
+            if x['start']<=s['asked'] and (x['end'] is None or x['end']>=s['asked']): agg[n][-1].setdefault('end_after_stop',[]).append(None if x['end'] is None else x['end']-s['asked'])
+        for x in rec['runs']:
+            if s['asked']<x['start']<s['answered']: agg[n][-1].setdefault('start_between',[]).append(x['start'])
+    for a,b in rec['outages']:
+        f=[x['start']-b for x in rec['runs'] if x['start']>b]; agg[n][-1].setdefault('back_after_ms',[]).append(min(f) if f else None)
+    for l in glob.glob(p.replace('record.json','*.log')):
+        k=l.split('/')[-1]
+        if k in('commands.log','events.log'): continue
+        for line in open(l,errors='replace'):
+            line=ANSI.sub('',line); m=re.match(r'\S+Z\s+(WARN|ERROR)\s+(.*)',line)
+            if m or 'panic' in line.lower():
+                t=m.group(2) if m else line; t=re.sub(r'\d+','N',t)[:150]; logs[(k.split('-')[0],m.group(1) if m else 'PANIC',t,)]+=1
+for n,l in agg.items():
+    print(n,len(l),'ready',sum(x['final_ready'] for x in l),'phantom',sum(bool(x['phantom']) for x in l),'stray',sum(bool(x['stray']) for x in l),'cancel',collections.Counter(x['stored_cancel'] for x in l),
+      'end_after_stop',sorted({y for x in l for y in x.get('end_after_stop',[])},key=lambda z:z or 0)[-2:],'between',sum(bool(x.get('start_between')) for x in l),'back',[ (min(c),max(c)) if None not in c else c for c in zip(*[x['back_after_ms'] for x in l if 'back_after_ms' in x])])
+print(); [print(n,dict(c)) for n,c in errs.items()]; print(); [print(c,k) for k,c in logs.most_common(60)]

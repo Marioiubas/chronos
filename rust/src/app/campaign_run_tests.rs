@@ -556,6 +556,74 @@ fn exp_0121_is_reproduced() {
     assert_eq!(complete, 819);
 }
 
+/// ADR-0078: the 310 runs of ComputeMesh 1.7.0. The harness could not judge one of them, so the campaign stays incomplete.
+/// Ten measurements exist only in the model, and the comparison says nothing about them. No other one is missing.
+#[test]
+fn exp_0123_is_reproduced() {
+    let file = at("campaigns/computemesh-1.7.0-services.json");
+    let data = at("../docs/06-experiments/data/exp-0123");
+    let dir = Dir::new("exp-0123");
+    let done = run(&file, &data, &dir.0).unwrap();
+    assert_eq!(done.status, 1);
+    let said = |what: &str| done.lines.iter().any(|l| l.contains(what));
+    assert!(said(
+        "11263 verdicts: 5739 agree, 20 reproduced, 0 discrepancy, 4486 not_observable, 1018 not_exercised"
+    ));
+    assert!(said(
+        "inconclusive linux/observations/service-stop-not-saved-short-hold/run-9.json"
+    ));
+    let last = done.lines.last().unwrap();
+    assert_eq!(
+        last,
+        "incomplete: 309 of 310 runs compared, 1 gaps, 0 discrepancies"
+    );
+
+    let read = |p: PathBuf| Json::parse(&fs::read_to_string(p).unwrap()).unwrap();
+    let mut missing = std::collections::BTreeSet::new();
+    let mut judged = 0;
+    for scenario in fs::read_dir(data.join("linux/observations")).unwrap() {
+        let scenario = scenario.unwrap();
+        let name = scenario.file_name().into_string().unwrap();
+        let predicted =
+            format!("../docs/06-experiments/data/exp-0122/predictions/{name}-prediction.json");
+        let predicted = read(at(&predicted));
+        let wanted = predicted.get("measurements").and_then(Json::as_array);
+        for observed in fs::read_dir(scenario.path()).unwrap() {
+            let observed = read(observed.unwrap().path());
+            let run = &observed.get("runs").and_then(Json::as_array).unwrap()[0];
+            // A run that could not be judged has no outcome and no measurements.
+            if run.get("outcome").and_then(Json::as_str).is_none() {
+                continue;
+            }
+            let seen = run.get("measurements").unwrap();
+            judged += 1;
+            for m in wanted.unwrap() {
+                let name = m.get("name").and_then(Json::as_str).unwrap();
+                if seen.get(name).is_none() {
+                    missing.insert(name.to_string());
+                }
+            }
+        }
+    }
+    assert_eq!(judged, 309);
+    let missing: Vec<_> = missing.iter().map(String::as_str).collect();
+    assert_eq!(
+        missing,
+        [
+            "health_kills",
+            "longest_overlap_ticks",
+            "overlap_ticks",
+            "replica_exits",
+            "replica_losses",
+            "replica_restarts",
+            "replica_starts_while_failing",
+            "replicas_stopped_by_restarts",
+            "results_lost_to_restarts",
+            "service_restarts_while_failing",
+        ]
+    );
+}
+
 /// The same runs with one log called invalid where every prediction says valid: that is a discrepancy.
 #[test]
 fn a_changed_codeproof_outcome_is_a_discrepancy() {

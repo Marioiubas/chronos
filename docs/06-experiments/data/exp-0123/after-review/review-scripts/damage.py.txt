@@ -1,0 +1,96 @@
+# Damages real records of the 1.7.0 campaign and asks the harness's own judges, then the comparison tool.
+import sys,json,copy,glob,subprocess,os,shutil
+sys.dont_write_bytecode=True; sys.path.insert(0,'/home/user/cm-170/tests/differential-1.7.0')
+import judges as j
+CAMP='/home/ubuntu/cm17/camp'; OUT='/home/ubuntu/review/damage'; PRED='/home/user/chronos/docs/06-experiments/data/exp-0122/predictions/'; CH='/home/user/chronos/rust/target/release/chronos'
+shutil.rmtree(OUT,ignore_errors=True); os.makedirs(OUT)
+def load(n,run=1):
+    d=glob.glob(f'{CAMP}/lane*/{n}/run-{run}')[0]; return json.load(open(d+'/record.json')),json.load(open(d+'/observation.json'))
+def view(rec,a,b,**f):
+    for s in rec['samples']:
+        if a<=s['t']<=b and not s.get('error'):
+            for r in s['replicas']: r.update({k:v for k,v in f.items() if k!='endpoints'})
+            if 'endpoints' in f: s['endpoints']=f['endpoints']
+def meas(rec,obs,restarts=None):
+    # recomputes what harness.play derives from the record
+    o=copy.deepcopy(obs); R=rec['runs']; idx={r['index'] for r in R}; m=o['runs'][0]['measurements']
+    for k in('replica_starts','replica_runs','runs_started'): m[k]=len(R)
+    m['tasks_run']=len(idx); m['reruns']=len(R)-len(idx)
+    sp={i:[(r['start'],rec['end'] if r['end'] is None else r['end']) for r in R if r['index']==i] for i in idx}
+    m['overlapping_tasks']=sum(any(a[0]<b[1] and b[0]<a[1] for n,a in enumerate(l) for b in l[n+1:]) for l in sp.values())
+    st,why,_=j.judge(rec); o['runs'][0]['properties'].update(st)
+    last=[s for s in rec['samples'] if not s.get('error')][-1]
+    L=dict(pending='P',running='R',succeeded='S',failed='F',cancelled='C')
+    o['runs'][0]['outcome']='1:'+''.join(L[r['status']] for r in last['replicas'])
+    return o,st,why
+def try_(label,n,f,run=1):
+    rec,obs=load(n,run); f(rec); o,st,why=meas(rec,obs)
+    p=f"{OUT}/{label}.json"; json.dump(o,open(p,'w'),sort_keys=True)
+    r=subprocess.run([CH,'compare',PRED+n+'-prediction.json',p,f'{OUT}/{label}'],capture_output=True,text=True)
+    bad=[k for k,v in st.items() if v=='fail']
+    import csv
+    disc=[]
+    for c in glob.glob(f'{OUT}/{label}/*.csv'):
+        disc=[l.split(',')[2]+':'+l.split(',')[3] for l in open(c) if 'discrepancy' in l]
+    print(f"{label:34} {n.replace('service-stop-not-saved','SSNS'):26} judges fail: {bad or 'NONE'} | comparison: {disc or 'no discrepancy'} {r.stderr.strip()[:150]}")
+S='service-stop-not-saved'
+up=lambda r:r['outages'][-1][1]
+try_('0-unchanged',S,lambda r:None)
+def stays_cancelled(r): view(r,up(r),1e9,status='cancelled',replica=None,endpoint=None,endpoints=[]); r['runs'].pop()
+try_('1-stays-down',S,stays_cancelled)
+def never_ready(r): view(r,up(r),1e9,replica='starting',endpoint=None,endpoints=[]); [l.update(ready=0,endpoints=[]) for l in r['lists'] if l['t']>=up(r)]
+try_('2-back-but-never-ready',S,never_ready)
+try_('2b-same-two-replicas',S+'-two-replicas',never_ready)
+def phantom(r): r['runs'].pop()
+try_('3-view-running-no-process',S,phantom)
+def dies(r): r['runs'][-1].update(end=up(r)+5000,gone=up(r)+5050)
+try_('4-dies-5s-after-and-view-lies',S,dies)
+def dies2(r): r['runs'][-1].update(end=up(r)+40000,gone=up(r)+40050)
+try_('4b-dies-40s-after-and-view-lies',S,dies2)
+def pend_noworker(r):
+    view(r,up(r),1e9,status='pending',replica=None,endpoint=None,endpoints=[]); r['runs'].pop(); [w.update(connected=0) for w in r['workers'] if w['t']>=up(r)]
+try_('5-pending-no-worker-returns',S,pend_noworker)
+def kept_running(r): 
+    x=r['runs'][0]; x.update(end=r['outages'][0][1]+100,gone=r['outages'][0][1]+150)
+try_('6-process-ignores-the-stop',S+'-killed-while-held',kept_running)
+try_('6b-same',S,kept_running)
+try_('6c-same',S+'-short-hold',kept_running)
+def start_between(r):
+    s=r['stops'][0]; x=dict(r['runs'][0]); x.update(pid=99999,start=s['asked']+1000,end=s['asked']+2000,gone=s['asked']+2050,attempt=9); r['runs'].insert(1,x)
+try_('7-start-before-the-answer',S,start_between)
+def savednone(r): stays_cancelled(r); r['stops'][0]['saved']=None
+try_('8-saved-unknown-stays-down',S,savednone)
+def ack_lost(r):
+    # the repeated, acknowledged stop is lost by the restart: the service comes back
+    o=load(S)[0]; u=up(r); view(r,u,1e9,status='running',replica='ready',endpoint='127.0.0.1:1',endpoints=['127.0.0.1:1']); 
+    x=dict(r['runs'][0]); x.update(pid=99999,start=u+900,end=None,gone=None,last=r['end'],attempt=2); r['runs'].append(x)
+try_('9-acknowledged-stop-lost',S+'-again-in-time',ack_lost)
+def ack_lost_listed(r): [l.update(listed=True) for l in r['lists'] if l['t']>=up(r)]
+try_('9b-stopped-service-listed-again',S+'-again-in-time',ack_lost_listed)
+def second_no_ok(r): r['stops'][1].update(ok=False,saved=False)
+try_('10-second-stop-also-lost',S+'-again-in-time',second_no_ok)
+def late(r): 
+    u=up(r); view(r,u,u+30000,status='running',replica='starting',endpoint=None,endpoints=[]); r['runs'][-1]['start']=u+29000
+try_('11-starts-29s-late-view-starting',S,late)
+def flap(r):
+    u=up(r); i=0
+    for s in r['samples']:
+        if s['t']>u and not s.get('error'):
+            i+=1
+            for q in s['replicas']: q.update(status='pending',replica=None,endpoint=None)
+            s['endpoints']=[]
+            if i%25==0: s['error']=True
+    for q in r['samples'][-1]['replicas']: q.update(status='running',replica='ready',endpoint='a:1')
+    r['samples'][-1]['endpoints']=['a:1']
+    r['runs'][-1]['start']=r['end']-500
+try_('12-pending-60s-poll-errors-between',S,flap)
+def old_survives(r): r['runs'][0].update(end=None,gone=None)
+try_('13-old-process-never-dies',S+'-before-its-start' if 0 else S,old_survives)
+def epoch(r): pass
+try_('14-stays-down',S+'-killed-while-held',stays_cancelled)
+try_('15-stays-down',S+'-during-backoff',stays_cancelled)
+try_('16-stays-down',S+'-before-its-start',stays_cancelled)
+try_('17-stays-down',S+'-second-restart',stays_cancelled)
+try_('18-never-ready',S+'-killed-while-held',never_ready)
+try_('19-never-ready',S+'-during-backoff',never_ready)
+try_('20-never-ready',S+'-second-restart',never_ready)

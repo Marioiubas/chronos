@@ -1,0 +1,18 @@
+424a425,429
+> /// Review only: takes one part of the repair out again, named in REVIEW_MUT.
+> fn review_mut(part: &str) -> bool {
+>     std::env::var("REVIEW_MUT").is_ok_and(|v| v.split(',').any(|p| p == part))
+> }
+> 
+457c462
+<         if *status == StoredStatus::Cancelled {
+---
+>         if *status == StoredStatus::Cancelled && !review_mut("unstarted") {
+476c481
+<         TaskStatus::Cancelled if !cancelled && !finished => TaskStatus::Running,
+---
+>         TaskStatus::Cancelled if !cancelled && !finished && !review_mut("restore") => TaskStatus::Running,
+528c533
+<         if !self.durable.contains(&job.id) {
+---
+>         if !self.durable.contains(&job.id) && !review_mut("mark") {

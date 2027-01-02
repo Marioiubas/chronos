@@ -11,7 +11,8 @@
 //! (`Outcome::Down`). A batch that `batch_fail` drew fails on its own, and the others are still written
 //! (`Outcome::Failed`). The draw is made again at every retry.
 //!
-//! Not modelled: rows of a job the database does not have (`has_job`), and `flush`, which only the token store uses.
+//! Not modelled: rows of a job the database does not have (`has_job`), and `flush`, with which an ordinary stop
+//! of the coordinator waits until everything is saved.
 //!
 //! [`Rules::saves_retried`]: super::Rules::saves_retried
 

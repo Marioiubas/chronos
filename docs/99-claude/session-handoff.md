@@ -3,13 +3,22 @@ title: "Current session handoff"
 type: reference
 status: verified
 created: 2026-10-17
-updated: 2027-01-01
+updated: 2027-01-02
 tags: [chronos]
 ---
 
 # Current session handoff
 
-## Latest (2027-01-01, CodeProof's repairs hold)
+## Latest (2027-01-02, ComputeMesh's repair of the lost stop holds)
+
+- **The owner's "Do all three" is finished:** old drafts closed, CodeProof tested, ComputeMesh tested.
+- **[ADR-0078](../05-decisions/0078-computemesh-1.7.0-restart-repair.md) is done** ([EXP-0122](../06-experiments/EXP-0122-computemesh-1.7.0-predictions.md), [EXP-0123](../06-experiments/EXP-0123-computemesh-1.7.0-campaign.md)): 309 of 310 runs as predicted at the released 1.7.0. `C1-1` has a fixed side.
+- **The [AI review](../06-experiments/ai-review-computemesh-1.7.0.md) found what no scenario tried:** after a failed stop, the clean-up of finished jobs deletes the service for good (`C1-2`, not in the corpus, because no model has the clean-up). The owner has a [report](../06-experiments/computemesh-1.7.0-report.md) to paste.
+- **Fixed now:** the model `computemesh-1.7.0`, `rust/differential/1.7.0/` (31), `data/exp-0122/`, the campaign file, the observations in `data/exp-0123/` and `data/exp-0123-control/`, and the harness at `28f719d` in the draft [computemesh#79](https://github.com/Marioiubas/computemesh/pull/79).
+- **Run 9 of `service-stop-not-saved-short-hold` stays inconclusive.** Do not run it again to replace it.
+- **Waiting for the owner:** the reports for CodeProof, ComputeMesh, IntelligenceOS and Constellation; whether Chronos stays public; the harness drafts; Chronos pull request 6.
+
+## Before (2027-01-01, CodeProof's repairs hold)
 
 - **The owner said "Do all three":** close eight old ComputeMesh drafts (done, branches kept), test CodeProof's repaired log (done), then ComputeMesh's repaired restart fault C1-1 (next, at the release 1.7.0).
 - **[ADR-0077](../05-decisions/0077-codeproof-log-repaired.md) is done** ([EXP-0120](../06-experiments/EXP-0120-codeproof-repaired-log-model.md), [EXP-0121](../06-experiments/EXP-0121-codeproof-log-repaired-campaign.md)): 819 of 820 runs as predicted at 1.0.0-rc.14. `CPL-1` to `CPL-4` have a fixed side, and the corpus has 38 entries.

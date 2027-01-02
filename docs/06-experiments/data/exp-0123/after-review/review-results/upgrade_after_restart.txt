@@ -1,0 +1,33 @@
+== upgrade_after_restart run 1
+[upgrade-after-restart]    0.2s disk held
+[upgrade-after-restart]   10.2s service stop 1: exit 1 after 10.0s, error=accepted but not persisted: op 0 of batch: MarkCancelled { id: 1, reas
+[upgrade-after-restart]   11.7s disk released
+[upgrade-after-restart]   15.7s coordinator ended by SIGKILL: exit -9 after 0.0s
+[upgrade-after-restart]   15.7s 1.3.0 left {'jobs': [(1, 0, 0)], 'tasks': [(1, 'cancelled', 1, 0, 0)]}
+[upgrade-after-restart]   23.8s 1.3.0 after a restart shows {'state': 'cancelled', 'finished': True, 'durable': True, 'cancelled': 1, 'restarts': 0, 'tasks': {'cancelled': 1}} {'jobs': [(1, 0, 1)], 'tasks': [(1, 'cancelled', 1, 0, 0)]}
+[upgrade-after-restart]   23.8s coordinator ended by SIGKILL: exit -9 after 0.0s
+[upgrade-after-restart]   33.8s 1.7.0 shows {'state': 'cancelled', 'finished': True, 'durable': True, 'cancelled': 1, 'restarts': 0, 'tasks': {'cancelled': 1}} starts 1 {'jobs': [(1, 0, 1)], 'tasks': [(1, 'cancelled', 1, 0, 0)]}
+[upgrade-after-restart]   33.8s LOG ERROR failed to persist state change: op 0 of batch: MarkCancelled { id: 1, reason: None }: database is locked: Error code 5: database is locked
+[upgrade-after-restart]   33.8s LOG ERROR finish of jobs not committed; they stay non-durable until the coordinator restarts with working storage: op 0 of batch: MarkCancelled { id: 1, reason: None }: database is locked: Error c
+== upgrade_after_restart run 2
+[upgrade-after-restart]    0.2s disk held
+[upgrade-after-restart]   10.2s service stop 1: exit 1 after 10.0s, error=accepted but not persisted: op 0 of batch: MarkCancelled { id: 1, reas
+[upgrade-after-restart]   11.7s disk released
+[upgrade-after-restart]   15.7s coordinator ended by SIGKILL: exit -9 after 0.0s
+[upgrade-after-restart]   15.7s 1.3.0 left {'jobs': [(1, 0, 0)], 'tasks': [(1, 'cancelled', 1, 0, 0)]}
+[upgrade-after-restart]   23.8s 1.3.0 after a restart shows {'state': 'cancelled', 'finished': True, 'durable': True, 'cancelled': 1, 'restarts': 0, 'tasks': {'cancelled': 1}} {'jobs': [(1, 0, 1)], 'tasks': [(1, 'cancelled', 1, 0, 0)]}
+[upgrade-after-restart]   23.8s coordinator ended by SIGKILL: exit -9 after 0.0s
+[upgrade-after-restart]   33.8s 1.7.0 shows {'state': 'cancelled', 'finished': True, 'durable': True, 'cancelled': 1, 'restarts': 0, 'tasks': {'cancelled': 1}} starts 1 {'jobs': [(1, 0, 1)], 'tasks': [(1, 'cancelled', 1, 0, 0)]}
+[upgrade-after-restart]   33.8s LOG ERROR failed to persist state change: op 0 of batch: MarkCancelled { id: 1, reason: None }: database is locked: Error code 5: database is locked
+[upgrade-after-restart]   33.8s LOG ERROR finish of jobs not committed; they stay non-durable until the coordinator restarts with working storage: op 0 of batch: MarkCancelled { id: 1, reason: None }: database is locked: Error c
+== upgrade_after_restart run 3
+[upgrade-after-restart]    0.2s disk held
+[upgrade-after-restart]   10.2s service stop 1: exit 1 after 10.0s, error=accepted but not persisted: op 0 of batch: MarkCancelled { id: 1, reas
+[upgrade-after-restart]   11.7s disk released
+[upgrade-after-restart]   15.7s coordinator ended by SIGKILL: exit -9 after 0.0s
+[upgrade-after-restart]   15.7s 1.3.0 left {'jobs': [(1, 0, 0)], 'tasks': [(1, 'cancelled', 1, 0, 0)]}
+[upgrade-after-restart]   23.8s 1.3.0 after a restart shows {'state': 'cancelled', 'finished': True, 'durable': True, 'cancelled': 1, 'restarts': 0, 'tasks': {'cancelled': 1}} {'jobs': [(1, 0, 1)], 'tasks': [(1, 'cancelled', 1, 0, 0)]}
+[upgrade-after-restart]   23.8s coordinator ended by SIGKILL: exit -9 after 0.0s
+[upgrade-after-restart]   33.8s 1.7.0 shows {'state': 'cancelled', 'finished': True, 'durable': True, 'cancelled': 1, 'restarts': 0, 'tasks': {'cancelled': 1}} starts 1 {'jobs': [(1, 0, 1)], 'tasks': [(1, 'cancelled', 1, 0, 0)]}
+[upgrade-after-restart]   33.8s LOG ERROR failed to persist state change: op 0 of batch: MarkCancelled { id: 1, reason: None }: database is locked: Error code 5: database is locked
+[upgrade-after-restart]   33.8s LOG ERROR finish of jobs not committed; they stay non-durable until the coordinator restarts with working storage: op 0 of batch: MarkCancelled { id: 1, reason: None }: database is locked: Error c

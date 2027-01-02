@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""The reviewer's own tries on the released ComputeMesh 1.7.0. Own small driver; nothing of the author's harness.
+   tries.py NAME [RUN]   prints one line per observed fact; exit 0 even if a promise is broken."""
+import sys,os,re,json,subprocess,signal,time,sqlite3,socket,shutil,threading,glob
+R='/home/ubuntu/review'; BIN=os.environ.get('CMBIN',R+'/orig/cmesh-v1.7.0-x86_64-unknown-linux-gnu/cmesh')
+def port():
+    s=socket.socket(); s.bind(('127.0.0.1',0)); p=s.getsockname()[1]; s.close(); return p
+class M:
+    def __init__(m,name,args=(),state=None,db_dir=None):
+        m.dir=f'{R}/tries/{name}-{os.getpid()}'; os.makedirs(m.dir); m.c=db_dir or m.dir+'/c'; m.args=list(args); m.port=port(); m.w={}; m.cred=None; m.n=0; m.db=m.c+'/state.db'; m.lock=None; m.t0=time.time(); m.name=name
+        if state: shutil.copytree(state,m.c); os.remove(m.c+'/coordinator-cert.pem')  # the harness left its key out
+    def say(m,*a): print(f'[{m.name}] {time.time()-m.t0:6.1f}s',*a,flush=True)
+    def start(m,bin=None):
+        m.log=open(m.dir+'/coordinator.log','a'); m.n+=1
+        m.p=subprocess.Popen([bin or BIN,'coordinator','--listen',f'127.0.0.1:{m.port}','--state-dir',m.c,*m.args],stdout=m.log,stderr=subprocess.STDOUT,start_new_session=True,env=dict(os.environ,CMESH_LOG='info,computemesh=debug'))
+        for _ in range(200):
+            if open(m.dir+'/coordinator.log').read().count('listening on')>=m.n: break
+            time.sleep(.05)
+        else: raise SystemExit('no start')
+        if not m.cred:
+            o=subprocess.run([bin or BIN,'coordinator','--state-dir',m.c,'--show-credentials'],capture_output=True,text=True).stdout
+            m.cred=(re.search(r'sha256:[0-9a-f]{64}',o).group(0),re.search(r'worker token:\s+(\S+)',o).group(1),re.search(r'admin token:\s+(\S+)',o).group(1))
+    def worker(m,n='w1',slots=4):
+        m.w[n]=subprocess.Popen([BIN,'worker','-c',f'127.0.0.1:{m.port}','-f',m.cred[0],'-t',m.cred[1],'--slots',str(slots),'--name',n,'--state-dir',f'{m.dir}/{n}','--gpus','none'],stdout=open(f'{m.dir}/{n}.log','a'),stderr=subprocess.STDOUT,start_new_session=True)
+        for _ in range(100):
+            if any(x['name']==n for x in m.cm('status','--json')[1].get('workers',[])): return
+            time.sleep(.1)
+    def cm(m,*a,timeout=60):
+        try: r=subprocess.run([BIN,*map(str,a)],capture_output=True,text=True,timeout=timeout,env=dict(os.environ,CMESH_COORDINATOR=f'127.0.0.1:{m.port}',CMESH_FINGERPRINT=m.cred[0],CMESH_ADMIN_TOKEN=m.cred[2]))
+        except subprocess.TimeoutExpired: return 'timeout',{}
+        try: d=json.loads(r.stdout)
+        except ValueError: d={'raw':(r.stdout+r.stderr)[:300]}
+        return r.returncode,d
+    def service(m,name,rep=1,*x):
+        rc,d=m.cm('service','run','--json','-n',name,'-r',rep,*x,'--',f'echo $$ >> {m.dir}/start-{name}; exec sleep 100000'); return d['job_id']
+    def starts(m,name):
+        try: return len(open(f'{m.dir}/start-{name}').read().split())
+        except OSError: return 0
+    def job(m,i):
+        rc,d=m.cm('job','--json',i)
+        if 'job' not in d: return d
+        j=d['job']; c={}
+        for t in d['tasks']: c[t['status']]=c.get(t['status'],0)+1
+        return dict(state=j['state'],finished=j['finished'],durable=j.get('durable'),cancelled=j.get('cancelled'),restarts=j.get('restarts'),tasks=c)
+    def ready(m,i,lim=20):
+        for _ in range(lim*5):
+            j=m.job(i)
+            if j.get('tasks') and set(j['tasks'])=={'running'}: return j
+            time.sleep(.2)
+        return m.job(i)
+    def rows(m):
+        c=sqlite3.connect(f'file:{m.db}?mode=ro',uri=True,timeout=2); 
+        try: return dict(jobs=c.execute('select id,cancelled,finished_ms is not null from jobs order by id').fetchall(),tasks=c.execute('select job_id,status,count(*),sum(attempts),sum(losses) from tasks group by 1,2').fetchall())
+        finally: c.close()
+    def hold(m): m.lock=sqlite3.connect(m.db,timeout=30,isolation_level=None,check_same_thread=False); m.lock.execute('BEGIN EXCLUSIVE'); m.say('disk held')
+    def release(m): m.lock.execute('ROLLBACK'); m.lock.close(); m.lock=None; m.say('disk released')
+    def kill(m,sig=signal.SIGKILL):
+        os.kill(m.p.pid,sig); t=time.time(); rc=m.p.wait(60); m.say(f'coordinator ended by {signal.Signals(sig).name}: exit {rc} after {time.time()-t:.1f}s')
+    def stop(m,i,verb=('service','stop')):
+        t=time.time(); rc,d=m.cm(*verb,'--json',i); m.say(f"{' '.join(verb)} {i}: exit {rc} after {time.time()-t:.1f}s, error={str(d.get('error'))[:70]}"); return rc
+    def saved_later(m,lim=15):
+        for _ in range(lim*5):
+            if 'storage works again' in open(m.dir+'/coordinator.log').read(): return m.say('log: earlier state changes are saved')
+            time.sleep(.2)
+        m.say('log: no later save')
+    def end(m):
+        for p in [*m.w.values(),m.p]:
+            if p.poll() is None: p.terminate()
+        for p in [*m.w.values(),m.p]:
+            try: p.wait(10)
+            except subprocess.TimeoutExpired: p.kill(); p.wait()
+        for f in glob.glob(m.dir+'/start-*'):
+            for pid in open(f).read().split():
+                try:
+                    if b'100000' in open(f'/proc/{pid}/cmdline','rb').read(): os.kill(int(pid),9); m.say('leftover replica ended',pid)
+                except OSError: pass
+        t=re.sub(r'\x1b\[[0-9;]*m','',open(m.dir+'/coordinator.log').read()); bad=[l for l in t.splitlines() if 'panick' in l or ' ERROR ' in l and 'storage refuses' not in l and 'not saved, they stay' not in l]
+        for l in bad[:6]: m.say('LOG',l[28:220])
+def sigterm_after_save():
+    "lost stop, disk released, end saved, then an ordinary SIGTERM restart"
+    m=M('sigterm-after-save'); m.start(); m.worker(); i=m.service('a',2); m.ready(i); m.hold(); m.stop(i); time.sleep(1.5); m.release(); m.saved_later(); m.say('rows',m.rows()); m.kill(signal.SIGTERM); m.start(); m.say('after restart',m.ready(i),'starts',m.starts('a')); m.end()
+def sigterm_while_held():
+    "lost stop, SIGTERM while the disk is still held and the end is kept in memory"
+    m=M('sigterm-while-held'); m.start(); m.worker(); i=m.service('a',2); m.ready(i); m.hold(); m.stop(i); time.sleep(1.5); m.kill(signal.SIGTERM); m.say('rows',m.rows()); m.release(); m.start(); m.say('after restart',m.ready(i),'starts',m.starts('a')); m.end()
+def sigterm_release_during():
+    "as above, the disk released while the coordinator is stopping"
+    m=M('sigterm-release-during'); m.start(); m.worker(); i=m.service('a',2); m.ready(i); m.hold(); m.stop(i); time.sleep(1.5); threading.Timer(2,m.release).start(); m.kill(signal.SIGTERM); m.say('rows',m.rows()); time.sleep(3); m.start(); m.say('after restart',m.ready(i),'starts',m.starts('a')); m.end()
+def retention(restart=True):
+    "lost stop, then retention of finished jobs, then a restart"
+    m=M('retention',['--max-finished-jobs','0']); m.start(); m.worker(); i=m.service('a'); m.ready(i); m.hold(); rc=m.stop(i); time.sleep(1); m.release(); m.saved_later(); m.say('rows',m.rows())
+    for _ in range(80):
+        if not m.rows()['jobs']: break
+        time.sleep(.25)
+    m.say('rows before the restart',m.rows(),'job:',m.job(i)); m.stop(i); m.kill(); m.start(); time.sleep(12); m.say('after restart rows',m.rows(),'job:',m.job(i),'starts',m.starts('a')); m.end()
+def retention_others():
+    "the same with room for two finished jobs and three small jobs after the lost stop"
+    m=M('retention-others',['--max-finished-jobs','2']); m.start(); m.worker(); i=m.service('a'); m.ready(i); m.hold(); m.stop(i); time.sleep(1); m.release(); m.saved_later()
+    for k in range(3): m.say('submit',m.cm('submit','--json','--wait','-r','1:2','--','true')[0])
+    time.sleep(12); m.say('rows before the restart',m.rows()); m.kill(); m.start(); time.sleep(10); m.say('after restart: service',m.job(i),'starts',m.starts('a')); m.end()
+def retention_default():
+    "default settings (1000 finished jobs kept): a lost stop, then 1001 small jobs, then a restart"
+    m=M('retention-default'); m.start(); m.worker(slots=16); i=m.service('a'); m.ready(i); k=m.service('control'); m.ready(k); m.hold(); m.stop(i); time.sleep(1); m.release(); time.sleep(6); m.say('rows',m.rows()); t=time.time()
+    def many(n):
+        for _ in range(n): m.cm('submit','--json','-r','1:1','--','true')
+    T=[threading.Thread(target=many,args=(167,)) for _ in range(6)]; [t.start() for t in T]; [t.join() for t in T]; m.say('1002 jobs submitted'); time.sleep(15); r=m.rows()['jobs']; m.say('jobs kept',len(r),'first ids',[x[0] for x in r[:3]]); m.say('service before the restart',m.job(i)); m.kill(); m.start(); time.sleep(12); m.say('after restart: service',m.job(i),'starts',m.starts('a'),'| other service',m.job(k)['tasks']); m.end()
+def two_services():
+    "two services stopped at the same time while the disk is held"
+    m=M('two-services'); m.start(); m.worker(slots=6); a=m.service('a',2); b=m.service('b'); k=m.service('keep'); [m.ready(x) for x in(a,b,k)]; m.hold(); T=[threading.Thread(target=m.stop,args=(x,)) for x in(a,b)]; [t.start() for t in T]; [t.join() for t in T]; time.sleep(1); m.release(); m.saved_later(); m.say('rows',m.rows()); m.kill(); m.start(); [m.say(n,m.ready(x),'starts',m.starts(n)) for n,x in(('a',a),('b',b),('keep',k))]; m.end()
+def two_stops_one_service():
+    "two clients stop one service at the same time while the disk is held, then a third stop after the release"
+    m=M('two-stops'); m.start(); m.worker(); a=m.service('a',2); m.ready(a); m.hold(); T=[threading.Thread(target=m.stop,args=(a,)) for _ in(1,2)]; [(t.start(),time.sleep(.5)) for t in T]; [t.join() for t in T]; m.release(); m.saved_later(); m.kill(); m.start(); m.say('after restart',m.ready(a),'starts',m.starts('a')); m.stop(a); m.kill(); m.start(); time.sleep(8); m.say('after a saved stop and a restart',m.job(a),'starts',m.starts('a')); m.end()
+def stop_stopped():
+    "a saved stop is repeated: normally, while the disk is held, then restart"
+    m=M('stop-stopped'); m.start(); m.worker(); a=m.service('a'); m.ready(a); m.stop(a); m.say('job',m.job(a)); m.stop(a); m.hold(); m.stop(a); time.sleep(1); m.release(); m.say('rows',m.rows()); m.kill(); m.start(); time.sleep(8); m.say('after restart',m.job(a),'starts',m.starts('a')); m.end()
+def batch_cancel():
+    "a batch job of 200 tasks beside a service; its cancel is lost; restart; it must finish, each missing task run again"
+    m=M('batch-cancel'); m.start(); m.worker(slots=8); s=m.service('a'); m.ready(s); rc,d=m.cm('submit','--json','-r','1:200','--',f'echo {{i}} >> {m.dir}/ran; sleep 1'); b=d['job_id']; time.sleep(5); m.hold(); time.sleep(.5); T=[threading.Thread(target=m.stop,args=(b,('cancel',))),threading.Thread(target=m.stop,args=(s,))]; [t.start() for t in T]; [t.join() for t in T]; m.say('in memory',m.job(b)); time.sleep(1); m.release(); m.saved_later(); m.say('rows',m.rows()); m.kill(); m.start(); m.say('service',m.ready(s),'starts',m.starts('a')); m.say('wait',m.cm('wait',b,timeout=90)[0]); m.say('batch',m.job(b)); L=open(m.dir+'/ran').read().split(); m.say('distinct tasks run',len(set(L)),'runs',len(L)); m.end()
+def dependents():
+    "a lost cancel of a job with a dependent, repeated, restart; and the same without the repeat"
+    for again in(False,True):
+        m=M('dependents-'+('again' if again else 'once')); m.start(); m.worker(); a=m.cm('submit','--json','-r','1:3','--','sleep','6')[1]['job_id']; b=m.cm('submit','--json','--after',a,'-r','1:2','--','true')[1]['job_id']; time.sleep(1); m.hold(); m.stop(a,('cancel',)); m.say('b in memory',m.job(b)); time.sleep(1); m.release(); m.saved_later()
+        if again: m.stop(a,('cancel',))
+        m.say('rows',m.rows()); m.kill(); m.start(); time.sleep(15); m.say('after restart a',m.job(a),'b',m.job(b)); m.end()
+def worker_lost():
+    "after the lost stop the worker is killed too, and comes back after the coordinator"
+    m=M('worker-lost'); m.start(); m.worker(); a=m.service('a',2); m.ready(a); m.hold(); m.stop(a); os.kill(m.w['w1'].pid,9); m.w['w1'].wait(); time.sleep(1); m.release(); m.saved_later(); m.say('rows',m.rows()); m.kill(); m.start(); m.worker(); m.say('after restart',m.ready(a),'starts',m.starts('a')); m.end()
+def upgrade(again=False):
+    "C1-1 made afresh with the released 1.3.0 in this folder; its state then opened by 1.7.0"
+    old=R+'/orig/cmesh-v1.3.0-x86_64-unknown-linux-gnu/cmesh'; m=M('upgrade-after-restart' if again else 'upgrade'); m.start(old); m.worker(); a=m.service('a'); m.ready(a); m.hold(); m.stop(a); time.sleep(1.5); m.release(); time.sleep(4); m.kill(); m.say('1.3.0 left',m.rows())
+    if again: m.start(old); time.sleep(8); m.say('1.3.0 after a restart shows',m.job(a),m.rows()); m.kill()
+    m.start(); time.sleep(10); m.say('1.7.0 shows',m.job(a),'starts',m.starts('a'),m.rows()); m.end()
+def upgrade_after_restart():
+    "the same, but 1.3.0 was restarted once more before the upgrade"
+    upgrade(True)
+def full_disk():
+    "a really full disk (small tmpfs given in FULLDIR) instead of a lock"
+    d=os.environ['FULLDIR']+f'/{os.getpid()}'; m=M('full-disk',db_dir=d); m.start(); m.worker(); a=m.service('a',2); m.ready(a); time.sleep(1)
+    f=open(os.path.dirname(d)+f'/fill-{os.getpid()}','wb')
+    try:
+        while True: f.write(b'x'*4096); f.flush()
+    except OSError as e: m.say('disk:',e)
+    for k in range(400):
+        rc,d=m.cm('submit','--json','-r','1:1','--','echo '+'y'*3000)
+        if rc: m.say('submit',k,'refused:',str(d.get('error'))[:110]); break
+    m.stop(a)
+    time.sleep(2); m.say('rows',m.rows()); 
+    try: f.close()
+    except OSError: pass
+    os.remove(f.name); m.say('space freed'); m.saved_later(); m.say('rows',m.rows()); m.kill(); m.start(); m.say('after restart',m.ready(a),'starts',m.starts('a')); m.end()
+if __name__=='__main__': globals()[sys.argv[1]]()

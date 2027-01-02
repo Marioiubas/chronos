@@ -3,7 +3,7 @@ title: "ADR-0078 — ComputeMesh's restart fault again, after its repair"
 type: adr
 status: accepted
 created: 2027-01-01
-updated: 2027-01-01
+updated: 2027-01-02
 tags: [chronos]
 ---
 
@@ -83,3 +83,14 @@ The result says what these schedules do on one host. It does not show that no st
 - Every older prediction of the family comes out byte for byte as before.
 - `s1` fails in the model when the repair is taken out, and on the released 1.3.0 in the harness.
 - `corpus-check` passes with the fixed side.
+
+## Done
+
+**2027-01-02** ([EXP-0122](../06-experiments/EXP-0122-computemesh-1.7.0-predictions.md), [EXP-0123](../06-experiments/EXP-0123-computemesh-1.7.0-campaign.md)). The repair holds: 309 of 310 runs could be judged, and each is as
+predicted. One stays inconclusive. `C1-1` has a fixed side in the corpus.
+
+An [AI review](../06-experiments/ai-review-computemesh-1.7.0.md) supports that and corrects three things said here:
+
+- **The clean-up of finished jobs is missing under "Not looked at".** After a failed stop it deletes the service, and no restart brings it back. That is for ComputeMesh to decide ([report](../06-experiments/computemesh-1.7.0-report.md)).
+- **"The harness must show that it can see the fault"** (point 5) is met in three of the nine scenarios by runs that count. In three more the fault was seen in runs that do not count, and in three it cannot be seen.
+- **"Told after one" wait of 5 s** is right for one stop. With two at once, the second waits for both.
