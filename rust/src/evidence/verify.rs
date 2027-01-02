@@ -255,7 +255,7 @@ pub fn verify(manifest: &Path, release: bool) -> Result<Verdict> {
         } else if let Some((_, schema)) = DIFFERENTIAL_KINDS.iter().find(|(k, _)| *k == kind) {
             problems.extend(differential_problems(&path, schema, content, &results));
         } else if kind == CAMPAIGN_REPORT_KIND {
-            problems.extend(campaign_problems(&path, content, &results));
+            problems.extend(campaign_problems(&path, content, (&identity, &results)));
         } else if kind == SCENARIO_FILE_KIND {
             // ADR-0049: a saved scenario must still read as one.
             let text = String::from_utf8_lossy(content);
@@ -457,24 +457,42 @@ fn json_problems(
 /// ADR-0052: a prediction reads back strictly; a differential report names its schema and agrees with the manifest
 /// on its discrepancies.
 /// ADR-0066 P6: a campaign's status must follow from its gaps and discrepancies, and be the manifest's.
-fn campaign_problems(path: &str, content: &[u8], results: &Json) -> Vec<String> {
+/// What a report repeats of its campaign file has to be there (ADR-0074): the manifest holds the file's text.
+fn campaign_problems(
+    path: &str,
+    content: &[u8],
+    (identity, results): (&Json, &Json),
+) -> Vec<String> {
     let report = std::str::from_utf8(content).ok().map(Json::parse);
     let Some(Ok(report)) = report else {
         return vec![format!("{path} is not JSON")];
     };
     let mut problems = Vec::new();
     let text = |key: &str| report.get(key).and_then(Json::as_str);
-    let listed = report.get("not_seen").and_then(Json::as_array).is_some();
-    let known = match text("schema") {
-        Some(campaign::REPORT) => report.get("not_seen").is_none(),
-        Some(campaign::REPORT_2) => listed,
+    let stated = identity.get("campaign_file").and_then(|f| f.get("text"));
+    let stated = stated
+        .and_then(Json::as_str)
+        .and_then(|t| Json::parse(t).ok());
+    let stated = stated.as_ref().and_then(|c| c.get("not_seen"));
+    let schema = match stated {
+        Some(_) => campaign::REPORT_2,
+        None => campaign::REPORT,
+    };
+    if text("schema") != Some(schema) {
+        problems.push(format!("{path} is not a {schema} report"));
+    }
+    // The report adds its numbers after the fields of each item.
+    let same = |a: &Json, b: &Json| match (a, b) {
+        (Json::Object(stated), Json::Object(told)) => {
+            told.len() == stated.len() + 3 && told.starts_with(stated)
+        }
         _ => false,
     };
-    if !known {
+    let list = |json: Option<&Json>| json.and_then(Json::as_array).unwrap_or(&[]).to_vec();
+    let (stated, told) = (list(stated), list(report.get("not_seen")));
+    if stated.len() != told.len() || !stated.iter().zip(&told).all(|(a, b)| same(a, b)) {
         problems.push(format!(
-            "{path} is neither a {} report nor a {} report with what was not seen",
-            campaign::REPORT,
-            campaign::REPORT_2
+            "{path} does not repeat what its campaign file says nobody can see"
         ));
     }
     if text("accepts") != Some(campaign::NOTHING) {

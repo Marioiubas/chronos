@@ -95,6 +95,25 @@ fn compare_writes_a_bundle_that_verifies_and_exits_1_on_a_discrepancy() {
     .problems;
     assert!(problems.is_empty(), "{problems:?}");
 
+    // ADR-0074: no verdict is about a measurement that is not there, so a line is.
+    let text = fs::read_to_string(&agree).unwrap();
+    let less = dir.join("less.json");
+    let there = "\"orphaned_runs\": 2, ";
+    assert!(text.contains(there));
+    fs::write(&less, text.replace(there, "")).unwrap();
+    let missing = |lines: &[String], what: &str| {
+        let mut lines = lines.iter().filter(|l| l.contains("no verdict says so"));
+        lines.any(|l| l.contains(what))
+    };
+    let done = compare(&prediction, &[s(&less)], &s(&dir.join("less")), &build).unwrap();
+    assert_eq!(done.status, 0);
+    assert!(missing(&ok.lines, "orphaned_runs in 1"), "{:?}", ok.lines);
+    assert!(
+        missing(&done.lines, "orphaned_runs in 2"),
+        "{:?}",
+        done.lines
+    );
+
     let bad = compare(
         &prediction,
         &[agree, discrepancy],

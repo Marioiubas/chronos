@@ -6,8 +6,8 @@ use super::files;
 use super::strict::Reader;
 use crate::differential::campaign::{status, NOTHING, REPORT, REPORT_2};
 use crate::differential::{
-    self, observed_class, unseen, Observation, ObservedRun, PredictedProperty, Prediction, Unseen,
-    Verdict,
+    self, can_be_unseen, observed_class, unseen, Observation, ObservedRun, PredictedProperty,
+    Prediction, Unseen, Verdict,
 };
 use crate::digest::sha256;
 use crate::error::{Error, Result};
@@ -26,8 +26,8 @@ pub const SCHEMA_2: &str = "chronos-campaign/2";
 /// Version 2 and `not_seen`: what the harness cannot see, said in advance. Anything else that is not seen is a gap.
 pub const SCHEMA_3: &str = "chronos-campaign/3";
 const NOT_SEEN: &str = "not_seen";
-/// In `not_seen`: every scenario whose prediction has it.
-const ALL_SCENARIOS: &str = "all";
+/// In `not_seen`: every platform, or every scenario whose prediction has it.
+const ALL: &str = "all";
 /// The only value of `pins`: they say what was tested, not what may be released.
 const RESEARCH: &str = "research";
 const BEFORE: &str = "before any run";
@@ -76,14 +76,21 @@ struct Planned {
     prediction: Prediction,
 }
 
-/// An item of `not_seen`: a check, a measurement or `exit-code` that the harness cannot see in these scenarios.
+/// An item of `not_seen`: a check, a measurement or `exit-code` that the harness cannot see there.
 struct Excused {
     what: String,
     /// By their place in the campaign.
+    platforms: BTreeSet<usize>,
     scenarios: BTreeSet<usize>,
     /// As the report repeats it.
     json: Json,
     why: String,
+}
+
+impl Excused {
+    fn covers(&self, platform: usize, scenario: usize) -> bool {
+        self.platforms.contains(&platform) && self.scenarios.contains(&scenario)
+    }
 }
 
 struct Campaign {
@@ -212,65 +219,85 @@ fn planned(r: &mut Reader, json: &Json, place: &str) -> Result<Planned> {
     })
 }
 
-/// Whether the prediction has something that `not_seen` can name. An outcome and a fault are not among them.
-fn has(p: &Prediction, what: &str) -> bool {
-    p.properties.iter().any(|q| q.id == what)
-        || p.measurements.iter().any(|(name, _, _)| name == what)
-        || what == differential::EXIT_CODE
+/// The places of what `key` names in an item of `not_seen`: `"all"` for each that `fits`, or a list of names.
+fn places(
+    r: &Reader,
+    item: &Json,
+    (place, key): (&str, &str),
+    names: &[&str],
+    fits: impl Fn(usize) -> Result<bool>,
+) -> Result<BTreeSet<usize>> {
+    let mut found = BTreeSet::new();
+    match item.get(key) {
+        Some(Json::Str(text)) if text == ALL => {
+            for n in 0..names.len() {
+                if fits(n)? {
+                    found.insert(n);
+                }
+            }
+        }
+        Some(Json::Array(items)) => {
+            for name in items {
+                let known = name.as_str();
+                let known = known.and_then(|name| names.iter().position(|n| *n == name));
+                let Some(n) = known else {
+                    return r.refuse(format!("{key} in {place} has a name the campaign has not"));
+                };
+                if !fits(n)? {
+                    return r.refuse(format!("{place}: no run of {} can have it", names[n]));
+                }
+                if !found.insert(n) {
+                    return r.refuse(format!("{} is given twice in {place}", names[n]));
+                }
+            }
+        }
+        _ => {
+            return r.refuse(format!(
+                "{key} in {place} is neither {ALL:?} nor a list of names"
+            ))
+        }
+    }
+    if found.is_empty() {
+        return r.refuse(format!("{place} fits nothing in {key}"));
+    }
+    Ok(found)
 }
 
-fn excused(r: &mut Reader, json: &Json, planned: &[Planned]) -> Result<Vec<Excused>> {
+fn excused(
+    r: &mut Reader,
+    json: &Json,
+    platforms: &[Platform],
+    planned: &[Planned],
+) -> Result<Vec<Excused>> {
     let Some(items) = json.get(NOT_SEEN).and_then(Json::as_array) else {
         return r.refuse(format!("{NOT_SEEN} is not a list"));
     };
+    let platforms: Vec<&str> = platforms.iter().map(|p| p.name.as_str()).collect();
+    let names: Vec<&str> = planned.iter().map(|s| s.name.as_str()).collect();
     let mut all: Vec<Excused> = Vec::new();
     for (i, item) in items.iter().enumerate() {
         let place = format!("{NOT_SEEN}[{i}]");
-        r.object(item, &place, &["what", "scenarios", "why"])?;
+        r.object(item, &place, &["what", "platforms", "scenarios", "why"])?;
         let what = r.known(item, &place, "what")?;
         let why = r.known(item, &place, "why")?;
-        let predicted = |s: &usize| has(&planned[*s].prediction, &what);
-        let scenarios: BTreeSet<usize> = match item.get("scenarios") {
-            Some(Json::Str(text)) if text == ALL_SCENARIOS => {
-                (0..planned.len()).filter(predicted).collect()
-            }
-            Some(Json::Array(names)) => {
-                let mut places = BTreeSet::new();
-                for name in names {
-                    let found = name
-                        .as_str()
-                        .and_then(|n| planned.iter().position(|s| s.name == n));
-                    let Some(s) = found else {
-                        return r.refuse(format!("{place} names a scenario the campaign has not"));
-                    };
-                    if !predicted(&s) || !places.insert(s) {
-                        return r.refuse(format!(
-                            "{place}: {} is given twice or its prediction has no {what}",
-                            planned[s].name
-                        ));
-                    }
-                }
-                places
-            }
-            _ => {
-                return r.refuse(format!(
-                    "scenarios in {place} is neither {ALL_SCENARIOS:?} nor a list of names"
-                ))
-            }
-        };
-        if scenarios.is_empty() {
-            return r.refuse(format!("{place}: no prediction has a {what}"));
-        }
-        let twice = |e: &Excused| e.what == what && !e.scenarios.is_disjoint(&scenarios);
-        if all.iter().any(twice) {
-            return r.refuse(format!("{what} is given twice in {NOT_SEEN}"));
-        }
-        all.push(Excused {
-            what,
-            scenarios,
+        let new = Excused {
+            platforms: places(r, item, (&place, "platforms"), &platforms, |_| Ok(true))?,
+            scenarios: places(r, item, (&place, "scenarios"), &names, |s| {
+                can_be_unseen(&planned[s].prediction, &what)
+            })?,
             json: item.clone(),
+            what,
             why,
-        });
+        };
+        let twice = |e: &Excused| {
+            e.what == new.what
+                && !e.platforms.is_disjoint(&new.platforms)
+                && !e.scenarios.is_disjoint(&new.scenarios)
+        };
+        if all.iter().any(twice) {
+            return r.refuse(format!("{} is given twice in {NOT_SEEN}", new.what));
+        }
+        all.push(new);
     }
     Ok(all)
 }
@@ -382,7 +409,7 @@ fn parse(file: &Path) -> Result<Campaign> {
     }
 
     let not_seen = match version {
-        3 => excused(r, &json, &scenarios)?,
+        3 => excused(r, &json, &platforms, &scenarios)?,
         _ => Vec::new(),
     };
 
@@ -496,52 +523,69 @@ fn noted(json: &Json) -> Noted {
 
 type Refusal = (&'static str, String);
 
-/// The checks that every run of the model judged and this run does not, if `silent` holds of what the run says of them.
-fn always_judged<'a>(
-    p: &'a Prediction,
-    run: &ObservedRun,
-    silent: impl Fn(Option<&str>) -> bool,
-) -> Vec<&'a str> {
-    let always = |q: &&PredictedProperty| q.not_exercised == 0 && q.pass + q.fail > 0;
-    let lacks = |q: &&PredictedProperty| {
-        let status = run.properties.iter().find(|(id, _)| *id == q.id);
-        silent(status.map(|(_, s)| s.as_str()))
+/// What a check says in this run, if it says anything.
+fn status_of<'a>(run: &'a ObservedRun, id: &str) -> Option<&'a str> {
+    let found = run.properties.iter().find(|(p, _)| p == id);
+    found.map(|(_, status)| status.as_str())
+}
+
+/// The checks that the model judged, in every run or only in some, and that had nothing to judge in this one.
+fn idle<'a>(p: &'a Prediction, run: &ObservedRun, always: bool) -> Vec<&'a str> {
+    let judged = |q: &&PredictedProperty| {
+        q.pass + q.fail > 0
+            && (q.not_exercised == 0) == always
+            && status_of(run, &q.id) == Some("not_exercised")
     };
-    let checks = p.properties.iter().filter(always).filter(lacks);
+    let checks = p.properties.iter().filter(judged);
     checks.map(|q| q.id.as_str()).collect()
 }
 
-/// What the model always shows in this scenario and this run does not (from version 2 of the format on). A check that has
-/// gone silent agrees with everything, so a harness that lost it would look as good as one that has it. In version 3 also
-/// what was not seen, unless the campaign file says that it cannot be.
-fn silent(c: &Campaign, s: usize, o: &Observation, not_seen: &[Unseen]) -> Option<String> {
-    let (planned, seen) = (&c.scenarios[s], &o.runs[0]);
-    let mut missing = always_judged(&planned.prediction, seen, |status| match status {
-        Some(status) => status == "not_exercised",
-        None => c.version == 2,
-    });
-    if c.version == 3 {
-        let excused = |u: &&Unseen| {
-            let same = |e: &&Excused| e.what == u.what && e.scenarios.contains(&s);
-            c.not_seen.iter().any(|e| same(&e))
-        };
-        let wanted = not_seen.iter().filter(|u| u.what != differential::OUTCOME);
-        missing.extend(wanted.filter(|u| !excused(u)).map(|u| u.what.as_str()));
-    }
-    if seen.outcome.is_none() && !planned.prediction.outcomes.is_empty() {
+/// The outcome and the faults, which no campaign file can excuse, if this run lacks them.
+fn not_even(planned: &Planned, o: &Observation) -> Vec<&'static str> {
+    let mut missing = Vec::new();
+    if o.runs[0].outcome.is_none() && !planned.prediction.outcomes.is_empty() {
         missing.push("an outcome");
     }
     if planned.has_faults && o.injected.is_empty() {
         missing.push("a fault that was injected");
     }
-    let told = || {
-        let what = match c.version {
-            2 => "the model always has these here, and the run does not",
-            _ => "the prediction has these, and the run does not show them",
+    missing
+}
+
+/// Why a run leaves a gap although it is compared (from version 2 of the format on). A check that has gone silent agrees
+/// with everything, so a harness that lost it would look as good as one that has it. In version 2 that is what the model
+/// always shows and this run does not. In version 3 it is also everything else that was not seen, unless the campaign
+/// file says that it cannot be.
+fn silent(
+    c: &Campaign,
+    (p, s): (usize, usize),
+    o: &Observation,
+    not_seen: &[Unseen],
+) -> Option<String> {
+    let (planned, seen) = (&c.scenarios[s], &o.runs[0]);
+    let prediction = &planned.prediction;
+    let mut missing: Vec<&str> = Vec::new();
+    let what = if c.version == 3 {
+        missing.extend(idle(prediction, seen, true));
+        let excused = |u: &&Unseen| {
+            let mut items = c.not_seen.iter();
+            items.any(|e| e.what == u.what && e.covers(p, s))
         };
-        format!("{what}: {}", missing.join(", "))
+        let wanted = not_seen.iter().filter(|u| !excused(u));
+        missing.extend(wanted.map(|u| u.what.as_str()));
+        "the prediction has these, and the run does not show them"
+    } else {
+        let lacks = |q: &&PredictedProperty| {
+            q.not_exercised == 0
+                && q.pass + q.fail > 0
+                && [None, Some("not_exercised")].contains(&status_of(seen, &q.id))
+        };
+        let checks = prediction.properties.iter().filter(lacks);
+        missing.extend(checks.map(|q| q.id.as_str()));
+        "the model always has these here, and the run does not"
     };
-    (!missing.is_empty()).then(told)
+    missing.extend(not_even(planned, o));
+    (!missing.is_empty()).then(|| format!("{what}: {}", missing.join(", ")))
 }
 
 /// A run that counts.
@@ -550,20 +594,28 @@ struct Judged {
     /// Why it leaves a gap all the same.
     silent: Option<String>,
     not_seen: Vec<Unseen>,
-    /// The checks that the model always judged, and that had nothing to judge here.
-    idle: Vec<String>,
+    told: Told,
+}
+
+/// What a run lacks that leaves no gap, or not in every version.
+#[derive(Default)]
+struct Told {
+    /// What version 2 would count: checks that the model always judged and that had nothing to judge, the outcome, the
+    /// faults.
+    always: Vec<String>,
+    /// Checks that only some runs of the model judged, and that had nothing to judge. That can be right.
+    sometimes: Vec<String>,
 }
 
 /// The verdicts of one run and what it does not show, or why it cannot count.
 fn judge(
     c: &Campaign,
-    platform: &Platform,
-    s: usize,
+    (p, s): (usize, usize),
     run: u64,
     text: &str,
     names: &mut BTreeSet<String>,
 ) -> std::result::Result<Judged, Refusal> {
-    let planned = &c.scenarios[s];
+    let (platform, planned) = (&c.platforms[p], &c.scenarios[s]);
     let refused = |why: String| Err(("refused", why));
     let parsed = Observation::parse(text).and_then(|o| Ok((o, Json::parse(text)?)));
     let (o, json) = match parsed {
@@ -608,18 +660,27 @@ fn judge(
     if nothing {
         return Err(("inconclusive", "it holds no result".into()));
     }
-    let not_seen = unseen(&planned.prediction, seen);
-    let idle = always_judged(&planned.prediction, seen, |s| s == Some("not_exercised"));
-    let idle = idle.into_iter().map(String::from).collect();
+    let prediction = &planned.prediction;
+    let not_seen = match unseen(prediction, seen) {
+        Ok(not_seen) => not_seen,
+        Err(e) => return refused(e.to_string()),
+    };
+    let texts = |all: Vec<&str>| all.into_iter().map(String::from).collect::<Vec<_>>();
+    let mut always = idle(prediction, seen, true);
+    always.extend(not_even(planned, &o));
+    let told = Told {
+        always: texts(always),
+        sometimes: texts(idle(prediction, seen, false)),
+    };
     let silent = (c.version > 1)
-        .then(|| silent(c, s, &o, &not_seen))
+        .then(|| silent(c, (p, s), &o, &not_seen))
         .flatten();
-    match differential::compare(&planned.prediction, &[o]) {
+    match differential::compare(prediction, &[o]) {
         Ok(compared) => Ok(Judged {
             verdicts: compared.verdicts,
             silent,
             not_seen,
-            idle,
+            told,
         }),
         Err(e) => refused(e.to_string()),
     }
@@ -634,7 +695,7 @@ struct Compared {
     runs: BTreeMap<(usize, usize), u64>,
     /// What those runs do not show, by platform and scenario.
     not_seen: Vec<(usize, usize, Unseen)>,
-    idle: Vec<String>,
+    told: Told,
     /// Each file that was stated and found, with its SHA-256.
     inputs: Vec<(String, String)>,
     /// Files beside the platforms' directories that are no runs.
@@ -685,7 +746,7 @@ fn compare_all(c: &Campaign, observations: &Path) -> Result<Compared> {
                     gap("refused", format!("it is a copy of {other}"));
                     continue;
                 }
-                match judge(c, platform, s, run, &text, &mut names) {
+                match judge(c, (p, s), run, &text, &mut names) {
                     Err((kind, why)) => gap(kind, why),
                     Ok(judged) => {
                         // The run is compared all the same, so that this hides no discrepancy.
@@ -697,7 +758,8 @@ fn compare_all(c: &Campaign, observations: &Path) -> Result<Compared> {
                         all.verdicts.extend(verdicts);
                         let not_seen = judged.not_seen.into_iter().map(|u| (p, s, u));
                         all.not_seen.extend(not_seen);
-                        all.idle.extend(judged.idle);
+                        all.told.always.extend(judged.told.always);
+                        all.told.sometimes.extend(judged.told.sometimes);
                     }
                 }
             }
@@ -800,14 +862,25 @@ fn unseen_in(runs: usize, failures: usize) -> String {
     }
 }
 
-/// What a campaign of version 1 or 2 passes over, one line for its checks and one for its measurements; in version 1 also
-/// the checks that had nothing to judge. It leaves no gap there, so that recorded results stay the same.
+/// Each name with the number of times it is there: `a in 3 runs; b in 1 runs`.
+fn each_in_runs(names: &[String]) -> String {
+    let mut found: BTreeMap<&str, usize> = BTreeMap::new();
+    for name in names {
+        *found.entry(name).or_default() += 1;
+    }
+    let each = found.iter().map(|(name, n)| format!("{name} in {n} runs"));
+    each.collect::<Vec<_>>().join("; ")
+}
+
+/// What leaves no gap and would otherwise pass in silence. In versions 1 and 2 that is everything that was not seen, and
+/// in version 1 also what version 2 counts: their recorded results stay the same. In every version it is a check that had
+/// nothing to judge and that only some runs of the model judged, because that can be right.
 fn passed_over(c: &Campaign, all: &Compared) -> Vec<String> {
     let mut lines = Vec::new();
     for measurement in [false, true] {
         let mut found: BTreeMap<&str, (usize, usize)> = BTreeMap::new();
         let these = all.not_seen.iter().map(|(_, _, u)| u);
-        for u in these.filter(|u| u.measurement == measurement) {
+        for u in these.filter(|u| c.version < 3 && u.measurement == measurement) {
             let count = found.entry(&u.what).or_default();
             count.0 += 1;
             count.1 += usize::from(u.failure);
@@ -820,7 +893,7 @@ fn passed_over(c: &Campaign, all: &Compared) -> Vec<String> {
             .map(|(what, (runs, failures))| format!("{what} in {}", unseen_in(*runs, *failures)))
             .collect();
         lines.push(format!(
-            "# predicted and not seen, which is no gap in version {}: {} {}: {}",
+            "# in the prediction and not seen, which is no gap in version {}: {} {}: {}",
             c.version,
             found.len(),
             if measurement {
@@ -831,17 +904,16 @@ fn passed_over(c: &Campaign, all: &Compared) -> Vec<String> {
             each.join("; ")
         ));
     }
-    if c.version == 1 && !all.idle.is_empty() {
-        let mut found: BTreeMap<&str, usize> = BTreeMap::new();
-        for check in &all.idle {
-            *found.entry(check).or_default() += 1;
-        }
-        let each = found
-            .iter()
-            .map(|(what, n)| format!("{what} in {}", unseen_in(*n, 0)));
+    if c.version == 1 && !all.told.always.is_empty() {
         lines.push(format!(
-            "# always judged by the model, and here without anything to judge, which is no gap in version 1: {}",
-            each.collect::<Vec<_>>().join("; ")
+            "# the model always had these and the run had not, which is no gap in version 1: {}",
+            each_in_runs(&all.told.always)
+        ));
+    }
+    if !all.told.sometimes.is_empty() {
+        lines.push(format!(
+            "# nothing to judge here, as in some runs of the model but not in all: {}",
+            each_in_runs(&all.told.sometimes)
         ));
     }
     lines
@@ -851,14 +923,11 @@ fn passed_over(c: &Campaign, all: &Compared) -> Vec<String> {
 fn excuses(c: &Campaign, all: &Compared) -> Vec<(String, Json)> {
     let one = |e: &Excused| {
         let these = all.not_seen.iter();
-        let these = these.filter(|(_, s, u)| u.what == e.what && e.scenarios.contains(s));
+        let these = these.filter(|(p, s, u)| u.what == e.what && e.covers(*p, *s));
         let (runs, failures) = these.fold((0, 0), |(runs, failures), (_, _, u)| {
             (runs + 1, failures + usize::from(u.failure))
         });
-        let compared = all
-            .runs
-            .iter()
-            .filter(|((_, s), _)| e.scenarios.contains(s));
+        let compared = all.runs.iter().filter(|((p, s), _)| e.covers(*p, *s));
         let compared: u64 = compared.map(|(_, n)| n).sum();
         let line = format!(
             "# not seen, as the campaign file says: {} in {} ({compared} compared): {}",
@@ -981,11 +1050,8 @@ pub fn campaign(
     }
     lines.extend(notable.iter().map(|(line, _)| line.clone()));
     let excuses = excuses(&c, &all);
-    if c.version == 3 {
-        lines.extend(excuses.iter().map(|(line, _)| line.clone()));
-    } else {
-        lines.extend(passed_over(&c, &all));
-    }
+    lines.extend(excuses.iter().map(|(line, _)| line.clone()));
+    lines.extend(passed_over(&c, &all));
     let gap = |g: &Gap| format!("{} {}: {}", g.kind, g.file, g.why);
     lines.extend(all.gaps.iter().map(gap));
 

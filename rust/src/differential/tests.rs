@@ -661,3 +661,94 @@ fn a_revision_is_a_whole_object_name_of_either_kind() {
         }
     }
 }
+
+fn names(prediction: &Prediction, o: &Observation) -> Vec<String> {
+    let all = unseen(prediction, &o.runs[0]).unwrap();
+    all.into_iter().map(|u| u.what).collect()
+}
+
+/// ADR-0074: an exit code is missing if the run's own outcome says that the job ended, and only then.
+#[test]
+fn an_exit_code_is_missed_where_the_job_ended() {
+    let p = prediction("worker-kill", 20);
+    let run = |outcome: &str, codes: &[(u64, Option<i64>)]| {
+        let mut o = Observation::parse(&v2()).unwrap();
+        o.runs[0].outcome = Some(outcome.into());
+        o.runs[0].exit_codes = codes.to_vec();
+        names(&p, &o).contains(&EXIT_CODE.to_string())
+    };
+    assert!(!run("1:S", &[(1, Some(0))]));
+    assert!(run("1:S", &[(1, None)]));
+    assert!(run("1:S", &[]));
+    assert!(run("1:S 2:C", &[(1, Some(0))]));
+    assert!(!run("1:S 2:C", &[(1, Some(0)), (2, Some(2))]));
+    // A job that still runs has no exit code.
+    assert!(!run("1:R", &[(1, None)]));
+    assert!(!run("1:R", &[]));
+    assert!(can_be_unseen(&p, EXIT_CODE).unwrap());
+    let mut running = p.clone();
+    running.outcomes = vec![("1:R".into(), 20)];
+    running.properties.push(PredictedProperty {
+        id: EXIT_CODE.into(),
+        ..p.properties[0].clone()
+    });
+    assert!(!can_be_unseen(&running, EXIT_CODE).unwrap());
+
+    // The older versions show it as a check or a measurement of their own.
+    let mut o = Observation::parse(&v2()).unwrap();
+    o.runs[0].outcome = Some("1:S".into());
+    o.runs[0].exit_codes.clear();
+    let mut as_check = o.clone();
+    as_check.runs[0]
+        .properties
+        .push((EXIT_CODE.into(), "pass".into()));
+    assert!(!names(&p, &as_check).contains(&EXIT_CODE.to_string()));
+    o.runs[0].measurements.push((WAIT_EXIT_CODE.into(), 0));
+    assert!(!names(&p, &o).contains(&EXIT_CODE.to_string()));
+}
+
+/// ADR-0074: every check and every measurement that the prediction names.
+#[test]
+fn what_a_run_does_not_show_is_named() {
+    let mut p = prediction("worker-kill", 20);
+    let mut o = Observation::parse(&v2()).unwrap();
+    let run = &mut o.runs[0];
+    run.outcome = Some("1:R".into());
+    run.properties = p
+        .properties
+        .iter()
+        .map(|q| (q.id.clone(), "not_exercised".into()))
+        .collect();
+    run.measurements = p.measurements.iter().map(|m| (m.0.clone(), 0)).collect();
+    p.measurements.push(("overlap_ticks".into(), 0, 9));
+    p.measurements.push((WAIT_EXIT_CODE.into(), 0, 0));
+    assert_eq!(names(&p, &o), [""; 0]);
+
+    // The model failed the first in one run of 20, and never judged the second.
+    let counts = [(10, 1, 9), (0, 0, 20)];
+    for (q, (pass, fail, not_exercised)) in p.properties.iter_mut().zip(counts) {
+        (q.pass, q.fail, q.not_exercised) = (pass, fail, not_exercised);
+    }
+    let run = &mut o.runs[0];
+    run.properties[0].1 = "not_observable".into();
+    let second = run.properties.remove(1).0;
+    let third = run.measurements.remove(0).0;
+    let found = unseen(&p, run).unwrap();
+    let found: Vec<(&str, bool, bool)> = found
+        .iter()
+        .map(|u| (u.what.as_str(), u.measurement, u.failure))
+        .collect();
+    let first = p.properties[0].id.as_str();
+    let wanted = [
+        (first, false, true),
+        (second.as_str(), false, false),
+        (third.as_str(), true, false),
+    ];
+    assert_eq!(found, wanted);
+    for what in [first, &second, &third] {
+        assert!(can_be_unseen(&p, what).unwrap(), "{what}");
+    }
+    for what in ["overlap_ticks", WAIT_EXIT_CODE, OUTCOME, "no-such-check"] {
+        assert!(!can_be_unseen(&p, what).unwrap(), "{what}");
+    }
+}

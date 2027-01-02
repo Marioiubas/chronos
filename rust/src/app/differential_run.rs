@@ -407,7 +407,7 @@ pub fn compare(
     ));
     let mut missing: Vec<(String, usize)> = Vec::new();
     for run in plain.iter().flat_map(|o| &o.runs) {
-        for u in differential::unseen(&prediction, run) {
+        for u in differential::unseen(&prediction, run)? {
             match missing.iter_mut().find(|(what, _)| *what == u.what) {
                 Some((_, runs)) => *runs += 1,
                 None if u.measurement => missing.push((u.what, 1)),

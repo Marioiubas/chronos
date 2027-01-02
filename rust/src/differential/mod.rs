@@ -1121,7 +1121,7 @@ pub fn property_verdict(predicted: &PredictedProperty, observed: &str) -> &'stat
     }
 }
 
-/// Something the prediction has and a run does not show (ADR-0074). No verdict of [`compare`] is about a measurement
+/// Something the prediction names and a run does not show (ADR-0074). No verdict of [`compare`] is about a measurement
 /// that is missing, and `not_observable` says the same of a check that was lost as of one that can never be seen.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Unseen {
@@ -1131,22 +1131,45 @@ pub struct Unseen {
     pub failure: bool,
 }
 
-/// What nobody saw in this run. A check that no run of the model judged is left out: there was nothing to see.
-pub fn unseen(prediction: &Prediction, run: &ObservedRun) -> Vec<Unseen> {
-    let mut all = Vec::new();
-    if run.outcome.is_none() && !prediction.outcomes.is_empty() {
-        all.push(Unseen {
-            what: OUTCOME.to_string(),
-            measurement: false,
-            failure: false,
-        });
+/// A measurement that a run can be asked for. No observation may hold one in ticks, and the code of `wait` is asked for
+/// as [`EXIT_CODE`].
+fn is_asked(measurement: &str) -> bool {
+    !measurement.ends_with("_ticks") && measurement != WAIT_EXIT_CODE
+}
+
+/// The jobs for which this outcome has an exit code.
+fn with_exit_code(system: &dyn Target, outcome: &str) -> Vec<u64> {
+    let Some(code) = system.exit_code_of() else {
+        return Vec::new();
+    };
+    let jobs = outcome.split(' ').filter_map(|part| part.split_once(':'));
+    let ended = jobs.filter(|(_, letters)| code(letters).is_some());
+    ended.filter_map(|(job, _)| job.parse().ok()).collect()
+}
+
+/// Whether [`unseen`] can name this for some run.
+pub fn can_be_unseen(prediction: &Prediction, what: &str) -> Result<bool> {
+    let system = predicted_system(prediction, target::ALL)?;
+    if what == EXIT_CODE {
+        let coded = |(o, _): &(String, u64)| !with_exit_code(system, o).is_empty();
+        return Ok(prediction.outcomes.iter().any(coded));
     }
-    for p in &prediction.properties {
-        if p.pass + p.fail == 0 || p.id == EXIT_CODE && !run.exit_codes.is_empty() {
-            continue;
-        }
-        let status = run.properties.iter().find(|(id, _)| id == &p.id);
-        if status.is_none_or(|(_, s)| s == "not_observable") {
+    let mut measurements = prediction.measurements.iter();
+    Ok(prediction.property(what).is_some()
+        || measurements.any(|(name, _, _)| name == what && is_asked(name)))
+}
+
+/// What nobody saw in this run, without its outcome. A check that no run of the model judged is there too: a real run
+/// could fail it. An exit code is missing if the run's own outcome says that the job ended.
+pub fn unseen(prediction: &Prediction, run: &ObservedRun) -> Result<Vec<Unseen>> {
+    let system = predicted_system(prediction, target::ALL)?;
+    let status = |id: &str| {
+        let found = run.properties.iter().find(|(p, _)| p == id);
+        found.map(|(_, s)| s.as_str()).unwrap_or("not_observable")
+    };
+    let mut all = Vec::new();
+    for p in prediction.properties.iter().filter(|p| p.id != EXIT_CODE) {
+        if status(&p.id) == "not_observable" {
             all.push(Unseen {
                 what: p.id.clone(),
                 measurement: false,
@@ -1154,7 +1177,12 @@ pub fn unseen(prediction: &Prediction, run: &ObservedRun) -> Vec<Unseen> {
             });
         }
     }
-    if run.exit_codes.iter().any(|(_, code)| code.is_none()) {
+    let code_is_shown = |job: &u64| run.exit_codes.iter().any(|(j, c)| j == job && c.is_some());
+    let ended = with_exit_code(system, run.outcome.as_deref().unwrap_or(""));
+    let in_another_way = run.exit_codes.is_empty()
+        && (status(EXIT_CODE) != "not_observable"
+            || run.measurements.iter().any(|(m, _)| m == WAIT_EXIT_CODE));
+    if !in_another_way && !ended.iter().all(code_is_shown) {
         all.push(Unseen {
             what: EXIT_CODE.to_string(),
             measurement: false,
@@ -1162,7 +1190,7 @@ pub fn unseen(prediction: &Prediction, run: &ObservedRun) -> Vec<Unseen> {
         });
     }
     for (name, _, _) in &prediction.measurements {
-        if !run.measurements.iter().any(|(n, _)| n == name) {
+        if is_asked(name) && !run.measurements.iter().any(|(n, _)| n == name) {
             all.push(Unseen {
                 what: name.clone(),
                 measurement: true,
@@ -1170,7 +1198,7 @@ pub fn unseen(prediction: &Prediction, run: &ObservedRun) -> Vec<Unseen> {
             });
         }
     }
-    all
+    Ok(all)
 }
 
 /// The comparison of one prediction with one or more observations.

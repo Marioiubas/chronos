@@ -842,7 +842,7 @@ fn version_2_takes_a_commit_of_64_digits_and_version_1_does_not() {
 }
 
 /// What ComputeMesh's harness cannot see in the two scenarios of [`small`].
-const CHECKS: [&str; 10] = [
+const CHECKS: [&str; 14] = [
     "i1-one-holder",
     "i2-capacity",
     "i3-fenced-results",
@@ -850,13 +850,15 @@ const CHECKS: [&str; 10] = [
     "i5-one-outcome",
     "i6-bounded-counters",
     "i8-acks-follow-commits",
+    "i9-durable-outcomes-survive",
     "i10-fenced-publication",
+    "i11-no-late-candidates",
     "s4-fenced-reports",
     "h1-durable-on-disk",
+    "h2-published-matches-record",
+    "exit-code",
 ];
-const MEASUREMENTS: [&str; 7] = [
-    "longest_overlap_ticks",
-    "overlap_ticks",
+const MEASUREMENTS: [&str; 5] = [
     "replica_exits",
     "replica_losses",
     "replica_restarts",
@@ -864,8 +866,14 @@ const MEASUREMENTS: [&str; 7] = [
     "results_lost_to_restarts",
 ];
 
+fn item_on(what: &str, platforms: &str, scenarios: &str) -> String {
+    format!(
+        r#"{{"what": "{what}", "platforms": {platforms}, "scenarios": {scenarios}, "why": "it is not logged"}}"#
+    )
+}
+
 fn item(what: &str, scenarios: &str) -> String {
-    format!(r#"{{"what": "{what}", "scenarios": {scenarios}, "why": "it is not logged"}}"#)
+    item_on(what, "\"all\"", scenarios)
 }
 
 fn known_items() -> Vec<String> {
@@ -909,7 +917,7 @@ fn version_3_tells_what_nobody_saw() {
     let done = told();
     assert_eq!(done.status, 0, "{:#?}", done.lines);
     assert!(last(&done).starts_with("agrees: 8 of 8 runs compared, 0 gaps, 0 disc"));
-    let line = "# not seen, as the campaign file says: overlap_ticks in 8 runs (8 compared): it is not logged";
+    let line = "# not seen, as the campaign file says: replica_exits in 8 runs (8 compared): it is not logged";
     assert!(done.lines.iter().any(|l| l == line), "{:#?}", done.lines);
     let made = report(&out);
     let text = |key: &str| made.get(key).and_then(Json::as_str);
@@ -925,6 +933,26 @@ fn version_3_tells_what_nobody_saw() {
     }
     let manifest = out.join(format!("{NAME}-campaign-evidence.json"));
     assert_eq!(verify(&manifest, false).unwrap().problems, [""; 0]);
+    // Somebody who also corrects the digests is still told that the report does not fit the campaign file.
+    let file_of = out.join(format!("{NAME}-campaign.json"));
+    let as_made = fs::read_to_string(&file_of).unwrap();
+    for (from, to, why) in [
+        (
+            "it is not logged",
+            "it was seen",
+            "does not repeat what its campaign file says nobody can see",
+        ),
+        (
+            "chronos-campaign-report/2",
+            "chronos-campaign-report/1",
+            "is not a chronos-campaign-report/2 report",
+        ),
+    ] {
+        edit(&file_of, from, to);
+        let problems = verify(&manifest, false).unwrap().problems;
+        assert!(problems.iter().any(|p| p.contains(why)), "{problems:?}");
+        fs::write(&file_of, &as_made).unwrap();
+    }
     // A report that no longer says what was not seen is not one of version 2.
     edit(
         &out.join(format!("{NAME}-campaign.json")),
@@ -932,7 +960,7 @@ fn version_3_tells_what_nobody_saw() {
         "\"seen\"",
     );
     let problems = verify(&manifest, false).unwrap().problems;
-    let why = "with what was not seen";
+    let why = "does not repeat what its campaign file says nobody can see";
     assert!(problems.iter().any(|p| p.contains(why)), "{problems:?}");
 }
 
@@ -972,6 +1000,19 @@ fn version_3_notices_one_thing_lost_in_one_run() {
         assert!(last(&done).starts_with("incomplete: 8 of 8 runs compared, 1 gaps, 0 disc"));
     }
 
+    let i = real.find("\"injected\"").unwrap();
+    let injected = &real[i..i + real[i..].find(']').unwrap()];
+    for (what, from, to) in [
+        ("an outcome", r#""outcome": "1:C""#, r#""outcome": null"#),
+        ("a fault that was injected", injected, r#""injected": ["#),
+    ] {
+        let gap = &format!("the run does not show them: {what}");
+        let done = told(from, to);
+        let lines = &done.lines;
+        assert!(lines.iter().any(|l| l.ends_with(gap)), "{what}: {lines:#?}");
+        assert!(last(&done).contains(" 1 gaps, "), "{}", last(&done));
+    }
+
     // Said in advance, the same loss is no gap, but the line names the failure that nobody saw. A check that says it
     // had nothing to judge is never excused.
     let only_there = item("s1-replicas-stay-up", r#"["service-stop-not-saved"]"#);
@@ -996,50 +1037,137 @@ fn version_3_notices_one_thing_lost_in_one_run() {
     assert!(last(&told("pass")).contains("0 gaps, 1 discrepancies"));
 }
 
+/// An excuse holds where it says, and is counted there. The two scenarios on two platforms have two runs each.
+#[test]
+fn version_3_excuses_only_where_it_says() {
+    let check = r#""s6-cancel-stops-service": "pass""#;
+    let lost = r#""s6-cancel-stops-service": "not_observable""#;
+    for (i, (platforms, scenarios, gaps, compared)) in [
+        ("\"all\"", "\"all\"", 0, 8),
+        (r#"["macos-arm64"]"#, "\"all\"", 1, 4),
+        ("\"all\"", r#"["service-stop"]"#, 1, 4),
+        (r#"["linux-x86_64"]"#, r#"["service-stop-not-saved"]"#, 0, 2),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let excuse = item_on("s6-cancel-stops-service", platforms, scenarios);
+        let items: Vec<String> = known_items().into_iter().chain([excuse]).collect();
+        let (dir, file) = version_3(&format!("not-seen-where-{i}"), &items);
+        let changed = "runs/linux/observations/service-stop-not-saved/run-2.json";
+        edit(&dir.file(changed), check, lost);
+        let done = run(&file, &dir.file("runs"), &dir.file("out")).unwrap();
+        let wanted = format!("8 of 8 runs compared, {gaps} gaps, 0 disc");
+        assert!(last(&done).contains(&wanted), "{i}: {}", last(&done));
+        let line = format!(
+            "s6-cancel-stops-service in {} runs ({compared} compared)",
+            1 - gaps
+        );
+        assert!(done.lines.iter().any(|l| l.contains(&line)), "{i}: {line}");
+    }
+}
+
+/// A check that only some runs of the model judged may have nothing to judge in a real run. It is told all the same.
+#[test]
+fn what_only_some_runs_of_the_model_judge_is_told() {
+    let (dir, file) = version_3("sometimes", &known_items());
+    let text = fs::read_to_string(&file).unwrap();
+    let from = Json::parse(&text).unwrap();
+    let scenarios = from.get("scenarios").and_then(Json::as_array).unwrap();
+    let wanted = |s: &&Json| s.get("name").and_then(Json::as_str) == Some("service-stop");
+    let pinned = scenarios.iter().find(wanted).unwrap().get("prediction");
+    let of = |key: &str| {
+        let value = pinned.and_then(|p| p.get(key)).and_then(Json::as_str);
+        value.unwrap().to_string()
+    };
+    let prediction = fs::read_to_string(dir.file(&of("file"))).unwrap();
+    let mut json = Json::parse(&prediction).unwrap();
+    let Json::Object(fields) = &mut json else {
+        panic!()
+    };
+    let (_, properties) = fields.iter_mut().find(|(k, _)| k == "properties").unwrap();
+    let Json::Array(properties) = properties else {
+        panic!()
+    };
+    let id = |p: &&mut Json| p.get("id").and_then(Json::as_str) == Some("s6-cancel-stops-service");
+    let check = properties.iter_mut().find(id).unwrap();
+    let Json::Object(check) = check else { panic!() };
+    for (key, value) in check {
+        match key.as_str() {
+            "pass" => *value = Json::int(19u64),
+            "not_exercised" => *value = Json::int(1u64),
+            _ => {}
+        }
+    }
+    let changed = json.pretty();
+    fs::write(dir.file("prediction.json"), &changed).unwrap();
+    let text = text
+        .replace(&of("file"), "prediction.json")
+        .replace(&of("sha256"), &sha256::hex_digest(changed.as_bytes()));
+    fs::write(&file, text).unwrap();
+    edit(
+        &dir.file("runs").join(RUN),
+        r#""s6-cancel-stops-service": "pass""#,
+        r#""s6-cancel-stops-service": "not_exercised""#,
+    );
+    let done = run(&file, &dir.file("runs"), &dir.file("out")).unwrap();
+    assert_eq!(done.status, 0, "{:#?}", done.lines);
+    let line = "# nothing to judge here, as in some runs of the model but not in all: \
+                s6-cancel-stops-service in 1 runs";
+    assert!(done.lines.iter().any(|l| l == line), "{:#?}", done.lines);
+}
+
 /// An outcome or a fault cannot be excused, and a name that fits nothing excuses nothing.
 #[test]
 fn version_3_refuses_an_excuse_that_fits_nothing() {
+    let all = "\"all\"";
+    let fits_nothing = "not_seen[0] fits nothing in";
     let wrong = [
+        (item("replica_exit", all), fits_nothing),
+        (item("outcome", all), fits_nothing),
+        // No observation may hold a time in ticks, so nobody misses it.
+        (item("overlap_ticks", all), fits_nothing),
+        (item("replica_exits", "[]"), fits_nothing),
+        (item_on("replica_exits", "[]", all), fits_nothing),
         (
-            item("overlap_tick", "\"all\""),
-            "no prediction has a overlap_tick",
-        ),
-        (item("outcome", "\"all\""), "no prediction has a outcome"),
-        (
-            item("overlap_ticks", "\"some\""),
-            "is neither \"all\" nor a list of names",
-        ),
-        (
-            item("overlap_ticks", "[]"),
-            "no prediction has a overlap_ticks",
+            item("replica_exits", "\"some\""),
+            "scenarios in not_seen[0] is neither \"all\" nor a list of names",
         ),
         (
-            item("overlap_ticks", r#"["service"]"#),
-            "names a scenario the campaign has not",
+            item("replica_exits", r#"["service"]"#),
+            "scenarios in not_seen[0] has a name the campaign has not",
         ),
         (
-            item("overlap_ticks", r#"["service-stop", "service-stop"]"#),
-            "service-stop is given twice or its prediction has no overlap_ticks",
+            item_on("replica_exits", r#"["windows"]"#, all),
+            "platforms in not_seen[0] has a name the campaign has not",
         ),
         (
-            item("overlap_tick", r#"["service-stop"]"#),
-            "service-stop is given twice or its prediction has no overlap_tick",
+            item("replica_exits", r#"["service-stop", "service-stop"]"#),
+            "service-stop is given twice in not_seen[0]",
         ),
         (
-            item("overlap_ticks", "\"all\"").replace("it is not logged", " "),
+            item("replica_exit", r#"["service-stop"]"#),
+            "no run of service-stop can have it",
+        ),
+        (
+            item("replica_exits", all).replace("it is not logged", " "),
             "why in not_seen[0] is not a text",
         ),
         (
-            r#"{"what": "overlap_ticks", "why": "x"}"#.into(),
+            r#"{"what": "replica_exits", "platforms": "all", "why": "x"}"#.into(),
             "not_seen[0] has no scenarios",
         ),
         (
             [
-                item("overlap_ticks", "\"all\""),
-                item("overlap_ticks", r#"["service-stop"]"#),
+                item("replica_exits", all),
+                item_on(
+                    "replica_exits",
+                    r#"["linux-x86_64"]"#,
+                    r#"["service-stop"]"#,
+                ),
             ]
             .join(", "),
-            "overlap_ticks is given twice in not_seen",
+            "replica_exits is given twice in not_seen",
         ),
     ];
     for (i, (items, why)) in wrong.into_iter().enumerate() {
@@ -1071,9 +1199,9 @@ fn the_older_versions_say_what_they_pass_over() {
         let done = run(&file, &dir.file("runs"), &dir.file("out")).unwrap();
         let version = &schema[schema.len() - 1..];
         for what in [
-            format!("# predicted and not seen, which is no gap in version {version}: 10 checks: "),
+            format!("# in the prediction and not seen, which is no gap in version {version}: 14 checks: "),
             format!(
-                "# predicted and not seen, which is no gap in version {version}: 7 measurements: "
+                "# in the prediction and not seen, which is no gap in version {version}: 5 measurements: "
             ),
         ] {
             assert!(
@@ -1082,7 +1210,8 @@ fn the_older_versions_say_what_they_pass_over() {
                 done.lines
             );
         }
-        let idle = "# always judged by the model, and here without anything to judge, which is no gap in version 1: \
+        let idle =
+            "# the model always had these and the run had not, which is no gap in version 1: \
                     s1-replicas-stay-up in 1 runs";
         let run_2 = dir.file("runs/linux/observations/service-stop-not-saved/run-2.json");
         let check = r#""s1-replicas-stay-up": "fail""#;
@@ -1096,5 +1225,16 @@ fn the_older_versions_say_what_they_pass_over() {
         assert_eq!((told, gap), (version == "1", version == "2"));
         let report = fs::read_to_string(dir.file(&format!("out/{NAME}-campaign.json"))).unwrap();
         assert!(report.contains("chronos-campaign-report/1") && !report.contains("not_seen"));
+        // Nor may somebody add a list to it.
+        let report = dir.file(&format!("out/{NAME}-campaign.json"));
+        edit(
+            &report,
+            "\"platforms\":",
+            "\"not_seen\": [{}], \"platforms\":",
+        );
+        let manifest = dir.file(&format!("out/{NAME}-campaign-evidence.json"));
+        let problems = verify(&manifest, false).unwrap().problems;
+        let why = "does not repeat what its campaign file says";
+        assert!(problems.iter().any(|p| p.contains(why)), "{problems:?}");
     }
 }
